@@ -1898,6 +1898,12 @@ fn lower_change(
             })
         }
         ir::Change::GrantAbility(ability)
+            if matches!(unscoped(ability), ir::Ability::Replacement { .. })
+                && triggered_grant::is_rule(lowering, ability) =>
+        {
+            triggered_grant::lower(lowering, scope, change, ability)
+        }
+        ir::Change::GrantAbility(ability)
             if matches!(ability.as_ref(), ir::Ability::Static { .. }) =>
         {
             // A rule about its holder is an ordinary granted instance. The

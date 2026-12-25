@@ -1163,6 +1163,7 @@ impl MagicEngine {
                 | StaticRestriction::CountRule(_)
                 | StaticRestriction::DyingSourceToLibrary { .. }
                 | StaticRestriction::SourceToLibraryShuffled
+                | StaticRestriction::SourceLeavesBattlefieldExile
                 | StaticRestriction::RollExtraDie
                 | StaticRestriction::ReplaceLifeGain { .. }
                 | StaticRestriction::CantBlockUnlessOtherCreaturesBlock { .. }

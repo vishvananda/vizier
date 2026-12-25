@@ -122,6 +122,26 @@ pub(crate) fn source_to_library_shuffled(
         })
 }
 
+/// Whether `current` exiles itself instead of leaving the battlefield to any
+/// other zone (rules 614.1a and 614.6).
+pub(crate) fn source_leaves_battlefield_exile(
+    catalog: &DefinitionCatalog,
+    current: &CurrentCharacteristics,
+) -> bool {
+    current
+        .abilities
+        .iter()
+        .filter_map(|id| catalog.ability(*id))
+        .flat_map(|ability| ability.programs.continuous.iter().copied())
+        .filter_map(|id| catalog.program(id))
+        .any(|program| {
+            matches!(
+                decode_static_restriction(program),
+                Ok(StaticRestriction::SourceLeavesBattlefieldExile)
+            )
+        })
+}
+
 /// The owners whose libraries must be shuffled after `batch` commits because
 /// a graveyard-bound move was rewritten by `SourceToLibraryShuffled`.
 pub(crate) fn shuffled_library_owners(

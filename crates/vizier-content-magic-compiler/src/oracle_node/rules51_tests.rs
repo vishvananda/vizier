@@ -144,3 +144,33 @@ fn spell_cost_rule_with_cast_by_controller_and_chosen_value_lowers() {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
 }
+
+#[test]
+fn granted_source_departure_and_death_exile_replacements_lower() {
+    for (type_line, text) in [
+        (
+            "Sorcery",
+            "Return target creature card with mana value 3 or less from your graveyard to the \
+             battlefield. It gains \"If this creature would die, exile it instead.\"",
+        ),
+        (
+            "Creature — Zombie",
+            "{1}{B}{B}, {T}: Return target creature card from your graveyard to the battlefield. \
+             It gains \"If this creature would leave the battlefield, exile it instead of putting \
+             it anywhere else.\" Activate only as a sorcery.",
+        ),
+        (
+            "Artifact",
+            "{2}, {T}: Target opponent mills three cards. Put a land card from their graveyard \
+             onto the battlefield tapped under your control. It gains \"If this land would leave \
+             the battlefield, exile it instead of putting it anywhere else.\"",
+        ),
+        (
+            "Creature — Human",
+            "If this permanent would leave the battlefield, exile it instead of putting it \
+             anywhere else.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}

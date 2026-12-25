@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.rules51.llanowar_greenwidow_exiles_on_bounce";
+case = "Llanowar Greenwidow returned from the graveyard is exiled instead of being returned to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:7", "replacement", "exile"];
+covers = ["614.1a", "614.6", "700.7"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 1, colorless: 7 };
+  mana B = { blue: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "23391456-5dfd-4402-88fa-3b08f5e23864" as $widow { owner = A; zone = graveyard; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a0; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b0; }
+}
+
+actions {
+  A activate $widow ability printed 2 hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $unsummon hold targeting $widow;
+  B pass priority;
+  A pass priority;
+}

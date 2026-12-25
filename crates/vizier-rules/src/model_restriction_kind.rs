@@ -284,6 +284,9 @@ tagged_kinds! {
         /// of being put into a graveyard from anywhere (rules 614.1a, 614.6,
         /// and 701.20a).
         SourceToLibraryShuffled = 244,
+        /// This permanent is exiled instead of leaving the battlefield to any
+        /// other zone (rules 614.1a and 614.6).
+        SourceLeavesBattlefieldExile = 245,
     }
 }
 
@@ -468,6 +471,7 @@ impl RestrictionKind {
             | Self::LookAtLibraryTop
             | Self::LookAtExiledWithSource
             | Self::SourceToLibraryShuffled
+            | Self::SourceLeavesBattlefieldExile
             | Self::BeginGameOnBattlefield
             | Self::PlayWithHandRevealed
             | Self::ReplaceDrawWithRevealTopCreature

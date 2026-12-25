@@ -393,6 +393,7 @@ fn restriction_place(
         | R::GraveyardExile(_)
         | R::DyingSourceToLibrary { .. }
         | R::SourceToLibraryShuffled
+        | R::SourceLeavesBattlefieldExile
         | R::RollExtraDie
         | R::ReplaceLifeGain { .. }
         | R::OpponentsPermanentTypesEnterTapped { .. }

@@ -535,6 +535,9 @@ pub enum StaticRestriction {
     /// This card is revealed and shuffled into its owner's library instead of
     /// being put into a graveyard from anywhere.
     SourceToLibraryShuffled,
+    /// This permanent is exiled instead of leaving the battlefield to any
+    /// other zone.
+    SourceLeavesBattlefieldExile,
     /// The controller rolls one die more and ignores the lowest roll.
     RollExtraDie,
     /// The life gain of the controller's opponents, or of each player, does
@@ -1520,6 +1523,18 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         return inputs
             .is_empty()
             .then_some(StaticRestriction::SourceToLibraryShuffled);
+    }
+    if let [
+        Operation::EmitRestriction {
+            kind: RestrictionKind::SourceLeavesBattlefieldExile,
+            inputs,
+        },
+        Operation::Return,
+    ] = operations
+    {
+        return inputs
+            .is_empty()
+            .then_some(StaticRestriction::SourceLeavesBattlefieldExile);
     }
     if let [
         Operation::ConstInt {

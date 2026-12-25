@@ -152,7 +152,8 @@ impl ProgramTable {
                             | vizier_rules::Operation::EmitRestriction {
                                 kind:
                                     vizier_rules::RestrictionKind::DyingSourceToLibrary
-                                    | vizier_rules::RestrictionKind::SourceToLibraryShuffled,
+                                    | vizier_rules::RestrictionKind::SourceToLibraryShuffled
+                                    | vizier_rules::RestrictionKind::SourceLeavesBattlefieldExile,
                                 ..
                             }
                             | vizier_rules::Operation::ConstCapturedRule {

@@ -1396,6 +1396,11 @@ fn render_evasion_restriction(
              into its owner's library instead."
                 .to_owned(),
         )]),
+        StaticRestriction::SourceLeavesBattlefieldExile => Ok(vec![RulesTextToken::Text(
+            "If this permanent would leave the battlefield, exile it instead of putting it \
+             anywhere else."
+                .to_owned(),
+        )]),
         StaticRestriction::SplitSecond => Ok(split_second::render(reminders)),
         StaticRestriction::TriggerRule => Err(RulesTextErrorKind::InvalidProgramShape(
             "trigger rule",

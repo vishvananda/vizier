@@ -10,6 +10,21 @@ pub(super) fn lower(
     if let Some(counter) = untap_counter_guard(event) {
         return untap_replacement(lowering, event, body, counter);
     }
+    if lowering.battlefield_only() && leaves_battlefield_exile(event, body) {
+        let program = super::super::mechanic_cast::restriction(
+            vizier_rules::RestrictionKind::SourceLeavesBattlefieldExile,
+            &[],
+        );
+        return Ok(NodeAbility::Static(super::super::NodeStatic {
+            contribution: None,
+            effects: Vec::new(),
+            zones: None,
+            program,
+            grant: None,
+            additional_costs: Vec::new(),
+            event_body: None,
+        }));
+    }
     if !lowering.battlefield_only() || lowering.host_type() != Some(crate::PermanentType::Land) {
         return Err(lowering.refuse("ReplacementEvent", event, super::gaps::event(event)));
     }
@@ -38,6 +53,31 @@ pub(super) fn lower(
         additional_costs: Vec::new(),
         event_body: None,
     }))
+}
+
+/// "If this permanent would leave the battlefield, exile it instead of putting
+/// it anywhere else." The self-reference names the object that has the ability
+/// even when the printed sentence uses one of its card types (rule 700.7).
+fn leaves_battlefield_exile(event: &ir::ReplacementEvent, body: &ir::Program) -> bool {
+    let ir::ReplacementEvent::Object {
+        event: ir::ReplacedObjectEvent::LeavesBattlefield,
+        objects,
+    } = event
+    else {
+        return false;
+    };
+    let same_source = |part: &ir::ObjectFilter| {
+        matches!(part, ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
+    };
+    let is_source = if let ir::ObjectFilter::AllOf(parts) = objects {
+        parts.iter().any(same_source)
+            && parts
+                .iter()
+                .all(|part| same_source(part) || matches!(part, ir::ObjectFilter::CardType(_)))
+    } else {
+        same_source(objects)
+    };
+    is_source && super::super::body::departure_exile_fact(body)
 }
 
 /// The runtime only evaluates this restriction during the affected

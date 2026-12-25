@@ -4,7 +4,8 @@ use super::RegionPlacement;
 use super::{ZoneChangeContext, ZoneChangeError, ZoneChangeRequest, ZoneDestination};
 use crate::game::exile_record::reading_card;
 use crate::game::graveyard_exile_rule::{
-    GraveyardExileRule, Moving, dying_to_library, rules_of, source_to_library_shuffled,
+    GraveyardExileRule, Moving, dying_to_library, rules_of, source_leaves_battlefield_exile,
+    source_to_library_shuffled,
 };
 use crate::state::{
     CardSubstrate, EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD, EffectKind, GameInstanceState,
@@ -207,7 +208,9 @@ impl DyingExiles {
             return Ok(None);
         }
         let current = derive(state, context, id)?;
-        if rules_of(context.catalog, id, &current).any(|rule| rule.of_source_anywhere()) {
+        if rules_of(context.catalog, id, &current).any(|rule| rule.of_source_anywhere())
+            || source_leaves_battlefield_exile(context.catalog, &current)
+        {
             return Ok(Some((id, None)));
         }
         let instance = state
