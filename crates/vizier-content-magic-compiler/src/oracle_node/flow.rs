@@ -1564,7 +1564,7 @@ pub(super) fn lower_condition(
     {
         return matches;
     }
-    if let Some(holds) = super::object_test::library_top(lowering, scope, condition) {
+    if let Some(holds) = super::object_test::zone_top(lowering, scope, condition) {
         return holds;
     }
     if let Some(holds) = super::players::named_member(lowering, scope, condition) {

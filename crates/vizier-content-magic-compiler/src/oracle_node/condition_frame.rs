@@ -602,12 +602,12 @@ fn host_can_be_absent(lowering: &Lowering, condition: &ir::Condition) -> bool {
     !matches!(lowering.host, Some(Host::Typed(_))) && reads_host
 }
 
-/// A test on the top card of a library.
+/// A test on the top card of a library or graveyard.
 fn tests_top_card(condition: &ir::Condition) -> bool {
     matches!(
         condition,
         ir::Condition::ObjectMatches { object, .. }
-            if object_test::top_of_library(object).is_some()
+            if object_test::top_of_zone(object).is_some()
     )
 }
 
@@ -740,10 +740,10 @@ fn object_test(
     filter: &ir::ObjectFilter,
 ) -> Lowered<Register> {
     // Only a condition that is read from the current state can look at it.
-    if let Some(player) = object_test::top_of_library(object)
+    if let Some((player, zone)) = object_test::top_of_zone(object)
         && frame.live
     {
-        return object_test::top_card(lowering, scope, condition, player, filter);
+        return object_test::top_card(lowering, scope, condition, player, zone, filter);
     }
     if let Some(count) = object_test::in_zone(object, filter) {
         if object_test::zone_outside_abilities(lowering.zones.as_deref(), filter) {

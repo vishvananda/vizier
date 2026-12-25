@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.predicates51.guiding_spirit_moves_top_graveyard_creature";
+case = "Guiding Spirit puts the top card of target player's graveyard on top of their library when it is a creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "predicates"];
+covers = ["404.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "c474b52f-2f50-416e-b6c2-07043c7b339d" as $spirit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.graveyard bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains_bottom;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant_top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $lib_b;
+  }
+}
+
+actions {
+  A activate $spirit ability printed 2 targeting B;
+  A pass priority;
+  B pass priority;
+}

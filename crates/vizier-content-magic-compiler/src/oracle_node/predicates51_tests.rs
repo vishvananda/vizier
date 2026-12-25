@@ -382,3 +382,24 @@ fn earlier_revealed_reads_a_single_public_library_reveal() {
         assert_node(type_line, text);
     }
 }
+
+#[test]
+fn object_test_reads_the_top_card_of_a_graveyard_at_initial_state() {
+    assert_node(
+        "Creature — Angel Spirit",
+        "Flying\n{T}: If the top card of target player's graveyard is a creature card, put that \
+         card on top of that player's library.",
+    );
+    let refused = format!(
+        "{:?}",
+        audit(
+            "Creature — Angel Spirit",
+            "Flying\n{T}: Target player mills a card. If the top card of that player's graveyard \
+             is a creature card, draw a card.",
+        )
+    );
+    assert!(
+        refused.contains("no read of this object test here"),
+        "unexpected refusal: {refused}"
+    );
+}

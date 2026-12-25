@@ -115,6 +115,13 @@ pub(super) fn counter_parity(
 
 /// The player whose library's top card `object` names.
 pub(super) fn top_of_library(object: &ir::ObjectRef) -> Option<&ir::PlayerRef> {
+    top_of_zone(object)
+        .filter(|(_, zone)| *zone == RegionKind::Library)
+        .map(|(player, _)| player)
+}
+
+/// The player and ordered zone whose top card `object` names.
+pub(super) fn top_of_zone(object: &ir::ObjectRef) -> Option<(&ir::PlayerRef, RegionKind)> {
     let ir::ObjectRef::Query { objects, index: 0 } = object else {
         return None;
     };
@@ -122,7 +129,7 @@ pub(super) fn top_of_library(object: &ir::ObjectRef) -> Option<&ir::PlayerRef> {
         scope:
             ir::ZoneScope::Players {
                 players: ir::PlayerSet::One(player),
-                zone: ir::EventZone::Library,
+                zone,
             },
         kind: ir::ObjectKind::Card,
         filter: ir::ObjectFilter::Any,
@@ -130,13 +137,26 @@ pub(super) fn top_of_library(object: &ir::ObjectRef) -> Option<&ir::PlayerRef> {
     else {
         return None;
     };
-    Some(player)
+    let region = match zone {
+        ir::EventZone::Library => RegionKind::Library,
+        ir::EventZone::Graveyard => RegionKind::Graveyard,
+        ir::EventZone::Battlefield
+        | ir::EventZone::Exile
+        | ir::EventZone::Hand
+        | ir::EventZone::Stack
+        | ir::EventZone::Command
+        | ir::EventZone::Ante
+        | ir::EventZone::Outside
+        | ir::EventZone::PlanarDeck => return None,
+    };
+    Some((player, region))
 }
 
-/// "If the top card of your library is a nonland card" in a resolving body
-/// that has changed nothing, so the read is of the card at its instruction.
-/// `None` is another condition or a later read.
-pub(super) fn library_top(
+/// "If the top card of your library is a nonland card" or "If the top card of
+/// target player's graveyard is a creature card" in a resolving body that has
+/// changed nothing, so the read is of the card at its instruction. `None` is
+/// another condition or a later read.
+pub(super) fn zone_top(
     lowering: &mut Lowering,
     scope: &mut Scope,
     condition: &ir::Condition,
@@ -144,22 +164,23 @@ pub(super) fn library_top(
     let ir::Condition::ObjectMatches { object, filter } = condition else {
         return None;
     };
-    let player = top_of_library(object)?;
+    let (player, zone) = top_of_zone(object)?;
     scope
         .emitter
         .reading_initial_state()
-        .then(|| top_card(lowering, scope, condition, player, filter))
+        .then(|| top_card(lowering, scope, condition, player, zone, filter))
 }
 
-/// A test on the top card of a library. The program selects that one card and
-/// keeps only the answer, so no player learns the card from the read. An empty
-/// library has no card, and the test is false. The test reads only what the
-/// card is, which it has in every zone.
+/// A test on the top card of a library or graveyard. The program selects that
+/// one card and keeps only the answer, so no player learns a hidden card from
+/// the read. An empty zone has no card, and the test is false. The test reads
+/// only what the card is, which it has in every zone.
 pub(super) fn top_card(
     lowering: &mut Lowering,
     scope: &mut Scope,
     condition: &ir::Condition,
     player: &ir::PlayerRef,
+    zone: RegionKind,
     filter: &ir::ObjectFilter,
 ) -> Lowered<Register> {
     let owner = lowering.field("object", |lowering| {
@@ -184,9 +205,9 @@ pub(super) fn top_card(
         ));
     };
     let inputs = filter::registers(lowering, scope, selection.inputs)?;
-    let library = movement::resolve_region(scope, RegionKind::Library, Some(owner));
+    let region = movement::resolve_region(scope, zone, Some(owner));
     let one = scope.emitter.constant(1);
-    let top = objects::top_cards(scope, library, one, 1);
+    let top = objects::top_cards(scope, region, one, 1);
     let matched = scope.emitter.register(ValueType::ObjectSet);
     scope.emitter.require(Capability::CandidateSelection);
     scope.emitter.push(Operation::SelectMatching {
