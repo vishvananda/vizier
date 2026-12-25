@@ -172,6 +172,9 @@ pub(in crate::game) fn choice(
     } else {
         (Some(object), ObjectGroupChoiceKind::LibrarySelection)
     };
+    if let Some(owner) = request.library_owner {
+        hide_library_order(engine, request.player, owner, &mut candidates);
+    }
     Ok(ObjectGroupChoiceSpec {
         source,
         kind,
@@ -184,6 +187,34 @@ pub(in crate::game) fn choice(
         ordered: request.policy.ordered,
         candidates,
     })
+}
+
+/// The request lists library cards by identity, which follows the order in
+/// which they came there. A chooser who does not know the position of each
+/// offered card gets the order of a search, by definition (rule 401.2). One
+/// who knows them keeps the listing. Work: one knowledge read for each card
+/// and one sort of the bounded candidates.
+pub(in crate::game) fn hide_library_order(
+    engine: &MagicEngine,
+    chooser: vizier_core::PlayerId,
+    owner: vizier_core::PlayerId,
+    candidates: &mut [ObjectId],
+) {
+    let library = engine.location(crate::state::ZoneKind::Library, Some(owner));
+    let unplaced = candidates.iter().any(|card| {
+        engine
+            .state
+            .objects()
+            .get(*card)
+            .is_some_and(|state| state.location == library)
+            && !engine
+                .rules_query()
+                .object_knowledge(chooser, *card)
+                .contains(crate::state::KnowledgeMask::POSITION)
+    });
+    if unplaced {
+        crate::game::library_search::sort_inspected_candidates(engine.rules_query(), candidates);
+    }
 }
 
 /// The answers that the legal-action generator offers for a pending selection

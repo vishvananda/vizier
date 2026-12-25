@@ -349,6 +349,19 @@ pub(super) fn restore(
     if hand_choice || inspected_search || region_card_move {
         candidates.sort_unstable();
     }
+    // The selection lists library cards that its chooser cannot place in
+    // the order of its own rule.
+    if let Some(crate::state::EvaluationRequest::ObjectSelection(request)) =
+        evaluation.requests.front()
+        && let Some(owner) = request.library_owner
+    {
+        crate::game::resolution_evaluation::object_selection::hide_library_order(
+            engine,
+            choice.decision_player,
+            owner,
+            &mut candidates,
+        );
+    }
     let meta = pending_meta(engine, choice.command_player);
     let mut cursor = InFlightAction::for_object_group_choice(
         &engine.state,
