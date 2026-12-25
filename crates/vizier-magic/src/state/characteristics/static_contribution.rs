@@ -828,8 +828,14 @@ fn apply_through_phase<'a>(
 }
 
 impl MatchingStaticContribution<'_> {
-    pub(super) fn order_key(&self) -> (super::Timestamp, ObjectId, (u32, usize, usize)) {
-        (self.timestamp, self.source, self.source_position)
+    /// The order in which contributions apply. One printed ability that
+    /// takes abilities away and grants one has two abilities with the same
+    /// timestamp and ordinal, and the grant applies last (rule 613.1f).
+    pub(super) fn order_key(&self) -> (super::Timestamp, ObjectId, (u32, bool, usize, usize)) {
+        let (ability, contribution, operation) = self.source_position;
+        let grants = matches!(self.operation, StaticOperation::GrantAbility { .. });
+        let position = (ability, grants, contribution, operation);
+        (self.timestamp, self.source, position)
     }
 
     pub(super) fn condition_holds(
