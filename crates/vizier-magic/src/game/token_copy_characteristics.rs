@@ -142,6 +142,7 @@ pub(in crate::game) fn apply_changes(
                 }
                 values.keywords.sort_unstable();
                 values.abilities.extend(token.abilities.iter().copied());
+                values.abilities.sort_by_key(|id| id.index());
             }
             CopyChange::SetName => values.name = token.name,
         }

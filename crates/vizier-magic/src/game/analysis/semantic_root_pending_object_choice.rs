@@ -346,6 +346,7 @@ fn bind_choice_objects(
     if hand_order.is_some()
         || crate::game::resolution_object_choice::current_object_choice(engine, object).is_some()
         || crate::game::aura_reattachment::current_choice(engine, object).is_some()
+        || crate::game::copy_entry::current_candidates(engine, object, &chosen).is_some()
         || crate::game::linked_exile_mana::current_choice(engine.rules_query(), object).is_some()
         || crate::game::resolution_opponent_control::upkeep::creature_choice(engine, object)
             .is_some()

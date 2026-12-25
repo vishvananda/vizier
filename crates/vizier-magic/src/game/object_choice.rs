@@ -1300,6 +1300,7 @@ pub(super) fn offers_a_set(
         .is_some_and(|cursor| cursor.evaluation.is_some())
         || super::resolution_object_choice::current_object_choice(engine, stack_object).is_some()
         || super::aura_reattachment::current_choice(engine, stack_object).is_some()
+        || super::copy_entry::current_candidates(engine, stack_object, chosen).is_some()
         || super::linked_exile_mana::current_choice(engine.rules_query(), stack_object).is_some()
         || super::resolution_opponent_control::upkeep::creature_choice(engine, stack_object)
             .is_some()

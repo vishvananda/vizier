@@ -217,23 +217,6 @@ fn lower_pool(lowering: &mut Lowering, objects: &ir::ObjectSet) -> Lowered<Entry
             )),
         })
         .gather::<Lowered<Vec<_>>>()?;
-    let no_aura = predicate.as_ref().is_some_and(|predicate| {
-        tokens::copy::object_admits_no_aura(predicate, &|input, name| {
-            matches!(inputs.get(usize::from(input)),
-                Some(EntryInput::Subtype(subtype)) if subtype == name)
-        })
-    });
-    // An entering Aura copy needs a host choice (rule 303.4f), which the
-    // engine does not offer. The pool of all enchantments was admitted
-    // before this check and stays admitted.
-    let all_enchantments = place == EntryCopyZone::Battlefield
-        && predicate
-            == Some(ObjectPredicate::CardTypes(
-                PermanentType::Enchantment.runtime_bit(),
-            ));
-    if !no_aura && !all_enchantments {
-        return Err(refuse(lowering, "copy host"));
-    }
     Ok(EntryCopyPool {
         zone: place,
         predicate,

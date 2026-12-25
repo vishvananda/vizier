@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.sets53.sakashimas_protege_refuses_an_older_permanent";
+case = "Sakashima's Protege cannot copy a permanent that did not enter this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "copy"];
+covers = ["707.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 2, white: 3, blue: 6, black: 4, colorless: 8 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; zone = hand; }
+  card oracle "cf127842-5fb1-44df-8d91-8cc0f48c559a" as $protege { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $la0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $la1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $la2; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $lb0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $lb1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $lb2; }
+}
+
+actions {
+  A cast $new;
+  A cast $protege;
+  A choose for $protege choice 0 = $old;
+}

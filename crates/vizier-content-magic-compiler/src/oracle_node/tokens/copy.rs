@@ -9,8 +9,7 @@ use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::token_copy_program::CopyChange;
 use vizier_rules::{
-    Capability, IterationAuthority, ObjectPredicate, Operation, ProposalKind, QueryKind, Register,
-    ValueType,
+    Capability, IterationAuthority, Operation, ProposalKind, QueryKind, Register, ValueType,
 };
 
 use super::super::bindings::{Resolution, Scope};
@@ -518,57 +517,6 @@ fn copied_object(
             NodeCapability::Engine("copy of an object that this reference does not give"),
         ))
     }
-}
-
-/// A permanent of this card type is not an Aura.
-fn not_aura_type(kind: PermanentType) -> bool {
-    matches!(
-        kind,
-        PermanentType::Artifact
-            | PermanentType::Creature
-            | PermanentType::Land
-            | PermanentType::Planeswalker
-    )
-}
-
-/// Whether no object that matches the predicate is an Aura. `subtype` says
-/// whether an input names that subtype. A predicate that does not prove the
-/// fact reads as false.
-pub(in crate::oracle_node) fn object_admits_no_aura(
-    predicate: &ObjectPredicate,
-    subtype: &dyn Fn(u16, &str) -> bool,
-) -> bool {
-    if let ObjectPredicate::CardTypes(mask) = predicate {
-        let admitted = PermanentType::ALL
-            .into_iter()
-            .filter(|kind| not_aura_type(*kind))
-            .fold(0, |bits, kind| bits | kind.runtime_bit());
-        return *mask != 0 && mask & !admitted == 0;
-    }
-    // No Vehicle or Equipment is an Aura.
-    if let ObjectPredicate::Subtype(input) = predicate {
-        return subtype(*input, "Vehicle") || subtype(*input, "Equipment");
-    }
-    if let ObjectPredicate::All(members) = predicate {
-        return members
-            .iter()
-            .any(|member| object_admits_no_aura(member, subtype));
-    }
-    if let ObjectPredicate::Any(members) = predicate {
-        return !members.is_empty()
-            && members
-                .iter()
-                .all(|member| object_admits_no_aura(member, subtype));
-    }
-    if let ObjectPredicate::Not(member) = predicate {
-        if let ObjectPredicate::Subtype(input) = member.as_ref() {
-            return subtype(*input, "Aura");
-        }
-        if let ObjectPredicate::CardTypes(mask) = member.as_ref() {
-            return mask & PermanentType::Enchantment.runtime_bit() != 0;
-        }
-    }
-    false
 }
 
 pub(in crate::oracle_node) type Links = Vec<(usize, super::token_links::TokenAbility)>;

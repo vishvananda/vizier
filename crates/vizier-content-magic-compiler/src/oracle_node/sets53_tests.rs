@@ -454,3 +454,16 @@ fn a_target_of_the_player_that_a_described_creature_attacks() {
          defending player controls.",
     );
 }
+
+#[test]
+fn an_entry_copy_can_take_an_aura() {
+    accepts(
+        "Creature — Shapeshifter",
+        "You may have this creature enter as a copy of any nonland permanent on the battlefield.",
+    );
+    accepts(
+        "Enchantment",
+        "You may have this enchantment enter as a copy of any artifact or enchantment on the \
+         battlefield.",
+    );
+}

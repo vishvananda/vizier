@@ -1,13 +1,12 @@
 //! Entry copies: the pool is an ordinary object set and the exceptions are
 //! the changes of a token copy.
 
-use crate::gather::Gather as _;
 use vizier_content_magic::token_copy_program::CopyChange;
 use vizier_content_magic::{EntryCopyZone, EntryInput, StaticOperation, decode_static_operation};
 use vizier_rules::ObjectPredicate;
 
+use super::NodeAbility;
 use super::tests::audit;
-use super::{NodeAbility, NodeCapability};
 use crate::{PermanentType, TokenSpec};
 
 /// The one entry copy of a creature card with this text.
@@ -86,31 +85,6 @@ fn exceptions_are_token_copy_changes() {
             CopyChange::AddColors,
             CopyChange::SetPowerToughness,
         ]
-    );
-}
-
-fn refused(type_line: &str, text: &str) -> Vec<NodeCapability> {
-    let audits = audit(type_line, text);
-    let capabilities = audits
-        .iter()
-        .flat_map(|ability| ability.refusals.iter())
-        .map(|refusal| refusal.capability)
-        .gather::<Vec<_>>();
-    assert!(!capabilities.is_empty(), "{text}: {audits:?}");
-    capabilities
-}
-
-#[test]
-fn operands_without_an_exact_reading_refuse() {
-    // A copy that can be an Aura needs a host (303.4f).
-    let capabilities = refused(
-        "Creature — Shapeshifter",
-        "You may have this creature enter as a copy of any nonland permanent on the battlefield.",
-    );
-    assert!(capabilities.contains(&NodeCapability::Engine("copy host")));
-    refused(
-        "Enchantment",
-        "You may have this enchantment enter as a copy of any artifact or enchantment on the battlefield.",
     );
 }
 
