@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.flow53.fishing_gear_declined_makes_a_fish";
+case = "Fishing Gear makes a Fish when the card is not put onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice"];
+covers = ["608.2c", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 2 };
+  card oracle "7d309b18-8dc5-41ee-888c-e275761029e7" as $gear { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $below; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A activate $gear ability printed 2 targeting $bearer;
+  A attack [$bearer] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $gear choice 0 = false;
+}

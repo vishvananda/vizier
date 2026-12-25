@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.flow53.primal_surge_puts_the_permanent_and_repeats";
+case = "Primal Surge puts a permanent card onto the battlefield and exiles the next one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice"];
+covers = ["608.2c", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 3, colorless: 7 };
+  card oracle "44b12ccc-81cb-4ec1-891e-4bf706e53aa4" as $surge { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $below; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A cast $surge;
+  A choose for $surge choice 0 = true;
+}

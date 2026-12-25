@@ -120,3 +120,16 @@ fn a_declinable_choice_of_an_action_or_mana_lowers() {
         compile("Creature — Insect", text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
 }
+
+/// A move in a "may" can be offered when it moves the card that the program
+/// just exiled, or every card of a set of the hand, which may be empty.
+#[test]
+fn a_may_move_of_an_exiled_card_or_of_a_whole_set_lowers() {
+    for text in [
+        "Exile the top card of your library. If it's a permanent card, you may put it onto the battlefield. If you do, repeat this process.",
+        "Seek two cards. You may shuffle them into your library. If you do, seek two cards.",
+        "You may reveal your hand and put all land cards from it onto the battlefield. If you do, discard your hand.",
+    ] {
+        compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+}

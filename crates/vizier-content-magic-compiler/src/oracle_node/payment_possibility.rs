@@ -623,6 +623,21 @@ fn moved<'a>(scope: &Scope, chosen: &[u32], objects: &'a ir::ObjectSet) -> Optio
     if let ir::ObjectSet::One(object) = objects {
         return moved_object(scope, object);
     }
+    // "Exile the top card. You may put it ...": the card must still be there.
+    if let ir::ObjectSet::InZone {
+        objects: named,
+        zone: ir::EventZone::Exile,
+    } = objects
+        && matches!(
+            named.as_ref(),
+            ir::ObjectSet::One(ir::ObjectRef::Result {
+                phase: ir::ObjectPhase::After,
+                ..
+            })
+        )
+    {
+        return Some(one_of(objects.clone()));
+    }
     // "Put target face-up card in exile on the bottom of their library".
     if let ir::ObjectSet::InZone {
         objects: named,
@@ -643,6 +658,11 @@ fn moved<'a>(scope: &Scope, chosen: &[u32], objects: &'a ir::ObjectSet) -> Optio
             count: 1,
         }));
     }
+    // "All land cards from it", "the sought cards": every card of a set of the
+    // payer's hand moves, and there may be none.
+    if every_card_of_a_set(objects) {
+        return Some(Requirement::Nothing);
+    }
     let ir::ObjectSet::InZone {
         objects: transition,
         zone: ir::EventZone::Exile | ir::EventZone::Battlefield,
@@ -661,6 +681,29 @@ fn moved<'a>(scope: &Scope, chosen: &[u32], objects: &'a ir::ObjectSet) -> Optio
         objects: Cow::Borrowed(objects),
         count: 1,
     }))
+}
+
+fn every_card_of_a_set(objects: &ir::ObjectSet) -> bool {
+    match objects {
+        ir::ObjectSet::InZone {
+            objects,
+            zone: ir::EventZone::Hand,
+        } => matches!(
+            objects.as_ref(),
+            ir::ObjectSet::Matching { objects, .. }
+                if matches!(objects.as_ref(), ir::ObjectSet::Observed(..))
+        ),
+        ir::ObjectSet::Zone {
+            kind: ir::ObjectKind::Card,
+            scope:
+                ir::ZoneScope::Players {
+                    zone: ir::EventZone::Hand,
+                    ..
+                },
+            filter: ir::ObjectFilter::InSet(set),
+        } => matches!(set.as_ref(), ir::ObjectSet::Transition { .. }),
+        _ => false,
+    }
 }
 
 /// A move of one named object. A lone illegal target removes the ability, and

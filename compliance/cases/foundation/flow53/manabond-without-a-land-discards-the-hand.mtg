@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.flow53.manabond_without_a_land_discards_the_hand";
+case = "Manabond can be taken without a land card and then discards the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice"];
+covers = ["608.2c", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "482006a0-bb2a-4533-891b-2195da5e0f01" as $bond { owner = A; zone = battlefield; controller = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $bond choice 0 = true;
+}
