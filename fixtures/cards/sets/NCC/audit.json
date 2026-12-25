@@ -8,8 +8,8 @@
   },
   "card_count": 350,
   "status_counts": {
-    "parsed": 287,
-    "unsupported": 63
+    "parsed": 288,
+    "unsupported": 62
   },
   "cards": [
     {
@@ -1625,33 +1625,9 @@
     {
       "name": "Life of the Party",
       "oracle_id": "b2d1f87b-a11f-43eb-8b89-b48945320d73",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::created at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects [engine:no record of the created tokens of this instruction]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "proposal:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken",
-            "ProposalKind::CreateToken"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::opponentsof at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].players [engine:several players for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Life's Legacy",
@@ -5321,34 +5297,6 @@
     {
       "rank": 67,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::created at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects [engine:no record of the created tokens of this instruction]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "proposal:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Life of the Party",
-          "oracle_id": "b2d1f87b-a11f-43eb-8b89-b48945320d73"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 68,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.subject.union[{number}] [engine:paid objects that the payment did not record]",
       "semantic_fragments": [
         "ability:activated"
@@ -5370,7 +5318,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 69,
+      "rank": 68,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -5393,7 +5341,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 70,
+      "rank": 69,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -5419,7 +5367,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 71,
+      "rank": 70,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepile at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]",
       "semantic_fragments": [
@@ -5445,7 +5393,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 72,
+      "rank": 71,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -5471,7 +5419,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 73,
+      "rank": 72,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:giving one more counter of each kind that a recipient has]",
       "semantic_fragments": [
@@ -5494,7 +5442,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 74,
+      "rank": 73,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
       "semantic_fragments": [
@@ -5520,7 +5468,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 75,
+      "rank": 74,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::piles at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no pile choice for each player]",
       "semantic_fragments": [
@@ -5546,7 +5494,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 76,
+      "rank": 75,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -5569,7 +5517,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 77,
+      "rank": 76,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].decider [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -5595,7 +5543,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 78,
+      "rank": 77,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change reads which keyword cost a spell is cast with]",
       "semantic_fragments": [
@@ -5618,7 +5566,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 79,
+      "rank": 78,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
       "semantic_fragments": [
@@ -5641,7 +5589,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 80,
+      "rank": 79,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players.union[{number}] [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -5664,30 +5612,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 81,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::opponentsof at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].players [engine:several players for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Life of the Party",
-          "oracle_id": "b2d1f87b-a11f-43eb-8b89-b48945320d73"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 82,
+      "rank": 80,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::othersthan at abilities[{number}].event.players [engine:trigger controller scope for this set of players]",
       "semantic_fragments": [
@@ -5710,7 +5635,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 83,
+      "rank": 81,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -5733,7 +5658,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 84,
+      "rank": 82,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of spell copying]",
       "semantic_fragments": [
@@ -5756,7 +5681,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 85,
+      "rank": 83,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::copyspell at abilities[{number}].event [engine:no replacement of spell copying]",
       "semantic_fragments": [
@@ -5779,7 +5704,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 86,
+      "rank": 84,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -5802,7 +5727,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 87,
+      "rank": 85,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::basepower at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
       "semantic_fragments": [
@@ -5825,7 +5750,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 88,
+      "rank": 86,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::basepower at abilities[{number}].event.event.objects.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
       "semantic_fragments": [
@@ -5848,7 +5773,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 89,
+      "rank": 87,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::basetoughness at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
       "semantic_fragments": [
@@ -5871,7 +5796,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 90,
+      "rank": 88,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::basetoughness at abilities[{number}].event.event.objects.allof[{number}].property [engine:a read of power or toughness before counters and modifications]",
       "semantic_fragments": [
@@ -5950,7 +5875,6 @@
         "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
         "playerset::matching at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
         "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players.union[{number}] [engine:several players for this instruction]",
-        "playerset::opponentsof at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].players [engine:several players for this instruction]",
         "playerset::othersthan at abilities[{number}].event.players [engine:trigger controller scope for this set of players]",
         "playerset::union at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
         "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
@@ -5965,9 +5889,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 47,
+      "blocked_count": 46,
       "complete_unlock_count": 41,
-      "score": 45761,
+      "score": 45660,
       "blocked_cards": [
         {
           "name": "Aerial Extortionist",
@@ -6068,11 +5992,6 @@
           "name": "Kazuul, Tyrant of the Cliffs",
           "oracle_id": "f8bf3d91-cb50-48ce-88c6-cdcb37b64b57",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Life of the Party",
-          "oracle_id": "b2d1f87b-a11f-43eb-8b89-b48945320d73",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Make an Example",
@@ -6472,7 +6391,6 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "objectset::created at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects [engine:no record of the created tokens of this instruction]",
         "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
         "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:counters that an instruction puts on a token as it enters]"
       ],
@@ -6482,15 +6400,10 @@
         "ProposalKind::ZoneMove"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 2,
-      "score": 2303,
+      "score": 2202,
       "blocked_cards": [
-        {
-          "name": "Life of the Party",
-          "oracle_id": "b2d1f87b-a11f-43eb-8b89-b48945320d73",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Littjara Mirrorlake",
           "oracle_id": "3b577179-10d0-43f1-ac17-9dd2d12c965d",

@@ -508,7 +508,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::source at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].objects.zone [engine:the source as an object in this frame]",
+          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation [engine:a payment as one step of another owner's sequence]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1119,34 +1119,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].objects.zone [engine:the source as an object in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Giant Albatross",
-          "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Giant Albatross",
-          "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
         "ability:activated"
@@ -1173,7 +1145,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -1197,6 +1169,34 @@
         {
           "name": "Rysorian Badger",
           "oracle_id": "cf9fc317-3184-4999-84ef-945a8842096e"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation [engine:a payment as one step of another owner's sequence]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Giant Albatross",
+          "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Giant Albatross",
+          "oracle_id": "8b59cacb-46ff-4400-a7f6-b258c81a9b14"
         }
       ]
     },
@@ -1527,10 +1527,10 @@
         "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
         "condition::window at abilities[{number}].limits.condition [engine:no count of the combats or steps of a turn]",
         "objectfilter::namefirstprintedin at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:no expansion code for this first printing]",
-        "objectref::source at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].objects.zone [engine:the source as an object in this frame]",
         "objectset::difference at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:difference from a set that is no zone]",
         "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
+        "operation::paycost at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation [engine:a payment as one step of another owner's sequence]",
         "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
         "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of two captured objects]"
       ],

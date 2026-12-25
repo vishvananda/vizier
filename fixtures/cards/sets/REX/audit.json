@@ -68,34 +68,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::exiledwith at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:test of one object against an exile record]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile",
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -127,7 +99,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:computed discover limit]",
+          "ability_clause": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the activation cost object after its payment]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -361,6 +333,34 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "copyexception at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions [engine:two copy exceptions that change one value]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Dino DNA",
+          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Dino DNA",
+          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].condition.left [engine:measure of objects that an earlier instruction or cost acted on]",
       "semantic_fragments": [
         "ability:activated"
@@ -387,9 +387,9 @@
       ]
     },
     {
-      "rank": 2,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:computed discover limit]",
+      "normalized_template": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the activation cost object after its payment]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -415,7 +415,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -446,7 +446,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger after a state change]",
       "semantic_fragments": [
@@ -477,7 +477,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::all at abilities[{number}].changes[{number}] [engine:look or play permission for the library of other players]",
       "semantic_fragments": [
@@ -506,7 +506,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -538,7 +538,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "node lowering emitted ir the ruleset refuses: invalid_simultaneous_operation: simultaneous blocks support only data operations, choices and homogeneous zone-move, damage, counter-change, life-change or token creation proposals",
       "semantic_fragments": [
@@ -571,7 +571,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
       "semantic_fragments": [
@@ -594,86 +594,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "copyexception at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions [engine:two copy exceptions that change one value]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dino DNA",
-          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::exiledwith at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:test of one object against an exile record]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dino DNA",
-          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dino DNA",
-          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -696,7 +617,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
       "semantic_fragments": [
@@ -719,7 +640,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -752,7 +673,7 @@
         "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
         "copyexception at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions [engine:two copy exceptions that change one value]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].condition.left [engine:measure of objects that an earlier instruction or cost acted on]",
-        "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:computed discover limit]",
+        "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the activation cost object after its payment]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]"
@@ -760,13 +681,13 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 5,
-      "complete_unlock_count": 4,
-      "score": 4507,
+      "complete_unlock_count": 5,
+      "score": 5507,
       "blocked_cards": [
         {
           "name": "Dino DNA",
           "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 0
         },
         {
           "name": "Ellie and Alan, Paleontologists",
@@ -791,6 +712,10 @@
       ],
       "unlocked_cards": [
         {
+          "name": "Dino DNA",
+          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d"
+        },
+        {
           "name": "Ellie and Alan, Paleontologists",
           "oracle_id": "0f4d513e-100d-4cbb-b919-09249cef5fad"
         },
@@ -810,42 +735,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:a target that this frame does not hold]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
-      "blocked_cards": [
-        {
-          "name": "Dino DNA",
-          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Swooping Pteranodon",
-          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Swooping Pteranodon",
-          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"
@@ -875,7 +764,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -906,7 +795,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"
@@ -937,7 +826,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "scope:object-set"
@@ -965,31 +854,34 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
-        "action:exile"
+        "selection:target"
       ],
       "ability_clauses": [
-        "objectfilter::exiledwith at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:test of one object against an exile record]"
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]"
       ],
       "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile",
         "TargetSpec"
       ],
       "provisional_route": "A",
       "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
-          "name": "Dino DNA",
-          "oracle_id": "26e988da-52cf-4382-8646-a27c5ad1b92d",
-          "remaining_blocker_count": 2
+          "name": "Swooping Pteranodon",
+          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b",
+          "remaining_blocker_count": 0
         }
       ],
-      "unlocked_cards": []
+      "unlocked_cards": [
+        {
+          "name": "Swooping Pteranodon",
+          "oracle_id": "0b1f6e77-55db-4638-9030-3f4e4d37eb1b"
+        }
+      ]
     }
   ]
 }

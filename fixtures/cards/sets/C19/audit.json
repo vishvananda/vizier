@@ -8,8 +8,8 @@
   },
   "card_count": 292,
   "status_counts": {
-    "parsed": 252,
-    "unsupported": 40
+    "parsed": 253,
+    "unsupported": 39
   },
   "cards": [
     {
@@ -1872,19 +1872,9 @@
     {
       "name": "Road of Return",
       "oracle_id": "0007c283-5b7a-4c00-9ca1-b455c8dff8c3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::shared at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Roc Egg",
@@ -3400,34 +3390,6 @@
     {
       "rank": 28,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::shared at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Road of Return",
-          "oracle_id": "0007c283-5b7a-4c00-9ca1-b455c8dff8c3"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Road of Return",
-          "oracle_id": "0007c283-5b7a-4c00-9ca1-b455c8dff8c3"
-        }
-      ]
-    },
-    {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
       "semantic_fragments": [
         "ability:activated",
@@ -3460,7 +3422,7 @@
       ]
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -3495,7 +3457,7 @@
       ]
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keyword quality that another object supplies]",
       "semantic_fragments": [
@@ -3518,7 +3480,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playertook at abilities[{number}].ability.body.instructions[{number}].operation.count.countplayers.matching [engine:no receipt of what one player's visit did here]",
       "semantic_fragments": [
@@ -3541,7 +3503,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventchange::setcontroller at abilities[{number}].body.instructions[{number}].operation [engine:no choice of the controller as a permanent enters]",
       "semantic_fragments": [
@@ -3567,7 +3529,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -3590,7 +3552,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -3613,7 +3575,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -3636,7 +3598,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
       "semantic_fragments": [
@@ -3659,7 +3621,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]",
       "semantic_fragments": [
@@ -3687,7 +3649,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
       "semantic_fragments": [
@@ -3710,7 +3672,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::controlledby at abilities[{number}].ability.event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -3733,7 +3695,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3756,7 +3718,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3779,7 +3741,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3802,7 +3764,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3825,7 +3787,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -3851,7 +3813,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:new defender given to an attacking creature]",
       "semantic_fragments": [
@@ -3874,7 +3836,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosedefender at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no choice of an attacked player during a resolution]",
       "semantic_fragments": [
@@ -3900,7 +3862,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -3926,7 +3888,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::manifest at abilities[{number}].ability.body.instructions[{number}].operation [engine:face-down entry of the cards that an earlier instruction moved]",
       "semantic_fragments": [
@@ -3949,7 +3911,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::modifyevent at abilities[{number}].body.body.instructions[{number}].operation [lowering]",
       "semantic_fragments": [
@@ -3972,7 +3934,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::attackonly at abilities[{number}].changes[{number}] [engine:no restriction of the defenders]",
       "semantic_fragments": [
@@ -3995,7 +3957,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].ability.body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -4018,7 +3980,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4088,14 +4050,13 @@
         "program at abilities[{number}].ability [engine:another bound operand beside the captured card of an event]",
         "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]",
         "protection::players at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].grantkeyword.protection [engine:protection from a player]",
-        "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
-        "zonescope::shared at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]"
+        "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 34,
-      "complete_unlock_count": 30,
-      "score": 33442,
+      "blocked_count": 33,
+      "complete_unlock_count": 29,
+      "score": 32341,
       "blocked_cards": [
         {
           "name": "Aeon Engine",
@@ -4220,11 +4181,6 @@
         {
           "name": "Rayami, First of the Fallen",
           "oracle_id": "f196ae91-be5c-461b-a69f-aecb538923b4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Road of Return",
-          "oracle_id": "0007c283-5b7a-4c00-9ca1-b455c8dff8c3",
           "remaining_blocker_count": 0
         },
         {
@@ -4356,10 +4312,6 @@
         {
           "name": "Rayami, First of the Fallen",
           "oracle_id": "f196ae91-be5c-461b-a69f-aecb538923b4"
-        },
-        {
-          "name": "Road of Return",
-          "oracle_id": "0007c283-5b7a-4c00-9ca1-b455c8dff8c3"
         },
         {
           "name": "Sevinne, the Chronoclasm",

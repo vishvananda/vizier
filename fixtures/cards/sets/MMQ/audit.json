@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 313,
-    "unsupported": 22
+    "parsed": 314,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -182,31 +182,9 @@
     {
       "name": "Blood Oath",
       "oracle_id": "877c34ca-6eff-42ce-b4d7-8a2071d0290a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].operation.amount.multiply[{number}].countobjects.filter [engine:card type chosen by a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:card type choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Boa Constrictor",
@@ -3129,29 +3107,6 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].operation.amount.multiply[{number}].countobjects.filter [engine:card type chosen by a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Blood Oath",
-          "oracle_id": "877c34ca-6eff-42ce-b4d7-8a2071d0290a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes.characteristic.countobjects.zone.filter.allof[{number}] [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
         "ability:activated"
@@ -3173,7 +3128,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharesnamewithany at abilities[{number}].changes[{number}].castspell [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3196,7 +3151,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharesnamewithany at abilities[{number}].changes[{number}].playland.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3219,7 +3174,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.countobjects.zone.filter.allof[{number}].controlledby.defendingplayerof [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3242,7 +3197,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].countobjects.zone.filter.allof[{number}].controlledby.defendingplayerof [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3265,7 +3220,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:no record of the opposite creature of a block pair in this frame]",
       "semantic_fragments": [
@@ -3288,7 +3243,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -3311,7 +3266,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -3334,7 +3289,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3357,33 +3312,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:card type choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Blood Oath",
-          "oracle_id": "877c34ca-6eff-42ce-b4d7-8a2071d0290a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3409,7 +3338,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:protection from the source's chosen color in this position]",
       "semantic_fragments": [
@@ -3451,7 +3380,6 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this effect over several players]",
         "objectfilter::cardtype at abilities[{number}].event.objects [engine:trigger subscription that tests its subject with a predicate]",
         "objectfilter::cast at abilities[{number}].event.objects.allof[{number}] [engine:cast record of a permanent or a card]",
-        "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].operation.amount.multiply[{number}].countobjects.filter [engine:card type chosen by a resolution]",
         "objectfilter::chosen at abilities[{number}].changes.characteristic.countobjects.zone.filter.allof[{number}] [engine:choice that no single entry choice of the face makes]",
         "objectfilter::sharesnamewithany at abilities[{number}].changes[{number}].castspell [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::sharesnamewithany at abilities[{number}].changes[{number}].playland.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
@@ -3465,19 +3393,14 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 16,
+      "blocked_count": 15,
       "complete_unlock_count": 14,
-      "score": 15620,
+      "score": 15519,
       "blocked_cards": [
         {
           "name": "Bargaining Table",
           "oracle_id": "151d9035-c8e8-4794-8405-dc7744eb99a2",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Blood Oath",
-          "oracle_id": "877c34ca-6eff-42ce-b4d7-8a2071d0290a",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Caller of the Hunt",
@@ -3756,22 +3679,16 @@
       ],
       "ability_clauses": [
         "ability::casting at abilities[{number}] [engine:a value that the caster chooses as a casting cost]",
-        "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:card type choice during a resolution]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]"
       ],
       "likely_primitives": [
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 0,
-      "score": 303,
+      "score": 202,
       "blocked_cards": [
-        {
-          "name": "Blood Oath",
-          "oracle_id": "877c34ca-6eff-42ce-b4d7-8a2071d0290a",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Caller of the Hunt",
           "oracle_id": "2ad60059-7a29-40a8-b595-3932f1222d33",

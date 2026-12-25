@@ -8,8 +8,8 @@
   },
   "card_count": 193,
   "status_counts": {
-    "parsed": 170,
-    "unsupported": 23
+    "parsed": 171,
+    "unsupported": 22
   },
   "cards": [
     {
@@ -1242,19 +1242,9 @@
     {
       "name": "Spider-Verse",
       "oracle_id": "7ef7d902-1f05-40b3-8997-dec197b0b678",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:nested decision]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Spider-Woman, Stunning Savior",
@@ -2144,34 +2134,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:nested decision]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Spider-Verse",
-          "oracle_id": "7ef7d902-1f05-40b3-8997-dec197b0b678"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Spider-Verse",
-          "oracle_id": "7ef7d902-1f05-40b3-8997-dec197b0b678"
-        }
-      ]
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:another effect beside a copy of an observed spell]",
       "semantic_fragments": [
         "ability:activated"
@@ -2198,7 +2160,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.condition [engine:a static guard cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2221,7 +2183,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].intervening_if.anyof[{number}] [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -2244,7 +2206,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].ability.then[{number}].body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
       "semantic_fragments": [
@@ -2267,7 +2229,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::playernumber at abilities[{number}].ability.condition.anyof.left [engine:turns that a player began]",
       "semantic_fragments": [
@@ -2290,7 +2252,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].spells [engine:card type chosen by a resolution]",
       "semantic_fragments": [
@@ -2313,7 +2275,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].condition.allof.filter [engine:unread designation]",
       "semantic_fragments": [
@@ -2336,7 +2298,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2359,7 +2321,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:library move sequence across steps]",
       "semantic_fragments": [
@@ -2382,7 +2344,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
       "semantic_fragments": [
@@ -2408,7 +2370,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
       "semantic_fragments": [
@@ -2431,7 +2393,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2454,7 +2416,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -2507,14 +2469,13 @@
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
         "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
-        "program at abilities[{number}] [engine:nested decision]",
         "program at abilities[{number}].ability [engine:another effect beside a copy of an observed spell]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 19,
-      "complete_unlock_count": 18,
-      "score": 19925,
+      "blocked_count": 18,
+      "complete_unlock_count": 17,
+      "score": 18824,
       "blocked_cards": [
         {
           "name": "Arachne, Psionic Weaver",
@@ -2574,11 +2535,6 @@
         {
           "name": "Spider-Punk",
           "oracle_id": "03bf7a90-78c1-4e83-8553-e22d85e49876",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Spider-Verse",
-          "oracle_id": "7ef7d902-1f05-40b3-8997-dec197b0b678",
           "remaining_blocker_count": 0
         },
         {
@@ -2656,10 +2612,6 @@
         {
           "name": "Spider-Punk",
           "oracle_id": "03bf7a90-78c1-4e83-8553-e22d85e49876"
-        },
-        {
-          "name": "Spider-Verse",
-          "oracle_id": "7ef7d902-1f05-40b3-8997-dec197b0b678"
         },
         {
           "name": "Superior Foes of Spider-Man",

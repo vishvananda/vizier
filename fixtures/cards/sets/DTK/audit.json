@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 235,
-    "unsupported": 19
+    "parsed": 236,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -1058,19 +1058,9 @@
     {
       "name": "Living Lore",
       "oracle_id": "7c48c341-1d56-4210-9d86-181ebb206098",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lose Calm",
@@ -2288,34 +2278,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Living Lore",
-          "oracle_id": "7c48c341-1d56-4210-9d86-181ebb206098"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Living Lore",
-          "oracle_id": "7c48c341-1d56-4210-9d86-181ebb206098"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:part that a casting cost cannot take]",
       "semantic_fragments": [
         "ability:activated"
@@ -2357,7 +2319,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.anyof[{number}].filter [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -2388,7 +2350,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem static rule]",
       "semantic_fragments": [
@@ -2411,7 +2373,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::ascast at abilities[{number}].condition.anyof[{number}] [engine:no record of what was shown as a spell was cast]",
       "semantic_fragments": [
@@ -2434,7 +2396,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:an entry condition cannot read the entering permanent]",
       "semantic_fragments": [
@@ -2457,7 +2419,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
       "semantic_fragments": [
@@ -2480,7 +2442,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:face down entry by a resolving move]",
       "semantic_fragments": [
@@ -2503,7 +2465,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.object.objects [engine:fight event observer]",
       "semantic_fragments": [
@@ -2526,7 +2488,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].intervening_if.anyof[{number}].filter [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -2549,7 +2511,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::controlledby at abilities[{number}].ability.event.object.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -2572,7 +2534,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharesnamewithany at abilities[{number}].event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2595,7 +2557,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2618,7 +2580,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.affected.objects.one [engine:new object that a cost payment made]",
       "semantic_fragments": [
@@ -2641,7 +2603,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -2664,7 +2626,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2687,7 +2649,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger of a paid object]",
       "semantic_fragments": [
@@ -2710,7 +2672,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2733,7 +2695,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2756,7 +2718,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
       "semantic_fragments": [
@@ -2796,7 +2758,6 @@
         "costpart::repeated at abilities[{number}].ability.changes[{number}] [engine:this component in an added cost of a permission]",
         "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
         "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
-        "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:face down entry by a resolving move]",
         "objectfilter::allof at abilities[{number}].event.object.objects [engine:fight event observer]",
@@ -2816,9 +2777,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 18,
-      "complete_unlock_count": 17,
-      "score": 18824,
+      "blocked_count": 17,
+      "complete_unlock_count": 16,
+      "score": 17723,
       "blocked_cards": [
         {
           "name": "Deathmist Raptor",
@@ -2858,11 +2819,6 @@
         {
           "name": "Gate Smasher",
           "oracle_id": "3425598f-d51c-4f92-8fda-42e96e4c537a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Living Lore",
-          "oracle_id": "7c48c341-1d56-4210-9d86-181ebb206098",
           "remaining_blocker_count": 0
         },
         {
@@ -2943,10 +2899,6 @@
         {
           "name": "Gate Smasher",
           "oracle_id": "3425598f-d51c-4f92-8fda-42e96e4c537a"
-        },
-        {
-          "name": "Living Lore",
-          "oracle_id": "7c48c341-1d56-4210-9d86-181ebb206098"
         },
         {
           "name": "Narset Transcendent",

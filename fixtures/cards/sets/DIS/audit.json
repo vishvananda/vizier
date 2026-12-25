@@ -8,8 +8,8 @@
   },
   "card_count": 180,
   "status_counts": {
-    "parsed": 159,
-    "unsupported": 21
+    "parsed": 162,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -373,31 +373,9 @@
     {
       "name": "Fertile Imagination",
       "oracle_id": "8808595b-5d77-4382-ae1e-9609e1da65ef",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.multiply[{number}].countobjects.zone.filter [engine:card type chosen by a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:card type choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Flame-Kin War Scout",
@@ -591,19 +569,9 @@
     {
       "name": "Isperia the Inscrutable",
       "oracle_id": "7aa39b85-6646-4365-99c3-9de31ab0594f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].condition.left.countobjects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Jagged Poppet",
@@ -1526,40 +1494,9 @@
     {
       "name": "Vigean Intuition",
       "oracle_id": "0be157fa-b2d3-415e-acb0-173fd1603fde",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].operation.objects.filter [engine:card type chosen by a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:card type choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vision Skeins",
@@ -1684,34 +1621,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].condition.left.countobjects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Isperia the Inscrutable",
-          "oracle_id": "7aa39b85-6646-4365-99c3-9de31ab0594f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Isperia the Inscrutable",
-          "oracle_id": "7aa39b85-6646-4365-99c3-9de31ab0594f"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:card of a random discard cost]",
       "semantic_fragments": [
         "ability:activated",
@@ -1743,7 +1652,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1771,7 +1680,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
       "semantic_fragments": [
@@ -1802,7 +1711,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
       "semantic_fragments": [
@@ -1837,7 +1746,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:token that enters blocking]",
       "semantic_fragments": [
@@ -1872,7 +1781,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].operation [engine:choice of several cards outside the game]",
       "semantic_fragments": [
@@ -1900,7 +1809,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
       "semantic_fragments": [
@@ -1931,7 +1840,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -1959,7 +1868,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of this life gain for these players]",
       "semantic_fragments": [
@@ -1987,7 +1896,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::attackdrags at abilities[{number}].changes[{number}].rule [engine:attack requirement that another attacker creates]",
       "semantic_fragments": [
@@ -2018,7 +1927,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability.ability [engine:a forecast cost beyond mana and the reveal]",
       "semantic_fragments": [
@@ -2046,37 +1955,7 @@
       ]
     },
     {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:card type choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Fertile Imagination",
-          "oracle_id": "8808595b-5d77-4382-ae1e-9609e1da65ef"
-        },
-        {
-          "name": "Vigean Intuition",
-          "oracle_id": "0be157fa-b2d3-415e-acb0-173fd1603fde"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::statewithplayer at abilities[{number}].event [engine:state trigger that captures a player]",
       "semantic_fragments": [
@@ -2099,7 +1978,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2122,7 +2001,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2145,7 +2024,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::attachedto at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:object that any permanent is attached to]",
       "semantic_fragments": [
@@ -2171,53 +2050,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].operation.objects.filter [engine:card type chosen by a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Vigean Intuition",
-          "oracle_id": "0be157fa-b2d3-415e-acb0-173fd1603fde"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.multiply[{number}].countobjects.zone.filter [engine:card type chosen by a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fertile Imagination",
-          "oracle_id": "8808595b-5d77-4382-ae1e-9609e1da65ef"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:kind of the activated abilities of an object]",
       "semantic_fragments": [
@@ -2243,7 +2076,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:whether an object has an activated ability]",
       "semantic_fragments": [
@@ -2269,7 +2102,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -2292,7 +2125,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -2315,7 +2148,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby.controllerof [engine:attached permanent of one of several targets or after a step]",
       "semantic_fragments": [
@@ -2341,7 +2174,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:attached permanent as an operand of this test]",
       "semantic_fragments": [
@@ -2364,7 +2197,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2387,7 +2220,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.attachments.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2413,7 +2246,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2439,7 +2272,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2462,30 +2295,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Vigean Intuition",
-          "oracle_id": "0be157fa-b2d3-415e-acb0-173fd1603fde"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
       "semantic_fragments": [
@@ -2508,7 +2318,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2543,16 +2353,12 @@
         "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
         "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
         "manaproduction::manacostof at abilities[{number}].ability.body.instructions[{number}].operation.mana [engine:mana production of this kind]",
-        "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].operation.objects.filter [engine:card type chosen by a resolution]",
-        "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.multiply[{number}].countobjects.zone.filter [engine:card type chosen by a resolution]",
-        "objectfilter::chosen at abilities[{number}].body.instructions[{number}].condition.left.countobjects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
         "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
         "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
         "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:attached permanent as an operand of this test]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
         "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:selection that no choice of this program records]",
         "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:selection that no choice of this program records]",
-        "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
         "operation::withselections at abilities[{number}].body.instructions[{number}].operation [engine:choice of several cards outside the game]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
@@ -2561,9 +2367,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 14,
-      "complete_unlock_count": 11,
-      "score": 12420,
+      "blocked_count": 11,
+      "complete_unlock_count": 10,
+      "score": 11116,
       "blocked_cards": [
         {
           "name": "Bronze Bombshell",
@@ -2576,18 +2382,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Fertile Imagination",
-          "oracle_id": "8808595b-5d77-4382-ae1e-9609e1da65ef",
-          "remaining_blocker_count": 1
-        },
-        {
           "name": "Hit // Run",
           "oracle_id": "2554a591-8592-4a9f-a4dc-eb9a7e6dc3eb",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Isperia the Inscrutable",
-          "oracle_id": "7aa39b85-6646-4365-99c3-9de31ab0594f",
           "remaining_blocker_count": 0
         },
         {
@@ -2629,11 +2425,6 @@
           "name": "Swift Silence",
           "oracle_id": "ec45caf7-2051-463d-bf70-3dda671d6ce2",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Vigean Intuition",
-          "oracle_id": "0be157fa-b2d3-415e-acb0-173fd1603fde",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -2648,10 +2439,6 @@
         {
           "name": "Hit // Run",
           "oracle_id": "2554a591-8592-4a9f-a4dc-eb9a7e6dc3eb"
-        },
-        {
-          "name": "Isperia the Inscrutable",
-          "oracle_id": "7aa39b85-6646-4365-99c3-9de31ab0594f"
         },
         {
           "name": "Odds // Ends",
@@ -2848,36 +2635,6 @@
           "oracle_id": "819a7235-b61a-49d7-a0ad-3d8bbf83091e"
         }
       ]
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:card type choice during a resolution]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 201,
-      "blocked_cards": [
-        {
-          "name": "Fertile Imagination",
-          "oracle_id": "8808595b-5d77-4382-ae1e-9609e1da65ef",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Vigean Intuition",
-          "oracle_id": "0be157fa-b2d3-415e-acb0-173fd1603fde",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

@@ -1715,18 +1715,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:card type choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -3013,6 +3001,34 @@
     {
       "rank": 14,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.filter [engine:card type chosen by a resolution]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Pippin, Guard of the Citadel",
+          "oracle_id": "25afddd2-6e48-4742-b34e-e3b5def7c0fd"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Pippin, Guard of the Citadel",
+          "oracle_id": "25afddd2-6e48-4742-b34e-e3b5def7c0fd"
+        }
+      ]
+    },
+    {
+      "rank": 15,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:combat, noncombat or excess damage record]",
       "semantic_fragments": [
         "ability:activated",
@@ -3044,7 +3060,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::not at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
       "semantic_fragments": [
@@ -3072,7 +3088,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -3100,7 +3116,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -3128,7 +3144,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:giving one more counter of each kind that a recipient has]",
       "semantic_fragments": [
@@ -3156,7 +3172,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:value of the first ability]",
       "semantic_fragments": [
@@ -3184,7 +3200,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].then[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
       "semantic_fragments": [
@@ -3212,7 +3228,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
       "semantic_fragments": [
@@ -3240,7 +3256,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:choice beside a resolution object choice]",
       "semantic_fragments": [
@@ -3268,7 +3284,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}].ability.changes[{number}].grantability [engine:no replacement of this untap]",
       "semantic_fragments": [
@@ -3301,7 +3317,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].condition [engine:last known state]",
       "semantic_fragments": [
@@ -3324,7 +3340,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from an earlier instruction]",
       "semantic_fragments": [
@@ -3350,7 +3366,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from the triggering event]",
       "semantic_fragments": [
@@ -3371,29 +3387,6 @@
         {
           "name": "Saruman of Many Colors",
           "oracle_id": "c2d04138-cc17-4dd0-9a4c-9c87df72ed01"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.filter [engine:card type chosen by a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Pippin, Guard of the Citadel",
-          "oracle_id": "25afddd2-6e48-4742-b34e-e3b5def7c0fd"
         }
       ],
       "unlocked_cards": []
@@ -3812,32 +3805,6 @@
     {
       "rank": 45,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:card type choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Pippin, Guard of the Citadel",
-          "oracle_id": "25afddd2-6e48-4742-b34e-e3b5def7c0fd"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 46,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
         "ability:activated",
@@ -3862,7 +3829,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:choice of a described set during a resolution]",
       "semantic_fragments": [
@@ -3888,7 +3855,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3914,7 +3881,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyeach at abilities[{number}].body.instructions[{number}].operation [engine:no copy of each of several objects that are chosen at resolution]",
       "semantic_fragments": [
@@ -3937,7 +3904,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which counters to move]",
       "semantic_fragments": [
@@ -3960,7 +3927,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:counters moved as a payment]",
       "semantic_fragments": [
@@ -3983,7 +3950,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::piles at abilities[{number}].body.instructions[{number}].operation [engine:no record of the chosen opponent]",
       "semantic_fragments": [
@@ -4006,7 +3973,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::chosen at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].condition.left [engine:record of a player chosen as an ability resolved]",
       "semantic_fragments": [
@@ -4029,7 +3996,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::chosen at abilities[{number}].body.instructions[{number}].operation.event.turn [engine:opponent chosen as the source entered, in an event]",
       "semantic_fragments": [
@@ -4052,7 +4019,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
       "semantic_fragments": [
@@ -4125,8 +4092,8 @@
       "likely_primitives": [],
       "provisional_route": "D",
       "blocked_count": 32,
-      "complete_unlock_count": 25,
-      "score": 28239,
+      "complete_unlock_count": 26,
+      "score": 29239,
       "blocked_cards": [
         {
           "name": "Aragorn, Company Leader",
@@ -4231,7 +4198,7 @@
         {
           "name": "Pippin, Guard of the Citadel",
           "oracle_id": "25afddd2-6e48-4742-b34e-e3b5def7c0fd",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Rise of the Witch-king",
@@ -4359,6 +4326,10 @@
           "oracle_id": "08f17ebc-c0fd-493f-84b3-e9250694543e"
         },
         {
+          "name": "Pippin, Guard of the Citadel",
+          "oracle_id": "25afddd2-6e48-4742-b34e-e3b5def7c0fd"
+        },
+        {
           "name": "Rise of the Witch-king",
           "oracle_id": "3c86541c-3601-4a38-8872-39705e41303a"
         },
@@ -4451,7 +4422,6 @@
         "instruction::chooseone at abilities[{number}].body.instructions[{number}] [engine:no offer of only the possible options of a resolution choice]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
         "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]",
-        "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:card type choice during a resolution]",
         "operation::choosevalue at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:choice of a described set during a resolution]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]"
@@ -4460,9 +4430,9 @@
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 6,
+      "blocked_count": 5,
       "complete_unlock_count": 1,
-      "score": 1607,
+      "score": 1506,
       "blocked_cards": [
         {
           "name": "Gollum, Scheming Guide",
@@ -4483,11 +4453,6 @@
           "name": "Nimble Hobbit",
           "oracle_id": "547da0ef-f1e1-4b04-ba83-4845552b0dc4",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Pippin, Guard of the Citadel",
-          "oracle_id": "25afddd2-6e48-4742-b34e-e3b5def7c0fd",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Sauron's Ransom",

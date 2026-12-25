@@ -8,8 +8,8 @@
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 254,
-    "unsupported": 22
+    "parsed": 256,
+    "unsupported": 20
   },
   "cards": [
     {
@@ -442,22 +442,9 @@
     {
       "name": "Daretti, Rocketeer Engineer",
       "oracle_id": "0eb1d539-6301-46b0-903e-487eda34253f",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Daring Mechanic",
@@ -649,7 +636,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::state at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}] [engine:object with no abilities]",
+          "ability_clause": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter [engine:fact that a card outside the battlefield does not hold]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1623,34 +1610,9 @@
     {
       "name": "Rise from the Wreck",
       "oracle_id": "8eeb83b4-dca1-497e-a6b7-0485807aeef3",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::state at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:object with no abilities]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.anyof[{number}] [engine:one object of a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Risen Necroregent",
@@ -2586,37 +2548,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Daretti, Rocketeer Engineer",
-          "oracle_id": "0eb1d539-6301-46b0-903e-487eda34253f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Daretti, Rocketeer Engineer",
-          "oracle_id": "0eb1d539-6301-46b0-903e-487eda34253f"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
         "ability:activated",
@@ -2647,7 +2578,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].then[{number}].changes[{number}].rule [engine:attack prohibition on the affected object]",
       "semantic_fragments": [
@@ -2675,7 +2606,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
       "semantic_fragments": [
@@ -2702,7 +2633,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -2729,7 +2660,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
       "semantic_fragments": [
@@ -2756,7 +2687,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].condition.allof.not [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -2779,7 +2710,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::searched at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
       "semantic_fragments": [
@@ -2802,7 +2733,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:record of the x of an activated ability]",
       "semantic_fragments": [
@@ -2820,6 +2751,29 @@
         {
           "name": "Valor's Flagship",
           "oracle_id": "a3023de2-61e7-4f46-aa4a-09d08ee7d939"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 17,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter [engine:fact that a card outside the battlefield does not hold]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Fang-Druid Summoner",
+          "oracle_id": "1a9bfe76-6c74-4393-b04e-461422a29ddb"
         }
       ],
       "unlocked_cards": []
@@ -2876,55 +2830,6 @@
     {
       "rank": 20,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::state at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:object with no abilities]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rise from the Wreck",
-          "oracle_id": "8eeb83b4-dca1-497e-a6b7-0485807aeef3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::state at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}] [engine:object with no abilities]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fang-Druid Summoner",
-          "oracle_id": "1a9bfe76-6c74-4393-b04e-461422a29ddb"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
         "ability:activated"
@@ -2946,7 +2851,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2972,33 +2877,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.anyof[{number}] [engine:one object of a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Rise from the Wreck",
-          "oracle_id": "8eeb83b4-dca1-497e-a6b7-0485807aeef3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -3021,7 +2900,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3044,7 +2923,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3070,7 +2949,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -3093,7 +2972,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -3116,7 +2995,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::controllerof at abilities[{number}].body.instructions[{number}].operation [engine:private view by a player who is not the controller]",
       "semantic_fragments": [
@@ -3139,7 +3018,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3162,7 +3041,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].event.spells.ownedby [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3185,7 +3064,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].then[{number}].changes[{number}] [engine:activation limit of these abilities]",
       "semantic_fragments": [
@@ -3208,7 +3087,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
       "semantic_fragments": [
@@ -3231,7 +3110,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].affected.objects.zone.filter [engine:a filter atom for an attack on one of several players]",
       "semantic_fragments": [
@@ -3254,7 +3133,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -3280,7 +3159,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -3321,8 +3200,8 @@
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
         "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.destination [engine:order of several cards at one library depth]",
+        "objectfilter::allof at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter [engine:fact that a card outside the battlefield does not hold]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.abilities [engine:keyword of an observed activated ability]",
-        "objectfilter::state at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}] [engine:object with no abilities]",
         "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects [engine:action on move arrivals that no receipt holds]",
@@ -3507,61 +3386,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "expr::eventactivationx at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
-        "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-        "objectfilter::state at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:object with no abilities]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.anyof[{number}] [engine:one object of a group of targets]",
-        "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
-        "program at abilities[{number}] [engine:a payment during resolution beside these targets]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 4,
-      "complete_unlock_count": 2,
-      "score": 2407,
-      "blocked_cards": [
-        {
-          "name": "Daretti, Rocketeer Engineer",
-          "oracle_id": "0eb1d539-6301-46b0-903e-487eda34253f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mimeoplasm, Revered One",
-          "oracle_id": "2b8c2882-dbca-466a-a0af-dd1d65edfe7c",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Rise from the Wreck",
-          "oracle_id": "8eeb83b4-dca1-497e-a6b7-0485807aeef3",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Webstrike Elite",
-          "oracle_id": "48a1d55e-0b71-4724-ab2a-6d2c87e86b5b",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Daretti, Rocketeer Engineer",
-          "oracle_id": "0eb1d539-6301-46b0-903e-487eda34253f"
-        },
-        {
-          "name": "Rise from the Wreck",
-          "oracle_id": "8eeb83b4-dca1-497e-a6b7-0485807aeef3"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
@@ -3589,7 +3413,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"
@@ -3618,6 +3442,39 @@
           "oracle_id": "899007b5-6a07-4491-9104-bb537106b07d"
         }
       ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "expr::eventactivationx at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
+        "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
+        "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "score": 204,
+      "blocked_cards": [
+        {
+          "name": "Mimeoplasm, Revered One",
+          "oracle_id": "2b8c2882-dbca-466a-a0af-dd1d65edfe7c",
+          "remaining_blocker_count": 2
+        },
+        {
+          "name": "Webstrike Elite",
+          "oracle_id": "48a1d55e-0b71-4724-ab2a-6d2c87e86b5b",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
     }
   ]
 }

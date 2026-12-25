@@ -8,8 +8,8 @@
   },
   "card_count": 249,
   "status_counts": {
-    "parsed": 240,
-    "unsupported": 9
+    "parsed": 241,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -204,19 +204,9 @@
     {
       "name": "Cabal Therapy",
       "oracle_id": "018107d1-ebf7-4657-bc91-c8374af55cc5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Calciderm",
@@ -2023,34 +2013,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Cabal Therapy",
-          "oracle_id": "018107d1-ebf7-4657-bc91-c8374af55cc5"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Cabal Therapy",
-          "oracle_id": "018107d1-ebf7-4657-bc91-c8374af55cc5"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:one change for a spell or a permanent]",
       "semantic_fragments": [
         "ability:activated"
@@ -2077,7 +2039,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -2100,7 +2062,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelltargeting at abilities[{number}].abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
       "semantic_fragments": [
@@ -2126,7 +2088,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
       "semantic_fragments": [
@@ -2149,7 +2111,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recipientobject at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:the damaged object at its observer]",
       "semantic_fragments": [
@@ -2177,7 +2139,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -2200,7 +2162,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
       "semantic_fragments": [
@@ -2226,7 +2188,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -2261,22 +2223,16 @@
         "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
-        "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
         "objectset::eventgroup at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:one change for a spell or a permanent]",
         "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 5,
-      "score": 5809,
+      "blocked_count": 7,
+      "complete_unlock_count": 4,
+      "score": 4708,
       "blocked_cards": [
-        {
-          "name": "Cabal Therapy",
-          "oracle_id": "018107d1-ebf7-4657-bc91-c8374af55cc5",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Carbonize",
           "oracle_id": "a32795a2-a965-4a85-9944-fd9eed464e65",
@@ -2314,10 +2270,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Cabal Therapy",
-          "oracle_id": "018107d1-ebf7-4657-bc91-c8374af55cc5"
-        },
         {
           "name": "Diminishing Returns",
           "oracle_id": "f9b02a7c-c122-4282-90e2-81fcfa663193"

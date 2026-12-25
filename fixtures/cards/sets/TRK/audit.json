@@ -8,8 +8,8 @@
   },
   "card_count": 311,
   "status_counts": {
-    "parsed": 277,
-    "unsupported": 34
+    "parsed": 278,
+    "unsupported": 33
   },
   "cards": [
     {
@@ -2501,23 +2501,9 @@
     {
       "name": "Warp Speed",
       "oracle_id": "5a824931-2b65-42b1-8653-d4313a6693d2",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Watery Grave",
@@ -3262,38 +3248,6 @@
     {
       "rank": 24,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Warp Speed",
-          "oracle_id": "5a824931-2b65-42b1-8653-d4313a6693d2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Warp Speed",
-          "oracle_id": "5a824931-2b65-42b1-8653-d4313a6693d2"
-        }
-      ]
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
         "ability:activated",
@@ -3324,7 +3278,7 @@
       ]
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::counters at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of counter placement]",
       "semantic_fragments": [
@@ -3352,7 +3306,7 @@
       ]
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}] [engine:no replacement of this destruction]",
       "semantic_fragments": [
@@ -3380,7 +3334,7 @@
       ]
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:beam up prohibition]",
       "semantic_fragments": [
@@ -3408,7 +3362,7 @@
       ]
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].ability.event.spells.test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -3439,7 +3393,7 @@
       ]
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countdistinct at abilities[{number}].ability.body.instructions[{number}] [engine:computed number of copies of a card]",
       "semantic_fragments": [
@@ -3462,7 +3416,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:record of this event]",
       "semantic_fragments": [
@@ -3485,7 +3439,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -3508,7 +3462,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::abilityof at abilities[{number}].event.events[{number}].abilities [engine:test of the source of an observed activation]",
       "semantic_fragments": [
@@ -3531,7 +3485,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].filter [engine:affinity that tests each permanent with a predicate]",
       "semantic_fragments": [
@@ -3554,7 +3508,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -3577,7 +3531,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
       "semantic_fragments": [
@@ -3600,7 +3554,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::acting at abilities[{number}].ability.body.instructions[{number}].operation.amount.event.one [engine:record of the player who acted]",
       "semantic_fragments": [
@@ -3623,7 +3577,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3646,7 +3600,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
       "semantic_fragments": [
@@ -4016,47 +3970,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
-        "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
-      "blocked_cards": [
-        {
-          "name": "Kira Nerys, Firebrand",
-          "oracle_id": "ff9f5bbb-43c4-481e-9bd7-db9f246355ae",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Warp Speed",
-          "oracle_id": "5a824931-2b65-42b1-8653-d4313a6693d2",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kira Nerys, Firebrand",
-          "oracle_id": "ff9f5bbb-43c4-481e-9bd7-db9f246355ae"
-        },
-        {
-          "name": "Warp Speed",
-          "oracle_id": "5a824931-2b65-42b1-8653-d4313a6693d2"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:sacrifice"
       ],
       "ability_clauses": [
@@ -4081,6 +3994,37 @@
         {
           "name": "Quark, Humble Proprietor",
           "oracle_id": "61703e94-cb57-44d8-b37b-7b14b3cfd86d"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "proposal:tap-state"
+      ],
+      "ability_clauses": [
+        "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]"
+      ],
+      "likely_primitives": [
+        "ActionKind::SetObjectTapped",
+        "ProposalKind::TapState"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Kira Nerys, Firebrand",
+          "oracle_id": "ff9f5bbb-43c4-481e-9bd7-db9f246355ae",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Kira Nerys, Firebrand",
+          "oracle_id": "ff9f5bbb-43c4-481e-9bd7-db9f246355ae"
         }
       ]
     },

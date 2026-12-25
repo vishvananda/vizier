@@ -8,8 +8,8 @@
   },
   "card_count": 144,
   "status_counts": {
-    "parsed": 126,
-    "unsupported": 18
+    "parsed": 128,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -778,19 +778,9 @@
     {
       "name": "Neyali, Suns' Vanguard",
       "oracle_id": "4012b400-7dcd-43d6-8806-39a3cb743d8f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Night's Whisper",
@@ -895,28 +885,9 @@
     {
       "name": "Phyresis Outbreak",
       "oracle_id": "47148b5d-3850-4614-822e-6ef2755996f8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}].recipients.one.controllerof [engine:each affected object as an operand]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].recipients.one.controllerof [engine:each affected object as an operand]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Phyrexian Rebirth",
@@ -1155,7 +1126,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::anyzone at abilities[{number}].changes[{number}].power.objects [engine:cards in every zone]",
+          "ability_clause": "expr::aggregate at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1164,7 +1135,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::anyzone at abilities[{number}].changes[{number}].toughness.objects [engine:cards in every zone]",
+          "ability_clause": "expr::aggregate at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1482,34 +1453,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Neyali, Suns' Vanguard",
-          "oracle_id": "4012b400-7dcd-43d6-8806-39a3cb743d8f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Neyali, Suns' Vanguard",
-          "oracle_id": "4012b400-7dcd-43d6-8806-39a3cb743d8f"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission that a resolution makes]",
       "semantic_fragments": [
         "ability:activated"
@@ -1536,7 +1479,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:a filter atom for an attack on one of several players]",
       "semantic_fragments": [
@@ -1564,7 +1507,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -1595,7 +1538,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:combat cost in other than generic mana]",
       "semantic_fragments": [
@@ -1623,7 +1566,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].cost.parts[{number}] [engine:a cost part that moves a spell]",
       "semantic_fragments": [
@@ -1646,7 +1589,53 @@
       "unlocked_cards": []
     },
     {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::aggregate at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Tangleweave Armor",
+          "oracle_id": "b9cec31a-9891-414f-b528-954612168832"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
       "rank": 14,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::aggregate at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Tangleweave Armor",
+          "oracle_id": "b9cec31a-9891-414f-b528-954612168832"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.filter.test.value.add[{number}] [engine:no record of the activation cost object after its payment]",
       "semantic_fragments": [
@@ -1669,7 +1658,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of this operation over several players]",
       "semantic_fragments": [
@@ -1692,53 +1681,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}].recipients.one.controllerof [engine:each affected object as an operand]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Phyresis Outbreak",
-          "oracle_id": "47148b5d-3850-4614-822e-6ef2755996f8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].recipients.one.controllerof [engine:each affected object as an operand]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Phyresis Outbreak",
-          "oracle_id": "47148b5d-3850-4614-822e-6ef2755996f8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -1761,53 +1704,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::anyzone at abilities[{number}].changes[{number}].power.objects [engine:cards in every zone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tangleweave Armor",
-          "oracle_id": "b9cec31a-9891-414f-b528-954612168832"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::anyzone at abilities[{number}].changes[{number}].toughness.objects [engine:cards in every zone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tangleweave Armor",
-          "oracle_id": "b9cec31a-9891-414f-b528-954612168832"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -1830,7 +1727,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1853,7 +1750,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -1879,7 +1776,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
       "semantic_fragments": [
@@ -1902,7 +1799,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].ownedby [engine:object predicate for this set of owners]",
       "semantic_fragments": [
@@ -1928,7 +1825,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -1960,23 +1857,20 @@
       "ability_clauses": [
         "costpart::move at abilities[{number}].cost.parts[{number}] [engine:a cost part that moves a spell]",
         "eventspec::batch at abilities[{number}].event [engine:an attacker that a counted declaration must include]",
+        "expr::aggregate at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
+        "expr::aggregate at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.filter.test.value.add[{number}] [engine:no record of the activation cost object after its payment]",
         "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of this operation over several players]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
         "objectfilter::not at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-        "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}].recipients.one.controllerof [engine:each affected object as an operand]",
-        "objectref::affected at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].recipients.one.controllerof [engine:each affected object as an operand]",
         "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:object of an instruction that records no receipt]",
-        "objectset::anyzone at abilities[{number}].changes[{number}].power.objects [engine:cards in every zone]",
-        "objectset::anyzone at abilities[{number}].changes[{number}].toughness.objects [engine:cards in every zone]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::attacheach at abilities[{number}].body.instructions[{number}].operation [engine:a choice for each attachment host]",
         "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
         "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission that a resolution makes]",
         "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:a filter atom for an attack on one of several players]",
         "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:combat cost in other than generic mana]",
@@ -1984,9 +1878,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 16,
-      "complete_unlock_count": 16,
-      "score": 17623,
+      "blocked_count": 14,
+      "complete_unlock_count": 14,
+      "score": 15420,
       "blocked_cards": [
         {
           "name": "Chiss-Goria, Forge Tyrant",
@@ -2024,11 +1918,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Neyali, Suns' Vanguard",
-          "oracle_id": "4012b400-7dcd-43d6-8806-39a3cb743d8f",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Norn's Annex",
           "oracle_id": "9a1fbe72-4a17-42be-8e23-d7d30a5e59c1",
           "remaining_blocker_count": 0
@@ -2041,11 +1930,6 @@
         {
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Phyresis Outbreak",
-          "oracle_id": "47148b5d-3850-4614-822e-6ef2755996f8",
           "remaining_blocker_count": 0
         },
         {
@@ -2099,10 +1983,6 @@
           "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845"
         },
         {
-          "name": "Neyali, Suns' Vanguard",
-          "oracle_id": "4012b400-7dcd-43d6-8806-39a3cb743d8f"
-        },
-        {
           "name": "Norn's Annex",
           "oracle_id": "9a1fbe72-4a17-42be-8e23-d7d30a5e59c1"
         },
@@ -2113,10 +1993,6 @@
         {
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
-        },
-        {
-          "name": "Phyresis Outbreak",
-          "oracle_id": "47148b5d-3850-4614-822e-6ef2755996f8"
         },
         {
           "name": "Roar of Resistance",

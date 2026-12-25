@@ -8,8 +8,8 @@
   },
   "card_count": 281,
   "status_counts": {
-    "parsed": 259,
-    "unsupported": 22
+    "parsed": 260,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -593,31 +593,9 @@
     {
       "name": "Expel the Interlopers",
       "oracle_id": "744b7e93-c893-4770-a3bb-6a45b7f8e4f7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Experimental Confectioner",
@@ -2646,29 +2624,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Expel the Interlopers",
-          "oracle_id": "744b7e93-c893-4770-a3bb-6a45b7f8e4f7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
         "ability:activated"
@@ -2690,7 +2645,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].intervening_if.left [engine:record of this event]",
       "semantic_fragments": [
@@ -2713,7 +2668,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].event.events[{number}].zonechange.objects.allof[{number}] [engine:cast record of a permanent or a card]",
       "semantic_fragments": [
@@ -2736,7 +2691,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2762,7 +2717,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::onstack at abilities[{number}].event.sources.allof[{number}] [engine:kind of a spell or ability on the stack as a filter]",
       "semantic_fragments": [
@@ -2785,7 +2740,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharesnamewithanother at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2811,7 +2766,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharesnamewithany at abilities[{number}].ability.chapters[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2837,7 +2792,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetsany at abilities[{number}].event.sources.allof[{number}] [engine:targets of an object that is not on the stack]",
       "semantic_fragments": [
@@ -2863,7 +2818,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:card that a move put into a hidden zone or exiled face down]",
       "semantic_fragments": [
@@ -2891,7 +2846,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards.one [engine:card that a move put into a hidden zone or exiled face down]",
       "semantic_fragments": [
@@ -2919,7 +2874,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2945,7 +2900,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2971,7 +2926,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.sources.zone.filter.anyof[{number}] [engine:one object of a group of targets]",
       "semantic_fragments": [
@@ -2997,7 +2952,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3023,7 +2978,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].condition.left.countobjects.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3051,33 +3006,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Expel the Interlopers",
-          "oracle_id": "744b7e93-c893-4770-a3bb-6a45b7f8e4f7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
       "semantic_fragments": [
@@ -3100,7 +3029,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::bound at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.ownedby [engine:the player of a loop outside its visit]",
       "semantic_fragments": [
@@ -3123,7 +3052,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3146,7 +3075,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spendmanaas at abilities[{number}].changes[{number}].on [engine:mana spending rule for some payments only]",
       "semantic_fragments": [
@@ -3169,7 +3098,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -3192,7 +3121,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -3215,7 +3144,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -3241,7 +3170,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].event.spells.anyof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -3277,7 +3206,6 @@
         "ability::conditional at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
         "activationcostchange::reducex at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
         "condition::compare at abilities[{number}].condition [engine:a static guard cannot read this while layers apply]",
-        "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].intervening_if.left [engine:record of this event]",
         "instruction::foreachobject at abilities[{number}].ability.body.instructions[{number}] [engine:steps for each object]",
@@ -3297,9 +3225,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 17,
+      "blocked_count": 16,
       "complete_unlock_count": 14,
-      "score": 15720,
+      "score": 15619,
       "blocked_cards": [
         {
           "name": "Agatha of the Vile Cauldron",
@@ -3330,11 +3258,6 @@
           "name": "Eriette of the Charmed Apple",
           "oracle_id": "f43f5855-f297-4433-984b-18263b734cfc",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Expel the Interlopers",
-          "oracle_id": "744b7e93-c893-4770-a3bb-6a45b7f8e4f7",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Extraordinary Journey",
@@ -3572,31 +3495,6 @@
           "name": "Yenna, Redtooth Regent",
           "oracle_id": "0adede77-5181-4190-8066-4797cefe0189",
           "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Expel the Interlopers",
-          "oracle_id": "744b7e93-c893-4770-a3bb-6a45b7f8e4f7",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

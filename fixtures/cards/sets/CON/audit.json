@@ -8,8 +8,8 @@
   },
   "card_count": 145,
   "status_counts": {
-    "parsed": 141,
-    "unsupported": 4
+    "parsed": 142,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -676,28 +676,9 @@
     {
       "name": "Progenitus",
       "oracle_id": "2d7e00b6-12f0-4b03-82a6-50e3d1b5395e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Quenchable Fire",
@@ -1163,52 +1144,6 @@
           "oracle_id": "d2eeb1eb-38c0-4b76-ad96-a53b6bdc00e1"
         }
       ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Progenitus",
-          "oracle_id": "2d7e00b6-12f0-4b03-82a6-50e3d1b5395e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Progenitus",
-          "oracle_id": "2d7e00b6-12f0-4b03-82a6-50e3d1b5395e"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1219,24 +1154,17 @@
       ],
       "ability_clauses": [
         "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:record of devoured creatures]",
-        "objectfilter::state at abilities[{number}].condition.filter [engine:object history]",
-        "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
-        "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]"
+        "objectfilter::state at abilities[{number}].condition.filter [engine:object history]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "score": 3304,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
       "blocked_cards": [
         {
           "name": "Hellkite Hatchling",
           "oracle_id": "17b1094f-be67-465c-a91e-4010113bb352",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Progenitus",
-          "oracle_id": "2d7e00b6-12f0-4b03-82a6-50e3d1b5395e",
           "remaining_blocker_count": 0
         },
         {
@@ -1249,10 +1177,6 @@
         {
           "name": "Hellkite Hatchling",
           "oracle_id": "17b1094f-be67-465c-a91e-4010113bb352"
-        },
-        {
-          "name": "Progenitus",
-          "oracle_id": "2d7e00b6-12f0-4b03-82a6-50e3d1b5395e"
         },
         {
           "name": "Voracious Dragon",

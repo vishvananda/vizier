@@ -8,8 +8,8 @@
   },
   "card_count": 373,
   "status_counts": {
-    "parsed": 329,
-    "unsupported": 44
+    "parsed": 332,
+    "unsupported": 41
   },
   "cards": [
     {
@@ -494,19 +494,9 @@
     {
       "name": "Command Beacon",
       "oracle_id": "7e8c2a18-e404-40ff-a9e0-ec3eeb6d576e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Command Tower",
@@ -854,31 +844,9 @@
     {
       "name": "Expel the Interlopers",
       "oracle_id": "744b7e93-c893-4770-a3bb-6a45b7f8e4f7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Expressive Iteration",
@@ -1398,19 +1366,9 @@
     {
       "name": "Junji, the Midnight Sky",
       "oracle_id": "78a48f4e-ba4c-4d8d-938a-9ddb342a885b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::opponentsof at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Karplusan Forest",
@@ -3994,34 +3952,6 @@
     {
       "rank": 26,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::opponentsof at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Junji, the Midnight Sky",
-          "oracle_id": "78a48f4e-ba4c-4d8d-938a-9ddb342a885b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Junji, the Midnight Sky",
-          "oracle_id": "78a48f4e-ba4c-4d8d-938a-9ddb342a885b"
-        }
-      ]
-    },
-    {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
       "semantic_fragments": [
         "ability:activated"
@@ -4048,7 +3978,7 @@
       ]
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body [engine:voting continuation]",
       "semantic_fragments": [
@@ -4076,7 +4006,7 @@
       ]
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:spell copy within a sequence]",
       "semantic_fragments": [
@@ -4104,7 +4034,7 @@
       ]
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::exiledcount at abilities[{number}].intervening_if.filter.property [engine:a predicate that reads this number of an object]",
       "semantic_fragments": [
@@ -4137,7 +4067,7 @@
       ]
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::tokens at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of token creation]",
       "semantic_fragments": [
@@ -4165,7 +4095,7 @@
       ]
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::attackexception at abilities[{number}].changes[{number}].rule [engine:attack exception of this kind]",
       "semantic_fragments": [
@@ -4193,35 +4123,7 @@
       ]
     },
     {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Command Beacon",
-          "oracle_id": "7e8c2a18-e404-40ff-a9e0-ec3eeb6d576e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Command Beacon",
-          "oracle_id": "7e8c2a18-e404-40ff-a9e0-ec3eeb6d576e"
-        }
-      ]
-    },
-    {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4248,7 +4150,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -4278,7 +4180,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelltargeting at abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
       "semantic_fragments": [
@@ -4304,7 +4206,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -4327,30 +4229,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Expel the Interlopers",
-          "oracle_id": "744b7e93-c893-4770-a3bb-6a45b7f8e4f7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 39,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -4373,7 +4252,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no operand for this permanent target]",
       "semantic_fragments": [
@@ -4399,7 +4278,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -4425,7 +4304,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -4453,7 +4332,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -4479,7 +4358,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -4502,7 +4381,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}] [engine:condition on a choice by each player]",
       "semantic_fragments": [
@@ -4530,33 +4409,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Expel the Interlopers",
-          "oracle_id": "744b7e93-c893-4770-a3bb-6a45b7f8e4f7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 47,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -4579,7 +4432,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -4602,7 +4455,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.recipients.players.intersection[{number}].othersthan [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -4625,7 +4478,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.player [engine:player choice outside the resolution of a stack object]",
       "semantic_fragments": [
@@ -4648,7 +4501,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
       "semantic_fragments": [
@@ -4671,7 +4524,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -4699,7 +4552,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].ability.event [engine:attack group of a described player]",
       "semantic_fragments": [
@@ -4722,7 +4575,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4745,7 +4598,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target after a divided amount]",
       "semantic_fragments": [
@@ -4771,7 +4624,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokenrecipe::copyeach at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -4806,7 +4659,6 @@
         "eventspec::attack at abilities[{number}].event [engine:one trigger for each attacker beside this declaration test]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
-        "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
         "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
@@ -4831,21 +4683,19 @@
         "playerset::matching at abilities[{number}].intervening_if.filter [engine:a filter atom for an attack on one of several players]",
         "playerset::one at abilities[{number}].ability.event [engine:attack group of a described player]",
         "playerset::one at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:the player of a loop outside its visit]",
-        "playerset::opponentsof at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
         "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
         "program at abilities[{number}].ability.body [engine:voting continuation]",
         "program at abilities[{number}].body [engine:spell copy within a sequence]",
         "replacementevent::tokens at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of token creation]",
         "rulechange::attackexception at abilities[{number}].changes[{number}].rule [engine:attack exception of this kind]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
-        "tokenrecipe::copyeach at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:several creations of attacking tokens in one event]",
-        "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]"
+        "tokenrecipe::copyeach at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:several creations of attacking tokens in one event]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 36,
-      "complete_unlock_count": 29,
-      "score": 32639,
+      "blocked_count": 33,
+      "complete_unlock_count": 27,
+      "score": 30336,
       "blocked_cards": [
         {
           "name": "Ainok Strike Leader",
@@ -4860,11 +4710,6 @@
         {
           "name": "Chaos Warp",
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Command Beacon",
-          "oracle_id": "7e8c2a18-e404-40ff-a9e0-ec3eeb6d576e",
           "remaining_blocker_count": 0
         },
         {
@@ -4888,11 +4733,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Expel the Interlopers",
-          "oracle_id": "744b7e93-c893-4770-a3bb-6a45b7f8e4f7",
-          "remaining_blocker_count": 1
-        },
-        {
           "name": "Gix, Yawgmoth Praetor",
           "oracle_id": "928d977e-cff0-4e0e-83bb-16d73a754f35",
           "remaining_blocker_count": 1
@@ -4910,11 +4750,6 @@
         {
           "name": "Infantry Shield",
           "oracle_id": "71c68002-1489-4858-a8fb-1f575641983e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Junji, the Midnight Sky",
-          "oracle_id": "78a48f4e-ba4c-4d8d-938a-9ddb342a885b",
           "remaining_blocker_count": 0
         },
         {
@@ -5042,10 +4877,6 @@
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8"
         },
         {
-          "name": "Command Beacon",
-          "oracle_id": "7e8c2a18-e404-40ff-a9e0-ec3eeb6d576e"
-        },
-        {
           "name": "Consuming Aberration",
           "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e"
         },
@@ -5068,10 +4899,6 @@
         {
           "name": "Infantry Shield",
           "oracle_id": "71c68002-1489-4858-a8fb-1f575641983e"
-        },
-        {
-          "name": "Junji, the Midnight Sky",
-          "oracle_id": "78a48f4e-ba4c-4d8d-938a-9ddb342a885b"
         },
         {
           "name": "Kaya, Geist Hunter",
@@ -5263,42 +5090,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::chooseatrandom at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
-      "blocked_cards": [
-        {
-          "name": "Expel the Interlopers",
-          "oracle_id": "744b7e93-c893-4770-a3bb-6a45b7f8e4f7",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Territorial Hellkite",
-          "oracle_id": "1c772df4-bd88-4f7e-853c-5dd06f4cf70e",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Territorial Hellkite",
-          "oracle_id": "1c772df4-bd88-4f7e-853c-5dd06f4cf70e"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "action:damage"
       ],
       "ability_clauses": [
@@ -5323,6 +5114,36 @@
         {
           "name": "Mindblade Render",
           "oracle_id": "028dcef2-3de9-4dde-ba17-f9e077b3190d"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "operation::chooseatrandom at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Territorial Hellkite",
+          "oracle_id": "1c772df4-bd88-4f7e-853c-5dd06f4cf70e",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Territorial Hellkite",
+          "oracle_id": "1c772df4-bd88-4f7e-853c-5dd06f4cf70e"
         }
       ]
     },

@@ -8,8 +8,8 @@
   },
   "card_count": 192,
   "status_counts": {
-    "parsed": 173,
-    "unsupported": 19
+    "parsed": 175,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -78,23 +78,9 @@
     {
       "name": "Archelos, Lagoon Mystic",
       "oracle_id": "fd19a009-d1ab-4148-a829-3d4c3af1b0b2",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Arvad the Cursed",
@@ -670,28 +656,9 @@
     {
       "name": "Jasmine Boreal of the Seven",
       "oracle_id": "138201c0-556d-4c76-b383-90fc9dad0fe0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::state at abilities[{number}].affected.objects.zone.filter [engine:object with no abilities]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::state at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}].not [engine:object with no abilities]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Jazal Goldmane",
@@ -1890,38 +1857,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Archelos, Lagoon Mystic",
-          "oracle_id": "fd19a009-d1ab-4148-a829-3d4c3af1b0b2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Archelos, Lagoon Mystic",
-          "oracle_id": "fd19a009-d1ab-4148-a829-3d4c3af1b0b2"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]",
       "semantic_fragments": [
         "ability:activated"
@@ -1948,7 +1883,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatcost at abilities[{number}].body.instructions[{number}].operation.changes [engine:combat cost that a resolved effect creates]",
       "semantic_fragments": [
@@ -1979,7 +1914,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal with a least number the payer may exceed]",
       "semantic_fragments": [
@@ -2002,7 +1937,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::paystoactivate at abilities[{number}].event [engine:activation payment at observation]",
       "semantic_fragments": [
@@ -2025,7 +1960,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.cost [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -2048,7 +1983,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::noted at abilities[{number}].changes.characteristic [engine:number that an instruction noted]",
       "semantic_fragments": [
@@ -2071,7 +2006,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].changes[{number}].power [engine:value of each affected object]",
       "semantic_fragments": [
@@ -2094,7 +2029,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].changes[{number}].toughness [engine:value of each affected object]",
       "semantic_fragments": [
@@ -2117,7 +2052,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::paidcountersremoved at abilities[{number}].body.instructions[{number}].operation.mana.amount [engine:number of counters that this payment removed]",
       "semantic_fragments": [
@@ -2140,53 +2075,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::state at abilities[{number}].affected.objects.zone.filter [engine:object with no abilities]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Jasmine Boreal of the Seven",
-          "oracle_id": "138201c0-556d-4c76-b383-90fc9dad0fe0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::state at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}].not [engine:object with no abilities]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Jasmine Boreal of the Seven",
-          "oracle_id": "138201c0-556d-4c76-b383-90fc9dad0fe0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.cards.allof[{number}].test.value.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
       "semantic_fragments": [
@@ -2209,7 +2098,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.amount.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
       "semantic_fragments": [
@@ -2232,7 +2121,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2260,7 +2149,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
       "semantic_fragments": [
@@ -2283,7 +2172,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:host of an aura token]",
       "semantic_fragments": [
@@ -2311,7 +2200,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::unique at abilities[{number}].changes[{number}] [engine:unique player rule]",
       "semantic_fragments": [
@@ -2334,7 +2223,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::enter at abilities[{number}].event [engine:no replacement of another entry]",
       "semantic_fragments": [
@@ -2375,8 +2264,6 @@
         "expr::paidcountersremoved at abilities[{number}].body.instructions[{number}].operation.mana.amount [engine:number of counters that this payment removed]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
         "objectfilter::allof at abilities[{number}].event.object.objects [engine:chapter trigger observer]",
-        "objectfilter::state at abilities[{number}].affected.objects.zone.filter [engine:object with no abilities]",
-        "objectfilter::state at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}].not [engine:object with no abilities]",
         "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.cards.allof[{number}].test.value.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
         "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.amount.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
         "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
@@ -2387,9 +2274,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 13,
-      "score": 14320,
+      "blocked_count": 12,
+      "complete_unlock_count": 12,
+      "score": 13218,
       "blocked_cards": [
         {
           "name": "Bell Borca, Spectral Sergeant",
@@ -2414,11 +2301,6 @@
         {
           "name": "Jared Carthalion",
           "oracle_id": "f9485c76-122d-4faf-9194-b84ed9c41378",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Jasmine Boreal of the Seven",
-          "oracle_id": "138201c0-556d-4c76-b383-90fc9dad0fe0",
           "remaining_blocker_count": 0
         },
         {
@@ -2477,10 +2359,6 @@
         {
           "name": "Jared Carthalion",
           "oracle_id": "f9485c76-122d-4faf-9194-b84ed9c41378"
-        },
-        {
-          "name": "Jasmine Boreal of the Seven",
-          "oracle_id": "138201c0-556d-4c76-b383-90fc9dad0fe0"
         },
         {
           "name": "Knight of New Alara",
@@ -2623,37 +2501,6 @@
         {
           "name": "Illuna, Apex of Wishes",
           "oracle_id": "08daa30f-7ce0-4a72-b539-fbb0c585fd73"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Archelos, Lagoon Mystic",
-          "oracle_id": "fd19a009-d1ab-4148-a829-3d4c3af1b0b2",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Archelos, Lagoon Mystic",
-          "oracle_id": "fd19a009-d1ab-4148-a829-3d4c3af1b0b2"
         }
       ]
     }

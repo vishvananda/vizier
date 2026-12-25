@@ -379,15 +379,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::state at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:fact that a card outside the battlefield does not hold]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
           "semantic_fragments": [
             "ability:activated"
@@ -1349,6 +1340,34 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Grimoire Thief",
+          "oracle_id": "a067233b-cff0-45ae-89d9-377e94fcf3b3"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Grimoire Thief",
+          "oracle_id": "a067233b-cff0-45ae-89d9-377e94fcf3b3"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of an optional or replaced draw]",
       "semantic_fragments": [
         "ability:activated",
@@ -1380,7 +1399,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
       "semantic_fragments": [
@@ -1398,29 +1417,6 @@
         {
           "name": "Stinkdrinker Bandit",
           "oracle_id": "dadae60e-b91e-435f-85e0-518dfa419530"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::state at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:fact that a card outside the battlefield does not hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grimoire Thief",
-          "oracle_id": "a067233b-cff0-45ae-89d9-377e94fcf3b3"
         }
       ],
       "unlocked_cards": []
@@ -1493,29 +1489,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grimoire Thief",
-          "oracle_id": "a067233b-cff0-45ae-89d9-377e94fcf3b3"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1528,7 +1501,6 @@
         "ability::mechanic at abilities[{number}].ability [engine:reinforce with a variable amount]",
         "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
         "objectfilter::allof at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
-        "objectfilter::state at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:fact that a card outside the battlefield does not hold]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -1539,7 +1511,7 @@
       "provisional_route": "B",
       "blocked_count": 6,
       "complete_unlock_count": 6,
-      "score": 6609,
+      "score": 6608,
       "blocked_cards": [
         {
           "name": "Grimoire Thief",

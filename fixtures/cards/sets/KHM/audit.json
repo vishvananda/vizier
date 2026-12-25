@@ -8,8 +8,8 @@
   },
   "card_count": 305,
   "status_counts": {
-    "parsed": 265,
-    "unsupported": 40
+    "parsed": 266,
+    "unsupported": 39
   },
   "cards": [
     {
@@ -58,7 +58,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].changes[{number}].power.add[{number}].countobjects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
+          "ability_clause": "expr::add at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -67,42 +67,12 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].changes[{number}].toughness.add[{number}].countobjects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
+          "ability_clause": "expr::add at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
           "semantic_fragments": [
             "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:card type chosen by a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -794,19 +764,9 @@
     {
       "name": "Egon, God of Death // Throne of Death",
       "oracle_id": "8fa7bd8f-f712-4dd1-9ffb-e30dfe744389",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Elderfang Disciple",
@@ -1637,15 +1597,6 @@
       "status": "unsupported",
       "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::addmana at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
@@ -3031,6 +2982,34 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::addmana at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Niko Defies Destiny",
+          "oracle_id": "e79bf038-071e-448e-ad95-234c207a9575"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Niko Defies Destiny",
+          "oracle_id": "e79bf038-071e-448e-ad95-234c207a9575"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:restricted mana outside the ability's own program]",
       "semantic_fragments": [
         "ability:activated"
@@ -3057,7 +3036,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attacheach at abilities[{number}].body.instructions[{number}].operation [engine:a choice for each attachment host]",
       "semantic_fragments": [
@@ -3085,7 +3064,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:grant of a static ability that is more than a rule about its holder]",
       "semantic_fragments": [
@@ -3116,7 +3095,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule but one for this turn]",
       "semantic_fragments": [
@@ -3147,7 +3126,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:counters that an instruction puts on a token as it enters]",
       "semantic_fragments": [
@@ -3182,7 +3161,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger creation value]",
       "semantic_fragments": [
@@ -3213,7 +3192,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.recipients [engine:damage from each source to several recipients]",
       "semantic_fragments": [
@@ -3246,7 +3225,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
       "semantic_fragments": [
@@ -3274,7 +3253,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:an ability or a permission for an exiled card]",
       "semantic_fragments": [
@@ -3303,34 +3282,6 @@
         {
           "name": "Cosima, God of the Voyage // The Omenkeel",
           "oracle_id": "648100cd-d44a-48f8-87e4-a1d5467f348c"
-        }
-      ]
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Egon, God of Death // Throne of Death",
-          "oracle_id": "8fa7bd8f-f712-4dd1-9ffb-e30dfe744389"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Egon, God of Death // Throne of Death",
-          "oracle_id": "8fa7bd8f-f712-4dd1-9ffb-e30dfe744389"
         }
       ]
     },
@@ -3684,6 +3635,52 @@
     {
       "rank": 32,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::add at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
+          "oracle_id": "0a69c3dd-52a3-4ef6-b53f-b0780e0dc5f8"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 33,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::add at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
+          "oracle_id": "0a69c3dd-52a3-4ef6-b53f-b0780e0dc5f8"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 34,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].amount [engine:an x that this program does not hold]",
       "semantic_fragments": [
         "ability:activated"
@@ -3705,7 +3702,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
       "semantic_fragments": [
@@ -3728,7 +3725,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no emblem made as a permanent enters]",
       "semantic_fragments": [
@@ -3754,7 +3751,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.chapters[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -3777,7 +3774,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.chapters[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
       "semantic_fragments": [
@@ -3800,7 +3797,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -3823,7 +3820,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.destination [engine:shuffle of a moved set]",
       "semantic_fragments": [
@@ -3846,7 +3843,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].ability.affected.objects [engine:static selector that reads a keyword family]",
       "semantic_fragments": [
@@ -3869,99 +3866,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Niko Defies Destiny",
-          "oracle_id": "e79bf038-071e-448e-ad95-234c207a9575"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 41,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].changes[{number}].power.add[{number}].countobjects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
-          "oracle_id": "0a69c3dd-52a3-4ef6-b53f-b0780e0dc5f8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 42,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].changes[{number}].toughness.add[{number}].countobjects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
-          "oracle_id": "0a69c3dd-52a3-4ef6-b53f-b0780e0dc5f8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 43,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:card type chosen by a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
-          "oracle_id": "0a69c3dd-52a3-4ef6-b53f-b0780e0dc5f8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetsany at abilities[{number}].intervening_if.filter [engine:targets of an object that is not on the stack]",
       "semantic_fragments": [
@@ -3987,7 +3892,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -4013,7 +3918,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:object that no operand of this test names]",
       "semantic_fragments": [
@@ -4036,7 +3941,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -4059,7 +3964,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targetsof at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects.zone [engine:targets of a stack object]",
       "semantic_fragments": [
@@ -4085,30 +3990,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
-          "oracle_id": "0a69c3dd-52a3-4ef6-b53f-b0780e0dc5f8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 50,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
       "semantic_fragments": [
@@ -4131,7 +4013,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -4157,30 +4039,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::addmana at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Niko Defies Destiny",
-          "oracle_id": "e79bf038-071e-448e-ad95-234c207a9575"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 53,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseatrandom at abilities[{number}].body.instructions[{number}].operation [engine:player chosen at random for a later instruction]",
       "semantic_fragments": [
@@ -4208,33 +4067,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
-          "oracle_id": "0a69c3dd-52a3-4ef6-b53f-b0780e0dc5f8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 55,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::modifyevent at abilities[{number}].body.body.instructions[{number}].operation [lowering]",
       "semantic_fragments": [
@@ -4257,7 +4090,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordaccess at abilities[{number}].changes[{number}] [engine:keyword action from another zone]",
       "semantic_fragments": [
@@ -4280,7 +4113,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change of this keyword action]",
       "semantic_fragments": [
@@ -4303,7 +4136,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
       "semantic_fragments": [
@@ -4326,7 +4159,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:spending rule for one kind of mana]",
       "semantic_fragments": [
@@ -4349,7 +4182,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -4390,6 +4223,8 @@
         "count::exactly at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
         "eventspec::filtered at abilities[{number}].ability.event [engine:program condition at this event observer]",
         "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
+        "expr::add at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
+        "expr::add at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
         "expr::announcedx at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].amount [engine:an x that this program does not hold]",
         "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
         "instruction::foreachplayer at abilities[{number}].ability.chapters[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
@@ -4397,25 +4232,19 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "movementdestination::library at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.destination [engine:shuffle of a moved set]",
         "objectfilter::allof at abilities[{number}].ability.affected.objects [engine:static selector that reads a keyword family]",
-        "objectfilter::allof at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.amount.multiply[{number}].countobjects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
         "objectfilter::allof at abilities[{number}].ability.filter [engine:affinity that tests each permanent with a predicate]",
-        "objectfilter::allof at abilities[{number}].changes[{number}].power.add[{number}].countobjects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
-        "objectfilter::allof at abilities[{number}].changes[{number}].toughness.add[{number}].countobjects.zone.filter [engine:fact that a card outside the battlefield does not hold]",
-        "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.filter [engine:card type chosen by a resolution]",
         "objectfilter::chosen at abilities[{number}].changes[{number}].filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
         "objectfilter::onstack at abilities[{number}].event.abilities [engine:keyword of an observed activated ability]",
         "objectfilter::state at abilities[{number}].ability.intervening_if.filter [engine:mana cost or mana spent]",
         "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:object that no operand of this test names]",
         "objectref::source at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:private look at these objects]",
         "operation::addmana at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
         "operation::addmana at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:restricted mana outside the ability's own program]",
         "operation::attacheach at abilities[{number}].body.instructions[{number}].operation [engine:a choice for each attachment host]",
         "operation::distributecounters at abilities[{number}].body.instructions[{number}].operation [engine:counters distributed at resolution beside other instructions or objects]",
         "operation::modifyevent at abilities[{number}].body.body.instructions[{number}].operation [lowering]",
-        "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
         "operation::shuffle at abilities[{number}].ability.body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
         "oracle face assembly refused: ability",
@@ -4429,9 +4258,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 30,
+      "blocked_count": 29,
       "complete_unlock_count": 26,
-      "score": 29044,
+      "score": 28940,
       "blocked_cards": [
         {
           "name": "Aegar, the Freezing Flame",
@@ -4441,7 +4270,7 @@
         {
           "name": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
           "oracle_id": "0a69c3dd-52a3-4ef6-b53f-b0780e0dc5f8",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Birgi, God of Storytelling // Harnfel, Horn of Bounty",
@@ -4486,11 +4315,6 @@
         {
           "name": "Dream Devourer",
           "oracle_id": "0ff7440b-b831-40a9-81c4-99d77bf93b8d",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Egon, God of Death // Throne of Death",
-          "oracle_id": "8fa7bd8f-f712-4dd1-9ffb-e30dfe744389",
           "remaining_blocker_count": 0
         },
         {
@@ -4590,6 +4414,10 @@
           "oracle_id": "592d847e-e3f3-425d-89f9-01ab533ad581"
         },
         {
+          "name": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
+          "oracle_id": "0a69c3dd-52a3-4ef6-b53f-b0780e0dc5f8"
+        },
+        {
           "name": "Birgi, God of Storytelling // Harnfel, Horn of Bounty",
           "oracle_id": "fb81e4d3-1d8c-4779-be62-87cf49277e51"
         },
@@ -4620,10 +4448,6 @@
         {
           "name": "Dream Devourer",
           "oracle_id": "0ff7440b-b831-40a9-81c4-99d77bf93b8d"
-        },
-        {
-          "name": "Egon, God of Death // Throne of Death",
-          "oracle_id": "8fa7bd8f-f712-4dd1-9ffb-e30dfe744389"
         },
         {
           "name": "Frenzied Raider",
@@ -4926,22 +4750,16 @@
         "choice:choose"
       ],
       "ability_clauses": [
-        "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]"
+        "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]"
       ],
       "likely_primitives": [
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 0,
-      "score": 202,
+      "score": 101,
       "blocked_cards": [
-        {
-          "name": "Alrund, God of the Cosmos // Hakka, Whispering Raven",
-          "oracle_id": "0a69c3dd-52a3-4ef6-b53f-b0780e0dc5f8",
-          "remaining_blocker_count": 4
-        },
         {
           "name": "Divine Gambit",
           "oracle_id": "25fcf381-6f0a-49ef-9c41-f202be7d8368",

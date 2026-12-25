@@ -1991,22 +1991,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::exiledwith at abilities[{number}].announcement.targets[{number}].filter [engine:test of one object against an exile record]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile",
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
           "semantic_fragments": [
             "ability:activated"
@@ -3566,6 +3550,34 @@
     {
       "rank": 25,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Quintorius, Loremaster",
+          "oracle_id": "c3d38129-b955-4fb5-8486-095f918935b9"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Quintorius, Loremaster",
+          "oracle_id": "c3d38129-b955-4fb5-8486-095f918935b9"
+        }
+      ]
+    },
+    {
+      "rank": 26,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].operation [engine:delayed trigger of arrivals at this step]",
       "semantic_fragments": [
         "ability:activated"
@@ -3592,7 +3604,7 @@
       ]
     },
     {
-      "rank": 26,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "property::colorsymbolcount at abilities[{number}].body.instructions[{number}].operation.cost.property [engine:a predicate that reads this number of an object]",
       "semantic_fragments": [
@@ -3620,7 +3632,7 @@
       ]
     },
     {
-      "rank": 27,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].ability.changes[{number}].rule [engine:copy prohibition]",
       "semantic_fragments": [
@@ -3648,7 +3660,7 @@
       ]
     },
     {
-      "rank": 28,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionchoice at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].selection [engine:a chosen counter recipient outside the battlefield]",
       "semantic_fragments": [
@@ -3676,7 +3688,7 @@
       ]
     },
     {
-      "rank": 29,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -3704,7 +3716,7 @@
       ]
     },
     {
-      "rank": 30,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3735,7 +3747,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -3766,7 +3778,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -3793,7 +3805,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation.recipients [engine:damage from each source to a target that can be a player]",
       "semantic_fragments": [
@@ -3823,7 +3835,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem granted ability]",
       "semantic_fragments": [
@@ -3846,7 +3858,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::searched at abilities[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
       "semantic_fragments": [
@@ -3869,7 +3881,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::becomestarget at abilities[{number}].event.by [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
@@ -3895,7 +3907,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from an earlier instruction]",
       "semantic_fragments": [
@@ -3921,7 +3933,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::convokecount at abilities[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}].test.value [engine:creatures that convoked a spell]",
       "semantic_fragments": [
@@ -3944,7 +3956,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].abilities[{number}].body.instructions[{number}].operation [engine:amount of this damage at its observer]",
       "semantic_fragments": [
@@ -3972,7 +3984,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation [engine:amount of this damage at its observer]",
       "semantic_fragments": [
@@ -4000,7 +4012,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::convoke at abilities[{number}].event.spells [engine:keyword that a rule gives to a spell]",
       "semantic_fragments": [
@@ -4018,36 +4030,6 @@
         {
           "name": "Joyful Stormsculptor",
           "oracle_id": "39867856-c1f3-442a-abe9-53f8f73777d0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 42,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::exiledwith at abilities[{number}].announcement.targets[{number}].filter [engine:test of one object against an exile record]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Quintorius, Loremaster",
-          "oracle_id": "c3d38129-b955-4fb5-8486-095f918935b9"
         }
       ],
       "unlocked_cards": []
@@ -4644,29 +4626,6 @@
     {
       "rank": 67,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body [engine:destination of a card that a permission plays]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Quintorius, Loremaster",
-          "oracle_id": "c3d38129-b955-4fb5-8486-095f918935b9"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 68,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:value that an earlier choice writes]",
       "semantic_fragments": [
         "ability:activated"
@@ -4688,7 +4647,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 69,
+      "rank": 68,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -4775,8 +4734,8 @@
       "likely_primitives": [],
       "provisional_route": "E",
       "blocked_count": 40,
-      "complete_unlock_count": 34,
-      "score": 38050,
+      "complete_unlock_count": 35,
+      "score": 39050,
       "blocked_cards": [
         {
           "name": "Ancient Imperiosaur",
@@ -4911,7 +4870,7 @@
         {
           "name": "Quintorius, Loremaster",
           "oracle_id": "c3d38129-b955-4fb5-8486-095f918935b9",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Rampaging Geoderm",
@@ -5071,6 +5030,10 @@
         {
           "name": "Progenitor Exarch",
           "oracle_id": "4052f710-6ba7-406f-8fb7-653a684a80e0"
+        },
+        {
+          "name": "Quintorius, Loremaster",
+          "oracle_id": "c3d38129-b955-4fb5-8486-095f918935b9"
         },
         {
           "name": "Rampaging Geoderm",
@@ -5273,33 +5236,6 @@
     },
     {
       "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "objectfilter::exiledwith at abilities[{number}].announcement.targets[{number}].filter [engine:test of one object against an exile record]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Quintorius, Loremaster",
-          "oracle_id": "c3d38129-b955-4fb5-8486-095f918935b9",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

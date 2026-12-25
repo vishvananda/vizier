@@ -8,8 +8,8 @@
   },
   "card_count": 150,
   "status_counts": {
-    "parsed": 143,
-    "unsupported": 7
+    "parsed": 144,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -50,28 +50,9 @@
     {
       "name": "Blightsteel Colossus",
       "oracle_id": "e80772e2-8623-4094-81a2-70828b2b151c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Blightwidow",
@@ -1322,52 +1303,6 @@
           "oracle_id": "338ad8c4-c89f-4e78-be28-7224fac0fd0f"
         }
       ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Blightsteel Colossus",
-          "oracle_id": "e80772e2-8623-4094-81a2-70828b2b151c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Blightsteel Colossus",
-          "oracle_id": "e80772e2-8623-4094-81a2-70828b2b151c"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1380,22 +1315,15 @@
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "playerref::bound at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
         "program at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of an inspected card after a payment]",
-        "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
         "replacementevent::object at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of leaving the battlefield]",
-        "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]",
         "rulechange::blockcapacity at abilities[{number}].changes[{number}].rule [engine:counted block capacity]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 6,
-      "score": 6607,
+      "blocked_count": 5,
+      "complete_unlock_count": 5,
+      "score": 5505,
       "blocked_cards": [
-        {
-          "name": "Blightsteel Colossus",
-          "oracle_id": "e80772e2-8623-4094-81a2-70828b2b151c",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Distant Memories",
           "oracle_id": "12c78cc4-7fbe-4639-bef7-bf959a0d6d68",
@@ -1423,10 +1351,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Blightsteel Colossus",
-          "oracle_id": "e80772e2-8623-4094-81a2-70828b2b151c"
-        },
         {
           "name": "Distant Memories",
           "oracle_id": "12c78cc4-7fbe-4639-bef7-bf959a0d6d68"

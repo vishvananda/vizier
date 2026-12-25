@@ -8,8 +8,8 @@
   },
   "card_count": 299,
   "status_counts": {
-    "parsed": 287,
-    "unsupported": 12
+    "parsed": 288,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -1326,28 +1326,9 @@
     {
       "name": "Nexus of Fate",
       "oracle_id": "6c1d22d4-f28e-4041-a9b6-1575e8929b61",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Nicol Bolas, the Ravager // Nicol Bolas, the Arisen",
@@ -2801,52 +2782,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Nexus of Fate",
-          "oracle_id": "6c1d22d4-f28e-4041-a9b6-1575e8929b61"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Nexus of Fate",
-          "oracle_id": "6c1d22d4-f28e-4041-a9b6-1575e8929b61"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2863,16 +2798,14 @@
         "objectfilter::cast at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
         "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.source [engine:object of an instruction that records no receipt]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
-        "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
         "replacementevent::object at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.event [engine:no replacement of leaving the battlefield]",
-        "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]",
         "subtypeedit::clear at abilities[{number}].changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 9,
-      "complete_unlock_count": 5,
-      "score": 5911,
+      "blocked_count": 8,
+      "complete_unlock_count": 4,
+      "score": 4809,
       "blocked_cards": [
         {
           "name": "Alpine Moon",
@@ -2893,11 +2826,6 @@
           "name": "Mistcaller",
           "oracle_id": "808d5a67-8c38-42f5-9413-8771d8b4ae38",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Nexus of Fate",
-          "oracle_id": "6c1d22d4-f28e-4041-a9b6-1575e8929b61",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Suncleanser",
@@ -2924,10 +2852,6 @@
         {
           "name": "Alpine Moon",
           "oracle_id": "8b46b50c-f824-4c4e-86de-38065c6f9a64"
-        },
-        {
-          "name": "Nexus of Fate",
-          "oracle_id": "6c1d22d4-f28e-4041-a9b6-1575e8929b61"
         },
         {
           "name": "Tezzeret, Cruel Machinist",

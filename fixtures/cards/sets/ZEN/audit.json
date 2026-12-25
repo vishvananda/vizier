@@ -1794,19 +1794,16 @@
       "name": "World Queller",
       "oracle_id": "2ac27b74-aa44-412d-8099-ace5009628f0",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation [engine:card type choice during a resolution]",
+          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation.cost [engine:chosen value that no instruction reads]",
           "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -1865,6 +1862,42 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.cost [engine:chosen value that no instruction reads]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 2195,
+      "blocked_cards": [
+        {
+          "name": "Kabira Evangel",
+          "oracle_id": "83b480ea-77c5-4e00-99d0-bea2a60a1bfe"
+        },
+        {
+          "name": "World Queller",
+          "oracle_id": "2ac27b74-aa44-412d-8099-ace5009628f0"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Kabira Evangel",
+          "oracle_id": "83b480ea-77c5-4e00-99d0-bea2a60a1bfe"
+        },
+        {
+          "name": "World Queller",
+          "oracle_id": "2ac27b74-aa44-412d-8099-ace5009628f0"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::costbranch at abilities[{number}].ability [engine:resolution procedure in a casting branch]",
       "semantic_fragments": [
         "ability:activated"
@@ -1891,7 +1924,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
       "semantic_fragments": [
@@ -1919,7 +1952,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::not at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
       "semantic_fragments": [
@@ -1947,7 +1980,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.players.one.ownerof [engine:the object of this event in this frame]",
       "semantic_fragments": [
@@ -1971,37 +2004,6 @@
         {
           "name": "Bloodchief Ascension",
           "oracle_id": "d5ea905b-4bb6-48d0-9082-c472703db550"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation [engine:card type choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "World Queller",
-          "oracle_id": "2ac27b74-aa44-412d-8099-ace5009628f0"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "World Queller",
-          "oracle_id": "2ac27b74-aa44-412d-8099-ace5009628f0"
         }
       ]
     },
@@ -2064,34 +2066,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.cost [engine:chosen value that no instruction reads]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kabira Evangel",
-          "oracle_id": "83b480ea-77c5-4e00-99d0-bea2a60a1bfe"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kabira Evangel",
-          "oracle_id": "83b480ea-77c5-4e00-99d0-bea2a60a1bfe"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].ability.body.instructions[{number}].operation.changes [engine:targeting restriction for a duration]",
       "semantic_fragments": [
         "ability:activated",
@@ -2121,7 +2095,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -2149,7 +2123,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].then[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
@@ -2182,7 +2156,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].event [engine:state condition at a look-back, cast or tap event]",
       "semantic_fragments": [
@@ -2210,7 +2184,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharesnamewithany at abilities[{number}].event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2233,7 +2207,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2277,9 +2251,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 11,
-      "complete_unlock_count": 10,
-      "score": 11111,
+      "blocked_count": 12,
+      "complete_unlock_count": 11,
+      "score": 12211,
       "blocked_cards": [
         {
           "name": "Bloodchief Ascension",
@@ -2335,6 +2309,11 @@
           "name": "Trailblazer's Boots",
           "oracle_id": "634d5009-cbf3-44cb-8c15-7057f501a210",
           "remaining_blocker_count": 0
+        },
+        {
+          "name": "World Queller",
+          "oracle_id": "2ac27b74-aa44-412d-8099-ace5009628f0",
+          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2377,6 +2356,10 @@
         {
           "name": "Trailblazer's Boots",
           "oracle_id": "634d5009-cbf3-44cb-8c15-7057f501a210"
+        },
+        {
+          "name": "World Queller",
+          "oracle_id": "2ac27b74-aa44-412d-8099-ace5009628f0"
         }
       ]
     },
@@ -2415,36 +2398,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation [engine:card type choice during a resolution]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "World Queller",
-          "oracle_id": "2ac27b74-aa44-412d-8099-ace5009628f0",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "World Queller",
-          "oracle_id": "2ac27b74-aa44-412d-8099-ace5009628f0"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "selection:target"
       ],
       "ability_clauses": [
@@ -2472,7 +2425,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:tap"

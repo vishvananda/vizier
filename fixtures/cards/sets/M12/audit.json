@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 223,
-    "unsupported": 11
+    "parsed": 224,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -1607,19 +1607,9 @@
     {
       "name": "Sutured Ghoul",
       "oracle_id": "8b4715b0-63d9-4ff8-a667-21a762518687",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Swamp",
@@ -2014,34 +2004,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Sutured Ghoul",
-          "oracle_id": "8b4715b0-63d9-4ff8-a667-21a762518687"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sutured Ghoul",
-          "oracle_id": "8b4715b0-63d9-4ff8-a667-21a762518687"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
         "ability:activated"
@@ -2063,7 +2025,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.events[{number}].sources [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -2089,7 +2051,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2112,7 +2074,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].body.instructions[{number}].operation [engine:no rule grants spells this ability]",
       "semantic_fragments": [
@@ -2135,7 +2097,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.changes [engine:targeting restriction for a duration]",
       "semantic_fragments": [
@@ -2161,7 +2123,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::namedafteroneeach at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -2192,7 +2154,6 @@
       ],
       "ability_clauses": [
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
-        "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:a decision inside a loop over objects]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::changespell at abilities[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
@@ -2204,9 +2165,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 7,
-      "score": 7910,
+      "blocked_count": 8,
+      "complete_unlock_count": 6,
+      "score": 6809,
       "blocked_cards": [
         {
           "name": "Autumn's Veil",
@@ -2247,11 +2208,6 @@
           "name": "Sorin Markov",
           "oracle_id": "c151e8b7-4b28-4f03-8a81-9bf623f893d7",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sutured Ghoul",
-          "oracle_id": "8b4715b0-63d9-4ff8-a667-21a762518687",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2278,10 +2234,6 @@
         {
           "name": "Sorin Markov",
           "oracle_id": "c151e8b7-4b28-4f03-8a81-9bf623f893d7"
-        },
-        {
-          "name": "Sutured Ghoul",
-          "oracle_id": "8b4715b0-63d9-4ff8-a667-21a762518687"
         }
       ]
     },
