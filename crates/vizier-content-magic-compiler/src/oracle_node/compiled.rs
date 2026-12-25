@@ -171,7 +171,9 @@ fn static_abilities(
             }
             ability.static_value = contribution.value;
         }
-        if let Some(body) = event_body {
+        let mut companion = None;
+        if let Some(mut body) = event_body {
+            companion = body.scheduled.take();
             attach_event_body(&mut ability, *body, ruleset)?;
         }
         if let Some(guard) = guard_program(&ability) {
@@ -179,11 +181,49 @@ fn static_abilities(
             ability.condition_program = Some(guard);
         }
         abilities.push(ability);
+        if let Some(part) = companion {
+            body_companion(printed, &mut abilities, *part, ruleset)?;
+        }
     }
     if let Some(grant) = grant {
         abilities.extend(granting(printed, &active_zones, *grant, ruleset)?);
     }
     Ok(abilities)
+}
+
+/// The reflexive trigger that an event body creates (rule 603.12), linked to
+/// the rule that runs the body.
+fn body_companion(
+    printed: &Printed,
+    abilities: &mut Vec<CompiledAbility>,
+    part: super::group::NodePart,
+    ruleset: &Ruleset,
+) -> Result<(), RulesetError> {
+    let group = printed.link_group;
+    let role = vizier_content_magic::REFLEXIVE_LINK_ROLE;
+    if let Some(rule) = abilities.last_mut() {
+        rule.link = Some(crate::AbilityLink {
+            group,
+            role: crate::AbilityLinkRole::LinkedReference,
+        });
+    }
+    let ordinal = crate::compiler_schedule::linked_ordinal(group);
+    for mut companion in compiled_ability(
+        printed.face,
+        usize::try_from(ordinal).expect("linked ordinal fits usize"),
+        group,
+        printed.source.clone(),
+        printed.display.clone(),
+        part.ability,
+        ruleset,
+    )? {
+        companion.intrinsic = false;
+        companion.display = None;
+        "internal.scheduled_resolution".clone_into(&mut companion.syntax_form);
+        companion.link = Some(crate::AbilityLink { group, role });
+        abilities.push(companion);
+    }
+    Ok(())
 }
 
 /// The compiled abilities of one node ability. Grouped parts pass the

@@ -5,7 +5,7 @@ use vizier_rules::{Operation, Program, ProgramKind, RestrictionKind};
 
 use super::{Lowered, Lowering, NodeAbility, NodeCapability, modification};
 use crate::oracle_node::bindings::{EventAmount, Scope, SourceBinding};
-use crate::oracle_node::{NodeBody, filter, mechanic_cast};
+use crate::oracle_node::{filter, mechanic_cast};
 
 pub(super) fn lower(
     lowering: &mut Lowering,
@@ -26,19 +26,25 @@ pub(super) fn lower(
             NodeCapability::Engine("no zone change replacement of this event"),
         ));
     };
-    let Some((instruction, rest)) = body.instructions.split_first() else {
-        return Err(lowering.refuse(
-            "Program",
-            body,
-            NodeCapability::Engine("no body run as a zone change is replaced"),
-        ));
-    };
-    let Some(ir::EventChange::SetDestination(destination)) = modification(instruction) else {
-        return Err(lowering.refuse(
-            "Instruction",
-            instruction,
-            NodeCapability::Engine("no zone change replacement but a new destination"),
-        ));
+    let exiled = exile_then_reflexive(body);
+    let (destination, rest) = if let Some(follow) = &exiled {
+        (&ir::Destination::Exile, std::slice::from_ref(follow))
+    } else {
+        let Some((instruction, rest)) = body.instructions.split_first() else {
+            return Err(lowering.refuse(
+                "Program",
+                body,
+                NodeCapability::Engine("no body run as a zone change is replaced"),
+            ));
+        };
+        let Some(ir::EventChange::SetDestination(destination)) = modification(instruction) else {
+            return Err(lowering.refuse(
+                "Instruction",
+                instruction,
+                NodeCapability::Engine("no zone change replacement but a new destination"),
+            ));
+        };
+        (destination, rest)
     };
     let operands = super::gaps::event(event);
     let from_battlefield = match from {
@@ -91,7 +97,11 @@ pub(super) fn lower(
                 NodeCapability::Engine("no body run as a zone change is replaced"),
             ));
         }
-        Some(Box::new(exile_body(lowering, rest)?))
+        Some(Box::new(super::event_body::lower_with_reflexive(
+            lowering,
+            rest,
+            EventAmount::Unavailable,
+        )?))
     };
     Ok(NodeAbility::Static(super::super::NodeStatic {
         contribution: None,
@@ -104,25 +114,51 @@ pub(super) fn lower(
     }))
 }
 
-/// The instructions that happen with the exile. They name no value of the
-/// move, and a reflexive trigger would take the stack, which a body does not.
-fn exile_body(lowering: &mut Lowering, rest: &[ir::Instruction]) -> Lowered<NodeBody> {
-    if let Some(reflexive) = rest.iter().find(|instruction| {
-        matches!(
-            instruction,
-            ir::Instruction::Effect {
-                operation: ir::Operation::ReflexiveTrigger { .. },
-                ..
-            }
-        )
-    }) {
-        return Err(lowering.refuse(
-            "Instruction",
-            reflexive,
-            NodeCapability::Engine("no reflexive trigger of a static replacement"),
-        ));
-    }
-    super::event_body::lower(lowering, rest, EventAmount::Unavailable)
+/// "... exile it instead. When you do, ...": the move to exile is the new
+/// destination, and the reflexive trigger follows each replaced move (rule
+/// 603.12). The result is that trigger without the receipt of the move.
+fn exile_then_reflexive(body: &ir::Program) -> Option<ir::Instruction> {
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::Move {
+                    objects: ir::ObjectSet::One(ir::ObjectRef::EventSubject),
+                    destination:
+                        ir::MovementDestination::Exile {
+                            visibility: ir::ExileVisibility::FaceUp,
+                            arrival,
+                        },
+                    qualifiers,
+                },
+            result: moved,
+        },
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::ReflexiveTrigger {
+                    performed: Some(performed),
+                    condition: None,
+                    announcement,
+                    body: follow,
+                },
+            result,
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    (performed.0 == moved.0
+        && qualifiers.is_empty()
+        && arrival.counters.is_empty()
+        && arrival.states.is_empty())
+    .then(|| ir::Instruction::Effect {
+        operation: ir::Operation::ReflexiveTrigger {
+            performed: None,
+            condition: None,
+            announcement: announcement.clone(),
+            body: follow.clone(),
+        },
+        result: ir::ResultId(result.0),
+    })
 }
 
 /// Whether the destination is the bottom of the owner's library. `None` is a

@@ -186,18 +186,21 @@ fn the_next_draw_of_a_resolution_runs_a_body() {
 }
 
 /// The instructions beside an exile in place of a death are the event body of
-/// the rule. A body that reads the dead creature, a reflexive trigger and a
-/// move from anywhere have no owner.
+/// the rule, which can create a reflexive trigger. A body that reads the dead
+/// creature and a move from anywhere have no owner.
 #[test]
 fn a_body_runs_as_a_death_becomes_an_exile() {
     lowered_body(
         "Creature",
         "If a nontoken creature an opponent controls would die, instead exile that card and create a 2/2 black Zombie creature token.",
     );
+    lowered_body(
+        "Creature",
+        "If a creature an opponent controls would die, exile it instead. When you do, create a 1/1 green Saproling creature token.",
+    );
     let rules = crate::default_ruleset().unwrap();
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
     for text in [
-        "If a creature an opponent controls would die, exile it instead. When you do, create a 1/1 green Saproling creature token.",
         "If a creature an opponent controls would die, instead exile it and put a number of +1/+1 counters equal to that creature's power on this creature.",
     ] {
         let result = compiler.compile(&probe_source("Creature", text), &rules);

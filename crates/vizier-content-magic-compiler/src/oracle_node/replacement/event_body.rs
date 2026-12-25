@@ -396,6 +396,25 @@ pub(super) fn lower(
     instructions: &[ir::Instruction],
     amount: EventAmount,
 ) -> Lowered<NodeBody> {
+    body(lowering, instructions, amount, false)
+}
+
+/// A body that can also create a reflexive trigger (rule 603.12). The
+/// compiled rule then holds the trigger as its companion.
+pub(super) fn lower_with_reflexive(
+    lowering: &mut Lowering,
+    instructions: &[ir::Instruction],
+    amount: EventAmount,
+) -> Lowered<NodeBody> {
+    body(lowering, instructions, amount, true)
+}
+
+fn body(
+    lowering: &mut Lowering,
+    instructions: &[ir::Instruction],
+    amount: EventAmount,
+    reflexive: bool,
+) -> Lowered<NodeBody> {
     let rest = ir::Program {
         instructions: instructions.to_vec(),
     };
@@ -406,6 +425,10 @@ pub(super) fn lower(
         keyword_actions: lowered.keyword_actions.clone(),
         tokens: lowered.tokens.clone(),
         event_amount_read: lowered.event_amount_read,
+        scheduled: lowered
+            .scheduled
+            .clone()
+            .filter(|part| reflexive && part.is_created_watch()),
         ..NodeBody::from_program(lowered.program.clone())
     };
     if lowered != plain {
