@@ -16,6 +16,7 @@ pub(super) fn permits(
             | StaticOperation::ProtectionFromMulticolored { .. }
             | StaticOperation::ProtectionFromObjects { .. }
             | StaticOperation::ProtectionFromSharedColors { .. }
+            | StaticOperation::ProtectionKeepsAttachments(..)
     ) {
         return true;
     }

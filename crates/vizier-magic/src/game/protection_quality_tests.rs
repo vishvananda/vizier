@@ -22,6 +22,7 @@ pub(in crate::game) fn protection_qualities_match_source_type_and_color_independ
         quality: ProtectionQuality::Artifacts,
         source: None,
         source_attachment_exempt: false,
+        keeps: None,
     };
     let red = ProtectionGrant {
         quality: ProtectionQuality::Color(ManaColor::Red),
@@ -66,6 +67,7 @@ pub(in crate::game) fn source_attachment_exemption_does_not_disable_other_protec
         quality: ProtectionQuality::Artifacts,
         source: Some(source),
         source_attachment_exempt: true,
+        keeps: None,
     };
     assert!(!protection_matches(
         std::slice::from_ref(&exempt),
@@ -87,6 +89,7 @@ pub(in crate::game) fn source_attachment_exemption_does_not_disable_other_protec
     ));
     let intrinsic = ProtectionGrant {
         source_attachment_exempt: false,
+        keeps: None,
         source: None,
         ..exempt.clone()
     };
@@ -104,6 +107,7 @@ fn instant_qualification_is_independent_of_artifact_and_colors() {
         quality: ProtectionQuality::Instants,
         source: None,
         source_attachment_exempt: false,
+        keeps: None,
     };
     for artifact in [false, true] {
         for instant in [false, true] {
@@ -133,6 +137,7 @@ fn an_object_quality_runs_once_for_each_grant_and_honors_the_exemption() {
         })),
         source: Some(source),
         source_attachment_exempt: true,
+        keeps: None,
     };
     let tests = std::cell::Cell::new(0);
     let matches = |attachment_source| {

@@ -551,7 +551,7 @@ fn printed_protection(
     }
 }
 
-fn fixed_color_protection(
+pub(super) fn fixed_color_protection(
     color: ManaColor,
     recipient: Option<&crate::StaticPermanentSelector>,
 ) -> NodePart {

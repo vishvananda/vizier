@@ -116,7 +116,7 @@ pub use type_change::CardTypeChangeMode;
 
 #[path = "static_program_operation.rs"]
 mod operation;
-pub use operation::{DevourQuality, EntryExiledCards, StaticOperation};
+pub use operation::{DevourQuality, EntryExiledCards, KeptAttachments, StaticOperation};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EntryCharacteristicsChoice {
     pub options: Vec<EntryCharacteristicsOption>,
@@ -165,6 +165,33 @@ fn timed_object_rule_operation(program: &Program) -> Option<StaticOperation> {
         })
 }
 
+/// The contribution that names the attachments a protection leaves in place.
+fn decode_kept_attachments(program: &Program) -> Option<StaticOperation> {
+    let [
+        Operation::ConstInt { out, value },
+        Operation::EmitContribution {
+            kind: ContributionKind::ProtectionKeepsAttachments,
+            inputs,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return None;
+    };
+    if program.kind != ProgramKind::ContinuousContribution
+        || !program.parameters.is_empty()
+        || !program.captures.is_empty()
+        || out.value_type != vizier_rules::ValueType::Int
+        || inputs.as_slice() != [*out]
+    {
+        return None;
+    }
+    crate::KeptAttachments::ALL
+        .into_iter()
+        .find(|kept| kept.code() == *value)
+        .map(StaticOperation::ProtectionKeepsAttachments)
+}
+
 /// Decodes the bounded execution plan for a verified static contribution.
 ///
 /// # Errors
@@ -173,6 +200,9 @@ fn timed_object_rule_operation(program: &Program) -> Option<StaticOperation> {
 /// supported static contribution.
 pub fn decode_static_operation(program: &Program) -> Result<StaticOperation, StaticProgramError> {
     if let Some(operation) = timed_object_rule_operation(program) {
+        return Ok(operation);
+    }
+    if let Some(operation) = decode_kept_attachments(program) {
         return Ok(operation);
     }
     if let Some((creation_capture, _)) = crate::decode_player_rule_contribution(program) {
@@ -209,6 +239,9 @@ pub fn decode_static_operations(
     program: &Program,
 ) -> Result<Vec<StaticOperation>, StaticProgramError> {
     if let Some(operation) = timed_object_rule_operation(program) {
+        return Ok(vec![operation]);
+    }
+    if let Some(operation) = decode_kept_attachments(program) {
         return Ok(vec![operation]);
     }
     if let Some((creation_capture, _)) = crate::decode_player_rule_contribution(program) {

@@ -6,8 +6,8 @@
 //! derive it without them.
 
 use vizier_content_magic::{
-    ColorSet, DefinitionCatalog, ManaColor, ManaKind, RuleOperand, StaticOperation,
-    decode_static_operation,
+    ColorSet, DefinitionCatalog, KeptAttachments, ManaColor, ManaKind, RuleOperand,
+    StaticOperation, decode_static_operation,
 };
 use vizier_core::ObjectId;
 use vizier_rules::ObjectPredicate;
@@ -49,6 +49,7 @@ fn object_grant(
         })),
         source,
         source_attachment_exempt: false,
+        keeps: None,
     }
 }
 
@@ -130,6 +131,8 @@ pub(crate) struct ProtectionGrant {
     pub quality: ProtectionQuality,
     pub source: Option<ObjectId>,
     pub source_attachment_exempt: bool,
+    /// The attachments that this grant does not remove.
+    pub keeps: Option<KeptAttachments>,
 }
 
 /// The colors of `object`, or those among the permanents that its controller
@@ -159,6 +162,7 @@ fn color_grants(
             quality: ProtectionQuality::Color(color),
             source,
             source_attachment_exempt: false,
+            keeps: None,
         })
 }
 
@@ -198,6 +202,7 @@ pub(crate) fn protection_grants(
                 quality,
                 source: None,
                 source_attachment_exempt: false,
+                keeps: None,
             });
         }
         if !ability.static_contributions.is_empty() {
@@ -233,6 +238,7 @@ pub(crate) fn protection_grants(
                         quality: ProtectionQuality::Color(color),
                         source: None,
                         source_attachment_exempt,
+                        keeps: None,
                     });
                 }
             }
@@ -249,11 +255,18 @@ pub(crate) fn protection_grants(
                     quality: ProtectionQuality::Multicolored,
                     source: None,
                     source_attachment_exempt: false,
+                    keeps: None,
                 });
             }
         }
     }
+    let mut kept = Vec::new();
     for contribution in contributions {
+        if let StaticOperation::ProtectionKeepsAttachments(attachments) = contribution.operation
+            && contribution.condition_holds(&mut query)?
+        {
+            kept.push((contribution.source, attachments));
+        }
         // A guarded protection asks its guard at each read (rule 611.3a).
         if !matches!(
             contribution.operation,
@@ -300,6 +313,7 @@ pub(crate) fn protection_grants(
                 quality: ProtectionQuality::Color(color),
                 source: Some(contribution.source),
                 source_attachment_exempt,
+                keeps: None,
             });
         }
         if let StaticOperation::ProtectionFromMulticolored {
@@ -310,6 +324,7 @@ pub(crate) fn protection_grants(
                 quality: ProtectionQuality::Multicolored,
                 source: Some(contribution.source),
                 source_attachment_exempt,
+                keeps: None,
             });
         }
     }
@@ -352,9 +367,15 @@ pub(crate) fn protection_grants(
                     quality: ProtectionQuality::Color(color),
                     source: None,
                     source_attachment_exempt: false,
+                    keeps: None,
                 });
             }
         }
+    }
+    for grant in &mut grants {
+        grant.keeps = kept
+            .iter()
+            .find_map(|(source, kept)| (grant.source == Some(*source)).then_some(*kept));
     }
     Ok(grants)
 }

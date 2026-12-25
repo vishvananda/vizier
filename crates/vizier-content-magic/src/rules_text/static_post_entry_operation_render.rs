@@ -109,6 +109,18 @@ fn render_post_entry_operation(
         | StaticOperation::ProtectionFromSharedColors { .. }) => {
             protection_multicolored::render_operation(catalog, contribution, &operation)
         }
+        StaticOperation::ProtectionKeepsAttachments(kept) => render_attached_rule(
+            catalog,
+            contribution.map(|value| &value.selector),
+            match kept {
+                crate::KeptAttachments::GrantingAura => "'s protection doesn't remove this Aura.",
+                crate::KeptAttachments::Auras => "'s protection doesn't remove Auras.",
+                crate::KeptAttachments::ControllersAurasAndEquipment => {
+                    "'s protection doesn't remove Auras and Equipment you control that are \
+                     already attached."
+                }
+            },
+        ),
         StaticOperation::BlockableOnlyByWalls => {
             render_blockable_only_by_walls(catalog, contribution.map(|value| &value.selector))
         }

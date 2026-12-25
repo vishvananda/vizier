@@ -744,12 +744,13 @@ fn lower_contributions(
             StaticObjectRelation::CardsInSourceControllerGraveyard
                 | StaticObjectRelation::SpellsCastBySourceController(_)
         )
-        && changes
-            .iter()
-            .any(|change| protection_grant::protection_quality(change).is_some())
-        && !changes
-            .iter()
-            .any(|change| matches!(change, ir::Change::GrantAbility(..)))
+        && (protection_grant::of_source(changes)
+            || (selector.attached_to_source()
+                && selector.permanent_types == [PermanentType::Creature]
+                && protection_grant::excepting(
+                    changes,
+                    lowering.single_entry_value() == Some(crate::EntryValueKind::Color),
+                )))
     {
         kind?;
         return protection_grant::finish(lowering, ability, selector, changes);

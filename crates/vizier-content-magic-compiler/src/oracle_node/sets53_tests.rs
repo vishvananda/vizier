@@ -515,3 +515,22 @@ fn the_leader_of_a_hand_or_permanent_count_takes_control() {
          card.",
     );
 }
+
+#[test]
+fn an_excepting_protection_names_the_attachments_that_stay() {
+    for text in [
+        "Enchant creature\nEnchanted creature gets +1/+1 and has protection from enchantments. \
+         This effect doesn't remove this Aura.",
+        "Enchant creature\nEnchanted creature has protection from each color among permanents \
+         you control. This effect doesn't remove this Aura.",
+        "Enchant creature\nEnchanted creature gets +2/+2 and has protection from each color. \
+         This effect doesn't remove Auras.",
+    ] {
+        accepts("Enchantment — Aura", text);
+    }
+    refuses(
+        "Enchantment — Aura",
+        "Enchant land\nEnchanted land has protection from each color. This effect doesn't \
+         remove Auras.",
+    );
+}

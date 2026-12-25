@@ -67,6 +67,9 @@ pub enum ContributionKind {
     /// (rule 702.16a). The input says whether these are the permanents that
     /// the source's controller controls; else the recipient.
     ProtectionFromSharedColors,
+    /// The attachments that the protection of the same source leaves on the
+    /// permanent (rules 702.16n and 702.16p).
+    ProtectionKeepsAttachments,
     SetControllerToMonarch,
     /// Switch the affected object’s current power and toughness in layer 7d.
     SwitchPowerToughness,
@@ -112,7 +115,7 @@ pub enum ContributionKind {
 }
 
 impl ContributionKind {
-    pub const ALL: [Self; 62] = [
+    pub const ALL: [Self; 63] = [
         Self::ModifyPowerToughness,
         Self::GrantKeyword,
         Self::RemoveKeyword,
@@ -161,6 +164,7 @@ impl ContributionKind {
         Self::GrantActivatedAbilitiesFromCraftedExile,
         Self::ProtectionFromMulticolored,
         Self::ProtectionFromSharedColors,
+        Self::ProtectionKeepsAttachments,
         Self::SetControllerToMonarch,
         Self::SwitchPowerToughness,
         Self::ProtectionFromCapturedColor,
@@ -228,6 +232,7 @@ impl ContributionKind {
             Self::GrantActivatedAbilitiesFromCraftedExile => 46,
             Self::ProtectionFromMulticolored => 47,
             Self::ProtectionFromSharedColors => 62,
+            Self::ProtectionKeepsAttachments => 112,
             Self::SetControllerToMonarch => 48,
             Self::SwitchPowerToughness => 49,
             Self::ProtectionFromCapturedColor => 50,
@@ -296,6 +301,7 @@ impl ContributionKind {
             46 => Some(Self::GrantActivatedAbilitiesFromCraftedExile),
             47 => Some(Self::ProtectionFromMulticolored),
             62 => Some(Self::ProtectionFromSharedColors),
+            112 => Some(Self::ProtectionKeepsAttachments),
             48 => Some(Self::SetControllerToMonarch),
             49 => Some(Self::SwitchPowerToughness),
             50 => Some(Self::ProtectionFromCapturedColor),
@@ -397,6 +403,7 @@ impl ContributionKind {
             | Self::ProtectionFromMulticolored
             | Self::ProtectionFromSharedColors => &[ValueType::Bool],
             Self::SetControllerToCapturedPlayer => &[ValueType::Target],
+            Self::ProtectionKeepsAttachments => &[ValueType::Int],
         }
     }
 }

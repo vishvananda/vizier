@@ -2,7 +2,9 @@
 #[path = "protection_quality_tests.rs"]
 pub(super) mod tests;
 
-use vizier_content_magic::{ColorSet, RegionCardType, RuleOperand, Supertype, TokenDefinition};
+use vizier_content_magic::{
+    ColorSet, KeptAttachments, RegionCardType, RuleOperand, Supertype, TokenDefinition,
+};
 use vizier_core::ObjectId;
 use vizier_rules::{ObjectNumber, ObjectPredicate, SharedQuality};
 
@@ -11,7 +13,8 @@ use super::{EngineFault, query::RulesQuery};
 use crate::CardPack;
 use crate::state::{
     CharacteristicRules, DamageEvent, DamageRecipient, MagicState, ObjectQuality, ObjectReference,
-    ObjectRole, Representation, derive_characteristics_shared,
+    ObjectRole, RelationEndpoint, RelationKind, Representation, derive_characteristics_shared,
+    derive_controller,
 };
 
 /// The source a protection quality reads.
@@ -121,6 +124,60 @@ pub(super) fn protection_prevents_attachment(
     )
 }
 
+/// Whether the protection from `grant` leaves `attachment` on `target`
+/// (rules 702.16n and 702.16p). Another instance of protection from the same
+/// quality has its own grant and answers for itself.
+fn kept_attachment(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    target: ObjectId,
+    attachment: ObjectId,
+    grant: &crate::state::ProtectionGrant,
+) -> Result<bool, EngineFault> {
+    let Some(kept) = grant.keeps else {
+        return Ok(false);
+    };
+    if kept == KeptAttachments::GrantingAura {
+        return Ok(grant.source == Some(attachment));
+    }
+    // Only what is attached already stays: nothing with the quality becomes
+    // attached (rule 702.16c).
+    if !crate::state::relation_snapshots(state, target)
+        .into_iter()
+        .any(|relation| {
+            relation.kind == RelationKind::Attachment
+                && relation.from == RelationEndpoint::Object(attachment)
+                && relation.to == RelationEndpoint::Object(target)
+        })
+    {
+        return Ok(false);
+    }
+    let current = derive_characteristics_shared(state, pack.catalog(), rules, attachment)
+        .map_err(|_| EngineFault::Characteristics)?;
+    let has = |name: &str| {
+        pack.catalog()
+            .registries
+            .subtypes
+            .id_for(name)
+            .is_some_and(|id| current.type_line.subtypes.contains(&id))
+    };
+    Ok(match kept {
+        KeptAttachments::GrantingAura => false,
+        KeptAttachments::Auras => has("Aura"),
+        KeptAttachments::ControllersAurasAndEquipment => {
+            let Some(source) = grant.source else {
+                return Ok(false);
+            };
+            let controller = |object| {
+                derive_controller(state, pack.catalog(), rules, object)
+                    .map_err(|_| EngineFault::Characteristics)
+            };
+            (has("Aura") || has("Equipment")) && controller(attachment)? == controller(source)?
+        }
+    })
+}
+
 /// Whether `target` is protected from `source` as a source of damage.
 fn protected_from_damage_source(
     query: RulesQuery<'_>,
@@ -163,8 +220,17 @@ fn protection_matches_source(
     source: &ObjectReference,
     attachment_source: Option<ObjectId>,
 ) -> Result<bool, EngineFault> {
-    let grants = crate::state::protection_grants(state, pack.catalog(), rules, target)
+    let mut grants = crate::state::protection_grants(state, pack.catalog(), rules, target)
         .map_err(|_| EngineFault::Characteristics)?;
+    if let Some(attachment) = attachment_source {
+        let mut removing = Vec::with_capacity(grants.len());
+        for grant in grants {
+            if !kept_attachment(state, pack, rules, target, attachment, &grant)? {
+                removing.push(grant);
+            }
+        }
+        grants = removing;
+    }
     if grants.is_empty() {
         return Ok(false);
     }

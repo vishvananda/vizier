@@ -13,6 +13,9 @@ use super::{
 };
 use crate::StaticPermanentSelector;
 
+#[path = "static_protection_kept.rs"]
+mod kept;
+
 enum Item {
     Protection(Vec<NodePart>),
     Other(Change),
@@ -61,6 +64,22 @@ pub(super) fn finish(
     Ok(group::printed_parts(parts))
 }
 
+/// Whether the changes give a protection with an exception that no one
+/// effect holds: any but an Aura that keeps itself on its creature against a
+/// color.
+pub(super) fn excepting(changes: &[ir::Change], chosen_color: bool) -> bool {
+    changes.iter().any(kept::excepts)
+        && changes.iter().all(|change| {
+            let ir::Change::GrantAbility(granted) = change else {
+                return true;
+            };
+            kept::excepts(change)
+                && (changes.len() > 1
+                    || super::super::vocabulary::protection_except_source(granted, chosen_color)
+                        .is_none())
+        })
+}
+
 /// Whether the changes give the source protection and grant no quoted ability.
 pub(super) fn of_source(changes: &[ir::Change]) -> bool {
     changes
@@ -107,7 +126,15 @@ fn split(
     changes: &[ir::Change],
 ) -> Lowered<(Vec<Change>, Vec<NodePart>)> {
     let lowered = lowering.each("changes", changes, |lowering, change| {
-        if let Some(quality) = protection_quality(change) {
+        if let ir::Change::GrantAbility(granted) = change
+            && kept::excepts(change)
+        {
+            lowering
+                .field("GrantAbility", |lowering| {
+                    kept::parts(lowering, selector, granted)
+                })
+                .map(Item::Protection)
+        } else if let Some(quality) = protection_quality(change) {
             lowering
                 .field("GrantKeyword", |lowering| {
                     lowering.field("Protection", |lowering| {

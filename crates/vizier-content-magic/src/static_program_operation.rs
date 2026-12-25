@@ -73,6 +73,36 @@ impl EntryExiledCards {
     }
 }
 
+/// Which attachments a protection does not remove.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum KeptAttachments {
+    /// The Aura that gives the protection (rule 702.16n).
+    GrantingAura,
+    /// Every Aura (rule 702.16n).
+    Auras,
+    /// The Auras and Equipment of the source's controller that are attached
+    /// already (rule 702.16p).
+    ControllersAurasAndEquipment,
+}
+
+impl KeptAttachments {
+    pub const ALL: [Self; 3] = [
+        Self::GrantingAura,
+        Self::Auras,
+        Self::ControllersAurasAndEquipment,
+    ];
+
+    /// The number that the contribution program holds.
+    #[must_use]
+    pub const fn code(self) -> i64 {
+        match self {
+            Self::GrantingAura => 0,
+            Self::Auras => 1,
+            Self::ControllersAurasAndEquipment => 2,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StaticOperation {
     Riot,
@@ -235,6 +265,9 @@ pub enum StaticOperation {
     ProtectionFromSharedColors {
         among_controlled: bool,
     },
+    /// The attachments that the protection of the same source leaves on the
+    /// permanent. It gives no protection itself.
+    ProtectionKeepsAttachments(KeptAttachments),
     /// Protection from each source that satisfies `quality` (rule 702.16a).
     /// `operands` holds the subtype words and optional bearer source that the
     /// quality's inputs name, by position.
