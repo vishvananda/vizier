@@ -443,6 +443,10 @@ pub(in crate::oracle_node) fn permanent_set(
     scope: &Scope,
     set: &ir::ObjectSet,
 ) -> bool {
+    // What a payment put onto the battlefield is a permanent.
+    if super::super::paid::entered(scope, set) {
+        return true;
+    }
     if let ir::ObjectSet::Union(parts) = set {
         return parts
             .iter()

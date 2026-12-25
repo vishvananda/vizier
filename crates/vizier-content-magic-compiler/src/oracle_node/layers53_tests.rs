@@ -193,3 +193,15 @@ fn a_source_shuffle_follows_instructions_that_cannot_move_the_source() {
         assert!(compiles("Creature", &format!("{{1}}: {first} {shuffle}")).is_err());
     }
 }
+
+#[test]
+fn a_permanent_that_a_payment_put_in_can_be_given_an_ability() {
+    compiles(
+        "Sorcery",
+        "You may put an artifact or creature card from your hand onto the battlefield. \
+         That permanent gains haste, \"When this permanent leaves the battlefield, it deals \
+         damage equal to its mana value to each creature,\" and \"At the beginning of your \
+         end step, sacrifice this permanent.\"",
+    )
+    .unwrap();
+}

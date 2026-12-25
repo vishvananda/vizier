@@ -273,6 +273,7 @@ impl Reference {
                         after: Ok(paid::Side { set, facts }),
                         one: true,
                         exiled: false,
+                        entered: false,
                     };
                     later.paid.insert((payment, part), record);
                 }

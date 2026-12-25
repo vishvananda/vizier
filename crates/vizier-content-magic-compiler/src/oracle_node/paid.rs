@@ -47,11 +47,20 @@ pub(super) struct Paid {
     pub(super) one: bool,
     /// The new objects are face up in exile.
     pub(super) exiled: bool,
+    /// The new objects are permanents: the payment put them onto the
+    /// battlefield.
+    pub(super) entered: bool,
 }
 
-/// The cards that a payment of this program put into exile, named as they
-/// are there (rule 400.7j): the payment and their set.
-pub(super) fn exiled(scope: &Scope, cards: &ir::ObjectSet) -> Option<(u32, Register)> {
+/// Whether `cards` names what a payment of this program put onto the
+/// battlefield.
+pub(super) fn entered(scope: &Scope, cards: &ir::ObjectSet) -> bool {
+    performed(scope, cards).is_some_and(|(_, paid)| paid.entered)
+}
+
+/// The one recorded part whose arrivals `cards` names, and its payment. "That
+/// card" names them only when the part moves one object.
+fn performed<'a>(scope: &'a Scope, cards: &ir::ObjectSet) -> Option<(u32, &'a Paid)> {
     let (set, alone) = if let ir::ObjectSet::One(ir::ObjectRef::Query { objects, index: 0 }) = cards
     {
         (objects.as_ref(), true)
@@ -71,8 +80,15 @@ pub(super) fn exiled(scope: &Scope, cards: &ir::ObjectSet) -> Option<(u32, Regis
         return None;
     };
     let paid = scope.paid.get(&(result.0, *part))?;
+    (paid.one || !alone).then_some((result.0, paid))
+}
+
+/// The cards that a payment of this program put into exile, named as they
+/// are there (rule 400.7j): the payment and their set.
+pub(super) fn exiled(scope: &Scope, cards: &ir::ObjectSet) -> Option<(u32, Register)> {
+    let (result, paid) = performed(scope, cards)?;
     let members = paid.after.ok()?;
-    (paid.exiled && (paid.one || !alone)).then_some((result.0, members.set))
+    paid.exiled.then_some((result, members.set))
 }
 
 /// Whether the program names the objects of this payment.

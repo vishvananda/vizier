@@ -1591,6 +1591,7 @@ fn discarding(
         after: cards,
         one,
         exiled: false,
+        entered: false,
     };
     record(scope, receipt, part, Some(taken));
 }
@@ -1688,6 +1689,7 @@ fn act_on(
             after: side,
             one,
             exiled: false,
+            entered: false,
         })
     };
     let selected = || ir::ObjectSet::Selected(ir::ResultId(receipt));
@@ -1702,6 +1704,7 @@ fn act_on(
                 after: Err("new cards of a paid sacrifice"),
                 one,
                 exiled: false,
+                entered: false,
             }));
         }
         Act::Blight(counters) => {
@@ -1790,6 +1793,7 @@ fn moved(
         after: Err("result of a paid move of this form"),
         one,
         exiled: false,
+        entered: false,
     })
 }
 
@@ -1809,7 +1813,8 @@ fn arrivals(
     else {
         return None;
     };
-    let facts = if matches!(destination, ir::MovementDestination::Battlefield { .. }) {
+    let entered = matches!(destination, ir::MovementDestination::Battlefield { .. });
+    let facts = if entered {
         paid::Facts::LastKnown
     } else {
         paid::Facts::Cards
@@ -1831,6 +1836,7 @@ fn arrivals(
                 ..
             }
         ),
+        entered,
     })
 }
 
