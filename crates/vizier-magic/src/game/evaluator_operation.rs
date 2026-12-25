@@ -90,6 +90,12 @@ pub(super) fn evaluate_operation(
                     *item_bound,
                     effects,
                 )?;
+            } else if *kind == vizier_rules::ActionKind::BindLibrarySelection {
+                // A skipped search finds no objects (rule 609.3).
+                state.captures.insert(
+                    vizier_rules::SELECTED_OBJECTS_CAPTURE,
+                    RuntimeValue::ObjectSet(Vec::new()),
+                );
             }
         }
         Operation::Return => return Ok(true),
@@ -333,6 +339,11 @@ fn evaluate_choice(
         // and no branch has this number (rule 608.2d).
         if domain == vizier_rules::ScalarChoiceKind::BranchSubset(0) {
             registers.insert(out.index, RuntimeValue::Int(-1));
+            return Ok(());
+        }
+        // No player matches the choice, so nothing is asked (rule 609.3).
+        if domain == vizier_rules::ScalarChoiceKind::PlayerSubset(0) {
+            state.invalid_registers.insert(out.index);
             return Ok(());
         }
         let player = super::player_value(registers, player.index)?;

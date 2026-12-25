@@ -41,7 +41,11 @@ fn fixed_options(
             ScalarChoiceKind::CreatureTypeExceptWall
         }
         (SelectorKind::PlayerChoiceOptions, []) => ScalarChoiceKind::Player,
-        (SelectorKind::PlayerChoiceOptions, [_chooser]) => ScalarChoiceKind::OtherPlayer,
+        (SelectorKind::PlayerChoiceOptions, [chooser])
+            if chooser.value_type == ValueType::Player =>
+        {
+            ScalarChoiceKind::OtherPlayer
+        }
         (SelectorKind::OpponentChoiceOptions, []) => ScalarChoiceKind::Opponent,
         (SelectorKind::EnergyAmountOptions, []) => ScalarChoiceKind::EnergyAmount,
         (SelectorKind::LifeAmountOptions, []) => ScalarChoiceKind::LifeAmount,
@@ -241,6 +245,21 @@ pub(super) fn evaluate(
             }
             Ok(RuntimeValue::DecisionOptions(
                 vizier_rules::ScalarChoiceKind::BranchSubset(mask),
+            ))
+        }
+        (SelectorKind::PlayerChoiceOptions, [players])
+            if players.value_type == ValueType::PlayerSet =>
+        {
+            let mut mask = 0_u16;
+            for player in player_set_value(registers, players.index)? {
+                let bit = u16::try_from(player.0)
+                    .ok()
+                    .filter(|index| u32::from(*index) < vizier_rules::PLAYER_SUBSET_BITS)
+                    .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))?;
+                mask |= 1 << bit;
+            }
+            Ok(RuntimeValue::DecisionOptions(
+                vizier_rules::ScalarChoiceKind::PlayerSubset(mask),
             ))
         }
         (SelectorKind::BranchOptions, [count]) => {

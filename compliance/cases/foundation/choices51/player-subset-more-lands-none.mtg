@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.choices51.player_subset_more_lands_none";
+case = "Boreas Charger asks nothing and finds no cards when no opponent controls more lands than its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "values", "search", "persistence:choices51-player-subset-more-lands-none"];
+covers = ["608.2d", "609.3"];
+
+state {
+  mana A = { black: 2, colorless: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f6dae324-cc79-4093-8cce-667015c1de6d" as $charger { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land_a1 { owner = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land_a2 { owner = A; zone = battlefield; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land_b { owner = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b;
+  }
+}
+
+actions {
+  A cast $murder hold choosing { target_group 1 = [$charger]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

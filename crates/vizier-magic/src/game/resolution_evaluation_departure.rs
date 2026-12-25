@@ -281,6 +281,7 @@ fn loop_answer(
         | ScalarChoiceKind::RandomPlayer
         | ScalarChoiceKind::Opponent
         | ScalarChoiceKind::OtherPlayer
+        | ScalarChoiceKind::PlayerSubset(_)
         | ScalarChoiceKind::RandomOpponent
         | ScalarChoiceKind::Branch(_)
         | ScalarChoiceKind::BranchSubset(_)

@@ -251,3 +251,41 @@ fn joint_opponent_discard_accepts_computed_count() {
         "{abilities:?}"
     );
 }
+
+/// Resolution player choices with a narrowed player set gather matching
+/// players into `PlayerSubset` instead of refusing (rule 608.2d).
+#[test]
+fn narrowed_player_choice_lowers_with_player_subset() {
+    for (type_line, text) in [
+        (
+            "Creature — Pegasus",
+            "When this creature leaves the battlefield, choose an opponent who controls more lands than you. Search your library for a number of Plains cards equal to the difference, reveal those cards, put one of them onto the battlefield tapped and the rest into your hand, then shuffle.",
+        ),
+        (
+            "Creature — Time Lord Rogue",
+            "Whenever a nontoken artifact creature you control dies, you may exile it. If you do, choose an opponent with the most life among your opponents. That player faces a villainous choice — They lose 4 life, or you create a token that's a copy of that card.",
+        ),
+        (
+            "Scheme",
+            "At the beginning of your end step, put a doom counter on this scheme, then this scheme deals damage equal to the number of doom counters on it to the opponent with the highest life total among your opponents. If two or more players are tied for highest life total, you choose one.",
+        ),
+    ] {
+        let abilities = audit(type_line, text);
+        assert!(
+            abilities.iter().all(|ability| ability.refusals.is_empty()),
+            "{text}: {abilities:?}"
+        );
+    }
+    let refused = audit(
+        "Scheme",
+        "When you set this scheme in motion, target opponent chooses a player. Until your next turn, only you and the chosen player can cast spells and attack with creatures.",
+    );
+    assert!(
+        refused
+            .iter()
+            .flat_map(|ability| &ability.refusals)
+            .any(|refusal| format!("{refusal:?}")
+                .contains("value choice that another player makes or that leaves out values")),
+        "{refused:?}"
+    );
+}

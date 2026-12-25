@@ -45,6 +45,21 @@ pub(crate) fn creature_type_values_round_trip_without_losing_their_domain() {
         let range = vizier_rules::ScalarChoiceKind::NumberRange { min, max };
         assert_eq!(domain(range.wire_tag()).unwrap(), range);
     }
+    for mask in [0_u16, 0b0010, 0b1010, 0xFFFF] {
+        let subset = vizier_rules::ScalarChoiceKind::PlayerSubset(mask);
+        assert_eq!(domain(subset.wire_tag()).unwrap(), subset);
+    }
+    assert!(domain(0x1_0000 - 1).is_err());
+    assert!(domain(0x2_0000).is_err());
+    for index in [0_u32, 3, 15] {
+        let value = DecisionValue::Player(vizier_core::PlayerId(index));
+        assert!(value.is_in(vizier_rules::ScalarChoiceKind::PlayerSubset(1 << index)));
+        assert!(!value.is_in(vizier_rules::ScalarChoiceKind::PlayerSubset(0)));
+    }
+    assert!(
+        !DecisionValue::Player(vizier_core::PlayerId(16))
+            .is_in(vizier_rules::ScalarChoiceKind::PlayerSubset(0xFFFF))
+    );
     for mask in [
         vizier_content_magic::DeckCardType::ALL_MASK,
         vizier_content_magic::DeckCardType::PERMANENT_MASK,

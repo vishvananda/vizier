@@ -42,7 +42,14 @@ pub(super) fn verify_inputs(
         }
     } else if kind == SelectorKind::PlayerChoiceOptions && !inputs.is_empty() {
         // "Choose another player" names the chooser, who is left out.
-        require_inputs(inputs, &[ValueType::Player], registers)?;
+        // A player set narrows the choice to its members.
+        if !matches!(
+            inputs,
+            [register]
+                if registers.get(&register.index).copied() == Some(ValueType::PlayerSet)
+        ) {
+            require_inputs(inputs, &[ValueType::Player], registers)?;
+        }
     } else if matches!(
         kind,
         SelectorKind::CardNameOptions | SelectorKind::CreatureTypeOptions

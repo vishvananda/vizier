@@ -307,6 +307,8 @@ impl CanonicalEncode for super::EvaluationRequest {
                 {
                     hash.u32(u32::from(min));
                     hash.u32(u32::from(max));
+                } else if let vizier_rules::ScalarChoiceKind::PlayerSubset(mask) = request.domain {
+                    hash.u32(u32::from(mask));
                 }
                 hash.u32(u32::from(request.result));
                 if let Some(source) = request.counter_source {

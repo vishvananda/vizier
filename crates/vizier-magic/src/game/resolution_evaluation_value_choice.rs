@@ -75,6 +75,15 @@ pub(super) fn candidates(
             .into_iter()
             .map(DecisionValue::Player)
             .collect(),
+        ScalarChoiceKind::PlayerSubset(mask) => engine
+            .rules_query()
+            .participating_players()
+            .into_iter()
+            .filter(|player| {
+                player.0 < vizier_rules::PLAYER_SUBSET_BITS && u32::from(mask) & (1 << player.0) != 0
+            })
+            .map(DecisionValue::Player)
+            .collect(),
         ScalarChoiceKind::Branch(count) => (0..u16::from(count))
             .map(DecisionValue::VoteOption)
             .collect(),

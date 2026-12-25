@@ -965,14 +965,21 @@ impl DecisionValue {
                     || matches!(domain, vizier_rules::ScalarChoiceKind::ColorSubset(mask)
                         if mask & (1 << color as u8) != 0)
             }
-            Self::Player(_) => matches!(
-                domain,
-                vizier_rules::ScalarChoiceKind::Player
-                    | vizier_rules::ScalarChoiceKind::Opponent
-                    | vizier_rules::ScalarChoiceKind::RandomPlayer
-                    | vizier_rules::ScalarChoiceKind::RandomOpponent
-                    | vizier_rules::ScalarChoiceKind::OtherPlayer
-            ),
+            Self::Player(player) => {
+                matches!(
+                    domain,
+                    vizier_rules::ScalarChoiceKind::Player
+                        | vizier_rules::ScalarChoiceKind::Opponent
+                        | vizier_rules::ScalarChoiceKind::RandomPlayer
+                        | vizier_rules::ScalarChoiceKind::RandomOpponent
+                        | vizier_rules::ScalarChoiceKind::OtherPlayer
+                ) || matches!(
+                    domain,
+                    vizier_rules::ScalarChoiceKind::PlayerSubset(mask)
+                        if player.0 < vizier_rules::PLAYER_SUBSET_BITS
+                            && u32::from(mask) & (1 << player.0) != 0
+                )
+            }
             Self::CardName(_) => matches!(
                 domain,
                 vizier_rules::ScalarChoiceKind::CardName

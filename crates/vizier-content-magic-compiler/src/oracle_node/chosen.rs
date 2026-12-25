@@ -234,9 +234,9 @@ pub(super) fn bind(
         return Ok(());
     }
     if kind == ir::ValueKind::Player
-        && let Some(opponents) = offered_players(choosers, terms)
+        && let Some(players) = offered_player_set(choosers, terms)
     {
-        return ask_player(lowering, scope, operation, opponents, false);
+        return ask_player_set(lowering, scope, operation, players);
     }
     if let Some(result) =
         super::listed_choice::bind(lowering, scope, operation, choosers, kind, terms)
@@ -366,23 +366,103 @@ pub(super) fn bind(
     Ok(())
 }
 
-/// "Choose a player" or "choose an opponent", which the controller does as
-/// the ability resolves. The result says whether only opponents are offered.
-fn offered_players(choosers: &ir::PlayerSet, terms: &ir::ChoiceTerms) -> Option<bool> {
+/// The printed player set of "choose a player ...", "choose an opponent ...",
+/// or a narrowed player choice made by the controller as the ability resolves.
+fn offered_player_set<'a>(
+    choosers: &ir::PlayerSet,
+    terms: &'a ir::ChoiceTerms,
+) -> Option<&'a ir::PlayerSet> {
     if !public_controller(choosers, terms) || terms.ordered || !exactly(terms, 1) {
         return None;
     }
     let [ir::Operand::Players(players)] = terms.options.as_slice() else {
         return None;
     };
+    Some(players)
+}
+
+/// Ask the controller to choose one player from a printed player set (rule
+/// 608.2d). Unfiltered sets use their fixed domains; filtered sets gather
+/// their matching players into a `PlayerSubset` decision domain.
+fn ask_player_set(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    players: &ir::PlayerSet,
+) -> Lowered<()> {
     if matches!(players, ir::PlayerSet::All) {
-        return Some(false);
+        return ask_player(lowering, scope, operation, false, false);
     }
-    matches!(
+    if matches!(
         players,
         ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
-    )
-    .then_some(true)
+    ) {
+        return ask_player(lowering, scope, operation, true, false);
+    }
+    if !can_ask(lowering, scope) {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("player choice outside the resolution of a stack object"),
+        ));
+    }
+    let visited = lowering.field("options", |lowering| {
+        super::players::visited_players(lowering, scope, players)
+    })?;
+    let chosen = match visited {
+        super::players::Visited::One(player) => player,
+        super::players::Visited::Each(_) | super::players::Visited::LegalTarget(_) => {
+            use vizier_rules::{
+                Capability, DecisionKind, GATHERED_PLAYERS_CAPTURE, Operation, SelectorKind,
+                ValueType,
+            };
+            let Some(set) =
+                super::receipt::gathered_set(scope, GATHERED_PLAYERS_CAPTURE, ValueType::PlayerSet)
+            else {
+                return Err(lowering.refuse(
+                    "Operation",
+                    operation,
+                    NodeCapability::Engine(super::receipt::GATHERED_SETS_SPENT),
+                ));
+            };
+            super::players::each_player(
+                scope,
+                visited,
+                super::players::Timing::TurnOrder,
+                |scope, item| {
+                    scope.emitter.push(Operation::Capture {
+                        capture_tag: set,
+                        value: item,
+                    });
+                },
+            );
+            let matching = super::receipt::load(scope, set, ValueType::PlayerSet);
+            let options = scope.emitter.register(ValueType::DecisionOptionSet);
+            let chosen = scope.emitter.register(ValueType::Player);
+            let player = scope.controller();
+            let continuation_slot = scope.emitter.continuation();
+            scope.emitter.require(Capability::CandidateSelection);
+            scope.emitter.require(Capability::PlayerDecision);
+            scope.emitter.push(Operation::Select {
+                out: options,
+                selector: SelectorKind::PlayerChoiceOptions,
+                inputs: vec![matching],
+                maximum: MAXIMUM_BOUNDED_ITEMS,
+            });
+            scope.emitter.push(Operation::Choose {
+                out: chosen,
+                player,
+                options,
+                kind: DecisionKind::Player,
+                continuation_slot,
+                maximum: 1,
+            });
+            chosen
+        }
+    };
+    scope.resolution_player = Some(chosen);
+    lowering.chooses_player = true;
+    Ok(())
 }
 
 /// Ask the controller for one player where the choice is printed (rule

@@ -101,8 +101,12 @@ pub(super) fn scalar_prefix(
             if domain.decision_kind() != *kind || prior.len() == 32 {
                 return None;
             }
-            // A list with no possible instruction asked nothing.
-            if domain == vizier_rules::ScalarChoiceKind::BranchSubset(0) {
+            // A list with no possible instruction or no matching player asked nothing.
+            if matches!(
+                domain,
+                vizier_rules::ScalarChoiceKind::BranchSubset(0)
+                    | vizier_rules::ScalarChoiceKind::PlayerSubset(0)
+            ) {
                 continue;
             }
             let answer = match values.get(usize::from(out.index))? {

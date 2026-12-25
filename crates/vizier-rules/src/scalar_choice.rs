@@ -48,6 +48,8 @@ pub enum ScalarChoiceKind {
         min: u8,
         max: u8,
     },
+    /// A player from the subset selected by the 16-bit `PlayerId` mask.
+    PlayerSubset(u16),
 }
 
 /// The fewest and the most instructions that one choice can offer.
@@ -69,6 +71,12 @@ const NUMBER_RANGE_TAG: u8 = 27;
 const NUMBER_RANGE_WIRE_BASE: u32 = 0x2000;
 /// Largest integer supported by a `NumberRange` scalar choice.
 pub const NUMBER_RANGE_MAX: u8 = 62;
+/// Compact tag for any `PlayerSubset`; full mask travels in `wire_tag`.
+const PLAYER_SUBSET_TAG: u8 = 28;
+/// Wire tag prefix carrying the 16-bit `PlayerId` mask in the low bits.
+const PLAYER_SUBSET_WIRE_BASE: u32 = 0x1_0000;
+/// Number of player index bits carried by `PlayerSubset`.
+pub const PLAYER_SUBSET_BITS: u32 = 16;
 /// A choice among some colors offers at least one and not all five.
 pub const COLOR_SUBSET_MASKS: std::ops::RangeInclusive<u8> = 1..=30;
 /// The tag of a color subset is this number plus its mask.
@@ -118,6 +126,7 @@ impl ScalarChoiceKind {
             Self::CreatureTypeExceptWall => CREATURE_TYPE_EXCEPT_WALL_TAG,
             Self::CardTypeSubset(_) => CARD_TYPE_SUBSET_TAG,
             Self::NumberRange { .. } => NUMBER_RANGE_TAG,
+            Self::PlayerSubset(_) => PLAYER_SUBSET_TAG,
             Self::Branch(count) => BRANCH_TAG + count,
             Self::ColorSubset(mask) => COLOR_SUBSET_TAG + mask,
             Self::BranchSubset(mask) => BRANCH_SUBSET_TAG + mask,
@@ -131,6 +140,7 @@ impl ScalarChoiceKind {
             Self::NumberRange { min, max } => {
                 NUMBER_RANGE_WIRE_BASE | ((min as u32) << 6) | max as u32
             }
+            Self::PlayerSubset(mask) => PLAYER_SUBSET_WIRE_BASE | mask as u32,
             Self::VoteOption
             | Self::CardName
             | Self::Color
@@ -172,6 +182,8 @@ impl ScalarChoiceKind {
             } else {
                 None
             }
+        } else if tag >= PLAYER_SUBSET_WIRE_BASE && tag <= PLAYER_SUBSET_WIRE_BASE | 0xFFFF {
+            Some(Self::PlayerSubset((tag & 0xFFFF) as u16))
         } else if tag <= u8::MAX as u32 {
             Self::from_tag(tag.to_le_bytes()[0])
         } else {
@@ -228,7 +240,8 @@ impl ScalarChoiceKind {
             | Self::Opponent
             | Self::RandomPlayer
             | Self::RandomOpponent
-            | Self::OtherPlayer => ValueType::Player,
+            | Self::OtherPlayer
+            | Self::PlayerSubset(_) => ValueType::Player,
         }
     }
     #[must_use]
@@ -248,7 +261,9 @@ impl ScalarChoiceKind {
             | Self::NumberRange { .. }
             | Self::EnergyAmount
             | Self::LifeAmount => DecisionKind::Branch,
-            Self::Player | Self::Opponent | Self::OtherPlayer => DecisionKind::Player,
+            Self::Player | Self::Opponent | Self::OtherPlayer | Self::PlayerSubset(_) => {
+                DecisionKind::Player
+            }
             Self::RandomPlayer | Self::RandomOpponent => DecisionKind::PlayerAtRandom,
         }
     }
