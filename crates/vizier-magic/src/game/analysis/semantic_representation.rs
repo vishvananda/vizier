@@ -72,6 +72,7 @@ impl SemanticOpaqueFaceDown {
                 crate::game::face_down_cast::FACE_DOWN_EXILED_CARD,
                 crate::game::manifest::MANIFEST_FACE_DOWN,
                 crate::game::cloak::CLOAK_FACE_DOWN,
+                crate::game::manifest::CYBERMAN_FACE_DOWN,
                 crate::game::foretell::FORETELL_FACE_DOWN,
             ]
             .contains(&self.rule)
@@ -90,6 +91,7 @@ impl SemanticOpaqueFaceDown {
         if [
             crate::game::face_down_cast::FACE_DOWN_EXILED_CARD,
             crate::game::manifest::MANIFEST_FACE_DOWN,
+            crate::game::manifest::CYBERMAN_FACE_DOWN,
             crate::game::cloak::CLOAK_FACE_DOWN,
             crate::game::turn_face_down::TURNED_FACE_DOWN,
         ]

@@ -257,6 +257,7 @@ pub(in crate::game) enum CoreActionEffect {
         rule: crate::state::RuleTag,
         objects: Vec<ObjectReference>,
         controller: PlayerId,
+        tapped: bool,
     },
     MergeMutatingSpell {
         source: ObjectReference,

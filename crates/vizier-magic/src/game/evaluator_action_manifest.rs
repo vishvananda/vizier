@@ -18,8 +18,18 @@ pub(super) fn evaluate(
     if kind == ActionKind::ManifestFromInspectedLibraryTop {
         return evaluate_dread(inputs, registers, item_bound, effects);
     }
-    let [objects, controller] = inputs else {
+    let [objects, controller, ref entry @ ..] = *inputs else {
         return Err(EvaluationError::UnsupportedAction(kind));
+    };
+    // Without a profile the cards are manifested.
+    let (rule, tapped) = match *entry {
+        [] => (crate::game::manifest::MANIFEST_FACE_DOWN, false),
+        [profile, tapped] => (
+            crate::game::manifest::entry_profile(super::int_value(registers, profile.index)?)
+                .ok_or(EvaluationError::UnsupportedAction(kind))?,
+            super::bool_value(registers, tapped.index)?,
+        ),
+        _ => return Err(EvaluationError::UnsupportedAction(kind)),
     };
     let objects = object_set_value(registers, objects.index)?;
     if objects.len() > usize::from(item_bound) {
@@ -29,9 +39,10 @@ pub(super) fn evaluate(
         });
     }
     effects.push(ProgramEffect::CoreAction(CoreActionEffect::ManifestCards {
-        rule: crate::game::manifest::MANIFEST_FACE_DOWN,
+        rule,
         objects: objects.to_vec(),
         controller: player_value(registers, controller.index)?,
+        tapped,
     }));
     Ok(())
 }
@@ -118,6 +129,7 @@ pub(crate) mod tests {
             ),
             Ok(vec![ProgramEffect::CoreAction(
                 CoreActionEffect::ManifestCards {
+                    tapped: false,
                     rule: crate::game::manifest::MANIFEST_FACE_DOWN,
                     objects: cards,
                     controller,

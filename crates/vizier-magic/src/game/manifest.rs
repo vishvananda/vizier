@@ -18,8 +18,48 @@ use crate::state::{
 
 pub(super) const MANIFEST_FACE_DOWN: RuleTag = RuleTag(60);
 
+/// A 2/2 Cyberman artifact creature that an effect put face down (rule
+/// 708.2a).
+pub(super) const CYBERMAN_FACE_DOWN: RuleTag = RuleTag(64);
+/// The rule of each profile that an effect can name as it puts cards onto the
+/// battlefield face down.
+pub(super) fn entry_profile(profile: i64) -> Option<RuleTag> {
+    match profile {
+        vizier_rules::FACE_DOWN_PLAIN => Some(super::turn_face_down::TURNED_FACE_DOWN),
+        vizier_rules::FACE_DOWN_CYBERMAN => Some(CYBERMAN_FACE_DOWN),
+        _ => None,
+    }
+}
+
+fn is_entry_profile(rule: RuleTag) -> bool {
+    rule == super::turn_face_down::TURNED_FACE_DOWN || rule == CYBERMAN_FACE_DOWN
+}
+
 fn is_mana_cost_turn_up_profile(rule: RuleTag) -> bool {
     rule == MANIFEST_FACE_DOWN || rule == super::cloak::CLOAK_FACE_DOWN
+}
+
+/// The characteristics of the profile that only an effect names. A pack
+/// that names no such type has no card that uses the profile.
+pub(super) fn register_entry_profiles(
+    pack: &crate::CardPack,
+    rules: &mut crate::state::CharacteristicRules,
+    two_two: &crate::state::CopiableValues,
+) {
+    let registries = &pack.catalog().registries;
+    let (Some(artifact), Some(creature), Some(cyberman)) = (
+        registries.card_types.id_for("Artifact"),
+        registries.card_types.id_for("Creature"),
+        registries.subtypes.id_for("Cyberman"),
+    ) else {
+        return;
+    };
+    let mut values = two_two.clone();
+    values.type_line.card_types = [artifact, creature].into();
+    values.type_line.subtypes = [cyberman].into();
+    rules
+        .register_face_down_values(CYBERMAN_FACE_DOWN, values)
+        .expect("unique Cyberman face-down profile");
 }
 
 pub(super) fn plan(
@@ -27,16 +67,16 @@ pub(super) fn plan(
     objects: &[ObjectReference],
     controller: PlayerId,
     rule: RuleTag,
+    tapped: bool,
     sink: &mut CoreActionSink<'_>,
 ) -> Result<(), EngineFault> {
-    plan_cards_with_profile(
-        engine,
-        objects,
+    let entry = Entry {
         controller,
         rule,
-        sink.mutations,
-        sink.requests,
-    )
+        tapped,
+        exile: false,
+    };
+    plan_entry(engine, objects, entry, sink.mutations, sink.requests)
 }
 
 pub(super) fn plan_cards(
@@ -121,26 +161,39 @@ fn plan_entry(
         tapped,
         exile,
     } = entry;
-    if !is_mana_cost_turn_up_profile(rule) {
+    let put = is_entry_profile(rule);
+    if !put && !is_mana_cost_turn_up_profile(rule) {
         return Err(EngineFault::InvalidResolutionEffect);
     }
     let battlefield = engine.location(ZoneKind::Battlefield, None);
     for reference in objects {
-        let ObjectReference::Live(object) = reference else {
-            return Err(EngineFault::InvalidResolutionEffect);
+        // An effect can name cards that have left their zone, and it then
+        // moves the others (rule 609.3).
+        let object = match reference {
+            ObjectReference::Live(object) => *object,
+            ObjectReference::LastKnown(_) if put => match engine.reference_object(reference) {
+                Some(current) => current.id,
+                None => continue,
+            },
+            ObjectReference::LastKnown(_) => return Err(EngineFault::InvalidResolutionEffect),
         };
-        let in_source = if exile {
+        let in_source = if put {
+            is_card_outside_battlefield(engine, object)
+        } else if exile {
             engine
-                .object(*object)
+                .object(object)
                 .is_some_and(|state| state.location == engine.location(ZoneKind::Exile, None))
         } else {
-            is_card_in_controller_hand_or_library(engine, *object, controller)
+            is_card_in_controller_hand_or_library(engine, object, controller)
         };
+        if !in_source && put {
+            continue;
+        }
         if !in_source {
             return Err(EngineFault::InvalidResolutionEffect);
         }
         let card = engine
-            .object(*object)
+            .object(object)
             .and_then(|state| state.representation.card_like())
             .ok_or(EngineFault::InvalidResolutionEffect)?;
         let before = card.face.clone();
@@ -148,12 +201,12 @@ fn plan_entry(
         after.face_down = Some(rule);
         after.cast_method = None;
         mutations.push(MagicEventKind::FaceStateChanged {
-            object: *object,
+            object,
             before,
             after,
         });
         requests.push(ZoneChangeRequest::move_to(
-            *object,
+            object,
             engine.address().game,
             battlefield,
             RegionPlacement::Top,
@@ -161,6 +214,20 @@ fn plan_entry(
         ));
     }
     Ok(())
+}
+
+/// Whether the object is a card that an effect can put onto the battlefield.
+fn is_card_outside_battlefield(engine: RulesQuery<'_>, object: ObjectId) -> bool {
+    let Some(state) = engine.object(object) else {
+        return false;
+    };
+    state.representation.card_like().is_some()
+        && (state.location == engine.location(ZoneKind::Exile, None)
+            || engine.owner(object).is_some_and(|owner| {
+                [ZoneKind::Hand, ZoneKind::Library, ZoneKind::Graveyard]
+                    .into_iter()
+                    .any(|kind| state.location == engine.location(kind, Some(owner)))
+            }))
 }
 
 fn is_card_in_controller_hand_or_library(

@@ -98,6 +98,9 @@ impl ProgramAction for ActionKind {
     }
     fn optional_inputs(self) -> &'static [ValueType] {
         match self {
+            // The face-down profile of the cards, and whether they enter
+            // tapped. Without them the cards are manifested.
+            Self::ManifestCards => &[ValueType::Int, ValueType::Bool],
             Self::AddResource
             | Self::ProduceColoredMana
             | Self::CombatTargetPaymentChoice

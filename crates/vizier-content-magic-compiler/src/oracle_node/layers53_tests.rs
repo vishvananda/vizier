@@ -113,3 +113,20 @@ fn a_returned_creature_can_enter_attacking_with_a_counter() {
         })
     }));
 }
+
+#[test]
+fn a_resolving_effect_puts_cards_onto_the_battlefield_face_down() {
+    let text = "Whenever this creature deals combat damage to a player, put the top two \
+                cards of that player's library onto the battlefield face down under \
+                your control. They're 2/2 Cyberman artifact creatures.";
+    let card = compiles("Creature", text).unwrap();
+    assert!(card.abilities.iter().any(|ability| {
+        ability.program.operations.iter().any(|operation| {
+            matches!(operation, vizier_rules::Operation::ApplyAction {
+                kind: vizier_rules::ActionKind::ManifestCards,
+                inputs,
+                ..
+            } if inputs.len() == 4)
+        })
+    }));
+}

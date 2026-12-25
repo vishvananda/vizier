@@ -7,6 +7,7 @@
 //! The work is constant here; the engine visits each moved card once.
 
 use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::mtg_types::CreatureType;
 use vizier_rules::{ActionKind, Capability, Operation, RegionKind, Register};
 
 use super::super::bindings::Scope;
@@ -32,6 +33,75 @@ pub(super) fn destination(destination: &ir::MovementDestination) -> bool {
         | (ir::ExileVisibility::FaceUp, [ir::ExileState::FaceDown]) => true,
         (ir::ExileVisibility::FaceDown | ir::ExileVisibility::FaceUp, _) => false,
     }
+}
+
+/// The face-down profile that the arrival states name.
+fn profile(states: &[ir::BattlefieldState]) -> Option<i64> {
+    use ir::BattlefieldState as State;
+    match states {
+        [State::FaceDown] => Some(vizier_rules::FACE_DOWN_PLAIN),
+        [
+            State::FaceDownAs(ir::FaceDownAs {
+                power: ir::Expr::Constant(2),
+                toughness: ir::Expr::Constant(2),
+                creature_type: Some(CreatureType::Cyberman),
+                artifact: true,
+            }),
+        ] => Some(vizier_rules::FACE_DOWN_CYBERMAN),
+        _ => None,
+    }
+}
+
+/// Put `objects` onto the battlefield face down under the controller (rule
+/// 708.2a).
+pub(super) fn enter(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &Objects,
+    node: &ir::MovementDestination,
+) -> Option<Lowered<()>> {
+    let ir::MovementDestination::Battlefield {
+        controller,
+        arrival,
+    } = node
+    else {
+        return None;
+    };
+    let profile = profile(&arrival.states)?;
+    if arrival.controller.is_some()
+        || !arrival.counters.is_empty()
+        || super::arrival::under_owner(controller) != Some(false)
+    {
+        return None;
+    }
+    let (set, bound) = match objects {
+        Objects::Set(set, bound) => (Some(*set), *bound),
+        Objects::One(object) => {
+            let set = super::super::objects::singleton(scope, *object);
+            if set.is_some() {
+                scope.emitter.mark_departure(*object);
+            }
+            (set, 1)
+        }
+    };
+    let Some(set) = set else {
+        return Some(Err(lowering.refuse(
+            "MovementDestination",
+            node,
+            NodeCapability::Engine("face down entry of this object"),
+        )));
+    };
+    let controller = scope.controller();
+    let profile = scope.emitter.constant(profile);
+    let tapped = constant_bool(scope, arrival.tapped);
+    scope.emitter.require(Capability::ZoneMoveProposal);
+    super::super::operation::apply(
+        scope,
+        ActionKind::ManifestCards,
+        vec![set, controller, profile, tapped],
+        bound,
+    );
+    Some(Ok(()))
 }
 
 /// Whether the controller looked at hidden cards earlier in this program.

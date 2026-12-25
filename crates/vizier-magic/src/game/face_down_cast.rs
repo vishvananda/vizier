@@ -32,6 +32,7 @@ pub(super) fn is_face_down(engine: &MagicEngine, object: ObjectId) -> bool {
                         | super::cloak::CLOAK_FACE_DOWN
                         | super::morph::DISGUISE_FACE_DOWN
                         | super::turn_face_down::TURNED_FACE_DOWN
+                        | super::manifest::CYBERMAN_FACE_DOWN
                 )
             )
         })
@@ -227,6 +228,7 @@ pub(super) fn register_face_down_profile(
         .register_face_down_values(super::morph::MORPH_FACE_DOWN, two_two.clone())
         .expect("unique morph face-down profile");
     super::disguise::register_profile(pack, rules, two_two.clone());
+    super::manifest::register_entry_profiles(pack, rules, &two_two);
     rules
         .register_face_down_values(super::turn_face_down::TURNED_FACE_DOWN, two_two.clone())
         .expect("unique turned face-down profile");

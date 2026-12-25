@@ -6,6 +6,11 @@ mod tagged_kinds;
 mod action_contract;
 mod airbend_action_contract;
 mod alternative_counted_token_program;
+/// The face-down profiles that an effect can name as it puts cards onto the
+/// battlefield (rule 708.2a): a plain 2/2 creature and a 2/2 Cyberman
+/// artifact creature.
+pub const FACE_DOWN_PLAIN: i64 = 0;
+pub const FACE_DOWN_CYBERMAN: i64 = 1;
 pub use alternative_counted_token_program::{
     AlternativeCountCost, alternative_counted_tokens_and_life,
     decode_alternative_counted_tokens_and_life,

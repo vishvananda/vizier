@@ -194,8 +194,9 @@ pub(super) fn plan(
             rule,
             objects,
             controller,
+            tapped,
         } => {
-            super::manifest::plan(engine, objects, *controller, *rule, sink)?;
+            super::manifest::plan(engine, objects, *controller, *rule, *tapped, sink)?;
         }
         CoreActionEffect::MergeMutatingSpell {
             source,

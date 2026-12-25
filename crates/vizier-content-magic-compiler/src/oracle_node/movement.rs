@@ -929,6 +929,7 @@ pub(super) fn lower_set_or_object(
     })?;
     if let Some(lowered) = lowering.field("destination", |lowering| {
         face_down::exile(lowering, scope, &objects, destination)
+            .or_else(|| face_down::enter(lowering, scope, &objects, destination))
     }) {
         return lowered;
     }
@@ -1031,12 +1032,9 @@ pub fn lower_move(
         return lower_move(lowering, scope, object, &plain?, batch);
     }
     if !batch
-        && let Some(lowered) = face_down::exile(
-            lowering,
-            scope,
-            &super::objects::Objects::One(object),
-            destination,
-        )
+        && let one = super::objects::Objects::One(object)
+        && let Some(lowered) = face_down::exile(lowering, scope, &one, destination)
+            .or_else(|| face_down::enter(lowering, scope, &one, destination))
     {
         return lowered;
     }
