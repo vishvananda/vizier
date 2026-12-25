@@ -935,7 +935,7 @@ fn receipted(
 ) -> Option<Lowered<Performed>> {
     // A mill or an exile of a card set keeps its own noted move.
     if scope.batch_moves.contains_key(&result) {
-        return moved(lowering, scope, result, filter)
+        return moved_test(lowering, scope, result, filter)
             .map(|set| set.map(|set| Performed::test(not_empty(scope, set))));
     }
     let receipt = scope.receipts.get(&result)?.clone();
@@ -1051,6 +1051,20 @@ fn sacrifice_performed(
             object: Some(matched),
         }),
     )
+}
+
+/// "When you do" asks what was moved, not where those cards are now (rule
+/// 608.2h).
+fn moved_test(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    result: u32,
+    filter: Option<&ir::ObjectFilter>,
+) -> Option<Lowered<Register>> {
+    let outer = std::mem::replace(&mut scope.past_read, true);
+    let set = moved(lowering, scope, result, filter);
+    scope.past_read = outer;
+    set
 }
 
 fn moved(

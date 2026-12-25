@@ -344,6 +344,22 @@ impl Emitter {
         self.replace_made(made, replacement)
     }
 
+    /// Add operations right after the load of `loaded`, also when a later
+    /// block holds the reader.
+    pub(in crate::oracle_node) fn insert_after_load(
+        &mut self,
+        loaded: Register,
+        reads: Vec<Operation>,
+    ) -> bool {
+        let load = self
+            .operations
+            .iter()
+            .chain(self.blocks.iter().flatten())
+            .find(|operation| matches!(operation, Operation::LoadCapture { out, .. } if *out == loaded))
+            .cloned();
+        load.is_some_and(|load| self.insert_after(&load, reads))
+    }
+
     /// Put other operations in the place of this one.
     pub(in crate::oracle_node) fn replace_operation(
         &mut self,

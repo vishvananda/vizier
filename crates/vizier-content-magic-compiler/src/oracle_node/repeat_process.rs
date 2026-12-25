@@ -9,6 +9,8 @@
 //! and `MAXIMUM_BOUNDED_ITEMS` bounds the passes.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
+use std::collections::BTreeSet;
+
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     ActionKind, CaptureKind, CaptureSpec, IntegerComparison, Operation, REPEAT_COUNT_CAPTURE,
@@ -19,14 +21,32 @@ use super::bindings::{Extent, Resolution, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::{body, coin};
 
-/// Lower the process of `program`. The owners of a coin process and of a
-/// repeated choice of a card take their programs; every other process goes
-/// back to the start of the resolution.
+/// Lower the process of `program` and note its moves. A later pass moves other
+/// cards under the same instruction, so no register holds them all.
 pub(super) fn lower(
     lowering: &mut Lowering,
     scope: &mut Scope,
     program: &ir::Program,
 ) -> Lowered<()> {
+    let before: BTreeSet<u32> = scope.batch_moves.keys().copied().collect();
+    let lowered = process(lowering, scope, program);
+    note_passes(scope, &before);
+    lowered
+}
+
+fn note_passes(scope: &mut Scope, before: &BTreeSet<u32>) {
+    let new = scope
+        .batch_moves
+        .keys()
+        .copied()
+        .filter(|result| !before.contains(result));
+    scope.pass_moves.extend(new);
+}
+
+/// Lower the process of `program`. The owners of a coin process and of a
+/// repeated choice of a card take their programs; every other process goes
+/// back to the start of the resolution.
+fn process(lowering: &mut Lowering, scope: &mut Scope, program: &ir::Program) -> Lowered<()> {
     if scope.life_stakes.is_some() {
         return coin::repeat_stakes(lowering, scope, program);
     }
@@ -90,6 +110,7 @@ pub(super) fn lower_capped(
     scope.process_mark = true;
     scope.restartable = true;
     scope.repeat_runs = Some(runs);
+    let before: BTreeSet<u32> = scope.batch_moves.keys().copied().collect();
     let extent = scope.extent;
     if guard.is_some() {
         scope.extent = Extent::Branch;
@@ -109,6 +130,7 @@ pub(super) fn lower_capped(
     scope.extent = extent;
     scope.restartable = false;
     scope.repeat_runs = None;
+    note_passes(scope, &before);
     lowered
 }
 

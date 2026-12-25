@@ -284,6 +284,81 @@ pub(super) fn arrivals(
     Some(read_arrivals(lowering, scope, objects, result, producer))
 }
 
+/// The arrivals register and the destination region of a noted move. The
+/// first read makes the move report them.
+fn bound(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+    result: u32,
+    producer: Producer,
+) -> Lowered<(Register, Register)> {
+    // Inside the process the pass reads its own cards.
+    if scope.pass_moves.contains(&result) {
+        return Err(lowering.refuse(
+            "ObjectSet",
+            objects,
+            NodeCapability::Engine("cards that each pass of a repeated process moved"),
+        ));
+    }
+    if let Some(receipt) = producer.receipt {
+        return Ok(receipt);
+    }
+    let receipt = scope.emitter.bind_batch_arrivals(result).ok_or_else(|| {
+        lowering.refuse(
+            "ObjectSet",
+            objects,
+            NodeCapability::Engine("move arrivals of a batch that no step can report"),
+        )
+    })?;
+    scope.batch_moves.insert(
+        result,
+        Producer {
+            receipt: Some(receipt),
+            ..producer
+        },
+    );
+    Ok(receipt)
+}
+
+/// Whether every moved card is still where it arrived, as far as the program
+/// shows, or the text asks only for those that are.
+fn stayed(scope: &Scope, moved: Register, producer: Producer) -> bool {
+    scope.zone_restriction == Some(producer.moved.zone())
+        || scope
+            .emitter
+            .after_load(moved)
+            .is_some_and(|mut later| later.all(|operation| keeps_cards(operation, producer.moved)))
+}
+
+/// Run a read of the moved cards. A card that left its new zone is a new
+/// object, which no action finds (rule 400.7). A number or a test still
+/// counts it (rule 608.2h), so after another card moved, those are selected
+/// right after the move.
+fn read_moved(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+    moved: Register,
+    producer: Producer,
+    read: impl FnOnce(&mut Lowering, &mut Scope) -> Lowered<Register>,
+) -> Lowered<Register> {
+    if !scope.past_read || stayed(scope, moved, producer) {
+        return read(lowering, scope);
+    }
+    scope.emitter.open_block();
+    let selected = read(lowering, scope);
+    let reads = scope.emitter.close_block();
+    if !scope.emitter.insert_after_load(moved, reads) {
+        return Err(lowering.refuse(
+            "ObjectSet",
+            objects,
+            NodeCapability::Engine("cards of a move read after another card moved"),
+        ));
+    }
+    selected
+}
+
 fn read_arrivals(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -291,40 +366,24 @@ fn read_arrivals(
     result: u32,
     producer: Producer,
 ) -> Lowered<Register> {
-    let receipt = if let Some(receipt) = producer.receipt {
-        receipt
-    } else {
-        let receipt = scope.emitter.bind_batch_arrivals(result).ok_or_else(|| {
-            lowering.refuse(
-                "ObjectSet",
-                objects,
-                NodeCapability::Engine("move arrivals of a batch that no step can report"),
-            )
-        })?;
-        scope.batch_moves.insert(
-            result,
-            Producer {
-                receipt: Some(receipt),
-                ..producer
-            },
-        );
-        receipt
-    };
-    let (moved, destination) = receipt;
-    // "The exiled cards" that a zone restricts are those still there: a
-    // card that left is a new object (rule 400.7).
-    let stayed = scope.zone_restriction == Some(producer.moved.zone())
-        || scope
-            .emitter
-            .after_load(moved)
-            .is_some_and(|mut later| later.all(|operation| keeps_cards(operation, producer.moved)));
-    if !stayed {
-        return Err(lowering.refuse(
-            "ObjectSet",
+    let (moved, destination) = bound(lowering, scope, objects, result, producer)?;
+    read_moved(lowering, scope, objects, moved, producer, |_, scope| {
+        Ok(arrived_members(
+            scope,
             objects,
-            NodeCapability::Engine("cards of a move read after another card moved"),
-        ));
-    }
+            (moved, destination),
+            producer,
+        ))
+    })
+}
+
+/// The moved cards that are in the zone that they reached.
+fn arrived_members(
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+    (moved, destination): (Register, Register),
+    producer: Producer,
+) -> Register {
     // "Cards exiled this way" are those that reached exile, also when the
     // text does not name the zone again (rule 400.7j).
     let arrived = if producer.several_graveyards {
@@ -334,7 +393,7 @@ fn read_arrivals(
     };
     let named = arrival_source(objects).is_some_and(|(_, zone)| zone.is_some());
     if named || producer.moved == Moved::Exiled {
-        return Ok(arrived);
+        return arrived;
     }
     // A replacement can send a milled card to exile. A card that reached a
     // hidden zone is not found (rule 701.17c).
@@ -347,7 +406,7 @@ fn read_arrivals(
         inputs: vec![moved, arrived, exiled],
         maximum: MAXIMUM_BOUNDED_ITEMS,
     });
-    Ok(out)
+    out
 }
 
 fn members(scope: &mut Scope, set: Register, region: Register) -> Register {
@@ -550,11 +609,21 @@ fn matching_arrivals(
         Moved::Exiled if named => None,
         Moved::Exiled => Some(CardZone::Exile),
     };
-    let selected = card_filter(lowering, scope, filter, zone)?;
-    let set = lowering.field("objects", |lowering| {
-        read_arrivals(lowering, scope, source, result, producer)
+    let receipt = lowering.field("objects", |lowering| {
+        bound(lowering, scope, source, result, producer)
     })?;
-    let out = objects::select_matching(lowering, scope, set, MAXIMUM_BOUNDED_ITEMS, selected)?;
+    let out = read_moved(
+        lowering,
+        scope,
+        source,
+        receipt.0,
+        producer,
+        |lowering, scope| {
+            let selected = card_filter(lowering, scope, filter, zone)?;
+            let set = arrived_members(scope, source, receipt, producer);
+            objects::select_matching(lowering, scope, set, MAXIMUM_BOUNDED_ITEMS, selected)
+        },
+    )?;
     Ok(Objects::Set(out, MAXIMUM_BOUNDED_ITEMS))
 }
 

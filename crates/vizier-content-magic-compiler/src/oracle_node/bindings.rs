@@ -877,6 +877,11 @@ pub struct Scope {
     /// The zone that the set being read is restricted to, as in "the exiled
     /// cards" that are still in exile.
     pub(super) zone_restriction: Option<ir::EventZone>,
+    /// A number or a test is being read, so the objects count as they were
+    /// (rule 608.2h). No action takes such a set.
+    pub(super) past_read: bool,
+    /// The card moves of a repeated process.
+    pub(super) pass_moves: BTreeSet<u32>,
     /// Why an instruction with no receipt has none, for the name of the gap.
     pub(super) unreported: BTreeMap<u32, &'static str>,
     /// The results whose cards went into a hand, which is hidden.

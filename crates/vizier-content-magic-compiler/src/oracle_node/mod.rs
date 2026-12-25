@@ -1419,6 +1419,8 @@ mod events53_tests;
 #[cfg(test)]
 mod forms43_tests;
 #[cfg(test)]
+mod moves53_tests;
+#[cfg(test)]
 mod rules51_tests;
 #[cfg(test)]
 mod scenario_faults2_tests;

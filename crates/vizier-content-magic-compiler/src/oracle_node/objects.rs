@@ -1469,6 +1469,17 @@ pub(super) fn counted_set(
     scope: &mut Scope,
     objects: &ir::ObjectSet,
 ) -> Lowered<Register> {
+    let outer = std::mem::replace(&mut scope.past_read, true);
+    let set = past_set(lowering, scope, objects);
+    scope.past_read = outer;
+    set
+}
+
+fn past_set(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Lowered<Register> {
     if let Some(members) = super::event_members::all(lowering, scope, objects) {
         return Ok(members);
     }
