@@ -959,6 +959,29 @@ pub(super) fn move_arrivals(
     Err(lowering.refuse("ObjectSet", objects, NodeCapability::Engine(gap)))
 }
 
+/// The objects of an earlier instruction as they were before it.
+fn set_before(scope: &mut Scope, objects: &ir::ObjectSet) -> Option<Register> {
+    if let ir::ObjectSet::TransitionWhere {
+        phase: ir::ObjectPhase::Before,
+        ..
+    } = objects
+    {
+        // A loop over the permanents that a destruction put into a graveyard
+        // reads each one as it last existed (rule 608.2h).
+        super::receipt::graveyard_set(scope, objects, false)
+    } else if let ir::ObjectSet::Transition {
+        result,
+        phase: ir::ObjectPhase::Before,
+    } = objects
+    {
+        // A tap or an untap leaves its permanents the same objects, so a
+        // later instruction can act on "those creatures".
+        super::receipt::tapped_set(scope, result.0)
+    } else {
+        None
+    }
+}
+
 /// One object, the objects of a zone that satisfy a filter, or the legal
 /// targets of a group.
 pub fn lower_objects(
@@ -1026,24 +1049,7 @@ pub fn lower_objects(
     if let Some(held) = super::scan::matches(scope, objects) {
         return Ok(Objects::Set(held, MAXIMUM_BOUNDED_ITEMS));
     }
-    // A loop over the permanents that a destruction put into a graveyard
-    // reads each one as it last existed (rule 608.2h).
-    if let ir::ObjectSet::TransitionWhere {
-        phase: ir::ObjectPhase::Before,
-        ..
-    } = objects
-        && let Some(set) = super::receipt::graveyard_set(scope, objects, false)
-    {
-        return Ok(Objects::Set(set, MAXIMUM_BOUNDED_ITEMS));
-    }
-    // A tap or an untap leaves its permanents the same objects, so a later
-    // instruction can act on "those creatures".
-    if let ir::ObjectSet::Transition {
-        result,
-        phase: ir::ObjectPhase::Before,
-    } = objects
-        && let Some(set) = super::receipt::tapped_set(scope, result.0)
-    {
+    if let Some(set) = set_before(scope, objects) {
         return Ok(Objects::Set(set, MAXIMUM_BOUNDED_ITEMS));
     }
     if let ir::ObjectSet::TransitionWhere { .. } = objects

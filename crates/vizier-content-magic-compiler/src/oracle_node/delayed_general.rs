@@ -440,8 +440,21 @@ pub(super) fn lower(
         child.body.tokens = tokens;
         child.condition = condition;
     }
-    // The linked payload writes its captures at the scheduled boundary.
-    // Its continuous programs are indexed under the primary ability.
+    keep_continuous(lowering, scope, operation, continuous)?;
+    scope.scheduled = Some(Box::new(scheduled));
+    register(scope, boundary);
+    Ok(())
+}
+
+/// Keep the continuous programs of the payload. The linked payload writes its
+/// captures at the scheduled boundary, and its continuous programs are indexed
+/// under the primary ability.
+fn keep_continuous(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    continuous: Vec<Program>,
+) -> Lowered<()> {
     for contribution in continuous {
         for capture in &contribution.captures {
             if !scope.emitter.capture_available(capture.tag) {
@@ -455,8 +468,6 @@ pub(super) fn lower(
         }
         scope.continuous.push(contribution);
     }
-    scope.scheduled = Some(Box::new(scheduled));
-    register(scope, boundary);
     Ok(())
 }
 
