@@ -1316,7 +1316,7 @@ pub(super) fn discard_from_hands(
     scope: &mut Scope,
     domain: &ir::PlayerSet,
     choosers: ChoosingPlayers,
-    count: u16,
+    count: Bound,
 ) -> Lowered<()> {
     if holds_joint_choice(scope) {
         return Err(lowering.refuse(
@@ -1336,7 +1336,8 @@ pub(super) fn discard_from_hands(
         maximum: MAXIMUM_BOUNDED_ITEMS,
     });
     let player = scope.controller();
-    let (chosen, _) = select_by_players(scope, player, choosers, hands, true, (count, count));
+    let (chosen, _) =
+        select_by_players_bounded(scope, player, choosers, hands, true, (count, count));
     discard_each(scope, chosen, MAXIMUM_BOUNDED_ITEMS);
     scope.joint_discard = Some(chosen);
     Ok(())

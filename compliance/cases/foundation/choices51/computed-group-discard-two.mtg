@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.choices51.computed_group_discard_two";
+case = "Bladecoil Serpent makes each opponent discard one card for each {B}{B} spent to cast it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "discard", "persistence:choices51-computed-group-discard-two"];
+covers = ["101.4", "603.3b", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 4, colorless: 6 };
+  card oracle "e469bb22-57f1-4555-b3c0-9ea108e6cc12" as $serpent { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h3 { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b;
+  }
+}
+
+actions {
+  A cast $serpent choosing { variable x = 4; };
+  A choose for $serpent choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  B choose for $serpent choice 0 = [$h1, $h2];
+}

@@ -544,11 +544,16 @@ pub(super) fn discard(
         && !scope.optional_resolution
         && scope.payment.is_none()
         && !random
-        && let ir::Expr::Constant(n) = amount
-        && let Some(count) = u16::try_from(*n)
-            .ok()
-            .filter(|count| (1..=MAXIMUM_BOUNDED_ITEMS).contains(count))
+        && !matches!(amount, ir::Expr::Constant(n) if *n <= 0 || *n > i64::from(MAXIMUM_BOUNDED_ITEMS))
     {
+        let count = if let ir::Expr::Constant(n) = amount {
+            each_player_choice::Bound::Fixed(u16::try_from(*n).unwrap_or(MAXIMUM_BOUNDED_ITEMS))
+        } else {
+            let value = lowering.field("amount", |lowering| {
+                values::lower_int(lowering, scope, amount)
+            })?;
+            each_player_choice::Bound::Read(value)
+        };
         return lowering.field("players", |lowering| {
             each_player_choice::discard_from_hands(lowering, scope, players, choosers, count)
         });

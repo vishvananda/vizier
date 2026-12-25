@@ -181,3 +181,13 @@ fn resolution_sacrifice_admits_multiple_single_targets() {
         "{abilities:?}"
     );
 }
+
+#[test]
+fn joint_opponent_discard_accepts_computed_count() {
+    let text = "When this creature enters, for each {B}{B} spent to cast it, each opponent discards a card.";
+    let abilities = audit("Creature", text);
+    assert!(
+        abilities.iter().all(|ability| ability.refusals.is_empty()),
+        "{abilities:?}"
+    );
+}
