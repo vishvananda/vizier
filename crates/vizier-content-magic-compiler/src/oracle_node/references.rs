@@ -34,6 +34,36 @@ pub(super) fn only_choice(scope: &Scope, object: &ir::ObjectRef) -> Option<Regis
     (choices.next().is_none() && maximum == 1).then_some(chosen)
 }
 
+/// "The chosen cards": the cards of the only choice that this program made so
+/// far, or else the one card that its only reveal showed.
+pub(super) fn chosen_cards(scope: &Scope, objects: &ir::ObjectSet) -> Option<(Register, u16)> {
+    let selected = if let ir::ObjectSet::One(object) = objects {
+        matches!(
+            object,
+            ir::ObjectRef::Earlier {
+                what: ir::EarlierObjects::Selected,
+                by: None,
+            }
+        )
+    } else {
+        matches!(
+            objects,
+            ir::ObjectSet::Earlier {
+                what: ir::EarlierObjects::Selected,
+                by: None,
+            }
+        )
+    };
+    if !selected {
+        return None;
+    }
+    let mut choices = scope.selections.values();
+    let Some(&choice) = choices.next() else {
+        return super::card_sets::only_revealed(scope).map(|card| (card, 1));
+    };
+    choices.next().is_none().then_some(choice)
+}
+
 /// The register that holds a referenced object.
 #[derive(Debug, Clone, Copy)]
 pub(super) enum Held {

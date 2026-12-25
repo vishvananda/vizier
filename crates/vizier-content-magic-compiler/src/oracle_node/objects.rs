@@ -1171,10 +1171,8 @@ pub fn lower_objects(
     {
         return Ok(Objects::Set(other, MAXIMUM_BOUNDED_ITEMS));
     }
-    if let ir::ObjectSet::One(object) = objects
-        && let Some(chosen) = super::references::only_choice(scope, object)
-    {
-        return Ok(Objects::Set(chosen, 1));
+    if let Some((chosen, maximum)) = super::references::chosen_cards(scope, objects) {
+        return Ok(Objects::Set(chosen, maximum));
     }
     if let ir::ObjectSet::Selected(result) | ir::ObjectSet::Recorded(result) = objects {
         if let Some(&(set, maximum)) = scope.named_sets.get(&result.0) {

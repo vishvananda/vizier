@@ -54,3 +54,17 @@ fn a_count_over_every_pass_of_a_repeated_process_is_refused() {
         .is_none()
     );
 }
+
+#[test]
+fn later_instructions_read_the_cards_of_a_hand_that_was_seen() {
+    for text in [
+        "Look at target player's hand and choose up to two cards from it. That player \
+         discards those cards.",
+        "Target player reveals three cards from their hand. You choose two of them. That \
+         player discards those cards.",
+        "Target player reveals two cards at random from their hand, then discards each \
+         nonland card revealed this way.",
+    ] {
+        verified(text);
+    }
+}

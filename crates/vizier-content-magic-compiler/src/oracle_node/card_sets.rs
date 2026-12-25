@@ -278,6 +278,15 @@ fn root<'a>(scope: &'a Scope, objects: &ir::ObjectSet) -> Option<&'a CardSet> {
     if let ir::ObjectSet::Observed(result) = objects {
         return scope.card_sets.sets.get(&result.0);
     }
+    // "Cards revealed this way" and "choose from it": the cards of a hand
+    // that an instruction showed or looked at.
+    if let ir::ObjectSet::Recorded(result) = objects {
+        return scope
+            .card_sets
+            .sets
+            .get(&result.0)
+            .filter(|set| matches!(set.zone, RegionKind::Hand));
+    }
     if let ir::ObjectSet::InZone { objects, zone } = objects {
         return root(scope, objects).filter(|set| is_zone(set.zone, zone));
     }
@@ -299,7 +308,7 @@ fn is_zone(seen: RegionKind, printed: &ir::EventZone) -> bool {
 
 /// The instruction result whose whole set `objects` names.
 fn whole(objects: &ir::ObjectSet) -> Option<u32> {
-    if let ir::ObjectSet::Observed(result) = objects {
+    if let ir::ObjectSet::Observed(result) | ir::ObjectSet::Recorded(result) = objects {
         return Some(result.0);
     }
     if let ir::ObjectSet::InZone {
@@ -364,7 +373,7 @@ fn narrow(lowering: &mut Lowering, scope: &mut Scope, set: &ir::ObjectSet) -> Lo
             NodeCapability::Engine("cards that one branch moved"),
         ));
     }
-    if let ir::ObjectSet::Observed(result) = set {
+    if let ir::ObjectSet::Observed(result) | ir::ObjectSet::Recorded(result) = set {
         if scope.card_sets.spent.contains(&result.0) || scope.card_sets.departed.contains(&result.0)
         {
             return Err(lowering.refuse(
@@ -1115,7 +1124,12 @@ fn choose_cards(
     private: bool,
     from_hand: bool,
 ) -> Lowered<()> {
-    let Some(result) = scope.result.filter(|result| *result != u32::MAX) else {
+    // Only "the chosen cards" can name a choice without a result number, and
+    // only while the program has one such choice.
+    let Some(result) = scope
+        .result
+        .filter(|result| *result != u32::MAX || !scope.selections.contains_key(result))
+    else {
         return Err(lowering.refuse(
             "Operation",
             operation,
