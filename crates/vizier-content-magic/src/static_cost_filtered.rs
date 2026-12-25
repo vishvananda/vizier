@@ -362,6 +362,7 @@ pub(crate) fn decode(
     let Some((Operation::Return, operations)) = program.operations.split_last() else {
         return Err(StaticCostModifierError);
     };
+    let (operations, life) = life_payment(operations)?;
     let (operations, activation) = activation(operations)?;
     let (operations, count) = counted(operations)?;
     let (operations, colored) = colored(operations)?;
@@ -399,6 +400,14 @@ pub(crate) fn decode(
         .checked_sub(colored.map_or(0, ColoredCostReduction::total))
         .ok_or(StaticCostModifierError)?;
     if colored.is_some() && (*increase || count.is_some() || activation.is_some()) {
+        return Err(StaticCostModifierError);
+    }
+    // A payment of life takes exactly one colored symbol.
+    if life.is_some()
+        && !colored.is_some_and(|colored| {
+            generic == 0 && !colored.spills_into_generic && colored.total() == 1
+        })
+    {
         return Err(StaticCostModifierError);
     }
     if let Some(activation) = activation {
@@ -453,6 +462,7 @@ pub(crate) fn decode(
         colored,
         increase: *increase,
         count,
+        life,
     })
 }
 
@@ -598,6 +608,30 @@ struct Activation {
     control: ActivationSourceControl,
     class: ActivationClass,
     minimum: u32,
+}
+
+/// Split the marker of a payment of life from the instructions before it.
+fn life_payment(
+    operations: &[Operation],
+) -> Result<(&[Operation], Option<u32>), StaticCostModifierError> {
+    let Some((
+        Operation::EmitRestriction {
+            kind: RestrictionKind::SpellCostReductionCostsLife,
+            inputs,
+        },
+        before,
+    )) = operations.split_last()
+    else {
+        return Ok((operations, None));
+    };
+    let Some((Operation::ConstInt { out, value }, before)) = before.split_last() else {
+        return Err(StaticCostModifierError);
+    };
+    let life = u32::try_from(*value).ok().filter(|life| *life > 0);
+    if inputs.as_slice() != [*out] || life.is_none() {
+        return Err(StaticCostModifierError);
+    }
+    Ok((before, life))
 }
 
 /// Split the marker of an activation change from the instructions before it.

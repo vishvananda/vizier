@@ -757,8 +757,9 @@ fn render_cost_modifier(
             colored,
             increase,
             count,
+            life,
         } => {
-            return super::static_cost_filter_render::filtered_spell_adjustment(
+            let adjustment = super::static_cost_filter_render::filtered_spell_adjustment(
                 payer,
                 predicate,
                 words,
@@ -766,7 +767,14 @@ fn render_cost_modifier(
                 colored,
                 increase,
                 count.is_some(),
-            );
+            )?;
+            let Some(life) = life else {
+                return Ok(adjustment);
+            };
+            output.text("You may pay ");
+            output.token(number(i64::from(life), NumberStyle::Digits));
+            output.text(" life as you cast these spells. If you pay it: ");
+            output.extend(adjustment);
         }
         crate::StaticCostModifier::SpellChosenCardTypeReduction { generic } => {
             return Ok(

@@ -59,14 +59,17 @@ impl MagicEngine {
             u32,
         )>,
     > {
-        self.spell_payment_options(subject, choices)?
+        let mut options = self
+            .spell_payment_options(subject, choices)?
             .into_iter()
             .map(|mut option| {
                 let modifiers =
                     self.apply_static_cost_modifiers(subject, choices, &mut option.requirements)?;
                 Some((option.requirements, modifiers, option.life))
             })
-            .collect()
+            .collect::<Option<Vec<_>>>()?;
+        add_life_for_color(&mut options);
+        Some(options)
     }
 
     pub(super) fn spell_requirements(
@@ -399,4 +402,78 @@ impl MagicEngine {
         }
         Some(options)
     }
+}
+
+/// Each offer of life for a colored symbol adds the options that take it
+/// (rule 601.2b). The options with less life stay first. An offer that finds
+/// no symbol of its color adds nothing.
+fn add_life_for_color(
+    options: &mut Vec<(
+        Vec<ManaRequirement>,
+        super::cost_increase::AppliedStaticCostModifiers,
+        u32,
+    )>,
+) {
+    let offers = options
+        .first()
+        .map(|(_, modifiers, _)| modifiers.life_for_color.clone())
+        .unwrap_or_default();
+    if offers.is_empty() {
+        return;
+    }
+    for (color, life) in offers {
+        let mut taken = Vec::new();
+        for (requirements, modifiers, paid) in options.iter() {
+            for place in 0..requirements.len() {
+                let Some(requirements) = without_unit(requirements, place, color) else {
+                    continue;
+                };
+                let candidate = (requirements, modifiers.clone(), paid.saturating_add(life));
+                if !options
+                    .iter()
+                    .chain(&taken)
+                    .any(|option| option.0 == candidate.0 && option.2 == candidate.2)
+                {
+                    taken.push(candidate);
+                }
+            }
+        }
+        options.extend(taken);
+    }
+    options.sort_by_key(|option| option.2);
+}
+
+/// The requirements with one unit less at `place`, when `color` can pay that
+/// unit. The caster chooses `color` for a hybrid symbol before the reduction
+/// (rules 601.2b and 118.7). A monocolored hybrid symbol is already a colored
+/// requirement in the options that choose its color.
+fn without_unit(
+    requirements: &[ManaRequirement],
+    place: usize,
+    color: crate::state::Color,
+) -> Option<Vec<ManaRequirement>> {
+    let one_less = |amount: vizier_core::CheckedI64| {
+        (amount.get() > 0).then(|| vizier_core::CheckedI64::new(amount.get() - 1))
+    };
+    let rest = match *requirements.get(place)? {
+        ManaRequirement::Colored(found, amount) if found == color => {
+            ManaRequirement::Colored(found, one_less(amount)?)
+        }
+        ManaRequirement::Hybrid(first, second, amount) if first == color || second == color => {
+            ManaRequirement::Hybrid(first, second, one_less(amount)?)
+        }
+        ManaRequirement::Colored(..)
+        | ManaRequirement::Hybrid(..)
+        | ManaRequirement::Generic(_)
+        | ManaRequirement::Colorless(_)
+        | ManaRequirement::Snow(_) => return None,
+    };
+    let mut requirements = requirements.to_vec();
+    if matches!(rest, ManaRequirement::Colored(_, amount) | ManaRequirement::Hybrid(_, _, amount) if amount.get() == 0)
+    {
+        requirements.remove(place);
+    } else {
+        requirements[place] = rest;
+    }
+    Some(requirements)
 }

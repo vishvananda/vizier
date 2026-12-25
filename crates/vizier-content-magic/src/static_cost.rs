@@ -196,6 +196,9 @@ pub enum StaticCostModifier<'a> {
         /// The register of the ability's condition program that counts how
         /// often the adjustment applies (rule 601.2f).
         count: Option<u16>,
+        /// The life that the caster may pay to take the colored unit (rule
+        /// 601.2b). `None` is a change that applies with no choice.
+        life: Option<u32>,
     },
     /// CR 602.2b and 601.2f. A change of what activating an ability costs.
     /// `payer` is who activates, and the predicate reads the object whose

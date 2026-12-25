@@ -22,6 +22,8 @@ pub(super) struct AppliedStaticCostModifiers {
     pub increases: Vec<AppliedCostAdjustment>,
     pub reductions: Vec<AppliedCostAdjustment>,
     pub land_sacrifices: LandSacrifices,
+    /// Each colored symbol that a payment of life can take, with that life.
+    pub life_for_color: Vec<(Color, u32)>,
 }
 
 #[derive(Clone, Copy)]
@@ -337,6 +339,7 @@ impl MagicEngine {
         let self_source = super::cost_raid::source(self, subject, &subject_characteristics);
         let mut matched = Vec::new();
         let mut colored_reductions = Vec::new();
+        let mut life_for_color = Vec::new();
         let mut nonmana_activation_floor = false;
         let mut land_sacrifices = LandSacrifices::default();
         let turn_up_keyword = match subject {
@@ -437,6 +440,27 @@ impl MagicEngine {
                         }
                     }
                 {
+                    if let StaticCostModifier::FilteredSpellAdjustment {
+                        colored: Some(colored),
+                        life: Some(life),
+                        ..
+                    } = modifier
+                    {
+                        life_for_color.extend(
+                            [
+                                Color::White,
+                                Color::Blue,
+                                Color::Black,
+                                Color::Red,
+                                Color::Green,
+                            ]
+                            .into_iter()
+                            .zip(colored.units)
+                            .filter(|(_, units)| *units > 0)
+                            .map(|(color, _)| (color, life)),
+                        );
+                        continue;
+                    }
                     if let Some(colored) = super::cost_count::colored_units(
                         self,
                         modifier,
@@ -543,6 +567,7 @@ impl MagicEngine {
         }?;
         Some(AppliedStaticCostModifiers {
             land_sacrifices,
+            life_for_color,
             increases: applied.increases,
             reductions: applied.reductions,
         })

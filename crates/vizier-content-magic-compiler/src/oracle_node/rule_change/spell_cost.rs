@@ -230,6 +230,9 @@ pub(in crate::oracle_node) fn caster(players: &ir::PlayerSet) -> Option<SpellCos
 pub(in crate::oracle_node) struct Units {
     pub(in crate::oracle_node) generic: u32,
     pub(in crate::oracle_node) colored: Option<ColoredCostReduction>,
+    /// The life that the caster may pay to take the colored unit. `None` is a
+    /// change that applies with no choice.
+    pub(in crate::oracle_node) life: Option<u32>,
 }
 
 impl Units {
@@ -237,8 +240,56 @@ impl Units {
         Self {
             generic,
             colored: None,
+            life: None,
         }
     }
+}
+
+/// "You may pay N life. Those spells cost {C} less to cast if you paid life
+/// this way" (rules 118.8 and 601.2f). The reduction takes one colored symbol
+/// and no generic mana.
+fn life_for_color(cost: &ir::Operand, mana: &ir::Operand) -> Option<Units> {
+    let ir::Operand::Cost(cost) = cost else {
+        return None;
+    };
+    let [ir::CostPart::Life(ir::Expr::Constant(life))] = cost.parts.as_slice() else {
+        return None;
+    };
+    let ir::Operand::List(symbols) = mana else {
+        return None;
+    };
+    let [
+        ir::Operand::Term {
+            family,
+            form,
+            operands,
+        },
+    ] = symbols.as_slice()
+    else {
+        return None;
+    };
+    if family != "ManaSymbol" || !operands.is_empty() {
+        return None;
+    }
+    let mut units = [0_u8; 5];
+    let place = [
+        "ManaCostW",
+        "ManaCostU",
+        "ManaCostB",
+        "ManaCostR",
+        "ManaCostG",
+    ]
+    .iter()
+    .position(|name| name == form)?;
+    *units.get_mut(place)? = 1;
+    Some(Units {
+        generic: 0,
+        colored: Some(ColoredCostReduction {
+            units,
+            spills_into_generic: false,
+        }),
+        life: Some(u32::try_from(*life).ok().filter(|life| *life > 0)?),
+    })
 }
 
 /// The units of a constant reduction (rules 118.7b and 118.7c). A counted or
@@ -281,7 +332,11 @@ pub(in crate::oracle_node) fn reduction_units(
         units: colored,
         spills_into_generic,
     });
-    Ok((generic > 0 || colored.is_some()).then_some(Units { generic, colored }))
+    Ok((generic > 0 || colored.is_some()).then_some(Units {
+        generic,
+        colored,
+        life: None,
+    }))
 }
 
 /// A constant adjustment of the spells a filter accepts. The filter owner
@@ -383,6 +438,13 @@ fn filtered_adjustment(
         scope.emitter.push(Operation::EmitRestriction {
             kind: RestrictionKind::SpellCostAdjustmentColored,
             inputs,
+        });
+    }
+    if let Some(life) = units.life {
+        let life = scope.emitter.constant(i64::from(life));
+        scope.emitter.push(Operation::EmitRestriction {
+            kind: RestrictionKind::SpellCostReductionCostsLife,
+            inputs: vec![life],
         });
     }
     if let Some(register) = count {
@@ -589,6 +651,12 @@ pub(in crate::oracle_node) fn spell_cost(
                 RestrictionKind::CollectEvidenceAlternativeCost,
                 vec![i64::from(amount)],
             )
+        }
+        ir::SpellCostModifier::PayToReduce { cost, mana } if controller => {
+            let Some(units) = life_for_color(cost, mana) else {
+                return Err(refuse(lowering, modifier));
+            };
+            return filtered_adjustment(lowering, players, spells, modifier, units, false, None);
         }
         ir::SpellCostModifier::Alternate { .. } | ir::SpellCostModifier::AlternateDuring { .. }
             if offered_cost::states_offer(modifier) =>

@@ -140,3 +140,11 @@ fn an_untap_limit_states_its_permanents_and_players() {
         lowers("Artifact", text);
     }
 }
+
+#[test]
+fn a_payment_of_life_takes_a_colored_symbol() {
+    lowers(
+        "Creature \u{2014} Phyrexian",
+        "As an additional cost to cast white permanent spells, you may pay 2 life. Those spells cost {W} less to cast if you paid life this way. This effect reduces only the amount of white mana you pay.",
+    );
+}

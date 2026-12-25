@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.rules53.life_for_color_two";
+case = "Two offers take two white symbols";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "life"];
+covers = ["118.8", "601.2b", "601.2f"];
+
+state {
+  player A { life = 20; }
+  mana A = { white: 0 };
+  card oracle "88ac2d09-7993-4bce-8aae-b2683c5c25a5" as $defiler { owner = A; controller = A; zone = battlefield; }
+  card oracle "88ac2d09-7993-4bce-8aae-b2683c5c25a5" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "4e6c71e8-aeaf-404e-84c2-c79f2a1cbe4b" as $subject { owner = A; zone = hand; }
+}
+
+actions { A cast $subject; A choose for $subject choice 0 = ordered [1, 2]; }

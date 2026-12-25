@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.rules53.life_for_color_generic";
+case = "The payment of life does not reduce generic mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:4", "mana", "life"];
+covers = ["118.8", "601.2b", "601.2f"];
+
+state {
+  player A { life = 20; }
+  mana A = { white: 0 };
+  card oracle "88ac2d09-7993-4bce-8aae-b2683c5c25a5" as $defiler { owner = A; controller = A; zone = battlefield; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $subject { owner = A; zone = hand; }
+}
+
+actions { A cast $subject; }

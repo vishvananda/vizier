@@ -827,6 +827,7 @@ fn conditional_reduction(
     let Some(super::rule_change::Units {
         generic: amount,
         colored,
+        ..
     }) = super::rule_change::reduction_units(lowering, reductions, true)?
     else {
         return Err(lowering.refuse(

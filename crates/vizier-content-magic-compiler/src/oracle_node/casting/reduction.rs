@@ -55,7 +55,9 @@ pub(super) fn lower(
         color: reduction.color.clone(),
         amount: ir::Expr::Constant(i64::from(per)),
     };
-    let Some(super::super::rule_change::Units { generic, colored }) =
+    let Some(super::super::rule_change::Units {
+        generic, colored, ..
+    }) =
         super::super::rule_change::reduction_units(lowering, std::slice::from_ref(&printed), true)?
     else {
         return refuse(lowering);

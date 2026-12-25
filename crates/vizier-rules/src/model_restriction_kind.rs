@@ -24,6 +24,9 @@ tagged_kinds! {
         /// An untap limit on another set of permanents, or for another set of
         /// players, than `UntapMaximum` states.
         UntapMaximumOf = 177,
+        /// The colored units of the cost adjustment before this are taken
+        /// only by a caster who pays this much life.
+        SpellCostReductionCostsLife = 178,
         CantPhaseIn = 212,
         CantPhaseOut = 213,
         OptionalSkipTurnWhileTapped = 11,
@@ -439,6 +442,7 @@ impl RestrictionKind {
             | Self::ActivatedAbilityCostIncrease => {
                 &[ValueType::Int, ValueType::Int, ValueType::Int]
             }
+            Self::SpellCostReductionCostsLife => &[ValueType::Int],
             Self::UntapMaximumOf => &[
                 ValueType::Int,
                 ValueType::Int,
