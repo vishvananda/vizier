@@ -188,7 +188,13 @@ pub(crate) fn candidate_ability_ids<'a>(
     rules: &super::CharacteristicRules,
 ) -> Result<std::borrow::Cow<'a, [vizier_content_magic::AbilityDefId]>, super::CharacteristicError>
 {
-    let abilities = super::characteristics::copiable_ability_ids(object, catalog, rules)?;
+    let mut abilities = super::characteristics::copiable_ability_ids(object, catalog, rules)?;
+    // A perpetually gained ability is on the card, in every zone.
+    for ability in super::perpetual::granted_abilities(&object.designations) {
+        if !abilities.contains(&ability) {
+            abilities.to_mut().push(ability);
+        }
+    }
     if !matches!(object.role, super::ObjectRole::Permanent(_)) {
         return Ok(abilities);
     }

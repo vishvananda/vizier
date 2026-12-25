@@ -522,7 +522,7 @@ fn granted(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<Perpetual>
     Err(lowering.refuse(
         "Ability",
         ability,
-        NodeCapability::Engine("perpetual grant of a quoted ability: a card record holds none"),
+        NodeCapability::Engine("perpetual casting rule that no card record holds"),
     ))
 }
 

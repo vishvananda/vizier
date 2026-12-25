@@ -57,13 +57,29 @@ pub(super) use prohibition::{contribution as block_contribution, static_block};
 pub(super) use triggered_grant::check_links as check_grant_links;
 pub(super) use triggered_grant::permanent_set;
 
-/// Whether a quoted ability is an ability of its own, which needs a companion
-/// definition: not a keyword marker and not a static rule.
-pub(super) fn has_companion(ability: &ir::Ability) -> bool {
-    if let ir::Ability::WithPresentation { ability, .. } = ability {
-        return has_companion(ability);
+/// The quoted ability beneath its presentation and the zones it states.
+fn unscoped(ability: &ir::Ability) -> &ir::Ability {
+    if let ir::Ability::WithPresentation { ability, .. }
+    | ir::Ability::Scoped {
+        ability,
+        condition: None,
+        ..
+    } = ability
+    {
+        return unscoped(ability);
     }
-    matches!(ability, ir::Ability::Activated { .. }) || triggered_grant::is_triggered(ability)
+    ability
+}
+
+/// Whether a quoted ability is an ability of its own, which needs a companion
+/// definition: not a keyword marker and not a rule about casting the card.
+pub(super) fn has_companion(ability: &ir::Ability) -> bool {
+    let quoted = unscoped(ability);
+    triggered_grant::is_triggered(quoted)
+        || !matches!(
+            quoted,
+            ir::Ability::Keyword(..) | ir::Ability::Mechanic { .. } | ir::Ability::Casting(..)
+        )
 }
 
 /// Lower the companion definition of the quoted ability that `change` gives,
@@ -77,15 +93,11 @@ pub(super) fn quoted_companion(
     let ir::Change::GrantAbility(ability) = change else {
         unreachable!("the caller selects a quoted ability");
     };
-    let mut quoted = ability.as_ref();
-    while let ir::Ability::WithPresentation { ability, .. } = quoted {
-        quoted = ability;
-    }
-    if matches!(quoted, ir::Ability::Activated { .. }) {
+    if matches!(unscoped(ability), ir::Ability::Activated { .. }) {
         multiple::activated_grant(lowering, scope, change, ability)?;
     } else {
         let before = scope.continuous_grants.len();
-        triggered_grant::lower(lowering, scope, change, ability)?;
+        triggered_grant::recorded(lowering, scope, change, ability)?;
         // This reader names one companion.
         if scope.continuous_grants.len() != before + 1 {
             return Err(lowering.refuse(

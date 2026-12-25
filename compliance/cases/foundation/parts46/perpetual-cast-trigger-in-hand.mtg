@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.parts46.perpetual_cast_trigger_in_hand";
+case = "A card in hand keeps a gained cast trigger, and a card with greater mana value gains none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "digital", "persistence:parts46-perpetual-cast-trigger"];
+covers = ["113.2c", "113.6", "601.2i", "603.2", "613.1f"];
+
+state {
+  mana A = { black: 2, red: 2, colorless: 8 };
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "99bf33b5-a980-4c26-a97c-93e920450e15" as $bond { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $axe { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = library; }
+}
+
+actions {
+  A cast $bond;
+  A cast $shock hold choosing { target_group 1 = [B]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $axe choosing { target_group 1 = [B]; };
+}

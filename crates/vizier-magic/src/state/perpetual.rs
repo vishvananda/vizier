@@ -308,6 +308,22 @@ pub(crate) fn ability_changes(
         })
 }
 
+/// The quoted abilities that the record grants and no later loss of all
+/// abilities takes, one for each instance.
+pub(crate) fn granted_abilities(rows: &DesignationSet) -> impl Iterator<Item = AbilityDefId> {
+    let lost = lost_all_abilities(rows);
+    ability_changes(rows).filter_map(move |(time, change)| match change {
+        AbilityChange::GrantAbility(ability) if lost.is_none_or(|lost| time > lost) => {
+            Some(ability)
+        }
+        AbilityChange::GrantAbility(_)
+        | AbilityChange::Grant(_)
+        | AbilityChange::LoseAll
+        | AbilityChange::Lose(_)
+        | AbilityChange::LoseDoubleTeam => None,
+    })
+}
+
 /// The keywords that the record grants, each with its timestamp.
 pub(crate) fn keywords(
     rows: &DesignationSet,

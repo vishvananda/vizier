@@ -1263,6 +1263,8 @@ mod explore_lki_tests;
 
 #[cfg(test)]
 mod grants34_tests;
+#[cfg(test)]
+mod parts46_tests;
 
 #[cfg(test)]
 mod grants3_tests;

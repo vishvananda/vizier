@@ -224,7 +224,7 @@ pub(super) fn trigger_sources(
                 .representation
                 .card_like()
                 .map(|card| card.face.face);
-            let abilities = super::super::conspire_grant::stack_abilities(
+            let mut abilities = super::super::conspire_grant::stack_abilities(
                 query.pack.catalog(),
                 object_state,
                 query
@@ -234,6 +234,21 @@ pub(super) fn trigger_sources(
                     .filter(|ability| ability.active_zones.zones.contains(&AbilityZone::Stack))
                     .map(|ability| ability.id)
                     .collect(),
+            );
+            // A card keeps the triggers that it perpetually gained, and its
+            // spell has them (rule 113.6).
+            let catalog = query.pack.catalog();
+            abilities.extend(
+                crate::state::perpetual::granted_abilities(&object_state.designations).filter(
+                    |id| {
+                        catalog.ability(*id).is_some_and(|ability| {
+                            ability.active_zones.zones.contains(&AbilityZone::Stack)
+                                && ability.trigger.as_ref().is_some_and(|trigger| {
+                                    trigger.observes(TriggerEventKind::SpellCast)
+                                })
+                        })
+                    },
+                ),
             );
             if abilities.is_empty() {
                 continue;

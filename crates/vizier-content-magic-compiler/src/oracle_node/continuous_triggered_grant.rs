@@ -116,6 +116,40 @@ pub(super) fn lower(
     change: &ir::Change,
     ability: &ir::Ability,
 ) -> Lowered<Change> {
+    grant(lowering, scope, change, ability, admitted)
+}
+
+/// As `lower`, for an ability that a card keeps in every zone. Its spell is
+/// then a source too, which the cast observers read.
+pub(super) fn recorded(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    change: &ir::Change,
+    ability: &ir::Ability,
+) -> Lowered<Change> {
+    grant(lowering, scope, change, ability, |part| {
+        admitted(part) || own_cast_trigger(part)
+    })
+}
+
+/// A trigger of the spell that the card becomes: "when you cast this spell".
+fn own_cast_trigger(part: &NodePart) -> bool {
+    matches!(&part.ability, NodeAbility::Triggered(triggered)
+        if triggered.zones.as_deref() == Some(&[crate::AbilityZone::Stack][..])
+            && triggered.trigger.spec.event == crate::TriggerEventKind::SpellCast
+            && triggered.trigger.spec.subject == crate::TriggerSubject::Source
+            && triggered.trigger.alternatives.is_empty()
+            && triggered.condition.is_none()
+            && self_contained(&triggered.body))
+}
+
+fn grant(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    change: &ir::Change,
+    ability: &ir::Ability,
+    admitted: fn(&NodePart) -> bool,
+) -> Lowered<Change> {
     // A granted ability that grants again has no definition of its own.
     if lowering.origin != AbilityOrigin::Printed {
         return Err(lowering.refuse(
@@ -131,7 +165,7 @@ pub(super) fn lower(
         intervening_if,
         limits,
         ..
-    } = quoted(ability)
+    } = super::unscoped(ability)
         && (intervening_if.is_some() || limits.per_turn.is_some() || limits.total.is_some())
     {
         return Err(lowering.refuse(

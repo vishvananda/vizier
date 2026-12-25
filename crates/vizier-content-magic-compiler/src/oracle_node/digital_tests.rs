@@ -153,6 +153,7 @@ fn a_quoted_ability_is_a_companion_that_the_card_gains() {
     for text in [
         "Target creature you control perpetually gains \"When this creature dies, draw a card.\"",
         "Target creature you control perpetually gains \"{T}: Draw a card.\"",
+        "Creature cards in your hand perpetually gain \"This creature can't block.\"",
     ] {
         assert_eq!(actions(text), [ActionKind::PerpetualAbility], "{text}");
         let lowered = audit("Sorcery", text)
@@ -171,7 +172,6 @@ fn a_quoted_ability_is_a_companion_that_the_card_gains() {
 #[test]
 fn other_perpetual_changes_still_refuse() {
     for text in [
-        "Creature cards in your hand perpetually gain \"This creature can't block.\"",
         "Target creature perpetually loses flying.",
     ] {
         assert!(!refusals("Sorcery", text).is_empty(), "{text}");

@@ -30,6 +30,13 @@ impl PrintedSourceKey {
             | ObjectRole::Emblem { .. } => return None,
         };
         let card = object.representation.card_like()?;
+        // Two cards of one definition can have gained different abilities.
+        if crate::state::perpetual::granted_abilities(&object.designations)
+            .next()
+            .is_some()
+        {
+            return None;
+        }
         if card.copy.is_some() || card.face.face_down.is_some() {
             return None;
         }

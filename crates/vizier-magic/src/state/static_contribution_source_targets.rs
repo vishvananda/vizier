@@ -271,7 +271,11 @@ pub(super) fn printed_keyword_changes(
     let mut self_only = true;
     for ability in abilities
         .iter()
-        .filter_map(|id| catalog.ability(*id))
+        .copied()
+        .chain(crate::state::perpetual::granted_abilities(
+            &source.designations,
+        ))
+        .filter_map(|id| catalog.ability(id))
         .filter(|ability| {
             ability.kind == vizier_content_magic::AbilityKind::Static
                 && ability.active_zones.zones.contains(&zone)

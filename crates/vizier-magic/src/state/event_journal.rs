@@ -41,6 +41,14 @@ impl MagicState {
 
 fn memo_change(state: &MagicState, kind: &MagicEventKind) -> MemoChange {
     match kind {
+        // A card that gains a static ability becomes a source that no
+        // derivation of another object has read.
+        MagicEventKind::ObjectDesignationsChanged { before, after, .. }
+            if !crate::state::perpetual::granted_abilities(before)
+                .eq(crate::state::perpetual::granted_abilities(after)) =>
+        {
+            MemoChange::Everything
+        }
         MagicEventKind::ObjectCounterChanged { object, .. }
         | MagicEventKind::ObjectDesignationsChanged { object, .. }
         | MagicEventKind::RoomDoorsUnlocked { room: object, .. }
