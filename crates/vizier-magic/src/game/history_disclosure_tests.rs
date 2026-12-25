@@ -2,8 +2,9 @@ use super::test_support::{BEARS, CARDS, setup_battlefield_with_pack};
 use super::*;
 use crate::game::evaluator::RuntimeQueries;
 use crate::state::{
-    HistoryFactKind, LastKnownId, MagicEventKind, ObjectRole, RegionPlacement, Representation,
-    RuleTag, RulesSource, VisibilityScope, ZoneChangeRequest, ZoneKind,
+    HistoryFactKind, LastKnownId, MagicEventKind, ObjectRole, PerformedKeywordAction,
+    RegionPlacement, Representation, RuleTag, RulesSource, VisibilityScope, ZoneChangeRequest,
+    ZoneKind,
 };
 
 fn death() -> (MagicEngine, LastKnownId) {
@@ -264,4 +265,30 @@ fn marker_source_uses_ancestry_and_rejects_forward_or_wrong_rule_links() {
     events[index].provenance = original;
     events[index].provenance.source = RulesSource::Rule(RuleTag(999));
     assert!(super::rules_history_source_event::source_for_marker(&events, index).is_none());
+}
+
+/// A marker finds its source only when the source is known to record history,
+/// so the two lists of keyword actions must agree.
+#[test]
+fn each_keyword_action_that_history_keeps_is_the_source_of_its_marker() {
+    let (engine, _) = death();
+    for action in (0..=u32::from(u8::MAX)).filter_map(PerformedKeywordAction::from_tag) {
+        for amount in [1, 6] {
+            let event = MagicEventKind::KeywordActionPerformed {
+                game: engine.state.active_game_id(),
+                player: PlayerId(1),
+                action,
+                amount,
+                object: None,
+                other: None,
+            };
+            let mut kept = super::turn_history::GameObservations::default();
+            super::player_facts::looks(&engine.state, &event, &mut kept);
+            assert_eq!(
+                !kept.is_empty(),
+                super::rules_history_source_event::records_history(&event),
+                "{action:?} {amount}"
+            );
+        }
+    }
 }

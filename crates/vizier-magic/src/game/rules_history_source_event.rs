@@ -47,7 +47,7 @@ pub(super) fn source_for_marker(
     None
 }
 
-fn records_history(event: &MagicEventKind) -> bool {
+pub(super) fn records_history(event: &MagicEventKind) -> bool {
     match event {
         MagicEventKind::DamageDealt(_)
         | MagicEventKind::CardsDrawn { .. }
@@ -59,7 +59,9 @@ fn records_history(event: &MagicEventKind) -> bool {
             super::filtered_history::declares_attacker(before, after)
         }
         MagicEventKind::KeywordActionPerformed { action, .. } => match action {
-            PerformedKeywordAction::Scry | PerformedKeywordAction::SearchLibrary => true,
+            PerformedKeywordAction::Scry
+            | PerformedKeywordAction::SearchLibrary
+            | PerformedKeywordAction::Explore => true,
             PerformedKeywordAction::Proliferate
             | PerformedKeywordAction::RollDie
             | PerformedKeywordAction::RollHighestNatural
@@ -73,7 +75,6 @@ fn records_history(event: &MagicEventKind) -> bool {
             | PerformedKeywordAction::Crew
             | PerformedKeywordAction::Saddle
             | PerformedKeywordAction::Enlist
-            | PerformedKeywordAction::Explore
             | PerformedKeywordAction::ChaosEnsues
             | PerformedKeywordAction::VisitAttraction
             | PerformedKeywordAction::Counter => false,
