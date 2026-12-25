@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.sets53.fiery_annihilation_exiles_the_attached_equipment";
+case = "Fiery Annihilation exiles an Equipment on the creature it damages";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "targets"];
+covers = ["601.2c", "608.2b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 4, green: 4, white: 2, colorless: 8 };
+  card oracle "d44f3724-17b7-48f0-885d-75292669f971" as $fiery { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $worn { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $other { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+}
+
+actions {
+  A activate $splitter ability printed 2 targeting $worn;
+  A cast $fiery hold choosing { target_group 1 = [$worn]; target_group 2 = [$splitter]; };
+  A pass priority; B pass priority;
+}

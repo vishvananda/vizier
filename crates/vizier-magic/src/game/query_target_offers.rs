@@ -631,7 +631,8 @@ fn other_than_group(relation: &TargetRelation<TargetPredicateInput>) -> Option<u
         | TargetRelation::OneOfEachCardType
         | TargetRelation::TotalAtMost { .. }
         | TargetRelation::ControlledByTargetPlayer { .. }
-        | TargetRelation::SharesTypeWithTargets { .. } => None,
+        | TargetRelation::SharesTypeWithTargets { .. }
+        | TargetRelation::AttachedToTargets { .. } => None,
     }
 }
 

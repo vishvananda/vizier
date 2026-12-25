@@ -412,3 +412,17 @@ fn a_target_shares_a_type_with_an_earlier_target() {
          permanent an opponent controls that shares a card type with it.",
     );
 }
+
+#[test]
+fn a_target_group_reads_what_an_earlier_group_chose() {
+    accepts(
+        "Instant",
+        "This spell deals 5 damage to target creature. Exile up to one target Equipment \
+         attached to that creature. If that creature would die this turn, exile it instead.",
+    );
+    accepts(
+        "Sorcery",
+        "Up to two target creatures you control each get +1/+0 until end of turn. They each \
+         deal damage equal to their power to another target creature, planeswalker, or battle.",
+    );
+}

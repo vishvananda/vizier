@@ -932,7 +932,8 @@ fn encode_target_relation(
         }
         Relation::OtherThanTargets { target_group }
         | Relation::ControlledByTargetPlayer { target_group }
-        | Relation::SharesTypeWithTargets { target_group, .. } => {
+        | Relation::SharesTypeWithTargets { target_group, .. }
+        | Relation::AttachedToTargets { target_group } => {
             encoder.u32(u32::from(*target_group));
         }
         Relation::ExactCount(input) => {
@@ -991,6 +992,10 @@ fn decode_target_relation(
             target_group: u16::try_from(decoder.u32()?)
                 .map_err(|_| ArtifactError::InvalidReference)?,
             permanent: tag == 14,
+        }),
+        15 => Ok(Relation::AttachedToTargets {
+            target_group: u16::try_from(decoder.u32()?)
+                .map_err(|_| ArtifactError::InvalidReference)?,
         }),
         tag => Err(unknown("target_relation", tag)),
     }

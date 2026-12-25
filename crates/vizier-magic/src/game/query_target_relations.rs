@@ -89,6 +89,9 @@ impl RulesQuery<'_> {
             } => {
                 return self.types_of_chosen(u32::from(*target_group), *permanent, targets);
             }
+            Relation::AttachedToTargets { target_group } => {
+                return self.hosts_of_chosen(u32::from(*target_group), targets);
+            }
             // The offer reads this as its bounds.
             Relation::ExactCount(_) => TargetGroupRule::TotalAtMost(i64::MAX),
             Relation::OtherThanTargets { target_group } => {
@@ -197,6 +200,37 @@ impl RulesQuery<'_> {
         }
     }
 
+    /// The host of each permanent that is attached to one, and each other
+    /// permanent itself, so that the rule reads a shared value. An object
+    /// is not attached to itself: the slot also asks for another target.
+    fn hosts_of_chosen(&self, group: u32, targets: &[Target]) -> TargetGroupRelation<Target> {
+        let battlefield = self.location(crate::state::ZoneKind::Battlefield, None);
+        // Each object takes the next number as it appears.
+        let mut numbers = BTreeMap::new();
+        let members = self
+            .objects_in(battlefield)
+            .iter()
+            .copied()
+            .map(Target::Object)
+            .chain(targets.iter().copied())
+            .map(|target| {
+                let values = match target {
+                    Target::Player(_) => Vec::new(),
+                    Target::Object(object) => {
+                        let host = self.attached_object(object).unwrap_or(object);
+                        let next = i64::try_from(numbers.len()).unwrap_or(i64::MAX);
+                        vec![*numbers.entry(host).or_insert(next)]
+                    }
+                };
+                (target, values)
+            })
+            .collect::<BTreeMap<_, _>>();
+        TargetGroupRelation {
+            rule: TargetGroupRule::ControlledByChosenOf(group),
+            members: members.into_iter().collect(),
+        }
+    }
+
     /// The card types of an object, or its permanent types alone.
     pub(in crate::game) fn shared_types(
         &self,
@@ -293,6 +327,7 @@ impl RulesQuery<'_> {
             Relation::OtherThanTargets { .. }
             | Relation::ControlledByTargetPlayer { .. }
             | Relation::SharesTypeWithTargets { .. }
+            | Relation::AttachedToTargets { .. }
             | Relation::ExactCount(_) => Vec::new(),
         }
     }

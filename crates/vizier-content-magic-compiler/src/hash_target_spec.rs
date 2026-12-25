@@ -76,7 +76,8 @@ pub(crate) fn hash_target_spec_predicate(
                 | vizier_content_magic::TargetRelation::SharesTypeWithTargets {
                     target_group,
                     ..
-                } => {
+                }
+                | vizier_content_magic::TargetRelation::AttachedToTargets { target_group } => {
                     hash.u32(u32::from(*target_group));
                 }
                 vizier_content_magic::TargetRelation::ExactCount(input) => {

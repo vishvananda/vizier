@@ -57,6 +57,11 @@ pub enum TargetRelation<I> {
         target_group: u16,
         permanent: bool,
     },
+    /// "Attached to that creature": each is attached to the target of the
+    /// named earlier group.
+    AttachedToTargets {
+        target_group: u16,
+    },
 }
 
 impl<I> TargetRelation<I> {
@@ -82,6 +87,7 @@ impl<I> TargetRelation<I> {
             Self::SharesTypeWithTargets {
                 permanent: true, ..
             } => 14,
+            Self::AttachedToTargets { .. } => 15,
         }
     }
 
@@ -124,7 +130,8 @@ impl<I> TargetRelation<I> {
             | Self::OneOfEachCardType
             | Self::OtherThanTargets { .. }
             | Self::ControlledByTargetPlayer { .. }
-            | Self::SharesTypeWithTargets { .. } => None,
+            | Self::SharesTypeWithTargets { .. }
+            | Self::AttachedToTargets { .. } => None,
         }
     }
 
@@ -167,6 +174,9 @@ impl<I> TargetRelation<I> {
             } => TargetRelation::SharesTypeWithTargets {
                 target_group: *target_group,
                 permanent: *permanent,
+            },
+            Self::AttachedToTargets { target_group } => TargetRelation::AttachedToTargets {
+                target_group: *target_group,
             },
         })
     }

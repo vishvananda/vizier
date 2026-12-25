@@ -1278,6 +1278,7 @@ impl AbilityTargetQueries<'_> {
                 self.target_matches(group, target)
                     && self.of_chosen_player(group, target)
                     && self.shares_chosen_type(group, target)
+                    && self.attached_to_chosen(group, target)
                     && crate::game::opponent_target_groups::legal(self.query, target_spec, target)
             })
     }
@@ -1311,6 +1312,36 @@ impl AbilityTargetQueries<'_> {
                 .flat_map(|group| &group.targets)
                 .find_map(controller);
             named.is_none_or(|named| controller(target) == Some(named))
+        })
+    }
+
+    /// "Attached to that creature", read for one target (rule 608.2b). An
+    /// illegal creature has nothing attached to it for this ability.
+    fn attached_to_chosen(
+        &self,
+        definition: &TargetGroupDefinition,
+        target: &crate::state::TargetRef,
+    ) -> bool {
+        relations::stated(&definition.predicate).all(|relation| {
+            let vizier_content_magic::TargetRelation::AttachedToTargets { target_group } = relation
+            else {
+                return true;
+            };
+            let crate::state::TargetRef::Object(object) = target else {
+                return false;
+            };
+            let Some(host) = self.query.attached_object(*object) else {
+                return false;
+            };
+            self.choices
+                .target_groups
+                .iter()
+                .filter(|group| group.restriction.0 == u32::from(*target_group))
+                .flat_map(|group| &group.targets)
+                .any(|named| {
+                    *named == crate::state::TargetRef::Object(host)
+                        && self.individually_legal(u32::from(*target_group), named)
+                })
         })
     }
 
@@ -1368,6 +1399,7 @@ impl AbilityTargetQueries<'_> {
                     vizier_content_magic::TargetRelation::ExactCount(_)
                         | vizier_content_magic::TargetRelation::ControlledByTargetPlayer { .. }
                         | vizier_content_magic::TargetRelation::SharesTypeWithTargets { .. }
+                        | vizier_content_magic::TargetRelation::AttachedToTargets { .. }
                 )
             })
             .peekable();

@@ -138,6 +138,11 @@ pub(super) fn of_earlier_slots(
         .then(|| scope.bindings.announced_group(slot))
         .flatten()
     };
+    let announced = |slot: u16| {
+        (slot < target.slot.0)
+            .then(|| scope.bindings.announced_group(slot))
+            .flatten()
+    };
     let members = if let ir::ObjectFilter::AllOf(members) = &target.filter {
         members.as_slice()
     } else {
@@ -150,7 +155,12 @@ pub(super) fn of_earlier_slots(
         ir::TargetKind::Object(domain) if domain.kind == ir::ObjectKind::Permanent
     );
     for member in members {
-        if let Some((rest, relation)) = earlier_member(member, single, permanent_target) {
+        if let Some((rest, relation)) = earlier_member(member, single, announced, permanent_target)
+        {
+            // An object is not attached to itself.
+            if let TargetRelation::AttachedToTargets { target_group } = relation {
+                relations.push(TargetRelation::OtherThanTargets { target_group });
+            }
             kept.extend(rest);
             relations.push(relation);
         } else {
@@ -180,6 +190,7 @@ pub(super) fn of_earlier_slots(
 fn earlier_member(
     member: &ir::ObjectFilter,
     single: impl Fn(u16) -> Option<u16>,
+    announced: impl Fn(u16) -> Option<u16>,
     permanent_target: bool,
 ) -> Option<(
     Option<ir::ObjectFilter>,
@@ -209,6 +220,22 @@ fn earlier_member(
             excluded.as_ref()
     {
         let target_group = single(slot.0)?;
+        return Some((None, TargetRelation::OtherThanTargets { target_group }));
+    }
+    if permanent_target
+        && let ir::ObjectFilter::AttachedTo(host) = member
+        && let ir::ObjectFilter::SameObject(ir::ObjectRef::Target { slot, index: 0 }) =
+            host.as_ref()
+    {
+        let target_group = single(slot.0)?;
+        return Some((None, TargetRelation::AttachedToTargets { target_group }));
+    }
+    // "Another target" than any of an earlier group.
+    if let ir::ObjectFilter::Not(excluded) = member
+        && let ir::ObjectFilter::InSet(set) = excluded.as_ref()
+        && let ir::ObjectSet::Targets(slot) = set.as_ref()
+    {
+        let target_group = announced(slot.0)?;
         return Some((None, TargetRelation::OtherThanTargets { target_group }));
     }
     if let ir::ObjectFilter::Shares {
