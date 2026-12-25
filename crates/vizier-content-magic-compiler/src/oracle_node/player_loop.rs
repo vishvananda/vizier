@@ -223,10 +223,10 @@ pub(super) fn lower(
 }
 
 /// "Each opponent exiles the top two cards of their library" whose cards a
-/// later instruction names. The parts are one move of those cards of all the
+/// later instruction permits a player to play. The parts are one move of those cards of all the
 /// libraries (rule 608.2f), so the move reports what arrived. Returns that
 /// move and the number of cards of each library. `None` is another loop, or
-/// a move that no later instruction names.
+/// a move whose cards no later instruction permits.
 pub(super) fn named_library_exile(
     instruction: &ir::Instruction,
     later: &[ir::Instruction],
@@ -265,7 +265,7 @@ pub(super) fn named_library_exile(
     let Ok((ir::PlayerRef::Bound(owner), depth)) = super::objects::prefix(objects) else {
         return None;
     };
-    if owner.0 != binding.0 || !qualifiers.is_empty() || !names_result(later, result.0) {
+    if owner.0 != binding.0 || !qualifiers.is_empty() || !permits_result(later, result.0) {
         return None;
     }
     let operation = ir::Operation::Move {
@@ -280,21 +280,113 @@ pub(super) fn named_library_exile(
     Some((moved, depth))
 }
 
-/// Whether an instruction names the objects that `result` moved. One walk
-/// over the instructions.
-fn names_result(instructions: &[ir::Instruction], result: u32) -> bool {
-    struct Names(u32, bool);
-    impl Visitor for Names {
-        fn object_set(&mut self, set: &ir::ObjectSet) -> bool {
-            self.1 |= super::play_grant::moved_by(set) == Some(self.0);
+/// "Each player may play the card they exiled this way": a loop whose whole
+/// body permits the player of the pass to play their part of an earlier move
+/// of all players. Each pass makes its own permission (rule 611.2c). Returns
+/// the result of that move. `None` is another loop.
+pub(super) fn permits_own_part(scope: &Scope, instruction: &ir::Instruction) -> Option<u32> {
+    let ir::Instruction::ForEachPlayer {
+        players: ir::PlayerSet::All,
+        binding,
+        starting_with: None,
+        in_chosen_direction: false,
+        body,
+    } = instruction
+    else {
+        return None;
+    };
+    let [
+        ir::Instruction::Effect {
+            operation: ir::Operation::CreateContinuousEffect { changes, .. },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let [ir::Change::PlayerRule(ir::PlayerRule::PlayPermission { cards, .. })] = changes.as_slice()
+    else {
+        return None;
+    };
+    // "The card they exiled this way" can add that the card is still there.
+    let cards = super::play_grant::narrowed(cards).map_or(cards, |(set, ..)| set);
+    let ir::ObjectSet::MovedBy {
+        result,
+        phase: ir::ObjectPhase::After,
+        player: ir::PlayerRef::Bound(member),
+    } = cards
+    else {
+        return None;
+    };
+    (member.0 == binding.0 && scope.each_player_moves.contains(&result.0)).then_some(result.0)
+}
+
+/// The loop of [`permits_own_part`]. The move reports its arrivals before the
+/// loop, so every pass reads the same set.
+pub(super) fn grant_own_parts(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    instruction: &ir::Instruction,
+    result: u32,
+) -> Lowered<()> {
+    let ir::Instruction::ForEachPlayer {
+        players: domain,
+        binding,
+        body,
+        ..
+    } = instruction
+    else {
+        return Err(lowering.refuse(
+            "Instruction",
+            instruction,
+            NodeCapability::Engine("steps of one player inside a player loop"),
+        ));
+    };
+    if super::move_results::exiled_arrivals(scope, result).is_none() {
+        return Err(lowering.refuse(
+            "Instruction",
+            instruction,
+            NodeCapability::Engine("move arrivals of a batch that no step can report"),
+        ));
+    }
+    let visited = lowering.field("players", |lowering| {
+        players::visited_players(lowering, scope, domain)
+    })?;
+    players::each_player(scope, visited, players::Timing::TurnOrder, |scope, item| {
+        scope.loop_player = Some((binding.0, item));
+        let lowered = lowering.field("body", |lowering| lower_program(lowering, scope, body));
+        scope.loop_player = None;
+        lowered
+    })
+}
+
+/// Whether an effect permits cards that `result` moved. One walk over the
+/// instructions. Another reader of those cards has its own path.
+fn permits_result(instructions: &[ir::Instruction], result: u32) -> bool {
+    struct Permits(u32, bool);
+    impl Visitor for Permits {
+        fn operation(&mut self, operation: &ir::Operation) -> bool {
+            if let ir::Operation::CreateContinuousEffect { changes, .. } = operation {
+                self.1 |= changes.iter().any(|change| {
+                    let ir::Change::PlayerRule(ir::PlayerRule::PlayPermission { cards, .. }) =
+                        change
+                    else {
+                        return false;
+                    };
+                    let cards =
+                        super::play_grant::narrowed(cards).map_or(cards, |(set, ..)| set);
+                    super::play_grant::moved_by(cards) == Some(self.0)
+                        || matches!(cards, ir::ObjectSet::MovedBy { result, .. } if result.0 == self.0)
+                });
+            }
             !self.1
         }
     }
-    let mut names = Names(result, false);
+    let mut permits = Permits(result, false);
     for instruction in instructions {
-        instruction.walk(&mut names);
+        instruction.walk(&mut permits);
     }
-    names.1
+    permits.1
 }
 
 /// The bodies that lower one player's part at a time: each player has an own

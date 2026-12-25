@@ -164,3 +164,12 @@ fn a_later_permission_names_the_cards_that_each_player_exiled() {
         NodeCapability::Engine("permission cards outside exile"),
     );
 }
+
+#[test]
+fn each_player_is_permitted_their_own_part_of_an_exile() {
+    lowers(
+        "Sorcery",
+        "Each player exiles the top card of their library. Until your next end step, each \
+         player may play the card they exiled this way.",
+    );
+}

@@ -12,8 +12,9 @@
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     DurationCondition, DurationKind, DurationObject, DurationPlayer, DurationStep, EntryTerm,
-    Operation, PlayActions, PlayFrequency, PlayPermission, PlayPermissionCards, PlayTerms,
-    PlayWindow, PlayZone, RegionKind, Register, ValueType,
+    MAXIMUM_BOUNDED_ITEMS, Operation, PlayActions, PlayFrequency, PlayPermission,
+    PlayPermissionCards, PlayTerms, PlayWindow, PlayZone, RegionKind, Register, SelectorKind,
+    ValueType,
 };
 
 use crate::gather::Gather as _;
@@ -436,6 +437,9 @@ enum Source {
     /// The arrivals of a face-down exile of this instruction that the
     /// controller may look at.
     Looked { result: u32, set: Register },
+    /// The part that one player owns of the arrivals of an exile of every
+    /// player's own cards.
+    Own { result: u32, player: Register },
     /// The cards that the choice of this instruction took from a domain whose
     /// every card is in one zone.
     Chosen {
@@ -448,7 +452,9 @@ enum Source {
 impl Source {
     const fn zone(self) -> PlayZone {
         match self {
-            Self::Exiled(_) | Self::Arrived { .. } | Self::Looked { .. } => PlayZone::Exile,
+            Self::Exiled(_) | Self::Arrived { .. } | Self::Looked { .. } | Self::Own { .. } => {
+                PlayZone::Exile
+            }
             Self::OwnGraveyard | Self::Milled(_) => PlayZone::Graveyard,
             Self::Chosen { zone, .. } => zone,
         }
@@ -540,9 +546,9 @@ const FACE_DOWN_UNSEEN: &str = "permission for a face down card that its player 
 /// "those cards that remain exiled", or the cards of the exile zone that are
 /// among them and pass other tests. The result names the set, the zone and the
 /// tests.
-type Narrowed<'a> = (&'a ir::ObjectSet, PlayZone, Vec<&'a ir::ObjectFilter>);
+pub(super) type Narrowed<'a> = (&'a ir::ObjectSet, PlayZone, Vec<&'a ir::ObjectFilter>);
 
-fn narrowed(cards: &ir::ObjectSet) -> Option<Narrowed<'_>> {
+pub(super) fn narrowed(cards: &ir::ObjectSet) -> Option<Narrowed<'_>> {
     if let ir::ObjectSet::InZone { objects, zone } = cards {
         let zone = if matches!(zone, ir::EventZone::Exile) {
             PlayZone::Exile
@@ -618,6 +624,22 @@ fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'sta
             })
             .map(|_| Source::OwnGraveyard)
             .ok_or("permission for target cards");
+    }
+    // "The cards they exiled this way": the part that this player owns of an
+    // exile of every player's own cards.
+    if let ir::ObjectSet::MovedBy {
+        result,
+        phase: ir::ObjectPhase::After,
+        player: ir::PlayerRef::Bound(member),
+    } = cards
+        && let Some((binding, player)) = scope.loop_player
+        && binding == member.0
+        && scope.each_player_moves.contains(&result.0)
+    {
+        return Ok(Source::Own {
+            result: result.0,
+            player,
+        });
     }
     // The engine reads a permission over a whole zone only from a permanent.
     if matches!(cards, ir::ObjectSet::Zone { .. }) {
@@ -706,6 +728,21 @@ fn card_set(
         source
     {
         return Ok(set);
+    }
+    if let Source::Own { result, player } = source
+        && let Some(arrived) = move_results::exiled_arrivals(scope, result)
+    {
+        let out = scope.emitter.register(ValueType::ObjectSet);
+        scope
+            .emitter
+            .require(vizier_rules::Capability::CandidateSelection);
+        scope.emitter.push(Operation::Select {
+            out,
+            selector: SelectorKind::ObjectsInSetOwnedByPlayer,
+            inputs: vec![arrived, player],
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+        });
+        return Ok(out);
     }
     // Every arrival of a noted move is read as it is: the engine leaves out a
     // card that is not in exile.

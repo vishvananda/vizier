@@ -1707,9 +1707,26 @@ pub(super) fn lower_instruction(
             } else if scope.coin_process.is_some() {
                 super::coin::each_player(lowering, scope, instruction).map(|()| 1)
             } else if scope.loop_player.is_none()
+                && let Some(result) = super::player_loop::permits_own_part(scope, instruction)
+            {
+                super::player_loop::grant_own_parts(lowering, scope, instruction, result)
+                    .map(|()| 1)
+            } else if scope.loop_player.is_none()
                 && let Some((moved, depth)) =
                     super::player_loop::named_library_exile(instruction, &rest[1..])
             {
+                // Each card of a player's library is that player's own.
+                if let ir::Instruction::Effect { result, .. } = &moved
+                    && matches!(
+                        instruction,
+                        ir::Instruction::ForEachPlayer {
+                            players: ir::PlayerSet::All,
+                            ..
+                        }
+                    )
+                {
+                    scope.each_player_moves.insert(result.0);
+                }
                 scope.library_depth = Some(depth);
                 let moved = ir::Program {
                     instructions: vec![moved],
