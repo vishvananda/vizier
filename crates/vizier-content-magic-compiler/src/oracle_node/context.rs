@@ -334,7 +334,7 @@ pub struct Lowering<'a> {
     /// The quoted token abilities of the instruction being lowered.
     pub(super) quotes: Quotes,
     /// The members that the trigger of the body being lowered can keep.
-    pub(super) event_group: Option<super::event_members::Group>,
+    pub(super) event_group: Option<super::event_members::Members>,
     /// A program of that body read them.
     pub(super) event_members_read: bool,
     /// The ability being lowered is the body of a trigger that another

@@ -995,7 +995,10 @@ fn lower_triggered(
     {
         captures::amount_beside_condition(observed, tested_at_event, announcement, damage_amount);
     }
-    let group = trigger.as_ref().ok().and_then(super::event_members::group);
+    let group = trigger
+        .as_ref()
+        .ok()
+        .and_then(super::event_members::members);
     let outer_group = std::mem::replace(&mut lowering.event_group, group);
     let outer_read = std::mem::take(&mut lowering.event_members_read);
     let body = if let Ok(observed) = &trigger
@@ -1916,8 +1919,7 @@ fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool) -> Scope {
     Scope {
         event_members: lowering
             .event_group
-            .filter(|_| !modal && matches!(frame, Frame::Triggered { .. }))
-            .map(super::event_members::Members::new),
+            .filter(|_| !modal && matches!(frame, Frame::Triggered { .. })),
         owns_program: !modal,
         attached_departure: !modal && captures::binds_host_departure(frame),
         attached_graveyard_event: !modal

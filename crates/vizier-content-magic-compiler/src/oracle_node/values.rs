@@ -713,6 +713,15 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         } if scope.payment_input == Some(super::payment_input::PaidObject::CastingRevealed) => {
             object_property::revealed(lowering, scope, expr, property)
         }
+        ir::Expr::Earlier {
+            what,
+            measure,
+            result: None,
+            filter: None,
+            by: None,
+        } if let Some(read) = super::earlier_measure::of_event(scope, what, measure) => {
+            lower_int(lowering, scope, &read)
+        }
         ir::Expr::CountCounters {
             recipients,
             kind,

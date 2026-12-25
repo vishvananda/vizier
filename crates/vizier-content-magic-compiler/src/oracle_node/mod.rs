@@ -164,6 +164,7 @@ mod delayed_trigger_tests;
 mod distinct_values_tests;
 mod distribution;
 pub(crate) mod duration;
+mod earlier_measure;
 mod earthbend;
 mod emit;
 mod energy_payment;

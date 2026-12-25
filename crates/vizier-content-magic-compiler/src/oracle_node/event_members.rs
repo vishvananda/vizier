@@ -40,18 +40,58 @@ impl Group {
     }
 }
 
+/// The graveyard that the event's move crossed, which says what "those cards"
+/// of a graveyard measure can name.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Crossing {
+    Left,
+    Entered,
+}
+
+impl Crossing {
+    fn of(from: Option<AbilityZone>, to: Option<AbilityZone>) -> Option<Self> {
+        match (
+            from == Some(AbilityZone::Graveyard),
+            to == Some(AbilityZone::Graveyard),
+        ) {
+            (true, false) => Some(Self::Left),
+            (false, true) => Some(Self::Entered),
+            (true, true) | (false, false) => None,
+        }
+    }
+}
+
 /// The members that one program can read.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct Members {
     group: Group,
+    crossing: Option<Crossing>,
     /// The one set input of the program that holds them.
     input: Option<Register>,
 }
 
 impl Members {
-    pub(super) fn new(group: Group) -> Self {
-        Self { group, input: None }
+    #[cfg(test)]
+    pub(super) fn crossed(crossing: Option<Crossing>) -> Self {
+        Self {
+            group: Group::Departed,
+            crossing,
+            input: None,
+        }
     }
+    /// How the event's move crossed a graveyard, if it did.
+    pub(super) fn crossing(&self) -> Option<Crossing> {
+        self.crossing
+    }
+}
+
+/// The members that the trigger of a body offers to the body's program.
+pub(super) fn members(trigger: &NodeTrigger) -> Option<Members> {
+    Some(Members {
+        group: group(trigger)?,
+        crossing: Crossing::of(trigger.spec.from_zone, trigger.spec.to_zone),
+        input: None,
+    })
 }
 
 /// The members that the trigger of a body can keep. A declaration of
