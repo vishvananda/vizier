@@ -100,6 +100,7 @@ fn quality_words(
             format!("{number} {bound}")
         }
         ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
@@ -185,6 +186,7 @@ fn adjective(
             | ObjectPredicate::SameObject(_)
             | ObjectPredicate::Compare { .. }
             | ObjectPredicate::CompareInput { .. }
+            | ObjectPredicate::ParityInput { .. }
             | ObjectPredicate::Modified
             | ObjectPredicate::HasCounter
             | ObjectPredicate::CounterCount { .. }
@@ -254,6 +256,7 @@ fn adjective(
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::Compare { .. }
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Modified
         | ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. }

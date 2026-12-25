@@ -616,6 +616,14 @@ pub enum ObjectPredicate {
         comparison: IntegerComparison,
         input: u16,
     },
+    /// The candidate's current characteristic is even when this input holds 0
+    /// and odd when it holds 1, a value that the resolution chose. Zero is
+    /// even. An object that is not a creature has no power or toughness, so
+    /// neither holds (rule 208.3).
+    ParityInput {
+        number: ObjectNumber,
+        input: u16,
+    },
     /// A permanent with a counter, Equipment, or a friendly Aura (rule 700.9).
     Modified,
     /// True for at least one positive counter of any kind (rule 122).
@@ -803,6 +811,7 @@ impl ObjectPredicate {
             | Self::OwnedByOpponentOf(_)
             | Self::Compare { .. }
             | Self::CompareInput { .. }
+            | Self::ParityInput { .. }
             | Self::Modified
             | Self::HasCounter
             | Self::CounterCount { .. }
@@ -876,7 +885,9 @@ impl ObjectPredicate {
             | Self::DamagedPlayerThisTurn(input)
             | Self::OwnedBy(input)
             | Self::OwnedByOpponentOf(input) => Some((*input, ValueType::Player)),
-            Self::CompareInput { input, .. } => Some((*input, ValueType::Int)),
+            Self::CompareInput { input, .. } | Self::ParityInput { input, .. } => {
+                Some((*input, ValueType::Int))
+            }
             Self::All(_)
             | Self::Any(_)
             | Self::Not(_)

@@ -139,11 +139,14 @@ pub(super) fn bind(
                 Ok(())
             })
         }
+        K::Parity => (terms.options.is_empty() && scope.chosen_parity.is_none()).then(|| {
+            scope.chosen_parity = Some(ask_parity(scope));
+            Ok(())
+        }),
         K::ColorOrColorless
         | K::CardType
         | K::CardName
         | K::Number
-        | K::Parity
         | K::Direction
         | K::LandType
         | K::Word
@@ -214,6 +217,20 @@ pub(super) fn printed(
         Ok(())
     })?;
     Ok(keywords)
+}
+
+/// Ask "odd or even": option 0 is even and option 1 is odd, which is the
+/// remainder of the numbers of that quality.
+fn ask_parity(scope: &mut Scope) -> Register {
+    let size = scope.emitter.constant(2);
+    ask_from(
+        scope,
+        SelectorKind::BranchOptions,
+        vec![size],
+        DecisionKind::Branch,
+        ValueType::Int,
+        2,
+    )
 }
 
 /// Ask which keyword of the list, as a number among the options.

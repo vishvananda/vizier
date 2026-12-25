@@ -305,6 +305,7 @@ fn token_quality_holds(
         | ObjectPredicate::Colorless
         | ObjectPredicate::Compare { .. }
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
@@ -393,6 +394,7 @@ fn quality_holds(
         | ObjectPredicate::Subtype(_)
         | ObjectPredicate::Token => atom(predicate)?,
         ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)

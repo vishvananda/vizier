@@ -40,6 +40,7 @@ pub fn blocker_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
             | ObjectNumber::PowerPlusToughness => true,
         },
         ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
         | ObjectPredicate::OwnedBy(_)
@@ -167,6 +168,7 @@ pub fn matching_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Tapped
         | ObjectPredicate::Attacking
         | ObjectPredicate::Blocking

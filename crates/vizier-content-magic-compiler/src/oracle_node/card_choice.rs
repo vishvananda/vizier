@@ -220,6 +220,7 @@ pub(super) fn on_a_card(atom: &ObjectPredicate) -> bool {
         | ObjectPredicate::OwnedByOpponentOf(_)
         // The engine tests for a creature before it reads power here.
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         // A card has its printed keywords in each zone, and an exiled card
         // can hold counters (rules 113.6 and 122.1).
         | ObjectPredicate::Keyword(_)

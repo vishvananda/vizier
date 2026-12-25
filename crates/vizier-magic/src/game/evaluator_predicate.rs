@@ -655,6 +655,16 @@ impl Context<'_> {
                         bound,
                     )
             }
+            ObjectPredicate::ParityInput { number, input } => {
+                let PredicateInput::Int(parity) = self.input(*input)? else {
+                    return Err(missing());
+                };
+                self.has_number(object, *number)?
+                    && object_number(queries, object, *number)
+                        .ok_or_else(missing)?
+                        .rem_euclid(2)
+                        == parity
+            }
             ObjectPredicate::Modified => queries.object_is_modified(object).ok_or_else(missing)?,
             ObjectPredicate::HasCounter => queries
                 .object_reference_has_counter(object)
@@ -960,5 +970,6 @@ fn reads_characteristics(predicate: &ObjectPredicate) -> bool {
             | ObjectPredicate::KeywordFamily(_)
             | ObjectPredicate::Compare { .. }
             | ObjectPredicate::CompareInput { .. }
+            | ObjectPredicate::ParityInput { .. }
     )
 }

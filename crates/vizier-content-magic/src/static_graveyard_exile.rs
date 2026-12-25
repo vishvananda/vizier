@@ -111,6 +111,7 @@ fn answered(predicate: &ObjectPredicate, from_battlefield: bool) -> bool {
         | ObjectPredicate::DamagedThisTurnBy(_) => from_battlefield,
         ObjectPredicate::Compare { .. }
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Modified
         | ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. }

@@ -719,6 +719,7 @@ impl SpellCondition {
             | ObjectPredicate::SameObject(_)
             | ObjectPredicate::Compare { .. }
             | ObjectPredicate::CompareInput { .. }
+            | ObjectPredicate::ParityInput { .. }
             | ObjectPredicate::Modified
             | ObjectPredicate::HasCounter
             | ObjectPredicate::CounterCount { .. }

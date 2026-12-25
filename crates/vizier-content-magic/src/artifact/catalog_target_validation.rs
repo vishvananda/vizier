@@ -221,6 +221,7 @@ pub(crate) fn validate_matching_predicate(
             | ObjectPredicate::Compare { .. }
             // Its input is a computed value, as the input types state.
             | ObjectPredicate::CompareInput { .. }
+            | ObjectPredicate::ParityInput { .. }
             | ObjectPredicate::State(_)
             | ObjectPredicate::ChosenBySource { .. }
             | ObjectPredicate::AttachedTo(_)

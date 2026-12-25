@@ -706,6 +706,7 @@ fn lands_only(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::Compare { .. }
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Modified
         | ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. }
@@ -764,6 +765,7 @@ fn requires_land(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::Compare { .. }
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Modified
         | ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. }

@@ -334,6 +334,7 @@ pub(in crate::oracle_node) fn spell_quality(predicate: &ObjectPredicate) -> bool
         | ObjectPredicate::Compare { .. }
         // The reader that admits an input supplies it.
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::CardName(_)
         // The member of this atom reads a permanent, not the spell.
         | ObjectPredicate::TargetsPermanent(_)

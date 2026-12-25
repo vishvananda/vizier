@@ -254,6 +254,7 @@ fn clause(
             format!("{have} {number} {bound}")
         }
         ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
         | ObjectPredicate::OwnedBy(_)

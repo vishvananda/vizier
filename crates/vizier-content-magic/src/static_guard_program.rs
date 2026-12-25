@@ -509,6 +509,7 @@ fn settled_predicate(predicate: &ObjectPredicate, reading: Reading) -> bool {
         | ObjectPredicate::CardProperty(_) => true,
         // A static guard computes no comparison bound and makes no choice.
         ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::HasCardNameInput(_)
         // A guard reads permanents, which have no targets and no cast record.

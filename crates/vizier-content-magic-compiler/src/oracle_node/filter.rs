@@ -873,6 +873,7 @@ pub(super) fn last_known(
             | ObjectPredicate::SameObject(_)
             | ObjectPredicate::Compare { .. }
             | ObjectPredicate::CompareInput { .. }
+            | ObjectPredicate::ParityInput { .. }
             | ObjectPredicate::Modified
             | ObjectPredicate::HasCounter
             | ObjectPredicate::CounterCount { .. }
@@ -1761,6 +1762,19 @@ fn property_test(
         | ir::NumberTest::AnyProperty { .. } => {}
     }
     let number = lowering.field("property", |lowering| property_number(lowering, property));
+    if let ir::NumberTest::Compare {
+        comparison: ir::Comparison::SameParity,
+        value: ir::Expr::ChosenParity,
+    } = test
+        && inputs.reads.computed
+        && let Some(chosen) = scope.chosen_parity
+    {
+        super::listed_choice::read(scope, chosen);
+        return Ok(ObjectPredicate::ParityInput {
+            number: number?,
+            input: inputs.index(Input::Register(chosen)),
+        });
+    }
     let reads = inputs.reads;
     let negated = inputs.negated;
     let compared = lowering.field("test", |lowering| {
@@ -2471,6 +2485,7 @@ fn any(members: Vec<Option<ObjectPredicate>>) -> Option<ObjectPredicate> {
             | ObjectPredicate::CounterCount { .. }
             | ObjectPredicate::Compare { .. }
             | ObjectPredicate::CompareInput { .. }
+            | ObjectPredicate::ParityInput { .. }
             | ObjectPredicate::CardName(_)
             | ObjectPredicate::State(_)
             | ObjectPredicate::ChosenBySource { .. }

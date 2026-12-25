@@ -87,6 +87,7 @@ pub(super) fn substitute_quality_color(
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::Compare { .. }
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Modified
         | ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. }

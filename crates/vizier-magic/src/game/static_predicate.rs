@@ -138,6 +138,7 @@ pub(crate) fn respell_colors(
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::Compare { .. }
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Modified
         | ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. }

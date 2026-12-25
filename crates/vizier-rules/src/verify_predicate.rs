@@ -130,6 +130,7 @@ fn node_is_valid(
         | ObjectPredicate::CounterCount { .. }
         | ObjectPredicate::Compare { .. }
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::CardName(_)
         | ObjectPredicate::State(_)
         | ObjectPredicate::ChosenBySource { .. }

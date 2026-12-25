@@ -130,6 +130,7 @@ fn target_supported(predicate: &ObjectPredicate, controllers: bool) -> bool {
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::Compare { .. }
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Modified
         | ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. }
@@ -244,6 +245,7 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
             | ObjectNumber::PowerPlusToughness => creature,
         },
         ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::DamagedThisTurnBy(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility

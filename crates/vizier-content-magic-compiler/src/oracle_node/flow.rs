@@ -1111,6 +1111,7 @@ pub(super) fn branch(
         scope.chosen_subtype,
         scope.chosen_basic_land,
         scope.listed_keywords.clone(),
+        scope.chosen_parity,
     );
     let lowered = lowering.field(name, |lowering| {
         body::lower_program(lowering, scope, program)
@@ -1130,6 +1131,7 @@ pub(super) fn branch(
             scope.chosen_subtype,
             scope.chosen_basic_land,
             scope.listed_keywords,
+            scope.chosen_parity,
         ) = chosen;
     }
     lowered?;

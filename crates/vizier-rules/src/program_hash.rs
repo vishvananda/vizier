@@ -924,6 +924,11 @@ pub fn hash_predicate(hash: &mut CanonicalHasher, predicate: &crate::ObjectPredi
             hash.tag(comparison.tag());
             hash.i64(*value);
         }
+        ObjectPredicate::ParityInput { number, input } => {
+            hash.tag(61);
+            hash.tag(number.tag());
+            hash.u32(u32::from(*input));
+        }
         ObjectPredicate::CompareInput {
             number,
             comparison,

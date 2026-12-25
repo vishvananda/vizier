@@ -35,6 +35,7 @@ pub fn protection_quality_is_supported(predicate: &ObjectPredicate) -> bool {
             }
         },
         ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)

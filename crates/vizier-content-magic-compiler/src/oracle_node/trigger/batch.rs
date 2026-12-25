@@ -449,6 +449,7 @@ fn card_answers(predicate: &ObjectPredicate) -> bool {
         ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. }
         | ObjectPredicate::Tapped

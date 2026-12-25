@@ -351,3 +351,16 @@ fn each_player_may_put_counters_on_their_own_creature() {
     )
     .expect_err("counters on a creature of the controller");
 }
+
+#[test]
+fn a_chosen_odd_or_even_quality_tests_each_number() {
+    let exile = "Choose odd or even. Exile each creature with mana value of the chosen quality. (Zero is even.)";
+    compile("Sorcery", exile).expect("a chosen quality of mana value");
+    compile(
+        "Sorcery",
+        "Choose odd or even. Return each creature with power of the chosen quality to its owner's hand. (Zero is even.)",
+    )
+    .expect("a chosen quality of power");
+    // A printed parity is another predicate, which no owner states yet.
+    assert!(compile("Sorcery", "Destroy each creature with odd mana value.").is_err());
+}

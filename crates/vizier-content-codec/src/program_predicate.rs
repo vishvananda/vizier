@@ -252,6 +252,11 @@ pub fn encode_predicate<E: From<CodecError>>(
             encoder.u8(comparison.tag());
             encoder.i64(*value);
         }
+        ObjectPredicate::ParityInput { number, input } => {
+            encoder.u8(61);
+            encoder.u8(number.tag());
+            encoder.u16(*input);
+        }
         ObjectPredicate::CompareInput {
             number,
             comparison,
@@ -481,6 +486,15 @@ fn decode_node<E: From<CodecError>>(
             ObjectPredicate::CompareInput {
                 number,
                 comparison,
+                input: decoder.u16()?,
+            }
+        }
+        61 => {
+            let tag = decoder.u8()?;
+            let number = vizier_rules::ObjectNumber::from_tag(tag)
+                .ok_or_else(|| unknown::<E>("object_number", tag))?;
+            ObjectPredicate::ParityInput {
+                number,
                 input: decoder.u16()?,
             }
         }

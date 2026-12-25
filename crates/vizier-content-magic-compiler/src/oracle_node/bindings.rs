@@ -565,6 +565,8 @@ pub struct Scope {
     pub(super) listed_keywords: Option<super::listed_choice::ListedKeywords>,
     /// The basic land type that this resolution chose.
     pub(super) chosen_basic_land: Option<Register>,
+    /// The odd or even that this resolution chose: 0 for even, 1 for odd.
+    pub(super) chosen_parity: Option<Register>,
     /// A chosen value that no later instruction has read yet.
     pub(super) unread_choice: Option<Register>,
     /// The player that this resolution chose (CR 608.2d): "that player".

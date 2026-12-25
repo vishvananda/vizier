@@ -415,6 +415,7 @@ fn recorded(predicate: &ObjectPredicate, cast: bool) -> bool {
         | ObjectPredicate::Attacking
         | ObjectPredicate::Blocking
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         // A recorded move does not keep the choice of another object.
         | ObjectPredicate::ChosenBySource { .. }
         | ObjectPredicate::HasColorInput(_)

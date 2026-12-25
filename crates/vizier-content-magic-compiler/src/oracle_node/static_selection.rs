@@ -535,6 +535,7 @@ fn readable(
             return Err("static selector that reads the sources of spent mana");
         }
         ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::Shares { .. }
         | ObjectPredicate::BlockRelation { .. }

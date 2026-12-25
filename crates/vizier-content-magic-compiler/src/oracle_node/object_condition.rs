@@ -860,6 +860,7 @@ pub(super) fn card_fact(predicate: &ObjectPredicate) -> bool {
                 | ObjectPredicate::KeywordFamily(_)
                 | ObjectPredicate::Compare { .. }
                 | ObjectPredicate::CompareInput { .. }
+                | ObjectPredicate::ParityInput { .. }
         ) || lasting(predicate)
     }
 }
@@ -900,7 +901,9 @@ pub(super) fn lasting(predicate: &ObjectPredicate) -> bool {
         ),
         // A computed bound that is read from the game has its own moment,
         // which the caller checks on the emitted operations.
-        ObjectPredicate::Compare { number, .. } | ObjectPredicate::CompareInput { number, .. } => {
+        ObjectPredicate::Compare { number, .. }
+        | ObjectPredicate::CompareInput { number, .. }
+        | ObjectPredicate::ParityInput { number, .. } => {
             matches!(number, ObjectNumber::ManaValue | ObjectNumber::ColorCount)
         }
         // The other object can change while this one does not.

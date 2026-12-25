@@ -280,6 +280,7 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::Compare { .. }
         | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. }
         | ObjectPredicate::Token
