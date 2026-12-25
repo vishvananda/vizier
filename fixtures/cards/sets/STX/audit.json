@@ -2360,16 +2360,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::withselections at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:several chosen sets for one operation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
+          "ability_clause": "program at abilities[{number}].body [engine:shuffle within a sequence]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3141,6 +3132,34 @@
     {
       "rank": 23,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body [engine:shuffle within a sequence]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Verdant Mastery",
+          "oracle_id": "b392fabc-51f2-4ae4-b21c-1c662e4c6953"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Verdant Mastery",
+          "oracle_id": "b392fabc-51f2-4ae4-b21c-1c662e4c6953"
+        }
+      ]
+    },
+    {
+      "rank": 24,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].ability [engine:no replacement from outside the battlefield]",
       "semantic_fragments": [
         "ability:activated"
@@ -3167,7 +3186,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].operation.event [engine:no resolving spell to name as the damage source]",
       "semantic_fragments": [
@@ -3200,7 +3219,7 @@
       ]
     },
     {
-      "rank": 25,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:an alternative cost of a spell with x]",
       "semantic_fragments": [
@@ -3223,7 +3242,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::causestrigger at abilities[{number}].event [engine:observer of the abilities that an event makes trigger]",
       "semantic_fragments": [
@@ -3246,7 +3265,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spell at abilities[{number}].event.events[{number}] [engine:observer of a copied spell alone]",
       "semantic_fragments": [
@@ -3269,7 +3288,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from the triggering event]",
       "semantic_fragments": [
@@ -3295,7 +3314,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -3318,7 +3337,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.castspell [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -3341,7 +3360,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.controllerof [engine:stack object of a targeting event]",
       "semantic_fragments": [
@@ -3367,7 +3386,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3393,7 +3412,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -3416,7 +3435,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3442,7 +3461,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
       "semantic_fragments": [
@@ -3468,7 +3487,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:created trigger before a later instruction]",
       "semantic_fragments": [
@@ -3494,7 +3513,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playersdo at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:an action of several players beside its operands]",
       "semantic_fragments": [
@@ -3517,53 +3536,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:several chosen sets for one operation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Verdant Mastery",
-          "oracle_id": "b392fabc-51f2-4ae4-b21c-1c662e4c6953"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 39,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Verdant Mastery",
-          "oracle_id": "b392fabc-51f2-4ae4-b21c-1c662e4c6953"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3586,7 +3559,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body [engine:alternative cost of a cast that a permission allows]",
       "semantic_fragments": [
@@ -3609,7 +3582,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:another effect beside a copy of an observed spell]",
       "semantic_fragments": [
@@ -3632,7 +3605,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target after a divided amount]",
       "semantic_fragments": [
@@ -3688,18 +3661,17 @@
         "operation::playersdo at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:an action of several players beside its operands]",
         "operation::reflexivetrigger at abilities[{number}].body.body.instructions[{number}].operation [engine:staged reflexive trigger]",
         "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
-        "operation::withselections at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:several chosen sets for one operation]",
-        "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playterms at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body [engine:alternative cost of a cast that a permission allows]",
         "program at abilities[{number}] [engine:another effect beside a copy of an observed spell]",
+        "program at abilities[{number}].body [engine:shuffle within a sequence]",
         "replacementevent::player at abilities[{number}].ability [engine:no replacement from outside the battlefield]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
       "blocked_count": 27,
       "complete_unlock_count": 24,
-      "score": 26729,
+      "score": 26728,
       "blocked_cards": [
         {
           "name": "Academic Dispute",

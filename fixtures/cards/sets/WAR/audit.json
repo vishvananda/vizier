@@ -8,8 +8,8 @@
   },
   "card_count": 265,
   "status_counts": {
-    "parsed": 244,
-    "unsupported": 21
+    "parsed": 245,
+    "unsupported": 20
   },
   "cards": [
     {
@@ -1546,31 +1546,9 @@
     {
       "name": "Price of Betrayal",
       "oracle_id": "43a2bfe4-9705-4d0f-901a-21f9803b50f1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Primordial Wurm",
@@ -2679,32 +2657,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Price of Betrayal",
-          "oracle_id": "43a2bfe4-9705-4d0f-901a-21f9803b50f1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].body.instructions[{number}].condition.filter.anyof[{number}] [engine:cast record of a permanent or a card]",
       "semantic_fragments": [
         "ability:activated"
@@ -2726,7 +2678,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::enteredfrom at abilities[{number}].body.instructions[{number}].condition.filter.anyof[{number}] [engine:origin zone of a battlefield entry]",
       "semantic_fragments": [
@@ -2749,7 +2701,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:history of a combat or of the game]",
       "semantic_fragments": [
@@ -2775,7 +2727,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2798,7 +2750,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.cards.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
       "semantic_fragments": [
@@ -2821,7 +2773,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].objects.one [engine:the object of this event in this frame]",
       "semantic_fragments": [
@@ -2844,7 +2796,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2867,7 +2819,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2893,7 +2845,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2916,7 +2868,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2939,7 +2891,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyeach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no copy of each of several objects that are chosen at resolution]",
       "semantic_fragments": [
@@ -2962,30 +2914,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Price of Betrayal",
-          "oracle_id": "43a2bfe4-9705-4d0f-901a-21f9803b50f1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3008,7 +2937,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]",
       "semantic_fragments": [
@@ -3036,7 +2965,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::targetabledespite at abilities[{number}].changes[{number}] [engine:targeting despite a keyword]",
       "semantic_fragments": [
@@ -3062,7 +2991,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body [engine:cost reduction of a cast that a permission allows]",
       "semantic_fragments": [
@@ -3085,7 +3014,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::targetabledespite at abilities[{number}].changes[{number}].rule [engine:targeting permission despite hexproof or shroud]",
       "semantic_fragments": [
@@ -3111,7 +3040,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::nocommonproperty at abilities[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -3160,7 +3089,6 @@
         "objectset::zone at abilities[{number}].affected.objects [engine:contribution to cards outside the battlefield]",
         "operation::copyeach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no copy of each of several objects that are chosen at resolution]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
-        "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
         "playerrule::cantbecaused at abilities[{number}].changes[{number}] [engine:no action reads which object causes it]",
         "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
@@ -3171,9 +3099,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 18,
+      "blocked_count": 17,
       "complete_unlock_count": 15,
-      "score": 16827,
+      "score": 16726,
       "blocked_cards": [
         {
           "name": "Ashiok, Dream Render",
@@ -3239,11 +3167,6 @@
           "name": "Oath of Kaya",
           "oracle_id": "8b3febb9-0597-46af-b005-982f1a31c83e",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Price of Betrayal",
-          "oracle_id": "43a2bfe4-9705-4d0f-901a-21f9803b50f1",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Tamiyo, Collector of Tales",
@@ -3336,7 +3259,6 @@
         "selection:target"
       ],
       "ability_clauses": [
-        "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
         "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:history of a combat or of the game]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
         "playerrule::targetabledespite at abilities[{number}].changes[{number}] [engine:targeting despite a keyword]",
@@ -3346,19 +3268,14 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 2,
-      "score": 2305,
+      "score": 2204,
       "blocked_cards": [
         {
           "name": "Kaya, Bane of the Dead",
           "oracle_id": "29d58aa4-9a7e-4052-9b0d-fc282f1be40e",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Price of Betrayal",
-          "oracle_id": "43a2bfe4-9705-4d0f-901a-21f9803b50f1",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Storrev, Devkarin Lich",

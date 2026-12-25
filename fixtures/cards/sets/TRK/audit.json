@@ -8,8 +8,8 @@
   },
   "card_count": 311,
   "status_counts": {
-    "parsed": 282,
-    "unsupported": 29
+    "parsed": 283,
+    "unsupported": 28
   },
   "cards": [
     {
@@ -563,19 +563,9 @@
     {
       "name": "Dathon, His Heart Open",
       "oracle_id": "8de259a9-99d0-4f07-8dbc-f065e3af352b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "David and Carol Marcus, Creators",
@@ -2970,34 +2960,6 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Dathon, His Heart Open",
-          "oracle_id": "8de259a9-99d0-4f07-8dbc-f065e3af352b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Dathon, His Heart Open",
-          "oracle_id": "8de259a9-99d0-4f07-8dbc-f065e3af352b"
-        }
-      ]
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle after a search step that is not modeled]",
       "semantic_fragments": [
         "ability:activated"
@@ -3024,7 +2986,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:look at the cards of a permission]",
       "semantic_fragments": [
@@ -3052,7 +3014,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3080,7 +3042,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:sacrifice has many places]",
       "semantic_fragments": [
@@ -3113,7 +3075,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
       "semantic_fragments": [
@@ -3141,7 +3103,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -3173,7 +3135,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}] [engine:no replacement of this destruction]",
       "semantic_fragments": [
@@ -3201,7 +3163,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:beam up prohibition]",
       "semantic_fragments": [
@@ -3229,7 +3191,7 @@
       ]
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].ability.event.spells.test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -3260,7 +3222,7 @@
       ]
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countdistinct at abilities[{number}].ability.body.instructions[{number}] [engine:computed number of copies of a card]",
       "semantic_fragments": [
@@ -3283,7 +3245,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:record of this event]",
       "semantic_fragments": [
@@ -3306,7 +3268,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -3329,7 +3291,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::abilityof at abilities[{number}].event.events[{number}].abilities [engine:test of the source of an observed activation]",
       "semantic_fragments": [
@@ -3352,7 +3314,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -3375,7 +3337,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::acting at abilities[{number}].ability.body.instructions[{number}].operation.amount.event.one [engine:record of the player who acted]",
       "semantic_fragments": [
@@ -3398,7 +3360,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3421,7 +3383,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
       "semantic_fragments": [
@@ -3468,7 +3430,6 @@
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:exploration of a departed permanent]",
         "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
-        "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
         "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle after a search step that is not modeled]",
         "playerref::acting at abilities[{number}].ability.body.instructions[{number}].operation.amount.event.one [engine:record of the player who acted]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
@@ -3481,9 +3442,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 23,
-      "complete_unlock_count": 23,
-      "score": 25327,
+      "blocked_count": 22,
+      "complete_unlock_count": 22,
+      "score": 24226,
       "blocked_cards": [
         {
           "name": "Borg Cube",
@@ -3518,11 +3479,6 @@
         {
           "name": "Daniels, Temporal Agent",
           "oracle_id": "2e44a02f-af94-4696-b979-cdf68285c87a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Dathon, His Heart Open",
-          "oracle_id": "8de259a9-99d0-4f07-8dbc-f065e3af352b",
           "remaining_blocker_count": 0
         },
         {
@@ -3629,10 +3585,6 @@
         {
           "name": "Daniels, Temporal Agent",
           "oracle_id": "2e44a02f-af94-4696-b979-cdf68285c87a"
-        },
-        {
-          "name": "Dathon, His Heart Open",
-          "oracle_id": "8de259a9-99d0-4f07-8dbc-f065e3af352b"
         },
         {
           "name": "Dr. McCoy, Surly Surgeon",

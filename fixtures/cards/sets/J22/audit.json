@@ -8,8 +8,8 @@
   },
   "card_count": 819,
   "status_counts": {
-    "parsed": 798,
-    "unsupported": 21
+    "parsed": 799,
+    "unsupported": 20
   },
   "cards": [
     {
@@ -4400,19 +4400,9 @@
     {
       "name": "Ruin in Their Wake",
       "oracle_id": "68adbc52-34dd-47c4-bb1c-0c51033fe7cc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rummaging Goblin",
@@ -6350,34 +6340,6 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ruin in Their Wake",
-          "oracle_id": "68adbc52-34dd-47c4-bb1c-0c51033fe7cc"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ruin in Their Wake",
-          "oracle_id": "68adbc52-34dd-47c4-bb1c-0c51033fe7cc"
-        }
-      ]
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",
       "semantic_fragments": [
         "ability:activated"
@@ -6404,7 +6366,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -6432,7 +6394,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::target at abilities[{number}].body.instructions[{number}].operation.recipients [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -6463,7 +6425,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of scrying]",
       "semantic_fragments": [
@@ -6491,7 +6453,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].ability.ability.body.instructions[{number}].condition [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -6514,7 +6476,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::asmanyascan at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
       "semantic_fragments": [
@@ -6537,7 +6499,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::becomestarget at abilities[{number}].ability.event.by [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
@@ -6563,7 +6525,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power [engine:object named by a query that no capture keeps]",
       "semantic_fragments": [
@@ -6586,7 +6548,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -6609,7 +6571,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -6632,7 +6594,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -6655,7 +6617,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyonstack at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -6678,7 +6640,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamage at abilities[{number}].body.instructions[{number}].operation [engine:a damage rider other than excess to a player]",
       "semantic_fragments": [
@@ -6706,7 +6668,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation [engine:damage from sources that can have left the battlefield]",
       "semantic_fragments": [
@@ -6734,7 +6696,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -6781,16 +6743,15 @@
         "operation::copyonstack at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no procedure that restarts the game]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-        "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
         "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",
         "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
         "replacementevent::player at abilities[{number}] [engine:no replacement of scrying]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 17,
-      "complete_unlock_count": 16,
-      "score": 17721,
+      "blocked_count": 16,
+      "complete_unlock_count": 15,
+      "score": 16620,
       "blocked_cards": [
         {
           "name": "Agrus Kos, Eternal Soldier",
@@ -6840,11 +6801,6 @@
         {
           "name": "Plaguecrafter",
           "oracle_id": "2e3ee458-fa3f-4452-ab95-5a7fb5a0483b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ruin in Their Wake",
-          "oracle_id": "68adbc52-34dd-47c4-bb1c-0c51033fe7cc",
           "remaining_blocker_count": 0
         },
         {
@@ -6914,10 +6870,6 @@
         {
           "name": "Plaguecrafter",
           "oracle_id": "2e3ee458-fa3f-4452-ab95-5a7fb5a0483b"
-        },
-        {
-          "name": "Ruin in Their Wake",
-          "oracle_id": "68adbc52-34dd-47c4-bb1c-0c51033fe7cc"
         },
         {
           "name": "Runadi, Behemoth Caller",

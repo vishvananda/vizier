@@ -8,8 +8,8 @@
   },
   "card_count": 375,
   "status_counts": {
-    "parsed": 320,
-    "unsupported": 55
+    "parsed": 321,
+    "unsupported": 54
   },
   "cards": [
     {
@@ -593,10 +593,10 @@
       "provisional_route": "B",
       "blockers": [
         {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "demonstrate",
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:new object of a move where this instruction reads it]",
           "semantic_fragments": [
-            "keyword:demonstrate"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -2366,19 +2366,9 @@
     {
       "name": "Replication Technique",
       "oracle_id": "163baf58-b35d-4f2b-aa53-8384b8b5800a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "demonstrate",
-          "semantic_fragments": [
-            "keyword:demonstrate"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Resculpt",
@@ -3450,42 +3440,6 @@
   "ranked_gaps": [
     {
       "rank": 1,
-      "gap_kind": "unsupported_keyword",
-      "normalized_template": "demonstrate",
-      "semantic_fragments": [
-        "keyword:demonstrate"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 3,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 2215,
-      "blocked_cards": [
-        {
-          "name": "Creative Technique",
-          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5"
-        },
-        {
-          "name": "Replication Technique",
-          "oracle_id": "163baf58-b35d-4f2b-aa53-8384b8b5800a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Creative Technique",
-          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5"
-        },
-        {
-          "name": "Replication Technique",
-          "oracle_id": "163baf58-b35d-4f2b-aa53-8384b8b5800a"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:a value that the caster chooses as a casting cost]",
       "semantic_fragments": [
@@ -3516,7 +3470,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::conditional at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
       "semantic_fragments": [
@@ -3544,7 +3498,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}] [engine:changes that one contribution cannot hold]",
       "semantic_fragments": [
@@ -3572,7 +3526,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].body.instructions[{number}].condition [engine:last known attack]",
       "semantic_fragments": [
@@ -3600,7 +3554,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::life at abilities[{number}].cost.parts[{number}] [engine:a cost amount that reads the game state]",
       "semantic_fragments": [
@@ -3628,7 +3582,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].condition.left [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -3656,7 +3610,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].changes[{number}].cost [engine:counter count of each affected object]",
       "semantic_fragments": [
@@ -3684,7 +3638,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countersremoved at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.amount [engine:no receipt of how many counters this removal took]",
       "semantic_fragments": [
@@ -3712,7 +3666,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:measure of the cards of an earlier move without an arrival record]",
       "semantic_fragments": [
@@ -3740,7 +3694,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].ability.levels[{number}].abilities[{number}].ability.intervening_if.left [engine:characteristic that a move does not record]",
       "semantic_fragments": [
@@ -3768,7 +3722,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
       "semantic_fragments": [
@@ -3796,7 +3750,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -3824,7 +3778,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
       "semantic_fragments": [
@@ -3852,7 +3806,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:a mode choice that can be declined]",
       "semantic_fragments": [
@@ -3880,7 +3834,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
       "semantic_fragments": [
@@ -3908,7 +3862,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:move of a discarded card to this destination]",
       "semantic_fragments": [
@@ -3945,7 +3899,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.left.countobjects.objects.zone.filter [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -3973,7 +3927,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasattached at abilities[{number}].affected.objects.zone.filter [engine:attachments of a departed object]",
       "semantic_fragments": [
@@ -4001,7 +3955,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::name at abilities[{number}].body.instructions[{number}].operation.affected.allof[{number}] [engine:card name in a predicate of this reader]",
       "semantic_fragments": [
@@ -4029,7 +3983,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthcast at abilities[{number}].spells [engine:record of the qualities of each spell cast this turn]",
       "semantic_fragments": [
@@ -4057,7 +4011,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -4085,7 +4039,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetsany at abilities[{number}].changes[{number}] [engine:offer of a spell that its targets make cheaper]",
       "semantic_fragments": [
@@ -4116,7 +4070,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::wasattachedto at abilities[{number}].body.instructions[{number}].operation.amount.countobjects.filter [engine:attachments that a departed object had]",
       "semantic_fragments": [
@@ -4144,7 +4098,7 @@
       ]
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -4172,7 +4126,7 @@
       ]
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -4196,6 +4150,34 @@
         {
           "name": "Deadly Brew",
           "oracle_id": "b831d3f8-07ce-4172-ba29-213cac414c9a"
+        }
+      ]
+    },
+    {
+      "rank": 26,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:new object of a move where this instruction reads it]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Creative Technique",
+          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Creative Technique",
+          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5"
         }
       ]
     },
@@ -5484,6 +5466,7 @@
         "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
+        "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:new object of a move where this instruction reads it]",
         "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.object [engine:no record of the object that an earlier step acted on]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].objects.one [engine:object of an instruction that records no receipt]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
@@ -5513,9 +5496,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 42,
-      "complete_unlock_count": 40,
-      "score": 44255,
+      "blocked_count": 43,
+      "complete_unlock_count": 41,
+      "score": 45356,
       "blocked_cards": [
         {
           "name": "Abstract Performance",
@@ -5545,6 +5528,11 @@
         {
           "name": "Conspiracy Theorist",
           "oracle_id": "fa81e7ff-0f2c-40df-9169-c0a22f00cd76",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Creative Technique",
+          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5",
           "remaining_blocker_count": 0
         },
         {
@@ -5748,6 +5736,10 @@
         {
           "name": "Conspiracy Theorist",
           "oracle_id": "fa81e7ff-0f2c-40df-9169-c0a22f00cd76"
+        },
+        {
+          "name": "Creative Technique",
+          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5"
         },
         {
           "name": "Culling Ritual",
@@ -5994,42 +5986,6 @@
     {
       "rank": 4,
       "semantic_fragments": [
-        "keyword:demonstrate"
-      ],
-      "ability_clauses": [
-        "demonstrate"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2201,
-      "blocked_cards": [
-        {
-          "name": "Creative Technique",
-          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Replication Technique",
-          "oracle_id": "163baf58-b35d-4f2b-aa53-8384b8b5800a",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Creative Technique",
-          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5"
-        },
-        {
-          "name": "Replication Technique",
-          "oracle_id": "163baf58-b35d-4f2b-aa53-8384b8b5800a"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
         "ability:activated",
         "action:exile"
       ],
@@ -6066,7 +6022,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -6102,7 +6058,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token",
@@ -6136,7 +6092,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token",
@@ -6169,7 +6125,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "semantic_fragments": [
         "ability:activated",
         "action:discard",
@@ -6203,7 +6159,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "semantic_fragments": [
         "ability:activated",
         "scope:object-set"

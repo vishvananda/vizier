@@ -107,7 +107,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].then.instructions[{number}].operation.source [engine:new object of a move where this instruction reads it]",
+          "ability_clause": "program at abilities[{number}].ability.body [engine:shuffle within a sequence]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2629,34 +2629,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].then.instructions[{number}].operation.source [engine:new object of a move where this instruction reads it]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Aspiring Champion",
-          "oracle_id": "d343c116-b33a-4ed6-ad15-d7270e739b04"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Aspiring Champion",
-          "oracle_id": "d343c116-b33a-4ed6-ad15-d7270e739b04"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
         "ability:activated"
@@ -2683,7 +2655,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
       "semantic_fragments": [
@@ -2711,7 +2683,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -2739,7 +2711,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -2767,7 +2739,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
       "semantic_fragments": [
@@ -2791,6 +2763,34 @@
         {
           "name": "The Ruinous Powers",
           "oracle_id": "283054ed-5fbd-4202-bc02-294079aaff03"
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].ability.body [engine:shuffle within a sequence]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Aspiring Champion",
+          "oracle_id": "d343c116-b33a-4ed6-ad15-d7270e739b04"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Aspiring Champion",
+          "oracle_id": "d343c116-b33a-4ed6-ad15-d7270e739b04"
         }
       ]
     },
@@ -3484,7 +3484,6 @@
         "objectfilter::inzone at abilities[{number}].ability.then[{number}].changes[{number}].abilities.inzone [engine:zone condition in a predicate of this reader]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::eventstackobject at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
-        "objectref::result at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].then.instructions[{number}].operation.source [engine:new object of a move where this instruction reads it]",
         "objectref::source at abilities[{number}].affected.objects.zone.filter [engine:the source as an object in this frame]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -3498,6 +3497,7 @@
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
         "program at abilities[{number}].ability [engine:no event body of this shape]",
         "program at abilities[{number}].ability.body [engine:decision within a sequence]",
+        "program at abilities[{number}].ability.body [engine:shuffle within a sequence]",
         "rulechange::combatgroup at abilities[{number}].ability.changes[{number}].rule [engine:blocker count limit of this number]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],

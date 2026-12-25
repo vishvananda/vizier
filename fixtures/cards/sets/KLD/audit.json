@@ -8,8 +8,8 @@
   },
   "card_count": 264,
   "status_counts": {
-    "parsed": 254,
-    "unsupported": 10
+    "parsed": 255,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -130,31 +130,9 @@
     {
       "name": "Animation Module",
       "oracle_id": "af42079b-a3c0-448c-9bb2-b915252e87a9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Appetite for the Unnatural",
@@ -2200,32 +2178,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Animation Module",
-          "oracle_id": "af42079b-a3c0-448c-9bb2-b915252e87a9"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::onstack at abilities[{number}].intervening_if.filter [engine:kind of a spell or ability on the stack as a filter]",
       "semantic_fragments": [
         "ability:activated"
@@ -2247,7 +2199,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2270,7 +2222,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -2296,30 +2248,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Animation Module",
-          "oracle_id": "af42079b-a3c0-448c-9bb2-b915252e87a9"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].body.instructions[{number}].operation [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -2345,7 +2274,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2368,7 +2297,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2391,7 +2320,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
       "semantic_fragments": [
@@ -2430,26 +2359,20 @@
         "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
         "objectfilter::onstack at abilities[{number}].intervening_if.filter [engine:kind of a spell or ability on the stack as a filter]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
         "playerrule::additionallandplays at abilities[{number}].changes[{number}] [engine:land plays of another player or a variable number]",
         "playerrule::handsize at abilities[{number}].changes[{number}] [engine:no maximum hand size for this player or value]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
+      "blocked_count": 8,
       "complete_unlock_count": 5,
-      "score": 5910,
+      "score": 5809,
       "blocked_cards": [
         {
           "name": "Aetherborn Marauder",
           "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Animation Module",
-          "oracle_id": "af42079b-a3c0-448c-9bb2-b915252e87a9",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Captured by the Consulate",
@@ -2579,22 +2502,16 @@
         "selection:target"
       ],
       "ability_clauses": [
-        "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
         "operation::retarget at abilities[{number}].body.instructions[{number}].operation [engine:new targets for this stack object]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 0,
-      "score": 202,
+      "score": 101,
       "blocked_cards": [
-        {
-          "name": "Animation Module",
-          "oracle_id": "af42079b-a3c0-448c-9bb2-b915252e87a9",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Captured by the Consulate",
           "oracle_id": "da164485-c985-42fa-819e-42f0d33237c5",

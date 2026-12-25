@@ -1482,15 +1482,6 @@
             "Operation::Choose"
           ],
           "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -2066,29 +2057,6 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sphinx Ambassador",
-          "oracle_id": "69e1a166-02f7-43f8-b099-dbb01034370c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
       "semantic_fragments": [
         "ability:activated",
@@ -2126,14 +2094,13 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter.allof[{number}].not [engine:card name chosen for a filter]",
         "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.countobjects [engine:record of the objects that this instruction changed]",
-        "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]"
+        "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.countobjects [engine:record of the objects that this instruction changed]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 3,
       "complete_unlock_count": 2,
-      "score": 2306,
+      "score": 2305,
       "blocked_cards": [
         {
           "name": "Hive Mind",
@@ -2280,7 +2247,7 @@
         {
           "name": "Sphinx Ambassador",
           "oracle_id": "69e1a166-02f7-43f8-b099-dbb01034370c",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

@@ -879,15 +879,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.host [engine:new object of a move where this instruction reads it]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -1261,6 +1252,34 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.attachments.one [engine:object that granted the ability]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Shifting Shadow",
+          "oracle_id": "564b1253-2e1f-46c5-b5ae-3932127ca614"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Shifting Shadow",
+          "oracle_id": "564b1253-2e1f-46c5-b5ae-3932127ca614"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].amount.countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
         "ability:activated"
@@ -1287,7 +1306,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
       "semantic_fragments": [
@@ -1315,7 +1334,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:counters divided among several recipients]",
       "semantic_fragments": [
@@ -1343,7 +1362,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -1371,7 +1390,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -1394,7 +1413,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount [engine:no record of the event subject value in this frame]",
       "semantic_fragments": [
@@ -1417,7 +1436,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -1440,7 +1459,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of different effects over several players]",
       "semantic_fragments": [
@@ -1463,7 +1482,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -1486,7 +1505,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.events[{number}].zonechange.objects [engine:last known attachment]",
       "semantic_fragments": [
@@ -1509,7 +1528,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
       "semantic_fragments": [
@@ -1527,29 +1546,6 @@
         {
           "name": "Unquenchable Fury",
           "oracle_id": "1c69a41e-122a-42c1-98d4-56035d68cfc8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.attachments.one [engine:object that granted the ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Shifting Shadow",
-          "oracle_id": "564b1253-2e1f-46c5-b5ae-3932127ca614"
         }
       ],
       "unlocked_cards": []
@@ -1580,29 +1576,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.host [engine:new object of a move where this instruction reads it]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Shifting Shadow",
-          "oracle_id": "564b1253-2e1f-46c5-b5ae-3932127ca614"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.events[{number}].sources [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
         "ability:activated",
@@ -1627,7 +1600,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -1669,7 +1642,6 @@
         "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
         "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.attachments.one [engine:object that granted the ability]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-        "objectref::result at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.host [engine:new object of a move where this instruction reads it]",
         "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].amount.countobjects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
         "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
@@ -1680,7 +1652,7 @@
       "provisional_route": "B",
       "blocked_count": 13,
       "complete_unlock_count": 12,
-      "score": 13318,
+      "score": 13317,
       "blocked_cards": [
         {
           "name": "Chaos Warp",

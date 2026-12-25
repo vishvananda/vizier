@@ -8,8 +8,8 @@
   },
   "card_count": 266,
   "status_counts": {
-    "parsed": 234,
-    "unsupported": 32
+    "parsed": 235,
+    "unsupported": 31
   },
   "cards": [
     {
@@ -172,19 +172,9 @@
     {
       "name": "Bruenor Battlehammer",
       "oracle_id": "ea7de96f-db69-421d-a951-ffaeac140379",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Bulette",
@@ -2921,34 +2911,6 @@
     {
       "rank": 21,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Bruenor Battlehammer",
-          "oracle_id": "ea7de96f-db69-421d-a951-ffaeac140379"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Bruenor Battlehammer",
-          "oracle_id": "ea7de96f-db69-421d-a951-ffaeac140379"
-        }
-      ]
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
       "semantic_fragments": [
         "ability:activated"
@@ -2975,7 +2937,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:look at the cards of a permission]",
       "semantic_fragments": [
@@ -3003,7 +2965,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3031,7 +2993,7 @@
       ]
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body [engine:alternative cost of a cast that a permission allows]",
       "semantic_fragments": [
@@ -3059,7 +3021,7 @@
       ]
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::ascast at abilities[{number}].body.instructions[{number}].condition [engine:no record of what was shown as a spell was cast]",
       "semantic_fragments": [
@@ -3082,7 +3044,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::ascast at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].condition [engine:no record of what was shown as a spell was cast]",
       "semantic_fragments": [
@@ -3105,7 +3067,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost::choice at abilities[{number}] [engine:behold with a payment that is not generic mana alone]",
       "semantic_fragments": [
@@ -3128,7 +3090,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
       "semantic_fragments": [
@@ -3156,7 +3118,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::exactly at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
       "semantic_fragments": [
@@ -3182,7 +3144,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::damage at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.event [engine:this kind of damage source]",
       "semantic_fragments": [
@@ -3210,7 +3172,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
       "semantic_fragments": [
@@ -3238,7 +3200,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].then.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
       "semantic_fragments": [
@@ -3261,7 +3223,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.amount [engine:measure of cards that an earlier instruction or cost revealed]",
       "semantic_fragments": [
@@ -3284,7 +3246,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.event.spells.allof[{number}].not.anyof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3307,7 +3269,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3330,7 +3292,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.actor.one.ownerof [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -3353,7 +3315,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:granting object as an operand of this test]",
       "semantic_fragments": [
@@ -3376,7 +3338,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.event.zonechange.objects [engine:object that no operand of this test names]",
       "semantic_fragments": [
@@ -3399,7 +3361,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation [engine:granted reflexive trigger]",
       "semantic_fragments": [
@@ -3422,7 +3384,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.body.instructions[{number}].operation.actor.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3445,7 +3407,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokendefinition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe [engine:token abilities read from objects at its creation]",
       "semantic_fragments": [
@@ -3502,7 +3464,6 @@
         "operation::reflexivetrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation [engine:granted reflexive trigger]",
         "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.body.instructions[{number}].operation.actor.one [engine:the player of this event at its observer]",
-        "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
         "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:look at the cards of a permission]",
         "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
@@ -3511,18 +3472,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 26,
-      "complete_unlock_count": 24,
-      "score": 26633,
+      "blocked_count": 25,
+      "complete_unlock_count": 23,
+      "score": 25532,
       "blocked_cards": [
         {
           "name": "Acererak the Archlich",
           "oracle_id": "31b4e85d-89fc-4712-8f05-7ec097b1d3b6",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Bruenor Battlehammer",
-          "oracle_id": "ea7de96f-db69-421d-a951-ffaeac140379",
           "remaining_blocker_count": 0
         },
         {
@@ -3650,10 +3606,6 @@
         {
           "name": "Acererak the Archlich",
           "oracle_id": "31b4e85d-89fc-4712-8f05-7ec097b1d3b6"
-        },
-        {
-          "name": "Bruenor Battlehammer",
-          "oracle_id": "ea7de96f-db69-421d-a951-ffaeac140379"
         },
         {
           "name": "Dragon's Fire",

@@ -8,8 +8,8 @@
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 258,
-    "unsupported": 18
+    "parsed": 259,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -1177,38 +1177,9 @@
     {
       "name": "New Way Forward",
       "oracle_id": "429368e6-3de1-4a44-a062-86cbbb73e243",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "replacement:prevention"
-          ],
-          "likely_primitives": [
-            "ActionKind::CreatePreventionShield",
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Nightblade Brigade",
@@ -2777,34 +2748,6 @@
     {
       "rank": 21,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "replacement:prevention"
-      ],
-      "likely_primitives": [
-        "ActionKind::CreatePreventionShield",
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "New Way Forward",
-          "oracle_id": "429368e6-3de1-4a44-a062-86cbbb73e243"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::putchosencounters at abilities[{number}].body.instructions[{number}].operation [engine:a random counter choice other than among missing kinds]",
       "semantic_fragments": [
         "ability:activated"
@@ -2821,34 +2764,6 @@
         {
           "name": "Call the Spirit Dragons",
           "oracle_id": "3ceb23f5-abb1-4569-a1e4-1eed9a9babcf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "New Way Forward",
-          "oracle_id": "429368e6-3de1-4a44-a062-86cbbb73e243"
         }
       ],
       "unlocked_cards": []
@@ -3086,23 +3001,17 @@
         "action:damage"
       ],
       "ability_clauses": [
-        "playerset::damagedby at abilities[{number}].body.instructions[{number}].operation.players [engine:players that an object damaged, for this instruction]",
-        "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]"
+        "playerset::damagedby at abilities[{number}].body.instructions[{number}].operation.players [engine:players that an object damaged, for this instruction]"
       ],
       "likely_primitives": [
         "EffectPrimitive::DealDamage",
         "ProposalKind::Damage"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 1,
-      "score": 1202,
+      "score": 1101,
       "blocked_cards": [
-        {
-          "name": "New Way Forward",
-          "oracle_id": "429368e6-3de1-4a44-a062-86cbbb73e243",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Sonic Shrieker",
           "oracle_id": "d317e3f1-553f-44f6-8543-d6d4c42534ad",
@@ -3115,33 +3024,6 @@
           "oracle_id": "d317e3f1-553f-44f6-8543-d6d4c42534ad"
         }
       ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "replacement:prevention"
-      ],
-      "ability_clauses": [
-        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]"
-      ],
-      "likely_primitives": [
-        "ActionKind::CreatePreventionShield",
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "New Way Forward",
-          "oracle_id": "429368e6-3de1-4a44-a062-86cbbb73e243",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

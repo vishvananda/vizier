@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 153,
-    "unsupported": 12
+    "parsed": 154,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -1015,7 +1015,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects.union[{number}].objects [engine:cards of a move read after another card moved]",
+          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects.union[{number}].objects [engine:cards that each pass of a repeated process moved]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1242,19 +1242,9 @@
     {
       "name": "Sokenzan Renegade",
       "oracle_id": "63f414ed-01f4-428a-b65f-5c640679d5ef",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::extreme at abilities[{number}].body.instructions[{number}].operation.changes [engine:selector of the one player with the most of a number]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sokenzan Spellblade",
@@ -1464,7 +1454,7 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects.union[{number}].objects [engine:cards of a move read after another card moved]",
+      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects.union[{number}].objects [engine:cards that each pass of a repeated process moved]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1492,34 +1482,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::extreme at abilities[{number}].body.instructions[{number}].operation.changes [engine:selector of the one player with the most of a number]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sokenzan Renegade",
-          "oracle_id": "63f414ed-01f4-428a-b65f-5c640679d5ef"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sokenzan Renegade",
-          "oracle_id": "63f414ed-01f4-428a-b65f-5c640679d5ef"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::playeraction at abilities[{number}].cost.parts[{number}] [engine:a cost part that a player performs]",
       "semantic_fragments": [
         "ability:activated"
@@ -1541,7 +1503,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.amount [engine:number that a player chose]",
       "semantic_fragments": [
@@ -1564,7 +1526,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.keep.choose [engine:number that a player chose]",
       "semantic_fragments": [
@@ -1590,7 +1552,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:bidding game]",
       "semantic_fragments": [
@@ -1613,7 +1575,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:color distribution of a computed amount]",
       "semantic_fragments": [
@@ -1636,7 +1598,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]",
       "semantic_fragments": [
@@ -1664,7 +1626,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:no round of bids]",
       "semantic_fragments": [
@@ -1687,7 +1649,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -1713,7 +1675,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:return of the source card at a step with these operands]",
       "semantic_fragments": [
@@ -1743,7 +1705,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
       "semantic_fragments": [
@@ -1769,7 +1731,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -1867,16 +1829,15 @@
         "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:bidding game]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:color distribution of a computed amount]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects.union[{number}].objects [engine:cards of a move read after another card moved]",
+        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects.union[{number}].objects [engine:cards that each pass of a repeated process moved]",
         "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:no round of bids]",
-        "playerref::extreme at abilities[{number}].body.instructions[{number}].operation.changes [engine:selector of the one player with the most of a number]",
         "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 4,
-      "score": 4609,
+      "blocked_count": 5,
+      "complete_unlock_count": 3,
+      "score": 3508,
       "blocked_cards": [
         {
           "name": "Choice of Damnations",
@@ -1902,11 +1863,6 @@
           "name": "Sasaya, Orochi Ascendant // Sasaya's Essence",
           "oracle_id": "f07f3bf0-e1c8-4a24-87c7-1d6d0b5bd242",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Sokenzan Renegade",
-          "oracle_id": "63f414ed-01f4-428a-b65f-5c640679d5ef",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -1921,10 +1877,6 @@
         {
           "name": "Rally the Horde",
           "oracle_id": "fd9aeda1-9e44-4bc6-aa0d-19d58918d1f4"
-        },
-        {
-          "name": "Sokenzan Renegade",
-          "oracle_id": "63f414ed-01f4-428a-b65f-5c640679d5ef"
         }
       ]
     },

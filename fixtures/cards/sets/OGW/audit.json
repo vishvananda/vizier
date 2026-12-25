@@ -8,8 +8,8 @@
   },
   "card_count": 183,
   "status_counts": {
-    "parsed": 179,
-    "unsupported": 4
+    "parsed": 180,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -953,19 +953,9 @@
     {
       "name": "Ruin in Their Wake",
       "oracle_id": "68adbc52-34dd-47c4-bb1c-0c51033fe7cc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ruins of Oran-Rief",
@@ -1399,34 +1389,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ruin in Their Wake",
-          "oracle_id": "68adbc52-34dd-47c4-bb1c-0c51033fe7cc"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ruin in Their Wake",
-          "oracle_id": "68adbc52-34dd-47c4-bb1c-0c51033fe7cc"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
         "ability:activated"
@@ -1448,7 +1410,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
@@ -1474,7 +1436,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].cost.parts[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -1497,7 +1459,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.object [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -1520,7 +1482,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1556,14 +1518,13 @@
         "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
         "numbertest::compare at abilities[{number}].cost.parts[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::sharesnamewith at abilities[{number}].body.instructions[{number}].operation.castspell [engine:comparison with an object of an announcement or a rule]",
-        "objectref::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.object [engine:record of an earlier object]",
-        "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]"
+        "objectref::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.object [engine:record of an earlier object]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 4,
-      "complete_unlock_count": 3,
-      "score": 3405,
+      "blocked_count": 3,
+      "complete_unlock_count": 2,
+      "score": 2304,
       "blocked_cards": [
         {
           "name": "Deceiver of Form",
@@ -1579,11 +1540,6 @@
           "name": "Reflector Mage",
           "oracle_id": "5398362d-c45e-4d56-a622-8be1124730b9",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ruin in Their Wake",
-          "oracle_id": "68adbc52-34dd-47c4-bb1c-0c51033fe7cc",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -1594,10 +1550,6 @@
         {
           "name": "Reflector Mage",
           "oracle_id": "5398362d-c45e-4d56-a622-8be1124730b9"
-        },
-        {
-          "name": "Ruin in Their Wake",
-          "oracle_id": "68adbc52-34dd-47c4-bb1c-0c51033fe7cc"
         }
       ]
     },

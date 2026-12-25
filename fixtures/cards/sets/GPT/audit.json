@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 156,
-    "unsupported": 9
+    "parsed": 157,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -596,28 +596,9 @@
     {
       "name": "Killer Instinct",
       "oracle_id": "bbf90463-280a-413e-b8a3-4577dcf11e54",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:new object of a move where this instruction reads it]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:new object of a move where this instruction reads it]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Leap of Flame",
@@ -1610,52 +1591,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:new object of a move where this instruction reads it]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Killer Instinct",
-          "oracle_id": "bbf90463-280a-413e-b8a3-4577dcf11e54"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:new object of a move where this instruction reads it]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Killer Instinct",
-          "oracle_id": "bbf90463-280a-413e-b8a3-4577dcf11e54"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1670,16 +1605,14 @@
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].power [engine:new object of a move where this instruction reads it]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.destination [engine:blocking entry]",
         "objectfilter::onstack at abilities[{number}].intervening_if.filter.allof[{number}] [engine:kind of a spell or ability on the stack as a filter]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:new object of a move where this instruction reads it]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:new object of a move where this instruction reads it]",
         "objectref::source at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone [engine:the source as an object in this frame]",
         "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 5,
-      "score": 5709,
+      "blocked_count": 6,
+      "complete_unlock_count": 4,
+      "score": 4607,
       "blocked_cards": [
         {
           "name": "Aetherplasm",
@@ -1707,11 +1640,6 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Killer Instinct",
-          "oracle_id": "bbf90463-280a-413e-b8a3-4577dcf11e54",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Sword of the Paruns",
           "oracle_id": "cc33444e-da8c-4af5-b3ed-552e91b0e656",
           "remaining_blocker_count": 1
@@ -1733,10 +1661,6 @@
         {
           "name": "Graven Dominator",
           "oracle_id": "5462d711-037b-4c62-9238-c557a66534f8"
-        },
-        {
-          "name": "Killer Instinct",
-          "oracle_id": "bbf90463-280a-413e-b8a3-4577dcf11e54"
         }
       ]
     },

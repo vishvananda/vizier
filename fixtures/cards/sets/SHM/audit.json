@@ -8,8 +8,8 @@
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 268,
-    "unsupported": 18
+    "parsed": 270,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -833,28 +833,9 @@
     {
       "name": "Impromptu Raid",
       "oracle_id": "f46fe37f-c552-44e6-9657-ff63dbbd0ccf",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:new object of a move where this instruction reads it]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:new object of a move where this instruction reads it]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Incremental Blight",
@@ -1301,34 +1282,9 @@
     {
       "name": "Pale Wayfarer",
       "oracle_id": "06b8acf2-3f2f-4e8f-9584-8d2ffa18a496",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:protection from the source's chosen color in this position]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Parapet Watchers",
@@ -2740,78 +2696,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:new object of a move where this instruction reads it]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Impromptu Raid",
-          "oracle_id": "f46fe37f-c552-44e6-9657-ff63dbbd0ccf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:new object of a move where this instruction reads it]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Impromptu Raid",
-          "oracle_id": "f46fe37f-c552-44e6-9657-ff63dbbd0ccf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Pale Wayfarer",
-          "oracle_id": "06b8acf2-3f2f-4e8f-9584-8d2ffa18a496"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:choice of several values]",
       "semantic_fragments": [
         "ability:activated",
@@ -2836,33 +2720,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:protection from the source's chosen color in this position]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Pale Wayfarer",
-          "oracle_id": "06b8acf2-3f2f-4e8f-9584-8d2ffa18a496"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
       "semantic_fragments": [
@@ -2888,7 +2746,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no instruction that empties a mana pool]",
       "semantic_fragments": [
@@ -2911,7 +2769,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choice by each player of a loop]",
       "semantic_fragments": [
@@ -2951,8 +2809,6 @@
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.amount [engine:an x that this program does not hold]",
         "instruction::effect at abilities[{number}] [engine:no zone change replacement but a new destination]",
         "numbertest::compare at abilities[{number}].cost.parts[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:new object of a move where this instruction reads it]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:new object of a move where this instruction reads it]",
         "operation::attacheach at abilities[{number}].body.instructions[{number}].operation.action [engine:choice of the attachment host]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no instruction that empties a mana pool]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no reorder of a graveyard]",
@@ -2961,9 +2817,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 10,
-      "score": 11214,
+      "blocked_count": 11,
+      "complete_unlock_count": 9,
+      "score": 10112,
       "blocked_cards": [
         {
           "name": "Everlasting Torment",
@@ -2983,11 +2839,6 @@
         {
           "name": "Illuminated Folio",
           "oracle_id": "0440f85f-8128-4399-9a3d-51f39e196c96",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Impromptu Raid",
-          "oracle_id": "f46fe37f-c552-44e6-9657-ff63dbbd0ccf",
           "remaining_blocker_count": 0
         },
         {
@@ -3044,10 +2895,6 @@
           "oracle_id": "0440f85f-8128-4399-9a3d-51f39e196c96"
         },
         {
-          "name": "Impromptu Raid",
-          "oracle_id": "f46fe37f-c552-44e6-9657-ff63dbbd0ccf"
-        },
-        {
           "name": "Knollspine Invocation",
           "oracle_id": "a45fd5cc-0085-4d4f-872b-b9251e8706cf"
         },
@@ -3076,7 +2923,6 @@
         "choice:choose"
       ],
       "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:choice of several values]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice outside the resolution of a stack object]"
       ],
@@ -3084,15 +2930,10 @@
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 1,
-      "score": 1303,
+      "score": 1202,
       "blocked_cards": [
-        {
-          "name": "Pale Wayfarer",
-          "oracle_id": "06b8acf2-3f2f-4e8f-9584-8d2ffa18a496",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Prismwake Merrow",
           "oracle_id": "7d5126a9-ab81-4de6-817d-3b4b84c7ca5f",
@@ -3238,31 +3079,6 @@
     },
     {
       "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:protection from the source's chosen color in this position]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Pale Wayfarer",
-          "oracle_id": "06b8acf2-3f2f-4e8f-9584-8d2ffa18a496",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
       "semantic_fragments": [
         "ability:activated",
         "scope:each-player"

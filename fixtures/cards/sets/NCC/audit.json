@@ -8,8 +8,8 @@
   },
   "card_count": 350,
   "status_counts": {
-    "parsed": 292,
-    "unsupported": 58
+    "parsed": 293,
+    "unsupported": 57
   },
   "cards": [
     {
@@ -2593,31 +2593,9 @@
     {
       "name": "Skyship Plunderer",
       "oracle_id": "c5e47644-c72c-40f9-b65f-57fcea075466",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:giving one more counter of each kind that a recipient has]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Skyway Robber",
@@ -4943,32 +4921,6 @@
     {
       "rank": 56,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Skyship Plunderer",
-          "oracle_id": "c5e47644-c72c-40f9-b65f-57fcea075466"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 57,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::any at abilities[{number}].event.events[{number}].abilities [engine:test of an observed activated ability]",
       "semantic_fragments": [
         "ability:activated"
@@ -4990,7 +4942,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].limits.condition.left.countobjects.zone.filter.allof[{number}] [engine:object event record of this turn]",
       "semantic_fragments": [
@@ -5013,7 +4965,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inpile at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter [engine:object pile]",
       "semantic_fragments": [
@@ -5036,7 +4988,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 59,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.from [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -5059,7 +5011,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 61,
+      "rank": 60,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.cards.one [engine:new object of a move where this instruction reads it]",
       "semantic_fragments": [
@@ -5082,7 +5034,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 62,
+      "rank": 61,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -5105,7 +5057,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
+      "rank": 62,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -5128,7 +5080,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 64,
+      "rank": 63,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.subject.union[{number}] [engine:paid objects that the payment did not record]",
       "semantic_fragments": [
@@ -5151,7 +5103,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 65,
+      "rank": 64,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -5174,7 +5126,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 66,
+      "rank": 65,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -5200,7 +5152,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 67,
+      "rank": 66,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepile at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]",
       "semantic_fragments": [
@@ -5226,7 +5178,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 68,
+      "rank": 67,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -5252,30 +5204,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 69,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:giving one more counter of each kind that a recipient has]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Skyship Plunderer",
-          "oracle_id": "c5e47644-c72c-40f9-b65f-57fcea075466"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 70,
+      "rank": 68,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
       "semantic_fragments": [
@@ -5301,7 +5230,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 71,
+      "rank": 69,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::piles at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no pile choice for each player]",
       "semantic_fragments": [
@@ -5327,7 +5256,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 72,
+      "rank": 70,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -5350,7 +5279,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 73,
+      "rank": 71,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].decider [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -5376,7 +5305,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 74,
+      "rank": 72,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change reads which keyword cost a spell is cast with]",
       "semantic_fragments": [
@@ -5399,7 +5328,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 75,
+      "rank": 73,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
       "semantic_fragments": [
@@ -5422,7 +5351,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 76,
+      "rank": 74,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players.union[{number}] [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -5445,7 +5374,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 77,
+      "rank": 75,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::othersthan at abilities[{number}].event.players [engine:trigger controller scope for this set of players]",
       "semantic_fragments": [
@@ -5468,7 +5397,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 78,
+      "rank": 76,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::union at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -5491,7 +5420,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 79,
+      "rank": 77,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of spell copying]",
       "semantic_fragments": [
@@ -5514,7 +5443,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 80,
+      "rank": 78,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::copyspell at abilities[{number}].event [engine:no replacement of spell copying]",
       "semantic_fragments": [
@@ -5537,7 +5466,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 81,
+      "rank": 79,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -5597,7 +5526,6 @@
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].ability [engine:no granted spell ability reads this filter]",
         "operation::duplicatecounters at abilities[{number}].ability.body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
-        "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:giving one more counter of each kind that a recipient has]",
         "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing a counter of a kind that the recipient lacks]",
         "operation::eachcounterkind at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:counter kind decision over several permanents]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:a counter kind choice outside a linear activated ability]",
@@ -5625,9 +5553,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 44,
+      "blocked_count": 43,
       "complete_unlock_count": 39,
-      "score": 43455,
+      "score": 43354,
       "blocked_cards": [
         {
           "name": "Aerial Extortionist",
@@ -5803,11 +5731,6 @@
           "name": "Sinister Concierge",
           "oracle_id": "9b14c20f-c4ee-42ea-99cd-099b4eb25883",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Skyship Plunderer",
-          "oracle_id": "c5e47644-c72c-40f9-b65f-57fcea075466",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Slippery Bogbonder",
@@ -6017,7 +5940,6 @@
       ],
       "ability_clauses": [
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from an earlier instruction]",
-        "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:no operand for this permanent target]",
         "objectref::result at abilities[{number}].ability.body.instructions[{number}].operation [engine:no operand for this permanent target]",
         "objectref::target at abilities[{number}].ability.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:connive of an optional target or of each target of a group]",
@@ -6029,9 +5951,9 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 7,
+      "blocked_count": 6,
       "complete_unlock_count": 5,
-      "score": 5708,
+      "score": 5607,
       "blocked_cards": [
         {
           "name": "Jailbreak",
@@ -6056,11 +5978,6 @@
         {
           "name": "Parnesse, the Subtle Brush",
           "oracle_id": "c6040e8d-dac3-4bed-8d1d-d7d44aa10c86",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Skyship Plunderer",
-          "oracle_id": "c5e47644-c72c-40f9-b65f-57fcea075466",
           "remaining_blocker_count": 1
         },
         {

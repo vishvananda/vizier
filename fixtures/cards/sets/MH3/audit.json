@@ -8,8 +8,8 @@
   },
   "card_count": 309,
   "status_counts": {
-    "parsed": 264,
-    "unsupported": 45
+    "parsed": 265,
+    "unsupported": 44
   },
   "cards": [
     {
@@ -2005,28 +2005,9 @@
     {
       "name": "Ripples of Undeath",
       "oracle_id": "2acf8e34-9215-4a72-a24f-09d3bdd0083a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:cards of a move read after another card moved]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Roil Cartographer",
@@ -4166,29 +4147,6 @@
     {
       "rank": 49,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ripples of Undeath",
-          "oracle_id": "2acf8e34-9215-4a72-a24f-09d3bdd0083a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 50,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:zone order after an earlier instruction of the program]",
       "semantic_fragments": [
         "ability:activated"
@@ -4210,7 +4168,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -4233,7 +4191,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -4256,30 +4214,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:cards of a move read after another card moved]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ripples of Undeath",
-          "oracle_id": "2acf8e34-9215-4a72-a24f-09d3bdd0083a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 54,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].affected.objects [engine:contribution to a set of spells]",
       "semantic_fragments": [
@@ -4302,7 +4237,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
       "semantic_fragments": [
@@ -4325,7 +4260,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:removing counters from a target that may not be a permanent]",
       "semantic_fragments": [
@@ -4351,7 +4286,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].ability.ability.body.instructions[{number}].body.instructions[{number}].operation [engine:choice by each player of a loop]",
       "semantic_fragments": [
@@ -4377,7 +4312,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:keyword cost that a permission gives to other cards]",
       "semantic_fragments": [
@@ -4400,7 +4335,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -4428,7 +4363,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::objects at abilities[{number}].keyword.protection [engine:protection from one kind of source object]",
       "semantic_fragments": [
@@ -4451,7 +4386,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 61,
+      "rank": 59,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of getting energy]",
       "semantic_fragments": [
@@ -4510,11 +4445,9 @@
         "objectref::source at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the source as an object in this frame]",
         "objectset::affected at abilities[{number}].ability.unpaid.body.instructions[{number}].operation.objects.zone [engine:record of the objects that an earlier instruction affected]",
         "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects [engine:cards that one branch moved]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:zone order after an earlier instruction of the program]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:move arrivals of an instruction that states no receipt]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:cards of a move read after another card moved]",
         "objectset::zone at abilities[{number}].affected.objects [engine:contribution to a set of spells]",
         "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of whether control was exchanged]",
@@ -4532,9 +4465,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 38,
-      "complete_unlock_count": 34,
-      "score": 37848,
+      "blocked_count": 37,
+      "complete_unlock_count": 33,
+      "score": 36746,
       "blocked_cards": [
         {
           "name": "Abstruse Appropriation",
@@ -4669,11 +4602,6 @@
         {
           "name": "Primal Prayers",
           "oracle_id": "8d087fe0-d554-4d7c-ba22-32db2cf71887",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ripples of Undeath",
-          "oracle_id": "2acf8e34-9215-4a72-a24f-09d3bdd0083a",
           "remaining_blocker_count": 0
         },
         {
@@ -4823,10 +4751,6 @@
         {
           "name": "Primal Prayers",
           "oracle_id": "8d087fe0-d554-4d7c-ba22-32db2cf71887"
-        },
-        {
-          "name": "Ripples of Undeath",
-          "oracle_id": "2acf8e34-9215-4a72-a24f-09d3bdd0083a"
         },
         {
           "name": "Rosheen, Roaring Prophet",

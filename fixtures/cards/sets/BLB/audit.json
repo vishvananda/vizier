@@ -8,8 +8,8 @@
   },
   "card_count": 279,
   "status_counts": {
-    "parsed": 248,
-    "unsupported": 31
+    "parsed": 251,
+    "unsupported": 28
   },
   "cards": [
     {
@@ -1699,7 +1699,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "mode at abilities[{number}].announcement.modes.options[{number}] [engine:mode weights under a budget]",
+          "ability_clause": "objectset::zone at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:destruction beside a choice of another value]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1708,118 +1708,58 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "modeselection at abilities[{number}].announcement.modes [engine:mode weights under a budget]",
+          "ability_clause": "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "choice:choose"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "Operation::Choose"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
     {
       "name": "Season of Loss",
       "oracle_id": "31b5d0ad-3a4d-4f43-b0a9-c9f7a362680f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "mode at abilities[{number}].announcement.modes.options[{number}] [engine:mode weights under a budget]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "modeselection at abilities[{number}].announcement.modes [engine:mode weights under a budget]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Season of Weaving",
       "oracle_id": "4b473a42-a0c5-43d5-93f9-c599e963a06b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "mode at abilities[{number}].announcement.modes.options[{number}] [engine:mode weights under a budget]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "modeselection at abilities[{number}].announcement.modes [engine:mode weights under a budget]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Season of the Bold",
       "oracle_id": "5fe29c25-a7ad-4c79-a5a5-da1bbc832141",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "mode at abilities[{number}].announcement.modes.options[{number}] [engine:mode weights under a budget]",
+          "ability_clause": "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "modeselection at abilities[{number}].announcement.modes [engine:mode weights under a budget]",
-          "semantic_fragments": [
-            "ability:activated"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "provisional_route": "A"
         }
       ]
     },
     {
       "name": "Season of the Burrow",
       "oracle_id": "8e013e51-1684-4f58-8fe1-3588b6fbb5b5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "mode at abilities[{number}].announcement.modes.options[{number}] [engine:mode weights under a budget]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "modeselection at abilities[{number}].announcement.modes [engine:mode weights under a budget]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Seasoned Warrenguard",
@@ -2770,6 +2710,37 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Season of the Bold",
+          "oracle_id": "5fe29c25-a7ad-4c79-a5a5-da1bbc832141"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Season of the Bold",
+          "oracle_id": "5fe29c25-a7ad-4c79-a5a5-da1bbc832141"
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
         "ability:activated"
@@ -2796,7 +2767,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: printedline",
       "semantic_fragments": [
@@ -2824,7 +2795,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body [engine:alternative cost of a cast that a permission allows]",
       "semantic_fragments": [
@@ -2852,7 +2823,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:target validated after a decision]",
       "semantic_fragments": [
@@ -2883,7 +2854,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -2911,85 +2882,7 @@
       ]
     },
     {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "mode at abilities[{number}].announcement.modes.options[{number}] [engine:mode weights under a budget]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 495,
-      "blocked_cards": [
-        {
-          "name": "Season of Gathering",
-          "oracle_id": "3ea060d8-449c-4a5e-8883-b45bd7707b5b"
-        },
-        {
-          "name": "Season of Loss",
-          "oracle_id": "31b5d0ad-3a4d-4f43-b0a9-c9f7a362680f"
-        },
-        {
-          "name": "Season of Weaving",
-          "oracle_id": "4b473a42-a0c5-43d5-93f9-c599e963a06b"
-        },
-        {
-          "name": "Season of the Bold",
-          "oracle_id": "5fe29c25-a7ad-4c79-a5a5-da1bbc832141"
-        },
-        {
-          "name": "Season of the Burrow",
-          "oracle_id": "8e013e51-1684-4f58-8fe1-3588b6fbb5b5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:mode weights under a budget]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 495,
-      "blocked_cards": [
-        {
-          "name": "Season of Gathering",
-          "oracle_id": "3ea060d8-449c-4a5e-8883-b45bd7707b5b"
-        },
-        {
-          "name": "Season of Loss",
-          "oracle_id": "31b5d0ad-3a4d-4f43-b0a9-c9f7a362680f"
-        },
-        {
-          "name": "Season of Weaving",
-          "oracle_id": "4b473a42-a0c5-43d5-93f9-c599e963a06b"
-        },
-        {
-          "name": "Season of the Bold",
-          "oracle_id": "5fe29c25-a7ad-4c79-a5a5-da1bbc832141"
-        },
-        {
-          "name": "Season of the Burrow",
-          "oracle_id": "8e013e51-1684-4f58-8fe1-3588b6fbb5b5"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
       "semantic_fragments": [
@@ -3016,7 +2909,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cardtype::kindred at abilities[{number}].body.instructions[{number}].operation.filter [engine:a card type without a runtime type bit]",
       "semantic_fragments": [
@@ -3039,7 +2932,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -3062,7 +2955,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthcast at abilities[{number}].intervening_if.filter.anyof[{number}] [engine:record of the qualities of each spell cast this turn]",
       "semantic_fragments": [
@@ -3085,7 +2978,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3108,7 +3001,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -3131,7 +3024,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -3157,7 +3050,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3180,7 +3073,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:card of a cost, a move or a linked exile as a filter operand]",
       "semantic_fragments": [
@@ -3210,7 +3103,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3236,7 +3129,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3262,7 +3155,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:cards that one branch moved]",
       "semantic_fragments": [
@@ -3285,7 +3178,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -3308,7 +3201,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3331,7 +3224,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3354,7 +3247,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3377,7 +3270,56 @@
       "unlocked_cards": []
     },
     {
+      "rank": 34,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::zone at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:destruction beside a choice of another value]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Season of Gathering",
+          "oracle_id": "3ea060d8-449c-4a5e-8883-b45bd7707b5b"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
       "rank": 35,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]",
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Season of Gathering",
+          "oracle_id": "3ea060d8-449c-4a5e-8883-b45bd7707b5b"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
       "semantic_fragments": [
@@ -3418,8 +3360,6 @@
         "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
         "expr::manaspent at abilities[{number}].body.instructions[{number}].filter.allof[{number}].test.value [engine:casting payment outside a frame of one ability]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
-        "mode at abilities[{number}].announcement.modes.options[{number}] [engine:mode weights under a budget]",
-        "modeselection at abilities[{number}].announcement.modes [engine:mode weights under a budget]",
         "objectfilter::nthcast at abilities[{number}].intervening_if.filter.anyof[{number}] [engine:record of the qualities of each spell cast this turn]",
         "objectref::affected at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes[{number}].power.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
         "objectref::affected at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes[{number}].toughness.countobjects.zone.filter.allof[{number}].not [engine:each affected object as an operand]",
@@ -3429,6 +3369,7 @@
         "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:move arrivals of an instruction that states no receipt]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
+        "objectset::zone at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:destruction beside a choice of another value]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no choice between the two ways to forage]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:a payment that moves these objects]",
@@ -3439,9 +3380,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 27,
-      "complete_unlock_count": 27,
-      "score": 29729,
+      "blocked_count": 23,
+      "complete_unlock_count": 22,
+      "score": 24328,
       "blocked_cards": [
         {
           "name": "Alania, Divergent Storm",
@@ -3531,27 +3472,7 @@
         {
           "name": "Season of Gathering",
           "oracle_id": "3ea060d8-449c-4a5e-8883-b45bd7707b5b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Season of Loss",
-          "oracle_id": "31b5d0ad-3a4d-4f43-b0a9-c9f7a362680f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Season of Weaving",
-          "oracle_id": "4b473a42-a0c5-43d5-93f9-c599e963a06b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Season of the Bold",
-          "oracle_id": "5fe29c25-a7ad-4c79-a5a5-da1bbc832141",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Season of the Burrow",
-          "oracle_id": "8e013e51-1684-4f58-8fe1-3588b6fbb5b5",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "The Infamous Cruelclaw",
@@ -3649,26 +3570,6 @@
           "oracle_id": "ac7d1986-8388-4e4c-973e-d90382b12acf"
         },
         {
-          "name": "Season of Gathering",
-          "oracle_id": "3ea060d8-449c-4a5e-8883-b45bd7707b5b"
-        },
-        {
-          "name": "Season of Loss",
-          "oracle_id": "31b5d0ad-3a4d-4f43-b0a9-c9f7a362680f"
-        },
-        {
-          "name": "Season of Weaving",
-          "oracle_id": "4b473a42-a0c5-43d5-93f9-c599e963a06b"
-        },
-        {
-          "name": "Season of the Bold",
-          "oracle_id": "5fe29c25-a7ad-4c79-a5a5-da1bbc832141"
-        },
-        {
-          "name": "Season of the Burrow",
-          "oracle_id": "8e013e51-1684-4f58-8fe1-3588b6fbb5b5"
-        },
-        {
           "name": "The Infamous Cruelclaw",
           "oracle_id": "e229d55c-9513-437d-bd67-015ac46aaa18"
         },
@@ -3741,6 +3642,36 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger duration]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Season of the Bold",
+          "oracle_id": "5fe29c25-a7ad-4c79-a5a5-da1bbc832141",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Season of the Bold",
+          "oracle_id": "5fe29c25-a7ad-4c79-a5a5-da1bbc832141"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
         "action:damage"
       ],
       "ability_clauses": [
@@ -3769,7 +3700,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -3790,6 +3721,31 @@
         {
           "name": "Jackdaw Savior",
           "oracle_id": "9e31ef54-b2f2-4f3f-9779-151b74470ce4",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 6,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:card type choice during a resolution]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Season of Gathering",
+          "oracle_id": "3ea060d8-449c-4a5e-8883-b45bd7707b5b",
           "remaining_blocker_count": 1
         }
       ],

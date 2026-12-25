@@ -8,8 +8,8 @@
   },
   "card_count": 329,
   "status_counts": {
-    "parsed": 287,
-    "unsupported": 42
+    "parsed": 291,
+    "unsupported": 38
   },
   "cards": [
     {
@@ -555,10 +555,10 @@
       "provisional_route": "B",
       "blockers": [
         {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "demonstrate",
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:new object of a move where this instruction reads it]",
           "semantic_fragments": [
-            "keyword:demonstrate"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -863,19 +863,9 @@
     {
       "name": "Excavation Technique",
       "oracle_id": "bcd3e6a1-7b76-408d-9236-3791c3e1064a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "demonstrate",
-          "semantic_fragments": [
-            "keyword:demonstrate"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Exotic Orchard",
@@ -1129,19 +1119,9 @@
     {
       "name": "Healing Technique",
       "oracle_id": "1b99c32d-1d02-410e-84bf-9db2ca05f576",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "demonstrate",
-          "semantic_fragments": [
-            "keyword:demonstrate"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hedron Archive",
@@ -1240,19 +1220,9 @@
     {
       "name": "Incarnation Technique",
       "oracle_id": "0ab9539d-3461-4936-95cd-4c229308c4a4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "demonstrate",
-          "semantic_fragments": [
-            "keyword:demonstrate"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Incubation // Incongruity",
@@ -2103,19 +2073,9 @@
     {
       "name": "Replication Technique",
       "oracle_id": "163baf58-b35d-4f2b-aa53-8384b8b5800a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "demonstrate",
-          "semantic_fragments": [
-            "keyword:demonstrate"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Return of the Wildspeaker",
@@ -2950,66 +2910,6 @@
   "ranked_gaps": [
     {
       "rank": 1,
-      "gap_kind": "unsupported_keyword",
-      "normalized_template": "demonstrate",
-      "semantic_fragments": [
-        "keyword:demonstrate"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "prerequisite_reuse": 3,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 5515,
-      "blocked_cards": [
-        {
-          "name": "Creative Technique",
-          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5"
-        },
-        {
-          "name": "Excavation Technique",
-          "oracle_id": "bcd3e6a1-7b76-408d-9236-3791c3e1064a"
-        },
-        {
-          "name": "Healing Technique",
-          "oracle_id": "1b99c32d-1d02-410e-84bf-9db2ca05f576"
-        },
-        {
-          "name": "Incarnation Technique",
-          "oracle_id": "0ab9539d-3461-4936-95cd-4c229308c4a4"
-        },
-        {
-          "name": "Replication Technique",
-          "oracle_id": "163baf58-b35d-4f2b-aa53-8384b8b5800a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Creative Technique",
-          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5"
-        },
-        {
-          "name": "Excavation Technique",
-          "oracle_id": "bcd3e6a1-7b76-408d-9236-3791c3e1064a"
-        },
-        {
-          "name": "Healing Technique",
-          "oracle_id": "1b99c32d-1d02-410e-84bf-9db2ca05f576"
-        },
-        {
-          "name": "Incarnation Technique",
-          "oracle_id": "0ab9539d-3461-4936-95cd-4c229308c4a4"
-        },
-        {
-          "name": "Replication Technique",
-          "oracle_id": "163baf58-b35d-4f2b-aa53-8384b8b5800a"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice outside the resolution of a stack object]",
       "semantic_fragments": [
@@ -3048,7 +2948,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem trigger body]",
       "semantic_fragments": [
@@ -3076,7 +2976,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventchange::setcontroller at abilities[{number}].body.instructions[{number}].operation.event [engine:this change of a token creation]",
       "semantic_fragments": [
@@ -3104,7 +3004,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -3132,7 +3032,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].changes[{number}].cost [engine:counter count of each affected object]",
       "semantic_fragments": [
@@ -3160,7 +3060,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countplayers at abilities[{number}].body.instructions[{number}].operation [engine:search limit the pending search cannot replay]",
       "semantic_fragments": [
@@ -3188,7 +3088,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.amount [engine:measure of the cards of an earlier move without an arrival record]",
       "semantic_fragments": [
@@ -3216,7 +3116,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.amount [engine:measure of cards that an earlier instruction or cost revealed]",
       "semantic_fragments": [
@@ -3244,7 +3144,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -3272,7 +3172,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
       "semantic_fragments": [
@@ -3300,7 +3200,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -3328,7 +3228,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:face down entry by a resolving move]",
       "semantic_fragments": [
@@ -3356,7 +3256,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:library position choice for a moved set]",
       "semantic_fragments": [
@@ -3380,6 +3280,34 @@
         {
           "name": "Aetherspouts",
           "oracle_id": "48369aec-a991-4bef-8554-01c84302b063"
+        }
+      ]
+    },
+    {
+      "rank": 14,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:new object of a move where this instruction reads it]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Creative Technique",
+          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Creative Technique",
+          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5"
         }
       ]
     },
@@ -4439,6 +4367,7 @@
         "objectfilter::abilityof at abilities[{number}].event.abilities [engine:test of the source of an observed activation]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].one [engine:new object that a cost payment made]",
+        "objectref::result at abilities[{number}].body.instructions[{number}].body.cards.one [engine:new object of a move where this instruction reads it]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].objects.one [engine:object of an instruction that records no receipt]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
         "objectset::copies at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
@@ -4464,9 +4393,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 33,
-      "complete_unlock_count": 28,
-      "score": 31344,
+      "blocked_count": 34,
+      "complete_unlock_count": 29,
+      "score": 32445,
       "blocked_cards": [
         {
           "name": "Aetherspouts",
@@ -4496,6 +4425,11 @@
         {
           "name": "Crafty Cutpurse",
           "oracle_id": "2ef53e18-0baf-4eee-b671-4c19b464cbfb",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Creative Technique",
+          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5",
           "remaining_blocker_count": 0
         },
         {
@@ -4660,6 +4594,10 @@
           "oracle_id": "2ef53e18-0baf-4eee-b671-4c19b464cbfb"
         },
         {
+          "name": "Creative Technique",
+          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5"
+        },
+        {
           "name": "Daretti, Scrap Savant",
           "oracle_id": "ea9f4de3-fc35-435a-8dff-a5657d14a9bd"
         },
@@ -4752,69 +4690,6 @@
     {
       "rank": 2,
       "semantic_fragments": [
-        "keyword:demonstrate"
-      ],
-      "ability_clauses": [
-        "demonstrate"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "score": 5501,
-      "blocked_cards": [
-        {
-          "name": "Creative Technique",
-          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Excavation Technique",
-          "oracle_id": "bcd3e6a1-7b76-408d-9236-3791c3e1064a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Healing Technique",
-          "oracle_id": "1b99c32d-1d02-410e-84bf-9db2ca05f576",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Incarnation Technique",
-          "oracle_id": "0ab9539d-3461-4936-95cd-4c229308c4a4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Replication Technique",
-          "oracle_id": "163baf58-b35d-4f2b-aa53-8384b8b5800a",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Creative Technique",
-          "oracle_id": "c336b735-3e6b-471e-be7a-84d7402ae2f5"
-        },
-        {
-          "name": "Excavation Technique",
-          "oracle_id": "bcd3e6a1-7b76-408d-9236-3791c3e1064a"
-        },
-        {
-          "name": "Healing Technique",
-          "oracle_id": "1b99c32d-1d02-410e-84bf-9db2ca05f576"
-        },
-        {
-          "name": "Incarnation Technique",
-          "oracle_id": "0ab9539d-3461-4936-95cd-4c229308c4a4"
-        },
-        {
-          "name": "Replication Technique",
-          "oracle_id": "163baf58-b35d-4f2b-aa53-8384b8b5800a"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
         "ability:activated",
         "choice:choose"
       ],
@@ -4870,7 +4745,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -4901,7 +4776,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"
@@ -4932,7 +4807,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:damage",
@@ -4960,7 +4835,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -4986,7 +4861,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "proposal:zone-move"

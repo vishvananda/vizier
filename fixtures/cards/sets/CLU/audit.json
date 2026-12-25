@@ -8,8 +8,8 @@
   },
   "card_count": 268,
   "status_counts": {
-    "parsed": 258,
-    "unsupported": 10
+    "parsed": 260,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -791,19 +791,9 @@
     {
       "name": "Headliner Scarlett",
       "oracle_id": "f5420901-b5e6-4d54-b3e8-5f45e37f1fab",
-      "status": "unsupported",
-      "provisional_route": "D",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "D"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Helium Squirter",
@@ -1572,28 +1562,9 @@
     {
       "name": "Sludge Titan",
       "oracle_id": "94dd397e-0127-4c79-b9d9-22ce62ccdfe7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.objects [engine:cards of a move read after another card moved]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Snakeform",
@@ -2107,34 +2078,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Headliner Scarlett",
-          "oracle_id": "f5420901-b5e6-4d54-b3e8-5f45e37f1fab"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Headliner Scarlett",
-          "oracle_id": "f5420901-b5e6-4d54-b3e8-5f45e37f1fab"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
         "ability:activated",
@@ -2165,7 +2108,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
@@ -2196,7 +2139,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::pair at abilities[{number}].ability.event [engine:mentor pair observer]",
       "semantic_fragments": [
@@ -2219,7 +2162,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the second object of this event at its observer]",
       "semantic_fragments": [
@@ -2242,7 +2185,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2265,30 +2208,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sludge Titan",
-          "oracle_id": "94dd397e-0127-4c79-b9d9-22ce62ccdfe7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:library move sequence across steps]",
       "semantic_fragments": [
@@ -2311,30 +2231,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.objects [engine:cards of a move read after another card moved]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sludge Titan",
-          "oracle_id": "94dd397e-0127-4c79-b9d9-22ce62ccdfe7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:new defender given to an attacking creature]",
       "semantic_fragments": [
@@ -2357,7 +2254,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no evidence collected outside an optional payment]",
       "semantic_fragments": [
@@ -2380,7 +2277,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive trigger beside several targets]",
       "semantic_fragments": [
@@ -2406,7 +2303,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -2442,20 +2339,17 @@
         "eventspec::pair at abilities[{number}].ability.event [engine:mentor pair observer]",
         "objectref::eventother at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the second object of this event at its observer]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:library move sequence across steps]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.objects [engine:cards of a move read after another card moved]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:players' own objects beyond one card pile or permanent group]",
         "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:new defender given to an attacking creature]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no evidence collected outside an optional payment]",
-        "oracle face assembly refused: variablebesidecostbranch",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]"
+        "oracle face assembly refused: variablebesidecostbranch"
       ],
       "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 8,
-      "complete_unlock_count": 6,
-      "score": 6811,
+      "provisional_route": "B",
+      "blocked_count": 6,
+      "complete_unlock_count": 4,
+      "score": 4608,
       "blocked_cards": [
         {
           "name": "Aegis of the Legion",
@@ -2473,11 +2367,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Headliner Scarlett",
-          "oracle_id": "f5420901-b5e6-4d54-b3e8-5f45e37f1fab",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Memory Vampire",
           "oracle_id": "6031d854-10a8-43da-b5c4-b561194bcd4e",
           "remaining_blocker_count": 1
@@ -2486,11 +2375,6 @@
           "name": "Portal Manipulator",
           "oracle_id": "0dd3127e-de13-4785-b5f2-0af996e9f15f",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Sludge Titan",
-          "oracle_id": "94dd397e-0127-4c79-b9d9-22ce62ccdfe7",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Street Spasm",
@@ -2510,14 +2394,6 @@
         {
           "name": "Duskmantle Seer",
           "oracle_id": "d8d9c7e2-8ae7-4e1c-9859-bb3b85a48117"
-        },
-        {
-          "name": "Headliner Scarlett",
-          "oracle_id": "f5420901-b5e6-4d54-b3e8-5f45e37f1fab"
-        },
-        {
-          "name": "Sludge Titan",
-          "oracle_id": "94dd397e-0127-4c79-b9d9-22ce62ccdfe7"
         },
         {
           "name": "Street Spasm",

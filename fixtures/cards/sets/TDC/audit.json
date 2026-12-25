@@ -2708,10 +2708,10 @@
       "provisional_route": "B",
       "blockers": [
         {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "demonstrate",
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "count::exactly at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
           "semantic_fragments": [
-            "keyword:demonstrate"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -3115,34 +3115,6 @@
     },
     {
       "rank": 2,
-      "gap_kind": "unsupported_keyword",
-      "normalized_template": "demonstrate",
-      "semantic_fragments": [
-        "keyword:demonstrate"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 3,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1115,
-      "blocked_cards": [
-        {
-          "name": "Transforming Flourish",
-          "oracle_id": "9fb7e7ca-ad2f-4677-859c-7a9adf8fb5fd"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Transforming Flourish",
-          "oracle_id": "9fb7e7ca-ad2f-4677-859c-7a9adf8fb5fd"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability.body.instructions[{number}].operation [engine:connive of each creature of a set that no target group names]",
       "semantic_fragments": [
@@ -3173,7 +3145,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:last known stack record]",
       "semantic_fragments": [
@@ -3197,6 +3169,34 @@
         {
           "name": "Shiko and Narset, Unified",
           "oracle_id": "40ed32a6-ad56-48c7-aecf-b4238c34c212"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "count::exactly at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Transforming Flourish",
+          "oracle_id": "9fb7e7ca-ad2f-4677-859c-7a9adf8fb5fd"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Transforming Flourish",
+          "oracle_id": "9fb7e7ca-ad2f-4677-859c-7a9adf8fb5fd"
         }
       ]
     },
@@ -4192,6 +4192,7 @@
       ],
       "ability_clauses": [
         "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:last known stack record]",
+        "count::exactly at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
         "eventspec::attack at abilities[{number}].event [engine:one trigger for each attacker beside this declaration test]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
@@ -4222,9 +4223,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 26,
-      "complete_unlock_count": 22,
-      "score": 24628,
+      "blocked_count": 27,
+      "complete_unlock_count": 23,
+      "score": 25729,
       "blocked_cards": [
         {
           "name": "Ainok Strike Leader",
@@ -4342,6 +4343,11 @@
           "remaining_blocker_count": 0
         },
         {
+          "name": "Transforming Flourish",
+          "oracle_id": "9fb7e7ca-ad2f-4677-859c-7a9adf8fb5fd",
+          "remaining_blocker_count": 0
+        },
+        {
           "name": "Voracious Bibliophile",
           "oracle_id": "dcc323d6-ddae-4fd9-9c9e-466b07895d73",
           "remaining_blocker_count": 1
@@ -4437,6 +4443,10 @@
         {
           "name": "Transcendent Dragon",
           "oracle_id": "e83a629e-2d74-48e2-ad4d-f390067cc51a"
+        },
+        {
+          "name": "Transforming Flourish",
+          "oracle_id": "9fb7e7ca-ad2f-4677-859c-7a9adf8fb5fd"
         },
         {
           "name": "Weathered Sentinels",
@@ -4635,33 +4645,6 @@
     {
       "rank": 7,
       "semantic_fragments": [
-        "keyword:demonstrate"
-      ],
-      "ability_clauses": [
-        "demonstrate"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Transforming Flourish",
-          "oracle_id": "9fb7e7ca-ad2f-4677-859c-7a9adf8fb5fd",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Transforming Flourish",
-          "oracle_id": "9fb7e7ca-ad2f-4677-859c-7a9adf8fb5fd"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "semantic_fragments": [
         "ability:activated",
         "action:create-token"
       ],
@@ -4686,7 +4669,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose",

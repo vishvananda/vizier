@@ -8,8 +8,8 @@
   },
   "card_count": 335,
   "status_counts": {
-    "parsed": 307,
-    "unsupported": 28
+    "parsed": 308,
+    "unsupported": 27
   },
   "cards": [
     {
@@ -1888,38 +1888,9 @@
     {
       "name": "Samite Ministration",
       "oracle_id": "af669df1-3526-46ca-b90c-19b112b7ba44",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "replacement:prevention"
-          ],
-          "likely_primitives": [
-            "ActionKind::CreatePreventionShield",
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sapphire Leech",
@@ -3941,34 +3912,6 @@
     {
       "rank": 41,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "replacement:prevention"
-      ],
-      "likely_primitives": [
-        "ActionKind::CreatePreventionShield",
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Samite Ministration",
-          "oracle_id": "af669df1-3526-46ca-b90c-19b112b7ba44"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 42,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:one change for a spell or a permanent]",
       "semantic_fragments": [
         "ability:activated"
@@ -3990,7 +3933,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
@@ -4013,7 +3956,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::piles at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no pile choice for each player]",
       "semantic_fragments": [
@@ -4039,7 +3982,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::oneof at abilities[{number}].body.instructions[{number}].then.instructions[{number}].decider [engine:choice of one player from a set on resolution]",
       "semantic_fragments": [
@@ -4062,7 +4005,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].condition.left.countplayers [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -4085,7 +4028,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -4108,35 +4051,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Samite Ministration",
-          "oracle_id": "af669df1-3526-46ca-b90c-19b112b7ba44"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 49,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -4166,7 +4081,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -4417,8 +4332,7 @@
         "objectfilter::allof at abilities[{number}] [engine:no static damage change for this source]",
         "objectref::damage at abilities[{number}].recipients.allof[{number}].not [engine:object of a damage event as an operand of this test]",
         "objectref::recipientobject at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.one [engine:the damaged object at its observer]",
-        "operation::chooseobjects at abilities[{number}].ability.body.instructions[{number}].operation [engine:no damage source choice with these operands]",
-        "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]"
+        "operation::chooseobjects at abilities[{number}].ability.body.instructions[{number}].operation [engine:no damage source choice with these operands]"
       ],
       "likely_primitives": [
         "EffectPrimitive::DealDamage",
@@ -4426,9 +4340,9 @@
         "ProposalKind::Damage"
       ],
       "provisional_route": "A",
-      "blocked_count": 5,
+      "blocked_count": 4,
       "complete_unlock_count": 1,
-      "score": 1505,
+      "score": 1404,
       "blocked_cards": [
         {
           "name": "Harsh Judgment",
@@ -4438,11 +4352,6 @@
         {
           "name": "Protective Sphere",
           "oracle_id": "2037c4bf-bf0d-46ab-8b4b-61d9a50c431e",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Samite Ministration",
-          "oracle_id": "af669df1-3526-46ca-b90c-19b112b7ba44",
           "remaining_blocker_count": 1
         },
         {
@@ -4588,33 +4497,6 @@
       "rank": 6,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token",
-        "replacement:prevention"
-      ],
-      "ability_clauses": [
-        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]"
-      ],
-      "likely_primitives": [
-        "ActionKind::CreatePreventionShield",
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Samite Ministration",
-          "oracle_id": "af669df1-3526-46ca-b90c-19b112b7ba44",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
         "action:damage",
         "replacement:prevention"
       ],
@@ -4640,7 +4522,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "scope:each-player"
