@@ -224,3 +224,14 @@ fn eminence_other_subtype_spell_cost_reduction_lowers() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn spell_cost_reduction_for_toughness_greater_than_power_lowers() {
+    assert_eq!(
+        refusals(
+            "Legendary Creature — Treefolk Druid",
+            "Each creature spell you cast with toughness greater than its power costs {1} less to cast.",
+        ),
+        Vec::<String>::new()
+    );
+}

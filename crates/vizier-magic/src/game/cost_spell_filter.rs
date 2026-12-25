@@ -866,6 +866,20 @@ impl RuntimeQueries for AsCast<'_> {
         if fact == ObjectStateFact::Kicked {
             return self.kicked;
         }
+        if fact == ObjectStateFact::PowerBelowToughness {
+            return Some(
+                self.power
+                    .zip(self.toughness)
+                    .is_some_and(|(power, toughness)| power < toughness),
+            );
+        }
+        if fact == ObjectStateFact::PowerEqualsToughness {
+            return Some(
+                self.power
+                    .zip(self.toughness)
+                    .is_some_and(|(power, toughness)| power == toughness),
+            );
+        }
         (fact == ObjectStateFact::FaceDown).then_some(self.face_down)
     }
     fn object_stack_targets(&self, _: &ObjectReference) -> Option<StackTargets> {

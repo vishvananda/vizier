@@ -211,13 +211,20 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
             Reading::Characteristics => false,
             Reading::FaceDownSpell => *fact == ObjectStateFact::FaceDown,
             // The caster chooses a kicker and a face-down cast before the
-            // total cost (rules 601.2b and 708.4).
-            Reading::Announcement | Reading::RuleAnnouncement => matches!(
-                *fact,
-                ObjectStateFact::HasAdventure
-                    | ObjectStateFact::Kicked
-                    | ObjectStateFact::FaceDown
-            ),
+            // total cost (rules 601.2b and 708.4). A creature spell also has
+            // a power and toughness to compare (rule 208.1).
+            Reading::Announcement | Reading::RuleAnnouncement => {
+                matches!(
+                    *fact,
+                    ObjectStateFact::HasAdventure
+                        | ObjectStateFact::Kicked
+                        | ObjectStateFact::FaceDown
+                ) || (creature
+                    && matches!(
+                        *fact,
+                        ObjectStateFact::PowerBelowToughness | ObjectStateFact::PowerEqualsToughness
+                    ))
+            }
         },
         ObjectPredicate::TargetsPermanent(test) => match reading {
             Reading::Characteristics | Reading::FaceDownSpell => false,
