@@ -1,4 +1,7 @@
 legal;
 $dead.zone = battlefield;
 $created_token_1.zone = battlefield;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+battlefield.objects = [$dead, $created_token_1];
 $drawn.zone = B.hand;

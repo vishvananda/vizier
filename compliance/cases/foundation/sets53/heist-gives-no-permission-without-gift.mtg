@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.sets53.heist_gives_no_permission_without_gift";
+case = "heist gives no permission without gift";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["702.174a", "601.3", "609.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 3 };
+  card oracle "7a0bc265-6b40-48d6-a588-c9624df7d1bc" as $heist { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $drawn; }
+}
+
+actions {
+  A cast $heist choosing { choice 0 = false; target_group 1 = [B]; };
+  A choose for $heist choice 0 = $shock;
+  A cast $shock targeting B;
+}
