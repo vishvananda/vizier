@@ -1699,7 +1699,10 @@ pub(super) fn lower_instruction(
             objects,
             binding,
             body,
-        } => super::object_loop::lower(lowering, scope, instruction, objects, binding, body)
+        } => super::play_grant::to_owners(lowering, scope, instruction)
+            .unwrap_or_else(|| {
+                super::object_loop::lower(lowering, scope, instruction, objects, binding, body)
+            })
             .map(|()| 1),
         ir::Instruction::ForEachPlayer { .. } => {
             if partition_defenders_applies(scope, instruction) {

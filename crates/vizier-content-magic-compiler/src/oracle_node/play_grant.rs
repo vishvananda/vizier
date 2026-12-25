@@ -132,6 +132,7 @@ fn grant(
         terms,
         frequency,
         condition,
+        owner: None,
     };
     emit(lowering, scope, effect, rule, &stated)
 }
@@ -200,9 +201,157 @@ pub(super) fn limited_action(
             terms,
             frequency: PlayFrequency::Total(uses),
             condition,
+            owner: None,
         };
         emit(lowering, scope, effect, rule, &stated)
     })())
+}
+
+/// "For each of those cards, its owner may play it": one permission for each
+/// player over the cards of an earlier exile that the player owns. Every
+/// card gets the permission that a pass over it would give, so the loop over
+/// cards is a loop over players. `None` is another loop.
+pub(super) fn to_owners(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    instruction: &ir::Instruction,
+) -> Option<Lowered<()>> {
+    let ir::Instruction::ForEachObject {
+        objects,
+        binding,
+        body,
+    } = instruction
+    else {
+        return None;
+    };
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::CreateContinuousEffect {
+                    source,
+                    affected:
+                        affected @ ir::EffectSubjects::Players(ir::PlayerSet::One(
+                            ir::PlayerRef::OwnerOf(owned),
+                        )),
+                    changes,
+                    duration,
+                    evaluation,
+                },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let [ir::Change::PlayerRule(rule @ ir::PlayerRule::PlayPermission { .. })] = changes.as_slice()
+    else {
+        return None;
+    };
+    let ir::PlayerRule::PlayPermission { cards, .. } = rule else {
+        return None;
+    };
+    let bound =
+        |named: &ir::ObjectRef| matches!(named, ir::ObjectRef::Bound(id) if id.0 == binding.0);
+    if !bound(owned) || !matches!(cards, ir::ObjectSet::One(card) if bound(card)) {
+        return None;
+    }
+    // The loop is over cards that an instruction put into exile.
+    let moved = narrowed(objects).map_or(objects, |(set, ..)| set);
+    moved_by(moved)?;
+    let effect = Effect {
+        source,
+        affected,
+        changes,
+        duration,
+        evaluation,
+    };
+    Some(owners_grants(lowering, scope, objects, &effect, rule))
+}
+
+fn owners_grants(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+    effect: &Effect<'_>,
+    rule: &ir::PlayerRule,
+) -> Lowered<()> {
+    let ir::PlayerRule::PlayPermission {
+        cards,
+        origins,
+        action,
+        filter,
+        terms,
+        cast_effects,
+        counter_payment,
+    } = rule
+    else {
+        return Err(gap(
+            lowering,
+            rule,
+            "no permission reader for this player rule",
+        ));
+    };
+    if counter_payment.is_some() {
+        return Err(gap(
+            lowering,
+            rule,
+            "counters paid to play under a permission",
+        ));
+    }
+    let (terms, frequency, condition) =
+        grant_terms(terms.as_deref(), cast_effects.as_deref(), false)
+            .map_err(|name| gap(lowering, rule, name))?;
+    // A count of uses is of one grant, not of one for each owner.
+    if frequency != PlayFrequency::Unlimited {
+        return Err(gap(lowering, rule, play_terms::USE_LIMIT));
+    }
+    let moved = lowering.field("objects", |lowering| {
+        objects::lower_objects(lowering, scope, objects)
+    })?;
+    let Objects::Set(moved, _) = moved else {
+        return Err(gap(lowering, rule, "permission for this set of cards"));
+    };
+    let visited = lowering.field("players", |lowering| {
+        players::visited_players(lowering, scope, &ir::PlayerSet::All)
+    })?;
+    players::each_player(
+        scope,
+        visited,
+        players::Timing::TurnOrder,
+        |scope, player| {
+            let owned = scope.emitter.register(ValueType::ObjectSet);
+            scope
+                .emitter
+                .require(vizier_rules::Capability::CandidateSelection);
+            scope.emitter.push(Operation::Select {
+                out: owned,
+                selector: SelectorKind::ObjectsInSetOwnedByPlayer,
+                inputs: vec![moved, player],
+                maximum: MAXIMUM_BOUNDED_ITEMS,
+            });
+            let stated = Stated {
+                cards,
+                origins: Some(&origins.0),
+                action,
+                filter,
+                terms,
+                frequency,
+                condition,
+                owner: Some(Owned {
+                    cards: owned,
+                    player,
+                }),
+            };
+            emit(lowering, scope, effect, rule, &stated)
+        },
+    )
+}
+
+/// The part of a loop over cards that one owner has.
+#[derive(Clone, Copy)]
+struct Owned {
+    cards: Register,
+    player: Register,
 }
 
 /// What a grant states. The origins are absent where the set of cards alone
@@ -215,6 +364,8 @@ struct Stated<'a> {
     terms: PlayTerms,
     frequency: PlayFrequency,
     condition: Option<&'a ir::Condition>,
+    /// The cards and the player, where the grant is one owner's part.
+    owner: Option<Owned>,
 }
 
 fn emit(
@@ -232,6 +383,7 @@ fn emit(
         terms,
         frequency,
         condition,
+        owner,
     } = stated;
     let ir::EffectSubjects::Players(ir::PlayerSet::One(player)) = effect.affected else {
         return Err(gap(lowering, rule, "permission for another set of players"));
@@ -244,7 +396,9 @@ fn emit(
     // only there has its own card there.
     let own = matches!(cards, ir::ObjectSet::One(ir::ObjectRef::Source))
         && lowering.zones.as_deref() == Some(&[crate::AbilityZone::Graveyard]);
-    let source = if own {
+    let source = if let Some(owned) = owner {
+        Source::Fixed { set: owned.cards }
+    } else if own {
         Source::OwnGraveyard
     } else {
         card_source(scope, cards).map_err(|name| gap(lowering, rule, name))?
@@ -349,9 +503,12 @@ fn emit(
         inputs.push(out);
     }
     inputs.push(card_set(lowering, scope, cards, source)?);
-    inputs.push(lowering.field("affected", |lowering| {
-        players::lower_player(lowering, scope, player)
-    })?);
+    inputs.push(match owner {
+        Some(owned) => owned.player,
+        None => lowering.field("affected", |lowering| {
+            players::lower_player(lowering, scope, player)
+        })?,
+    });
     let expiry = scope.emitter.register(ValueType::Duration);
     scope.emitter.push(Operation::ConstDuration {
         out: expiry,
@@ -437,6 +594,8 @@ enum Source {
     /// The arrivals of a face-down exile of this instruction that the
     /// controller may look at.
     Looked { result: u32, set: Register },
+    /// The cards of one owner in a loop over cards of an exile.
+    Fixed { set: Register },
     /// The part that one player owns of the arrivals of an exile of every
     /// player's own cards.
     Own { result: u32, player: Register },
@@ -452,9 +611,11 @@ enum Source {
 impl Source {
     const fn zone(self) -> PlayZone {
         match self {
-            Self::Exiled(_) | Self::Arrived { .. } | Self::Looked { .. } | Self::Own { .. } => {
-                PlayZone::Exile
-            }
+            Self::Exiled(_)
+            | Self::Arrived { .. }
+            | Self::Looked { .. }
+            | Self::Own { .. }
+            | Self::Fixed { .. } => PlayZone::Exile,
             Self::OwnGraveyard | Self::Milled(_) => PlayZone::Graveyard,
             Self::Chosen { zone, .. } => zone,
         }
@@ -724,8 +885,10 @@ fn card_set(
     cards: &ir::ObjectSet,
     source: Source,
 ) -> Lowered<Register> {
-    if let Source::Arrived { set, .. } | Source::Looked { set, .. } | Source::Chosen { set, .. } =
-        source
+    if let Source::Arrived { set, .. }
+    | Source::Looked { set, .. }
+    | Source::Chosen { set, .. }
+    | Source::Fixed { set } = source
     {
         return Ok(set);
     }
@@ -851,6 +1014,15 @@ fn duration(
     }
     if let Some(deadline) = deadline(duration, permitted) {
         return Some(deadline);
+    }
+    // "For as long as it remains exiled" of the card of a pass: the permission
+    // is over that object, which ends it (rule 400.7).
+    if matches!(source, Source::Fixed { .. }) {
+        return matches!(
+            duration,
+            ir::Duration::WhileExiled(ir::ObjectRef::Bound(_)) | ir::Duration::Indefinite
+        )
+        .then_some(DurationKind::Permanent);
     }
     // "For as long as it remains exiled" names the choice or the exile.
     let (Source::Exiled(result)

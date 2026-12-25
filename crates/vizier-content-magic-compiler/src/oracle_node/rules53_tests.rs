@@ -173,3 +173,12 @@ fn each_player_is_permitted_their_own_part_of_an_exile() {
          player may play the card they exiled this way.",
     );
 }
+
+#[test]
+fn a_loop_over_exiled_cards_permits_each_owner() {
+    lowers(
+        "Instant",
+        "Exile target nonland permanent and the top card of your library. For each of those \
+         cards, its owner may play it until the end of their next turn.",
+    );
+}
