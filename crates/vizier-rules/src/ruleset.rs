@@ -672,6 +672,9 @@ pub enum RulesetErrorIr<A> {
     IncompleteNativeContract(u32),
     MissingCapability(CapabilityIr<A>),
     Verification(VerificationError),
+    /// A program arms a delayed or reflexive ability (rules 603.7 and
+    /// 603.12), and its ability links none.
+    UnlinkedFollowUp,
 }
 
 impl<A: ProgramAction> fmt::Display for RulesetErrorIr<A> {
@@ -681,6 +684,9 @@ impl<A: ProgramAction> fmt::Display for RulesetErrorIr<A> {
                 write!(formatter, "unsupported ruleset version {version}")
             }
             Self::InvalidSemantic => formatter.write_str("invalid semantic descriptor"),
+            Self::UnlinkedFollowUp => {
+                formatter.write_str("an ability arms a follow-up ability that it does not link")
+            }
             Self::DuplicateSemantic {
                 namespace,
                 external_id,

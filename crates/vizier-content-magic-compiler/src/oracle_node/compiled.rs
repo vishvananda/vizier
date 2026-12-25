@@ -51,7 +51,43 @@ pub(crate) fn compiled_ability(
     if abilities.iter().any(unlinked_conjure) {
         return Err(RulesetError::InvalidSemantic);
     }
+    if unlinked_follow_up(&abilities) {
+        return Err(RulesetError::UnlinkedFollowUp);
+    }
     Ok(abilities)
+}
+
+/// Whether an ability arms a delayed or reflexive ability that its link group
+/// does not hold. The engine finds the armed ability by that group only.
+fn unlinked_follow_up(abilities: &[CompiledAbility]) -> bool {
+    let arms = |program: &Program| {
+        [
+            vizier_rules::ActionKind::CreateDelayedTriggeredAbility,
+            vizier_rules::ActionKind::ScheduleCancellableProgram,
+        ]
+        .into_iter()
+        .any(|kind| {
+            program
+                .required_capabilities
+                .contains(&vizier_rules::Capability::CoreAction(kind))
+        })
+    };
+    abilities.iter().any(|ability| {
+        let armed = std::iter::once(&ability.program)
+            .chain(ability.modes.iter().map(|mode| &mode.program))
+            .chain(ability.payment_alternate_program.iter())
+            .any(arms);
+        armed
+            && !ability.link.is_some_and(|link| {
+                abilities.iter().any(|other| {
+                    other.link.is_some_and(|child| {
+                        child.group == link.group
+                            && child.role != link.role
+                            && child.role != crate::AbilityLinkRole::LinkedReference
+                    })
+                })
+            })
+    })
 }
 
 fn unlinked_conjure(ability: &CompiledAbility) -> bool {
@@ -684,11 +720,61 @@ fn add_target_grant(role: PartRole, ability: &mut NodeAbility, ordinal: usize) {
 /// links the ability it schedules, which is a definition of the card but
 /// not an intrinsic one (rule 603.7). An internal ability has no text of
 /// its own.
+/// A trigger that waits for any of several events is one ability for each
+/// event. When it arms further abilities, each of those abilities links its
+/// own copy of them, because the engine finds an armed ability by the link
+/// group of the ability that arms it (rules 603.7 and 603.12).
+fn per_event(group: &NodeGroup) -> Option<Vec<NodeGroup>> {
+    let (first, armed) = group.parts.split_first()?;
+    let NodeAbility::Triggered(event) = &first.ability else {
+        return None;
+    };
+    let linked = armed.iter().all(|part| {
+        matches!(
+            part.role,
+            PartRole::Scheduled
+                | PartRole::ScheduledFollowup
+                | PartRole::RandomOutcome
+                | PartRole::CreatedWatch(_)
+        )
+    });
+    if event.trigger.alternatives.is_empty() || armed.is_empty() || !linked {
+        return None;
+    }
+    let specs = std::iter::once(&event.trigger.spec).chain(&event.trigger.alternatives);
+    Some(
+        specs
+            .map(|spec| {
+                let mut one = group.clone();
+                if let Some(NodeAbility::Triggered(event)) =
+                    one.parts.first_mut().map(|part| &mut part.ability)
+                {
+                    event.trigger.spec = spec.clone();
+                    event.trigger.alternatives.clear();
+                }
+                one
+            })
+            .collect(),
+    )
+}
+
 fn group_abilities(
     printed: &Printed,
     group: NodeGroup,
     ruleset: &Ruleset,
 ) -> Result<Vec<CompiledAbility>, RulesetError> {
+    if let Some(events) = per_event(&group) {
+        let mut compiled = Vec::new();
+        for (number, one) in (0_u32..).zip(events) {
+            // A group of its own for each event, which no printed clause has.
+            let printed = Printed {
+                link_group: printed.link_group ^ (number << 24),
+                ..printed.clone()
+            };
+            compiled.extend(group_abilities(&printed, one, ruleset)?);
+        }
+        return Ok(compiled);
+    }
     let ordinal = u32::try_from(printed.ordinal).expect("ability ordinal fits u32");
     // Several instances can share a printed line. Each creates a
     // separate delayed trigger and must link only its own payload.

@@ -167,3 +167,30 @@ fn a_gift_and_a_discover_have_observers() {
         assert!(!refusals("Creature — Human", text).is_empty(), "{text}");
     }
 }
+
+#[test]
+fn each_event_of_a_trigger_links_its_own_follow_up() {
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-00000000e531", "name": "Two Events",
+        "layout": "normal", "mana_cost": "{1}", "type_line": "Creature — Human",
+        "power": "1", "toughness": "1", "keywords": [],
+        "oracle_text": "When this creature enters or dies, you may pay {1}. When you do, draw a card.",
+    }))
+    .unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let card = crate::OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile_with_path(&source, &rules)
+        .1
+        .unwrap();
+    let groups = |role| {
+        card.abilities
+            .iter()
+            .filter_map(|ability| ability.link.filter(|link| link.role == role))
+            .map(|link| link.group)
+            .gather::<std::collections::BTreeSet<_>>()
+    };
+    let parents = groups(crate::AbilityLinkRole::LinkedReference);
+    assert_eq!(parents.len(), 2, "{parents:?}");
+    assert_eq!(parents, groups(vizier_content_magic::REFLEXIVE_LINK_ROLE));
+}
