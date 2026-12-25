@@ -740,6 +740,11 @@ impl CanonicalEncode for EvaluatedProposal {
                 if let Some(x) = creation.creation_x {
                     hash.i64(x);
                 }
+                // Present only for two numbers, so other hashes stay.
+                if let Some(toughness) = creation.creation_toughness {
+                    hash.tag(1);
+                    hash.i64(toughness);
+                }
                 hash.u32(creation.controller.0);
                 hash.u32(u32::from(creation.count));
                 hash.bool(creation.tapped);

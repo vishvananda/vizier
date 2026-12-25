@@ -176,7 +176,11 @@ fn hash_card_substrate<H: StateHasher>(hash: &mut H, value: &CardSubstrate) {
             creation_x,
         } => {
             // A created size has its own tag, so other tokens hash as before.
-            hash.tag(if creation_x.is_some() { 4 } else { 2 });
+            hash.tag(match creation_x.as_deref() {
+                None => 2,
+                Some(size) if size.toughness.is_none() => 4,
+                Some(_) => 6,
+            });
             hash.u32(definition.index());
             hash.u32(owner.0);
             hash_object_reference(hash, created_by);
@@ -184,8 +188,11 @@ fn hash_card_substrate<H: StateHasher>(hash: &mut H, value: &CardSubstrate) {
             if let Some(colors) = creation_colors {
                 hash.tag(colors.bits());
             }
-            if let Some(value) = creation_x {
-                hash.i64(**value);
+            if let Some(size) = creation_x.as_deref() {
+                hash.i64(size.x);
+                if let Some(toughness) = size.toughness {
+                    hash.i64(toughness);
+                }
             }
         }
         CardSubstrate::Virtual {

@@ -47,6 +47,7 @@ impl Group {
                 definition,
                 creation_colors: None,
                 creation_x,
+                creation_toughness,
                 controller,
                 count,
                 tapped,
@@ -54,6 +55,7 @@ impl Group {
             } => EvaluatedProposal::CreateToken(EvaluatedTokenCreation {
                 definition,
                 creation_x,
+                creation_toughness,
                 controller,
                 count,
                 tapped,
@@ -190,6 +192,7 @@ fn scalar_effect(proposal: &EvaluatedProposal) -> Result<ProgramEffect, Evaluati
             definition: creation.definition,
             creation_colors: None,
             creation_x: creation.creation_x,
+            creation_toughness: creation.creation_toughness,
             controller: creation.controller,
             count: creation.count,
             tapped: creation.tapped,

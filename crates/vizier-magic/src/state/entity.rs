@@ -230,6 +230,15 @@ pub struct CardLikeRepresentation<
     pub copy: Option<Box<CopyState<O, T>>>,
 }
 
+/// The numbers that a creating instruction gave a token (rule 111.3).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct CreationSize {
+    /// The X of the definition's numbers, and so the power.
+    pub x: i64,
+    /// The toughness, where it is another number than `x`.
+    pub toughness: Option<i64>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CardSubstrate<O = ObjectReference, C = CardComponentId, E = EventSeq, T = Timestamp> {
     /// Ephemeral cost-query witness for an observed face-down occurrence.
@@ -252,7 +261,7 @@ pub enum CardSubstrate<O = ObjectReference, C = CardComponentId, E = EventSeq, T
         /// The X of the definition's power and toughness, given when the
         /// token was created (111.3). It is part of its copiable values.
         /// Boxed so `CardSubstrate` stays 32 bytes for ordinary cards.
-        creation_x: Option<Box<i64>>,
+        creation_x: Option<Box<CreationSize>>,
     },
     Virtual {
         definition: CardDefId,

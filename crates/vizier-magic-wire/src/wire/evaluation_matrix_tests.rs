@@ -281,6 +281,7 @@ fn continuation() -> EvaluationContinuation {
         effects: vec![EvaluatedProposal::CreateToken(EvaluatedTokenCreation {
             definition: vizier_content_magic::TokenDefId::from_index(1),
             creation_x: Some(-1),
+            creation_toughness: Some(4),
             controller: PlayerId(2),
             count: 3,
             tapped: true,

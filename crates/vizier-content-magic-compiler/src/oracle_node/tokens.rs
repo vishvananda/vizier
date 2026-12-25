@@ -262,7 +262,8 @@ struct Batch {
     definition: vizier_rules::Register,
     /// `None` is the amount that the tally holds for each player.
     count: Option<vizier_rules::Register>,
-    size: Option<vizier_rules::Register>,
+    /// The given number, and the toughness where it is another one.
+    size: Option<(vizier_rules::Register, Option<vizier_rules::Register>)>,
 }
 
 fn batches(
@@ -404,7 +405,10 @@ fn batches(
                     for value in flags.into_iter().take(used) {
                         inputs.push(constant(scope, value));
                     }
-                    inputs.extend(batch.size);
+                    if let Some((size, toughness)) = batch.size {
+                        inputs.push(size);
+                        inputs.extend(toughness);
+                    }
                 }
                 // Tokens of several players or recipes are not one
                 // receipt's set. Neither are those of one player's part of a
@@ -567,19 +571,18 @@ fn tallied_recipe(
     Ok(definition)
 }
 
-/// The value that fixes a token's power and toughness, read once as the
+/// The values that fix a token's power and toughness, each read once as the
 /// tokens are created (111.3, 608.2h). A negative value stays as it is.
 fn given_size(
     lowering: &mut Lowering,
     scope: &mut Scope,
     token: &ir::TokenSpec,
-) -> Lowered<vizier_rules::Register> {
-    let value = token
+) -> Lowered<(vizier_rules::Register, Option<vizier_rules::Register>)> {
+    let size = token
         .definition()
         .and_then(|definition| definition.power_toughness.as_ref())
-        .and_then(|(power, toughness)| created::size(power, toughness))
-        .and_then(|size| size.value);
-    let Some(value) = value else {
+        .and_then(|(power, toughness)| created::size(power, toughness));
+    let Some((value, toughness)) = size.and_then(|size| Some((size.value?, size.toughness))) else {
         return Err(lowering.refuse(
             "TokenRecipe",
             &token.recipe,
@@ -587,7 +590,11 @@ fn given_size(
         ));
     };
     lowering.field("power_toughness", |lowering| {
-        values::lower_int(lowering, scope, value)
+        let power = values::lower_int(lowering, scope, value)?;
+        let toughness = toughness
+            .map(|toughness| values::lower_int(lowering, scope, toughness))
+            .transpose()?;
+        Ok((power, toughness))
     })
 }
 

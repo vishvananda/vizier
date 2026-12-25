@@ -53,6 +53,7 @@ pub(super) fn plan(
         definition: *definition,
         creation_colors: None,
         creation_x: None,
+        creation_toughness: None,
         controller: *controller,
         count: *count,
         tapped: attacking,

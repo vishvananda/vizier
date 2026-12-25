@@ -534,3 +534,13 @@ fn an_excepting_protection_names_the_attachments_that_stay() {
          remove Auras.",
     );
 }
+
+#[test]
+fn a_token_takes_a_power_and_another_toughness_as_it_is_created() {
+    accepts(
+        "Sorcery",
+        "Exile target creature card from your graveyard. Create a black Zombie creature token. \
+         Its power is equal to that card's power and its toughness is equal to that card's \
+         toughness.",
+    );
+}

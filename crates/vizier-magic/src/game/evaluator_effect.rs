@@ -1211,6 +1211,8 @@ pub(in crate::game) enum ProgramEffect {
         /// The X of a token definition whose power or toughness is given
         /// when the token is created (111.3, 111.4).
         creation_x: Option<i64>,
+        /// The toughness, where it is another number than `creation_x`.
+        creation_toughness: Option<i64>,
         controller: PlayerId,
         count: u16,
         tapped: bool,

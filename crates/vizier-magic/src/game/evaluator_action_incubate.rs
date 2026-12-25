@@ -43,6 +43,7 @@ pub(super) fn evaluate_separately(
             definition: super::super::token_definition_value(registers, definition.index)?,
             creation_colors: None,
             creation_x: None,
+            creation_toughness: None,
             controller: player_value(registers, controller.index)?,
             count: 1,
             attacking: crate::game::evaluator::TokenAttack::Not,

@@ -26,7 +26,7 @@ use super::{
 use crate::state::{
     CardComponentState, CardLikeRepresentation, CardSubstrate, CastMethod, ComponentArrangement,
     ComponentOrigin, CopiableValues, CopyState, CostAdjustment, CostAlternative, CostComponent,
-    CostComponentKind, CostMinimum, CostStage, CurrentCharacteristics, DamageState,
+    CostComponentKind, CostMinimum, CostStage, CreationSize, CurrentCharacteristics, DamageState,
     DivisionAssignment, LastKnownState, LockedCost, ManaExpiry, ManaKind, ManaRequirement,
     ManaUnit, ObjectProvenance, ObjectRole, ObjectState, OwnerBindingState, Payment, PaymentRecord,
     PermanentState, RelationEndpoint, RelationKind, RelationSnapshot, RelationState,
@@ -221,7 +221,8 @@ fn encode_card_substrate(value: &CardSubstrate) -> wire::CardSubstrate {
             owner: Some(encode_player(*owner)),
             created_by: Some(encode_reference(created_by)),
             creation_color_bits: creation_colors.map(|colors| u32::from(colors.bits())),
-            creation_x: creation_x.as_deref().copied(),
+            creation_x: creation_x.as_deref().map(|size| size.x),
+            creation_toughness: creation_x.as_deref().and_then(|size| size.toughness),
         }),
         CardSubstrate::Virtual {
             definition,
@@ -265,7 +266,16 @@ fn decode_card_substrate(value: wire::CardSubstrate) -> Result<CardSubstrate, Wi
                 .creation_color_bits
                 .map(decode_color_set)
                 .transpose()?,
-            creation_x: value.creation_x.map(Box::new),
+            creation_x: match (value.creation_x, value.creation_toughness) {
+                (Some(x), toughness) => Some(Box::new(CreationSize { x, toughness })),
+                (None, None) => None,
+                (None, Some(_)) => {
+                    return Err(WireError::new(
+                        super::WireErrorKind::InvalidDomain,
+                        "token.creation_toughness",
+                    ));
+                }
+            },
         }),
         Kind::VirtualObject(value) => Ok(CardSubstrate::Virtual {
             definition: decode_card_id(value.definition, "virtual.definition")?,

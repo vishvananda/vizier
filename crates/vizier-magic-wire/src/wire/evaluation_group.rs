@@ -94,6 +94,7 @@ fn encode_proposal(value: &EvaluatedProposal) -> private::EvaluatedProposal {
                 Kind::TokenCreation(private::EvaluatedTokenCreation {
                     definition: creation.definition.index(),
                     creation_x: creation.creation_x,
+                    creation_toughness: creation.creation_toughness,
                     controller: Some(encode_player(creation.controller)),
                     count: u32::from(creation.count),
                     tapped: creation.tapped,
@@ -160,6 +161,7 @@ fn decode_proposal(value: private::EvaluatedProposal) -> Result<EvaluatedProposa
         Kind::TokenCreation(value) => EvaluatedProposal::CreateToken(EvaluatedTokenCreation {
             definition: vizier_content_magic::TokenDefId::from_index(value.definition),
             creation_x: value.creation_x,
+            creation_toughness: value.creation_toughness,
             controller: decode_player(required(value.controller, "evaluation.token.controller")?),
             count: index16(value.count)?,
             tapped: value.tapped,

@@ -304,6 +304,7 @@ message TokenSubstrate {
   optional uint32 creation_color_bits = 4;
   // The X of the definition's power and toughness, given at creation (CR 111.3).
   optional sint64 creation_x = 5;
+  optional sint64 creation_toughness = 130;
 }
 
 message VirtualSubstrate {

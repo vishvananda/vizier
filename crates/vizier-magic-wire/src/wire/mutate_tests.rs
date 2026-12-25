@@ -35,7 +35,10 @@ pub(super) fn mutation_components_and_event_round_trip() {
             )
             .expect("blue token"),
         ),
-        creation_x: Some(Box::new(-3)),
+        creation_x: Some(Box::new(vizier_magic::state::CreationSize {
+            x: -3,
+            toughness: Some(5),
+        })),
     };
     let mut merged = card.clone();
     merged.substrate = CardSubstrate::Components {

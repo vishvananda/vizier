@@ -334,6 +334,7 @@ pub(super) fn plan_effect(
             definition,
             creation_colors,
             creation_x,
+            creation_toughness,
             controller,
             count,
             tapped,
@@ -350,7 +351,12 @@ pub(super) fn plan_effect(
                         } = &mut card.substrate
                     {
                         *colors = *creation_colors;
-                        *x = creation_x.map(Box::new);
+                        *x = creation_x.map(|x| {
+                            Box::new(crate::state::CreationSize {
+                                x,
+                                toughness: *creation_toughness,
+                            })
+                        });
                     }
                     if *tapped
                         && let crate::state::ObjectRole::Permanent(permanent) = &object.role

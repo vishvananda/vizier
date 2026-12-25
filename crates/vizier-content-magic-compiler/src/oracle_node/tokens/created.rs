@@ -16,14 +16,16 @@ pub(in crate::oracle_node) struct Size<'a> {
     pub given: [bool; 2],
     /// The expression of the given numbers.
     pub value: Option<&'a ir::Expr>,
+    /// The expression of the toughness, where both numbers are given and
+    /// the two differ.
+    pub toughness: Option<&'a ir::Expr>,
 }
 
-/// One proposal input carries one value, so two numbers that need two
-/// different expressions have no lowering.
 pub(in crate::oracle_node) fn size<'a>(
     power: &'a ir::Expr,
     toughness: &'a ir::Expr,
 ) -> Option<Size<'a>> {
+    let mut second = None;
     let (printed, given, value) = if let ir::Expr::Constant(power) = power {
         if let ir::Expr::Constant(toughness) = toughness {
             ([*power, *toughness], [false, false], None)
@@ -32,15 +34,17 @@ pub(in crate::oracle_node) fn size<'a>(
         }
     } else if let ir::Expr::Constant(toughness) = toughness {
         ([0, *toughness], [true, false], Some(power))
-    } else if serde_json::to_value(power).ok()? == serde_json::to_value(toughness).ok()? {
-        ([0, 0], [true, true], Some(power))
     } else {
-        return None;
+        if serde_json::to_value(power).ok()? != serde_json::to_value(toughness).ok()? {
+            second = Some(toughness);
+        }
+        ([0, 0], [true, true], Some(power))
     };
     Some(Size {
         printed,
         given,
         value,
+        toughness: second,
     })
 }
 

@@ -1588,6 +1588,7 @@ message EvaluatedLifeChange { vizier.core.v1.PlayerId player = 1; sint64 amount 
 message EvaluatedTokenCreation {
   uint32 definition = 1;
   optional sint64 creation_x = 2;
+  optional sint64 creation_toughness = 130;
   vizier.core.v1.PlayerId controller = 3;
   uint32 count = 4;
   bool tapped = 5;

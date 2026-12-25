@@ -38,6 +38,8 @@ pub struct EvaluatedTokenCreation {
     /// The X of a token definition whose power or toughness is given when the
     /// token is created (111.3, 111.4).
     pub creation_x: Option<i64>,
+    /// The toughness, where it is another number than `creation_x`.
+    pub creation_toughness: Option<i64>,
     pub controller: PlayerId,
     pub count: u16,
     pub tapped: bool,

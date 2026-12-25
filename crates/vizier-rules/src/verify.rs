@@ -2196,6 +2196,24 @@ fn proposal_signature<A: ProgramAction>(
         capabilities.insert(Capability::CreateTokenProposal);
         return Ok(());
     }
+    // A seventh input is a toughness that differs from the sixth.
+    if kind == ProposalKind::CreateToken && inputs.len() == 7 {
+        require_inputs(
+            inputs,
+            &[
+                ValueType::Definition,
+                ValueType::Player,
+                ValueType::Int,
+                ValueType::Bool,
+                ValueType::Bool,
+                ValueType::Int,
+                ValueType::Int,
+            ],
+            registers,
+        )?;
+        capabilities.insert(Capability::CreateTokenProposal);
+        return Ok(());
+    }
     // The sixth input is the power and toughness a token is created with.
     if kind == ProposalKind::CreateToken && inputs.len() == 6 {
         require_inputs(

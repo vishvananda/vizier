@@ -57,6 +57,11 @@ pub(super) fn evaluate(
         creation_x: size
             .map(|value| int_value(registers, value.index))
             .transpose()?,
+        // A seventh input is a toughness that differs from the sixth.
+        creation_toughness: size
+            .and(inputs.get(6))
+            .map(|value| int_value(registers, value.index))
+            .transpose()?,
         controller: player_value(registers, player.index)?,
         count,
         attacking,

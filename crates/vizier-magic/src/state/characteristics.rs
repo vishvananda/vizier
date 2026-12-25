@@ -736,8 +736,13 @@ fn values_for_card_like(
             ..
         } => {
             let orientation = card_like.face.orientation;
-            let creation_x = creation_x.as_deref().copied().map(CheckedI64::new);
+            let size = creation_x.as_deref().copied();
+            let creation_x = size.map(|size| CheckedI64::new(size.x));
             let mut values = values_for_token(catalog, *definition, orientation, creation_x)?;
+            // Both numbers are copiable values (rule 707.2).
+            if let Some(toughness) = size.and_then(|size| size.toughness) {
+                values.toughness = Some(CheckedI64::new(toughness));
+            }
             if orientation == super::FaceOrientation::Normal
                 && let Some(colors) = creation_colors
             {

@@ -1848,7 +1848,8 @@ fn evaluate_creation(
             [definition, player, count]
             | [definition, player, count, _]
             | [definition, player, count, _, _]
-            | [definition, player, count, _, _, _],
+            | [definition, player, count, _, _, _]
+            | [definition, player, count, _, _, _, _],
         ) => {
             effects.push(token_creation::evaluate(
                 registers,
