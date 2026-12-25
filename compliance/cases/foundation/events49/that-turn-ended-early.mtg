@@ -1,0 +1,56 @@
+compliance = 5;
+id = "foundation.events49.that_turn_ended_early";
+case = "Final Fortune never fires when its extra turn ends before the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:7", "turn", "persistence:events49-that-turn-ended-early"];
+covers = ["500.7", "603.7b", "724.1"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn { number = 2; active = A; phase = postcombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8d0adc5c-3fdd-4e22-b783-5651f8e57b65" as $fortune { owner = A; zone = hand; }
+  card oracle "79d46e09-2548-440f-9c02-3c3dc39a0cd1" as $sundial { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_a0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_a2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_a3; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b3; }
+
+}
+
+actions {
+  A cast $fortune;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $sundial ability printed 1;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+
+}
