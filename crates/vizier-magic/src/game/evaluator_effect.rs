@@ -1020,6 +1020,11 @@ pub(in crate::game) enum ProgramEffect {
     CopyResolvingSpell {
         copier: PlayerId,
     },
+    /// The controller copies the spell and an opponent of that player copies
+    /// it too (rule 702.144a).
+    DemonstrateCopy {
+        source: ObjectReference,
+    },
     CopyTargetSpell {
         target: TargetRef,
         replace_colors: bool,

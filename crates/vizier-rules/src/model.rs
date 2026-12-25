@@ -911,6 +911,9 @@ tagged_kinds! {
         /// recipient gets one; then the named recipients and the exceptions.
         CopyStackObjectForEach = 672 => effect_action_contract::contract(kind),
         CopyResolvingSpell = 673 => effect_action_contract::contract(kind),
+        /// Demonstrate (rule 702.144a): a copy of the spell for its
+        /// controller, then one for an opponent of that player.
+        DemonstrateCopy = 987 => effect_action_contract::contract(kind),
         SearchBasicLandToBattlefield = 165 => effect_action_contract::contract(kind),
         Ascend = 166 => ascend_action_contract::contract(),
         Populate = 167 => effect_action_contract::contract(kind),

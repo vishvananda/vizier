@@ -17,7 +17,7 @@ use crate::state::{
 
 pub(super) struct CopyContext {
     controller: PlayerId,
-    target: ObjectReference,
+    pub(super) target: ObjectReference,
     count: u16,
     is_ability: bool,
     payload: CopyPayload,
@@ -70,6 +70,15 @@ pub(super) fn resolve_ability(
     {
         return Some(super::copy_spell_each::resolve(
             engine, meta, object, request, true,
+        ));
+    }
+    if let [ProgramEffect::DemonstrateCopy { source }] = effects {
+        return Some(super::demonstrate_copy::resolve(
+            engine,
+            meta,
+            object,
+            ability.controller,
+            source,
         ));
     }
     let beside = split_ability_effects(effects)?;
@@ -243,6 +252,19 @@ pub(super) fn current_target_context(
         return Some((context.groups, context.base_choices));
     }
     let (controller, effect, is_ability) = resolving_effect(engine, stack_object)?;
+    if let ProgramEffect::DemonstrateCopy { source } = &effect {
+        let player = engine
+            .in_flight
+            .as_ref()
+            .map_or(controller, |cursor| cursor.decision_player);
+        return super::demonstrate_copy::target_context(
+            engine,
+            stack_object,
+            controller,
+            source,
+            player,
+        );
+    }
     if let Some(request) = each_request(controller, &effect) {
         return super::copy_spell_each::target_context(engine, request);
     }
@@ -268,6 +290,17 @@ pub(super) fn finish_suspended(
     let Some((controller, effect, is_ability)) = resolving_effect(engine, stack_object) else {
         return faulted(EngineFault::ProgramEvaluation);
     };
+    if let ProgramEffect::DemonstrateCopy { source } = &effect {
+        return super::demonstrate_copy::finish(
+            engine,
+            meta,
+            stack_object,
+            controller,
+            source,
+            decision_player,
+            selected,
+        );
+    }
     if let Some(request) = each_request(controller, &effect) {
         return super::copy_spell_each::finish(engine, meta, stack_object, request, selected);
     }
@@ -334,6 +367,7 @@ fn split_ability_effects(effects: &[ProgramEffect]) -> Option<BesideCopy<'_>> {
             ProgramEffect::CopyStackObject { .. }
                 | ProgramEffect::CopyTargetSpell { .. }
                 | ProgramEffect::CopyStackObjectForEach { .. }
+                | ProgramEffect::DemonstrateCopy { .. }
         ) {
             if copy.replace(effect).is_some() {
                 return None;
@@ -1002,7 +1036,7 @@ pub(super) fn context_for_source(
     })
 }
 
-fn copy_choices(
+pub(super) fn copy_choices(
     context: &CopyContext,
     selected: Option<&StackChoices>,
     index: usize,

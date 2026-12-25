@@ -394,6 +394,7 @@ mod deathtouch_foundation_tests;
 mod deathtouch_tests;
 mod delayed_destruction;
 mod delayed_free_cast;
+mod demonstrate_copy;
 mod described_subjects;
 mod designation_expiration;
 mod destruction_count_damage;

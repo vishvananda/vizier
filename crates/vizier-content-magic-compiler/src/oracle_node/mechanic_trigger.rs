@@ -1973,6 +1973,47 @@ fn exalted(
     ))
 }
 
+/// Rule 702.144a: demonstrate. When the spell is cast, its controller may
+/// copy it; if they do, an opponent copies it too.
+pub(super) fn demonstrate() -> Lowered<NodeAbility> {
+    let spell = reg(0, ValueType::Object);
+    let program = resolution(
+        vec![spell],
+        Vec::new(),
+        &[
+            Capability::ZoneMoveProposal,
+            Capability::CoreAction(ActionKind::DemonstrateCopy),
+        ],
+        vec![
+            Operation::ApplyAction {
+                kind: ActionKind::DemonstrateCopy,
+                inputs: vec![spell],
+                continuation_slot: None,
+                item_bound: 1,
+            },
+            Operation::Return,
+        ],
+    );
+    let mut trigger = spec(TriggerEventKind::SpellCast, TriggerSubject::Source);
+    trigger.controller_scope = TriggerControllerScope::SourceController;
+    Ok(mechanic(
+        Some("Demonstrate"),
+        vec![triggered_part(
+            optional_resolution(triggered(
+                trigger,
+                Vec::new(),
+                program,
+                Vec::new(),
+                Some(vec![AbilityZone::Stack]),
+            )),
+            Vec::new(),
+            None,
+            "keyword.demonstrate",
+            "keyword.demonstrate",
+        )],
+    ))
+}
+
 /// A copy of the spell that cast it, as the casting trigger resolves.
 fn copy_program(count: Option<i64>) -> Program {
     let spell = reg(0, ValueType::Object);

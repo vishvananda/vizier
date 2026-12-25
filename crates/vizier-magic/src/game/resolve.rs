@@ -508,7 +508,8 @@ impl MagicEngine {
             decision_player,
             selected_choices.as_ref(),
         );
-        if !outcome.accepted_boundary() {
+        // A choice of an opponent changes nothing before the next question.
+        if !outcome.accepted_boundary() && !matches!(outcome, MagicOutcome::Suspended(_)) {
             self.in_flight = suspended;
         }
         self.record_resumed_outcome(key, meta, command.clone(), outcome)
@@ -1358,6 +1359,7 @@ impl MagicEngine {
                 | ProgramEffect::CopyTargetSpell { .. }
                 | ProgramEffect::CopyStackObjectForEach { .. }
                 | ProgramEffect::CopyResolvingSpell { .. }
+                | ProgramEffect::DemonstrateCopy { .. }
                 | ProgramEffect::BecomeCopyOfTarget { .. }
                 | ProgramEffect::PartitionDefendersAndRestrictBlocks
                 | ProgramEffect::ControlPlayerToPlayChosenHandCard { .. }

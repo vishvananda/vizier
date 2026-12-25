@@ -408,6 +408,7 @@ pub(super) fn executable_keyword(keyword: &str, ability: &CompiledAbility) -> bo
         "keyword.dethrone" => "Dethrone",
         "keyword.training" => "Training",
         "keyword.casualty" => "Casualty",
+        "keyword.demonstrate" => "Demonstrate",
         "keyword.conspire" => "Conspire",
         "card_flow.transmute" => "Transmute",
         "card_flow.transfigure" => "Transfigure",

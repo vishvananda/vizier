@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.rules53.demonstrate_no_targets";
+case = "Copies of a spell with no target need no question and each player performs their own copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["demonstrate", "copy", "boundary:recipient-root-order"];
+covers = ["702.144a", "707.10", "608.3f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  card oracle "0ab9539d-3461-4936-95cd-4c229308c4a4" as $spell { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $n0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $n1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $n2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $n3; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $k0; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $k1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $k2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $k3; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = true;
+  A pass priority;
+  B pass priority;
+  B choose for $spell choice 0 = [$b1];
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = [$a1];
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = [$a2];
+}

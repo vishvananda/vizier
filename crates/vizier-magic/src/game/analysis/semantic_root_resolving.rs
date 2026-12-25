@@ -130,19 +130,22 @@ fn install_live(
     }];
     if !above.is_empty() {
         use crate::game::resolution_evaluation::exile_play;
-        let source = graph
-            .draw_cast_source
-            .as_ref()
-            .filter(|source| source.source == handle && !source.copied && graph.pending)
-            .ok_or(SimulationError::InvalidObservation)?;
         let above = above
             .iter()
             .map(|entry| binder.objects.get(&entry.object).copied())
             .collect::<Option<Vec<_>>>()
             .ok_or(SimulationError::InvalidObservation)?;
-        if graph.priority != crate::SemanticPriorityState::Unavailable
-            || !(exile_play::proves_suspended_casts(engine, object, source.player, &above)
-                || exile_play::proves_offered_casts(engine, object, source.player, &above))
+        let casts = graph
+            .draw_cast_source
+            .as_ref()
+            .filter(|source| source.source == handle && !source.copied)
+            .is_some_and(|source| {
+                exile_play::proves_suspended_casts(engine, object, source.player, &above)
+                    || exile_play::proves_offered_casts(engine, object, source.player, &above)
+            });
+        if !graph.pending
+            || graph.priority != crate::SemanticPriorityState::Unavailable
+            || !(casts || crate::game::demonstrate_copy::proves_own_copy(engine, object, &above))
         {
             return Err(SimulationError::InvalidObservation);
         }

@@ -2,7 +2,7 @@
 use super::super::token_definition_value;
 use super::{
     ActionKind, ColorSet, EvaluationError, ProgramEffect, Register, RegisterFile, bool_value,
-    copy_base_stats, int_value, player_value, spell_copies, target_value,
+    copy_base_stats, int_value, object_value, player_value, spell_copies, target_value,
 };
 pub(super) const fn is_copy_action(kind: ActionKind) -> bool {
     matches!(
@@ -15,6 +15,7 @@ pub(super) const fn is_copy_action(kind: ActionKind) -> bool {
             | ActionKind::CopyTargetSpell
             | ActionKind::CopyStackObjectForEach
             | ActionKind::CopyResolvingSpell
+            | ActionKind::DemonstrateCopy
             | ActionKind::MayBecomeCopyOfTarget
     )
 }
@@ -42,6 +43,11 @@ pub(super) fn evaluate_copy(
         return spell_copies::evaluate_for_each(inputs, registers, effects);
     }
     match (kind, inputs) {
+        (ActionKind::DemonstrateCopy, [source]) => {
+            effects.push(ProgramEffect::DemonstrateCopy {
+                source: object_value(registers, source.index)?.clone(),
+            });
+        }
         (ActionKind::CopyResolvingSpell, [copier]) => {
             effects.push(ProgramEffect::CopyResolvingSpell {
                 copier: player_value(registers, copier.index)?,

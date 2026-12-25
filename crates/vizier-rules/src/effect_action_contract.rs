@@ -138,6 +138,18 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
             allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
             ..copy_source_spell()
         },
+        // The keyword resolves this one instruction. The program holds no
+        // decision: the choice to copy is the trigger's "may" (rule 603.5),
+        // and the copy asks for the new targets and the opponent.
+        ActionKind::DemonstrateCopy => ActionContract {
+            inputs: &[ValueType::Object],
+            required_capabilities: &[super::Capability::ZoneMoveProposal],
+            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+            visibility: ActionVisibility::Public,
+            suspension: ActionSuspension::Never,
+            base_work: 2,
+            per_item_work: 1,
+        },
         // The evaluator does not pause here: the choice of new targets for the
         // copy follows the whole program.
         ActionKind::CopyResolvingSpell => ActionContract {

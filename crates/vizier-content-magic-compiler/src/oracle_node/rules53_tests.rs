@@ -229,3 +229,8 @@ fn a_cast_spell_gains_an_entry_ability() {
         NodeCapability::Engine("granted ability on a set that is not of fixed permanents"),
     );
 }
+
+#[test]
+fn demonstrate_is_a_cast_trigger_of_its_spell() {
+    lowers("Sorcery", "Demonstrate\nDestroy target nonland permanent.");
+}

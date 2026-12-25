@@ -481,6 +481,7 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
     if [
         ActionKind::CopyStackObject,
         ActionKind::CopyStackObjectForEach,
+        ActionKind::DemonstrateCopy,
     ]
     .into_iter()
     .any(|kind| {

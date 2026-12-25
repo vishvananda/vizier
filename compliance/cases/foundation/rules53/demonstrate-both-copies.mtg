@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.rules53.demonstrate_both_copies";
+case = "The controller and an opponent each copy the spell, choose new targets, and the copy of the opponent resolves first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["demonstrate", "copy", "boundary:recipient-root-order", "persistence:demonstrate-own-targets"];
+covers = ["702.144a", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  card oracle "bcd3e6a1-7b76-408d-9236-3791c3e1064a" as $spell { owner = A; zone = A.hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell targeting $first hold;
+  A pass priority;
+  B pass priority;
+  A choose for $spell choice 0 = true;
+  checkpoint;
+  A choose for $spell choice 0 = $second;
+  checkpoint;
+  B choose for $spell choice 0 = $mine;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

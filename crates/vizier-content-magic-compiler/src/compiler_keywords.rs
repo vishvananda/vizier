@@ -360,6 +360,7 @@ pub(super) fn supported_source_keyword(keyword: &str) -> bool {
                 | "Detain"
                 | "Amplify"
                 | "Devour"
+                | "Demonstrate"
                 | "Double team"
                 | "Spell mastery"
                 | "Dredge"

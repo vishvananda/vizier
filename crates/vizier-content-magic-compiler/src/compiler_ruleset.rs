@@ -317,6 +317,7 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
         // The stable base does not grow: the linker adds an action to a pack
         // only when a card of the pack requires it.
         builder.provide_capability(Capability::CoreAction(ActionKind::CopyStackObjectForEach));
+        builder.provide_capability(Capability::CoreAction(ActionKind::DemonstrateCopy));
         builder.provide_capability(Capability::CoreAction(
             ActionKind::CreateCopiesForEachOpponent,
         ));
