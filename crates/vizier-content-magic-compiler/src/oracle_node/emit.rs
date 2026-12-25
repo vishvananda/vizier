@@ -911,7 +911,9 @@ impl Emitter {
 
     fn changes_in_place(&self, damage: bool) -> bool {
         fn in_place(operation: &Operation, damage: bool) -> bool {
-            if let Operation::ForEach { operations, .. } = operation {
+            if let Operation::ForEach { operations, .. }
+            | Operation::Simultaneous { operations, .. } = operation
+            {
                 return operations.iter().all(|inner| in_place(inner, damage));
             }
             if let Operation::If {

@@ -186,6 +186,7 @@ fn create(
             "created trigger until end of combat outside an attack trigger",
         ));
     }
+    let departure = watches_departures(&event);
     let departed = take_watched_object(&mut event);
     let damaged = take_damage_object(&mut event);
     let attacker = take_attacker(&mut event);
@@ -196,7 +197,10 @@ fn create(
         .or(attacker);
     let damage = matches!(event, ir::EventSpec::Damage(_));
     let one_object = named.is_some() || dealers.is_some();
-    let unchanged = check_creation(lowering, scope, operation, one_object, damage)?;
+    // Damage moves no permanent before the resolution ends, so a watcher of
+    // departures can follow it as a watcher of one object does (rule 704.3).
+    let keeps = one_object || departure;
+    let unchanged = check_creation(lowering, scope, operation, keeps, damage)?;
     // A watcher that fires once stands for the whole set (rule 603.7b).
     if once && dealers.is_some() {
         return Err(refuse(
@@ -389,6 +393,20 @@ struct Departed {
     alone: bool,
 }
 
+/// Whether the event is a permanent that leaves the battlefield.
+fn watches_departures(event: &ir::EventSpec) -> bool {
+    matches!(
+        event,
+        ir::EventSpec::ZoneChange {
+            from: Some(ir::EventZone::Battlefield),
+            ..
+        } | ir::EventSpec::Object {
+            event: ir::ObjectEvent::LeavesBattlefield,
+            ..
+        }
+    )
+}
+
 /// The object of the creator that a filter names, when it names only one.
 fn watched(filter: &ir::ObjectFilter) -> Option<Watched> {
     if let ir::ObjectFilter::SameObject(ir::ObjectRef::Source) = filter {
@@ -553,13 +571,13 @@ fn check_creation(
     lowering: &mut Lowering,
     scope: &Scope,
     operation: &ir::Operation,
-    one_object: bool,
+    keeps: bool,
     damage: bool,
 ) -> Lowered<bool> {
     let unchanged = if damage {
         scope.emitter.deals_no_damage()
     } else {
-        scope.emitter.only_continuous_creation() || one_object && scope.emitter.keeps_permanents()
+        scope.emitter.only_continuous_creation() || keeps && scope.emitter.keeps_permanents()
     };
     // A mode hands its child to the whole modal ability.
     let slot =

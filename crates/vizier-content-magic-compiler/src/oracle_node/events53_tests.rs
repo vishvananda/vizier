@@ -559,3 +559,18 @@ fn a_damage_watch_tests_a_condition_that_names_nothing_of_the_damage() {
     );
     assert!(!damaged.is_empty());
 }
+
+#[test]
+fn a_watcher_of_deaths_can_follow_damage_of_its_own_resolution() {
+    let text = "Target creature you control deals damage equal to its power to each other \
+                creature. Until end of turn, whenever a creature you control dies, you gain 1 \
+                life.";
+    assert_eq!(refusals("Sorcery", text), Vec::<String>::new(), "{text}");
+    // A creature that left before the watcher existed would be missed.
+    let destroyed = refusals(
+        "Sorcery",
+        "Destroy target creature. Until end of turn, whenever a creature you control dies, you \
+         gain 1 life.",
+    );
+    assert!(!destroyed.is_empty());
+}
