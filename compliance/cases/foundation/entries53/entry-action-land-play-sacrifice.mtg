@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.entries53.entry_action_land_play_sacrifice";
+case = "Sheltered Valley sacrifices the other one as its land play puts it onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["614.1c", "614.12", "701.21a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  card oracle "cd535fa3-6fd8-4227-97fd-3ef07cb0598d" as $new { owner = A; zone = hand; }
+  card oracle "cd535fa3-6fd8-4227-97fd-3ef07cb0598d" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib; }
+}
+
+actions {
+  A play $new;
+}

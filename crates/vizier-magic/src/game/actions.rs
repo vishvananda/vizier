@@ -147,6 +147,18 @@ impl MagicEngine {
         designations: Vec<crate::state::DesignationState>,
         copy: Option<&crate::state::CopyState>,
     ) -> MagicOutcome {
+        match super::entry_operations::play_land(
+            self,
+            meta,
+            object,
+            selected_face,
+            &designations,
+            copy,
+        ) {
+            Ok(Some(outcome)) => return outcome,
+            Ok(None) => {}
+            Err(error) => return faulted(error),
+        }
         let mut events = match super::land_play_permission::entry_events(
             self,
             meta.player,

@@ -309,14 +309,22 @@ impl MagicEngine {
             entry_exile,
         } = options;
         super::devour_count::record(self, entry_exile.devoured, &mut designations);
-        let preview = match super::resolution_evaluation::devour::sacrifices::preview(
+        let changes = match super::entry_operations::before_spell_entry(
             self,
             object,
+            controller,
+            copy.as_ref(),
             &entry_exile.sacrificed,
         ) {
-            Ok(view) => view,
+            Ok(changes) => changes,
             Err(error) => return faulted(error),
         };
+        let preview =
+            match super::resolution_evaluation::devour::sacrifices::preview(self, object, &changes)
+            {
+                Ok(view) => view,
+                Err(error) => return faulted(error),
+            };
         let entry_view = preview.as_ref().unwrap_or(self);
         match entry_view.rules_query().battlefield_entry_prohibited(
             object,
@@ -532,7 +540,13 @@ impl MagicEngine {
             }
         }
         mutations.push(stop_resolving(self, object));
-        entry_exile.commit(self, meta, object, successor_id, mutations, sneak_entry)
+        entry_exile.commit(
+            self,
+            meta,
+            (object, successor_id),
+            (changes, mutations),
+            sneak_entry,
+        )
     }
 
     /// The counters that the permanent's own text and its impending cost

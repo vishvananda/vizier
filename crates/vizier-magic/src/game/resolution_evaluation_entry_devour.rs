@@ -446,6 +446,28 @@ fn open_spell(
     )
 }
 
+/// An entrant that runs an operation before it enters.
+type Operator = (ObjectId, PlayerId, Vec<AbilityDefId>);
+
+fn operators(engine: &MagicEngine, entry: &DevourEntry) -> Result<Vec<Operator>, EngineFault> {
+    let mut result = Vec::new();
+    if let DevourEntry::Effects { mutations, .. } = entry {
+        super::entry_integer::inspect(mutations, &mut |operand| {
+            if let Some((player, abilities)) = operand.entry(engine)
+                && engine
+                    .pack
+                    .entry_operation_programs(&abilities)
+                    .next()
+                    .is_some()
+            {
+                result.push((operand.object(), player, abilities));
+            }
+            Ok(())
+        })?;
+    }
+    Ok(result)
+}
+
 pub(super) fn freeze_initial(
     engine: &MagicEngine,
     initial: InitialPlan,
@@ -464,7 +486,8 @@ pub(super) fn freeze_initial(
         },
         answers: Vec::new(),
     };
-    if choices(engine, &request.entry)?.is_empty() {
+    if choices(engine, &request.entry)?.is_empty() && operators(engine, &request.entry)?.is_empty()
+    {
         let DevourEntry::Effects { mutations, .. } = request.entry else {
             unreachable!("effect entry is retained without a devour choice");
         };
@@ -553,6 +576,13 @@ pub(super) fn step(
     for card in reveals.into_iter().rev() {
         mutations.insert(0, ResolutionMutation::Reveal(card));
     }
+    let mut operations = Vec::new();
+    for (entrant, player, abilities) in operators(engine, &request.entry)? {
+        operations.extend(crate::game::entry_operations::mutations(
+            engine, object, entrant, player, &abilities,
+        )?);
+    }
+    mutations.splice(0..0, operations);
     if !sacrifices.is_empty() {
         mutations.insert(0, ResolutionMutation::ZoneChanges(sacrifices));
     }

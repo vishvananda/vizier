@@ -153,6 +153,12 @@ pub fn is_entry_event_program(program: &Program) -> bool {
             .required_capabilities
             .contains(&vizier_rules::Capability::LifeChangeProposal)
 }
+/// "As this enters, ..." with an operation: the replacement program of such
+/// an ability is a resolution program, which the entry runs first.
+#[must_use]
+pub fn is_entry_operation_program(program: &Program) -> bool {
+    program.kind == ProgramKind::TriggerResolution
+}
 fn timed_object_rule_operation(program: &Program) -> Option<StaticOperation> {
     crate::decode_timed_object_rule(program)
         .map(|(target_capture, _)| StaticOperation::TimedObjectRule { target_capture })

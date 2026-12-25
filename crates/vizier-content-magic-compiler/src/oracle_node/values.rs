@@ -521,7 +521,8 @@ fn times_kicked(
             .times_kicked
             .get_or_insert_with(|| scope.emitter.parameter(ValueType::Int)));
     }
-    if scope.resolution != super::bindings::Resolution::Spell {
+    // An entry operation reads the kicks of the entering spell.
+    if scope.resolution != super::bindings::Resolution::Spell && !lowering.entry_operation {
         return Err(lowering.refuse(
             "Expr",
             expr,

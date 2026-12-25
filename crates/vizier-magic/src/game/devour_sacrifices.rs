@@ -60,20 +60,21 @@ pub(super) fn requests(
 pub(in crate::game) fn preview(
     engine: &MagicEngine,
     object: ObjectId,
-    requests: &[ZoneChangeRequest],
+    changes: &[InitialMutation],
 ) -> Result<Option<MagicEngine>, EngineFault> {
-    if requests.is_empty() {
+    if changes.is_empty() {
         return Ok(None);
     }
+    let mut initial = vec![InitialMutation::Events(vec![
+        crate::game::resolve::start_resolving(engine, object),
+    ])];
+    initial.extend_from_slice(changes);
     let mut view = engine.clone();
     let (state, _) = engine.preview_initial_mutations(
         &engine.state,
         RulesSource::Object(ObjectReference::Live(object)),
         CauseRef::Command(vizier_core::ClientCommandId(0)),
-        vec![
-            InitialMutation::Events(vec![crate::game::resolve::start_resolving(engine, object)]),
-            InitialMutation::ZoneChanges(requests.to_vec()),
-        ],
+        initial,
     )?;
     view.state = state;
     Ok(Some(view))
@@ -84,7 +85,8 @@ pub(in crate::game) struct Entry {
     pub successor: ObjectId,
     pub mutations: Vec<crate::state::MagicEventKind>,
     pub attacking: Option<crate::state::AttackingEntry>,
-    pub sacrifices: Vec<ZoneChangeRequest>,
+    /// What happens before the entry: sacrifices and entry operations.
+    pub changes: Vec<InitialMutation>,
     pub reveals: Vec<ObjectId>,
 }
 
@@ -93,7 +95,7 @@ pub(in crate::game) fn commit(
     meta: MagicCommandMeta,
     mut entry: Entry,
 ) -> MagicOutcome {
-    if entry.sacrifices.is_empty() && entry.reveals.is_empty() {
+    if entry.changes.is_empty() && entry.reveals.is_empty() {
         return crate::game::sneak::commit_entry(
             engine,
             meta,
@@ -116,9 +118,7 @@ pub(in crate::game) fn commit(
         InitialMutation::Events(vec![start]),
         InitialMutation::Events(entry.mutations),
     ];
-    if !entry.sacrifices.is_empty() {
-        mutations.insert(1, InitialMutation::ZoneChanges(entry.sacrifices));
-    }
+    mutations.splice(1..1, entry.changes);
     mutations.splice(1..1, entry.reveals.into_iter().map(InitialMutation::Reveal));
     if let Some(attacking) = entry.attacking {
         mutations.push(InitialMutation::EnterAttacking {

@@ -61,7 +61,7 @@ fn any_amount_of_life_is_paid_as_the_permanent_enters() {
     // Energy is not life, and a discard is a different settlement.
     for text in [
         "As this creature enters, you may pay any amount of {E}.",
-        "As this creature enters, discard your hand.",
+        "As this creature enters, discard a card.",
     ] {
         assert!(!refusals("Creature", text).is_empty(), "{text}");
     }

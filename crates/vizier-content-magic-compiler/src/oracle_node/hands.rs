@@ -90,6 +90,19 @@ pub(super) fn discards_own_hand(operation: &Operation, binding: u32) -> bool {
     )
 }
 
+/// "Discard your hand".
+pub(super) fn discards_controller_hand(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::Discard {
+            players: PlayerSet::One(player),
+            amount: Expr::CountObjects(hand),
+            random: false,
+        } if Visit::Controller.binds(player)
+            && matches!(Visit::Controller.zone(hand), Some(EventZone::Hand))
+    )
+}
+
 pub(crate) fn transfer(instruction: &Instruction) -> Option<Transfer> {
     let (visit, steps) = Visit::body(instruction)?;
     let [Instruction::Effect { operation, result }, rest @ ..] = steps else {

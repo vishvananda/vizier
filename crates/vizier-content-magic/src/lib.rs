@@ -606,6 +606,7 @@ pub use static_program::{
     decode_entry_life_payment, decode_entry_program, decode_entry_stored_integer,
     decode_object_stored_integer, decode_static_global_keyword_removal, decode_static_operation,
     decode_static_operations, entry_sacrifice_code, is_entry_event_program,
+    is_entry_operation_program,
 };
 pub use static_prohibition::{
     MatchingBlockers, MatchingOperand, blocker_predicate_is_supported,

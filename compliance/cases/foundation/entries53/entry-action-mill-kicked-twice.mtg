@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.entries53.entry_action_mill_kicked_twice";
+case = "Urborg Lhurgoyf mills three cards for each of two kicks as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["614.1c", "614.12", "702.33", "701.17a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { blue: 3, black: 3, green: 3 };
+  card oracle "f84d8217-51a4-49ba-9df6-d080ed38f37d" as $goyf { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l7; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib; }
+}
+
+actions {
+  A cast $goyf choosing { choice 0 = true; choice 1 = true; };
+}

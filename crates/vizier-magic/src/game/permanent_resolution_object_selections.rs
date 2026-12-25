@@ -1,5 +1,6 @@
 //! Commit the entry plan with its prior object selections through one reducer.
 use super::EntryExileResolution;
+use crate::game::command::InitialMutation;
 use crate::game::{MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{AttackingEntry, MagicEventKind};
 use vizier_core::ObjectId;
@@ -8,9 +9,8 @@ impl EntryExileResolution {
         self,
         engine: &mut MagicEngine,
         meta: MagicCommandMeta,
-        object: ObjectId,
-        successor: ObjectId,
-        mutations: Vec<MagicEventKind>,
+        (object, successor): (ObjectId, ObjectId),
+        (changes, mutations): (Vec<InitialMutation>, Vec<MagicEventKind>),
         attacking: Option<AttackingEntry>,
     ) -> MagicOutcome {
         crate::game::resolution_evaluation::devour::sacrifices::commit(
@@ -21,7 +21,7 @@ impl EntryExileResolution {
                 successor,
                 mutations,
                 attacking,
-                sacrifices: self.sacrificed,
+                changes,
                 reveals: self.revealed,
             },
         )

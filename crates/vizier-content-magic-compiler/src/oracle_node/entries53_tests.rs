@@ -92,3 +92,34 @@ fn a_rider_reads_the_color_of_the_prevented_source() {
                          any other target.";
     compiles("Creature \u{2014} Horror", of_a_creature).unwrap();
 }
+
+/// An operation that asks nothing runs before the permanent enters (rule
+/// 614.12). One that needs a choice stays refused.
+#[test]
+fn an_entry_runs_an_operation_that_asks_nothing() {
+    for (type_line, text) in [
+        (
+            "Enchantment",
+            "As this enchantment enters, discard your hand.",
+        ),
+        (
+            "Enchantment",
+            "As this enchantment enters, sacrifice all lands you control.",
+        ),
+        (
+            "Creature — Illusion",
+            "As this creature enters, turn all other nontoken creatures face down.",
+        ),
+    ] {
+        compiles(type_line, text).unwrap();
+    }
+    for (type_line, text) in [
+        ("Enchantment", "As this enchantment enters, discard a card."),
+        (
+            "Enchantment",
+            "As this enchantment enters, sacrifice a land you control.",
+        ),
+    ] {
+        assert!(compiles(type_line, text).is_err(), "{text}");
+    }
+}

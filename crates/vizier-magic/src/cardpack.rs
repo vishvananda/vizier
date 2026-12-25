@@ -927,6 +927,21 @@ impl CardPack {
             .collect()
     }
 
+    /// The abilities that run an operation before their permanent enters.
+    pub(crate) fn entry_operation_programs<'a>(
+        &'a self,
+        abilities: &'a [AbilityDefId],
+    ) -> impl Iterator<Item = (&'a vizier_content_magic::AbilityDefinition, ProgramId)> + 'a {
+        abilities
+            .iter()
+            .filter_map(|id| self.catalog.ability(*id))
+            .filter_map(|ability| {
+                let program = ability.programs.replacement?;
+                vizier_content_magic::is_entry_operation_program(self.catalog.program(program)?)
+                    .then_some((ability, program))
+            })
+    }
+
     pub(crate) fn abilities_enter_tapped(&self, abilities: &[AbilityDefId]) -> bool {
         abilities
             .iter()

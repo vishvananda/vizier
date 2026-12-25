@@ -221,6 +221,7 @@ mod effect_capture_layout;
 mod energy_cast;
 mod entry_effects;
 mod entry_life_payment;
+mod entry_operations;
 #[cfg(test)]
 mod entry_other_damage_tests;
 mod entry_payment;

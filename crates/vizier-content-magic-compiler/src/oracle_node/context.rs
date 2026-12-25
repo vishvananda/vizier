@@ -295,6 +295,9 @@ pub struct Lowering<'a> {
     /// The body being lowered runs in place of an event. It has no ability of
     /// its own that could choose objects before the program.
     pub(super) event_body: bool,
+    /// The body being lowered runs before its permanent enters, so the
+    /// entering spell still answers how often it was kicked.
+    pub(super) entry_operation: bool,
     /// The type of permanent the card enchants, for the text of an Aura's
     /// static ability.
     pub host: Option<Host>,

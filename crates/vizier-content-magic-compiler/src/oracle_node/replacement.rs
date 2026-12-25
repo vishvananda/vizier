@@ -53,6 +53,7 @@ mod discard;
 mod draw_rule;
 mod entry_condition;
 pub(super) use entry_condition::reads_cast_record;
+mod entry_action;
 mod entry_copy;
 mod entry_copy_changes;
 mod entry_program;
@@ -418,6 +419,9 @@ fn entry_body(lowering: &mut Lowering, body: &ir::Program) -> Lowered<NodeAbilit
             entry_subtype: None,
             tokens: Vec::new(),
         }));
+    }
+    if entry_action::applies(body) {
+        return entry_action::lower(lowering, body);
     }
     if entry_program::offers(body) {
         return entry_program::lower(lowering, body).map(NodeAbility::Replacement);

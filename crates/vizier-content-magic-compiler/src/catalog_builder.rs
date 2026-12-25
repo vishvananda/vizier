@@ -1849,7 +1849,8 @@ fn ability_programs(
 ) -> Result<AbilityPrograms, CatalogError> {
     Ok(match kind {
         AbilityKind::Static => match programs.kind {
-            ProgramKind::Replacement => AbilityPrograms {
+            // A resolution program is an operation that the entry runs first.
+            ProgramKind::Replacement | ProgramKind::TriggerResolution => AbilityPrograms {
                 // An entry can ask a condition of its own.
                 condition: programs.condition,
                 replacement: Some(programs.resolution),
@@ -1864,7 +1865,6 @@ fn ability_programs(
             ProgramKind::Resolution
             | ProgramKind::ActivatedCost
             | ProgramKind::TriggerCondition
-            | ProgramKind::TriggerResolution
             | ProgramKind::StateBasedAction
             | ProgramKind::ProjectionContribution
             | ProgramKind::TriggerEventCondition => return Err(CatalogError::InvalidReference),

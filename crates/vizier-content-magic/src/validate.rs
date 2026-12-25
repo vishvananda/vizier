@@ -1315,6 +1315,7 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                     );
                 }
                 crate::is_entry_event_program(program)
+                    || crate::is_entry_operation_program(program)
                     || matches!(
                         decode_static_operation(program),
                         Ok(crate::StaticOperation::Bloodthirst { .. }
