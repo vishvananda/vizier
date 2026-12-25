@@ -6,6 +6,7 @@ use vizier_rules::RestrictionKind;
 use super::super::bindings::Scope;
 use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::{NodeAbility, NodeStatic, continuous, filter, mechanic_cast, rule_change};
+use crate::gather::Gather as _;
 
 /// The same rule as a spell or ability creates it for this turn (rules
 /// 611.2a and 614.1c).
@@ -43,6 +44,9 @@ pub(super) fn lower(
     body: &ir::Program,
 ) -> Lowered<NodeAbility> {
     if let Some(rule) = super::count::entry(lowering, objects, body) {
+        return rule;
+    }
+    if let Some(rule) = uncast_exiled(lowering, objects, body) {
         return rule;
     }
     // A filter that the closed restrictions do not hold is a prohibition
@@ -109,6 +113,74 @@ pub(super) fn lower(
         (None, true) => unreachable!("an opponent predicate requires a type mask"),
     };
     Ok(entry_rule(mechanic_cast::restriction(kind, &values)))
+}
+
+/// "If a creature would enter and it wasn't cast, exile it instead" (rules
+/// 614.1a and 614.12). The entry act states that the permanent was not cast;
+/// the other parts of the filter describe it. A token that would enter is not
+/// a move, which the engine does not replace, so the filter must leave tokens
+/// out. `None` is another replacement.
+fn uncast_exiled(
+    lowering: &mut Lowering,
+    objects: &ir::ObjectFilter,
+    body: &ir::Program,
+) -> Option<Lowered<NodeAbility>> {
+    let [instruction] = body.instructions.as_slice() else {
+        return None;
+    };
+    let Some(ir::EventChange::SetDestination(ir::Destination::Exile)) =
+        super::modification(instruction)
+    else {
+        return None;
+    };
+    let ir::ObjectFilter::AllOf(parts) = objects else {
+        return None;
+    };
+    let uncast = |part: &ir::ObjectFilter| {
+        matches!(part, ir::ObjectFilter::Not(inner) if matches!(
+            inner.as_ref(),
+            ir::ObjectFilter::Cast {
+                by: None,
+                from: None
+            }
+        ))
+    };
+    if !parts.iter().any(uncast) {
+        return None;
+    }
+    let nontoken = |part: &ir::ObjectFilter| {
+        matches!(part, ir::ObjectFilter::Not(inner)
+            if matches!(inner.as_ref(), ir::ObjectFilter::Token))
+    };
+    if !parts.iter().any(nontoken) {
+        return Some(Err(lowering.refuse(
+            "ObjectFilter",
+            objects,
+            NodeCapability::Engine("no exile of an uncast token that would be created"),
+        )));
+    }
+    let mut rest: Vec<ir::ObjectFilter> =
+        parts.iter().filter(|part| !uncast(part)).cloned().gather();
+    // The nontoken part stays, so the list is not empty.
+    let described = if rest.len() == 1 {
+        rest.remove(0)
+    } else {
+        ir::ObjectFilter::AllOf(rest)
+    };
+    Some(
+        lowering
+            .field("event", |lowering| {
+                lowering.field("objects", |lowering| {
+                    rule_change::entry_program(
+                        lowering,
+                        objects,
+                        &described,
+                        vizier_rules::ProhibitedAct::EntersUncastExiled,
+                    )
+                })
+            })
+            .map(entry_rule),
+    )
 }
 
 fn entry_rule(program: vizier_rules::Program) -> NodeAbility {

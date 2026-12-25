@@ -52,6 +52,7 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | ProhibitedAct::EntersTapped
             | ProhibitedAct::EntersTappedUnderOpponent
             | ProhibitedAct::EntersTappedUnderController
+            | ProhibitedAct::EntersUncastExiled
             | ProhibitedAct::GetCounters(_)
             | ProhibitedAct::GetPoisonCounters(_)
             | ProhibitedAct::Draw(_) => true,

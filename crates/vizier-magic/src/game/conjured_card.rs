@@ -7,6 +7,7 @@ use vizier_core::{EventSeq, ObjectId, PlayerId};
 use vizier_rules::ConjureZone;
 
 use super::core_action_plan::CoreActionSource;
+use super::entry_restriction::Entrant;
 use super::perpetual::PerpetualRequest;
 use super::{EngineFault, MagicEngine};
 use crate::state::perpetual::{PerpetualChange, is_record};
@@ -56,6 +57,18 @@ pub(super) fn plan_cards(
             card(engine, id, definition, player, location).ok_or(EngineFault::AbilityDefinition)?;
         if let Some((tapped, _)) = zone.entry() {
             enter(engine, &mut object, definition, player, tapped)?;
+            // A conjured card was not cast, so a rule can exile it.
+            if engine
+                .rules_query()
+                .uncast_entry_exiled(player, Entrant::Created(&object))?
+            {
+                let exile = engine
+                    .rules_query()
+                    .optional_location(ZoneKind::Exile, None)
+                    .ok_or(EngineFault::InvalidResolutionEffect)?;
+                object = card(engine, object.id, definition, player, exile)
+                    .ok_or(EngineFault::AbilityDefinition)?;
+            }
         }
         created.push(MagicEventKind::ObjectCreated {
             object: Box::new(object),
@@ -70,7 +83,7 @@ pub(super) fn plan_cards(
             player,
             super::evaluator::TokenAttack::Chosen,
             pending,
-            &created,
+            &entered(&created),
         )?
     } else {
         Vec::new()
@@ -78,6 +91,18 @@ pub(super) fn plan_cards(
     pending.extend(created);
     pending.extend(combat);
     Ok(())
+}
+
+/// The created cards that are permanents, which alone can attack.
+fn entered(created: &[MagicEventKind]) -> Vec<MagicEventKind> {
+    created
+        .iter()
+        .filter(|event| {
+            matches!(event, MagicEventKind::ObjectCreated { object, .. }
+                if matches!(object.role, ObjectRole::Permanent(_)))
+        })
+        .cloned()
+        .collect()
 }
 
 /// The new card enters the battlefield as a permanent, with what its own
@@ -114,10 +139,7 @@ fn enter(
     object.counters = counters;
     object.role = super::actions::permanent(controller, timestamp, false);
     let tapped = query
-        .entry_tap_by_rule(
-            controller,
-            super::entry_restriction::Entrant::Created(object),
-        )?
+        .entry_tap_by_rule(controller, Entrant::Created(object))?
         .apply(
             tapped || query.entry_abilities_enter_tapped(object.id, &face.abilities, controller)?,
         );

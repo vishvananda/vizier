@@ -49,11 +49,18 @@ pub(super) fn stage_zone_changes_with_attachment(
         context.rules,
         requests,
     )?;
-    let mut requests = super::super::aftermath::replace_stack_departures(
+    let requests = super::super::aftermath::replace_stack_departures(
         transaction.state(),
         context.pack,
         &requests,
     );
+    let mut requests = super::super::uncast_entry::replace_requests(
+        transaction.state(),
+        context.pack,
+        context.rules,
+        &requests,
+    )?
+    .into_owned();
     // A permanent that can't be sacrificed stays where it is (rule 101.2).
     // Every choice leaves it out; this holds for a move that no player chose.
     let kept = context.queries.query(transaction.state());

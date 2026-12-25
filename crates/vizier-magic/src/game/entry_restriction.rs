@@ -272,7 +272,47 @@ impl RulesQuery<'_> {
         })
     }
 
-    /// Whether the permanents that one entry rule names hold the entrant.
+    /// Whether a live rule exiles this permanent instead of its uncast entry
+    /// (rules 614.1a and 614.12). The rules are read once, and the permanent
+    /// is previewed only where such a rule is live.
+    pub(super) fn uncast_entry_exiled(
+        &self,
+        controller: PlayerId,
+        entrant: Entrant<'_>,
+    ) -> Result<bool, EngineFault> {
+        let restrictions = self.live_static_restrictions()?;
+        let asked = restrictions
+            .iter()
+            .filter(|live| {
+                matches!(
+                    live.restriction,
+                    StaticRestriction::Prohibition {
+                        act: ProhibitedAct::EntersUncastExiled,
+                        ..
+                    }
+                )
+            })
+            .collect::<Vec<_>>();
+        if asked.is_empty() {
+            return Ok(false);
+        }
+        self.with_entrant(controller, entrant, |preview, id| {
+            for live in &asked {
+                if matches!(
+                    live.restriction,
+                    StaticRestriction::Prohibition {
+                        predicate: None,
+                        ..
+                    }
+                ) || preview.entrant_is_described(live, id)?
+                {
+                    return Ok(true);
+                }
+            }
+            Ok(false)
+        })
+    }
+
     fn entrant_is_described(
         &self,
         live: &LiveStaticRestriction,
@@ -398,6 +438,7 @@ const fn entry_act(act: ProhibitedAct) -> Option<(bool, bool, bool)> {
         | ProhibitedAct::Draw(_)
         | ProhibitedAct::HaveKeyword(_)
         | ProhibitedAct::AttachOnlyTo
-        | ProhibitedAct::EnterBattlefieldFrom(_) => None,
+        | ProhibitedAct::EnterBattlefieldFrom(_)
+        | ProhibitedAct::EntersUncastExiled => None,
     }
 }

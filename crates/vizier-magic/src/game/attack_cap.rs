@@ -114,6 +114,7 @@ impl Caps {
                     | ProhibitedAct::EntersTapped
                     | ProhibitedAct::EntersTappedUnderOpponent
                     | ProhibitedAct::EntersTappedUnderController
+                    | ProhibitedAct::EntersUncastExiled
                     | ProhibitedAct::CounterSpell(_)
                     | ProhibitedAct::LiftActivationLimit(..)
                     | ProhibitedAct::CastAnotherSpell(_)

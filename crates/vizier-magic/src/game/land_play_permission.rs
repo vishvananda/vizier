@@ -89,8 +89,16 @@ pub(super) fn entry_events(
     } else {
         request.with_battlefield_actor(player)
     };
+    // A land that is also a creature was not cast.
+    let request = super::uncast_entry::replace_requests(
+        &engine.state,
+        &engine.pack,
+        &engine.characteristic_rules,
+        std::slice::from_ref(&request),
+    )?
+    .into_owned();
     let mut batch = engine
-        .zone_batch(&[request])
+        .zone_batch(&request)
         .map_err(|_| EngineFault::ZoneChange)?;
     let successor = batch
         .transitions

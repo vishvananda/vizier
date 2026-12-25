@@ -72,6 +72,9 @@ pub enum ProhibitedAct {
     /// [`Self::EntersTapped`] for a permanent that enters under the control of
     /// the controller of the rule's source.
     EntersTappedUnderController,
+    /// "If it would enter and it wasn't cast, exile it instead" (rules 614.1a
+    /// and 614.12). The rule names the permanent as it would exist.
+    EntersUncastExiled,
     /// Countering a spell of these players that satisfies the predicate
     /// (rule 701.6a); without one, every spell of theirs.
     CounterSpell(ProhibitedPlayers),
@@ -832,6 +835,7 @@ impl ProhibitedAct {
             Self::EntersTapped => (13, 3),
             Self::EntersTappedUnderOpponent => (13, 4),
             Self::EntersTappedUnderController => (13, 5),
+            Self::EntersUncastExiled => (13, 6),
             Self::CounterSpell(players) => (14, players.tag()),
             Self::Live(rule, window) => (LIVE_TAG, window.tag() * 16 + rule.tag()),
             Self::LegendRule => (41, 0),
@@ -1008,6 +1012,7 @@ impl ProhibitedAct {
                 3 => Some(Self::EntersTapped),
                 4 => Some(Self::EntersTappedUnderOpponent),
                 5 => Some(Self::EntersTappedUnderController),
+                6 => Some(Self::EntersUncastExiled),
                 _ => None,
             };
         }

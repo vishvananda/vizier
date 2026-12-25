@@ -315,6 +315,12 @@ fn release_group(
     let Some(request) = super::aura_entry::forced_host(state, queries, request)? else {
         return Ok(remove_only());
     };
+    // A card that returns was not cast.
+    let request =
+        super::uncast_entry::replace_requests(state, pack, rules, std::slice::from_ref(&request))?
+            .into_owned()
+            .pop()
+            .ok_or(EngineFault::ZoneChange)?;
     let context = ZoneChangeContext {
         catalog: pack.catalog(),
         characteristic_rules: rules,

@@ -87,6 +87,7 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
         | ProhibitedAct::EntersTapped
         | ProhibitedAct::EntersTappedUnderOpponent
         | ProhibitedAct::EntersTappedUnderController
+        | ProhibitedAct::EntersUncastExiled
         | ProhibitedAct::CounterSpell(_)
         | ProhibitedAct::CastSpell(_)
         | ProhibitedAct::CastAnotherSpell(_)
@@ -442,6 +443,7 @@ fn cast_forbidden(
         | ProhibitedAct::EntersTapped
         | ProhibitedAct::EntersTappedUnderOpponent
         | ProhibitedAct::EntersTappedUnderController
+        | ProhibitedAct::EntersUncastExiled
         | ProhibitedAct::CounterSpell(_)
         | ProhibitedAct::GainLife(_)
         | ProhibitedAct::LoseGame(_)

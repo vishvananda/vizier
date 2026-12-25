@@ -325,6 +325,7 @@ pub(crate) fn restriction(
         | ProhibitedAct::EntersTapped
         | ProhibitedAct::EntersTappedUnderOpponent
         | ProhibitedAct::EntersTappedUnderController
+        | ProhibitedAct::EntersUncastExiled
         | ProhibitedAct::EnterBattlefieldFrom(_) => value
             .predicate
             .as_ref()

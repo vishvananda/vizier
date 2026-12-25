@@ -205,3 +205,14 @@ fn a_permanent_that_a_payment_put_in_can_be_given_an_ability() {
     )
     .unwrap();
 }
+
+#[test]
+fn an_uncast_creature_that_would_enter_is_exiled_instead() {
+    let rule = "If a nontoken creature would enter and it wasn't cast, exile it instead.";
+    compiles("Creature", rule).unwrap();
+    compiles("Instant", &format!("Until end of turn, {rule}")).unwrap();
+
+    // A token that would be created is not a move, which nothing replaces.
+    let tokens = "If a creature would enter and it wasn't cast, exile it instead.";
+    assert!(compiles("Creature", tokens).is_err());
+}

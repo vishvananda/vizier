@@ -1018,6 +1018,7 @@ mod trigger_rule;
 mod trigger_tapped;
 mod triggers;
 mod turn;
+mod uncast_entry;
 mod turn_cleanup;
 mod turn_end;
 mod turn_face_down;
