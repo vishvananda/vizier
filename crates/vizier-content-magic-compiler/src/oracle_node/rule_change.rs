@@ -2694,45 +2694,8 @@ pub(super) fn player_static(
     if let Some(program) = super::activation_scope::keyword_cost(lowering, players, rule) {
         return program;
     }
-    if let ir::PlayerRule::KeywordCost {
-        keyword: ir::CostedKeyword::Morph,
-        cards: ir::ObjectFilter::Any,
-        change: ir::KeywordCostChange::Increase(amount),
-        per: None,
-        first_each_turn: false,
-    } = rule
-        && everyone
-        && battlefield
-        && let Some(amount) = vocabulary::generic_mana_operand(amount).filter(|amount| *amount > 0)
-    {
-        return Ok(crate::compiler_effects::constant_restriction_program(
-            vec![i64::from(amount)],
-            RestrictionKind::MorphCostIncrease,
-        ));
-    }
-    if let ir::PlayerRule::Prohibit(ir::PlayerAction::CastSpell {
-        filter:
-            ir::ObjectFilter::Property {
-                property: ir::Property::ManaValue,
-                test:
-                    ir::NumberTest::Compare {
-                        comparison: ir::Comparison::LessOrEqual,
-                        value: ir::Expr::Constant(bound),
-                    },
-            },
-        from: None,
-    }) = rule
-        && matches!(
-            players,
-            ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
-        )
-        && battlefield
-        && let Ok(bound) = u32::try_from(*bound)
-    {
-        return Ok(crate::compiler_effects::constant_restriction_program(
-            vec![i64::from(bound)],
-            RestrictionKind::OpponentsCantCastSpellsWithManaValueAtMost,
-        ));
+    if battlefield && let Some(program) = fixed_restriction(players, rule) {
+        return Ok(program);
     }
     if let ir::PlayerRule::SpellTiming { spells, timing } = rule
         && battlefield
@@ -2762,12 +2725,6 @@ pub(super) fn player_static(
         && let Some(program) = prohibition::player_act(lowering, players, rule, action)?
     {
         return Ok(program);
-    }
-    if matches!(rule, ir::PlayerRule::Skip(ir::TurnSection::Untap)) && everyone && battlefield {
-        return Ok(crate::compiler_effects::constant_restriction_program(
-            vec![],
-            RestrictionKind::PlayersSkipUntapSteps,
-        ));
     }
     if let ir::PlayerRule::DamageLifeFloor(ir::Expr::Constant(minimum @ 1..)) = rule
         && controller
@@ -2857,6 +2814,53 @@ pub(super) fn player_static(
         return Err(lowering.refuse("PlayerRule", rule, gap));
     }
     Ok(emitter.finish(ProgramKind::ContinuousContribution))
+}
+
+/// A rule of a source on the battlefield that one restriction with constant
+/// operands states completely.
+fn fixed_restriction(players: &ir::PlayerSet, rule: &ir::PlayerRule) -> Option<Program> {
+    let everyone = matches!(players, ir::PlayerSet::All);
+    let (operands, kind) = if let ir::PlayerRule::KeywordCost {
+        keyword: ir::CostedKeyword::Morph,
+        cards: ir::ObjectFilter::Any,
+        change: ir::KeywordCostChange::Increase(amount),
+        per: None,
+        first_each_turn: false,
+    } = rule
+        && everyone
+    {
+        let amount = vocabulary::generic_mana_operand(amount).filter(|amount| *amount > 0)?;
+        (vec![i64::from(amount)], RestrictionKind::MorphCostIncrease)
+    } else if let ir::PlayerRule::Prohibit(ir::PlayerAction::CastSpell {
+        filter:
+            ir::ObjectFilter::Property {
+                property: ir::Property::ManaValue,
+                test:
+                    ir::NumberTest::Compare {
+                        comparison: ir::Comparison::LessOrEqual,
+                        value: ir::Expr::Constant(bound),
+                    },
+            },
+        from: None,
+    }) = rule
+        && matches!(
+            players,
+            ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+        )
+    {
+        let bound = u32::try_from(*bound).ok()?;
+        (
+            vec![i64::from(bound)],
+            RestrictionKind::OpponentsCantCastSpellsWithManaValueAtMost,
+        )
+    } else if matches!(rule, ir::PlayerRule::Skip(ir::TurnSection::Untap)) && everyone {
+        (vec![], RestrictionKind::PlayersSkipUntapSteps)
+    } else {
+        return None;
+    };
+    Some(crate::compiler_effects::constant_restriction_program(
+        operands, kind,
+    ))
 }
 
 fn hand_size_program(

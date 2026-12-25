@@ -20,11 +20,10 @@ use vizier_rules::{
     ActionKind, Capability, CaptureKind, CaptureSpec, DurationKind, Operation, Register, ValueType,
 };
 
-use super::bindings::EventAmount;
-use super::bindings::{EventPlayer, Resolution, Scope};
+use super::bindings::{EventAmount, EventPlayer, Resolution, Scope};
 use super::context::{AbilityOrigin, Lowered, Lowering, NodeCapability};
 use super::event_subject::{self, ObservedPermanent};
-use super::frame::{NodeAbility, NodeTriggered, payment_reflexive};
+use super::frame::{NodeAbility, NodeBody, NodeTriggered, payment_reflexive};
 use super::receipt_value::{self, Lifted, Lifting};
 use super::{flow, group, object_refs, objects, players, receipt};
 
@@ -392,38 +391,7 @@ fn created(
     }
     let mut child = child;
     if reads_object {
-        if child.observed_permanent == Some(ObservedPermanent::Inherited)
-            || child.event_player.is_some()
-        {
-            return Err(refuse(
-                lowering,
-                operation,
-                "object of the first ability beside an event capture",
-            ));
-        }
-        let object_params = child
-            .program
-            .parameters
-            .iter()
-            .filter(|parameter| parameter.value_type == ValueType::Object)
-            .count();
-        if object_params != 1 {
-            return Err(refuse(
-                lowering,
-                operation,
-                "object of the first ability beside another object parameter",
-            ));
-        }
-        // Trigger captures precede announced targets in the runtime input list.
-        if let Some(index) = child
-            .program
-            .parameters
-            .iter()
-            .position(|parameter| parameter.value_type == ValueType::Object)
-        {
-            let param = child.program.parameters.remove(index);
-            child.program.parameters.insert(0, param);
-        }
+        object_first(lowering, operation, &mut child)?;
     }
     let reads = reads_object
         || numbers
@@ -530,6 +498,47 @@ fn created(
         scope
             .emitter
             .push(flow::conditional(holds, false, operations, Vec::new()));
+    }
+    Ok(())
+}
+
+/// Put the one object parameter of the child before its targets: the captures
+/// of a trigger precede the announced targets in the input list.
+fn object_first(
+    lowering: &mut Lowering,
+    operation: &ir::Operation,
+    child: &mut NodeBody,
+) -> Lowered<()> {
+    if child.observed_permanent == Some(ObservedPermanent::Inherited)
+        || child.event_player.is_some()
+    {
+        return Err(refuse(
+            lowering,
+            operation,
+            "object of the first ability beside an event capture",
+        ));
+    }
+    let object_params = child
+        .program
+        .parameters
+        .iter()
+        .filter(|parameter| parameter.value_type == ValueType::Object)
+        .count();
+    if object_params != 1 {
+        return Err(refuse(
+            lowering,
+            operation,
+            "object of the first ability beside another object parameter",
+        ));
+    }
+    if let Some(index) = child
+        .program
+        .parameters
+        .iter()
+        .position(|parameter| parameter.value_type == ValueType::Object)
+    {
+        let param = child.program.parameters.remove(index);
+        child.program.parameters.insert(0, param);
     }
     Ok(())
 }

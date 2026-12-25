@@ -559,16 +559,7 @@ fn dispatch_operation(
             players,
             until,
         } => give_control(lowering, scope, operation, objects, players, until.as_ref()),
-        ir::Operation::PutCounters { placements } => {
-            let held = scope.emitter.current_block().len();
-            lowering.each("placements", placements, |lowering, placement| {
-                put_counters(lowering, scope, placement)
-            })?;
-            if placements.len() > 1 {
-                super::together::join_placements(scope, held);
-            }
-            Ok(())
-        }
+        ir::Operation::PutCounters { placements } => put_placements(lowering, scope, placements),
         ir::Operation::PutCountersCapped { .. } => put_counters_capped(lowering, scope, operation),
         ir::Operation::DoubleCounters { .. } => double_counters(lowering, scope, operation),
         ir::Operation::RemoveCounters { removals } => {
@@ -607,23 +598,7 @@ fn dispatch_operation(
             destination,
             destination_when.as_ref(),
         ),
-        ir::Operation::WithReflexive {
-            action,
-            when: ir::ReflexiveWhen::YouDo,
-            body,
-        } if matches!(action.as_ref(), ir::Operation::GiveControl { .. }) => {
-            let ir::Operand::Program(body) = body.as_ref() else {
-                return Err(lowering.refuse(
-                    "Operation",
-                    operation,
-                    NodeCapability::Engine("reflexive control change"),
-                ));
-            };
-            super::reflexive::after_control(lowering, scope, operation, action, body)
-        }
-        ir::Operation::WithReflexive { .. } => {
-            super::delayed::reflexive(lowering, scope, operation)
-        }
+        ir::Operation::WithReflexive { .. } => with_reflexive(lowering, scope, operation),
         ir::Operation::CreateRegenerationShields { objects } => {
             regenerate(lowering, scope, objects)
         }
@@ -815,6 +790,46 @@ fn dispatch_operation(
             Err(lowering.refuse("Operation", operation, gap))
         }
     }
+}
+
+/// An action with "when you do" beside it. A change of control has an event
+/// of its own.
+fn with_reflexive(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+) -> Lowered<()> {
+    let ir::Operation::WithReflexive {
+        action,
+        when: ir::ReflexiveWhen::YouDo,
+        body,
+    } = operation
+    else {
+        return super::delayed::reflexive(lowering, scope, operation);
+    };
+    if !matches!(action.as_ref(), ir::Operation::GiveControl { .. }) {
+        return super::delayed::reflexive(lowering, scope, operation);
+    }
+    let ir::Operand::Program(body) = body.as_ref() else {
+        return Err(engine_gap(lowering, operation, "reflexive control change"));
+    };
+    super::reflexive::after_control(lowering, scope, operation, action, body)
+}
+
+/// Every placement of one instruction, which happen together.
+fn put_placements(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    placements: &[ir::CounterPlacement],
+) -> Lowered<()> {
+    let held = scope.emitter.current_block().len();
+    lowering.each("placements", placements, |lowering, placement| {
+        put_counters(lowering, scope, placement)
+    })?;
+    if placements.len() > 1 {
+        super::together::join_placements(scope, held);
+    }
+    Ok(())
 }
 
 /// The refusal of an operation that needs a game part the engine lacks.

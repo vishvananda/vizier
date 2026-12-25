@@ -11,34 +11,10 @@ use super::{
 pub(super) const fn contract(kind: ActionKind) -> ActionContract {
     match kind {
         ActionKind::Embalm => crate::embalm_action_contract::contract(),
-        ActionKind::RollDice => ActionContract {
-            inputs: &[ValueType::Player, ValueType::Int, ValueType::Int],
-            required_capabilities: &[],
-            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
-            visibility: ActionVisibility::Public,
-            suspension: ActionSuspension::Never,
-            base_work: 2,
-            per_item_work: 1,
-        },
-        ActionKind::FlipUntilLoss => ActionContract {
-            inputs: &[ValueType::Player],
-            required_capabilities: &[],
-            allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
-            visibility: ActionVisibility::Public,
-            suspension: ActionSuspension::Never,
-            base_work: 2,
-            per_item_work: 1,
-        },
+        ActionKind::RollDice => coins_or_dice(&[ValueType::Player, ValueType::Int, ValueType::Int]),
+        ActionKind::FlipUntilLoss => coins_or_dice(&[ValueType::Player]),
         ActionKind::FlipCoins | ActionKind::FlipCalledCoins | ActionKind::RollDie => {
-            ActionContract {
-                inputs: &[ValueType::Player, ValueType::Int],
-                required_capabilities: &[],
-                allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
-                visibility: ActionVisibility::Public,
-                suspension: ActionSuspension::Never,
-                base_work: 2,
-                per_item_work: 1,
-            }
+            coins_or_dice(&[ValueType::Player, ValueType::Int])
         }
         ActionKind::TakeAbilityAction => ActionContract {
             inputs: &[ValueType::Ability],
@@ -383,6 +359,19 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
         }
         ActionKind::ArmDelayedTriggerAfterTargetDestruction => destroy_then_arm_if_destroyed(),
         _ => unreachable!(),
+    }
+}
+
+/// The coins or dice of one player.
+const fn coins_or_dice(inputs: &'static [ValueType]) -> ActionContract {
+    ActionContract {
+        inputs,
+        required_capabilities: &[],
+        allowed_program_kinds: &[ProgramKind::Resolution, ProgramKind::TriggerResolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::Never,
+        base_work: 2,
+        per_item_work: 1,
     }
 }
 
