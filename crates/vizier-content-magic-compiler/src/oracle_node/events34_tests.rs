@@ -444,7 +444,7 @@ fn a_life_gain_can_be_a_number_of_times_as_large() {
 fn a_cast_record_stands_beside_another_entry_condition() {
     let card = admitted(
         "Creature",
-        "When Test Card enters, if you cast it from your hand and there are five or more other creatures on the battlefield, destroy all other creatures.",
+        "When this creature enters, if you cast it from your hand and there are five or more other creatures on the battlefield, destroy all other creatures.",
     );
     assert!(card.abilities[0].condition_program.is_some());
     assert!(

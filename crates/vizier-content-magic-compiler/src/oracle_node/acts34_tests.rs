@@ -27,16 +27,17 @@ fn each_player_may_give_up_a_permanent_or_a_whole_hand() {
         "At the beginning of your end step, each opponent may sacrifice a nontoken creature of their choice. Each opponent who doesn't loses 2 life for each instant and sorcery card in your graveyard.",
         "When this creature enters, each opponent may investigate. Each opponent who doesn't loses 1 life. You investigate X times, where X is one plus the number of opponents who investigated this way.",
         "When this creature enters, each player may shuffle their hand and graveyard into their library, then each player who does draws seven cards.",
+        "When this creature enters, each opponent may put a +1/+1 counter on each creature they control.",
     ] {
         compile("Creature", text).unwrap();
     }
 }
 
-/// Counters on the permanents of every accepting player have no single event
-/// yet.
+/// One player chooses a card for each of several hands: that choice belongs to
+/// no single player of the loop.
 #[test]
-fn offers_without_a_whole_step_stay_refused() {
-    let text = "When this creature enters, each opponent may put a +1/+1 counter on each creature they control.";
+fn a_choice_for_each_player_of_a_loop_stays_refused() {
+    let text = "When this creature enters, each opponent reveals their hand. Choose a nonland card from each of those hands. Those players discard those cards.";
     let error = compile("Creature", text).expect_err(text);
     assert!(error.contains("decision inside a player loop"), "{error}");
 }

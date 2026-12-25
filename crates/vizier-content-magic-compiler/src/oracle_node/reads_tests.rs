@@ -388,10 +388,16 @@ fn a_union_of_optional_targets_moves_each_of_them() {
         "Return up to one target instant card and up to one target sorcery card from your graveyard to your hand. Exile Node Probe.",
     )
     .unwrap();
-    // A static amount has no operand for the object that it changes.
-    let refused = operations(
+    // Each Sliver counts the same others, so one number serves all of them.
+    operations(
         "Creature — Sliver",
         "All Sliver creatures get +1/+1 for each other Sliver on the battlefield.",
+    )
+    .unwrap();
+    // A static amount has no operand for the object that it changes.
+    let refused = operations(
+        "Artifact",
+        "Each creature gets +1/+1 for each other creature on the battlefield that shares at least one creature type with it.",
     )
     .unwrap_err();
     assert!(

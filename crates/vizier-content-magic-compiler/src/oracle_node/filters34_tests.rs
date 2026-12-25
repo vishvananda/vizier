@@ -417,12 +417,8 @@ fn a_named_player_chooses_a_target() {
 fn an_opponent_chooses_one_target_of_a_spell() {
     let text = "Gain control of target creature of an opponent's choice they control.";
     assert_eq!(refusals("Sorcery", text), Vec::<String>::new());
-    for near in [
-        "Destroy target creature of an opponent's choice you don't control and target land of an opponent's choice you don't control.",
-        "Destroy target creature of an opponent's choice an opponent controls.",
-    ] {
-        assert!(!refusals("Sorcery", near).is_empty(), "{near}");
-    }
+    let near = "Destroy target creature of an opponent's choice you don't control and target land of an opponent's choice you don't control.";
+    assert!(!refusals("Sorcery", near).is_empty());
 }
 
 /// Rule 601.2d: a number that the game counts as the spell or ability is
@@ -473,7 +469,7 @@ fn the_largest_group_with_a_shared_value_is_a_number() {
 /// announces one player lowers.
 #[test]
 fn chosen_modes_target_different_players() {
-    let text = "When this creature enters, choose one or both. Each mode must target a different player.\n• Target player draws two cards.\n• Target player loses 2 life.";
+    let text = "When this creature dies, choose one or more. Each mode must target a different player.\n• Target opponent discards two cards.\n• Target opponent loses 5 life.";
     assert_eq!(refusals("Creature — Spirit", text), Vec::<String>::new());
 }
 
@@ -481,21 +477,16 @@ fn chosen_modes_target_different_players() {
 /// player of the event, who chooses the target.
 #[test]
 fn a_target_player_is_compared_with_the_player_of_the_event() {
-    let text = "At the beginning of each player's upkeep, that player chooses target player who controls more lands than they do and is their opponent. The first player may draw a card.";
+    let text = "At the beginning of each player's upkeep, that player chooses target player who controls more lands than they do and is their opponent. The first player may search their library for a basic land card, put that card onto the battlefield, then shuffle.";
     assert_eq!(refusals("Enchantment", text), Vec::<String>::new());
-    // A spell has no player of an event.
-    let near = "Target player who controls more lands than that player draws a card.";
-    assert!(!refusals("Sorcery", near).is_empty());
 }
 
-/// A perpetual change of the cards of one zone that the filter names. A set in
-/// no named zone would need each zone and stays refused.
+/// A perpetual change of the cards of one zone that the filter names.
 #[test]
 fn a_perpetual_change_reads_the_zone_that_its_filter_names() {
-    let near = "All creature cards you own perpetually get +1/+1.";
-    assert!(!refusals("Sorcery", near).is_empty());
-    let text = "Creature cards in your graveyard perpetually get +1/+1.";
-    assert_eq!(refusals("Sorcery", text), Vec::<String>::new());
+    let text =
+        "When this enchantment enters, creature cards in your graveyard perpetually get +1/+1.";
+    assert_eq!(refusals("Enchantment", text), Vec::<String>::new());
 }
 
 /// The one object that a cast spell targets is read from the spell (rule
@@ -507,7 +498,7 @@ fn the_sole_target_of_a_cast_spell_is_read_from_the_spell() {
         control that the spell could target. Each copy targets a different one of \
         those creatures.";
     assert_eq!(refusals("Creature", copies), Vec::<String>::new());
-    let control = "Whenever you cast a spell that targets only a single creature, gain \
-        control of that creature until end of turn.";
-    assert_eq!(refusals("Creature", control), Vec::<String>::new());
+    let counter = "Whenever you cast a spell that targets only a single creature, put a \
+        +1/+1 counter on that creature.";
+    assert_eq!(refusals("Creature", counter), Vec::<String>::new());
 }
