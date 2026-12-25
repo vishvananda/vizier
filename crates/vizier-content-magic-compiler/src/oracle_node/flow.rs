@@ -793,14 +793,35 @@ fn lower_instruction(
 }
 
 /// Boolean negation exchanges the two destinations of the same test.
-/// Lowering the test once also keeps its reads in the original frame.
+/// Lowering the test once also keeps its reads in the original frame. "It's
+/// not your turn" asks for another active player, which is the negation of
+/// one test on the controller (rule 102.1).
 pub(super) fn polarity(mut condition: &ir::Condition) -> (&ir::Condition, bool) {
+    static YOUR_TURN: ir::Condition =
+        ir::Condition::PlayerIsActive(ir::PlayerRef::AbilityController);
     let mut inverted = false;
     while let ir::Condition::Not(inner) = condition {
         condition = inner;
         inverted = !inverted;
     }
+    if another_player_is_active(condition) {
+        return (&YOUR_TURN, !inverted);
+    }
     (condition, inverted)
+}
+
+fn another_player_is_active(condition: &ir::Condition) -> bool {
+    matches!(
+        condition,
+        ir::Condition::ExistsPlayer {
+            players: ir::PlayerSet::OthersThan(ir::PlayerRef::AbilityController),
+            binding,
+            condition,
+        } if matches!(
+            condition.as_ref(),
+            ir::Condition::PlayerIsActive(ir::PlayerRef::Bound(player)) if player.0 == binding.0
+        )
+    )
 }
 
 pub(super) fn conditional(

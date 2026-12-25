@@ -50,3 +50,25 @@ fn a_measure_of_those_cards_reads_the_members_of_the_event() {
     let text = "When this creature enters, you mill three cards, then you lose life equal to the total mana value of those cards.";
     assert!(compile("Creature — Insect", text).is_err());
 }
+
+/// "It's not your turn" is one test of the controller with its two results
+/// exchanged, and "an opponent's turn" is one test of the active player (CR
+/// 102.1). Neither visits the players.
+#[test]
+fn a_turn_of_another_player_is_one_test() {
+    for turn in ["it's not your turn", "it's an opponent's turn"] {
+        let text = format!("Whenever you cast a spell, if {turn}, draw a card.");
+        let card = compile("Creature — Bear", &text).unwrap_or_else(|error| panic!("{error}"));
+        let condition = card.abilities[0]
+            .condition_program
+            .as_ref()
+            .unwrap_or_else(|| panic!("{text}: no condition"));
+        assert!(
+            !condition
+                .operations
+                .iter()
+                .any(|operation| matches!(operation, vizier_rules::Operation::ForEach { .. })),
+            "{text}: {condition:?}"
+        );
+    }
+}

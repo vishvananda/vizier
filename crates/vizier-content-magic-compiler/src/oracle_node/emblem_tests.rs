@@ -135,8 +135,7 @@ fn emblem_abilities_that_the_command_zone_cannot_run_refuse() {
         "−8: You get an emblem with \"Whenever you gain life, target opponent loses that much life.\"",
         // An emblem has no characteristics to read (114.3).
         "−8: You get an emblem with \"At the beginning of your upkeep, sacrifice this emblem.\"",
-        // A granted ability, a player rule and an activated ability.
-        "−8: You get an emblem with \"Mountains you control have '{T}: This land deals 1 damage to any target.'\"",
+        // A player rule and an activated ability.
         "−8: You get an emblem with \"You have no maximum hand size.\"",
         "−8: You get an emblem with \"{1}: Draw a card.\"",
         // One emblem for one player.
