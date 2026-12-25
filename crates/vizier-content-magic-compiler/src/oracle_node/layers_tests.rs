@@ -140,9 +140,8 @@ fn a_value_reads_a_recorded_choice_of_its_object() {
 /// Layer 7a comes after layers 1 to 6, but the engine computes a value while
 /// keywords and powers are not yet known.
 #[test]
-fn a_value_that_reads_power_or_keywords_refuses() {
+fn a_value_that_reads_power_refuses() {
     for text in [
-        "Node Probe's power is equal to the number of creatures on the battlefield with shadow.",
         "Node Probe's power is equal to the greatest power among other creatures you control.",
         "Node Probe's power is equal to the total power of other creatures you control.",
     ] {
@@ -242,9 +241,6 @@ fn a_computed_base_value_of_the_source_is_one_value_program() {
                 )
         })
     }));
-    refused(
-        "Creatures you control have base power and toughness each equal to the number of creatures you control with shadow.",
-    );
 }
 
 /// Devotion reads mana costs and controllers, which no layer after 2

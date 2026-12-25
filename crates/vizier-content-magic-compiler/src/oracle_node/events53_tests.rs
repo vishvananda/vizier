@@ -183,16 +183,17 @@ fn each_event_of_a_trigger_links_its_own_follow_up() {
         .compile_with_path(&source, &rules)
         .1
         .unwrap();
-    let groups = |role| {
+    let groups = |reflexive: bool| {
         card.abilities
             .iter()
-            .filter_map(|ability| ability.link.filter(|link| link.role == role))
+            .filter_map(|ability| ability.link)
+            .filter(|link| (link.role == vizier_content_magic::REFLEXIVE_LINK_ROLE) == reflexive)
             .map(|link| link.group)
             .gather::<std::collections::BTreeSet<_>>()
     };
-    let parents = groups(crate::AbilityLinkRole::LinkedReference);
-    assert_eq!(parents.len(), 2, "{parents:?}");
-    assert_eq!(parents, groups(vizier_content_magic::REFLEXIVE_LINK_ROLE));
+    let creators = groups(false);
+    assert_eq!(creators.len(), 2, "{creators:?}");
+    assert_eq!(creators, groups(true));
 }
 
 #[test]

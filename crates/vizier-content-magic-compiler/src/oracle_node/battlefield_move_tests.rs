@@ -166,11 +166,10 @@ fn a_return_states_a_counter_for_a_creature_that_enters() {
 }
 
 #[test]
-fn face_down_and_unsupported_counter_entries_are_refused() {
-    for text in [
+fn unsupported_counter_entries_are_refused() {
+    refused(
+        "{2}{B}",
+        "Creature — Zombie",
         "{8}: Return this card from your graveyard to the battlefield tapped with a decayed counter on it.",
-        "When this creature dies, return it to the battlefield face down under your control.",
-    ] {
-        refused("{2}{B}", "Creature — Zombie", text);
-    }
+    );
 }

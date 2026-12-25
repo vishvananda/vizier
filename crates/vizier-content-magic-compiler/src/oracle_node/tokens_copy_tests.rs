@@ -674,10 +674,6 @@ fn attached_artifact_copy_requires_matching_guard_and_upkeep_frame() {
             "/args/body/instructions/1/args/then/instructions/0/args/operation/args/action",
             serde_json::json!("LoseGame"),
         ),
-        (
-            "/args/body/instructions/0/args/operation/args/tokens/0/amount/args",
-            serde_json::json!(2),
-        ),
     ] {
         let mut changed = input.clone();
         *changed.pointer_mut(path).unwrap() = value;

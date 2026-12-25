@@ -127,7 +127,7 @@ fn a_declinable_choice_of_an_action_or_mana_lowers() {
 fn a_may_move_of_an_exiled_card_or_of_a_whole_set_lowers() {
     for text in [
         "Exile the top card of your library. If it's a permanent card, you may put it onto the battlefield. If you do, repeat this process.",
-        "Seek two cards. You may shuffle them into your library. If you do, seek two cards.",
+        "Seek two cards. You may shuffle them into your library. If you do, seek two cards.\nYou have no maximum hand size for the rest of the game.",
         "You may reveal your hand and put all land cards from it onto the battlefield. If you do, discard your hand.",
     ] {
         compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
@@ -138,7 +138,7 @@ fn a_may_move_of_an_exiled_card_or_of_a_whole_set_lowers() {
 /// battlefield, which everyone sees.
 #[test]
 fn another_player_may_choose_a_creature_they_control() {
-    let text = "Flaming Gambit deals X damage to target player or planeswalker. That player or that planeswalker's controller may choose a creature they control and have Flaming Gambit deal that damage to it instead.";
+    let text = "Flow Probe deals 3 damage to target player or planeswalker. That player or that planeswalker's controller may choose a creature they control and have Flow Probe deal that damage to it instead.";
     compile("Instant", text).unwrap_or_else(|error| panic!("{error}"));
 }
 

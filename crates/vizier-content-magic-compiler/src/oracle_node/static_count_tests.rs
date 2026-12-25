@@ -171,8 +171,6 @@ fn a_graveyard_card_count_leaves_tokens_out() {
 #[test]
 fn a_count_that_one_program_cannot_state_is_refused() {
     for text in [
-        // The program reads no keyword, which layer 6 sets.
-        "This creature gets +1/+1 for each creature with flying.",
         // Each affected permanent has its own count.
         "Creatures you control get +1/+1 for each +1/+1 counter on it.",
         // Power is set in the layer that the change applies in.

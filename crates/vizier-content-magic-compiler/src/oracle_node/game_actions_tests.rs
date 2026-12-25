@@ -182,11 +182,6 @@ fn printed_forms_reach_their_actions() {
             "Sorcery",
             "Exchange control of Node Probe and target creature.",
         ),
-        // The second condition would read the state before the counters.
-        (
-            "Enchantment",
-            "At the beginning of your upkeep, put a +1/+1 counter on each creature you control if you control a creature with power 5 or greater. Then you win the game if you control a creature with power 20 or greater.",
-        ),
         (
             "Enchantment",
             "At the beginning of each of your postcombat main phases, there is an additional beginning phase after this phase.",

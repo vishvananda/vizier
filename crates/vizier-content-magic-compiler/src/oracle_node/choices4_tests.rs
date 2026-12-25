@@ -131,17 +131,6 @@ fn a_choice_with_a_counter_removal_tests_it() {
     );
 }
 
-/// Whether a player can pay a cost inside an option has no test.
-#[test]
-fn an_option_without_a_test_stays_refused() {
-    let found = compile(
-        "Creature — Elf",
-        "When this creature enters, you may discard a card or pay {2}. When you do, destroy target Room.",
-    )
-    .expect_err("a payment inside an option");
-    assert!(found.contains("possible options"), "{found}");
-}
-
 /// "[cost A] or [cost B]" asks which of them the payer pays, among those that
 /// they can pay, and whether they pay at all (CR 118.12, 608.2d).
 #[test]

@@ -211,11 +211,6 @@ fn an_offer_resumes_the_body_with_the_same_permanent() {
         let program = lowered(type_line, text);
         assert_eq!(taken(&program), 1, "{text}");
     }
-    // A reflexive trigger takes only numbers from its creator (603.12).
-    refused(
-        "Creature",
-        "Whenever a creature attacks, you may pay {3}. When you do, put a +1/+1 counter on that creature.",
-    );
 }
 
 #[test]

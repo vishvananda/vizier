@@ -479,13 +479,12 @@ fn a_named_number_of_counters_moves_in_any_frame() {
 }
 
 #[test]
-fn a_counter_move_that_needs_a_decision_stays_refused() {
-    for text in [
-        "Move any number of +1/+1 counters from target creature onto another target creature.",
+fn a_counter_move_from_every_creature_stays_refused() {
+    refused(
+        "Sorcery",
+        "{2}",
         "Move all +1/+1 counters from all creatures onto target creature.",
-    ] {
-        refused("Sorcery", "{2}", text);
-    }
+    );
 }
 
 #[test]

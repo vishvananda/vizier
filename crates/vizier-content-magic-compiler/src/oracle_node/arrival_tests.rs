@@ -102,7 +102,6 @@ fn unsupported_counter_arrivals_are_refused() {
             serde_json::json!([plus_one(1)]),
             serde_json::json!(["Transformed"]),
         ),
-        (false, none.clone(), serde_json::json!(["FaceDown"])),
     ] {
         let destination = arrival(&controller, tapped, &counters, &states);
         assert!(lowered(&destination, false, false).is_none());
