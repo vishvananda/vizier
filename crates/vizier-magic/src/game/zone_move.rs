@@ -403,12 +403,7 @@ fn to_controller_battlefield<'a>(
             && engine
                 .object_has_permanent_type(object, vizier_content_magic::PermanentType::Land)?
     };
-    let global_entry_tapped = engine.permanent_types_enter_tapped_selected_face(
-        object,
-        controller,
-        None,
-        selected_face,
-    )?;
+    let rule_entry_tap = engine.entry_tap_selected_face(object, controller, None, selected_face)?;
     let land_abilities = if is_land {
         Some(engine.land_entry_abilities(object, controller, selected_face)?)
     } else {
@@ -430,7 +425,7 @@ fn to_controller_battlefield<'a>(
         &super::modal_dfc_entry::gained(engine.object(object)),
         controller,
     )?;
-    let tapped = enters_tapped || intrinsic_tapped || gained_tapped || global_entry_tapped;
+    let tapped = rule_entry_tap.apply(enters_tapped || intrinsic_tapped || gained_tapped);
     let abilities = land_abilities.or_else(|| {
         let definition = engine.card_definition(object)?;
         Some(

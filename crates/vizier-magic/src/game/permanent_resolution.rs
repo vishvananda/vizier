@@ -85,12 +85,12 @@ fn enters_tapped_from_rules(
     copy: Option<&CopyState>,
     (abilities, face_down): (&[vizier_content_magic::AbilityDefId], bool),
 ) -> Result<bool, EngineFault> {
-    let global_entry_tapped = if face_down {
-        false
+    let rule_entry_tap = if face_down {
+        super::entry_restriction::EntryTap::Neither
     } else {
         entry_view
             .rules_query()
-            .permanent_types_enter_tapped(object, controller, copy)?
+            .entry_tap_selected_face(object, controller, copy, None)?
     };
 
     let printed_entry_tapped = !face_down
@@ -100,7 +100,7 @@ fn enters_tapped_from_rules(
 
     let permitted_entry_tapped =
         super::spell_change::enters_tapped(entry_view.rules_query(), object)?;
-    Ok(printed_entry_tapped || global_entry_tapped || permitted_entry_tapped)
+    Ok(rule_entry_tap.apply(printed_entry_tapped || permitted_entry_tapped))
 }
 
 /// The cards that the entry exiles go on the record of the permanent (rule

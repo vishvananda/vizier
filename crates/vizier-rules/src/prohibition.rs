@@ -63,6 +63,15 @@ pub enum ProhibitedAct {
     /// [`Self::EntersUntapped`] for a permanent that enters under the control
     /// of the controller of the rule's source.
     EntersUntappedUnderController,
+    /// The tapped entry of a permanent that satisfies the predicate (rule
+    /// 614.1d); without one, of every permanent.
+    EntersTapped,
+    /// [`Self::EntersTapped`] for a permanent that enters under the control
+    /// of an opponent.
+    EntersTappedUnderOpponent,
+    /// [`Self::EntersTapped`] for a permanent that enters under the control of
+    /// the controller of the rule's source.
+    EntersTappedUnderController,
     /// Countering a spell of these players that satisfies the predicate
     /// (rule 701.6a); without one, every spell of theirs.
     CounterSpell(ProhibitedPlayers),
@@ -814,6 +823,9 @@ impl ProhibitedAct {
             Self::EntersUntapped => (13, 0),
             Self::EntersUntappedUnderOpponent => (13, 1),
             Self::EntersUntappedUnderController => (13, 2),
+            Self::EntersTapped => (13, 3),
+            Self::EntersTappedUnderOpponent => (13, 4),
+            Self::EntersTappedUnderController => (13, 5),
             Self::CounterSpell(players) => (14, players.tag()),
             Self::Live(rule, window) => (LIVE_TAG, window.tag() * 16 + rule.tag()),
             Self::LegendRule => (41, 0),
@@ -984,6 +996,9 @@ impl ProhibitedAct {
                 0 => Some(Self::EntersUntapped),
                 1 => Some(Self::EntersUntappedUnderOpponent),
                 2 => Some(Self::EntersUntappedUnderController),
+                3 => Some(Self::EntersTapped),
+                4 => Some(Self::EntersTappedUnderOpponent),
+                5 => Some(Self::EntersTappedUnderController),
                 _ => None,
             };
         }

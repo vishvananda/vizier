@@ -384,11 +384,16 @@ pub(in crate::game) fn apply_to_move(
     if let Some((added, _)) = added {
         add_counters(counters, added)?;
     }
-    let printed_tapped = query.entry_abilities_enter_tapped(object, &printed, controller)?
-        || query.permanent_types_enter_tapped(object, controller, None)?;
-    let copied_tapped =
-        query.entry_abilities_enter_tapped(object, &replacement.copiable.abilities, controller)?
-            || query.permanent_types_enter_tapped(object, controller, Some(&replacement))?;
+    let printed_tapped = query
+        .entry_tap_selected_face(object, controller, None, None)?
+        .apply(query.entry_abilities_enter_tapped(object, &printed, controller)?);
+    let copied_tapped = query
+        .entry_tap_selected_face(object, controller, Some(&replacement), None)?
+        .apply(query.entry_abilities_enter_tapped(
+            object,
+            &replacement.copiable.abilities,
+            controller,
+        )?);
     // A tapped plan may come from the effect or from the printed types. If the
     // copy would not be tapped, the two cannot be told apart.
     let tapped = if !permanent.tapped {

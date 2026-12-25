@@ -113,12 +113,14 @@ fn enter(
         crate::state::keyword_counter_stamps::initial(&counters, timestamp);
     object.counters = counters;
     object.role = super::actions::permanent(controller, timestamp, false);
-    let tapped = tapped
-        || query.entry_abilities_enter_tapped(object.id, &face.abilities, controller)?
-        || query.enters_tapped_by_rule(
+    let tapped = query
+        .entry_tap_by_rule(
             controller,
             super::entry_restriction::Entrant::Created(object),
-        )?;
+        )?
+        .apply(
+            tapped || query.entry_abilities_enter_tapped(object.id, &face.abilities, controller)?,
+        );
     if let ObjectRole::Permanent(permanent) = &mut object.role {
         permanent.set_tapped(tapped, timestamp);
     }

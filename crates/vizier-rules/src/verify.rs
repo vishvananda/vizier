@@ -1845,6 +1845,9 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::EntersUntapped
         | crate::ProhibitedAct::EntersUntappedUnderOpponent
         | crate::ProhibitedAct::EntersUntappedUnderController
+        | crate::ProhibitedAct::EntersTapped
+        | crate::ProhibitedAct::EntersTappedUnderOpponent
+        | crate::ProhibitedAct::EntersTappedUnderController
         | crate::ProhibitedAct::EnterBattlefieldFrom(_)
         | crate::ProhibitedAct::BeTargeted(_) => predicate.is_some() || inputs.is_empty(),
         crate::ProhibitedAct::GainLife(_)

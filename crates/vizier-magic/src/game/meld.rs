@@ -214,17 +214,19 @@ pub(crate) mod entry {
             return Err(EngineFault::InvalidResolutionEffect);
         };
         let controller = permanent.base_controller;
-        let tapped = query.enters_tapped_by_rule(
-            controller,
-            crate::game::entry_restriction::Entrant::Melded {
-                retirement,
-                planned: entering,
-            },
-        )? || query.intrinsic_enters_tapped_selected_face(
-            exiled_front,
-            Some(face),
-            controller,
-        )?;
+        let tapped = query
+            .entry_tap_by_rule(
+                controller,
+                crate::game::entry_restriction::Entrant::Melded {
+                    retirement,
+                    planned: entering,
+                },
+            )?
+            .apply(query.intrinsic_enters_tapped_selected_face(
+                exiled_front,
+                Some(face),
+                controller,
+            )?);
         let ObjectRole::Permanent(permanent) = &mut entering.role else {
             return Err(EngineFault::InvalidResolutionEffect);
         };

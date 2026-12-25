@@ -47,18 +47,29 @@ pub(super) fn lower(
     }
     // A filter that the closed restrictions do not hold is a prohibition
     // over the shared predicate.
-    let taps = matches!(
-        body.instructions.as_slice(),
-        [instruction]
-            if matches!(super::modification(instruction), Some(ir::EventChange::SetTapped(true)))
-    );
+    let tap_state = if let [instruction] = body.instructions.as_slice()
+        && let Some(ir::EventChange::SetTapped(tapped)) = super::modification(instruction)
+    {
+        Some(*tapped)
+    } else {
+        None
+    };
+    if tap_state == Some(false) {
+        let program = lowering.field("event", |lowering| {
+            lowering.field("objects", |lowering| {
+                rule_change::described_entry_state(lowering, objects, true)
+            })
+        });
+        return Ok(entry_rule(program?));
+    }
+    let taps = tap_state == Some(true);
     let closed = lowering.trial(|lowering| filter::entry_restriction(lowering, objects));
     let predicate = if let Some(closed) = closed {
         Ok(closed)
     } else {
         let program = lowering.field("event", |lowering| {
             lowering.field("objects", |lowering| {
-                rule_change::described_entry(lowering, objects)
+                rule_change::described_entry_state(lowering, objects, false)
             })
         });
         if taps {

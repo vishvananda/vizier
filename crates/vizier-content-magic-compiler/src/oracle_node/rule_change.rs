@@ -2325,9 +2325,20 @@ pub(super) fn described_untap(
 /// (rule 614.1d). "You control" and "your opponents control" name the act; the
 /// engine asks the predicate of the permanent as it would exist on the
 /// battlefield (rule 614.12).
+#[cfg(test)]
 pub(super) fn described_entry(
     lowering: &mut Lowering,
     filter: &ir::ObjectFilter,
+) -> Lowered<Program> {
+    described_entry_state(lowering, filter, false)
+}
+
+/// "... enter tapped" or "... enter untapped" over permanents that the
+/// shared predicate describes (rule 614.1d).
+pub(super) fn described_entry_state(
+    lowering: &mut Lowering,
+    filter: &ir::ObjectFilter,
+    untapped: bool,
 ) -> Lowered<Program> {
     let controlled = |part: &ir::ObjectFilter| {
         let ir::ObjectFilter::ControlledBy(players) = part else {
@@ -2337,20 +2348,32 @@ pub(super) fn described_entry(
             players,
             ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
         ) {
-            return Some(vizier_rules::ProhibitedAct::EntersUntappedUnderOpponent);
+            return Some(if untapped {
+                vizier_rules::ProhibitedAct::EntersTappedUnderOpponent
+            } else {
+                vizier_rules::ProhibitedAct::EntersUntappedUnderOpponent
+            });
         }
         matches!(
             players,
             ir::PlayerSet::One(ir::PlayerRef::AbilityController)
         )
-        .then_some(vizier_rules::ProhibitedAct::EntersUntappedUnderController)
+        .then_some(if untapped {
+            vizier_rules::ProhibitedAct::EntersTappedUnderController
+        } else {
+            vizier_rules::ProhibitedAct::EntersUntappedUnderController
+        })
     };
     let parts = if let ir::ObjectFilter::AllOf(parts) = filter {
         parts.as_slice()
     } else {
         std::slice::from_ref(filter)
     };
-    let mut act = vizier_rules::ProhibitedAct::EntersUntapped;
+    let mut act = if untapped {
+        vizier_rules::ProhibitedAct::EntersTapped
+    } else {
+        vizier_rules::ProhibitedAct::EntersUntapped
+    };
     let mut described = filter.clone();
     if parts.iter().filter_map(controlled).count() == 1 {
         act = parts.iter().find_map(controlled).unwrap_or(act);

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.rules51.archelos_untapped_permanent";
+case = "Untapped Archelos makes another permanent that would enter tapped enter untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:7", "replacement", "persistence:rules51-archelos-untapped-permanent"];
+covers = ["614.1d", "614.12"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  turn { number = 2; active = B; phase = precombat_main; step = none; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "fd19a009-d1ab-4148-a829-3d4c3af1b0b2" as $archelos { owner = A; controller = A; zone = battlefield; tapped = false; controlled_since = before_current_turn; }
+  card oracle "ad1712d8-809f-410c-8b91-ffe6fb8a69a1" as $gate { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a0; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b0; }
+}
+
+actions {
+  B play $gate;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+}

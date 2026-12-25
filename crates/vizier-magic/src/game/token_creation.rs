@@ -212,13 +212,12 @@ fn token_enters_tapped(
         .map_or(definition, |copy| &copy.copiable.abilities);
     let controller = permanent.base_controller;
     let query = engine.rules_query();
-    Ok(
-        query.entry_abilities_enter_tapped(object.id, abilities, controller)?
-            || query.enters_tapped_by_rule(
-                controller,
-                super::entry_restriction::Entrant::Created(object),
-            )?,
-    )
+    Ok(query
+        .entry_tap_by_rule(
+            controller,
+            super::entry_restriction::Entrant::Created(object),
+        )?
+        .apply(query.entry_abilities_enter_tapped(object.id, abilities, controller)?))
 }
 
 /// Plan each token effect against the allocations already proposed in this batch.
@@ -273,6 +272,11 @@ pub(super) fn plan_effect(
                         *x = creation_x.map(Box::new);
                     }
                     if *tapped
+                        && let crate::state::ObjectRole::Permanent(permanent) = &object.role
+                        && engine.rules_query().entry_tap_by_rule(
+                            permanent.base_controller,
+                            super::entry_restriction::Entrant::Created(object),
+                        )? != super::entry_restriction::EntryTap::Untapped
                         && let crate::state::ObjectRole::Permanent(permanent) = &mut object.role
                     {
                         permanent.set_tapped(true, engine.state.next_timestamp);
@@ -312,7 +316,20 @@ pub(super) fn plan_effect(
                 pending,
             )?;
             if *tapped {
-                enter_tapped(&mut events)?;
+                let keep_untapped = if let Some(MagicEventKind::ObjectCreated { object, .. }) =
+                    events.first()
+                    && let ObjectRole::Permanent(permanent) = &object.role
+                {
+                    engine.rules_query().entry_tap_by_rule(
+                        permanent.base_controller,
+                        super::entry_restriction::Entrant::Created(object),
+                    )? == super::entry_restriction::EntryTap::Untapped
+                } else {
+                    false
+                };
+                if !keep_untapped {
+                    enter_tapped(&mut events)?;
+                }
             }
             if *attacking {
                 events.extend(super::token_attacking::plan(

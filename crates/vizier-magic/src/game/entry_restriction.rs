@@ -8,6 +8,27 @@ use super::query::RulesQuery;
 use super::turn::LiveStaticRestriction;
 use crate::state::{CopyState, ObjectReference, ObjectState, ZoneChangeBatch};
 
+/// What live entry rules say about whether a permanent enters tapped
+/// (rule 614.1d).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum EntryTap {
+    Neither,
+    Tapped,
+    Untapped,
+}
+
+impl EntryTap {
+    /// Applies the rule to a base tapped state from intrinsic abilities or
+    /// the moving instruction.
+    pub(super) const fn apply(self, base: bool) -> bool {
+        match self {
+            Self::Neither => base,
+            Self::Tapped => true,
+            Self::Untapped => false,
+        }
+    }
+}
+
 /// The permanent that is about to enter.
 #[derive(Clone, Copy)]
 pub(super) enum Entrant<'a> {
@@ -106,6 +127,7 @@ impl RulesQuery<'_> {
         Ok(false)
     }
 
+    #[cfg(test)]
     pub(super) fn permanent_types_enter_tapped(
         &self,
         object: ObjectId,
@@ -115,14 +137,14 @@ impl RulesQuery<'_> {
         self.permanent_types_enter_tapped_selected_face(object, controller, entering_copy, None)
     }
 
-    pub(super) fn permanent_types_enter_tapped_selected_face(
+    pub(super) fn entry_tap_selected_face(
         &self,
         object: ObjectId,
         controller: PlayerId,
         entering_copy: Option<&CopyState>,
         selected_face: Option<vizier_content_magic::FaceDefId>,
-    ) -> Result<bool, EngineFault> {
-        self.enters_tapped_by_rule(
+    ) -> Result<EntryTap, EngineFault> {
+        self.entry_tap_by_rule(
             controller,
             Entrant::Move {
                 object,
@@ -132,67 +154,121 @@ impl RulesQuery<'_> {
         )
     }
 
+    #[cfg(test)]
+    pub(super) fn permanent_types_enter_tapped_selected_face(
+        &self,
+        object: ObjectId,
+        controller: PlayerId,
+        entering_copy: Option<&CopyState>,
+        selected_face: Option<vizier_content_magic::FaceDefId>,
+    ) -> Result<bool, EngineFault> {
+        Ok(
+            self.entry_tap_selected_face(object, controller, entering_copy, selected_face)?
+                == EntryTap::Tapped,
+        )
+    }
+
     /// Whether a live rule makes this entering permanent enter tapped (rules
-    /// 614.1d and 614.12). The rules are read once, and the permanent is
-    /// previewed once for all of them.
+    /// 614.1d and 614.12).
+    #[cfg(test)]
+    #[expect(
+        dead_code,
+        reason = "retained for unit tests asserting tapped-entry queries"
+    )]
     pub(super) fn enters_tapped_by_rule(
         &self,
         controller: PlayerId,
         entrant: Entrant<'_>,
     ) -> Result<bool, EngineFault> {
+        Ok(self.entry_tap_by_rule(controller, entrant)? == EntryTap::Tapped)
+    }
+
+    /// What live rules say about whether this permanent enters tapped or
+    /// untapped (rules 614.1d and 614.12). The rules are read once, and the
+    /// permanent is previewed once for all of them. When both a static tapped
+    /// rule and a static untapped rule apply, untapped is returned last.
+    pub(super) fn entry_tap_by_rule(
+        &self,
+        controller: PlayerId,
+        entrant: Entrant<'_>,
+    ) -> Result<EntryTap, EngineFault> {
         let restrictions = self.live_static_restrictions()?;
+        let mut any_tapped = false;
         let mut asked = Vec::new();
         for live in restrictions.iter() {
             if live.restriction == StaticRestriction::PermanentsEnterTapped {
-                return Ok(true);
+                any_tapped = true;
+                continue;
             }
-            if let StaticRestriction::Prohibition {
-                act:
-                    act @ (ProhibitedAct::EntersUntapped
-                    | ProhibitedAct::EntersUntappedUnderOpponent
-                    | ProhibitedAct::EntersUntappedUnderController),
-                predicate,
-                ..
-            } = &live.restriction
+            if let StaticRestriction::Prohibition { act, predicate, .. } = &live.restriction
+                && let Some((untapped, opponents_only, controller_only)) = entry_act(act)
             {
-                if *act == ProhibitedAct::EntersUntappedUnderOpponent
+                if opponents_only
                     && !self.opponent_of_rule(live.fixed_player, live.source, controller)?
                 {
                     continue;
                 }
-                if *act == ProhibitedAct::EntersUntappedUnderController
+                if controller_only
                     && self.rule_player(live.fixed_player, live.source)? != Some(controller)
                 {
                     continue;
                 }
                 if predicate.is_none() {
-                    return Ok(true);
+                    if untapped {
+                        return Ok(EntryTap::Untapped);
+                    }
+                    any_tapped = true;
+                    continue;
                 }
-                asked.push(live);
+                if !any_tapped || untapped {
+                    asked.push((live, untapped));
+                }
                 continue;
             }
-            let opponents_only = match live.restriction {
-                StaticRestriction::OpponentsPermanentTypesEnterTapped { .. } => true,
-                StaticRestriction::PermanentTypesEnterTapped { .. } => false,
-                _ => continue,
+            let opponents_only = if matches!(
+                live.restriction,
+                StaticRestriction::OpponentsPermanentTypesEnterTapped { .. }
+            ) {
+                true
+            } else if matches!(
+                live.restriction,
+                StaticRestriction::PermanentTypesEnterTapped { .. }
+            ) {
+                false
+            } else {
+                continue;
             };
             if opponents_only
                 && !self.opponent_of_rule(live.fixed_player, live.source, controller)?
             {
                 continue;
             }
-            asked.push(live);
+            if !any_tapped {
+                asked.push((live, false));
+            }
         }
         if asked.is_empty() {
-            return Ok(false);
+            return Ok(if any_tapped {
+                EntryTap::Tapped
+            } else {
+                EntryTap::Neither
+            });
         }
         self.with_entrant(controller, entrant, |preview, id| {
-            for live in &asked {
-                if preview.entrant_is_described(live, id)? {
-                    return Ok(true);
+            let mut tapped = any_tapped;
+            for (live, untapped) in &asked {
+                if (!tapped || *untapped) && preview.entrant_is_described(live, id)? {
+                    if *untapped {
+                        return Ok(EntryTap::Untapped);
+                    }
+                    tapped = true;
                 }
             }
-            Ok(false)
+            Ok(if tapped {
+                EntryTap::Tapped
+            } else {
+                EntryTap::Neither
+            })
         })
     }
 
@@ -267,5 +343,59 @@ impl RulesQuery<'_> {
         Ok(self
             .rule_player(fixed, source)?
             .is_some_and(|you| you != player))
+    }
+}
+
+/// Returns `(untapped, opponents_only, controller_only)` for an entry tap rule.
+const fn entry_act(act: &ProhibitedAct) -> Option<(bool, bool, bool)> {
+    match act {
+        ProhibitedAct::EntersUntapped => Some((false, false, false)),
+        ProhibitedAct::EntersUntappedUnderOpponent => Some((false, true, false)),
+        ProhibitedAct::EntersUntappedUnderController => Some((false, false, true)),
+        ProhibitedAct::EntersTapped => Some((true, false, false)),
+        ProhibitedAct::EntersTappedUnderOpponent => Some((true, true, false)),
+        ProhibitedAct::EntersTappedUnderController => Some((true, false, true)),
+        ProhibitedAct::BlockAffected
+        | ProhibitedAct::CastSpell(_)
+        | ProhibitedAct::GainLife(_)
+        | ProhibitedAct::LoseGame(_)
+        | ProhibitedAct::WinGame(_)
+        | ProhibitedAct::Block
+        | ProhibitedAct::CastSpellOutsideSorceryTiming(_)
+        | ProhibitedAct::CastSpellOutsideOwnTurn(_)
+        | ProhibitedAct::Activate(..)
+        | ProhibitedAct::PlayLand(_)
+        | ProhibitedAct::Crew
+        | ProhibitedAct::BlockByAffected
+        | ProhibitedAct::UntapStep
+        | ProhibitedAct::CounterSpell(_)
+        | ProhibitedAct::LiftActivationLimit(..)
+        | ProhibitedAct::CastAnotherSpell(_)
+        | ProhibitedAct::Live(..)
+        | ProhibitedAct::LegendRule
+        | ProhibitedAct::DamageRemoval
+        | ProhibitedAct::EvasionOfRecipient(_)
+        | ProhibitedAct::EvasionAgainstRecipient(_)
+        | ProhibitedAct::UntapInOtherSteps
+        | ProhibitedAct::RequireBlockBy { .. }
+        | ProhibitedAct::ByPlayer(_)
+        | ProhibitedAct::BeTargeted(_)
+        | ProhibitedAct::Change(_)
+        | ProhibitedAct::RequireTwoBlockers
+        | ProhibitedAct::AttackedAtMost(_)
+        | ProhibitedAct::DeclaredAtMost(_)
+        | ProhibitedAct::MayExert
+        | ProhibitedAct::DemandsAttack { .. }
+        | ProhibitedAct::PaysWithToughness(_)
+        | ProhibitedAct::SpendAsAny(..)
+        | ProhibitedAct::ReplaceCount
+        | ProhibitedAct::TargetedInGraveyards
+        | ProhibitedAct::DamageUnpreventable { .. }
+        | ProhibitedAct::ReceiveCounters(_)
+        | ProhibitedAct::KeepsCounters(_)
+        | ProhibitedAct::GetCounters(_)
+        | ProhibitedAct::GetPoisonCounters(_)
+        | ProhibitedAct::HaveKeyword(_)
+        | ProhibitedAct::EnterBattlefieldFrom(_) => None,
     }
 }

@@ -1398,6 +1398,8 @@ mod events49_tests;
 #[cfg(test)]
 mod forms43_tests;
 #[cfg(test)]
+mod rules51_tests;
+#[cfg(test)]
 mod scenario_faults2_tests;
 #[cfg(test)]
 #[path = "scenario-faults_tests.rs"]
