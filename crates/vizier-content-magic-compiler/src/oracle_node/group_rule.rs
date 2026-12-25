@@ -276,6 +276,8 @@ fn restriction(rule: Rule) -> Option<Program> {
         | Rule::UnlimitedBlockCapacity
         | Rule::CantAttackUnlessDefenderControls(..)
         | Rule::CantAttackUntappedDefender(..)
+        | Rule::CantAttackOwner
+        | Rule::CantAttackPlayerItAttacked
         | Rule::CantBlockPowerUnlessPaid(..)
         | Rule::AttacksAlone
         | Rule::IgnoreSummoningSickness

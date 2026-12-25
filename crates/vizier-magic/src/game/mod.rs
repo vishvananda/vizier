@@ -34,6 +34,7 @@ mod attached_object_return;
 mod attached_restriction_ignore;
 #[cfg(test)]
 mod attached_restriction_ignore_tests;
+mod attack_ban;
 mod attack_cap;
 mod attack_defenders;
 mod attack_eligibility;

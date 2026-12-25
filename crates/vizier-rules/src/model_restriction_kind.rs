@@ -210,6 +210,11 @@ tagged_kinds! {
         /// The object blocks each combat if able (rule 509.1c).
         BlocksEachCombatIfAble = 172,
         CantAttackSourceControllerOrPlaneswalkers = 173,
+        /// The object can't attack its owner (rule 508.1c).
+        CantAttackOwner = 190,
+        /// The object can't attack a player that it was declared to attack
+        /// this turn (rules 508.1c and 508.3e).
+        CantAttackPlayerItAttacked = 191,
         /// The spell cost adjustment before this restriction applies once for
         /// each one that the ability's condition program counts into the
         /// named register (rule 601.2f).
@@ -473,6 +478,8 @@ impl RestrictionKind {
             | Self::FlashIfCondition
             | Self::CantAttackSourceController
             | Self::CantAttackSourceControllerOrPlaneswalkers
+            | Self::CantAttackOwner
+            | Self::CantAttackPlayerItAttacked
             | Self::ReplaceLifeGainWithDraw
             | Self::BlockableOnlyByWalls
             | Self::MustBeBlockedIfAble

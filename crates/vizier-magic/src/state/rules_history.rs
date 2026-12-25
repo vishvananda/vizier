@@ -41,9 +41,13 @@ pub enum Happening {
     Tapped,
     /// Counters of this kind were put on it.
     CountersPut(super::CounterKindId),
+    /// It was declared to attack this player (rule 508.3e).
+    AttackedPlayer(vizier_core::PlayerId),
 }
 
 const FIRST_COUNTER_CODE: u32 = 16;
+/// The codes from this one on name an attacked player.
+const FIRST_PLAYER_CODE: u32 = 1 << 31;
 
 impl Happening {
     /// The number that hashes and wire messages carry.
@@ -53,6 +57,7 @@ impl Happening {
             Self::Targeted => 1,
             Self::Tapped => 2,
             Self::CountersPut(kind) => FIRST_COUNTER_CODE + kind.0,
+            Self::AttackedPlayer(player) => FIRST_PLAYER_CODE + player.0,
         }
     }
 
@@ -62,6 +67,9 @@ impl Happening {
         match code {
             1 => Some(Self::Targeted),
             2 => Some(Self::Tapped),
+            FIRST_PLAYER_CODE.. => Some(Self::AttackedPlayer(vizier_core::PlayerId(
+                code - FIRST_PLAYER_CODE,
+            ))),
             _ => code
                 .checked_sub(FIRST_COUNTER_CODE)
                 .map(|kind| Self::CountersPut(super::CounterKindId(kind))),

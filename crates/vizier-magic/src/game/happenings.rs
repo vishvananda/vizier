@@ -59,6 +59,15 @@ pub(super) fn observe(
             facts,
         )?;
     }
+    for (game, attacker, player) in super::attack_ban::declared_players(event) {
+        record(
+            state,
+            pack,
+            rules,
+            (game, attacker, Happening::AttackedPlayer(player)),
+            facts,
+        )?;
+    }
     Ok(())
 }
 

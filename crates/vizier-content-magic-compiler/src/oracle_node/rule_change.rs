@@ -34,6 +34,7 @@ use crate::{
 };
 
 mod activation_allowance;
+mod attack_ban;
 mod attack_charge;
 mod evasion;
 pub(super) mod player_combat;
@@ -125,6 +126,10 @@ pub(super) enum Rule {
     /// "Can't attack" (rule 508.1c).
     CantAttack,
     CantAttackUnlessDefenderControls(BasicLandType),
+    /// "Can't attack its owner", of the object with the ability.
+    CantAttackOwner,
+    /// "Can't attack a player it has already attacked this turn".
+    CantAttackPlayerItAttacked,
     CantAttackUntappedDefender(i64),
     CantAttackUnlessControllerPays(u32),
     CantAttackControllerUnlessPaid {
@@ -680,7 +685,10 @@ fn prohibit(
             ir::PlayerSet::One(ir::PlayerRef::AbilityController),
         )) => Ok(Rule::CantAttackControllerOrPlaneswalkers),
         ir::ObjectAction::Attack(defenders) => lowering.field("Attack", |lowering| {
-            defender_controls_basic_land(lowering, defenders)
+            match attack_ban::of_source(defenders) {
+                Some(rule) => Ok(rule),
+                None => defender_controls_basic_land(lowering, defenders),
+            }
         }),
         ir::ObjectAction::Activate(ir::ActivationFilter::Any) => Ok(Rule::CantActivateAbilities),
         ir::ObjectAction::Counter => Ok(Rule::Uncounterable),
@@ -1740,6 +1748,8 @@ impl Rule {
                 vec![i64::from(additional)],
             )],
             Self::CantAttack => none(RestrictionKind::CantAttack),
+            Self::CantAttackOwner => none(RestrictionKind::CantAttackOwner),
+            Self::CantAttackPlayerItAttacked => none(RestrictionKind::CantAttackPlayerItAttacked),
             Self::CantAttackUntappedDefender(power) => vec![(
                 RestrictionKind::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast,
                 vec![power],
@@ -1933,6 +1943,8 @@ impl Rule {
             | Self::BlockersMustBeCreatures
             | Self::AtLeastThreeBlockers
             | Self::CantAttack
+            | Self::CantAttackOwner
+            | Self::CantAttackPlayerItAttacked
             | Self::CantAttackController
             | Self::CantAttackControllerOrPlaneswalkers
             | Self::CantAttackUnlessControllerPays(..)
@@ -2059,6 +2071,8 @@ impl Rule {
             | Self::CanBlockOnlyFlying
             | Self::CantAttackUnlessDefenderControls(..)
             | Self::CantAttackUntappedDefender(..)
+            | Self::CantAttackOwner
+            | Self::CantAttackPlayerItAttacked
             | Self::Participation(..)
             | Self::TapPowerBonus { .. }
             | Self::AdditionalBlockCapacity(..)

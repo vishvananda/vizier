@@ -863,7 +863,7 @@ impl MagicEngine {
             return false;
         };
         self.can_attack_base(object, player)
-            && self.static_restrictions_allow_attack(object, defender)
+            && self.static_restrictions_allow_attack(object, defender, target)
             && super::super::skip_replacement::attacker_allowed(self, object, defender)
             && !super::super::live_rules::prohibits_defender(self, object, defender, target)
             && crate::state::cant_attack_source_controller(
@@ -1013,6 +1013,7 @@ impl MagicEngine {
         &self,
         attacker: ObjectId,
         defending_player: PlayerId,
+        target: &DefenderRef,
     ) -> bool {
         let previous_controller_turn = self
             .controller(attacker)
@@ -1056,6 +1057,14 @@ impl MagicEngine {
                     !self.controls_untapped_creature_power_at_least(defending_player, minimum_power)
                 }
                 StaticRestriction::CantAttack => false,
+                // Attacking a planeswalker or a battle is not attacking the
+                // player (rule 508.3e).
+                StaticRestriction::CantAttackOwner => {
+                    super::super::attack_ban::allows_owner(self.rules_query(), attacker, target)
+                }
+                StaticRestriction::CantAttackPlayerItAttacked => {
+                    super::super::attack_ban::allows_again(self.rules_query(), attacker, target)
+                }
                 StaticRestriction::ByPlayer {
                     rule,
                     predicate,

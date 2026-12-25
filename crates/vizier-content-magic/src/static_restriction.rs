@@ -342,6 +342,11 @@ pub enum StaticRestriction {
         minimum_power: i64,
     },
     CantAttack,
+    /// The object can't attack its owner (rule 508.1c).
+    CantAttackOwner,
+    /// The object can't attack a player that it was declared to attack this
+    /// turn (rules 508.1c and 508.3e).
+    CantAttackPlayerItAttacked,
     CantActivateAbilities,
     AttacksEachCombatIfAble,
     AssignCombatDamageUsingToughness,
@@ -1740,6 +1745,10 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         }
         RestrictionKind::ProtectionFromInstants => Some(StaticRestriction::ProtectionFromInstants),
         RestrictionKind::CantAttack => Some(StaticRestriction::CantAttack),
+        RestrictionKind::CantAttackOwner => Some(StaticRestriction::CantAttackOwner),
+        RestrictionKind::CantAttackPlayerItAttacked => {
+            Some(StaticRestriction::CantAttackPlayerItAttacked)
+        }
         RestrictionKind::CantActivateAbilities => Some(StaticRestriction::CantActivateAbilities),
         RestrictionKind::DoesNotUntapSource => {
             Some(StaticRestriction::DoesNotUntapDuringControllersUntapStep {

@@ -1284,6 +1284,16 @@ fn render_restriction(
         StaticRestriction::CantAttack => Ok(vec![RulesTextToken::Text(
             "Creatures you control can't attack.".to_owned(),
         )]),
+        StaticRestriction::CantAttackOwner => Ok(render_source_rule(
+            catalog,
+            face,
+            " can't attack its owner.",
+        )),
+        StaticRestriction::CantAttackPlayerItAttacked => Ok(render_source_rule(
+            catalog,
+            face,
+            " can't attack a player it has already attacked this turn.",
+        )),
         StaticRestriction::CantActivateAbilities => Ok(render_source_rule(
             catalog,
             face,
@@ -1605,6 +1615,8 @@ fn render_evasion_restriction(
         | StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { .. }
         | StaticRestriction::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast { .. }
         | StaticRestriction::CantAttack
+        | StaticRestriction::CantAttackOwner
+        | StaticRestriction::CantAttackPlayerItAttacked
         | StaticRestriction::CantActivateAbilities
         | StaticRestriction::AttacksEachCombatIfAble
         | StaticRestriction::AssignCombatDamageUsingToughness

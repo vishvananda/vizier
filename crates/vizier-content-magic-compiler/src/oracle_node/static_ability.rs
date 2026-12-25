@@ -2834,6 +2834,8 @@ fn combine_contributions(
                 [Rule::AdditionalBlockCapacity(..)
                     | Rule::CantBeBlockedByColor(_)
                     | Rule::CantAttack
+                    | Rule::CantAttackOwner
+                    | Rule::CantAttackPlayerItAttacked
                     | Rule::TapPowerBonus { .. }
                     | Rule::CantBlockPowerUnlessPaid(..)
                     | Rule::IgnoreSummoningSickness

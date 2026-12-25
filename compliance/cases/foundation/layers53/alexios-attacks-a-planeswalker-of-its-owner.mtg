@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers53.alexios_attacks_a_planeswalker_of_its_owner";
+case = "The ban names the owner alone, so it attacks a planeswalker of the owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "combat", "replacement"];
+covers = ["508.1c", "508.3e"];
+
+state {
+  turn { number = 3; active = A; phase = ending; step = end; upcoming = [B, A, B]; }
+  card oracle "81c6c4f0-81ad-463c-a42b-60a73e6d70f3" as $alex { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 8}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$alex] at $walker;
+}

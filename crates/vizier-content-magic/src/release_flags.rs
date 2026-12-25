@@ -358,6 +358,17 @@ impl ReleaseFlags {
             self.player_actions |= GAME_TOTALS;
         }
         self.set(MOVES, any_operation(operations, &reads_moves));
+        if any_operation(operations, &|operation| {
+            matches!(
+                operation,
+                Operation::EmitRestriction {
+                    kind: RestrictionKind::CantAttackPlayerItAttacked,
+                    ..
+                }
+            )
+        }) {
+            self.player_actions |= OBJECT_HAPPENINGS;
+        }
         self.set(
             CASTING_MANA_RECORDS,
             any_operation(operations, &|operation| {

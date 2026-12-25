@@ -329,7 +329,9 @@ fn restriction_place(
         R::CastingAbility(_) => Err("guarded casting ability"),
         R::CantAttackUnlessDefenderControlsBasicLand { .. }
         | R::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast { .. }
-        | R::CantAttackUnlessOtherCreaturesAttack { .. } => Err("guarded attack restriction"),
+        | R::CantAttackUnlessOtherCreaturesAttack { .. }
+        | R::CantAttackOwner
+        | R::CantAttackPlayerItAttacked => Err("guarded attack restriction"),
         R::CanBlockOnlyFlying
         | R::CantBlockAttackerPowerAtLeast { .. }
         | R::CantBlockAttackerColorPowerAtLeast { .. }

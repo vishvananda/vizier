@@ -272,3 +272,16 @@ fn protection_reads_a_quality_that_only_permanents_have() {
     let opposed = "Protection from creatures your opponents control";
     assert!(compiles("Creature", opposed).is_err());
 }
+
+#[test]
+fn an_attack_ban_names_the_players_of_the_creature_itself() {
+    for text in [
+        "This creature can't attack its owner.",
+        "This creature can't attack a player it has already attacked this turn.",
+    ] {
+        compiles("Creature", text).unwrap();
+    }
+    // The players that another creature attacked have no reading here.
+    let others = "Creatures you control can't attack a player it has already attacked this turn.";
+    assert!(compiles("Creature", others).is_err());
+}
