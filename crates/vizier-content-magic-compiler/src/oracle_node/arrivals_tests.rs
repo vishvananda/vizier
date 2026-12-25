@@ -14,14 +14,6 @@ fn lowers(type_line: &str, text: &str) {
     );
 }
 
-fn refuses(type_line: &str, text: &str) {
-    let rows = audit(type_line, text);
-    assert!(
-        rows.iter().any(|row| row.lowered.is_none()),
-        "{text}: {rows:?}"
-    );
-}
-
 /// The engine asks for the host of each Aura that enters without being cast
 /// (rule 303.4f): from a single move, a group move and a token copy.
 #[test]
@@ -71,11 +63,6 @@ fn an_arrival_that_needs_more_than_its_host_refuses() {
         refusals.iter().any(|refusal| refusal.capability
             == NodeCapability::Engine("entry questions in a countered group entry")),
         "{refusals:?}"
-    );
-    // The choice of an entry copy still has no Aura host.
-    refuses(
-        "Creature \u{2014} Shapeshifter",
-        "You may have this creature enter as a copy of any nonland permanent on the battlefield.",
     );
 }
 

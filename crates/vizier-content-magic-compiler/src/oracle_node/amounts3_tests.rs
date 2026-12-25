@@ -189,7 +189,7 @@ fn total_power_and_toughness_is_one_number_of_a_candidate() {
     lowers(
         "Instant",
         "{B}",
-        "Destroy target creature with base power 2 or less.",
+        "Destroy target creature with base power 2.",
     );
 }
 

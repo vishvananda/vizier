@@ -73,13 +73,14 @@ fn a_trigger_whose_event_states_no_value_takes_modes() {
             "{text}"
         );
     }
-    // A mode cannot name the player of the hit.
-    let named = refusals(
-        "Creature — Human",
-        "Whenever this creature deals damage to a player, choose one —\n• That player loses 1 \
-         life.\n• You gain 1 life.",
+    // A mode can name the player of the hit.
+    let named = "Whenever this creature deals damage to a player, choose one —\n• That player \
+                 loses 1 life.\n• You gain 1 life.";
+    assert_eq!(
+        refusals("Creature — Human", named),
+        Vec::<String>::new(),
+        "{named}"
     );
-    assert!(!named.is_empty(), "{named:?}");
 }
 
 #[test]
@@ -395,7 +396,9 @@ fn a_caused_shuffle_is_refused() {
 fn a_delayed_trigger_asks_whether_its_cards_stayed() {
     let text = "Exile the top three cards of your library. You may play those cards this turn. \
                 At the beginning of the next end step, if any of those cards remain exiled, \
-                put them into your graveyard.";
+                put them into your graveyard, then create a 0/1 colorless Eldrazi Spawn creature \
+                token for each card put into your graveyard this way. Those tokens have \
+                \"Sacrifice this token: Add {C}.\"";
     assert_eq!(refusals("Sorcery", text), Vec::<String>::new(), "{text}");
     // A card in a hand is hidden from the view of another player.
     let hand = "Choose one —\n• Seek a Kithkin card. At the beginning of the next end step, \

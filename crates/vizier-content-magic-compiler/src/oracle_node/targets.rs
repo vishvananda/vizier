@@ -2558,6 +2558,18 @@ fn defending_permanent_target_requires_source_defender() {
         event_player: super::bindings::EventPlayer::Defender(None),
         ..Scope::default()
     };
+    // The attack of the creature of the event has a defender of its own.
+    let result = lower_announcement(&mut Lowering::default(), &mut scope, &changed, false).unwrap();
+    assert!(
+        matches!(&result[0].predicate, TargetSpecPredicate::ObjectMatching { inputs, .. }
+            if inputs.contains(&crate::TargetSpecPredicateInput::EventPlayer)),
+        "{result:?}"
+    );
+    // Another event has no defender.
+    let mut scope = Scope {
+        resolution: super::bindings::Resolution::Triggered,
+        ..Scope::default()
+    };
     assert!(lower_announcement(&mut Lowering::default(), &mut scope, &changed, false).is_err());
 }
 

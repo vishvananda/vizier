@@ -106,9 +106,15 @@ mod tests {
     }
     #[test]
     fn all_supported_families_round_trip_through_typed_costs() {
-        let cost = parse_authoring_mana_cost(Some("{02}{G/U}{B/P}{2/W}{X}{S}{C}")).unwrap();
-        assert_eq!(cost.text.as_deref(), Some("{2}{G/U}{B/P}{2/W}{X}{S}{C}"));
-        assert_eq!(cost.symbols, ["2", "G/U", "B/P", "2/W", "X", "S", "C"]);
+        let cost = parse_authoring_mana_cost(Some("{02}{G/U}{B/P}{2/W}{G/W/P}{X}{S}{C}")).unwrap();
+        assert_eq!(
+            cost.text.as_deref(),
+            Some("{2}{G/U}{B/P}{2/W}{G/W/P}{X}{S}{C}")
+        );
+        assert_eq!(
+            cost.symbols,
+            ["2", "G/U", "B/P", "2/W", "G/W/P", "X", "S", "C"]
+        );
         assert_eq!(cost.colors, ["W", "U", "B", "G"]);
         assert_eq!(
             parse_authoring_mana_cost(cost.text.as_deref()).unwrap(),
@@ -119,7 +125,7 @@ mod tests {
     fn precise_utf8_ranges_for_invalid_or_unsupported_tokens() {
         for (text, start, end, reason) in [
             ("{B}{Y}", 3, 6, "unsupported_mana_symbol"),
-            ("{B}{G/W/P}", 3, 10, "unsupported_mana_symbol"),
+            ("{B}{G/W/X}", 3, 10, "unsupported_mana_symbol"),
             ("{B}{é}", 3, 7, "invalid_mana_cost"),
             ("{B}é", 3, 5, "invalid_mana_cost"),
             ("2BB", 0, 3, "invalid_mana_cost"),

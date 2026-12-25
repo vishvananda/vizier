@@ -1187,9 +1187,10 @@ fn optional_entry_copy_refuses_unsupported_operands_and_linked_abilities() {
             &mut super::context::Lowering::default(),
             &ability,
         );
+        // Edit 3 names a type that no permanent has, so nothing can be copied.
         // A list of two added card types is one exception. Edit 9 is a copy
         // that ends at end of turn (rule 611.2a).
-        assert_eq!(result.is_ok(), matches!(edit, 0 | 6 | 9), "edit {edit}");
+        assert_eq!(result.is_ok(), matches!(edit, 0 | 3 | 6 | 9), "edit {edit}");
     }
 }
 
@@ -2499,10 +2500,13 @@ fn battlefield_damage_replacement_operands_refuse_semantic_changes() {
             &ability,
         ) {
             Ok(node) => assert!(
-                matches!((edit, typed_rule(&node)), (0, false) | (3 | 5 | 7, true)),
+                matches!(
+                    (edit, typed_rule(&node)),
+                    (0, false) | (3 | 5 | 6 | 7, true)
+                ),
                 "edit {edit}"
             ),
-            Err(_) => assert!(matches!(edit, 1 | 2 | 4 | 6), "edit {edit}"),
+            Err(_) => assert!(matches!(edit, 1 | 2 | 4), "edit {edit}"),
         }
     }
 }

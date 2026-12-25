@@ -213,11 +213,11 @@ fn an_amount_change_has_no_amount_to_spend_and_no_rider() {
             "players":{"kind":"One","args":{"kind":"AbilityController"}},
             "amount":{"kind":"Constant","args":1}}}}}));
     assert_eq!(lowered(followed), None);
-    // A fixed replacement amount is not a change that the engine holds.
+    // The effect can also set the amount to a fixed number.
     let mut fixed = base;
     fixed["args"]["body"]["instructions"][0]["args"]["operation"]["args"]["change"] =
         json!({"SetAmount":{"kind":"Constant","args":1}});
-    assert_eq!(lowered(fixed), None);
+    assert_eq!(lowered(fixed), Some(one_effect()));
 }
 
 #[test]
