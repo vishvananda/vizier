@@ -79,7 +79,7 @@ pub(super) fn lower_action(
     };
     let mut programs = Vec::with_capacity(options.len());
     for option in options {
-        let ir::Operand::Program(program) = option else {
+        let Some(program) = option_program(option) else {
             return Err(refuse(
                 lowering,
                 "a choice between values that are no actions",
@@ -93,10 +93,35 @@ pub(super) fn lower_action(
     let player = lowering.field("actor", |lowering| {
         players::lower_player(lowering, scope, decider)
     })?;
-    if !run_chosen(lowering, scope, (decider, player), (&programs, villainous))? {
+    // A player who chooses a word chooses no action, so every word can be
+    // chosen, as every option of a villainous choice can.
+    let any = villainous
+        || options
+            .iter()
+            .all(|option| matches!(option, ir::Operand::Term { .. }));
+    if !run_chosen(lowering, scope, (decider, player), (&programs, any))? {
         return Err(refuse(lowering, IMPOSSIBLE));
     }
     Ok(())
+}
+
+/// The instructions of one option. A named action, such as "self" or
+/// "others", states them beside the word that names it; the word itself
+/// changes nothing.
+fn option_program(option: &ir::Operand) -> Option<&ir::Program> {
+    if let ir::Operand::Program(program) = option {
+        return Some(program);
+    }
+    if let ir::Operand::Term {
+        family, operands, ..
+    } = option
+        && family == "NamedAction"
+        && let [ir::Operand::Text(_), ir::Operand::List(programs)] = operands.as_slice()
+        && let [ir::Operand::Program(program)] = programs.as_slice()
+    {
+        return Some(program);
+    }
+    None
 }
 
 fn unsupported(scope: &Scope, options: &[&ir::Program]) -> Option<&'static str> {
@@ -144,10 +169,10 @@ fn run_chosen(
     lowering: &mut Lowering,
     scope: &mut Scope,
     (decider, player): (&ir::PlayerRef, Register),
-    (options, villainous): (&[&ir::Program], bool),
+    (options, any): (&[&ir::Program], bool),
 ) -> Lowered<bool> {
     // A villainous choice can name an impossible option (rule 701.55b).
-    let tested = if villainous {
+    let tested = if any {
         vec![None; options.len()]
     } else {
         let Some(tested) = lowering.field("options", |lowering| {
@@ -191,7 +216,7 @@ fn run_chosen(
                 // A tested option found the objects that it waits for. A
                 // villainous option can be impossible, and a choice of no
                 // object finishes without a wait.
-                let possible = villainous
+                let possible = any
                     || tested[number].is_some()
                     || operations.iter().all(waits_only_where_possible);
                 scope

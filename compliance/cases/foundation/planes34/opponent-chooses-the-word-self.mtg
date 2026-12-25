@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.planes34.opponent_chooses_the_word_self";
+case = "The chosen opponent of a scheme chooses self and takes the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "planes"];
+covers = ["608.2d", "701.32b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  zone A.scheme_deck bottom_to_top {
+  card oracle "d218019c-b4e9-42d2-b060-a57ae4da7aa5" as $second { owner = A; }
+  card oracle "7d85ea1a-04ac-4b24-a1d4-d8fdb6cfd0dd" as $fate { owner = A; }
+  }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $fate choice 0 = [B];
+  A pass priority;
+  B pass priority;
+  B choose for $fate choice 0 = 1;
+}

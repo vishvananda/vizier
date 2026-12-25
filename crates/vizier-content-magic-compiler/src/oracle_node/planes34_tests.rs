@@ -114,3 +114,15 @@ fn a_phenomenon_lowers_its_encounter_ability() {
     )
     .unwrap();
 }
+
+#[test]
+fn an_opponent_chooses_between_two_named_instruction_lists() {
+    let program = compile(
+        "scheme",
+        "Scheme",
+        "When you set this scheme in motion, target opponent chooses self or others. \
+         If that player chooses self, the player sacrifices two lands of their choice. \
+         If the player chooses others, each of your other opponents sacrifices a land of their choice.",
+    );
+    assert!(program.is_ok());
+}
