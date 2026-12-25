@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.casting40.life_price_split_half";
+case = "A cast half of a split card costs life equal to the mana value of that half";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "play-permissions"];
+covers = ["118.9", "202.3d", "709.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "66961bcb-f588-47a7-b3f3-12f4ac674477" as $info { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_fill0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_fill1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_fill2;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_fill0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_fill1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_fill2;
+    card oracle "ae92942b-919c-4ea9-b693-85fcef765d5a" as $fire;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+  }
+  mana A = { black: 2, colorless: 2 };
+}
+
+actions {
+  A cast $info choosing { variable x = 2; target_group 1 = [B]; };
+  A cast $fire choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; divisions 1 = [2]; };
+}
