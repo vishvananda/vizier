@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.events53.a_creature_that_is_no_commander_draws_nothing";
+case = "A creature without the commander designation has no granted trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers"];
+covers = ["613.1f", "903.3"];
+
+state {
+  mana A = { colorless: 1, green: 1 };
+  card oracle "f9516b60-36dd-4f8a-bebb-ac1bc0961f07" as $sage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear hold;
+  A pass priority; B pass priority;
+}

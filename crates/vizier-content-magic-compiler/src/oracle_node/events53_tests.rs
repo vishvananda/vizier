@@ -306,3 +306,33 @@ fn a_tap_and_an_arrival_test_the_counters_of_the_source() {
         );
     }
 }
+
+#[test]
+fn a_granted_trigger_of_two_events_is_an_ability_for_each() {
+    for text in [
+        "Creatures you control have \"When this creature enters or leaves the battlefield, draw \
+         a card.\"",
+        "Creatures you control have \"Whenever this creature deals combat damage to a player or \
+         planeswalker, draw a card.\"",
+    ] {
+        assert_eq!(
+            refusals("Enchantment", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+}
+
+#[test]
+fn a_granted_trigger_of_two_events_keeps_its_use_limit_refused() {
+    for body in [
+        "draw a card. This ability triggers only once each turn.",
+        "you may draw a card. Do this only once each turn.",
+    ] {
+        let text = format!(
+            "Creatures you control have trample and \"Whenever this creature attacks or blocks, \
+             {body}\""
+        );
+        assert!(!refusals("Enchantment", &text).is_empty(), "{text}");
+    }
+}

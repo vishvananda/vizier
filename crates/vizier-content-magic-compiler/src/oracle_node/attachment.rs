@@ -362,7 +362,38 @@ fn separable(ability: &NodeAbility) -> bool {
     parts.len() > 1
         && parts.iter().all(|part| {
             matches!(part, NodeAbility::Static(node) if super::granted_static::is_read(node))
+                || matches!(part, NodeAbility::Triggered(node) if granted_trigger_is_read(node))
         })
+}
+
+/// A granted trigger that waits for any of several events, as one ability
+/// for each event (rules 113.3 and 603.2): the companion of a grant is one
+/// definition, which waits for one event. A trigger whose observer keeps
+/// state for the ability, such as a use limit, stays one.
+fn each_event_apart(ability: NodeAbility) -> NodeAbility {
+    let NodeAbility::Triggered(event) = &ability else {
+        return ability;
+    };
+    let specs = || std::iter::once(&event.trigger.spec).chain(&event.trigger.alternatives);
+    if event.trigger.alternatives.is_empty()
+        || !specs().all(|spec| {
+            matches!(
+                spec.observation_condition,
+                None | Some(crate::TriggerObservationCondition::DamagedPermanent(_))
+            )
+        })
+    {
+        return ability;
+    }
+    let parts = specs()
+        .map(|spec| {
+            let mut one = event.clone();
+            one.trigger.spec = spec.clone();
+            one.trigger.alternatives.clear();
+            super::group::part(NodeAbility::Triggered(one), PartRole::Printed)
+        })
+        .gather();
+    super::group::printed_parts(parts)
 }
 
 fn granted_ability(
@@ -453,6 +484,11 @@ fn granted_ability(
             // Neither is quoted.
             && matches!(ability, NodeAbility::Group(..) | NodeAbility::Activated(_))
             && read_from_recipient(&ability));
+    let ability = if several {
+        each_event_apart(ability)
+    } else {
+        ability
+    };
     if !(keyword
         || printed_display.is_some()
         || read_from_recipient(&ability)

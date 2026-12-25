@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.events53.a_commander_that_enters_draws_a_card";
+case = "A granted enters trigger of a commander draws";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-a-commander-that-enters-draws-a-card"];
+covers = ["613.1f", "603.6a", "903.3"];
+
+state {
+  mana A = { colorless: 1, white: 1 };
+  card oracle "f9516b60-36dd-4f8a-bebb-ac1bc0961f07" as $sage { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $draw { owner = A; zone = library; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $commander { owner = A; controller = A; zone = hand; commander = A; }
+}
+
+actions {
+  A cast $commander hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}
