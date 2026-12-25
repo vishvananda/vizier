@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.rules53.mana_next_bird_only";
+case = "A spell of another creature type gets no counter from the next-Bird trigger of a mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana", "delayed-trigger", "boundary:recipient-root-order"];
+covers = ["603.7a", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green = 2; };
+  card oracle "ed77fdf2-59c0-4310-9b12-80d28beeaeef" as $camp { owner = A; controller = A; zone = battlefield; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $warrior { owner = A; zone = A.hand; }
+}
+
+actions {
+  A activate $camp ability printed 2;
+  A cast $warrior;
+}

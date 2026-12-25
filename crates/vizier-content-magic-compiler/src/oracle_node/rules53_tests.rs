@@ -54,3 +54,18 @@ fn a_mana_ability_reads_the_number_of_counters_it_removes() {
         NodeCapability::Engine("mana amount from a value that a payment does not give"),
     );
 }
+
+#[test]
+fn a_mana_ability_creates_a_watcher_of_later_casts() {
+    lowers(
+        "Artifact",
+        "{T}: Add {U}. When you next cast an instant or sorcery spell this turn, copy that spell. You may choose new targets for the copy.",
+    );
+    // A watcher of another event could miss what the cost of the ability
+    // did.
+    refuses(
+        "Land",
+        "{T}: Add {G}. Whenever a creature dies this turn, draw a card.",
+        NodeCapability::Engine("created trigger after a state change"),
+    );
+}

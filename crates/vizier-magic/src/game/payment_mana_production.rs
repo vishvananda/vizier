@@ -416,7 +416,9 @@ impl MagicEngine {
         }) || !effects[resource_count..].iter().all(|effect| {
             matches!(
                 effect,
-                ProgramEffect::ScheduleProgram { .. } | ProgramEffect::LifeChange { .. }
+                ProgramEffect::ScheduleProgram { .. }
+                    | ProgramEffect::CreateDelayedTriggeredAbility { .. }
+                    | ProgramEffect::LifeChange { .. }
             )
                 || matches!(effect, ProgramEffect::RestrictObjectUntap { target: TargetRef::Object(object), .. } if *object == activation.source)
                 || matches!(effect, ProgramEffect::CounterChange {
@@ -587,34 +589,49 @@ impl MagicEngine {
                 )?;
                 continue;
             }
-            let ProgramEffect::ScheduleProgram {
-                ability,
-                boundary,
-                captures,
-            } = effect
-            else {
-                return Err(crate::game::EngineFault::ManaAbilityEffect);
-            };
             let id = self
                 .state
                 .effects()
                 .next_id_after_events(mutations.iter(), crate::game::MAXIMUM_LIVE_ARENA_ENTRIES)
                 .map_err(|_| crate::game::EngineFault::EffectIdentity)?;
-            mutations.push(crate::game::schedule::program_event(
-                self.rules_query(),
-                id,
-                crate::game::schedule::ScheduledProgramContext {
-                    source: ObjectReference::Live(activation.source),
-                    controller,
-                    provenance_program: definition
-                        .programs
-                        .resolution
-                        .ok_or(crate::game::EngineFault::AbilityDefinition)?,
-                },
+            let context = crate::game::schedule::ScheduledProgramContext {
+                source: ObjectReference::Live(activation.source),
+                controller,
+                provenance_program: definition
+                    .programs
+                    .resolution
+                    .ok_or(crate::game::EngineFault::AbilityDefinition)?,
+            };
+            let event = if let ProgramEffect::ScheduleProgram {
                 ability,
                 boundary,
-                &captures,
-            )?);
+                captures,
+            } = effect
+            {
+                crate::game::schedule::program_event(
+                    self.rules_query(),
+                    id,
+                    context,
+                    ability,
+                    boundary,
+                    &captures,
+                )?
+            } else if let ProgramEffect::CreateDelayedTriggeredAbility {
+                ability,
+                subject,
+                duration,
+                captures,
+            } = effect
+            {
+                // The created trigger watches what happens after the mana
+                // ability resolves (rule 603.7a).
+                crate::game::schedule::triggered_program_event(
+                    self, id, context, ability, &subject, duration, &captures,
+                )?
+            } else {
+                return Err(crate::game::EngineFault::ManaAbilityEffect);
+            };
+            mutations.push(event);
         }
         Ok(())
     }

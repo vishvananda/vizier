@@ -386,8 +386,11 @@ pub(super) fn mana_program_kind(
                 && matches!(
                     operation,
                     Operation::ConstScheduleBoundary { .. }
+                        | Operation::ConstDuration { .. }
+                        | Operation::AsTarget { .. }
                         | Operation::ApplyAction {
-                            kind: ActionKind::ScheduleProgram,
+                            kind: ActionKind::ScheduleProgram
+                                | ActionKind::CreateDelayedTriggeredAbility,
                             ..
                         }
                 )
@@ -419,7 +422,14 @@ pub(super) fn mana_program_kind(
             .program
             .required_capabilities
             .contains(&vizier_rules::Capability::DamageProposal);
-        Ok(Some(if damage || skips_untap || changes_life {
+        // Only a resolution program creates a delayed trigger.
+        let watches =
+            body.program
+                .required_capabilities
+                .contains(&vizier_rules::Capability::CoreAction(
+                    ActionKind::CreateDelayedTriggeredAbility,
+                ));
+        Ok(Some(if damage || skips_untap || changes_life || watches {
             ProgramKind::Resolution
         } else {
             ProgramKind::ActivatedCost

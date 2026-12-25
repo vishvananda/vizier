@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rules53.mana_next_spell_copied";
+case = "A mana ability that exiles its source copies the next instant and no later one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana", "delayed-trigger", "boundary:recipient-root-order"];
+covers = ["603.7a", "605.1a", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red = 2; };
+  card oracle "566533af-5e67-463f-ac33-dfcf1ec735c9" as $ether { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = A; zone = A.hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = A.hand; }
+}
+
+actions {
+  A activate $ether ability printed 1;
+  A cast $first targeting B;
+  A choose for $ether choice 0 = B;
+  A cast $second targeting B;
+}

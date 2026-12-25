@@ -485,7 +485,8 @@ fn check_creation(
             "granted created trigger"
         } else if scope.extent == Extent::Branch {
             "conditional created trigger"
-        } else if scope.mana_productions != 0 {
+        } else if scope.mana_productions != 0 && scope.resolution != Resolution::Activated {
+            // Only the payment of an activated mana ability creates one.
             "created trigger in a mana ability"
         } else if scope.scheduled.is_some() {
             "second created ability"

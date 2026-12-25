@@ -875,6 +875,8 @@ impl Emitter {
                         | vizier_rules::ActionKind::SacrificeObject
                         | vizier_rules::ActionKind::BatchSacrifice
                         | vizier_rules::ActionKind::DiscardChosen
+                        | vizier_rules::ActionKind::AddResource
+                        | vizier_rules::ActionKind::AddValidatedResource
                 );
             }
             if matches!(operation, Operation::ProposeEvent { .. }) {

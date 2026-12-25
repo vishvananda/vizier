@@ -1638,11 +1638,16 @@ fn valid_mana_ability_parameters(
     let has_activation_counter_payment = ability.activation_time_source_counter_payment().is_some();
     let mut remaining = parameters.collect::<Vec<_>>();
     if remaining.last() == Some(&ValueType::Ability)
-        && program
-            .required_capabilities
-            .contains(&vizier_rules::Capability::CoreAction(
-                vizier_rules::ActionKind::ScheduleProgram,
-            ))
+        && [
+            vizier_rules::ActionKind::ScheduleProgram,
+            vizier_rules::ActionKind::CreateDelayedTriggeredAbility,
+        ]
+        .into_iter()
+        .any(|action| {
+            program
+                .required_capabilities
+                .contains(&vizier_rules::Capability::CoreAction(action))
+        })
     {
         remaining.pop();
     }
