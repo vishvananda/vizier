@@ -332,6 +332,12 @@ pub enum StaticOperation {
         blockers: vizier_rules::ObjectPredicate,
         operands: Vec<crate::RuleOperand>,
     },
+    /// A static ability: the selected object can be attached only to a
+    /// permanent matching `hosts` (rules 301.5 and 704.5n).
+    AttachOnlyTo {
+        hosts: vizier_rules::ObjectPredicate,
+        operands: Vec<crate::RuleOperand>,
+    },
     /// Spells and abilities with such a source can't target the object.
     CantBeTargetedBy {
         by: vizier_rules::TargetedBy,

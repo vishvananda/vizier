@@ -1863,7 +1863,8 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::Block
         | crate::ProhibitedAct::BlockByAffected
         | crate::ProhibitedAct::RequireBlockBy { .. }
-        | crate::ProhibitedAct::Live(..) => predicate.is_some(),
+        | crate::ProhibitedAct::Live(..)
+        | crate::ProhibitedAct::AttachOnlyTo => predicate.is_some(),
         crate::ProhibitedAct::CastSpell(_)
         | crate::ProhibitedAct::CounterSpell(_)
         | crate::ProhibitedAct::CastSpellOutsideSorceryTiming(_)

@@ -103,6 +103,11 @@ pub(super) fn invalid_relations(
                 });
         if equips_no_longer
             || !legal_type_relationship(pack, &equipment.type_line, &creature.type_line)
+            || !super::object_change::can_attach_to(
+                super::query::RulesQuery::new(state, pack, rules),
+                source,
+                target,
+            )
             || super::protection::protection_prevents_attachment(
                 state, pack, rules, target, source,
             )?

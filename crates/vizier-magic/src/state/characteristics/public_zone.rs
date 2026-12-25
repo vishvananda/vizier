@@ -358,6 +358,7 @@ fn perform(
         | StaticOperation::TimedBlockRequirement { .. }
         | StaticOperation::CantBeBlockedByDescribed { .. }
         | StaticOperation::CantBlockDescribed { .. }
+        | StaticOperation::AttachOnlyTo { .. }
         | StaticOperation::RequiredBlockers { .. }
         | StaticOperation::CantBeTargetedBy { .. }
         | StaticOperation::ByPlayer { .. }

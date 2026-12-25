@@ -7,7 +7,38 @@ use vizier_content_magic::StaticRestriction;
 use vizier_core::ObjectId;
 use vizier_rules::{ObjectChange, ProhibitedAct};
 
+use super::evaluator::{PredicateInput, predicate_holds};
 use super::query::RulesQuery;
+use crate::state::ObjectReference;
+
+/// Whether a rule of `attachment` allows it to be attached to `host`
+/// (rules 301.5 and 704.5n). Rules or predicates that cannot be read forbid
+/// the attachment.
+pub(super) fn can_attach_to(query: RulesQuery<'_>, attachment: ObjectId, host: ObjectId) -> bool {
+    let Ok(rules) = query.attach_only_to_rules(attachment) else {
+        return false;
+    };
+    if rules.is_empty() {
+        return true;
+    }
+    let Ok(values) = query.current_characteristics_shared(attachment) else {
+        return false;
+    };
+    rules.iter().all(|(predicate, words)| {
+        let inputs = words
+            .iter()
+            .map(|word| PredicateInput::SubtypeName(word))
+            .collect::<Vec<_>>();
+        predicate_holds(
+            &query,
+            &ObjectReference::Live(host),
+            predicate,
+            &inputs,
+            &values.text_substitutions,
+        )
+        .unwrap_or(false)
+    })
+}
 
 /// Whether a rule of the permanent forbids the change. Rules that cannot be
 /// read forbid it.

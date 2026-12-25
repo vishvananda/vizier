@@ -315,6 +315,10 @@ pub(crate) fn restriction(
         // The count rules have their own decoder.
         | ProhibitedAct::ReplaceCount
         | ProhibitedAct::Live(..) => false,
+        ProhibitedAct::AttachOnlyTo => value
+            .predicate
+            .as_ref()
+            .is_some_and(blocker_predicate_is_supported),
         ProhibitedAct::EntersUntapped
         | ProhibitedAct::EntersUntappedUnderOpponent
         | ProhibitedAct::EntersUntappedUnderController

@@ -96,3 +96,30 @@ fn draw_prohibition_binds_printed_players() {
         );
     }
 }
+
+#[test]
+fn attach_only_to_lowers_described_hosts() {
+    for text in [
+        "This Equipment can be attached only to a creature with power 3 or greater.\nEquip {2}",
+        "This Equipment can be attached only to a creature with toughness 4 or greater.\nEquip {3}",
+        "This Equipment can be attached only to a legendary creature.\nEquip {2}",
+    ] {
+        let found = restrictions(&catalog("Artifact — Equipment", text));
+        assert!(
+            found.iter().any(|restriction| matches!(
+                restriction,
+                StaticRestriction::Prohibition {
+                    act: ProhibitedAct::AttachOnlyTo,
+                    predicate: Some(_),
+                    words,
+                } if words.is_empty()
+            )),
+            "{text}: {found:?}"
+        );
+    }
+    let (act, tag) = ProhibitedAct::AttachOnlyTo.tags();
+    assert_eq!(
+        ProhibitedAct::from_tags(act, tag),
+        Some(ProhibitedAct::AttachOnlyTo)
+    );
+}

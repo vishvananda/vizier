@@ -127,9 +127,9 @@ mod memo_tests;
 #[path = "characteristics/static_restrictions.rs"]
 mod static_restrictions;
 pub(crate) use static_restrictions::{
-    AttackLandSacrificeRequirement, TargetingRestriction, attack_controller_mana_cost,
-    attack_defender_mana_cost, attack_land_sacrifice_requirements, attacks_alone,
-    aura_attachment_prohibited, block_controller_mana_cost,
+    AttackLandSacrificeRequirement, TargetingRestriction, attach_only_to,
+    attack_controller_mana_cost, attack_defender_mana_cost, attack_land_sacrifice_requirements,
+    attacks_alone, aura_attachment_prohibited, block_controller_mana_cost,
     cant_attack_if_attacked_during_controllers_last_turn, cant_attack_source_controller,
     cant_be_blocked_by_colors, cant_be_blocked_by_permanent_types,
     combat_participation_restrictions, combat_participation_restrictions_for_player,

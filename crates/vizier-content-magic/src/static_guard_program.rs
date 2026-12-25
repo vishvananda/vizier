@@ -134,6 +134,7 @@ pub const fn asks_guard_where_read(operation: &StaticOperation) -> bool {
             | StaticOperation::CantBeBlockedByColors(_)
             | StaticOperation::CantBeBlockedByDescribed { .. }
             | StaticOperation::CantBlockDescribed { .. }
+            | StaticOperation::AttachOnlyTo { .. }
             | StaticOperation::RequiredBlockers { .. }
             | StaticOperation::ByPlayer { .. }
             | StaticOperation::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent

@@ -27,6 +27,19 @@ impl RulesQuery<'_> {
         .map_err(|_| EngineFault::Characteristics)
     }
 
+    pub(in crate::game) fn attach_only_to_rules(
+        &self,
+        object: ObjectId,
+    ) -> Result<Vec<(vizier_rules::ObjectPredicate, Vec<String>)>, EngineFault> {
+        crate::state::attach_only_to(
+            self.state,
+            self.pack.catalog(),
+            self.characteristic_rules,
+            object,
+        )
+        .map_err(|_| EngineFault::Characteristics)
+    }
+
     /// The active flow shares the existing revision-fenced restriction memo
     /// with payment. A query for a different flow derives its own live rules.
     pub(in crate::game) fn has_live_static_restriction(
@@ -89,6 +102,9 @@ impl RulesQuery<'_> {
         )
         .is_ok_and(|protected| !protected)
         {
+            return false;
+        }
+        if !crate::game::object_change::can_attach_to(*self, equipment, creature) {
             return false;
         }
         let Ok(mut equipment_characteristics) = crate::state::derive_characteristics_shared(

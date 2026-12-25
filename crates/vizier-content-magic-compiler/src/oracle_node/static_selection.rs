@@ -56,6 +56,9 @@ pub(super) fn static_block(
         return Ok(Some(program));
     }
     // A requirement about every creature has a closed form (rule 509.1c).
+    if let ir::RuleChange::AttachOnlyTo(hosts) = rule {
+        return attach_only_to(lowering, hosts).map(Some);
+    }
     if let ir::RuleChange::RequireCombat {
         action: ir::ObjectAction::BeBlocked(blockers),
         amount,
@@ -85,6 +88,35 @@ pub(super) fn static_block(
     Ok(lowering
         .trial(|lowering| described(lowering, attackers, ProhibitedAct::BlockByAffected))
         .flatten())
+}
+
+/// "This Equipment can be attached only to a creature with ..." (rules 301.5
+/// and 704.5n): the shared object predicate tested on each candidate host.
+fn attach_only_to(lowering: &mut Lowering, hosts: &ir::ObjectFilter) -> Lowered<Program> {
+    let mut scope = Scope::default();
+    let lowered = lowering.field("AttachOnlyTo", |lowering| {
+        filter::lower_reading(lowering, &mut scope, Reads::default(), hosts)
+    })?;
+    let admitted = lowered
+        .inputs
+        .iter()
+        .all(|input| matches!(input, Input::Subtype(_)));
+    let Some(predicate) = lowered.predicate.filter(|predicate| {
+        admitted && vizier_content_magic::blocker_predicate_is_supported(predicate)
+    }) else {
+        return Err(lowering.refuse(
+            "ObjectFilter",
+            hosts,
+            NodeCapability::Engine("attach restriction over described permanents"),
+        ));
+    };
+    let inputs = filter::registers(lowering, &mut scope, lowered.inputs)?;
+    scope.emitter.push(Operation::EmitProhibition {
+        act: ProhibitedAct::AttachOnlyTo,
+        predicate: Some(predicate),
+        inputs,
+    });
+    Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
 }
 
 /// "All Walls able to block this creature do so" and "must be blocked by a

@@ -85,6 +85,7 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | ProhibitedAct::ReceiveCounters(_)
             | ProhibitedAct::KeepsCounters(_)
             | ProhibitedAct::HaveKeyword(_)
+            | ProhibitedAct::AttachOnlyTo
             | ProhibitedAct::EnterBattlefieldFrom(_) => false,
         };
     }

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.forms52.o_naginata_power_restriction";
+case = "O-Naginata does not attach to a 2/2 creature but attaches to a creature with power 3 or greater";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "forms52"];
+covers = ["301.5", "701.3b", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "5641c831-5254-4ef2-ba48-328d86007479" as $naginata { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $naginata ability printed 3 targeting $bears;
+  A activate $naginata ability printed 3 targeting $dragon;
+}

@@ -55,6 +55,7 @@ pub(super) fn is_non_characteristic(operation: &StaticOperation) -> bool {
             | StaticOperation::CantBeBlockedByColors(_)
             | StaticOperation::CantBeBlockedByDescribed { .. }
             | StaticOperation::CantBlockDescribed { .. }
+            | StaticOperation::AttachOnlyTo { .. }
             | StaticOperation::RequiredBlockers { .. }
             | StaticOperation::ByPlayer { .. }
             | StaticOperation::CantBeBlockedByBlockerPowerAtLeast { .. }

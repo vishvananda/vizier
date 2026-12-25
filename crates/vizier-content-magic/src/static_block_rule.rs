@@ -88,6 +88,21 @@ pub(crate) fn decode(program: &Program) -> Option<StaticOperation> {
         };
         return targeted(program, reads, by, predicate.as_ref(), inputs);
     }
+    if *act == ProhibitedAct::AttachOnlyTo {
+        let predicate = predicate.as_ref()?;
+        let operands = operands(program, reads, inputs)?;
+        if !crate::blocker_predicate_is_supported(predicate)
+            || !operands
+                .iter()
+                .all(|operand| matches!(operand, RuleOperand::Word(_)))
+        {
+            return None;
+        }
+        return Some(StaticOperation::AttachOnlyTo {
+            hosts: predicate.clone(),
+            operands,
+        });
+    }
     if !matches!(
         act,
         ProhibitedAct::BlockAffected

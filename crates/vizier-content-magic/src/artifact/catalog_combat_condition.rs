@@ -24,6 +24,7 @@ pub(super) fn permits(
                 | StaticOperation::CantBeBlockedByBlockerPowerAtLeast { .. }
                 | StaticOperation::CantBeBlockedByDescribed { .. }
                 | StaticOperation::CantBlockDescribed { .. }
+                | StaticOperation::AttachOnlyTo { .. }
                 | StaticOperation::RequiredBlockers { .. }
                 | StaticOperation::ByPlayer { .. }
                 | StaticOperation::AdditionalBlockCapacity { .. }

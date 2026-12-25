@@ -116,6 +116,7 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
         | ProhibitedAct::ReceiveCounters(_)
         | ProhibitedAct::KeepsCounters(_)
         | ProhibitedAct::HaveKeyword(_)
+        | ProhibitedAct::AttachOnlyTo
         | ProhibitedAct::EnterBattlefieldFrom(_) => None,
     }
 }
@@ -472,6 +473,7 @@ fn cast_forbidden(
         | ProhibitedAct::GetPoisonCounters(_)
         | ProhibitedAct::Draw(_)
         | ProhibitedAct::HaveKeyword(_)
+        | ProhibitedAct::AttachOnlyTo
         | ProhibitedAct::EnterBattlefieldFrom(_) => None,
     }
 }

@@ -220,6 +220,38 @@ pub(crate) fn attacks_alone(
     )
 }
 
+/// The attach-only host predicates contributed to `object` (rules 301.5 and
+/// 704.5n). Read directly so a stable battlefield never skips them.
+pub(crate) fn attach_only_to(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+) -> Result<Vec<(vizier_rules::ObjectPredicate, Vec<String>)>, CharacteristicError> {
+    let current = derive_characteristics_shared(state, catalog, rules, object)?;
+    let mut found = Vec::new();
+    for contribution in matching_static_contributions(state, catalog, rules, object, &current)? {
+        if let StaticOperation::AttachOnlyTo { hosts, operands } = contribution.operation {
+            let words = operands
+                .into_iter()
+                .filter_map(|operand| match operand {
+                    vizier_content_magic::RuleOperand::Word(word) => Some(word),
+                    vizier_content_magic::RuleOperand::You
+                    | vizier_content_magic::RuleOperand::Source
+                    | vizier_content_magic::RuleOperand::SourcePower
+                    | vizier_content_magic::RuleOperand::SourceToughness
+                    | vizier_content_magic::RuleOperand::HostPower
+                    | vizier_content_magic::RuleOperand::HostToughness
+                    | vizier_content_magic::RuleOperand::Number(_)
+                    | vizier_content_magic::RuleOperand::Counted { .. } => None,
+                })
+                .collect();
+            found.push((hosts, words));
+        }
+    }
+    Ok(found)
+}
+
 pub(crate) fn combat_participation_restrictions(
     state: &MagicState,
     catalog: &DefinitionCatalog,

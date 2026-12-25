@@ -175,6 +175,9 @@ pub enum ProhibitedAct {
     /// The described cards in these zones can't enter the battlefield. The
     /// bits are `FROM_GRAVEYARD` and its companions (rule 101.2).
     EnterBattlefieldFrom(u8),
+    /// The object can be attached only to a permanent matching the predicate
+    /// (rules 301.5 and 704.5n).
+    AttachOnlyTo,
 }
 
 /// The payments that a permission to spend mana as any kind covers.
@@ -802,6 +805,7 @@ impl ProhibitedAct {
                 | Self::ReceiveCounters(_)
                 | Self::KeepsCounters(_)
                 | Self::HaveKeyword(_)
+                | Self::AttachOnlyTo
         )
     }
 
@@ -859,6 +863,7 @@ impl ProhibitedAct {
             Self::GetCounters(players) => (51, players.tag()),
             Self::GetPoisonCounters(players) => (52, players.tag()),
             Self::Draw(players) => (57, players.tag()),
+            Self::AttachOnlyTo => (58, 0),
             // No keyword has the tag zero.
             Self::HaveKeyword(keyword) => (55, keyword),
             Self::EnterBattlefieldFrom(zones) => (54, zones),
@@ -964,8 +969,9 @@ impl ProhibitedAct {
                 None => None,
             };
         }
-        if act == 41 || act == 42 || act == 45 || act == 50 {
+        if act == 41 || act == 42 || act == 45 || act == 50 || act == 58 {
             return match (act, players) {
+                (58, 0) => Some(Self::AttachOnlyTo),
                 (50, 0) => Some(Self::TargetedInGraveyards),
                 (41, 0) => Some(Self::LegendRule),
                 (42, 0) => Some(Self::DamageRemoval),
