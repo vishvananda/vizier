@@ -84,7 +84,7 @@ pub(super) fn permitted(graph: &SemanticReferenceGraph) -> bool {
                     || matches!(extra, [SemanticTriggerCapture::Player(caster), SemanticTriggerCapture::Integer(value)] if value.get() == 1 && *caster == trigger.controller) =>
                 {}
             // The number of a player's act, which a computed discover reads.
-            [SemanticTriggerCapture::UnusedObject] | [SemanticTriggerCapture::Integer(_)] | [] => {}
+            [SemanticTriggerCapture::UnusedObject | SemanticTriggerCapture::Integer(_)] | [] => {}
             _ => return false,
         }
     } else if let Some(activation) = &references.activated {

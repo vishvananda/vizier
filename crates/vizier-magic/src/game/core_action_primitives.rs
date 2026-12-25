@@ -83,7 +83,7 @@ pub(super) fn plan(
                     amount: 0,
                     object: None,
                     other: None,
-                })
+                });
         }
         CoreActionEffect::Planar { player, chaos } => {
             super::variant_deck::planar_action(
