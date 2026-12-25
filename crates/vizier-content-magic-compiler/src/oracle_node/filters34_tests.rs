@@ -132,17 +132,13 @@ fn a_rule_compares_a_spell_with_the_exiled_card() {
             "Artifact",
             "Imprint — When this artifact enters, you may exile a nonland card from your hand.\nSpells you cast that share a card type with the exiled card cost {2} less to cast.",
         ),
+        (
+            "Creature — Golem",
+            "Imprint — When this creature enters, you may exile target card from a graveyard.\nThis creature has protection from each of the exiled card's card types.",
+        ),
     ] {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
-    // A protection has no source input for the set.
-    assert!(
-        !refusals(
-            "Creature — Golem",
-            "Imprint — When this creature enters, you may exile target card from a graveyard.\nThis creature has protection from each of the exiled card's card types.",
-        )
-        .is_empty()
-    );
 }
 
 /// Rules 205.2a and 608.2c: a pair of the discarded cards shares a card type

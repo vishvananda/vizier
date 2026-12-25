@@ -140,12 +140,20 @@ fn a_limit_of_one_spell_a_turn_reads_its_players_and_spells() {
             true
         )]
     );
-    for text in [
-        "Each player can't cast more than two noncreature spells each turn.",
-        "Each player can't draw more than one card each turn.",
-    ] {
-        assert!(compile("Enchantment", text).is_err(), "{text}");
-    }
+    assert!(
+        compile(
+            "Enchantment",
+            "Each player can't draw more than one card each turn.",
+        )
+        .is_ok()
+    );
+    assert!(
+        compile(
+            "Enchantment",
+            "Each player can't cast more than two noncreature spells each turn.",
+        )
+        .is_err()
+    );
 }
 
 #[test]

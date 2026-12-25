@@ -248,11 +248,12 @@ fn a_mode_asks_each_player_of_a_set_to_discard() {
     for text in [
         "Choose one —\n• Each player discards two cards.\n• Draw a card.",
         "Choose one —\n• Each opponent discards a card.\n• Draw a card.",
+        "Choose one —\n• Each opponent discards X cards.\n• Draw a card.",
     ] {
         compile("Sorcery", text).unwrap();
     }
-    let text = "Choose one —\n• Each opponent discards X cards.\n• Draw a card.";
-    let error = compile("Sorcery", text).expect_err("the number is read at resolution");
+    let text = "Choose one —\n• Each opponent discards a card at random.\n• Draw a card.";
+    let error = compile("Sorcery", text).expect_err("random joint discard is refused");
     assert!(error.contains("several players"), "{error}");
 }
 

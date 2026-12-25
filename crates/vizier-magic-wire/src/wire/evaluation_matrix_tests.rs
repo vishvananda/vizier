@@ -289,6 +289,13 @@ fn continuation() -> EvaluationContinuation {
             EvaluationBranch::Simultaneous,
             Some(EvaluationGroup::Simultaneous {
                 maximum: 1,
+                effects: vec![EvaluatedProposal::LoseGame(PlayerId(2))],
+            }),
+        ),
+        frame(
+            EvaluationBranch::Simultaneous,
+            Some(EvaluationGroup::Simultaneous {
+                maximum: 1,
                 effects: vec![EvaluatedProposal::CounterChange {
                     target: target(45),
                     counter_kind: vizier_content_magic::CounterKind::Time.runtime_tag(),

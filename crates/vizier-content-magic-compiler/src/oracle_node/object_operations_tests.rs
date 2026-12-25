@@ -416,12 +416,19 @@ fn several_copies_of_an_observed_spell_take_one_counted_action() {
             .any(|operation| matches!(operation, Operation::ApplyAction { .. })),
         "{program:?}"
     );
-    // The continuation of a copy takes no other instruction after it.
-    refused(
+    // A non-waiting draw proposal after the copy now lowers, while a waiting
+    // decision after the copy stays refused.
+    let _ = lowered(
         "Enchantment",
         "{3}{R}",
         "Whenever you cast an instant or sorcery spell, copy it for each creature you control. \
          Draw a card.",
+    );
+    refused(
+        "Enchantment",
+        "{3}{R}",
+        "Whenever you cast an instant or sorcery spell, copy it for each creature you control. \
+         Scry 1.",
     );
 }
 
