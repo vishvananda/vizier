@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.sets53.two_skycats_count_each_other";
+case = "Two Skycat Sovereigns count each other without a loop";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "static"];
+covers = ["604.3", "613.1f", "613.4"];
+
+state {
+  card oracle "84adce5c-39c7-425e-b163-4a1a3977364b" as $first { owner = A; zone = battlefield; }
+  card oracle "84adce5c-39c7-425e-b163-4a1a3977364b" as $second { owner = A; zone = battlefield; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $theirs { owner = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority;
+}

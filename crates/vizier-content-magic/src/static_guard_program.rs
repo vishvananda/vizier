@@ -18,6 +18,8 @@ use crate::StaticOperation;
 enum Reading {
     /// While layers apply: what layers 1 to 5 settle.
     Settled,
+    /// By a value that layer 7 uses: also the keywords that layer 6 set.
+    Counting,
     /// At a declaration, after every layer: also power, toughness and
     /// keywords.
     Declaration,
@@ -28,6 +30,14 @@ enum Reading {
 #[must_use]
 pub fn guards_static_ability(program: &Program) -> bool {
     guards(program, Reading::Settled)
+}
+
+/// Whether `program` can give a value to a change of power and toughness. It
+/// reads what a guard reads and the keywords of objects, which layer 6 sets
+/// before layer 7 applies the value (rule 613.1).
+#[must_use]
+pub fn counts_for_power_toughness(program: &Program) -> bool {
+    guards(program, Reading::Counting)
 }
 
 /// Whether `program` is a static guard that reads nothing that layers 3 to 5
@@ -475,7 +485,7 @@ fn settled_predicate(predicate: &ObjectPredicate, reading: Reading) -> bool {
             reading == Reading::Declaration
                 || matches!(number, ObjectNumber::ManaValue | ObjectNumber::ColorCount)
         }
-        ObjectPredicate::Keyword(_) => reading == Reading::Declaration,
+        ObjectPredicate::Keyword(_) => reading != Reading::Settled,
         // A recorded choice is a fact of its source, which no layer
         // changes. The candidate's quality is one of layers 1 to 5.
         ObjectPredicate::ChosenBySource { .. } | ObjectPredicate::CardTypes(_)

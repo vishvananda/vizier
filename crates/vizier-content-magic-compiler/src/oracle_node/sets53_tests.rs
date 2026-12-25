@@ -219,3 +219,11 @@ fn an_offering_with_reminder_text_owns_its_keyword() {
         compiled.coverage.diagnostics
     );
 }
+
+#[test]
+fn a_power_and_toughness_value_counts_keywords() {
+    accepts(
+        "Creature — Angel",
+        "Generic Subject gets +1/+1 for each other creature on the battlefield with flying.",
+    );
+}

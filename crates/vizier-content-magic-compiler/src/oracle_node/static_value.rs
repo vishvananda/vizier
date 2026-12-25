@@ -98,7 +98,7 @@ pub(super) fn named_card(
     if let ir::ObjectRef::LastLinkedExile { source, filter } = object
         && matches!(source.as_ref(), ir::ObjectRef::Source)
     {
-        return compiled(lowering, &node, |lowering, scope| {
+        return compiled(lowering, &node, ValueReads::Settled, |lowering, scope| {
             super::super::exile_record::last(lowering, scope, object, filter)
         });
     }
@@ -458,7 +458,7 @@ fn scaled(lowering: &mut Lowering, power: &ir::Expr, toughness: &ir::Expr) -> Lo
     let mut operand = |lowering: &mut Lowering, expr: &ir::Expr| -> Lowered<Operand> {
         let (factor, value, fixed) = axis(expr);
         let value = value
-            .map(|value| counted(lowering, value, &mut reads_attached))
+            .map(|value| counted(lowering, value, ValueReads::Keywords, &mut reads_attached))
             .transpose()?;
         Ok((factor, value, fixed))
     };
@@ -495,7 +495,18 @@ pub(super) fn cost(
     lowering: &mut Lowering,
     value: &ir::Expr,
 ) -> Lowered<StaticContributionValue<Program>> {
-    lowering.field("cost", |lowering| counted(lowering, value, &mut false))
+    lowering.field("cost", |lowering| {
+        counted(lowering, value, ValueReads::Settled, &mut false)
+    })
+}
+
+/// What the program of a value can read of an object.
+#[derive(Clone, Copy)]
+enum ValueReads {
+    /// What layers 1 to 5 settle.
+    Settled,
+    /// Also the keywords, for a value that layer 7 uses.
+    Keywords,
 }
 
 /// The read-only program of the source and its controller that leaves the
@@ -503,11 +514,12 @@ pub(super) fn cost(
 fn counted(
     lowering: &mut Lowering,
     value: &ir::Expr,
+    reads: ValueReads,
     reads_attached: &mut bool,
 ) -> Lowered<StaticContributionValue<Program>> {
     let host = live_host(value);
     let value = host.as_ref().unwrap_or(value);
-    compiled(lowering, value, |lowering, scope| {
+    compiled(lowering, value, reads, |lowering, scope| {
         let register = values::lower_int(lowering, scope, value)?;
         *reads_attached |= scope.reads_attached_value;
         Ok(register)
@@ -519,6 +531,7 @@ fn counted(
 fn compiled(
     lowering: &mut Lowering,
     value: &ir::Expr,
+    reads: ValueReads,
     build: impl FnOnce(&mut Lowering, &mut Scope) -> Lowered<Register>,
 ) -> Lowered<StaticContributionValue<Program>> {
     let mut scope = Scope::default();
@@ -550,7 +563,10 @@ fn compiled(
     }
     // The value is computed while layers apply. It reads nothing that the
     // layer of its change, or a later one, sets.
-    if !vizier_content_magic::guards_static_ability(&program) {
+    if !match reads {
+        ValueReads::Settled => vizier_content_magic::guards_static_ability(&program),
+        ValueReads::Keywords => vizier_content_magic::counts_for_power_toughness(&program),
+    } {
         return Err(lowering.refuse(
             "Expr",
             value,
@@ -574,7 +590,7 @@ pub(super) fn selected_set(
     // "That card" on top of a library is the card itself, not a count of a
     // zone.
     if matches!(objects, ir::ObjectSet::Take { .. }) {
-        return compiled(lowering, &count, |lowering, scope| {
+        return compiled(lowering, &count, ValueReads::Settled, |lowering, scope| {
             let (top, _) = super::super::objects::take_library_top(lowering, scope, objects)?;
             let (super::super::objects::Objects::Set(top, _)
             | super::super::objects::Objects::One(top)) = top;
@@ -582,7 +598,7 @@ pub(super) fn selected_set(
         });
     }
     let mut reads_attached = false;
-    let mut value = counted(lowering, &count, &mut reads_attached)?;
+    let mut value = counted(lowering, &count, ValueReads::Settled, &mut reads_attached)?;
     let set = value
         .program
         .operations
@@ -816,7 +832,7 @@ fn defining_value(
     };
     let mut reads_attached = false;
     lowering.field("characteristic", |lowering| {
-        counted(lowering, value, &mut reads_attached).map(Some)
+        counted(lowering, value, ValueReads::Keywords, &mut reads_attached).map(Some)
     })
 }
 

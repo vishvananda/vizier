@@ -180,8 +180,8 @@ mod evolve;
 pub mod player_counter_payment;
 pub use source_object_condition::tests_source_object;
 pub use static_guard_program::{
-    asked_only_at_declaration, asks_guard_where_read, guards_declared_rule, guards_static_ability,
-    reads_before_type_layer, reads_only,
+    asked_only_at_declaration, asks_guard_where_read, counts_for_power_toughness,
+    guards_declared_rule, guards_static_ability, reads_before_type_layer, reads_only,
 };
 mod source_object_condition;
 mod static_grant_rule;

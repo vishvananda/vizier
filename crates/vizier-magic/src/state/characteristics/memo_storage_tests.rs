@@ -81,6 +81,7 @@ fn evicted_tables_release_every_answer_before_reusing_capacity() {
             type_line: value.type_line.clone(),
             abilities: value.abilities.clone(),
             controller: value.controller,
+            keywords: value.keywords.clone(),
         },
         Reads::Board,
     );

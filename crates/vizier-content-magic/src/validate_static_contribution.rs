@@ -25,6 +25,19 @@ pub(crate) fn valid(contribution: &StaticContribution, catalog: &DefinitionCatal
             )
         })
     });
+    // These changes apply in layer 7.
+    let only_power_toughness = operations.as_ref().is_ok_and(|operations| {
+        operations.iter().all(|operation| {
+            matches!(
+                operation,
+                StaticOperation::ModifyPowerToughnessByValue { .. }
+                    | StaticOperation::SetBasePowerToughnessByValue { .. }
+                    | StaticOperation::DefinePowerToughnessByValue { .. }
+                    | StaticOperation::SetBasePowerByValue { .. }
+                    | StaticOperation::SetBaseToughnessByValue { .. }
+            )
+        })
+    });
     let reads_a_value = operations.is_ok_and(|operations| {
         operations.iter().any(|operation| {
             matches!(
@@ -44,9 +57,13 @@ pub(crate) fn valid(contribution: &StaticContribution, catalog: &DefinitionCatal
         None => !reads_a_value,
         Some(value) => {
             (reads_a_value || charges)
-                && catalog
-                    .program(value.program)
-                    .is_some_and(crate::guards_static_ability)
+                && catalog.program(value.program).is_some_and(|program| {
+                    // Only layer 7 can read the keywords that layer 6 set.
+                    crate::guards_static_ability(program)
+                        || !charges
+                            && only_power_toughness
+                            && crate::counts_for_power_toughness(program)
+                })
         }
     }
 }

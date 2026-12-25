@@ -20,6 +20,8 @@ pub(crate) struct PermanentSetCharacteristics {
     pub type_line: TypeLine,
     pub abilities: vizier_content_magic::TypeList<AbilityDefId>,
     pub controller: Option<PlayerId>,
+    /// Layer 6 is complete only from [`derive_before_power_toughness`].
+    pub keywords: vizier_content_magic::TypeList<vizier_content_magic::KeywordAbilityId>,
 }
 
 /// Reads characteristics used by permanent-set predicates before layer 7.
@@ -57,6 +59,7 @@ fn derive_before_power_toughness_fresh(
         type_line: current.type_line,
         abilities: current.abilities,
         controller: current.controller,
+        keywords: current.keywords,
     })
 }
 
@@ -81,6 +84,7 @@ pub(crate) fn derive_before_abilities(
         type_line: current.type_line,
         abilities: current.abilities,
         controller: current.controller,
+        keywords: current.keywords,
     })
 }
 

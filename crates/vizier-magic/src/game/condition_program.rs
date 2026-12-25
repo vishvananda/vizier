@@ -367,7 +367,18 @@ pub(crate) fn guard_count(
     register: u16,
 ) -> Result<i64, CharacteristicError> {
     let owner = zone_card_owner(state, source);
+    // A value of layer 7 can read the keywords that layer 6 set.
+    let keywords = rules
+        .pack
+        .as_ref()
+        .and_then(|pack| pack.catalog().program(program))
+        .is_some_and(|definition| !vizier_content_magic::guards_static_ability(definition));
     for_static_source(state, rules, source, owner, false, |query, controller| {
+        let query = if keywords {
+            query.with_keywords()
+        } else {
+            query
+        };
         count(
             query,
             program,

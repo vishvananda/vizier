@@ -9,8 +9,8 @@ use crate::state::{
     CurrentCharacteristics, FlowAccessError, FlowAddress, FlowContext, GameFlowState,
     GameInstanceState, LastKnownId, LastKnownState, MagicState, ObjectLocation, ObjectReference,
     ObjectRole, ObjectState, PlayerState, RelationEndpoint, RelationKind, TargetRef,
-    TextWordSubstitution, Timestamp, TurnId, ZoneKind, derive_characteristics, derive_controller,
-    derive_controller_since, derive_for_guard,
+    TextWordSubstitution, Timestamp, TurnId, ZoneKind, derive_before_power_toughness,
+    derive_characteristics, derive_controller, derive_controller_since, derive_for_guard,
 };
 
 /// Read-only rules queries expose one game/flow and immutable definitions.
@@ -29,6 +29,8 @@ pub(in crate::game) struct RulesQuery<'a> {
     /// Set for a guard that the engine asks only at a declaration, which
     /// reads characteristics after every layer.
     declared: bool,
+    /// The guard reads the keywords for a value of layer 7.
+    counting: bool,
     /// Set while the cost of this spell is counted. The spell has left the
     /// zone that it is cast from (rule 601.2a), but the engine moves it only
     /// as the casting completes, so no zone lists it for the count.
@@ -222,6 +224,7 @@ impl<'a> RulesQuery<'a> {
             cost_regions: None,
             guard: None,
             declared: false,
+            counting: false,
             announced_spell: None,
             entering_spell: None,
             activation_payment: None,
@@ -232,6 +235,15 @@ impl<'a> RulesQuery<'a> {
     pub(in crate::game) fn for_guard(self, words: &'a [TextWordSubstitution]) -> Self {
         Self {
             guard: Some(words),
+            ..self
+        }
+    }
+
+    /// The same guard, asked for a value of layer 7: also the keywords that
+    /// layer 6 set (rule 613.1).
+    pub(in crate::game) fn with_keywords(self) -> Self {
+        Self {
+            counting: true,
             ..self
         }
     }
@@ -941,12 +953,24 @@ impl<'a> RulesQuery<'a> {
         self.object(object)
             .ok_or(CharacteristicError::UnknownObject)?;
         if self.guard.is_some() && !self.declared {
-            return derive_for_guard(
+            let settled = derive_for_guard(
                 self.state,
                 self.pack.catalog(),
                 self.characteristic_rules,
                 object,
-            );
+            )?;
+            if !self.counting {
+                return Ok(settled);
+            }
+            let mut current = (*settled).clone();
+            current.keywords = derive_before_power_toughness(
+                self.state,
+                self.pack.catalog(),
+                self.characteristic_rules,
+                object,
+            )?
+            .keywords;
+            return Ok(std::sync::Arc::new(current));
         }
         crate::state::derive_characteristics_shared(
             self.state,
