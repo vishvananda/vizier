@@ -8,8 +8,8 @@
   },
   "card_count": 311,
   "status_counts": {
-    "parsed": 278,
-    "unsupported": 33
+    "parsed": 279,
+    "unsupported": 32
   },
   "cards": [
     {
@@ -1958,19 +1958,9 @@
     {
       "name": "Species 8472",
       "oracle_id": "645a5619-d0b2-4153-aae0-ca2adc6f5e3d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "node lowering emitted ir the ruleset refuses: register_type_mismatch: r{number} is player, expected object",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Spock, Always Your Friend",
@@ -2814,34 +2804,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "node lowering emitted ir the ruleset refuses: register_type_mismatch: r{number} is player, expected object",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Species 8472",
-          "oracle_id": "645a5619-d0b2-4153-aae0-ca2adc6f5e3d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Species 8472",
-          "oracle_id": "645a5619-d0b2-4153-aae0-ca2adc6f5e3d"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthcast at abilities[{number}].ability.body.instructions[{number}].condition.filter [engine:record of the qualities of each spell cast this turn]",
       "semantic_fragments": [
         "ability:activated"
@@ -2868,7 +2830,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:exploration of a departed permanent]",
       "semantic_fragments": [
@@ -2896,7 +2858,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
       "semantic_fragments": [
@@ -2924,7 +2886,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
       "semantic_fragments": [
@@ -2955,7 +2917,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
       "semantic_fragments": [
@@ -2986,7 +2948,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtriggerrule at abilities[{number}].body.instructions[{number}].operation [engine:no temporary change to how often abilities trigger]",
       "semantic_fragments": [
@@ -3017,7 +2979,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
       "semantic_fragments": [
@@ -3045,7 +3007,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no assimilate action]",
       "semantic_fragments": [
@@ -3073,7 +3035,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle after a search step that is not modeled]",
       "semantic_fragments": [
@@ -3101,7 +3063,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: attribution",
       "semantic_fragments": [
@@ -3129,7 +3091,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:look at the cards of a permission]",
       "semantic_fragments": [
@@ -3157,7 +3119,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3185,7 +3147,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:sacrifice has many places]",
       "semantic_fragments": [
@@ -3218,7 +3180,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
       "semantic_fragments": [
@@ -3246,7 +3208,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -3278,7 +3240,7 @@
       ]
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::counters at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of counter placement]",
       "semantic_fragments": [
@@ -3306,7 +3268,7 @@
       ]
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}] [engine:no replacement of this destruction]",
       "semantic_fragments": [
@@ -3334,7 +3296,7 @@
       ]
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:beam up prohibition]",
       "semantic_fragments": [
@@ -3362,7 +3324,7 @@
       ]
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].ability.event.spells.test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -3393,7 +3355,7 @@
       ]
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countdistinct at abilities[{number}].ability.body.instructions[{number}] [engine:computed number of copies of a card]",
       "semantic_fragments": [
@@ -3416,7 +3378,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:record of this event]",
       "semantic_fragments": [
@@ -3439,7 +3401,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -3462,7 +3424,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::abilityof at abilities[{number}].event.events[{number}].abilities [engine:test of the source of an observed activation]",
       "semantic_fragments": [
@@ -3485,7 +3447,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].filter [engine:affinity that tests each permanent with a predicate]",
       "semantic_fragments": [
@@ -3508,7 +3470,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -3531,7 +3493,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
       "semantic_fragments": [
@@ -3554,7 +3516,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::acting at abilities[{number}].ability.body.instructions[{number}].operation.amount.event.one [engine:record of the player who acted]",
       "semantic_fragments": [
@@ -3577,7 +3539,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3600,7 +3562,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
       "semantic_fragments": [
@@ -3641,7 +3603,6 @@
         "expr::eventhistory at abilities[{number}].stages[{number}].abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:history of a window other than this turn]",
         "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the performed amount of this instruction]",
         "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:decision inside a player loop]",
-        "node lowering emitted ir the ruleset refuses: register_type_mismatch: r{number} is player, expected object",
         "objectfilter::abilityof at abilities[{number}].event.events[{number}].abilities [engine:test of the source of an observed activation]",
         "objectfilter::allof at abilities[{number}].filter [engine:affinity that tests each permanent with a predicate]",
         "objectfilter::nthcast at abilities[{number}].ability.body.instructions[{number}].condition.filter [engine:record of the qualities of each spell cast this turn]",
@@ -3665,9 +3626,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 27,
-      "complete_unlock_count": 27,
-      "score": 29732,
+      "blocked_count": 26,
+      "complete_unlock_count": 26,
+      "score": 28631,
       "blocked_cards": [
         {
           "name": "Borg Cube",
@@ -3780,11 +3741,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Species 8472",
-          "oracle_id": "645a5619-d0b2-4153-aae0-ca2adc6f5e3d",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "The Caretaker",
           "oracle_id": "f77ea393-4142-4c06-8bb3-589ca74a7338",
           "remaining_blocker_count": 0
@@ -3893,10 +3849,6 @@
         {
           "name": "Scotty, Miracle Worker",
           "oracle_id": "8e5057ae-165c-4fe4-b712-a638b7eea038"
-        },
-        {
-          "name": "Species 8472",
-          "oracle_id": "645a5619-d0b2-4153-aae0-ca2adc6f5e3d"
         },
         {
           "name": "The Caretaker",

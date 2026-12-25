@@ -8,8 +8,8 @@
   },
   "card_count": 341,
   "status_counts": {
-    "parsed": 309,
-    "unsupported": 32
+    "parsed": 311,
+    "unsupported": 30
   },
   "cards": [
     {
@@ -1478,19 +1478,9 @@
     {
       "name": "Molten Slagheap",
       "oracle_id": "33587cb2-0fd3-4e4c-bc5e-e7299cc9dab5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana amount from a value that a payment does not give]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mosswort Bridge",
@@ -1984,19 +1974,9 @@
     {
       "name": "Saltcrusted Steppe",
       "oracle_id": "021e4165-2f02-4bd4-86ca-cb7bf4c9e23d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana amount from a value that a payment does not give]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sanguine Bond",
@@ -2991,50 +2971,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana amount from a value that a payment does not give]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 3295,
-      "blocked_cards": [
-        {
-          "name": "Molten Slagheap",
-          "oracle_id": "33587cb2-0fd3-4e4c-bc5e-e7299cc9dab5"
-        },
-        {
-          "name": "Saltcrusted Steppe",
-          "oracle_id": "021e4165-2f02-4bd4-86ca-cb7bf4c9e23d"
-        },
-        {
-          "name": "Springjack Pasture",
-          "oracle_id": "9eaadbbc-818b-4c21-9d4b-1bba48504d38"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Molten Slagheap",
-          "oracle_id": "33587cb2-0fd3-4e4c-bc5e-e7299cc9dab5"
-        },
-        {
-          "name": "Saltcrusted Steppe",
-          "oracle_id": "021e4165-2f02-4bd4-86ca-cb7bf4c9e23d"
-        },
-        {
-          "name": "Springjack Pasture",
-          "oracle_id": "9eaadbbc-818b-4c21-9d4b-1bba48504d38"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::kickedhas at abilities[{number}].ability [engine:ability that a kicked spell gains]",
       "semantic_fragments": [
         "ability:activated"
@@ -3061,7 +2997,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::scoped at abilities[{number}] [engine:ability that works from the library, command or ante zone]",
       "semantic_fragments": [
@@ -3089,7 +3025,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countplayers at abilities[{number}].body.instructions[{number}].operation [engine:search limit the pending search cannot replay]",
       "semantic_fragments": [
@@ -3117,7 +3053,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
       "semantic_fragments": [
@@ -3145,7 +3081,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:greatest number that one player discarded]",
       "semantic_fragments": [
@@ -3174,6 +3110,34 @@
         {
           "name": "Jace's Archivist",
           "oracle_id": "b6c8ac69-daa7-4e2e-a1d9-439731a81870"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana amount from a value that a payment does not give]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Springjack Pasture",
+          "oracle_id": "9eaadbbc-818b-4c21-9d4b-1bba48504d38"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Springjack Pasture",
+          "oracle_id": "9eaadbbc-818b-4c21-9d4b-1bba48504d38"
         }
       ]
     },
@@ -4329,9 +4293,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 26,
-      "complete_unlock_count": 22,
-      "score": 24639,
+      "blocked_count": 24,
+      "complete_unlock_count": 20,
+      "score": 22439,
       "blocked_cards": [
         {
           "name": "Curse of Chaos",
@@ -4384,11 +4348,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Molten Slagheap",
-          "oracle_id": "33587cb2-0fd3-4e4c-bc5e-e7299cc9dab5",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Mystic Barrier",
           "oracle_id": "0caf42f5-abff-48aa-9bbf-df6cba169ef3",
           "remaining_blocker_count": 1
@@ -4412,11 +4371,6 @@
           "name": "Order of Succession",
           "oracle_id": "1b95970c-e7eb-41c4-a8d2-9889b64b3c63",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Saltcrusted Steppe",
-          "oracle_id": "021e4165-2f02-4bd4-86ca-cb7bf4c9e23d",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Serene Master",
@@ -4502,10 +4456,6 @@
           "oracle_id": "21390513-1ed0-48f2-a7fa-020da8f803c0"
         },
         {
-          "name": "Molten Slagheap",
-          "oracle_id": "33587cb2-0fd3-4e4c-bc5e-e7299cc9dab5"
-        },
-        {
           "name": "Naya Soulbeast",
           "oracle_id": "5ea0c608-2c56-4889-a5d3-d435df515950"
         },
@@ -4516,10 +4466,6 @@
         {
           "name": "Opal Palace",
           "oracle_id": "aa6723a2-75da-49f5-a1ba-cbfa82c55301"
-        },
-        {
-          "name": "Saltcrusted Steppe",
-          "oracle_id": "021e4165-2f02-4bd4-86ca-cb7bf4c9e23d"
         },
         {
           "name": "Serene Master",

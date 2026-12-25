@@ -1961,7 +1961,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem granted ability]",
+          "ability_clause": "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem static selector]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2073,7 +2073,7 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem granted ability]",
+      "normalized_template": "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem static selector]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2460,7 +2460,7 @@
         "ability::casting at abilities[{number}] [engine:restriction on the mana that pays a spell]",
         "ability::conditional at abilities[{number}].abilities[{number}] [engine:emblem ability kind]",
         "ability::costbranch at abilities[{number}].ability [engine:decision in the overload form of a spell]",
-        "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem granted ability]",
+        "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem static selector]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
         "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
         "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",

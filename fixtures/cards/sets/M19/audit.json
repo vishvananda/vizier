@@ -2229,15 +2229,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.source [engine:object of an instruction that records no receipt]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
           "semantic_fragments": [
             "ability:activated"
@@ -2371,6 +2362,34 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Vivien's Invocation",
+          "oracle_id": "5e2b30d2-81e9-40cd-86dd-3ec5dd06ced0"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Vivien's Invocation",
+          "oracle_id": "5e2b30d2-81e9-40cd-86dd-3ec5dd06ced0"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::untapstep at abilities[{number}].body.instructions[{number}].operation.changes [engine:untap during another player's untap step]",
       "semantic_fragments": [
         "ability:activated",
@@ -2403,7 +2422,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtypeedit::clear at abilities[{number}].changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]",
       "semantic_fragments": [
@@ -2431,7 +2450,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
       "semantic_fragments": [
@@ -2465,7 +2484,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::copyof at abilities[{number}].changes[{number}] [engine:copy that this static effect makes]",
       "semantic_fragments": [
@@ -2488,7 +2507,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::whileonbattlefield at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.duration [engine:duration that another object's departure ends]",
       "semantic_fragments": [
@@ -2511,7 +2530,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from an earlier instruction]",
       "semantic_fragments": [
@@ -2537,7 +2556,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
       "semantic_fragments": [
@@ -2555,29 +2574,6 @@
         {
           "name": "Mistcaller",
           "oracle_id": "808d5a67-8c38-42f5-9413-8771d8b4ae38"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.source [engine:object of an instruction that records no receipt]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Vivien's Invocation",
-          "oracle_id": "5e2b30d2-81e9-40cd-86dd-3ec5dd06ced0"
         }
       ],
       "unlocked_cards": []
@@ -2611,29 +2607,6 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Vivien's Invocation",
-          "oracle_id": "5e2b30d2-81e9-40cd-86dd-3ec5dd06ced0"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:removing all counters from a player]",
       "semantic_fragments": [
         "ability:activated",
@@ -2656,7 +2629,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::targetabledespite at abilities[{number}].body.instructions[{number}].operation [engine:targeting despite a keyword]",
       "semantic_fragments": [
@@ -2682,7 +2655,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -2709,7 +2682,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.event [engine:no replacement of leaving the battlefield]",
       "semantic_fragments": [
@@ -2732,7 +2705,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::targetabledespite at abilities[{number}].body.instructions[{number}].operation.changes [engine:targeting permission despite hexproof or shroud]",
       "semantic_fragments": [
@@ -2758,7 +2731,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no object chosen and linked as a permanent enters]",
       "semantic_fragments": [
@@ -2796,7 +2769,6 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.action.destination [engine:face down entry by a resolving move]",
         "objectfilter::cast at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
-        "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.source [engine:object of an instruction that records no receipt]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
         "replacementevent::object at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.event [engine:no replacement of leaving the battlefield]",
         "subtypeedit::clear at abilities[{number}].changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]"
@@ -2805,7 +2777,7 @@
       "provisional_route": "D",
       "blocked_count": 8,
       "complete_unlock_count": 4,
-      "score": 4809,
+      "score": 4808,
       "blocked_cards": [
         {
           "name": "Alpine Moon",

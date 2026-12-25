@@ -8,8 +8,8 @@
   },
   "card_count": 306,
   "status_counts": {
-    "parsed": 271,
-    "unsupported": 35
+    "parsed": 272,
+    "unsupported": 34
   },
   "cards": [
     {
@@ -1661,19 +1661,9 @@
     {
       "name": "Predators' Hour",
       "oracle_id": "4d504d5f-02a4-4104-89b7-88884483f53a",
-      "status": "unsupported",
-      "provisional_route": "D",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "D"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Preordain",
@@ -3431,34 +3421,6 @@
     {
       "rank": 27,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Predators' Hour",
-          "oracle_id": "4d504d5f-02a4-4104-89b7-88884483f53a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Predators' Hour",
-          "oracle_id": "4d504d5f-02a4-4104-89b7-88884483f53a"
-        }
-      ]
-    },
-    {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
         "ability:activated",
@@ -3488,7 +3450,7 @@
       ]
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -3514,7 +3476,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -3540,7 +3502,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
       "semantic_fragments": [
@@ -3566,7 +3528,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
       "semantic_fragments": [
@@ -3589,7 +3551,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -3612,7 +3574,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.cards.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
       "semantic_fragments": [
@@ -3635,7 +3597,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no operand for this permanent target]",
       "semantic_fragments": [
@@ -3661,7 +3623,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3684,7 +3646,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3707,7 +3669,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3733,7 +3695,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3759,7 +3721,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyeach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no copy of each of several objects that are chosen at resolution]",
       "semantic_fragments": [
@@ -3782,7 +3744,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
       "semantic_fragments": [
@@ -3808,7 +3770,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3834,7 +3796,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3857,7 +3819,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -3919,14 +3881,13 @@
         "operation::paycost at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:a counter chosen from a permanent as a payment]",
         "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:cast of a card from another player's hand during a resolution]",
         "playerref::eventotherplayer at abilities[{number}].intervening_if.left.player [engine:second player of the observed event]",
-        "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability.body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]"
+        "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 27,
-      "complete_unlock_count": 25,
-      "score": 27729,
+      "blocked_count": 26,
+      "complete_unlock_count": 24,
+      "score": 26628,
       "blocked_cards": [
         {
           "name": "Aetherborn Marauder",
@@ -4016,11 +3977,6 @@
         {
           "name": "Plasm Capture",
           "oracle_id": "3673219d-d2b5-43ad-b0c8-58b583491158",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Predators' Hour",
-          "oracle_id": "4d504d5f-02a4-4104-89b7-88884483f53a",
           "remaining_blocker_count": 0
         },
         {
@@ -4132,10 +4088,6 @@
         {
           "name": "Plasm Capture",
           "oracle_id": "3673219d-d2b5-43ad-b0c8-58b583491158"
-        },
-        {
-          "name": "Predators' Hour",
-          "oracle_id": "4d504d5f-02a4-4104-89b7-88884483f53a"
         },
         {
           "name": "Rain of Riches",

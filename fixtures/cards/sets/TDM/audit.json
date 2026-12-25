@@ -8,8 +8,8 @@
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 257,
-    "unsupported": 19
+    "parsed": 258,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -699,24 +699,9 @@
     {
       "name": "Furious Forebear",
       "oracle_id": "4fb1d33f-a87d-46cf-a73e-882c3dbcb26f",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].ability.event [engine:state condition at a look-back, cast or tap event]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:tap",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Glacial Dragonhunt",
@@ -2356,39 +2341,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].ability.event [engine:state condition at a look-back, cast or tap event]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:tap",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Furious Forebear",
-          "oracle_id": "4fb1d33f-a87d-46cf-a73e-882c3dbcb26f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Furious Forebear",
-          "oracle_id": "4fb1d33f-a87d-46cf-a73e-882c3dbcb26f"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "counterkind::named at abilities[{number}].ability.ability.body.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
       "semantic_fragments": [
         "ability:activated"
@@ -2415,7 +2367,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:several counter kinds on one entry]",
       "semantic_fragments": [
@@ -2443,7 +2395,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.events[{number}] [engine:targeting observer for this description of its targets]",
       "semantic_fragments": [
@@ -2474,7 +2426,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.ability.intervening_if.left.event.allof[{number}].not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -2502,7 +2454,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].limits.modifiers.amount [engine:a property of a target that is no permanent or card]",
       "semantic_fragments": [
@@ -2533,7 +2485,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger body ability]",
       "semantic_fragments": [
@@ -2564,7 +2516,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
       "semantic_fragments": [
@@ -2595,7 +2547,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::damagedby at abilities[{number}].body.instructions[{number}].operation.players [engine:players that an object damaged, for this instruction]",
       "semantic_fragments": [
@@ -2628,7 +2580,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::add at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:arithmetic on the announced x in a target bound]",
       "semantic_fragments": [
@@ -2654,7 +2606,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -2677,7 +2629,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::suspend at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects.filter.not [engine:suspend ability that an effect gives]",
       "semantic_fragments": [
@@ -2700,7 +2652,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].cost.parts[{number}].allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -2723,7 +2675,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object of a move that places counters]",
       "semantic_fragments": [
@@ -2746,7 +2698,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2772,7 +2724,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -2795,7 +2747,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2823,7 +2775,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no prevention rider program on a chosen source]",
       "semantic_fragments": [
@@ -2851,7 +2803,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::putchosencounters at abilities[{number}].body.instructions[{number}].operation [engine:a random counter choice other than among missing kinds]",
       "semantic_fragments": [
@@ -2874,7 +2826,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions [engine:a chosen source of damage for an effect other than such a shield]",
       "semantic_fragments": [
@@ -3166,37 +3118,6 @@
     },
     {
       "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:tap"
-      ],
-      "ability_clauses": [
-        "condition::objectmatches at abilities[{number}].ability.event [engine:state condition at a look-back, cast or tap event]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Furious Forebear",
-          "oracle_id": "4fb1d33f-a87d-46cf-a73e-882c3dbcb26f",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Furious Forebear",
-          "oracle_id": "4fb1d33f-a87d-46cf-a73e-882c3dbcb26f"
-        }
-      ]
-    },
-    {
-      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token",

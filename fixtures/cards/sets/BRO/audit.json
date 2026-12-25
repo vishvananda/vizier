@@ -8,8 +8,8 @@
   },
   "card_count": 280,
   "status_counts": {
-    "parsed": 264,
-    "unsupported": 16
+    "parsed": 265,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -1240,19 +1240,9 @@
     {
       "name": "No One Left Behind",
       "oracle_id": "afe8fd01-f0c7-46a5-9e9c-e8b9599cd19a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "node lowering emitted ir the ruleset refuses: arity_mismatch: expected {number} inputs, got {number}",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Obliterating Bolt",
@@ -2372,34 +2362,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "node lowering emitted ir the ruleset refuses: arity_mismatch: expected {number} inputs, got {number}",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "No One Left Behind",
-          "oracle_id": "afe8fd01-f0c7-46a5-9e9c-e8b9599cd19a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "No One Left Behind",
-          "oracle_id": "afe8fd01-f0c7-46a5-9e9c-e8b9599cd19a"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].changes[{number}].spells [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
         "ability:activated"
@@ -2426,7 +2388,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::meld at abilities[{number}].body.instructions[{number}].operation [engine:meld outside the fixed exile-and-meld program]",
       "semantic_fragments": [
@@ -2459,7 +2421,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::meld at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:meld outside the fixed exile-and-meld program]",
       "semantic_fragments": [
@@ -2492,7 +2454,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
       "semantic_fragments": [
@@ -2520,7 +2482,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::oneforeachcardtype at abilities[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -2548,7 +2510,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
       "semantic_fragments": [
@@ -2571,7 +2533,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2594,7 +2556,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this effect over several players]",
       "semantic_fragments": [
@@ -2617,7 +2579,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]",
       "semantic_fragments": [
@@ -2645,7 +2607,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2668,7 +2630,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2691,7 +2653,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2714,7 +2676,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2737,7 +2699,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
       "semantic_fragments": [
@@ -2760,7 +2722,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]",
       "semantic_fragments": [
@@ -2786,7 +2748,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:end the turn after another effect or a condition]",
       "semantic_fragments": [
@@ -2809,7 +2771,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no face-down piles]",
       "semantic_fragments": [
@@ -2832,7 +2794,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
       "semantic_fragments": [
@@ -2855,7 +2817,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -2883,7 +2845,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -2911,7 +2873,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -2953,7 +2915,6 @@
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
         "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.left [engine:casting payment outside a frame of one ability]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this effect over several players]",
-        "node lowering emitted ir the ruleset refuses: arity_mismatch: expected {number} inputs, got {number}",
         "objectfilter::inset at abilities[{number}].changes[{number}].spells [engine:comparison with a set of an announcement or a rule]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
         "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
@@ -2968,9 +2929,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
-      "complete_unlock_count": 11,
-      "score": 12319,
+      "blocked_count": 12,
+      "complete_unlock_count": 10,
+      "score": 11218,
       "blocked_cards": [
         {
           "name": "Gix, Yawgmoth Praetor",
@@ -2995,11 +2956,6 @@
         {
           "name": "Hurkyl, Master Wizard",
           "oracle_id": "957df9f4-73e9-4540-b838-52f65d0c62ee",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "No One Left Behind",
-          "oracle_id": "afe8fd01-f0c7-46a5-9e9c-e8b9599cd19a",
           "remaining_blocker_count": 0
         },
         {
@@ -3050,10 +3006,6 @@
         {
           "name": "Hurkyl, Master Wizard",
           "oracle_id": "957df9f4-73e9-4540-b838-52f65d0c62ee"
-        },
-        {
-          "name": "No One Left Behind",
-          "oracle_id": "afe8fd01-f0c7-46a5-9e9c-e8b9599cd19a"
         },
         {
           "name": "One with the Multiverse",

@@ -1518,7 +1518,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::static at abilities[{number}].ability.levels[{number}].abilities[{number}] [engine:class level that grants an ability or a marked keyword]",
+          "ability_clause": "ability::static at abilities[{number}].ability.levels[{number}].abilities[{number}] [engine:class level with a marked keyword]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2437,7 +2437,7 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::static at abilities[{number}].ability.levels[{number}].abilities[{number}] [engine:class level that grants an ability or a marked keyword]",
+      "normalized_template": "ability::static at abilities[{number}].ability.levels[{number}].abilities[{number}] [engine:class level with a marked keyword]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3543,7 +3543,7 @@
         "ability::activated at abilities[{number}] [engine:minimum x that this ability does not enforce]",
         "ability::static at abilities[{number}] [engine:changes that one contribution cannot hold]",
         "ability::static at abilities[{number}].abilities[{number}] [engine:emblem static value or condition]",
-        "ability::static at abilities[{number}].ability.levels[{number}].abilities[{number}] [engine:class level that grants an ability or a marked keyword]",
+        "ability::static at abilities[{number}].ability.levels[{number}].abilities[{number}] [engine:class level with a marked keyword]",
         "ability::static at abilities[{number}].then[{number}] [engine:subtype change of this recipient]",
         "condition::ascast at abilities[{number}].body.instructions[{number}].condition [engine:no record of what was shown as a spell was cast]",
         "condition::ascast at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].condition [engine:no record of what was shown as a spell was cast]",

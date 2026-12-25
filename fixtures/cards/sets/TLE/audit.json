@@ -8,8 +8,8 @@
   },
   "card_count": 242,
   "status_counts": {
-    "parsed": 222,
-    "unsupported": 20
+    "parsed": 224,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -280,19 +280,9 @@
     {
       "name": "Chong and Lily, Nomads",
       "oracle_id": "faffc9fb-32b3-4015-8c3f-e6b45002c050",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "announcement at abilities[{number}].announcement [engine:modal trigger with a payment or a captured event value]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Cityscape Leveler",
@@ -443,19 +433,9 @@
     {
       "name": "Desperate Plea",
       "oracle_id": "bc1ea0ba-46bf-49b6-af95-51eaf1ab915e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "oracle face assembly refused: declaration",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Diaochan, Artful Beauty",
@@ -2010,34 +1990,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "announcement at abilities[{number}].announcement [engine:modal trigger with a payment or a captured event value]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Chong and Lily, Nomads",
-          "oracle_id": "faffc9fb-32b3-4015-8c3f-e6b45002c050"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Chong and Lily, Nomads",
-          "oracle_id": "faffc9fb-32b3-4015-8c3f-e6b45002c050"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "change::setcardtypes at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:grant of a whole ability to a permanent as it arrives]",
       "semantic_fragments": [
         "ability:activated"
@@ -2064,7 +2016,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::sacrifice at abilities[{number}] [engine:a sacrifice count that x or the game fixes]",
       "semantic_fragments": [
@@ -2097,7 +2049,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].changes[{number}].grantability.event.event [engine:turn history of object events]",
       "semantic_fragments": [
@@ -2125,7 +2077,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event.events[{number}] [engine:mill event observer]",
       "semantic_fragments": [
@@ -2153,7 +2105,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -2181,7 +2133,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::damagedby at abilities[{number}].body.instructions[{number}].operation.event.zonechange.objects.allof[{number}] [engine:recipients of an earlier damage instruction]",
       "semantic_fragments": [
@@ -2214,7 +2166,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].body.instructions[{number}].condition.filter [engine:record of an optional additional cost]",
       "semantic_fragments": [
@@ -2243,7 +2195,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.players.one.ownerof [engine:the object of this event in this frame]",
       "semantic_fragments": [
@@ -2271,7 +2223,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.subtract[{number}].countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2299,7 +2251,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects [engine:library move sequence across steps]",
       "semantic_fragments": [
@@ -2327,7 +2279,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:one action on a group of announced targets]",
       "semantic_fragments": [
@@ -2358,7 +2310,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
       "semantic_fragments": [
@@ -2386,7 +2338,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -2414,35 +2366,7 @@
       ]
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "oracle face assembly refused: declaration",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Desperate Plea",
-          "oracle_id": "bc1ea0ba-46bf-49b6-af95-51eaf1ab915e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Desperate Plea",
-          "oracle_id": "bc1ea0ba-46bf-49b6-af95-51eaf1ab915e"
-        }
-      ]
-    },
-    {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::additionallandplays at abilities[{number}].changes[{number}] [engine:land plays of another player or a variable number]",
       "semantic_fragments": [
@@ -2470,7 +2394,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::waterbend at abilities[{number}].ability [engine:a waterbend amount that x fixes]",
       "semantic_fragments": [
@@ -2493,7 +2417,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:x targets beside other targets or costs]",
       "semantic_fragments": [
@@ -2519,7 +2443,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:attacking entry after another decision]",
       "semantic_fragments": [
@@ -2542,7 +2466,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2568,7 +2492,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2594,7 +2518,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -2620,7 +2544,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2643,7 +2567,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2674,7 +2598,6 @@
       ],
       "ability_clauses": [
         "ability::withpresentation at abilities[{number}].body.instructions[{number}].exceptions.abilities[{number}] [engine:a token ability text that compiles to no permanent ability]",
-        "announcement at abilities[{number}].announcement [engine:modal trigger with a payment or a captured event value]",
         "change::setcardtypes at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:grant of a whole ability to a permanent as it arrives]",
         "costpart::waterbend at abilities[{number}].ability [engine:a waterbend amount that x fixes]",
         "eventspec::firsteachturn at abilities[{number}].changes[{number}].grantability.event.event [engine:turn history of object events]",
@@ -2688,14 +2611,13 @@
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation [engine:top card after the library changed]",
-        "oracle face assembly refused: declaration",
         "playerrule::additionallandplays at abilities[{number}].changes[{number}] [engine:land plays of another player or a variable number]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 14,
-      "score": 15517,
+      "blocked_count": 13,
+      "complete_unlock_count": 12,
+      "score": 13315,
       "blocked_cards": [
         {
           "name": "Bison Whistle",
@@ -2708,11 +2630,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Chong and Lily, Nomads",
-          "oracle_id": "faffc9fb-32b3-4015-8c3f-e6b45002c050",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Dark Deal",
           "oracle_id": "c527eb80-ccac-40b8-8377-c31121613128",
           "remaining_blocker_count": 0
@@ -2720,11 +2637,6 @@
         {
           "name": "Descendants' Path",
           "oracle_id": "ba13cbdb-8043-4c1b-8a85-084c86886ac8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Desperate Plea",
-          "oracle_id": "bc1ea0ba-46bf-49b6-af95-51eaf1ab915e",
           "remaining_blocker_count": 0
         },
         {
@@ -2783,20 +2695,12 @@
           "oracle_id": "d5ea905b-4bb6-48d0-9082-c472703db550"
         },
         {
-          "name": "Chong and Lily, Nomads",
-          "oracle_id": "faffc9fb-32b3-4015-8c3f-e6b45002c050"
-        },
-        {
           "name": "Dark Deal",
           "oracle_id": "c527eb80-ccac-40b8-8377-c31121613128"
         },
         {
           "name": "Descendants' Path",
           "oracle_id": "ba13cbdb-8043-4c1b-8a85-084c86886ac8"
-        },
-        {
-          "name": "Desperate Plea",
-          "oracle_id": "bc1ea0ba-46bf-49b6-af95-51eaf1ab915e"
         },
         {
           "name": "Jet, Rebel Leader",

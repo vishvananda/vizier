@@ -2674,7 +2674,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem granted ability]",
+          "ability_clause": "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem static selector]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2768,7 +2768,7 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem granted ability]",
+      "normalized_template": "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem static selector]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3620,7 +3620,7 @@
       "ability_clauses": [
         "ability::beforegame at abilities[{number}] [engine:action before the game]",
         "ability::players at abilities[{number}] [engine:ignoring a restriction that is not on the attached permanent]",
-        "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem granted ability]",
+        "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem static selector]",
         "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
         "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
         "expr::asof at abilities[{number}].body.instructions[{number}].operation [engine:number at an earlier moment]",
