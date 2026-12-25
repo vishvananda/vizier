@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.filters34.spell_target_of_an_opponents_choice";
+case = "The opponent chooses the creature that the spell takes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["601.2c", "115.1"];
+
+state {
+  mana A = { white: 1, colorless: 4 };
+  card oracle "23a60803-6b0f-48ee-aa3b-12a3c5fc62cf" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A begin_cast $spell;
+  B choose for $spell choice 0 = $y;
+  A pass priority;
+  B pass priority;
+}

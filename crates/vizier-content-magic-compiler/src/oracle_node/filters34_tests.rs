@@ -410,12 +410,19 @@ fn a_named_player_chooses_a_target() {
     }
 }
 
-/// Rule 601.2c: a spell that is being announced is not yet shown to another
-/// player, so an opponent does not choose its target.
+/// Rule 601.2c: an opponent chooses one target of a spell. Two such targets
+/// may name two opponents, which the one handover does not ask, and an
+/// opponent in the filter is the chooser only for a creature they control.
 #[test]
-fn an_opponent_does_not_choose_a_target_of_a_spell() {
+fn an_opponent_chooses_one_target_of_a_spell() {
     let text = "Gain control of target creature of an opponent's choice they control.";
-    assert!(!refusals("Sorcery", text).is_empty());
+    assert_eq!(refusals("Sorcery", text), Vec::<String>::new());
+    for near in [
+        "Destroy target creature of an opponent's choice you don't control and target land of an opponent's choice you don't control.",
+        "Destroy target creature of an opponent's choice an opponent controls.",
+    ] {
+        assert!(!refusals("Sorcery", near).is_empty(), "{near}");
+    }
 }
 
 /// Rule 601.2d: a number that the game counts as the spell or ability is

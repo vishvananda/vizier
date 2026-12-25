@@ -26,11 +26,12 @@ pub(super) fn lower(
     let triggered = scope.resolution == Resolution::Triggered;
     let chooser = if an_opponent(player) {
         // The chosen opponent is the one that the filter names again only
-        // in "a creature of an opponent's choice they control". A spell
-        // that is being announced is not yet shown to another player.
-        ((triggered || scope.resolution == Resolution::Activated)
-            && (!names_an_opponent(&target.filter)
-                || super::targets::chooser_controlled_creature(target).is_some()))
+        // in "a creature of an opponent's choice they control".
+        (matches!(
+            scope.resolution,
+            Resolution::Triggered | Resolution::Activated | Resolution::Spell
+        ) && (!names_an_opponent(&target.filter)
+            || super::targets::chooser_controlled_creature(target).is_some()))
         .then_some(TargetChooser::OpponentChosenByAbilityController)
     } else if !triggered {
         None

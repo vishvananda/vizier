@@ -190,6 +190,7 @@ impl MagicEngine {
         let mut visible = self.retained_region_objects(region.id, viewer);
         if let Some(object) = crate::game::land_entry_values::announced(self)
             .or_else(|| crate::game::mode_chooser::shown_card(self, viewer))
+            .or_else(|| crate::game::target_chooser::shown_card(self, viewer))
             && region.loose_objects.contains(&object)
             && !visible.contains(&object)
         {

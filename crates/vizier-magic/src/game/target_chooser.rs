@@ -2,10 +2,10 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_content_magic::{AbilityDefinition, TargetChooser};
-use vizier_core::PlayerId;
+use vizier_core::{ObjectId, PlayerId};
 
 use super::MagicEngine;
-use super::in_flight::InFlightSubject;
+use super::in_flight::{InFlightStage, InFlightSubject};
 use super::query::TargetObservation;
 use crate::state::ObjectRole;
 
@@ -41,4 +41,17 @@ pub(super) fn named(
         | TargetChooser::AbilityControllerForEachPlayer
         | TargetChooser::OpponentChosenByAbilityController => None,
     }
+}
+
+/// The spell that another player chooses a target for. A spell moves to the
+/// stack before its targets are chosen (rule 601.2a), so that player sees it.
+pub(super) fn shown_card(engine: &MagicEngine, viewer: PlayerId) -> Option<ObjectId> {
+    let cursor = engine.in_flight.as_ref()?;
+    let InFlightSubject::Cast(object) = cursor.subject else {
+        return None;
+    };
+    (matches!(cursor.stage, InFlightStage::Targets { .. })
+        && cursor.decision_player != cursor.meta.player
+        && engine.decision_authority(cursor.decision_player) == Some(viewer))
+    .then_some(object)
 }

@@ -10,6 +10,8 @@ use crate::state::{
 
 const RULE: RuleTag = RuleTag(104);
 
+#[path = "concession_chooser.rs"]
+mod chooser;
 #[path = "concession_resolution.rs"]
 mod resolution;
 pub(super) use resolution::ResolutionNext;
@@ -87,9 +89,13 @@ pub(super) fn submit(engine: &mut MagicEngine, meta: MagicCommandMeta) -> MagicO
         }
     };
     let opening = super::turn::in_opening_setup(&engine.state);
+    let reask = (!ends_game && resolution.is_none())
+        .then(|| chooser::interrupted(engine, meta.player))
+        .flatten();
     if engine.in_flight.is_some()
         && !ends_game
         && resolution.is_none()
+        && reask.is_none()
         && !rebuildable_committed_choice(engine, opening)
         && !departing_uncommitted_action(engine, meta.player)
     {
@@ -105,10 +111,15 @@ pub(super) fn submit(engine: &mut MagicEngine, meta: MagicCommandMeta) -> MagicO
     };
     if matches!(outcome, MagicOutcome::Faulted(_)) {
         engine.in_flight = interrupted;
-    } else {
-        retire_interrupted_choice(engine, interrupted_meta);
+        return outcome;
     }
-    outcome
+    match reask {
+        Some(reask) => chooser::ask_again(engine, reask, outcome),
+        None => {
+            retire_interrupted_choice(engine, interrupted_meta);
+            outcome
+        }
+    }
 }
 
 fn retire_interrupted_choice(engine: &mut MagicEngine, meta: Option<MagicCommandMeta>) {
