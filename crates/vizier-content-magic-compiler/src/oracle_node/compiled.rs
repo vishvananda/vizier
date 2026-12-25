@@ -955,7 +955,13 @@ fn group_abilities(
                     }
                 }
                 PartRole::Solved => ability.solved = true,
-                PartRole::ClassLevel(level) => ability.class_level = Some(level),
+                // A granted ability belongs to its recipient, which has no
+                // level of this Class. The level gates the grant itself.
+                PartRole::ClassLevel(level) => {
+                    if ability.intrinsic {
+                        ability.class_level = Some(level);
+                    }
+                }
                 PartRole::LevelBand {
                     minimum, maximum, ..
                 } => ability.level_range = Some((minimum, maximum)),

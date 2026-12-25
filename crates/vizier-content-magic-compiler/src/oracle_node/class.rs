@@ -31,9 +31,9 @@ pub(super) fn lower(
             let node = frame::lower_ability(lowering, child)?;
             if !matches!(&node, NodeAbility::Activated(activated) if activated.keyword.is_none() && !activated.equip)
                 && !matches!(&node, NodeAbility::Triggered(_))
-                && !matches!(&node, NodeAbility::Static(ability) if ability.grant.is_none())
+                && !matches!(&node, NodeAbility::Static(_))
             {
-                return Err(lowering.refuse("Ability", child, NodeCapability::Engine("Class level that grants an ability or a marked keyword")));
+                return Err(lowering.refuse("Ability", child, NodeCapability::Engine("Class level with a marked keyword")));
             }
             Ok(group::part(node, PartRole::ClassLevel(level)))
         });

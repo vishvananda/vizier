@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.layers53.class_level_grants_ward";
+case = "A Class at level 2 gives ward to a permanent of its controller that has a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "class", "level", "granted-ability", "ward", "boundary:recipient-root-order", "persistence:layers53-class-level-grants-ward"];
+covers = ["716.2", "702.21a", "613.1f"];
+
+state {
+  card oracle "915b75d1-b5e3-4aca-a54c-beaccef0a2e4" as $talent { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; counters = {"charge": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  mana A = { green: 1 };
+  mana B = { red: 1 };
+}
+
+actions {
+  A activate $talent ability printed 2;
+  checkpoint;
+  A pass priority;
+  B cast $shock targeting $bear hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}
