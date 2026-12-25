@@ -233,6 +233,7 @@ pub(super) fn local_duration_with<B: SemanticEffectBinder>(
 ) -> Result<crate::state::Duration, SimulationError> {
     let mut turns = Vec::new();
     if let crate::state::Duration::ForecastReveal { scope, .. }
+    | crate::state::Duration::UntilOccurrence { scope, .. }
     | crate::state::Duration::UntilEndOfTurn(scope)
     | crate::state::Duration::UntilEndOfCombat(scope) = duration
     {
@@ -261,6 +262,7 @@ pub(super) fn local_duration_with<B: SemanticEffectBinder>(
         | crate::state::Duration::ForecastReveal { .. }
         | crate::state::Duration::MiracleReveal { .. }
         | crate::state::Duration::UntilEvent(_)
+        | crate::state::Duration::UntilOccurrence { .. }
         | crate::state::Duration::Uses(_) => None,
     };
     let event = match duration {
@@ -277,6 +279,7 @@ pub(super) fn local_duration_with<B: SemanticEffectBinder>(
         | crate::state::Duration::ForecastReveal { .. }
         | crate::state::Duration::MiracleReveal { .. }
         | crate::state::Duration::WhileSourceRemainsTapped { .. }
+        | crate::state::Duration::UntilOccurrence { .. }
         | crate::state::Duration::Uses(_) => None,
     };
     duration.try_map_references(

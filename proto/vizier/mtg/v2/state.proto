@@ -143,7 +143,14 @@ message Duration {
     ObjectReference until_controller_untap = 12;
     ObjectReference while_source_controlled = 13;
     NextTurnReference during_next_turn = 14;
+    OccurrenceReference until_occurrence = 115;
   }
+}
+
+message OccurrenceReference {
+  TurnReference scope = 1;
+  // Stable DurationEvent tag.
+  uint32 event = 2;
 }
 
 message ForecastRevealReference {

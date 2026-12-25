@@ -1325,6 +1325,8 @@ pub(crate) fn duration_active(state: &MagicState, duration: &Duration) -> bool {
                 if permanent.tapped && permanent.tap_state_epoch == *tap_state_epoch)
         }),
         Duration::UntilEvent(event) => state.next_event.0 <= event.0,
+        // The event that makes it happen removes the effect.
+        Duration::UntilOccurrence { .. } => true,
         Duration::Uses(remaining) => remaining.get() > 0,
     }
 }

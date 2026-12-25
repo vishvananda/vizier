@@ -163,6 +163,7 @@ pub(super) fn scalar_fixture() -> (Program, EvaluationContinuation) {
         },
         DurationKind::Permanent,
         DurationKind::DuringNextTurn { capture: 2 },
+        DurationKind::UntilOccurrence(vizier_rules::DurationEvent::CreatureSpellCast),
     ] {
         values.push((ValueType::Duration, EvaluationValue::Duration(duration)));
     }

@@ -570,9 +570,11 @@ impl<'a> RulesQuery<'a> {
     pub(in crate::game) fn duration_active(&self, duration: &crate::state::Duration) -> bool {
         use crate::state::Duration;
         let in_game = match duration {
-            Duration::UntilEndOfTurn(reference) | Duration::UntilEndOfCombat(reference) => {
-                reference.game == self.address().game
-            }
+            Duration::UntilEndOfTurn(reference)
+            | Duration::UntilEndOfCombat(reference)
+            | Duration::UntilOccurrence {
+                scope: reference, ..
+            } => reference.game == self.address().game,
             Duration::UntilNextTurn { game, .. }
             | Duration::DuringNextTurn { game, .. }
             | Duration::UntilNextStep { game, .. } => *game == self.address().game,

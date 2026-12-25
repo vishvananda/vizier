@@ -1521,6 +1521,7 @@ message EvaluationDuration {
     PERMANENT = 7;
     UNTIL_NEXT_TURN = 8;
     DURING_NEXT_TURN = 9;
+    UNTIL_OCCURRENCE = 29;
   }
   Kind kind = 1;
   repeated vizier.mtg.v2.DurationCondition conditions = 2;
@@ -1529,6 +1530,8 @@ message EvaluationDuration {
   uint32 step = 4;
   // The capture that names the player of DURING_NEXT_TURN.
   uint32 capture = 5;
+  // Stable DurationEvent tag of UNTIL_OCCURRENCE.
+  uint32 event = 115;
 }
 
 message EvaluationFrame {

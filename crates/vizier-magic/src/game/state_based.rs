@@ -587,6 +587,7 @@ fn expired_conditional_effects(
                 ..
             }
             | crate::state::Duration::UntilEvent(_)
+            | crate::state::Duration::UntilOccurrence { .. }
             | crate::state::Duration::Uses(_)
             | crate::state::Duration::ForecastReveal { .. }
             | crate::state::Duration::MiracleReveal { .. } => {

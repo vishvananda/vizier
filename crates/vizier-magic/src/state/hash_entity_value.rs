@@ -208,6 +208,13 @@ pub(in crate::state) fn hash_duration<H: StateHasher>(hash: &mut H, value: &Dura
                 hash.tag(5);
                 hash.i64(uses.get());
             }
+            Duration::UntilOccurrence { scope, event } => {
+                hash.tag(34);
+                hash.u32(scope.game.index());
+                hash_entity_id(hash, scope.flow.slot, scope.flow.generation);
+                hash.u64(scope.turn.0);
+                hash.tag(event.tag());
+            }
         }
     }
 }

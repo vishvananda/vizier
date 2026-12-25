@@ -59,6 +59,7 @@ variant_names!(duration_name, DURATIONS, DurationKind, {
     DurationKind::UntilNextTurn { .. } => until_next_turn,
     DurationKind::Permanent => permanent,
     DurationKind::DuringNextTurn { .. } => during_next_turn,
+    DurationKind::UntilOccurrence(_) => until_occurrence,
 });
 
 variant_names!(branch_name, BRANCHES, EvaluationBranch, {

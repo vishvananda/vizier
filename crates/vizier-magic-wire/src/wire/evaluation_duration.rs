@@ -40,6 +40,10 @@ pub(super) fn encode(value: &DurationKind) -> private::EvaluationDuration {
             result.capture = u32::from(*capture);
             Kind::DuringNextTurn
         }
+        DurationKind::UntilOccurrence(event) => {
+            result.event = u32::from(event.tag());
+            Kind::UntilOccurrence
+        }
     } as i32;
     result
 }
@@ -48,6 +52,7 @@ pub(super) fn decode(value: private::EvaluationDuration) -> Result<DurationKind,
     use private::evaluation_duration::Kind;
     let kind = Kind::try_from(value.kind).map_err(|_| invalid())?;
     if (kind != Kind::DuringNextTurn && value.capture != 0)
+        || (kind != Kind::UntilOccurrence && value.event != 0)
         || (kind != Kind::WhileConditions && !value.conditions.is_empty())
         || (!matches!(kind, Kind::UntilNextStep | Kind::UntilNextTurn)
             && (value.player != 0 || value.step != 0))
@@ -92,6 +97,12 @@ pub(super) fn decode(value: private::EvaluationDuration) -> Result<DurationKind,
             player: decode_player(value.player)?,
         },
         Kind::Permanent => DurationKind::Permanent,
+        Kind::UntilOccurrence => DurationKind::UntilOccurrence(
+            u8::try_from(value.event)
+                .ok()
+                .and_then(vizier_rules::DurationEvent::from_tag)
+                .ok_or_else(invalid)?,
+        ),
         Kind::Unspecified | Kind::UntilNextTurn => return Err(invalid()),
     })
 }

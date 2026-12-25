@@ -317,9 +317,10 @@ pub(in crate::state) fn validate_duration(
     let valid = match duration {
         super::super::Duration::Permanent | super::super::Duration::UntilEvent(_) => true,
         super::super::Duration::UntilEndOfTurn(reference)
-        | super::super::Duration::UntilEndOfCombat(reference) => {
-            reference.game == game && state.instances.has_flow(game, reference.flow)
-        }
+        | super::super::Duration::UntilEndOfCombat(reference)
+        | super::super::Duration::UntilOccurrence {
+            scope: reference, ..
+        } => reference.game == game && state.instances.has_flow(game, reference.flow),
         super::super::Duration::UntilNextTurn {
             game: duration_game,
             flow,

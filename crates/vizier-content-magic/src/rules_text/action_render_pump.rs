@@ -238,6 +238,7 @@ pub(in crate::rules_text) fn render_pump(
         | DurationKind::WhileConditions(_)
         | DurationKind::UntilNextStep { .. }
         | DurationKind::DuringNextTurn { .. }
+        | DurationKind::UntilOccurrence(_)
         | DurationKind::Permanent => {
             unreachable!("validated pump duration")
         }

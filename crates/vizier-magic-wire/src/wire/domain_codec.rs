@@ -1020,6 +1020,16 @@ pub(crate) fn encode_duration(value: &Duration) -> wire::Duration {
             }),
             Duration::UntilEvent(value) => Kind::UntilEvent(core::EventSeq { value: value.0 }),
             Duration::Uses(value) => Kind::Uses(value.get()),
+            Duration::UntilOccurrence { scope, event } => {
+                Kind::UntilOccurrence(wire::OccurrenceReference {
+                    scope: Some(wire::TurnReference {
+                        game: Some(encode_game_id(scope.game)),
+                        flow: Some(encode_entity(scope.flow)),
+                        turn: Some(encode_turn_id(scope.turn)),
+                    }),
+                    event: u32::from(event.tag()),
+                })
+            }
         }),
     }
 }
@@ -1094,6 +1104,21 @@ pub(crate) fn decode_duration(value: wire::Duration) -> Result<Duration, WireErr
         }),
         Kind::UntilEvent(value) => Ok(Duration::UntilEvent(EventSeq(value.value))),
         Kind::Uses(value) => Ok(Duration::Uses(value.into())),
+        Kind::UntilOccurrence(value) => {
+            let scope = required(value.scope, "until_occurrence.scope")?;
+            let event = u8::try_from(value.event)
+                .ok()
+                .and_then(vizier_rules::DurationEvent::from_tag)
+                .ok_or_else(super::evaluation::invalid)?;
+            Ok(Duration::UntilOccurrence {
+                scope: TurnIdRef {
+                    game: decode_game_id(scope.game, "until_occurrence.game")?,
+                    flow: decode_entity(required(scope.flow, "until_occurrence.flow")?)?,
+                    turn: decode_turn_id(scope.turn, "until_occurrence.turn")?,
+                },
+                event,
+            })
+        }
     }
 }
 

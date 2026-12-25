@@ -21,6 +21,38 @@ pub enum DurationKind {
     DuringNextTurn {
         capture: u16,
     },
+    /// Rule 611.2a: the effect ends the first time this happens after the
+    /// effect starts.
+    UntilOccurrence(DurationEvent),
+}
+
+/// What ends a duration that names a later act of any player.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum DurationEvent {
+    /// A player planeswalks (rule 701.31b).
+    Planeswalk,
+    /// A player casts a creature spell (rule 601.2i).
+    CreatureSpellCast,
+}
+
+impl DurationEvent {
+    /// Stable catalog and wire encoding.
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Planeswalk => 1,
+            Self::CreatureSpellCast => 2,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            1 => Some(Self::Planeswalk),
+            2 => Some(Self::CreatureSpellCast),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

@@ -416,6 +416,7 @@ pub(super) fn duration(
 ) -> Result<SemanticDuration, SimulationError> {
     let scope = match value {
         Duration::ForecastReveal { scope, .. }
+        | Duration::UntilOccurrence { scope, .. }
         | Duration::UntilEndOfTurn(scope)
         | Duration::UntilEndOfCombat(scope) => Some(*scope),
         Duration::UntilNextTurn {
@@ -471,6 +472,7 @@ pub(super) fn duration(
         | Duration::UntilNextStep { .. }
         | Duration::UntilControllerUntap(_)
         | Duration::WhileSource(_)
+        | Duration::UntilOccurrence { .. }
         | Duration::WhileSourceControlled(_)
         | Duration::DuringNextTurn { .. }
         | Duration::ForecastReveal { .. }

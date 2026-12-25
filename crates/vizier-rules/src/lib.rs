@@ -150,8 +150,9 @@ pub use draw_rule::{
     DrawRule, DrawRulePlayer, DrawRuleStep, MAXIMUM_DRAW_RULE_CARDS, MAXIMUM_DRAW_RULE_STEPS,
 };
 pub use duration::{
-    DurationCharacteristic, DurationComparison, DurationCondition, DurationKind, DurationObject,
-    DurationPlayer, DurationStep, MAXIMUM_DURATION_CONDITIONS, ScheduleBoundaryKind, ScheduleStep,
+    DurationCharacteristic, DurationComparison, DurationCondition, DurationEvent, DurationKind,
+    DurationObject, DurationPlayer, DurationStep, MAXIMUM_DURATION_CONDITIONS,
+    ScheduleBoundaryKind, ScheduleStep,
 };
 pub use entry_value::{AnchorWord, EntryValueKind, ListedTypes, NameRestriction};
 pub use model::*;

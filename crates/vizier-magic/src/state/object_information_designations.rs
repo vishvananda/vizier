@@ -27,6 +27,7 @@ pub(super) fn freeze_self_lifetimes(snapshot: &mut LastKnownState) {
             | Duration::UntilNextStep { .. }
             | Duration::UntilControllerUntap(_)
             | Duration::UntilEvent(_)
+            | Duration::UntilOccurrence { .. }
             | Duration::Uses(_) => {}
         }
     }

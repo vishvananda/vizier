@@ -116,6 +116,9 @@ pub(super) fn effect_duration<'a>(
         vizier_rules::DurationKind::DuringNextTurn { .. } => {
             Duration::Uses(crate::state::GameInt::ZERO)
         }
+        vizier_rules::DurationKind::UntilOccurrence(event) => {
+            Duration::UntilOccurrence { scope: turn, event }
+        }
     }
 }
 

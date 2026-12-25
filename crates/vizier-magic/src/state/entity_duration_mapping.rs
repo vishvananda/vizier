@@ -96,6 +96,10 @@ impl<O, T, E, U, G, F> Duration<O, T, E, U, G, F> {
             },
             Self::UntilEvent(deadline) => Duration::UntilEvent(event(deadline)?),
             Self::Uses(remaining) => Duration::Uses(*remaining),
+            Self::UntilOccurrence { scope: turn, event } => Duration::UntilOccurrence {
+                scope: scope(&turn.game, &turn.flow, &turn.turn)?,
+                event: *event,
+            },
         })
     }
 }

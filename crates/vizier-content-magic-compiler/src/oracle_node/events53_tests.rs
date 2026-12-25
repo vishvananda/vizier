@@ -329,3 +329,31 @@ fn a_granted_trigger_of_two_events_keeps_its_use_limit_refused() {
         assert!(!refusals("Enchantment", &text).is_empty(), "{text}");
     }
 }
+
+#[test]
+fn a_duration_ends_at_a_later_act_of_any_player() {
+    for (type_line, text) in [
+        (
+            "Creature — Human",
+            "{1}{W}, {T}: Target creature becomes an enchantment and loses all abilities until a \
+             player casts a creature spell.",
+        ),
+        (
+            "Plane — Ravnica",
+            "Whenever chaos ensues, creatures can't attack you until a player planeswalks.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+    // A copy layer is not removed by such an end.
+    let copy = refusals(
+        "Creature — Human",
+        "{1}{W}, {T}: Target creature becomes a copy of another target creature until a player \
+         planeswalks.",
+    );
+    assert!(
+        copy.iter()
+            .any(|refusal| refusal.contains("conditional copy duration")),
+        "{copy:?}"
+    );
+}

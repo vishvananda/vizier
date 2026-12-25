@@ -457,6 +457,15 @@ fn performed(
     performed
 }
 
+/// Whether this change is one in which a player planeswalks.
+pub(super) fn is_planeswalk(
+    state: &MagicState,
+    pack: &CardPack,
+    transition: &ZoneTransition,
+) -> bool {
+    planeswalked(state, pack, transition).is_some()
+}
+
 /// A plane card that turns face up is the plane that a player planeswalked to
 /// (rules 701.31b and 701.31d). It leaves the deck of that player, or it is
 /// the face-up plane that turns up again, for the planar controller.

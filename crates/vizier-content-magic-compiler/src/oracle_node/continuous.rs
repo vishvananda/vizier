@@ -2248,6 +2248,8 @@ fn contribution_duration(
     lower_duration(lowering, effect.duration, Some(resolution))
 }
 
+const LATER_EVENT: NodeCapability = NodeCapability::Engine("duration that a later event ends");
+
 /// A continuous contribution gets the source of its stack ability. A
 /// separately captured rule has no such interval binding here.
 pub(super) fn lower_duration(
@@ -2335,12 +2337,10 @@ pub(super) fn lower_duration(
             duration,
             NodeCapability::Engine("counter interval that outlives its source"),
         )),
-        // No engine duration ends when a later event occurs.
-        ir::Duration::UntilCast(..) | ir::Duration::UntilEvent(..) => Err(lowering.refuse(
-            "Duration",
-            duration,
-            NodeCapability::Engine("duration that a later event ends"),
-        )),
+        ir::Duration::UntilEvent(event) => super::duration::occurrence(event)
+            .map(DurationKind::UntilOccurrence)
+            .ok_or_else(|| lowering.refuse("Duration", duration, LATER_EVENT)),
+        ir::Duration::UntilCast(..) => Err(lowering.refuse("Duration", duration, LATER_EVENT)),
         // Every engine duration starts as the effect is created.
         ir::Duration::DuringNextTurn(..) => Err(lowering.refuse(
             "Duration",

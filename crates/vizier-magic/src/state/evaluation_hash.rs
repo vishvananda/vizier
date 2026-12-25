@@ -644,6 +644,10 @@ fn hash_program_duration(hash: &mut CanonicalHasher, value: &DurationKind) {
             });
         }
         DurationKind::Permanent => hash.tag(7),
+        DurationKind::UntilOccurrence(event) => {
+            hash.tag(29);
+            hash.tag(event.tag());
+        }
         DurationKind::DuringNextTurn { capture } => {
             hash.tag(9);
             hash.u32(u32::from(*capture));

@@ -42,6 +42,10 @@ fn durations(game: u8, flow: u8, turn: u64, object: u8, time: u16, event: u32) -
             player: PlayerId(2),
             created_during: turn,
         },
+        Duration::UntilOccurrence {
+            scope,
+            event: vizier_rules::DurationEvent::Planeswalk,
+        },
     ]
 }
 
@@ -92,6 +96,7 @@ fn duration_mapping_rejects_missing_bindings_without_fabricating_history() {
             | Duration::WhileSource(_)
             | Duration::WhileSourceControlled(_)
             | Duration::DuringNextTurn { .. }
+            | Duration::UntilOccurrence { .. }
             | Duration::MiracleReveal { .. }
             | Duration::WhileSourceRemainsTapped { .. }
             | Duration::UntilEvent(_) => assert!(mapped.is_err()),

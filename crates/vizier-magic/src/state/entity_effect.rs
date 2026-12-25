@@ -355,6 +355,12 @@ pub enum Duration<
     },
     UntilEvent(E),
     Uses(GameInt),
+    /// Rule 611.2a: lasts until this happens in the game. The event that
+    /// makes it happen removes the effect.
+    UntilOccurrence {
+        scope: TurnIdRef<G, F, U>,
+        event: vizier_rules::DurationEvent,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -164,7 +164,8 @@ fn can_end(duration: &DurationKind) -> Result<bool, EngineFault> {
         DurationKind::WhileSource
         | DurationKind::WhileSourceRemainsTapped
         | DurationKind::WhileConditions(_)
-        | DurationKind::DuringNextTurn { .. } => Err(EngineFault::InvalidResolutionEffect),
+        | DurationKind::DuringNextTurn { .. }
+        | DurationKind::UntilOccurrence(_) => Err(EngineFault::InvalidResolutionEffect),
     }
 }
 

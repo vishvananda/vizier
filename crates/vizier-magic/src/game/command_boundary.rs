@@ -633,6 +633,14 @@ fn stage_rare_watch_observations(
         )?);
     }
     append_observation_events(transaction, context, event, staged, observations)?;
+    if !transaction.state().effects().is_empty() {
+        let ended = crate::game::duration_occurrence::after_event(
+            transaction.state(),
+            context.queries,
+            &event.kind,
+        )?;
+        append_observation_events(transaction, context, event, staged, ended)?;
+    }
     if let Some(prowl) = prowl {
         let grants = crate::game::prowl_history::record(transaction.state(), prowl)?;
         append_observation_events(transaction, context, event, staged, grants)?;

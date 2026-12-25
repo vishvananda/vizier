@@ -122,7 +122,8 @@ fn duration(lowering: &mut Lowering, printed: &ir::Duration) -> Lowered<Duration
         DurationKind::WhileSource
         | DurationKind::WhileSourceRemainsTapped
         | DurationKind::WhileConditions(_)
-        | DurationKind::DuringNextTurn { .. } => Err(lowering.refuse(
+        | DurationKind::DuringNextTurn { .. }
+        | DurationKind::UntilOccurrence(_) => Err(lowering.refuse(
             "Duration",
             printed,
             NodeCapability::Engine("conditional copy duration"),

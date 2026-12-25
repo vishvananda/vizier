@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.events53.a_noncreature_spell_keeps_the_enchantment";
+case = "A noncreature spell that creates creatures does not end the enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events53-a-noncreature-spell-keeps-the-enchantment"];
+covers = ["611.2a", "601.2i"];
+
+state {
+  mana A = { white: 2, colorless: 3, green: 2 };
+  mana B = { green: 2, colorless: 2 };
+  card oracle "d407abd0-69a9-405d-ab69-75b379a45780" as $sculptor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs; }
+}
+
+actions {
+  A activate $sculptor ability printed 1 targeting $drake;
+  checkpoint;
+  A cast $alarm;
+}

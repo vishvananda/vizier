@@ -1,9 +1,9 @@
 //! Source and affected-object intervals (rules 611.2a and 611.2b).
 use super::context::{Lowered, Lowering};
-use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::{ir, mtg_types::CardType};
 use vizier_rules::{
-    DurationCharacteristic, DurationComparison, DurationCondition, DurationObject, DurationPlayer,
-    MAXIMUM_DURATION_CONDITIONS,
+    DurationCharacteristic, DurationComparison, DurationCondition, DurationEvent, DurationObject,
+    DurationPlayer, MAXIMUM_DURATION_CONDITIONS,
 };
 
 pub(crate) fn conditions(duration: &ir::Duration) -> Option<Vec<DurationCondition>> {
@@ -173,6 +173,30 @@ pub(super) fn fact_on_affected(
         return None;
     };
     Some(Ok(DurationCondition::ObjectInState { object, fact }))
+}
+
+/// The later act that ends the duration "until a player ...". The act is of
+/// any player, and the engine tells no more about it.
+pub(super) fn occurrence(event: &ir::EventSpec) -> Option<DurationEvent> {
+    if matches!(
+        event,
+        ir::EventSpec::Player {
+            event: ir::PlayerEvent::PlaneswalksAway,
+            players: ir::PlayerSet::All,
+            objects: None,
+        }
+    ) {
+        return Some(DurationEvent::Planeswalk);
+    }
+    matches!(
+        event,
+        ir::EventSpec::Spell {
+            event: ir::SpellEvent::Cast,
+            players: ir::PlayerSet::All,
+            spells: ir::ObjectFilter::CardType(CardType::Creature),
+        }
+    )
+    .then_some(DurationEvent::CreatureSpellCast)
 }
 
 /// What the engine lacks for a duration that no other rule names.

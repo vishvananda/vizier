@@ -413,6 +413,7 @@ mod draw_selection_replacement;
 mod draw_then_put_on_library_tests;
 mod draw_trigger_attached_controller;
 mod dredge;
+mod duration_occurrence;
 mod each_player_discard_up_to_damage;
 mod each_player_put_permanent;
 mod effect_action;

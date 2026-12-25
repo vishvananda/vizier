@@ -200,6 +200,7 @@ impl BoundaryTransition {
             | Duration::MiracleReveal { .. }
             | Duration::WhileSourceRemainsTapped { .. }
             | Duration::UntilEvent(_)
+            | Duration::UntilOccurrence { .. }
             | Duration::Uses(_) => false,
         }
     }

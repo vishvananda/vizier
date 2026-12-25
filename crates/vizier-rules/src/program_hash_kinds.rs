@@ -144,6 +144,10 @@ pub fn hash_duration_kind(hash: &mut CanonicalHasher, value: &DurationKind) {
             hash.tag(9);
             hash.u32(u32::from(*capture));
         }
+        DurationKind::UntilOccurrence(event) => {
+            hash.tag(29);
+            hash.tag(event.tag());
+        }
         DurationKind::UntilEndOfTurn => hash.tag(1),
         DurationKind::UntilEndOfCombat => hash.tag(2),
         DurationKind::WhileSource => hash.tag(3),

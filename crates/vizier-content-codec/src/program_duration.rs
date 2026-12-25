@@ -39,6 +39,10 @@ pub fn encode_duration_kind<E: From<CodecError>>(
             encoder.u8(9);
             encoder.u16(*capture);
         }
+        DurationKind::UntilOccurrence(event) => {
+            encoder.u8(29);
+            encoder.u8(event.tag());
+        }
     }
     Ok(())
 }
@@ -79,6 +83,13 @@ pub fn decode_duration_kind<E: From<CodecError>>(
         9 => DurationKind::DuringNextTurn {
             capture: decoder.u16()?,
         },
+        29 => {
+            let event = decoder.u8()?;
+            DurationKind::UntilOccurrence(
+                vizier_rules::DurationEvent::from_tag(event)
+                    .ok_or_else(|| unknown("duration_event", event))?,
+            )
+        }
         _ => return Err(unknown("duration_kind", tag)),
     })
 }

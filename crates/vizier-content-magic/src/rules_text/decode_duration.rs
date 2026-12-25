@@ -155,6 +155,12 @@ pub(in crate::rules_text) fn append_duration_words(
         } => output.text("your next turn"),
         DurationKind::UntilEndOfTurn => output.text("end of turn"),
         DurationKind::UntilEndOfCombat => output.text("end of combat"),
+        DurationKind::UntilOccurrence(vizier_rules::DurationEvent::Planeswalk) => {
+            output.text("a player planeswalks");
+        }
+        DurationKind::UntilOccurrence(vizier_rules::DurationEvent::CreatureSpellCast) => {
+            output.text("a player casts a creature spell");
+        }
         DurationKind::UntilNextStep {
             player: vizier_rules::DurationPlayer::EffectController,
             step: vizier_rules::DurationStep::Upkeep,
