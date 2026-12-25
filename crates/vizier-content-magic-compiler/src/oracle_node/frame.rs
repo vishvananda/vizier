@@ -1941,6 +1941,7 @@ fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool) -> Scope {
                 frame,
                 Frame::Triggered { .. } | Frame::SourceDeparture { .. }
             ),
+        activated_mode: modal && matches!(frame, Frame::Activated { .. }),
         spell_mode: modal && frame == Frame::Spell,
         own_trigger: !modal
             && !lowering.created_ability

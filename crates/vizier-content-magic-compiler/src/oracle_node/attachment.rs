@@ -854,18 +854,26 @@ pub(super) fn current_host(
     object: &ir::ObjectRef,
     attachment: &ir::ObjectRef,
 ) -> Lowered<vizier_rules::Register> {
-    if (scope.triggered_mode || scope.bindings.source_departed())
-        && matches!(attachment, ir::ObjectRef::Source)
-    {
-        scope.uses_attached_object |= scope.triggered_mode && !scope.bindings.source_departed();
+    // A mode reads the attachment at resolution, with last known information
+    // if the source left (rule 608.2h).
+    let mode = scope.triggered_mode || scope.activated_mode;
+    if (mode || scope.bindings.source_departed()) && matches!(attachment, ir::ObjectRef::Source) {
+        scope.uses_attached_object |= mode && !scope.bindings.source_departed();
         return attached_host(lowering, scope, object, attachment);
+    }
+    // A static value or a live condition reads the host that the source has
+    // at that moment.
+    if (scope.static_value || scope.live_condition) && matches!(attachment, ir::ObjectRef::Source) {
+        let host = attached_host_object(lowering, scope, object, attachment)?;
+        scope.reads_attached_value |= scope.static_value;
+        return Ok(super::objects::as_target(scope, host));
     }
     let gap = if !matches!(attachment, ir::ObjectRef::Source) {
         Some("attached permanent of an object that is not the source")
     } else if scope.extent != super::bindings::Extent::Whole {
         Some("attached permanent of the source after an earlier step")
     } else if scope.resolution == super::bindings::Resolution::Other {
-        // The grammar leaves a reference inside a mode or a static value
+        // The grammar leaves a reference inside a body without a frame
         // live, without the view of its last known information.
         Some("attached permanent of the source in a mode or a static value")
     } else {

@@ -444,6 +444,30 @@ pub fn lower_player(
                 item,
             ))
         }
+        // A static value or a live condition names the permanent that the
+        // source is attached to now. The object query is one that a static
+        // guard can ask, as a target query is not.
+        ir::PlayerRef::ControllerOf(object)
+            if (scope.static_value || scope.live_condition)
+                && matches!(object.as_ref(), ir::ObjectRef::AttachedTo(attachment)
+                    if matches!(attachment.as_ref(), ir::ObjectRef::Source)) =>
+        {
+            let host = lowering.field("ControllerOf", |lowering| {
+                super::attachment::attached_host_object(
+                    lowering,
+                    scope,
+                    object,
+                    &ir::ObjectRef::Source,
+                )
+            })?;
+            scope.reads_attached_value |= scope.static_value;
+            Ok(query_player(
+                scope,
+                QueryKind::Controller,
+                Capability::ControllerQuery,
+                host,
+            ))
+        }
         ir::PlayerRef::ControllerOf(object) => {
             if let Some(subject) = super::references::object(lowering, scope, object) {
                 return Ok(query_player(

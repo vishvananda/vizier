@@ -1,0 +1,52 @@
+//! Tests of the readings of filters, conditions, sets and values that read
+//! the object that the source is attached to.
+
+use super::CompilePath;
+use super::tests::probe_source;
+use crate::OracleGrammarCompiler;
+
+fn compile(type_line: &str, text: &str) -> (CompilePath, Result<(), String>) {
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = OracleGrammarCompiler::shared().unwrap();
+    let (path, result) = compiler.compile_with_path(&probe_source(type_line, text), &rules);
+    (
+        path,
+        result.map(drop).map_err(|coverage| format!("{coverage:?}")),
+    )
+}
+
+fn accepts(type_line: &str, text: &str) {
+    let (path, result) = compile(type_line, text);
+    assert_eq!(path, CompilePath::Node, "{text}");
+    assert_eq!(result, Ok(()), "{text}");
+}
+
+fn refuses(type_line: &str, text: &str) {
+    let (_, result) = compile(type_line, text);
+    assert!(result.is_err(), "accepted {text}");
+}
+
+#[test]
+fn a_mode_and_a_live_condition_read_the_host_of_the_source() {
+    accepts(
+        "Artifact — Equipment",
+        "Whenever equipped creature deals combat damage, put a charge counter on this Equipment.\nRemove a charge counter from this Equipment: Choose one —\n• Equipped creature gets +2/+2 until end of turn.\n• You gain 2 life.",
+    );
+    accepts(
+        "Enchantment — Aura",
+        "Enchant creature\nEnchanted creature gets -2/-0. It gets -6/-0 instead as long as its controller has seven or more cards in their graveyard.",
+    );
+    accepts(
+        "Enchantment — Aura",
+        "Enchant creature\nEnchanted creature doesn't untap during its controller's untap step unless that player is the monarch.",
+    );
+}
+
+#[test]
+fn a_guard_that_reads_the_toughness_of_the_host_stays_refused() {
+    // The guard would read what a later layer can change.
+    refuses(
+        "Artifact — Equipment",
+        "As long as equipped creature's toughness is greater than its power, it assigns combat damage equal to its toughness rather than its power.",
+    );
+}

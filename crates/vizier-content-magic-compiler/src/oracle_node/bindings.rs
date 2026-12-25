@@ -741,6 +741,8 @@ pub struct Scope {
     pub(super) attachment_source_entry: bool,
     /// A triggered mode reads its source's attachment at resolution, with LKI.
     pub(super) triggered_mode: bool,
+    /// A mode of an activated ability reads the attachment in the same way.
+    pub(super) activated_mode: bool,
     /// The body of a triggered ability that the card prints or an effect
     /// grants. A delayed or reflexive body does not set it.
     pub(super) own_trigger: bool,
