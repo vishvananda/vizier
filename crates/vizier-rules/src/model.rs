@@ -690,6 +690,10 @@ tagged_kinds! {
         SpellsCastThisGame = 66,
         /// Life this player has gained in this game (rule 119.3).
         LifeGainedThisGame = 67,
+        /// Times a permanent this player controlled explored this turn.
+        Explorations = 87,
+        /// Cards this player cycled this turn (rule 702.29).
+        CardsCycled = 88,
     }
 }
 

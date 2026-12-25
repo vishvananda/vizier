@@ -36,3 +36,25 @@ fn the_owner_of_the_card_that_an_event_moved_is_read() {
         "{left:?}"
     );
 }
+
+#[test]
+fn explores_and_cycled_cards_are_counted_this_turn() {
+    for text in [
+        "Draw a card. If a permanent you controlled explored this turn, draw two cards instead.",
+        "Draw a card. If you cycled two or more cards this turn, draw two cards instead.",
+    ] {
+        assert_eq!(refusals("Sorcery", text), Vec::<String>::new(), "{text}");
+    }
+    // An explore is not kept with the types of its permanent.
+    let creature = refusals(
+        "Creature — Human",
+        "At the beginning of your end step, if a creature you controlled explored this turn, \
+         draw a card.",
+    );
+    assert!(
+        creature
+            .iter()
+            .any(|refusal| refusal.contains("record of this event")),
+        "{creature:?}"
+    );
+}

@@ -386,6 +386,9 @@ fn this_turn<'a>(event: &'a ir::EventSpec, measure: &ir::HistoryMeasure) -> Opti
     {
         return Some((PlayerFact::CardsDiscarded, players));
     }
+    if let Some(fact) = cycled_or_explored(event, measure) {
+        return Some(fact);
+    }
     let ir::EventSpec::Player {
         event,
         players,
@@ -418,6 +421,36 @@ fn this_turn<'a>(event: &'a ir::EventSpec, measure: &ir::HistoryMeasure) -> Opti
         return Some((PlayerFact::LibrarySearches, players));
     }
     matches!(event, ir::PlayerEvent::Surveils).then_some((PlayerFact::Surveils, players))
+}
+
+/// "If you cycled two or more cards this turn" and "if a permanent you
+/// controlled explored this turn". An explore is kept for the controller of
+/// the permanent, and no other quality of it.
+fn cycled_or_explored<'a>(
+    event: &'a ir::EventSpec,
+    measure: &ir::HistoryMeasure,
+) -> Option<Fact<'a>> {
+    if !matches!(measure, ir::HistoryMeasure::Occurrences) {
+        return None;
+    }
+    if let ir::EventSpec::Discard {
+        players,
+        cards: ir::ObjectFilter::Any,
+        source_only: false,
+        kind: ir::DiscardKind::Cycling,
+        grouping: ir::DiscardGrouping::Card,
+    } = event
+    {
+        return Some((PlayerFact::CardsCycled, players));
+    }
+    let ir::EventSpec::Object {
+        event: ir::ObjectEvent::Explores,
+        objects: ir::ObjectFilter::ControlledBy(players),
+    } = event
+    else {
+        return None;
+    };
+    Some((PlayerFact::Explorations, players))
 }
 
 /// Whether `count` owns this history.

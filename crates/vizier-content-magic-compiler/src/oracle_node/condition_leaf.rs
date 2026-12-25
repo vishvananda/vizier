@@ -251,6 +251,27 @@ fn happened(
                 }
             }
         }
+        ir::PlayerHistory::Cycled(comparison, amount, cards)
+            if matches!(cards.as_ref(), ir::ObjectFilter::Any) =>
+        {
+            return Some(ir::Condition::Compare {
+                left: ir::Expr::EventHistory {
+                    event: Box::new(ir::EventSpec::Discard {
+                        players,
+                        cards: ir::ObjectFilter::Any,
+                        source_only: false,
+                        kind: ir::DiscardKind::Cycling,
+                        grouping: ir::DiscardGrouping::Card,
+                    }),
+                    window,
+                    measure: ir::HistoryMeasure::Occurrences,
+                },
+                test: ir::NumberTest::Compare {
+                    comparison: comparison.clone(),
+                    value: amount.clone(),
+                },
+            });
+        }
         ir::PlayerHistory::AttackedWithTotalPower(..)
         | ir::PlayerHistory::AttackedBy(_)
         | ir::PlayerHistory::AttackedPlayer(_)

@@ -11,10 +11,10 @@ use vizier_rules::{PlayerFact, TurnWindow};
 use super::EngineFault;
 use super::query::RulesQuery;
 use crate::state::{
-    CastMethod, DamageEvent, DamageRecipient, DamageSourceAssignment, GameInstanceId, GameInt,
-    HistoryFactKind, HistoryObservation, HistoryObservationKind, MagicEventKind, MagicState,
-    ObjectRole, PerformedKeywordAction, PhaseKind, PlayerTally, StepKind, ZoneChangeBatch,
-    ZoneKind, ZoneMoveReason, ZoneTransition,
+    CastMethod, DamageEvent, DamageRecipient, DamageSourceAssignment, DiscardCause, GameInstanceId,
+    GameInt, HistoryFactKind, HistoryObservation, HistoryObservationKind, MagicEventKind,
+    MagicState, ObjectRole, PerformedKeywordAction, PhaseKind, PlayerTally, StepKind,
+    ZoneChangeBatch, ZoneKind, ZoneMoveReason, ZoneTransition,
 };
 
 type Observations = super::turn_history::GameObservations;
@@ -63,6 +63,8 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
         PlayerFact::Scries => (PlayerTally::Scried, false),
         PlayerFact::Surveils => (PlayerTally::Surveilled, false),
         PlayerFact::LibrarySearches => (PlayerTally::LibrarySearched, false),
+        PlayerFact::Explorations => (PlayerTally::Explored, false),
+        PlayerFact::CardsCycled => (PlayerTally::Cycled, false),
         PlayerFact::Monarch => {
             return Some(i64::from(super::monarch::holder(query) == Some(player)));
         }
@@ -345,7 +347,7 @@ fn commander_casts(query: RulesQuery<'_>, player: PlayerId) -> Option<i64> {
         })
 }
 
-/// A completed scry, surveil or library search. Scry 0 and surveil 0 are no events
+/// A completed scry, surveil, explore or library search. Scry 0 and surveil 0 are no events
 /// (701.22b, 701.25c).
 pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Observations) {
     let one = GameInt::new(1);
@@ -368,6 +370,9 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
                     facts,
                 );
             }
+            PerformedKeywordAction::Explore => {
+                push(state, *game, (*player, PlayerTally::Explored, one), facts);
+            }
             PerformedKeywordAction::Proliferate
             | PerformedKeywordAction::RollDie
             | PerformedKeywordAction::RollHighestNatural
@@ -381,7 +386,6 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             | PerformedKeywordAction::Crew
             | PerformedKeywordAction::Saddle
             | PerformedKeywordAction::Enlist
-            | PerformedKeywordAction::Explore
             | PerformedKeywordAction::ChaosEnsues
             | PerformedKeywordAction::VisitAttraction
             | PerformedKeywordAction::Counter => {}
@@ -541,8 +545,11 @@ pub(super) fn zone_changes(
     let one = GameInt::new(1);
     for transition in &changes.transitions {
         let owner = transition.last_known.effective_owner;
-        if matches!(transition.reason, ZoneMoveReason::Discard(_)) {
+        if let ZoneMoveReason::Discard(cause) = transition.reason {
             push(state, game, (owner, PlayerTally::CardDiscarded, one), facts);
+            if cause == DiscardCause::Cycling {
+                push(state, game, (owner, PlayerTally::Cycled, one), facts);
+            }
         }
         for _ in 0..descents(query, pack, game, transition)? {
             push(state, game, (owner, PlayerTally::Descended, one), facts);

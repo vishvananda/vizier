@@ -56,6 +56,10 @@ pub enum PlayerTally {
     /// The life the player has gained in this game (rule 119.3). The one
     /// fact of the game holds the total so far.
     LifeGainedInGame,
+    /// One explore of a permanent, for its controller (rule 701.44).
+    Explored,
+    /// One card that the player cycled (rule 702.29).
+    Cycled,
 }
 
 impl PlayerTally {
@@ -84,6 +88,8 @@ impl PlayerTally {
             Self::LibrarySearched => 65,
             Self::SpellsCastInGame => 66,
             Self::LifeGainedInGame => 67,
+            Self::Explored => 87,
+            Self::Cycled => 88,
         }
     }
 
@@ -111,7 +117,9 @@ impl PlayerTally {
             | Self::PlusCountersOnYourPermanents
             | Self::PlusCountersOnYourCreatures
             | Self::LoyaltyActivated
-            | Self::LibrarySearched => false,
+            | Self::LibrarySearched
+            | Self::Explored
+            | Self::Cycled => false,
         }
     }
 
@@ -139,6 +147,8 @@ impl PlayerTally {
             65 => Some(Self::LibrarySearched),
             66 => Some(Self::SpellsCastInGame),
             67 => Some(Self::LifeGainedInGame),
+            87 => Some(Self::Explored),
+            88 => Some(Self::Cycled),
             _ => None,
         }
     }
