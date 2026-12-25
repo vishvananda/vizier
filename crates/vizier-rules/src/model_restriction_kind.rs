@@ -306,6 +306,10 @@ tagged_kinds! {
         /// (rules 614.1a and 614.6). The operands are the number and the kind
         /// of the counters that it enters with.
         OpponentDiscardToBattlefield = 189,
+        /// The owner may reveal the card from the opening hand, which creates
+        /// its delayed trigger (rules 103.6b and 603.7g). The operand is one
+        /// if a trigger of its own waits for each opponent.
+        RevealFromOpeningHand = 192,
     }
 }
 
@@ -317,6 +321,7 @@ impl RestrictionKind {
             | Self::IncreaseLifeGain
             | Self::MultiplyLifeGain
             | Self::Dredge
+            | Self::RevealFromOpeningHand
             | Self::AllowControllerIgnoreAttachedRestrictions
             | Self::OpponentsCantCastSpellsWithManaValueAtMost
             | Self::OwnTurnLimitedGraveyardPermanentCast

@@ -461,9 +461,17 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
     if let Some(payload) = catalog.ability(trigger.ability)
         && let Some(event_kind) = super::schedule::created_watch_kind(payload)
     {
+        // A reveal from the opening hand creates the watcher, with the
+        // opponent that it watches if each opponent has their own.
+        let each_opponent = catalog
+            .program(program)
+            .and_then(vizier_content_magic::opening_reveal);
         // The one value is the object that a watcher of one object records.
-        return matches!(captured, [] | [TypedValue::Object(_)])
-            && trigger.event_kind == event_kind
+        return match each_opponent {
+            Some(true) => matches!(captured, [TypedValue::Player(_)]),
+            Some(false) => captured.is_empty(),
+            None => matches!(captured, [] | [TypedValue::Object(_)]),
+        } && trigger.event_kind == event_kind
             && trigger.source_policy == crate::state::SourceSnapshotPolicy::LastKnownAtTrigger
             && trigger.predicate.is_none()
             && trigger.cancellation_cost.is_none()
@@ -476,6 +484,7 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
                 .is_some_and(|producer| {
                     // A mode of a modal ability runs its own program.
                     producer.programs.resolution == Some(program)
+                        || each_opponent.is_some() && producer.primary_program() == Some(program)
                         || producer.mode_choice.as_ref().is_some_and(|choice| {
                             choice.modes.iter().any(|mode| mode.program == program)
                         })

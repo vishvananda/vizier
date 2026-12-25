@@ -581,7 +581,9 @@ pub use static_library_top_permission::{
     StaticLibraryTopPermission, StaticLibraryTopPermissionError,
     decode_static_library_top_permission,
 };
-pub use static_opening_battlefield::{OPENING_BATTLEFIELD_TEXT, is_opening_battlefield_program};
+pub use static_opening_battlefield::{
+    OPENING_BATTLEFIELD_TEXT, is_opening_battlefield_program, opening_reveal,
+};
 pub use static_permission::{
     OWN_ABILITY_ANY_MANA, OWN_ABILITY_ANY_PLAYER, OWN_ABILITY_ANY_TYPE, OWN_ABILITY_BORROWED,
     OWN_ABILITY_EXCEPT_MANA, StaticManaPermission, StaticManaPermissionError,

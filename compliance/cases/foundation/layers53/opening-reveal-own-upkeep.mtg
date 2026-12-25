@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.layers53.opening-reveal-own-upkeep";
+case = "Two Sphinxes of Foresight of the starting player each scry 3 in their first upkeep; the reveal of the other player waits for that player's own upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:opening-reveal-order"];
+covers = ["103.6", "103.6b", "603.3b", "701.22a"];
+
+state {
+  turn { number = 1; active = B; phase = beginning; step = untap; upcoming = [A, B]; }
+  priority { available = false; }
+  mana A = {};
+  mana B = {};
+  card oracle "d1108bd1-87b2-4795-9690-54ff4504e04f" as $one { owner = B; zone = hand; }
+  card oracle "d1108bd1-87b2-4795-9690-54ff4504e04f" as $two { owner = B; zone = hand; }
+  card oracle "d1108bd1-87b2-4795-9690-54ff4504e04f" as $late { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5; }
+}
+
+actions {
+  B keep opening_hand;
+  A keep opening_hand;
+  B choose for $one choice 0 = ordered [$one, $two];
+  A choose for $late choice 0 = ordered [$late];
+  B choose for $one choice 0 = ordered [1, 2];
+  B pass priority; A pass priority;
+  checkpoint;
+  B choose for $two choice 0 = ordered [$b5];
+  B choose for $two choice 0 = ordered [$b4, $b3];
+  B pass priority; A pass priority;
+  B choose for $one choice 0 = ordered [$b4];
+  B choose for $one choice 0 = ordered [$b3, $b2];
+}

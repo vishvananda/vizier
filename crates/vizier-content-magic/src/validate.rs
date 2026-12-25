@@ -1244,6 +1244,7 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                             || vizier_rules::graveyard_cast_permission::decode(program).is_some()
                             || crate::decode_static_play_permissions(program).is_some()
                             || crate::is_opening_battlefield_program(program)
+                            || crate::opening_reveal(program).is_some()
                             || crate::decode_companion(program).is_some()
                             || decode_static_cost_modifier(program).is_ok_and(|modifier| {
                                 if let crate::StaticCostModifier::SpellSubtypeReduction {

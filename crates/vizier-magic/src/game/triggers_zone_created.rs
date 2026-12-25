@@ -50,7 +50,15 @@ pub(super) fn observe(
     // and a zone watcher sees only the other moves.
     let cast = observation::is_spell_cast(observed);
     if event == TriggerEventKind::SpellCast {
-        if !cast || !observation::spell_cast_matches(query, ability, observed, controller, source)?
+        // A watcher that was given a player watches the spells of that
+        // player only.
+        let another = matches!(
+            effect.captured.first(),
+            Some(TypedValue::Player(player)) if observed.controller != Some(*player)
+        );
+        if !cast
+            || another
+            || !observation::spell_cast_matches(query, ability, observed, controller, source)?
         {
             return Ok(false);
         }
