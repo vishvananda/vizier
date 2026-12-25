@@ -84,6 +84,36 @@ pub struct NodeReplacement {
     pub tokens: Vec<crate::TokenSpec>,
 }
 
+fn is_reveal_and_shuffle_source(body: &ir::Program) -> bool {
+    let reveal = |instruction: &ir::Instruction| {
+        matches!(
+            instruction,
+            ir::Instruction::Effect {
+                operation: ir::Operation::Reveal {
+                    objects: ir::ObjectSet::One(
+                        ir::ObjectRef::Source | ir::ObjectRef::EventSubject
+                    ),
+                    ..
+                },
+                ..
+            }
+        )
+    };
+    let to_library = |instruction: &ir::Instruction| {
+        matches!(
+            modification(instruction),
+            Some(ir::EventChange::SetDestination(
+                ir::Destination::OwnersLibraryShuffled
+            ))
+        )
+    };
+    match body.instructions.as_slice() {
+        [only] => to_library(only),
+        [first, second] => reveal(first) && to_library(second),
+        _ => false,
+    }
+}
+
 /// Lower a replacement ability.
 pub fn lower_replacement(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeAbility> {
     let ir::Ability::Replacement {
@@ -151,21 +181,37 @@ pub fn lower_replacement(lowering: &mut Lowering, ability: &ir::Ability) -> Lowe
                 objects: ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
             }
         )
-        && let [instruction] = body.instructions.as_slice()
-        && matches!(
-            modification(instruction),
-            Some(ir::EventChange::SetDestination(ir::Destination::Exile))
-        )
     {
-        return Ok(NodeAbility::Static(super::NodeStatic {
-            contribution: None,
-            effects: Vec::new(),
-            zones: Some(vec![crate::AbilityZone::Any]),
-            program: crate::compiler_graveyard_exile::source(),
-            grant: None,
-            additional_costs: Vec::new(),
-            event_body: None,
-        }));
+        if let [instruction] = body.instructions.as_slice()
+            && matches!(
+                modification(instruction),
+                Some(ir::EventChange::SetDestination(ir::Destination::Exile))
+            )
+        {
+            return Ok(NodeAbility::Static(super::NodeStatic {
+                contribution: None,
+                effects: Vec::new(),
+                zones: Some(vec![crate::AbilityZone::Any]),
+                program: crate::compiler_graveyard_exile::source(),
+                grant: None,
+                additional_costs: Vec::new(),
+                event_body: None,
+            }));
+        }
+        if is_reveal_and_shuffle_source(body) {
+            return Ok(NodeAbility::Static(super::NodeStatic {
+                contribution: None,
+                effects: Vec::new(),
+                zones: Some(vec![crate::AbilityZone::Any]),
+                program: super::mechanic_cast::restriction(
+                    vizier_rules::RestrictionKind::SourceToLibraryShuffled,
+                    &[],
+                ),
+                grant: None,
+                additional_costs: Vec::new(),
+                event_body: None,
+            }));
+        }
     }
     if matches!(active, ir::ReplacementActive::Battlefield)
         && let ir::ReplacementEvent::Enter { objects } = event

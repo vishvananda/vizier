@@ -3,7 +3,9 @@
 use super::RegionPlacement;
 use super::{ZoneChangeContext, ZoneChangeError, ZoneChangeRequest, ZoneDestination};
 use crate::game::exile_record::reading_card;
-use crate::game::graveyard_exile_rule::{GraveyardExileRule, Moving, dying_to_library, rules_of};
+use crate::game::graveyard_exile_rule::{
+    GraveyardExileRule, Moving, dying_to_library, rules_of, source_to_library_shuffled,
+};
 use crate::state::{
     CardSubstrate, EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD, EffectKind, GameInstanceState,
     MagicState, ObjectLocation, ObjectRole, RegionScope, TypedValue, VirtualObjectKind, ZoneKind,
@@ -91,6 +93,9 @@ pub(super) fn replace_requests<'a>(
         {
             let owner = super::effective_owner(state, object)?;
             (ZoneKind::Library, RegionScope::Player(owner), Some(bottom))
+        } else if source_to_library_shuffled(context.catalog, &current) {
+            let owner = super::effective_owner(state, object)?;
+            (ZoneKind::Library, RegionScope::Player(owner), Some(true))
         } else {
             continue;
         };

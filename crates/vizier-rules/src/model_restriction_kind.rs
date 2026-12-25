@@ -280,6 +280,10 @@ tagged_kinds! {
         ManaSpendForOwnAbilities = 242,
         /// A life gain of the controller is that many times as large.
         MultiplyLifeGain = 243,
+        /// This card is revealed and shuffled into its owner's library instead
+        /// of being put into a graveyard from anywhere (rules 614.1a, 614.6,
+        /// and 701.20a).
+        SourceToLibraryShuffled = 244,
     }
 }
 
@@ -463,6 +467,7 @@ impl RestrictionKind {
             | Self::RevealLibraryTop
             | Self::LookAtLibraryTop
             | Self::LookAtExiledWithSource
+            | Self::SourceToLibraryShuffled
             | Self::BeginGameOnBattlefield
             | Self::PlayWithHandRevealed
             | Self::ReplaceDrawWithRevealTopCreature

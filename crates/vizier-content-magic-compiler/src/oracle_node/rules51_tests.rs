@@ -107,3 +107,21 @@ fn noncreature_from_exile_conspire_grant_lowers() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn graveyard_to_shuffled_library_replacement_lowers() {
+    for (type_line, text) in [
+        (
+            "Artifact Creature — Golem",
+            "Indestructible\nIf this creature would be put into a graveyard from anywhere, \
+             reveal this creature and shuffle it into its owner's library instead.",
+        ),
+        (
+            "Instant",
+            "Take an extra turn after this one.\nIf this card would be put into a graveyard from \
+             anywhere, reveal this card and shuffle it into its owner's library instead.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}

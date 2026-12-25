@@ -352,14 +352,23 @@ pub(super) fn mutations_with_choices(
     };
     // The exiles are applied here so that the bodies of their rules are read
     // from the state before the move.
-    let requests = crate::state::replace_graveyard_requests(state, &context, &requests)
+    let original = requests;
+    let requests = crate::state::replace_graveyard_requests(state, &context, &original)
         .map_err(|_| EngineFault::ZoneChange)?
         .into_owned();
+    let mut shuffle_owners = Vec::new();
     let departures = if requests.is_empty() {
         None
     } else {
         let batch = propose_zone_changes(state, &context, &requests)
             .map_err(|_| EngineFault::ZoneChange)?;
+        shuffle_owners = super::graveyard_exile_rule::shuffled_library_owners(
+            state,
+            pack.catalog(),
+            rules,
+            &original,
+            &batch,
+        )?;
         seen = batch
             .transitions
             .iter()
@@ -375,7 +384,34 @@ pub(super) fn mutations_with_choices(
             mutations.extend(pair);
         }
     }
+    let shuffles = if !shuffle_owners.is_empty()
+        && let Some(batch) = departures.as_ref()
+    {
+        let mut scratch = state.clone();
+        crate::state::apply_zone_change_batch_in_event(&mut scratch, batch)
+            .map_err(|_| EngineFault::ZoneChange)?;
+        let mut events = Vec::with_capacity(shuffle_owners.len());
+        for owner in shuffle_owners {
+            let event = super::shuffle::library_event(&scratch, owner)?;
+            if let MagicEventKind::RegionShuffled(shuffled) = &event {
+                if let Some(region) = scratch
+                    .instances
+                    .get_mut(shuffled.game)
+                    .and_then(|instance| instance.regions.get_mut(shuffled.region))
+                {
+                    region.loose_objects.clone_from(&shuffled.after);
+                    region.identity_epoch = shuffled.after_identity_epoch;
+                }
+                scratch.rng = shuffled.rng_after;
+            }
+            events.push(event);
+        }
+        events
+    } else {
+        Vec::new()
+    };
     mutations.extend(departures.map(MagicEventKind::ZoneChanged));
+    mutations.extend(shuffles);
     // Departures already remove attachments that touch their old occurrences.
     mutations.extend(
         invalid_equipment

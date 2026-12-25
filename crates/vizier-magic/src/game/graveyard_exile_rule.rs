@@ -102,6 +102,85 @@ pub(crate) fn dying_to_library(
         })
 }
 
+/// Whether `current` reveals and shuffles itself into its owner's library
+/// instead of being put into a graveyard from anywhere.
+pub(crate) fn source_to_library_shuffled(
+    catalog: &DefinitionCatalog,
+    current: &CurrentCharacteristics,
+) -> bool {
+    current
+        .abilities
+        .iter()
+        .filter_map(|id| catalog.ability(*id))
+        .flat_map(|ability| ability.programs.continuous.iter().copied())
+        .filter_map(|id| catalog.program(id))
+        .any(|program| {
+            matches!(
+                decode_static_restriction(program),
+                Ok(StaticRestriction::SourceToLibraryShuffled)
+            )
+        })
+}
+
+/// The owners whose libraries must be shuffled after `batch` commits because
+/// a graveyard-bound move was rewritten by `SourceToLibraryShuffled`.
+pub(crate) fn shuffled_library_owners(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &crate::state::CharacteristicRules,
+    original: &[crate::state::ZoneChangeRequest],
+    batch: &crate::state::ZoneChangeBatch,
+) -> Result<Vec<PlayerId>, super::EngineFault> {
+    if !catalog.programs.replaces_graveyard_moves() {
+        return Ok(Vec::new());
+    }
+    let Some(instance) = state.instances.get(batch.game) else {
+        return Ok(Vec::new());
+    };
+    let mut owners = std::collections::BTreeSet::new();
+    for request in original {
+        let crate::state::ZoneDestination::Move { game, location, .. } = &request.destination
+        else {
+            continue;
+        };
+        if *game != batch.game
+            || instance
+                .regions
+                .get(location.region)
+                .is_none_or(|region| region.kind != crate::state::ZoneKind::Graveyard)
+        {
+            continue;
+        }
+        let Some(transition) = batch
+            .transitions
+            .iter()
+            .find(|transition| transition.old_object == request.object)
+        else {
+            continue;
+        };
+        let Some(destination) = transition
+            .successors
+            .first()
+            .and_then(|successor| instance.regions.get(successor.to.location.region))
+        else {
+            continue;
+        };
+        let crate::state::RegionScope::Player(owner) = destination.scope else {
+            continue;
+        };
+        if destination.kind != crate::state::ZoneKind::Library {
+            continue;
+        }
+        let current =
+            crate::state::derive_characteristics_shared(state, catalog, rules, request.object)
+                .map_err(|_| super::EngineFault::Characteristics)?;
+        if source_to_library_shuffled(catalog, &current) {
+            owners.insert(owner);
+        }
+    }
+    Ok(owners.into_iter().collect())
+}
+
 /// The object that would go to a graveyard. Each query is about it; every
 /// other query is unknown, and the decoder refuses a predicate that would ask
 /// one.

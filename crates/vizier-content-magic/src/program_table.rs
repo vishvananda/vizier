@@ -150,7 +150,9 @@ impl ProgramTable {
                         operation,
                         vizier_rules::Operation::EmitGraveyardExile { .. }
                             | vizier_rules::Operation::EmitRestriction {
-                                kind: vizier_rules::RestrictionKind::DyingSourceToLibrary,
+                                kind:
+                                    vizier_rules::RestrictionKind::DyingSourceToLibrary
+                                    | vizier_rules::RestrictionKind::SourceToLibraryShuffled,
                                 ..
                             }
                             | vizier_rules::Operation::ConstCapturedRule {

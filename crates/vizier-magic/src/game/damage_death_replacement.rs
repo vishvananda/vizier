@@ -408,10 +408,17 @@ fn library_end(
     let current = query
         .current_characteristics_shared(target)
         .map_err(|_| EngineFault::Characteristics)?;
-    Ok(super::graveyard_exile_rule::dying_to_library(
-        query.pack.catalog(),
-        &current,
-    ))
+    Ok(
+        super::graveyard_exile_rule::dying_to_library(query.pack.catalog(), &current).or_else(
+            || {
+                super::graveyard_exile_rule::source_to_library_shuffled(
+                    query.pack.catalog(),
+                    &current,
+                )
+                .then_some(true)
+            },
+        ),
+    )
 }
 
 fn is_current_creature(

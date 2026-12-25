@@ -392,6 +392,7 @@ fn restriction_place(
         | R::LandsCantEnterBattlefield
         | R::GraveyardExile(_)
         | R::DyingSourceToLibrary { .. }
+        | R::SourceToLibraryShuffled
         | R::RollExtraDie
         | R::ReplaceLifeGain { .. }
         | R::OpponentsPermanentTypesEnterTapped { .. }

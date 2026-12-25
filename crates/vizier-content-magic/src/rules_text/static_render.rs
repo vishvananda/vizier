@@ -1391,6 +1391,11 @@ fn render_evasion_restriction(
                 "If this creature would die, put it {end} of its owner's library instead."
             ))])
         }
+        StaticRestriction::SourceToLibraryShuffled => Ok(vec![RulesTextToken::Text(
+            "If this card would be put into a graveyard from anywhere, reveal it and shuffle it \
+             into its owner's library instead."
+                .to_owned(),
+        )]),
         StaticRestriction::SplitSecond => Ok(split_second::render(reminders)),
         StaticRestriction::TriggerRule => Err(RulesTextErrorKind::InvalidProgramShape(
             "trigger rule",

@@ -427,6 +427,7 @@ impl MagicEngine {
                     | StaticRestriction::DrawRule(_)
                     | StaticRestriction::CountRule(_)
                     | StaticRestriction::DyingSourceToLibrary { .. }
+                    | StaticRestriction::SourceToLibraryShuffled
                     | StaticRestriction::RollExtraDie
                     | StaticRestriction::ReplaceLifeGain { .. }
                 | StaticRestriction::ReplaceLifeGainWithDraw
@@ -703,6 +704,7 @@ impl MagicEngine {
                 | StaticRestriction::DrawRule(_)
                 | StaticRestriction::CountRule(_)
                 | StaticRestriction::DyingSourceToLibrary { .. }
+                | StaticRestriction::SourceToLibraryShuffled
                 | StaticRestriction::RollExtraDie
                 | StaticRestriction::ReplaceLifeGain { .. }
                 | StaticRestriction::ReplaceLifeGainWithDraw

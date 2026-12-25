@@ -90,6 +90,13 @@ pub(super) fn stage_zone_changes_with_attachment(
         &requests,
     )
     .map_err(|_| EngineFault::ZoneChange)?;
+    let shuffle_owners = super::super::graveyard_exile_rule::shuffled_library_owners(
+        transaction.state(),
+        context.pack.catalog(),
+        context.rules,
+        instructed,
+        &batch,
+    )?;
     if let Some((aura, host)) = attachment {
         match super::super::aura_entry::bind(
             transaction.state(),
@@ -140,6 +147,20 @@ pub(super) fn stage_zone_changes_with_attachment(
         events,
         completed_cast,
     )?;
+    for owner in shuffle_owners {
+        let sequence = events
+            .last()
+            .ok_or(EngineFault::EmptyEventTransaction)?
+            .sequence;
+        let shuffle = super::super::shuffle::library_event(transaction.state(), owner)?;
+        events.extend(stage_boundary_events(
+            transaction,
+            context,
+            CauseRef::Event(sequence),
+            Some(sequence),
+            vec![shuffle],
+        )?);
+    }
     for request in requests.iter() {
         if let Some(mutation) = super::super::graveyard_spell_permission::use_for_staged_cast(
             context.queries.query(transaction.state()),
