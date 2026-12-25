@@ -586,6 +586,33 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
         });
     }
 
+    /// The players, other than the one whose turn `ending` was, whom combat
+    /// damage reached in that turn or in an earlier one after their last turn.
+    pub(super) fn damaged_since_their_turn(
+        &self,
+        flow: &F,
+        ending: &T,
+        active: PlayerId,
+    ) -> std::collections::BTreeSet<PlayerId> {
+        self.facts
+            .iter()
+            .filter(|fact| &fact.flow == flow && &fact.turn == ending)
+            .filter_map(|fact| {
+                if let HistoryFactKind::Tallied { player, tally, .. } = &fact.kind
+                    && *player != active
+                    && matches!(
+                        tally,
+                        PlayerTally::CombatDamaged | PlayerTally::CombatDamagedSinceTheirTurn
+                    )
+                {
+                    Some(*player)
+                } else {
+                    None
+                }
+            })
+            .collect()
+    }
+
     /// This history as `turn` begins in `flow`: the facts of earlier turns
     /// that last a turn are gone.
     #[must_use]

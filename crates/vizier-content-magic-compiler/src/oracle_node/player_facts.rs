@@ -513,6 +513,55 @@ pub(super) fn count(
     })
 }
 
+/// The acts of one player that no event of the node states: a card played
+/// from exile and combat damage since that player's last turn. Each is one
+/// tally of the history.
+pub(super) fn tallied_act(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+) -> Option<Lowered<Register>> {
+    let ir::Condition::PlayerDid {
+        player,
+        event,
+        window,
+    } = condition
+    else {
+        return None;
+    };
+    let fact = if let ir::PlayerHistory::PlayedFromExile(cards) = event
+        && matches!(cards.as_ref(), ir::ObjectFilter::Any)
+        && matches!(window, ir::ObjectWindow::ThisTurn)
+    {
+        PlayerFact::CardsPlayedFromExile
+    } else if matches!(event, ir::PlayerHistory::WasDealtCombatDamage)
+        && matches!(player, ir::PlayerRef::AbilityController)
+        && matches!(
+            window,
+            ir::ObjectWindow::SinceLastTurnOf(ir::PlayerRef::AbilityController)
+        )
+    {
+        PlayerFact::CombatDamagedSinceTheirTurn
+    } else {
+        return None;
+    };
+    let lowered = lowering.field("player", |lowering| {
+        super::players::lower_player(lowering, scope, player)
+    });
+    Some(lowered.map(|player| {
+        let counted = read(scope, player, fact);
+        let one = scope.emitter.constant(1);
+        let out = scope.emitter.register(ValueType::Bool);
+        scope.emitter.push(Operation::CompareInt {
+            out,
+            left: counted,
+            right: one,
+            comparison: IntegerComparison::GreaterThanOrEqual,
+        });
+        out
+    }))
+}
+
 pub(in crate::oracle_node) fn read(
     scope: &mut Scope,
     player: Register,

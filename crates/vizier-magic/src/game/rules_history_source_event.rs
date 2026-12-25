@@ -61,7 +61,8 @@ pub(super) fn records_history(event: &MagicEventKind) -> bool {
         MagicEventKind::KeywordActionPerformed { action, .. } => match action {
             PerformedKeywordAction::Scry
             | PerformedKeywordAction::SearchLibrary
-            | PerformedKeywordAction::Explore => true,
+            | PerformedKeywordAction::Explore
+            | PerformedKeywordAction::PlayLandFromExile => true,
             PerformedKeywordAction::Proliferate
             | PerformedKeywordAction::RollDie
             | PerformedKeywordAction::RollHighestNatural

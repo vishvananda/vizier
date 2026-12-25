@@ -291,7 +291,8 @@ fn performed(
                 | PerformedKeywordAction::Saddle
                 | PerformedKeywordAction::Enlist
                 | PerformedKeywordAction::Explore
-                | PerformedKeywordAction::VisitAttraction => return performed,
+                | PerformedKeywordAction::VisitAttraction
+                | PerformedKeywordAction::PlayLandFromExile => return performed,
             };
             performed.push(Performed {
                 object: *object,

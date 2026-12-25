@@ -60,6 +60,12 @@ pub enum PlayerTally {
     Explored,
     /// One card that the player cycled (rule 702.29).
     Cycled,
+    /// One card that the player played from exile (rule 601.1a).
+    PlayedFromExile,
+    /// The player was dealt combat damage in an earlier turn that ended
+    /// after their last turn. A turn that begins records it again, until a
+    /// turn of that player ends.
+    CombatDamagedSinceTheirTurn,
 }
 
 impl PlayerTally {
@@ -90,6 +96,8 @@ impl PlayerTally {
             Self::LifeGainedInGame => 67,
             Self::Explored => 87,
             Self::Cycled => 88,
+            Self::PlayedFromExile => 89,
+            Self::CombatDamagedSinceTheirTurn => 91,
         }
     }
 
@@ -119,7 +127,9 @@ impl PlayerTally {
             | Self::LoyaltyActivated
             | Self::LibrarySearched
             | Self::Explored
-            | Self::Cycled => false,
+            | Self::Cycled
+            | Self::PlayedFromExile
+            | Self::CombatDamagedSinceTheirTurn => false,
         }
     }
 
@@ -149,6 +159,8 @@ impl PlayerTally {
             67 => Some(Self::LifeGainedInGame),
             87 => Some(Self::Explored),
             88 => Some(Self::Cycled),
+            89 => Some(Self::PlayedFromExile),
+            91 => Some(Self::CombatDamagedSinceTheirTurn),
             _ => None,
         }
     }

@@ -694,6 +694,11 @@ tagged_kinds! {
         Explorations = 87,
         /// Cards this player cycled this turn (rule 702.29).
         CardsCycled = 88,
+        /// The cards that the player played from exile this turn: each
+        /// spell cast from exile and each land played from there.
+        CardsPlayedFromExile = 89,
+        /// One if combat damage reached the player since their last turn.
+        CombatDamagedSinceTheirTurn = 91,
     }
 }
 

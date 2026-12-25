@@ -65,6 +65,17 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
         PlayerFact::LibrarySearches => (PlayerTally::LibrarySearched, false),
         PlayerFact::Explorations => (PlayerTally::Explored, false),
         PlayerFact::CardsCycled => (PlayerTally::Cycled, false),
+        PlayerFact::CardsPlayedFromExile => (PlayerTally::PlayedFromExile, false),
+        PlayerFact::CombatDamagedSinceTheirTurn => {
+            return Some(i64::from(super::turn_history::this_turn(query).any(
+                |kind| {
+                    matches!(kind, HistoryFactKind::Tallied { player: tallied, tally, .. }
+                        if *tallied == player
+                            && matches!(tally, PlayerTally::CombatDamaged
+                                | PlayerTally::CombatDamagedSinceTheirTurn))
+                },
+            )));
+        }
         PlayerFact::Monarch => {
             return Some(i64::from(super::monarch::holder(query) == Some(player)));
         }
@@ -373,6 +384,10 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             PerformedKeywordAction::Explore => {
                 push(state, *game, (*player, PlayerTally::Explored, one), facts);
             }
+            PerformedKeywordAction::PlayLandFromExile => {
+                let played = (*player, PlayerTally::PlayedFromExile, one);
+                push(state, *game, played, facts);
+            }
             PerformedKeywordAction::Proliferate
             | PerformedKeywordAction::RollDie
             | PerformedKeywordAction::RollHighestNatural
@@ -551,6 +566,10 @@ pub(super) fn zone_changes(
                 push(state, game, (owner, PlayerTally::Cycled, one), facts);
             }
         }
+        if let Some(caster) = cast_from_exile(query, transition) {
+            let played = (caster, PlayerTally::PlayedFromExile, one);
+            push(state, game, played, facts);
+        }
         for _ in 0..descents(query, pack, game, transition)? {
             push(state, game, (owner, PlayerTally::Descended, one), facts);
         }
@@ -565,6 +584,21 @@ pub(super) fn zone_changes(
         }
     }
     Ok(())
+}
+
+/// The caster of a card that this move puts onto the stack from exile (rule
+/// 601.2a). A copy of a card is not a card.
+fn cast_from_exile(query: RulesQuery<'_>, transition: &ZoneTransition) -> Option<PlayerId> {
+    let from = transition.from.location.region;
+    if query.active_game().regions.get(from)?.kind != ZoneKind::Exile {
+        return None;
+    }
+    transition.successors.iter().find_map(|successor| {
+        let ObjectRole::Spell(spell) = &successor.object.role else {
+            return None;
+        };
+        (spell.cast_via != CastMethod::Copy).then_some(spell.controller)
+    })
 }
 
 /// The caster and the mana spent, for the one move that puts a cast spell onto

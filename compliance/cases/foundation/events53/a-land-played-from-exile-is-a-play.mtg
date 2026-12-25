@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.events53.a_land_played_from_exile_is_a_play";
+case = "A land played from exile is a card played from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events53-a-land-played-from-exile-is-a-play"];
+covers = ["305.1", "603.4"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  card oracle "634b46a6-ec8b-41f0-8eb6-1e9144035847" as $visions { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $spare;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $drawn;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top;
+  }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $other; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A play $top;
+  checkpoint;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+}

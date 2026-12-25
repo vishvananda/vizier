@@ -132,7 +132,21 @@ pub(super) fn entry_events(
         player,
         object,
     ));
+    let from_exile = engine
+        .rules_query()
+        .object(object)
+        .is_some_and(|card| card.location.region == engine.location(ZoneKind::Exile, None).region);
     events.push(MagicEventKind::ZoneChanged(batch));
+    if from_exile {
+        events.push(MagicEventKind::KeywordActionPerformed {
+            game: engine.state.active_game_id(),
+            player,
+            action: crate::state::PerformedKeywordAction::PlayLandFromExile,
+            amount: 0,
+            object: None,
+            other: None,
+        });
+    }
     if let (Some(applied), Some(copy)) = (&applied, &copy) {
         applied.append_effects(
             engine,

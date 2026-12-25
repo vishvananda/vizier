@@ -486,6 +486,9 @@ pub(super) fn read(
     {
         return Some(Ok(nobody(scope, tag)));
     }
+    if let Some(acted) = player_facts::tallied_act(lowering, scope, condition) {
+        return Some(acted);
+    }
     if let Some(flipped) = super::coin_receipt::condition(lowering, scope, condition) {
         return Some(flipped);
     }

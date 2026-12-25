@@ -122,3 +122,26 @@ fn a_death_seen_from_the_graveyard_states_no_further_condition() {
     );
     assert!(!counter.is_empty(), "{counter:?}");
 }
+
+#[test]
+fn a_play_from_exile_and_damage_since_the_last_turn_are_recorded() {
+    for text in [
+        "At the beginning of your end step, if you didn't play a card from exile this turn, draw a \
+         card.",
+        "At the beginning of your upkeep, if you haven't been dealt combat damage since your last \
+         turn, you draw a card and you lose 1 life.",
+    ] {
+        assert_eq!(
+            refusals("Creature — Human", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+    // No tally keeps the energy that a player paid.
+    let energy = refusals(
+        "Creature — Human",
+        "At the beginning of your end step, if you've paid or lost three or more {E} this turn, \
+         draw a card.",
+    );
+    assert!(!energy.is_empty(), "{energy:?}");
+}

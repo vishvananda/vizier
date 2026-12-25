@@ -288,6 +288,8 @@ pub enum PerformedKeywordAction {
     VisitAttraction,
     /// CR 701.6a: the player's spell or ability countered a spell.
     Counter,
+    /// CR 305.1: the player played a land card from exile.
+    PlayLandFromExile,
 }
 
 impl PerformedKeywordAction {
@@ -313,6 +315,7 @@ impl PerformedKeywordAction {
             Self::ChaosEnsues => 17,
             Self::VisitAttraction => 18,
             Self::Counter => 19,
+            Self::PlayLandFromExile => 20,
         }
     }
 
@@ -338,6 +341,7 @@ impl PerformedKeywordAction {
             17 => Some(Self::ChaosEnsues),
             18 => Some(Self::VisitAttraction),
             19 => Some(Self::Counter),
+            20 => Some(Self::PlayLandFromExile),
             _ => None,
         }
     }
