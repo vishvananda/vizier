@@ -137,6 +137,7 @@ impl Caps {
                     | ProhibitedAct::KeepsCounters(_)
                     | ProhibitedAct::GetCounters(_)
                     | ProhibitedAct::GetPoisonCounters(_)
+                    | ProhibitedAct::Draw(_)
                     | ProhibitedAct::HaveKeyword(_)
                     | ProhibitedAct::EnterBattlefieldFrom(_)
                     | ProhibitedAct::PaysWithToughness(_) => continue,

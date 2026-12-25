@@ -25,6 +25,13 @@ pub(super) fn stage_draw(
     if instruction.count <= 0 {
         return Err(EngineFault::DrawCountOverflow);
     }
+    if crate::game::prohibition::player_prohibited(
+        context.queries.query(transaction.state()),
+        instruction.player,
+        crate::game::prohibition::PlayerAct::Draw,
+    )? {
+        return Ok(Vec::new());
+    }
     context.queries.require_complete_region(
         transaction.state(),
         crate::game::query::location(

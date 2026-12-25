@@ -1905,6 +1905,7 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::KeepsCounters(_)
         | crate::ProhibitedAct::GetCounters(_)
         | crate::ProhibitedAct::GetPoisonCounters(_)
+        | crate::ProhibitedAct::Draw(_)
         | crate::ProhibitedAct::HaveKeyword(_) => predicate.is_none() && inputs.is_empty(),
         crate::ProhibitedAct::ByPlayer(rule) => {
             predicate.is_some() == rule.reads_permanents()

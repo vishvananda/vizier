@@ -30,6 +30,8 @@ pub(super) enum PlayerAct {
     GetCounters,
     /// Getting poison counters.
     GetPoisonCounters,
+    /// Drawing a card.
+    Draw,
 }
 
 /// Whether a live rule about these players names `player`.
@@ -71,6 +73,7 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
         ProhibitedAct::GetPoisonCounters(players) => {
             (act == PlayerAct::GetPoisonCounters).then_some(players)
         }
+        ProhibitedAct::Draw(players) => (act == PlayerAct::Draw).then_some(players),
         ProhibitedAct::BlockAffected
         | ProhibitedAct::Block
         | ProhibitedAct::ByPlayer(_)
@@ -467,6 +470,7 @@ fn cast_forbidden(
         | ProhibitedAct::KeepsCounters(_)
         | ProhibitedAct::GetCounters(_)
         | ProhibitedAct::GetPoisonCounters(_)
+        | ProhibitedAct::Draw(_)
         | ProhibitedAct::HaveKeyword(_)
         | ProhibitedAct::EnterBattlefieldFrom(_) => None,
     }

@@ -354,6 +354,15 @@ pub(super) fn plan_draw_replacements(
         if instruction.count <= 0 {
             return Err(EngineFault::DrawCountOverflow);
         }
+        // A prohibited draw can't happen or be replaced (rule 614.17c).
+        if super::prohibition::player_prohibited(
+            engine.rules_query(),
+            instruction.player,
+            super::prohibition::PlayerAct::Draw,
+        )? {
+            instruction.count = 0;
+            continue;
+        }
         // "They reveal it instead" shows the card to every player whether or
         // not anyone can pay to deny the draw.
         if draws_are_revealed && instruction.observation.is_none() {

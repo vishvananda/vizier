@@ -167,6 +167,8 @@ pub enum ProhibitedAct {
     GetCounters(ProhibitedPlayers),
     /// The players of the set can't get poison counters.
     GetPoisonCounters(ProhibitedPlayers),
+    /// The players of the set can't draw cards (rule 101.2, 614.17c).
+    Draw(ProhibitedPlayers),
     /// The object can't have or gain the keyword that the runtime tag of the
     /// content crate names (rule 613.1f).
     HaveKeyword(u8),
@@ -856,6 +858,7 @@ impl ProhibitedAct {
             Self::KeepsCounters(kind) => (49, kind.tag()),
             Self::GetCounters(players) => (51, players.tag()),
             Self::GetPoisonCounters(players) => (52, players.tag()),
+            Self::Draw(players) => (57, players.tag()),
             // No keyword has the tag zero.
             Self::HaveKeyword(keyword) => (55, keyword),
             Self::EnterBattlefieldFrom(zones) => (54, zones),
@@ -1034,6 +1037,7 @@ impl ProhibitedAct {
             27 => Some(Self::CastAnotherSpell(players)),
             51 => Some(Self::GetCounters(players)),
             52 => Some(Self::GetPoisonCounters(players)),
+            57 => Some(Self::Draw(players)),
             _ => None,
         }
     }

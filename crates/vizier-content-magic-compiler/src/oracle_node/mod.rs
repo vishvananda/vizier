@@ -175,6 +175,8 @@ mod event_successor;
 pub(crate) mod face_gates;
 #[cfg(test)]
 mod face_gates_tests;
+#[cfg(test)]
+mod forms52_tests;
 mod granted_static;
 #[cfg(test)]
 mod hand_symbols_tests;
