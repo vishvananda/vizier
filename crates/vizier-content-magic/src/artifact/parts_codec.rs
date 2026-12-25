@@ -122,12 +122,10 @@ fn flags(encoder: &mut Encoder, value: ReleaseFlags) {
     // Bit 0 says that a spell limit follows, bit 1 that a static rule says
     // that damage can't be prevented, bit 2 that a spell has epic, bit 3 that
     // a program reads who convoked a spell.
-    encoder.u8(
-        u8::from(minimum_spell_limit.is_some())
-            | u8::from(prevention) << 1
-            | u8::from(epic) << 2
-            | u8::from(convoke) << 3,
-    );
+    encoder.u8(u8::from(minimum_spell_limit.is_some())
+        | u8::from(prevention) << 1
+        | u8::from(epic) << 2
+        | u8::from(convoke) << 3);
     if let Some(limit) = minimum_spell_limit {
         encoder.u16(limit);
     }

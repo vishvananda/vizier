@@ -577,6 +577,24 @@ fn removed_counter_quantity(
     ))
 }
 
+/// The number of counters of one kind, or of any kind, on the recipients.
+fn counters_on(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+    recipients: &ir::Recipients,
+    kind: Option<&oracle_ir::counter::CounterKind>,
+) -> Lowered<Register> {
+    let counter = kind
+        .map(|kind| {
+            lowering.field("kind", |lowering| {
+                super::vocabulary::counter_kind(lowering, kind)
+            })
+        })
+        .transpose()?;
+    counter_count::lower(lowering, scope, expr, recipients, counter)
+}
+
 pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) -> Lowered<Register> {
     if let Some(register) = super::receipt_value::read(lowering, scope, expr) {
         return Ok(register);
@@ -727,17 +745,7 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
             recipients,
             kind,
             information: ir::Information::CurrentOrLastKnown,
-        } => {
-            let counter = kind
-                .as_ref()
-                .map(|kind| {
-                    lowering.field("kind", |lowering| {
-                        super::vocabulary::counter_kind(lowering, kind)
-                    })
-                })
-                .transpose()?;
-            counter_count::lower(lowering, scope, expr, recipients, counter)
-        }
+        } => counters_on(lowering, scope, expr, recipients, kind.as_ref()),
         ir::Expr::StartingLife(player) => {
             let player = super::players::lower_player(lowering, scope, player)?;
             scope.emitter.require(Capability::StateQuery);

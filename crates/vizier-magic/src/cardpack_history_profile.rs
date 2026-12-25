@@ -74,11 +74,12 @@ impl CardPack {
         self.flags.tracks_casting_mana()
     }
 
-    /// Whether a program asks for the sources of a permanent's payment.
+    /// Whether a program reads which creatures convoked a spell.
     pub(crate) fn records_convokers(&self) -> bool {
         self.flags.records_convokers()
     }
 
+    /// Whether a program asks for the sources of a permanent's payment.
     pub(crate) fn tracks_casting_mana_sources(&self) -> bool {
         self.flags.tracks_casting_mana_sources()
     }
