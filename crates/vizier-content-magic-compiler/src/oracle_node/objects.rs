@@ -935,6 +935,18 @@ fn move_arrivals(
     if let Some(cards) = super::receipt::members(lowering, scope, objects) {
         return cards.map(|set| Objects::Set(set, MAXIMUM_BOUNDED_ITEMS));
     }
+    // The instruction states no receipt of its own, but its zone changes
+    // are recorded as they are performed.
+    if matches!(
+        objects,
+        ir::ObjectSet::Transition {
+            phase: ir::ObjectPhase::After,
+            ..
+        }
+    ) && let Some(set) = super::recorded_moves::arrivals(scope, result, None)
+    {
+        return Ok(Objects::Set(set, MAXIMUM_BOUNDED_ITEMS));
+    }
     // Rule 400.7j finds a moved object only in a public zone, and the
     // program has no record of the other moves.
     let gap = if scope.outer_moves.contains(&result) {
@@ -1185,6 +1197,9 @@ pub fn lower_objects(
         && let Some(cards) = super::receipt::members(lowering, scope, objects)
     {
         return cards.map(|set| Objects::Set(set, MAXIMUM_BOUNDED_ITEMS));
+    }
+    if let Some(recorded) = super::recorded_moves::lower(lowering, scope, objects) {
+        return recorded;
     }
     if let ir::ObjectSet::One(object) = objects
         && let Some(set) = super::result_objects::one(scope, object)
@@ -1455,6 +1470,9 @@ pub(super) fn counted_set(
     if let Some(pick) = super::chance::drawn(scope, objects) {
         return Ok(pick.objects);
     }
+    if let Some(departed) = super::recorded_moves::departures(scope, objects) {
+        return Ok(departed);
+    }
     let (source, predicate) = if let ir::ObjectSet::Matching { objects, filter } = objects {
         (objects.as_ref(), Some(filter))
     } else {
@@ -1530,12 +1548,14 @@ pub(super) fn counted_set(
         let (objects, maximum) = match noted {
             Some(set) => (set.objects, set.maximum),
             None => (
-                super::receipt::departed(scope, result).ok_or_else(|| {
-                    let gap = NodeCapability::Engine(
-                        "record of the objects that this instruction changed",
-                    );
-                    lowering.refuse("ObjectSet", source, gap)
-                })?,
+                super::receipt::departed(scope, result)
+                    .or_else(|| super::performed::departed(scope, result, None))
+                    .ok_or_else(|| {
+                        let gap = NodeCapability::Engine(
+                            "record of the objects that this instruction changed",
+                        );
+                        lowering.refuse("ObjectSet", source, gap)
+                    })?,
                 MAXIMUM_BOUNDED_ITEMS,
             ),
         };

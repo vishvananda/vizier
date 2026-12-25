@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.records39.milled_creature_power";
+case = "Discerning Taste counts the creature cards that reached the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "records", "persistence:records-milled-creature-power"];
+covers = ["400.7", "608.2c", "614.1a"];
+
+state {
+  mana A = { black: 1, colorless: 2 };
+  card oracle "1896c513-ec48-4c8f-9acb-30bc6357fce2" as $taste { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $fourth;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $air;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top;
+  }
+}
+
+actions {
+  A cast $taste hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $taste choice 0 = [$top];
+}

@@ -1,0 +1,71 @@
+//! The objects of an earlier instruction that states no receipt of its own:
+//! the engine records its zone changes as they are performed (rules 400.7,
+//! 608.2c and 608.2h).
+
+use super::tests::{audit, probe_source};
+use crate::oracle_node::CompilePath;
+
+fn assert_node(type_line: &str, text: &str) {
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, card) = compiler.compile_with_path(&probe_source(type_line, text), &rules);
+    assert_eq!(
+        path,
+        CompilePath::Node,
+        "{text}: {:?}",
+        audit(type_line, text)
+    );
+    let card = card.unwrap_or_else(|error| panic!("{text}: {error:?}"));
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    crate::build_catalog(vec![card], &linked)
+        .unwrap_or_else(|error| panic!("catalog {text}: {error:?}"));
+}
+
+fn assert_refused(type_line: &str, text: &str, gap: &str) {
+    let audits = audit(type_line, text);
+    assert!(format!("{audits:?}").contains(gap), "{text}: {audits:?}");
+}
+
+#[test]
+fn a_later_instruction_reads_the_recorded_moves() {
+    for text in [
+        "Look at the top four cards of your library. Put one of them into your hand and the \
+         rest into your graveyard. You gain life equal to the greatest power among creature \
+         cards put into your graveyard this way.",
+        "Return all creatures to their owners' hands. For each opponent who controlled a \
+         creature returned this way, you create two 1/1 blue Faerie creature tokens with \
+         flying and \"This token can block only creatures with flying.\"",
+        "Return all nonland permanents to their owners' hands. If you return four or more \
+         nontoken permanents you control this way, you may put a permanent card from your \
+         hand onto the battlefield.",
+        "Exile target creature or planeswalker. Search its controller's graveyard, hand, and \
+         library for any number of cards with the same name as that permanent and exile them. \
+         That player shuffles, then draws a card for each card exiled from their hand this way.",
+    ] {
+        assert_node("Sorcery", text);
+    }
+}
+
+/// A shuffle takes the cards of the move into its own instruction, which
+/// records no move of them.
+#[test]
+fn a_move_that_another_instruction_performs_stays_refused() {
+    assert_refused(
+        "Sorcery",
+        "Shuffle all cards from your graveyard into your library. Target player mills that \
+         many cards.",
+        "record of the objects that this instruction changed",
+    );
+}
+
+/// The exiled card has returned, and the zone test of the text asks for
+/// where it was.
+#[test]
+fn a_zone_test_of_a_departed_card_stays_refused() {
+    assert_refused(
+        "Sorcery",
+        "Exile target creature you control, then return that card to the battlefield under \
+         its owner's control. If a Pirate was exiled this way, draw a card.",
+        "zone condition in a predicate of this reader",
+    );
+}

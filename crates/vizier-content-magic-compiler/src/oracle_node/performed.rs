@@ -12,7 +12,7 @@
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     ActionKind, Capability, CaptureKind, CaptureSpec, MAXIMUM_BOUNDED_ITEMS, ObjectPredicate,
-    Operation, Program, ProposalKind, QueryKind, Register, SelectorKind, ValueType,
+    Operation, Program, ProposalKind, QueryKind, RegionKind, Register, SelectorKind, ValueType,
     choice_prefix::read_only,
 };
 
@@ -54,6 +54,30 @@ pub(super) fn made_one(scope: &Scope, result: u32) -> bool {
 /// The mark of a conjure, whose new cards a later instruction can name. It
 /// is no capture: a query after the instruction reads them.
 const CONJURED: u16 = u16::MAX;
+
+/// The mark of an instruction that moves objects and has no other total. It
+/// is no capture: its objects are read from the arrivals and departures.
+const MOVED: u16 = u16::MAX - 1;
+
+/// Whether the instruction can change the zone of an object.
+fn moves(operation: &ir::Operation) -> bool {
+    // A choice before the action is a part of it.
+    if let ir::Operation::WithSelections { action, .. } = operation {
+        return moves(action);
+    }
+    matches!(
+        operation,
+        ir::Operation::Move { .. }
+            | ir::Operation::Mill { .. }
+            | ir::Operation::Surveil { .. }
+            | ir::Operation::Discard { .. }
+            | ir::Operation::DiscardObjects { .. }
+            | ir::Operation::DrawThenDiscard { .. }
+            | ir::Operation::Draw { .. }
+            | ir::Operation::Destroy { .. }
+            | ir::Operation::Sacrifice { .. }
+    )
+}
 
 /// The total for an instruction whose result a later one can read, and whether
 /// that result is at most one object.
@@ -140,7 +164,13 @@ fn total(scope: &Scope, operation: &ir::Operation) -> Option<(u16, bool)> {
 /// Note the operations of a lowered instruction. A note changes nothing.
 pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, mark: Mark) {
     scope.performed.remove(&result);
-    let Some((total, one)) = total(scope, operation) else {
+    scope.movers.remove(&result);
+    if moves(operation) {
+        scope.movers.insert(result);
+    }
+    let Some((total, one)) =
+        total(scope, operation).or_else(|| moves(operation).then_some((MOVED, false)))
+    else {
         return;
     };
     let Some(emitted) = scope.emitter.emitted_since(mark) else {
@@ -223,7 +253,7 @@ fn moves_none(operation: &Operation) -> bool {
 /// The first and the last operation of the innermost block that holds the
 /// instruction. `None` if its branches or loops also change the game for
 /// another instruction, or if an operation has no one place.
-fn span(scope: &Scope, instruction: &Instruction) -> Option<(Operation, Operation)> {
+fn span(scope: &Scope, instruction: &Instruction, tag: u16) -> Option<(Operation, Operation)> {
     // Only a resolution keeps the totals: not a replacement effect, and not a
     // mana ability, which resolves at once (rule 605.3b).
     let resolves =
@@ -244,7 +274,9 @@ fn span(scope: &Scope, instruction: &Instruction) -> Option<(Operation, Operatio
         vizier_rules::PERFORMED_LIBRARY_ARRIVALS_CAPTURE,
         vizier_rules::PERFORMED_HAND_ARRIVALS_CAPTURE,
     ]
-    .contains(&instruction.total);
+    .contains(&tag)
+        || vizier_rules::performed_move_capture(tag);
+    let effects = current_effects(scope, instruction);
     for level in scope.emitter.levels() {
         let mut held = 0;
         let mut ends: Option<(&Operation, &Operation)> = None;
@@ -253,16 +285,12 @@ fn span(scope: &Scope, instruction: &Instruction) -> Option<(Operation, Operatio
             changes(operation, &mut inner);
             // A search, a reveal or a shuffle puts no card in a hand or a
             // library, so the total around them is the one of the move.
-            if arrivals
-                && inner
-                    .iter()
-                    .any(|effect| instruction.effects.contains(effect))
-            {
-                inner.retain(|effect| instruction.effects.contains(effect) || !moves_none(effect));
+            if arrivals && inner.iter().any(|effect| effects.contains(effect)) {
+                inner.retain(|effect| effects.contains(effect) || !moves_none(effect));
             }
             let own = inner
                 .iter()
-                .filter(|effect| instruction.effects.contains(effect))
+                .filter(|effect| effects.contains(effect))
                 .count();
             if own == 0 {
                 continue;
@@ -278,10 +306,28 @@ fn span(scope: &Scope, instruction: &Instruction) -> Option<(Operation, Operatio
         }
         let (first, last) = ends?;
         let once = |end| level.iter().filter(|operation| *operation == end).count() == 1;
-        return (held == instruction.effects.len() && once(first) && once(last))
+        return (held == effects.len() && once(first) && once(last))
             .then(|| (first.clone(), last.clone()));
     }
     None
+}
+
+/// The operations by which the instruction changes the game now: a later
+/// read can have put a result-bearing form in the place of one.
+fn current_effects(scope: &Scope, instruction: &Instruction) -> Vec<Operation> {
+    let mut effects = instruction.effects.clone();
+    for (old, new) in scope.emitter.replacements() {
+        let mut before = Vec::new();
+        changes(old, &mut before);
+        if before.is_empty() || !before.iter().all(|effect| effects.contains(effect)) {
+            continue;
+        }
+        effects.retain(|effect| !before.contains(effect));
+        for operation in new {
+            changes(operation, &mut effects);
+        }
+    }
+    effects
 }
 
 /// Read the total before and after the instruction. The registers are the ones
@@ -290,10 +336,11 @@ fn read(
     scope: &mut Scope,
     instruction: &Instruction,
     value_type: ValueType,
+    tag: u16,
 ) -> Option<(Register, Register, Operation, Operation)> {
-    let (first, last) = span(scope, instruction)?;
+    let (first, last) = span(scope, instruction, tag)?;
     scope.emitter.capture(CaptureSpec {
-        tag: instruction.total,
+        tag,
         kind: CaptureKind::ChosenValue,
         value_type,
     });
@@ -302,7 +349,7 @@ fn read(
     let after = scope.emitter.register(value_type);
     let load = |out| Operation::LoadCapture {
         out,
-        capture_tag: instruction.total,
+        capture_tag: tag,
     };
     scope
         .emitter
@@ -314,10 +361,10 @@ fn read(
 /// with no amount, or an instruction whose place the program no longer shows.
 pub(super) fn amount(scope: &mut Scope, result: u32) -> Option<Register> {
     let instruction = scope.performed.get(&result)?.clone();
-    if instruction.total == vizier_rules::PERFORMED_ENTRIES_CAPTURE {
+    if [vizier_rules::PERFORMED_ENTRIES_CAPTURE, MOVED].contains(&instruction.total) {
         return None;
     }
-    let (before, after, load, last) = read(scope, &instruction, ValueType::Int)?;
+    let (before, after, load, last) = read(scope, &instruction, ValueType::Int, instruction.total)?;
     let amount = scope.emitter.register(ValueType::Int);
     let reads = vec![
         load,
@@ -361,7 +408,62 @@ pub(super) fn entries(scope: &mut Scope, result: u32) -> Option<Register> {
     if instruction.total != vizier_rules::PERFORMED_ENTRIES_CAPTURE {
         return None;
     }
-    let (before, after, load, last) = read(scope, &instruction, ValueType::ObjectSet)?;
+    let tag = vizier_rules::PERFORMED_ENTRIES_CAPTURE;
+    added(scope, &instruction, tag)
+}
+
+/// The new objects that the zone changes of the instruction of `result` put
+/// into zones other than a library (rules 400.7 and 608.2c), or those of its
+/// changes from one zone. A replaced or impossible move is not in the set.
+pub(super) fn arrived(
+    scope: &mut Scope,
+    result: u32,
+    from: Option<RegionKind>,
+) -> Option<Register> {
+    let tag = from_tag(
+        from,
+        vizier_rules::PERFORMED_ARRIVALS_CAPTURE,
+        vizier_rules::PERFORMED_ARRIVALS_FROM_CAPTURE,
+    )?;
+    moved(scope, result, tag)
+}
+
+/// The objects that the instruction of `result` took from their zones, or
+/// from one zone, as they last existed there (rule 608.2h).
+pub(super) fn departed(
+    scope: &mut Scope,
+    result: u32,
+    from: Option<RegionKind>,
+) -> Option<Register> {
+    let tag = from_tag(
+        from,
+        vizier_rules::PERFORMED_DEPARTURES_CAPTURE,
+        vizier_rules::PERFORMED_DEPARTURES_FROM_CAPTURE,
+    )?;
+    moved(scope, result, tag)
+}
+
+fn from_tag(from: Option<RegionKind>, all: u16, base: u16) -> Option<u16> {
+    let Some(from) = from else {
+        return Some(all);
+    };
+    let position = vizier_rules::MOVE_ORIGINS
+        .iter()
+        .position(|origin| *origin == from)?;
+    base.checked_add(u16::try_from(position).ok()?)
+}
+
+fn moved(scope: &mut Scope, result: u32, tag: u16) -> Option<Register> {
+    if !scope.movers.contains(&result) {
+        return None;
+    }
+    let instruction = scope.performed.get(&result)?.clone();
+    added(scope, &instruction, tag)
+}
+
+/// What the instruction added to the set of `tag`.
+fn added(scope: &mut Scope, instruction: &Instruction, tag: u16) -> Option<Register> {
+    let (before, after, load, last) = read(scope, instruction, ValueType::ObjectSet, tag)?;
     scope.emitter.require(Capability::CandidateSelection);
     let entered = scope.emitter.register(ValueType::ObjectSet);
     let reads = vec![
@@ -385,7 +487,7 @@ pub(super) fn conjured(scope: &mut Scope, result: u32) -> Option<Register> {
     if instruction.total != CONJURED {
         return None;
     }
-    let (first, last) = span(scope, &instruction)?;
+    let (first, last) = span(scope, &instruction, instruction.total)?;
     scope.emitter.require(Capability::StateQuery);
     scope.emitter.require(Capability::CandidateSelection);
     let mark = scope.emitter.register(ValueType::Int);
@@ -434,7 +536,7 @@ pub(super) fn damaged(scope: &mut Scope, result: u32) -> Option<Register> {
     if instruction.total != vizier_rules::PERFORMED_DAMAGE_CAPTURE {
         return None;
     }
-    let (first, last) = span(scope, &instruction)?;
+    let (first, last) = span(scope, &instruction, instruction.total)?;
     let tag = vizier_rules::PERFORMED_DAMAGED_CAPTURE;
     scope.emitter.capture(CaptureSpec {
         tag,

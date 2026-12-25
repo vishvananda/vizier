@@ -938,6 +938,8 @@ pub struct Scope {
     pub(super) elected: BTreeMap<u32, super::receipt::elected::Elected>,
     /// Where each instruction with a performed amount is in the program.
     pub(super) performed: BTreeMap<u32, super::performed::Instruction>,
+    /// The effect instructions that can change the zone of an object.
+    pub(super) movers: BTreeSet<u32>,
     /// The counts that later instructions read, bound once for each result.
     pub(super) counted: BTreeMap<u32, super::receipt::Counted>,
     /// The sacrificed permanent that later instructions read, by result.

@@ -389,8 +389,14 @@ impl Emitter {
         let Some(index) = block.iter().rposition(|operation| operation == made) else {
             return false;
         };
+        self.replaced.push((made.clone(), replacement.clone()));
         block.splice(index..=index, replacement);
         true
+    }
+
+    /// The replaced operations, each with what took its place, oldest first.
+    pub(in crate::oracle_node) fn replacements(&self) -> &[(Operation, Vec<Operation>)] {
+        &self.replaced
     }
 
     /// Whether this is an operation of the program itself, not one of an open
@@ -449,6 +455,7 @@ impl Emitter {
             return false;
         };
         let added = replacement.len().saturating_sub(1);
+        self.replaced.push((made.clone(), replacement.clone()));
         block.splice(index..=index, replacement);
         if !inner && index >= self.prelude_end {
             let offset = index - self.prelude_end;

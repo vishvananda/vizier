@@ -106,6 +106,9 @@ pub struct Emitter {
     captures: Vec<CaptureSpec>,
     /// A rule reads all the damage that the resolving spell deals.
     reads_spell_damage: bool,
+    /// Each operation that another one took the place of, with what took it,
+    /// in the order of the changes.
+    replaced: Vec<(Operation, Vec<Operation>)>,
 }
 
 impl Emitter {
@@ -1666,22 +1669,23 @@ impl Emitter {
         let set = self.register(ValueType::ObjectSet);
         let (moves, arrivals) = self.move_arrivals(set, region, controller, None)?;
         self.require(Capability::StateQuery);
-        self.operations.splice(
-            index..=index,
-            [
-                Operation::Query {
-                    out: object,
-                    kind: vizier_rules::QueryKind::TargetObject,
-                    inputs: vec![target],
-                },
-                Operation::AsObjectSet {
-                    out: set,
-                    input: object,
-                },
-            ]
-            .into_iter()
-            .chain(moves),
-        );
+        let replacement: Vec<_> = [
+            Operation::Query {
+                out: object,
+                kind: vizier_rules::QueryKind::TargetObject,
+                inputs: vec![target],
+            },
+            Operation::AsObjectSet {
+                out: set,
+                input: object,
+            },
+        ]
+        .into_iter()
+        .chain(moves)
+        .collect();
+        self.replaced
+            .push((self.operations[index].clone(), replacement.clone()));
+        self.operations.splice(index..=index, replacement);
         self.pending_moves.remove(&result);
         for position in self.pending_moves.values_mut() {
             if *position > offset {
@@ -1716,6 +1720,8 @@ impl Emitter {
         let region = batch.region;
         let (replacement, _, arrivals) = self.batch_arrivals(batch)?;
         let added = replacement.len() - 1;
+        self.replaced
+            .push((self.operations[index].clone(), replacement.clone()));
         self.operations.splice(index..=index, replacement);
         self.pending_moves.remove(&result);
         for position in self

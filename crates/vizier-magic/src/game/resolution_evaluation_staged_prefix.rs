@@ -122,6 +122,12 @@ fn evaluated_progress(
         {
             return Some(RecordedValue::Absent);
         }
+        // A total with nothing in it says nothing, so it can also be absent.
+        if vizier_rules::performed_total_capture(*tag)
+            && value.is_some_and(is_empty_record)
+        {
+            return Some(RecordedValue::Absent);
+        }
         value.map_or(Some(RecordedValue::Absent), RecordedValue::from_evaluation)
     });
     let mut values: Vec<_> = registers.chain(captures).collect::<Option<_>>()?;
@@ -777,6 +783,11 @@ fn left_unseen(engine: &MagicEngine, reference: &ObjectReference) -> bool {
     hidden && !engine.public_announced_discard_snapshot(id)
 }
 
+fn is_empty_record(value: &EvaluationValue) -> bool {
+    matches!(value, EvaluationValue::Int(0))
+        || matches!(value, EvaluationValue::ObjectSet(cards) if cards.is_empty())
+}
+
 fn canonical(
     engine: &MagicEngine,
     value: &ProgramEvaluation,
@@ -826,9 +837,7 @@ fn canonical(
     }
     // A record of no discard says nothing, so it can also be absent.
     state.captures.retain(|tag, value| {
-        let empty = matches!(value, EvaluationValue::Int(0))
-            || matches!(value, EvaluationValue::ObjectSet(cards) if cards.is_empty());
-        !empty
+        !is_empty_record(value)
             || !vizier_rules::performed_total_capture(*tag)
                 && ![
                     vizier_rules::DISCARDED_COUNT_CAPTURE,

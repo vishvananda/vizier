@@ -1,7 +1,8 @@
 //! Running totals of what the committed events of this resolution did: the
 //! damage dealt and the permanents that took it, the life lost and gained, the
 //! cards drawn, the objects that entered the battlefield and those that were
-//! put into a library or a hand. A committed event is past replacement and
+//! put into a library or a hand, and the objects that each zone change took
+//! and put. A committed event is past replacement and
 //! prevention (rules 614.1a and 615.1). A program reads a total before and
 //! after one instruction (rule 608.2c).
 //!
@@ -13,7 +14,9 @@ use crate::state::{
     CardSubstrate, CommittedEvent, DamageRecipient, EvaluationValue, MagicEventKind,
     ObjectReference, ProgramEvaluation, ZoneKind,
 };
+use std::collections::BTreeMap;
 use vizier_core::ObjectId;
+use vizier_rules::RegionKind;
 
 pub(super) fn observe(
     engine: &MagicEngine,
@@ -38,6 +41,9 @@ pub(super) fn observe(
     let (mut shelved, mut held) = (0_i64, 0_i64);
     let mut entered = Vec::new();
     let mut damaged = Vec::new();
+    // Each zone change, with the zone that it was from.
+    let mut arrived = Vec::new();
+    let mut departed = Vec::new();
     for event in events {
         if let MagicEventKind::DamageDealt(dealt) = &event.kind {
             for recipient in dealt
@@ -67,11 +73,19 @@ pub(super) fn observe(
             drawn = add(drawn, count)?;
         } else if let MagicEventKind::ZoneChanged(batch) = &event.kind {
             for transition in &batch.transitions {
+                let mut left = false;
+                let from = kind(transition.from.location.region);
                 for successor in &transition.successors {
                     let region = successor.object.location.region;
                     // A move within one zone does not put the card there.
                     if region == transition.from.location.region {
                         continue;
+                    }
+                    left = true;
+                    // A card in a library has no identity that an effect
+                    // can follow (rule 401.2).
+                    if kind(region) != Some(ZoneKind::Library) {
+                        arrived.push((from, ObjectReference::Live(successor.object.id)));
                     }
                     match kind(region) {
                         Some(ZoneKind::Library) => shelved = add(shelved, 1)?,
@@ -86,6 +100,10 @@ pub(super) fn observe(
                         )
                         | None => {}
                     }
+                }
+                if left {
+                    let was = ObjectReference::LastKnown(transition.last_known.id);
+                    departed.push((from, was));
                 }
             }
             entered.extend(
@@ -114,6 +132,32 @@ pub(super) fn observe(
         .collect::<Vec<_>>();
     let captures = &mut evaluation.continuation.state.captures;
     for capture in &program.captures {
+        if vizier_rules::performed_move_capture(capture.tag) {
+            let (moved, base) = match capture.tag {
+                vizier_rules::PERFORMED_ARRIVALS_CAPTURE => (&arrived, None),
+                vizier_rules::PERFORMED_DEPARTURES_CAPTURE => (&departed, None),
+                tag if tag < vizier_rules::PERFORMED_DEPARTURES_FROM_CAPTURE => (
+                    &arrived,
+                    Some(vizier_rules::PERFORMED_ARRIVALS_FROM_CAPTURE),
+                ),
+                _ => (
+                    &departed,
+                    Some(vizier_rules::PERFORMED_DEPARTURES_FROM_CAPTURE),
+                ),
+            };
+            let origin = base.and_then(|base| {
+                vizier_rules::MOVE_ORIGINS
+                    .get(usize::from(capture.tag.saturating_sub(base)))
+                    .copied()
+                    .map(origin_zone)
+            });
+            let new = moved
+                .iter()
+                .filter(|(from, _)| base.is_none() || *from == origin.flatten())
+                .map(|(_, object)| object.clone());
+            extend(captures, capture.tag, new)?;
+            continue;
+        }
         let amount = match capture.tag {
             vizier_rules::PERFORMED_DAMAGE_CAPTURE => damage,
             vizier_rules::PERFORMED_LIFE_LOSS_CAPTURE => lost,
@@ -128,16 +172,7 @@ pub(super) fn observe(
                 } else {
                     &damaged
                 };
-                let entry = captures
-                    .entry(capture.tag)
-                    .or_insert(EvaluationValue::ObjectSet(Vec::new()));
-                let EvaluationValue::ObjectSet(objects) = entry else {
-                    return Err(EngineFault::ProgramEvaluation);
-                };
-                objects.extend(new.iter().cloned());
-                if objects.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
-                    return Err(EngineFault::ProgramEvaluation);
-                }
+                extend(captures, capture.tag, new.iter().cloned())?;
                 continue;
             }
             _ => continue,
@@ -151,6 +186,35 @@ pub(super) fn observe(
         *total = add(*total, amount)?;
     }
     Ok(())
+}
+
+fn extend(
+    captures: &mut BTreeMap<u16, EvaluationValue>,
+    tag: u16,
+    new: impl Iterator<Item = ObjectReference>,
+) -> Result<(), EngineFault> {
+    let entry = captures
+        .entry(tag)
+        .or_insert(EvaluationValue::ObjectSet(Vec::new()));
+    let EvaluationValue::ObjectSet(objects) = entry else {
+        return Err(EngineFault::ProgramEvaluation);
+    };
+    objects.extend(new);
+    if objects.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+        return Err(EngineFault::ProgramEvaluation);
+    }
+    Ok(())
+}
+
+const fn origin_zone(origin: RegionKind) -> Option<ZoneKind> {
+    match origin {
+        RegionKind::Battlefield => Some(ZoneKind::Battlefield),
+        RegionKind::Graveyard => Some(ZoneKind::Graveyard),
+        RegionKind::Exile => Some(ZoneKind::Exile),
+        RegionKind::Hand => Some(ZoneKind::Hand),
+        RegionKind::Library => Some(ZoneKind::Library),
+        RegionKind::Stack | RegionKind::Command | RegionKind::Ante => None,
+    }
 }
 
 fn add(left: i64, right: i64) -> Result<i64, EngineFault> {

@@ -1,7 +1,7 @@
 //! Nontargeting choices from finite, already evaluated domains.
 use crate::{
     ActionContract, ActionSuspension, ActionVisibility, Capability, CaptureKind, CaptureSpec,
-    ProgramKind, ValueType,
+    ProgramKind, RegionKind, ValueType,
 };
 pub const SELECTED_OBJECTS_CAPTURE: u16 = 65_523;
 /// An instruction of the program writes its result under a tag from here on.
@@ -78,20 +78,49 @@ pub const PERFORMED_DAMAGED_CAPTURE: u16 = 65_445;
 pub const PERFORMED_LIBRARY_ARRIVALS_CAPTURE: u16 = 65_446;
 pub const PERFORMED_HAND_ARRIVALS_CAPTURE: u16 = 65_447;
 
+/// The objects that a zone change of this resolution put into a zone other
+/// than a library, as they are there (rule 400.7), and the objects that left
+/// their zone, as they last existed there (rule 608.2h).
+pub const PERFORMED_ARRIVALS_CAPTURE: u16 = 65_448;
+pub const PERFORMED_DEPARTURES_CAPTURE: u16 = 65_449;
+
+/// The same two sets for the zone changes from one zone: the tag of the set
+/// is the base plus the position of that zone in `MOVE_ORIGINS`.
+pub const PERFORMED_ARRIVALS_FROM_CAPTURE: u16 = 65_420;
+pub const PERFORMED_DEPARTURES_FROM_CAPTURE: u16 = 65_425;
+pub const MOVE_ORIGINS: [RegionKind; 5] = [
+    RegionKind::Battlefield,
+    RegionKind::Graveyard,
+    RegionKind::Exile,
+    RegionKind::Hand,
+    RegionKind::Library,
+];
+
+/// Whether a capture is one of the sets of objects that the zone changes of a
+/// resolution moved.
+#[must_use]
+pub const fn performed_move_capture(tag: u16) -> bool {
+    matches!(
+        tag,
+        PERFORMED_ARRIVALS_CAPTURE | PERFORMED_DEPARTURES_CAPTURE | 65_420..=65_429
+    )
+}
+
 /// Whether a capture is one of the running totals of a resolution.
 #[must_use]
 pub const fn performed_total_capture(tag: u16) -> bool {
-    matches!(
-        tag,
-        PERFORMED_DAMAGE_CAPTURE
-            | PERFORMED_LIFE_LOSS_CAPTURE
-            | PERFORMED_LIFE_GAIN_CAPTURE
-            | PERFORMED_DRAWS_CAPTURE
-            | PERFORMED_ENTRIES_CAPTURE
-            | PERFORMED_DAMAGED_CAPTURE
-            | PERFORMED_LIBRARY_ARRIVALS_CAPTURE
-            | PERFORMED_HAND_ARRIVALS_CAPTURE
-    )
+    performed_move_capture(tag)
+        || matches!(
+            tag,
+            PERFORMED_DAMAGE_CAPTURE
+                | PERFORMED_LIFE_LOSS_CAPTURE
+                | PERFORMED_LIFE_GAIN_CAPTURE
+                | PERFORMED_DRAWS_CAPTURE
+                | PERFORMED_ENTRIES_CAPTURE
+                | PERFORMED_DAMAGED_CAPTURE
+                | PERFORMED_LIBRARY_ARRIVALS_CAPTURE
+                | PERFORMED_HAND_ARRIVALS_CAPTURE
+        )
 }
 
 /// The one object that a delayed trigger takes from its creator, when the

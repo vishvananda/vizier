@@ -273,7 +273,10 @@ pub(in crate::oracle_node) fn count(
     // A batch of sacrifices is counted first and names its members on request.
     let members = counted
         .members
-        .or_else(|| sacrificed_members(scope, named.result));
+        .or_else(|| sacrificed_members(scope, named.result))
+        .or_else(|| {
+            super::super::performed::departed(scope, named.result, None).map(Members::LastKnown)
+        });
     Some(filtered(lowering, scope, members, filter))
 }
 

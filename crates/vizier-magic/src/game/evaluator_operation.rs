@@ -570,6 +570,10 @@ fn no_discard(capture_tag: u16, wanted: ValueType) -> Option<RuntimeValue> {
     if vizier_rules::holds_graveyard_departures(capture_tag) && wanted == ValueType::ObjectSet {
         return Some(RuntimeValue::ObjectSet(Vec::new()));
     }
+    // Nothing has moved.
+    if vizier_rules::performed_move_capture(capture_tag) && wanted == ValueType::ObjectSet {
+        return Some(RuntimeValue::ObjectSet(Vec::new()));
+    }
     match capture_tag {
         vizier_rules::DISCARDED_CARDS_CAPTURE
         | vizier_rules::GATHERED_OBJECTS_CAPTURE

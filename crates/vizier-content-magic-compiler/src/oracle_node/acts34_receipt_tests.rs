@@ -45,19 +45,6 @@ fn a_later_instruction_reads_what_reached_the_named_zone() {
     }
 }
 
-/// The rest of a look has no record of the cards that it put into a graveyard.
-#[test]
-fn a_move_with_no_record_stays_refused() {
-    let text = "Look at the top four cards of your library. Put one of them into your hand and \
-                the rest into your graveyard. You gain life equal to the greatest power among \
-                creature cards put into your graveyard this way.";
-    let audits = super::tests::audit("Sorcery", text);
-    assert!(
-        format!("{audits:?}").contains("action on move arrivals that no receipt holds"),
-        "{audits:?}"
-    );
-}
-
 /// A number about an exiled object is read as the object last existed.
 #[test]
 fn a_number_of_a_moved_object_is_read_before_the_move() {

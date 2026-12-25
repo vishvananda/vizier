@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.records39.exiled_elsewhere_draws_none";
+case = "The End draws no card for cards exiled from the battlefield or a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "records", "persistence:records-exiled-elsewhere-draws-none"];
+covers = ["400.7", "608.2c", "608.2h", "701.23a"];
+
+state {
+  mana A = { black: 2, colorless: 2 };
+  card oracle "835c195a-8c35-4076-896d-8d2972cac270" as $end { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $buried { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first; }
+}
+
+actions {
+  A cast $end hold choosing { target_group 1 = [$target]; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $end choice 0 = [$buried];
+}
