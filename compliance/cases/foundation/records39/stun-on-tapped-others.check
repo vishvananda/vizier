@@ -1,0 +1,8 @@
+legal;
+$mine.tapped = true;
+$theirs.tapped = true;
+$theirs.counter["stun"] = 1;
+$mine.counter["stun"] = absent;
+$untouched.tapped = false;
+$untouched.counter["stun"] = absent;
+stack.objects = [];

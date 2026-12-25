@@ -891,7 +891,7 @@ fn names_moved_cards(objects: &ir::ObjectSet) -> bool {
 }
 
 /// The objects that an earlier move of this program put into their new zone.
-fn move_arrivals(
+pub(super) fn move_arrivals(
     lowering: &mut Lowering,
     scope: &mut Scope,
     objects: &ir::ObjectSet,
@@ -1176,7 +1176,12 @@ pub fn lower_objects(
                 return Ok(Objects::Set(set, maximum));
             }
             Some(_) => "selection of found cards after they moved",
-            None => "selection that no choice of this program records",
+            None => {
+                if let Some(recorded) = super::recorded_moves::acted(lowering, scope, result.0) {
+                    return recorded;
+                }
+                "selection that no choice of this program records"
+            }
         };
         return Err(lowering.refuse("ObjectSet", objects, NodeCapability::Engine(gap)));
     }

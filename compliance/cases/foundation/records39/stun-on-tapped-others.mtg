@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.records39.stun_on_tapped_others";
+case = "Lost in the Maze stuns only the tapped creatures that its controller does not control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "records", "persistence:records-stun-on-tapped-others"];
+covers = ["601.2b","608.2c"];
+
+state {
+  mana A = { blue: 3, colorless: 4 };
+  card oracle "3a024389-91a1-460c-b4e8-3f212d2b8400" as $maze { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $untouched { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $maze hold choosing { variable x = 2; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $maze choice 0 = [$mine, $theirs];
+  A pass priority;
+  B pass priority;
+}

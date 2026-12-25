@@ -940,6 +940,9 @@ pub struct Scope {
     pub(super) performed: BTreeMap<u32, super::performed::Instruction>,
     /// The effect instructions that can change the zone of an object.
     pub(super) movers: BTreeSet<u32>,
+    /// Those whose record does not say which of the moved objects "those
+    /// cards" names.
+    pub(super) unnamed: BTreeSet<u32>,
     /// The counts that later instructions read, bound once for each result.
     pub(super) counted: BTreeMap<u32, super::receipt::Counted>,
     /// The sacrificed permanent that later instructions read, by result.

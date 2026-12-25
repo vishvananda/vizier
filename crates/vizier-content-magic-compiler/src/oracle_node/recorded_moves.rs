@@ -123,6 +123,29 @@ pub(super) fn departures(scope: &mut Scope, objects: &ir::ObjectSet) -> Option<R
     performed::departed(scope, result, from)
 }
 
+/// The objects that the instruction of `result` recorded, where no choice of
+/// the program holds them: what a move put into its new zones, or what a tap
+/// or an untap named (rule 608.2c).
+pub(super) fn acted(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    result: u32,
+) -> Option<Lowered<Objects>> {
+    if let Some(set) = receipt::tapped_set(scope, result) {
+        return Some(Ok(Objects::Set(set, MAXIMUM_BOUNDED_ITEMS)));
+    }
+    if scope.unnamed.contains(&result)
+        || !scope.movers.contains(&result) && !scope.batch_moves.contains_key(&result)
+    {
+        return None;
+    }
+    let arrivals = ir::ObjectSet::Transition {
+        result: ir::ResultId(result),
+        phase: ir::ObjectPhase::After,
+    };
+    Some(objects::move_arrivals(lowering, scope, &arrivals, result))
+}
+
 /// A set of recorded arrivals, with the zone and the filter of the text.
 pub(super) fn lower(
     lowering: &mut Lowering,

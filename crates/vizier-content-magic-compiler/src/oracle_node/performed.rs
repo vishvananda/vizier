@@ -59,6 +59,21 @@ const CONJURED: u16 = u16::MAX;
 /// is no capture: its objects are read from the arrivals and departures.
 const MOVED: u16 = u16::MAX - 1;
 
+/// Oracle IR does not say in which zone the text looks for what a
+/// destruction or a sacrifice took. The record of a draw and a discard
+/// holds the drawn cards as well as the discarded ones.
+fn unnamed(operation: &ir::Operation) -> bool {
+    if let ir::Operation::WithSelections { action, .. } = operation {
+        return unnamed(action);
+    }
+    matches!(
+        operation,
+        ir::Operation::Destroy { .. }
+            | ir::Operation::Sacrifice { .. }
+            | ir::Operation::DrawThenDiscard { .. }
+    )
+}
+
 /// Whether the instruction can change the zone of an object.
 fn moves(operation: &ir::Operation) -> bool {
     // A choice before the action is a part of it.
@@ -165,8 +180,12 @@ fn total(scope: &Scope, operation: &ir::Operation) -> Option<(u16, bool)> {
 pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, mark: Mark) {
     scope.performed.remove(&result);
     scope.movers.remove(&result);
+    scope.unnamed.remove(&result);
     if moves(operation) {
         scope.movers.insert(result);
+    }
+    if unnamed(operation) {
+        scope.unnamed.insert(result);
     }
     let Some((total, one)) =
         total(scope, operation).or_else(|| moves(operation).then_some((MOVED, false)))

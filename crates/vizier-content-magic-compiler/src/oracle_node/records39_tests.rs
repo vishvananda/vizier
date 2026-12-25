@@ -69,3 +69,30 @@ fn a_zone_test_of_a_departed_card_stays_refused() {
         "zone condition in a predicate of this reader",
     );
 }
+
+#[test]
+fn those_objects_are_what_an_earlier_instruction_recorded() {
+    assert_node(
+        "Instant",
+        "Tap X target creatures. Put a stun counter on each of those creatures you don't \
+         control.",
+    );
+    assert_node(
+        "Enchantment",
+        "When this enchantment enters, target player exiles all cards from their hand face \
+         down, then draws that many cards.",
+    );
+}
+
+/// The text looks in one graveyard for the destroyed cards, which the
+/// instruction does not keep.
+#[test]
+fn an_action_on_destroyed_objects_in_an_unnamed_zone_stays_refused() {
+    assert_refused(
+        "Sorcery",
+        "Destroy all enchantments. Threshold — If there are seven or more cards in your \
+         graveyard, instead destroy all enchantments, then return all cards in your graveyard \
+         destroyed this way to the battlefield.",
+        "selection that no choice of this program records",
+    );
+}
