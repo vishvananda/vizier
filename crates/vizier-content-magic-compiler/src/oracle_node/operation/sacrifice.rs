@@ -1157,7 +1157,8 @@ fn choose_sacrifice(
                 return Ok(());
             }
         }
-        if scope.resolution == Resolution::Other {
+        // A mode resolves as its own ability.
+        if scope.resolution == Resolution::Other && !(scope.spell_mode || scope.triggered_mode) {
             return Err(lowering.refuse(
                 "PlayerSet",
                 players,

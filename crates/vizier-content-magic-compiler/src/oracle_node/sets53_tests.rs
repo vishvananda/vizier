@@ -122,3 +122,15 @@ fn a_block_trigger_can_delay_an_act_on_its_own_source() {
         "Whenever this creature blocks a creature with flying, destroy that creature at end of combat.",
     );
 }
+
+#[test]
+fn a_mode_can_make_the_opponent_sacrifice() {
+    accepts(
+        "Instant",
+        "Choose one —\n• Target player sacrifices a creature of their choice.\n• Target player sacrifices a planeswalker of their choice.",
+    );
+    accepts(
+        "Sorcery",
+        "Choose one —\n• Each opponent sacrifices an artifact of their choice.\n• Each opponent sacrifices an enchantment of their choice.",
+    );
+}
