@@ -77,7 +77,7 @@ pub(super) fn collect(
         }),
         MagicEventKind::KeywordActionPerformed { action, .. } => matches!(
             *action,
-            PerformedKeywordAction::ChaosEnsues | PerformedKeywordAction::CounterSpell
+            PerformedKeywordAction::ChaosEnsues | PerformedKeywordAction::Counter
         ),
         _ => false,
     };
@@ -282,7 +282,7 @@ fn performed(
                     (PlayerAction::DeclineCumulativeUpkeep, None)
                 }
                 PerformedKeywordAction::ChaosEnsues => (PlayerAction::ChaosEnsues, None),
-                PerformedKeywordAction::CounterSpell => (PlayerAction::CounterSpell, None),
+                PerformedKeywordAction::Counter => (PlayerAction::CounterSpell, None),
                 PerformedKeywordAction::BottomWhileScry => {
                     (PlayerAction::BottomWhileScrying, count)
                 }

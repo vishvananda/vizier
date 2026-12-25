@@ -760,7 +760,7 @@ fn finish_resolution_ability(
                     countered = Some(MagicEventKind::KeywordActionPerformed {
                         game: engine.rules_query().address().game,
                         player: actor,
-                        action: crate::state::PerformedKeywordAction::CounterSpell,
+                        action: crate::state::PerformedKeywordAction::Counter,
                         object: None,
                         other: None,
                         amount: 0,
@@ -887,7 +887,7 @@ fn finish(
                             before.push(MagicEventKind::KeywordActionPerformed {
                                 game: engine.rules_query().address().game,
                                 player: spell.controller,
-                                action: crate::state::PerformedKeywordAction::CounterSpell,
+                                action: crate::state::PerformedKeywordAction::Counter,
                                 object: None,
                                 other: None,
                                 amount: 0,

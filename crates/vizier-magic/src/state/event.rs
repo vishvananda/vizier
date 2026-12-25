@@ -287,7 +287,7 @@ pub enum PerformedKeywordAction {
     /// CR 701.52a: a roll to visit visited the object.
     VisitAttraction,
     /// CR 701.6a: the player's spell or ability countered a spell.
-    CounterSpell,
+    Counter,
 }
 
 impl PerformedKeywordAction {
@@ -312,7 +312,7 @@ impl PerformedKeywordAction {
             Self::Explore => 16,
             Self::ChaosEnsues => 17,
             Self::VisitAttraction => 18,
-            Self::CounterSpell => 19,
+            Self::Counter => 19,
         }
     }
 
@@ -337,7 +337,7 @@ impl PerformedKeywordAction {
             16 => Some(Self::Explore),
             17 => Some(Self::ChaosEnsues),
             18 => Some(Self::VisitAttraction),
-            19 => Some(Self::CounterSpell),
+            19 => Some(Self::Counter),
             _ => None,
         }
     }

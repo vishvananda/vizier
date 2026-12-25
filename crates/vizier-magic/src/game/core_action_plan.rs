@@ -1291,7 +1291,7 @@ fn plan_counter_stack(
             sink.mutations.push(MagicEventKind::KeywordActionPerformed {
                 game: query.address().game,
                 player: controller,
-                action: crate::state::PerformedKeywordAction::CounterSpell,
+                action: crate::state::PerformedKeywordAction::Counter,
                 object: None,
                 other: None,
                 amount: 0,
