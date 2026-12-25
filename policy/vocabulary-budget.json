@@ -1208,6 +1208,33 @@
         "\"Until you exile cards with total mana value N or greater\" (`scan.rs`).",
         "The scan for a match tests each card alone and holds no total."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "EntryExileCards",
+      "operation": "Exile chosen cards from the controller's graveyard as a permanent enters and record them on the entering permanent (rule 614.1c).",
+      "consumers": [
+        "Mandatory entry exile replacements such as Sutured Ghoul and Living Lore (`replacement/entry_selection.rs`).",
+        "Devour actions sacrifice battlefield permanents and count them, whereas entry exile moves graveyard cards and keeps their card references."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "CardTypeOptions",
+      "operation": "Enumerate the nine deck card types filtered by a 9-bit mask for a resolution card-type choice (rules 205.2a and 300.1).",
+      "consumers": [
+        "Resolution choices of a card type, permanent type, or printed list of card types (`listed_choice.rs`).",
+        "RegionCardType masks have only eight bits and omit Kindred, and BranchOptions loses card-type semantics and caps at eight options."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "NumberRangeOptions",
+      "operation": "Enumerate a contiguous integer range within 0..=62 for a bounded number choice during resolution (rule 608.2d).",
+      "consumers": [
+        "Resolution choices of a number in a printed range such as By Invitation Only and Expel the Interlopers (`listed_choice.rs`).",
+        "BranchOptions accepts only two to eight printed options and labels them as generic options rather than numbers."
+      ]
     }
   ]
 }
