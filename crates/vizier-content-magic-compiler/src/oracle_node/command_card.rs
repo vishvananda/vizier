@@ -75,8 +75,10 @@ fn changes_characteristics(operation: &Operation) -> bool {
                 ..
             }
             // The cost rules and the player rules are collected from the
-            // command zone too.
+            // command zone too, and so are the rules about damage and spells.
             | Operation::EmitSpellCostAdjustment { .. }
+            | Operation::EmitDamageRule { .. }
+            | Operation::ChangeSpell { .. }
             | Operation::EmitRestriction {
                 kind: RestrictionKind::SpellCostReduction
                     | RestrictionKind::UnlimitedLandPlays

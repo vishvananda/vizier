@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.planes34.scheme_prevents_damage_to_its_owner";
+case = "An ongoing scheme prevents 1 damage that an opposing source would deal to its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "planes"];
+covers = ["904.8", "615.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "0d239f58-d71d-4fdc-823d-d61bb7762389" as $nothing { owner = A; zone = command; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  mana B = { red: 1 };
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A;
+}

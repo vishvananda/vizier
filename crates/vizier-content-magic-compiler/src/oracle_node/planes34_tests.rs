@@ -37,10 +37,7 @@ fn a_scheme_lowers_its_abilities_to_the_command_zone() {
 /// A rule that only permanents are asked for would be silent on a scheme.
 #[test]
 fn a_scheme_rule_that_no_command_zone_reader_asks_for_refuses() {
-    for text in [
-        "If a source an opponent controls would deal damage to you, prevent 1 of that damage.",
-        "{T}: You draw a card.",
-    ] {
+    for text in ["{T}: You draw a card."] {
         compile("scheme", "Ongoing Scheme", text).expect_err(text);
     }
 }
@@ -58,10 +55,7 @@ fn a_plane_lowers_its_planar_abilities_to_the_command_zone() {
 
 #[test]
 fn a_plane_rule_that_no_command_zone_reader_asks_for_refuses() {
-    for text in [
-        "If a source would deal damage to a permanent or player, it deals double that damage instead.\nWhenever chaos ensues, you draw a card.",
-        "{T}: You draw a card.\nWhenever chaos ensues, you draw a card.",
-    ] {
+    for text in ["{T}: You draw a card.\nWhenever chaos ensues, you draw a card."] {
         compile("planar", "Plane — Dominaria", text).expect_err(text);
     }
 }
@@ -76,6 +70,8 @@ fn a_plane_states_rules_from_the_command_zone() {
         "Players skip their untap steps.",
         "Creatures with power 7 or greater can't attack or block.",
         "No more than one creature can attack each combat.",
+        "If a source would deal damage to a permanent or player, it deals double that damage instead.",
+        "Players may cast enchantment spells as though they had flash.",
     ] {
         let text = format!("{text}\nWhenever chaos ensues, you draw a card.");
         compile("planar", "Plane — Dominaria", &text).expect(&text);

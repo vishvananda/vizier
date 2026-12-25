@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.planes34.plane_gives_creature_spells_no_flash";
+case = "A plane that names enchantment spells lets no player cast a creature spell at instant speed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "planes"];
+covers = ["901.7", "601.3b", "302.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "25650a32-4014-4065-ad01-7357c3ad3995" as $akoum { owner = A; zone = command; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $late { owner = B; zone = hand; }
+  mana B = { green: 2 };
+}
+
+actions {
+  A pass priority;
+  B cast $late;
+}
