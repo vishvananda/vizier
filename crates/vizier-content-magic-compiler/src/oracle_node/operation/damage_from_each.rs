@@ -4,7 +4,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
-use vizier_rules::{ActionKind, MAXIMUM_BOUNDED_ITEMS, Register, ValueType};
+use vizier_rules::{ActionKind, IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Register, ValueType};
 
 use super::super::bindings::Scope;
 use super::super::context::{Lowered, Lowering, NodeCapability, Refused};
@@ -44,7 +44,24 @@ pub(super) fn lower(
         recipients,
         ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Affected))
     );
-    let recipient = if themselves {
+    // "Up to one target": the loop runs once for a legal target and not at
+    // all without one, so the damage stays one event (rule 608.2b).
+    let announced = match recipients {
+        ir::Recipients::Targets(slot) | ir::Recipients::Objects(ir::ObjectSet::Targets(slot)) => {
+            scope
+                .bindings
+                .group(slot.0)
+                .filter(|group| group.maximum == 1)
+        }
+        ir::Recipients::Objects(_)
+        | ir::Recipients::Players(_)
+        | ir::Recipients::Union(_)
+        | ir::Recipients::AttackedBy(_)
+        | ir::Recipients::Target { .. }
+        | ir::Recipients::Chosen
+        | ir::Recipients::DamagedByEvent => None,
+    };
+    let recipient = if themselves || announced.is_some() {
         None
     } else {
         Some(lowering.field("recipients", |lowering| {
@@ -68,6 +85,25 @@ pub(super) fn lower(
     };
     // Power is read when the action runs, after any earlier instruction.
     let bound = bound.min(MAXIMUM_BOUNDED_ITEMS);
+    if let Some(group) = announced {
+        let item = scope.emitter.register(ValueType::Target);
+        scope.emitter.open_block();
+        apply(
+            scope,
+            ActionKind::ApplySourcePowerDamageToTarget,
+            vec![dealers, item],
+            bound,
+        );
+        let operations = scope.emitter.close_block();
+        scope.emitter.push(vizier_rules::Operation::ForEach {
+            collection: group.targets,
+            item,
+            maximum: group.maximum,
+            authority: IterationAuthority::FiniteCollection,
+            operations,
+        });
+        return Ok(());
+    }
     match recipient {
         Some(recipient) => apply(
             scope,
@@ -132,9 +168,19 @@ fn one_recipient(
         ir::Recipients::Players(ir::PlayerSet::One(player)) => {
             players::lower_player(lowering, scope, player)?
         }
+        // An announced target of one, which can be a player, takes it all.
+        ir::Recipients::Targets(slot) => match scope.bindings.sole_target(slot.0) {
+            Some(target) if target.register.value_type == ValueType::Target => target.register,
+            Some(_) | None => {
+                return Err(gap(
+                    lowering,
+                    operation,
+                    "damage from each source to several recipients",
+                ));
+            }
+        },
         ir::Recipients::Objects(_)
         | ir::Recipients::Players(_)
-        | ir::Recipients::Targets(_)
         | ir::Recipients::Union(_)
         | ir::Recipients::AttackedBy(_)
         | ir::Recipients::Target { .. }

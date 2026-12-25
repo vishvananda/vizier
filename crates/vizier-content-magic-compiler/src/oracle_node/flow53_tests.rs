@@ -72,3 +72,17 @@ fn a_turn_of_another_player_is_one_test() {
         );
     }
 }
+
+/// Several dealers damage one announced target, also when the target is
+/// optional or can be a player (CR 608.2b, 115.4). Two recipients stay refused.
+#[test]
+fn damage_from_each_takes_one_announced_target() {
+    for text in [
+        "Each Dragon creature you control deals damage equal to its power to target player or planeswalker.",
+        "Choose up to one target creature or planeswalker. Each creature with power 4 or greater you control deals damage equal to its power to that permanent.",
+    ] {
+        compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
+    }
+    let text = "Choose up to two target creatures. Each creature you control deals damage equal to its power to those creatures.";
+    assert!(compile("Sorcery", text).is_err());
+}
