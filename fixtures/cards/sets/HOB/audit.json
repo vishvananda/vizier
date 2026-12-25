@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "5977b5a18eab57c9ed8d7d7b29bff9a8c45650714292495ea2db6b00051a5cbb",
+  "compiler_hash": "3f32f68c701949bb62be923567e76d5f1b7117bc882c9fd0b67dd8eaa936a5ae",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 193,
   "status_counts": {
-    "parsed": 171,
-    "unsupported": 22
+    "parsed": 172,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -963,19 +963,9 @@
     {
       "name": "Moment of Glory",
       "oracle_id": "3d39db09-67b7-4a4e-9667-4e1b806f51a5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::source at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.placements[{number}].recipients.objects.zone [engine:the source as an object in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Most Decrepit Old Bird // Speak Secrets",
@@ -1921,34 +1911,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.placements[{number}].recipients.objects.zone [engine:the source as an object in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Moment of Glory",
-          "oracle_id": "3d39db09-67b7-4a4e-9667-4e1b806f51a5"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Moment of Glory",
-          "oracle_id": "3d39db09-67b7-4a4e-9667-4e1b806f51a5"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.attachments [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
         "ability:activated",
@@ -1980,7 +1942,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -2011,7 +1973,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].operation [engine:reflexive trigger beside several targets]",
       "semantic_fragments": [
@@ -2042,7 +2004,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].then[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
       "semantic_fragments": [
@@ -2070,7 +2032,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
       "semantic_fragments": [
@@ -2098,7 +2060,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
       "semantic_fragments": [
@@ -2126,7 +2088,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -2154,7 +2116,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::sameparity at abilities[{number}].event.spells.test [engine:object predicate for odd or even]",
       "semantic_fragments": [
@@ -2177,7 +2139,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
       "semantic_fragments": [
@@ -2200,7 +2162,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.tokens[{number}].amount [engine:a number that no event or instruction of this program supplies]",
       "semantic_fragments": [
@@ -2223,7 +2185,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countplayers at abilities[{number}].changes[{number}].power [engine:count that a static value cannot read]",
       "semantic_fragments": [
@@ -2246,7 +2208,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countplayers at abilities[{number}].changes[{number}].toughness [engine:count that a static value cannot read]",
       "semantic_fragments": [
@@ -2269,7 +2231,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.value.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -2292,7 +2254,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2315,7 +2277,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2338,7 +2300,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation [engine:set read after an instruction of the same resolution]",
       "semantic_fragments": [
@@ -2361,7 +2323,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2384,7 +2346,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2410,7 +2372,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:a destination that depends on the countered spell]",
       "semantic_fragments": [
@@ -2433,7 +2395,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -2480,7 +2442,6 @@
         "instruction::effect at abilities[{number}] [engine:no zone change replacement but a new destination]",
         "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:instruction after an uncommitted move]",
         "objectfilter::shareswithany at abilities[{number}].cost.parts[{number}].allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-        "objectref::source at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.placements[{number}].recipients.objects.zone [engine:the source as an object in this frame]",
         "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.value.countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::inzone at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
         "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
@@ -2494,9 +2455,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 18,
-      "complete_unlock_count": 16,
-      "score": 17823,
+      "blocked_count": 17,
+      "complete_unlock_count": 15,
+      "score": 16722,
       "blocked_cards": [
         {
           "name": "Azog, Moria's Ruin",
@@ -2556,11 +2517,6 @@
         {
           "name": "Master's Councillors",
           "oracle_id": "b9079564-5c86-4765-988a-f2334e016fa6",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Moment of Glory",
-          "oracle_id": "3d39db09-67b7-4a4e-9667-4e1b806f51a5",
           "remaining_blocker_count": 0
         },
         {
@@ -2633,10 +2589,6 @@
         {
           "name": "Master's Councillors",
           "oracle_id": "b9079564-5c86-4765-988a-f2334e016fa6"
-        },
-        {
-          "name": "Moment of Glory",
-          "oracle_id": "3d39db09-67b7-4a4e-9667-4e1b806f51a5"
         },
         {
           "name": "Part in Friendship",

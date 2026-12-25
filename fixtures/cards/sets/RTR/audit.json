@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "5977b5a18eab57c9ed8d7d7b29bff9a8c45650714292495ea2db6b00051a5cbb",
+  "compiler_hash": "3f32f68c701949bb62be923567e76d5f1b7117bc882c9fd0b67dd8eaa936a5ae",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 236,
-    "unsupported": 18
+    "parsed": 237,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -487,34 +487,9 @@
     {
       "name": "Desecration Demon",
       "oracle_id": "ef75be00-1a88-47a1-a1ae-fe2c9881a798",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition [engine:record of this payment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::batchoptionalpayments at abilities[{number}].body.instructions[{number}].operation [engine:optional payments by several players outside damage unless paid]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "condition:unless",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Destroy the Evidence",
@@ -2424,29 +2399,6 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition [engine:record of this payment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Desecration Demon",
-          "oracle_id": "ef75be00-1a88-47a1-a1ae-fe2c9881a798"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
       "semantic_fragments": [
         "ability:activated"
@@ -2468,7 +2420,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosencolorsof at abilities[{number}].body.instructions[{number}].operation.amount [engine:number of chosen colors]",
       "semantic_fragments": [
@@ -2491,7 +2443,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:measure of an earlier instruction or payment of this kind]",
       "semantic_fragments": [
@@ -2514,7 +2466,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -2537,7 +2489,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].intervening_if.filter [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -2560,7 +2512,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.filter [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -2583,7 +2535,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.first [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -2606,7 +2558,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.second [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -2629,7 +2581,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2652,7 +2604,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -2678,7 +2630,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2701,36 +2653,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::batchoptionalpayments at abilities[{number}].body.instructions[{number}].operation [engine:optional payments by several players outside damage unless paid]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "condition:unless",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Desecration Demon",
-          "oracle_id": "ef75be00-1a88-47a1-a1ae-fe2c9881a798"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2756,7 +2679,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -2784,7 +2707,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -2812,7 +2735,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]",
       "semantic_fragments": [
@@ -2846,7 +2769,6 @@
       ],
       "ability_clauses": [
         "change::colors at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.changes[{number}] [engine:color word snapshot of a delayed or reflexive trigger]",
-        "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition [engine:record of this payment]",
         "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
         "costpart::move at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that moves a spell]",
         "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
@@ -2867,9 +2789,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
+      "blocked_count": 12,
       "complete_unlock_count": 11,
-      "score": 12319,
+      "score": 12218,
       "blocked_cards": [
         {
           "name": "Azor's Elocutors",
@@ -2880,11 +2802,6 @@
           "name": "Counterflux",
           "oracle_id": "8c983da8-1436-4c06-af9c-91b72cab48c1",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Desecration Demon",
-          "oracle_id": "ef75be00-1a88-47a1-a1ae-fe2c9881a798",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Grave Betrayal",
@@ -2988,53 +2905,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "damagerecipients::objectsandplayers at abilities[{number}] [engine:no static damage change for this recipient]",
-        "operation::batchoptionalpayments at abilities[{number}].body.instructions[{number}].operation [engine:optional payments by several players outside damage unless paid]",
-        "operation::dealdamagefromeach at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:damage from each source other than its power]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 2,
-      "score": 2303,
-      "blocked_cards": [
-        {
-          "name": "Desecration Demon",
-          "oracle_id": "ef75be00-1a88-47a1-a1ae-fe2c9881a798",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Palisade Giant",
-          "oracle_id": "f38fe1e9-8997-4b63-9109-7513034bac88",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rakdos Charm",
-          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Palisade Giant",
-          "oracle_id": "f38fe1e9-8997-4b63-9109-7513034bac88"
-        },
-        {
-          "name": "Rakdos Charm",
-          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "selection:target"
       ],
       "ability_clauses": [
@@ -3069,6 +2939,47 @@
         {
           "name": "Essence Backlash",
           "oracle_id": "f51ed0b4-c144-458e-b97c-618b9e1cf25d"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:damage"
+      ],
+      "ability_clauses": [
+        "damagerecipients::objectsandplayers at abilities[{number}] [engine:no static damage change for this recipient]",
+        "operation::dealdamagefromeach at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:damage from each source other than its power]"
+      ],
+      "likely_primitives": [
+        "EffectPrimitive::DealDamage",
+        "ProposalKind::Damage"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
+      "blocked_cards": [
+        {
+          "name": "Palisade Giant",
+          "oracle_id": "f38fe1e9-8997-4b63-9109-7513034bac88",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Rakdos Charm",
+          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Palisade Giant",
+          "oracle_id": "f38fe1e9-8997-4b63-9109-7513034bac88"
+        },
+        {
+          "name": "Rakdos Charm",
+          "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
         }
       ]
     },

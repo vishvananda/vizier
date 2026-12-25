@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "5977b5a18eab57c9ed8d7d7b29bff9a8c45650714292495ea2db6b00051a5cbb",
+  "compiler_hash": "3f32f68c701949bb62be923567e76d5f1b7117bc882c9fd0b67dd8eaa936a5ae",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -830,7 +830,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:no damage source choice with these operands]",
+          "ability_clause": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:no damage source choice with these operands]",
           "semantic_fragments": [
             "ability:activated",
             "action:damage",
@@ -846,7 +846,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
+          "ability_clause": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
           "semantic_fragments": [
             "ability:activated",
             "action:damage",
@@ -1674,7 +1674,7 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:no damage source choice with these operands]",
+      "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:no damage source choice with these operands]",
       "semantic_fragments": [
         "ability:activated",
         "action:damage",
@@ -1804,7 +1804,7 @@
     {
       "rank": 20,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
+      "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
         "ability:activated",
         "action:damage",
@@ -2006,7 +2006,7 @@
       ],
       "ability_clauses": [
         "objectref::damage at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:an object of this damage event at its observer]",
-        "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:no damage source choice with these operands]"
+        "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:no damage source choice with these operands]"
       ],
       "likely_primitives": [
         "EffectPrimitive::DealDamage",
@@ -2108,7 +2108,7 @@
         "replacement:prevention"
       ],
       "ability_clauses": [
-        "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]"
+        "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]"
       ],
       "likely_primitives": [
         "ActionKind::CreatePreventionShield",

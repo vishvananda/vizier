@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "5977b5a18eab57c9ed8d7d7b29bff9a8c45650714292495ea2db6b00051a5cbb",
+  "compiler_hash": "3f32f68c701949bb62be923567e76d5f1b7117bc882c9fd0b67dd8eaa936a5ae",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -214,7 +214,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::firstwilling at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
+          "ability_clause": "playerref::bound at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1214,7 +1214,7 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::firstwilling at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
+      "normalized_template": "playerref::bound at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1378,7 +1378,7 @@
       ],
       "ability_clauses": [
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
-        "playerref::firstwilling at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
+        "playerref::bound at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
         "program at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of an inspected card after a payment]",
         "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
         "replacementevent::object at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of leaving the battlefield]",

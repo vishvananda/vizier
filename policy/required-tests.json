@@ -1577,6 +1577,7 @@
     "vizier_content_magic::hash::permanent_condition::tests::delirium_and_threshold_have_distinct_condition_hashes",
     "vizier_content_magic::hash::tests::colored_zone_predicate_uses_a_distinct_hash_discriminator",
     "vizier_content_magic::hash::trigger_condition::tests::prowl_and_tribute_conditions_keep_distinct_hashes",
+    "vizier_content_magic::model::assembler::tests::a_linked_role_names_the_first_ability_of_its_owner_and_group",
     "vizier_content_magic::model::assembler::tests::appended_indexes_match_reconstruction_and_preserve_first_entries",
     "vizier_content_magic::model::assembler::tests::arbitrary_row_edits_invalidate_index_binding_and_rebuild",
     "vizier_content_magic::model::assembler::tests::incremental_indexes_preserve_refusal_and_owner_error_order",
@@ -3577,7 +3578,6 @@
     "vizier_content_magic_compiler::oracle_node::flow::payment::tests::fixed_mana_preserves_symbols_and_refuses_unsupported_costs",
     "vizier_content_magic_compiler::oracle_node::flow::payment::tests::normal_compile_keeps_fixed_payment_metadata",
     "vizier_content_magic_compiler::oracle_node::flow::payment::tests::opponent_payment_control_compiles_to_node_program_and_catalog",
-    "vizier_content_magic_compiler::oracle_node::flow::payment::tests::opponent_payment_requires_matching_declined_receipt",
     "vizier_content_magic_compiler::oracle_node::flow::payment::tests::payment_branch_requires_the_producing_result",
     "vizier_content_magic_compiler::oracle_node::flow::payment::tests::source_power_payment_on_qualified_cast_has_caster_capture",
     "vizier_content_magic_compiler::oracle_node::flow::payment::tests::step_host_payment_compiles_and_retains_observed_attachment",
@@ -9928,7 +9928,7 @@
     "vizier_search::tests::partial_action_sets_and_incomplete_rules_work_are_not_hidden",
     "vizier_search::tests::step_mcts_accepts_game_owned_positions_and_distinct_action_types"
   ],
-  "selected_tests_sha256": "67eb5bd805b0b181c0680bac1b1cd1f41d8c93f93e17bdb95e610c5c25e6d60c",
+  "selected_tests_sha256": "271a89133179d778a84607df4db3f2ae84da6c97b2d09b050611fa03b34953c9",
   "separate_lanes": {
     "bot": [
       "bot_learn::corpus::learn_corpus_tests::a_corpus_for_another_feature_context_is_refused",

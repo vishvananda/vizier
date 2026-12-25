@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "5977b5a18eab57c9ed8d7d7b29bff9a8c45650714292495ea2db6b00051a5cbb",
+  "compiler_hash": "3f32f68c701949bb62be923567e76d5f1b7117bc882c9fd0b67dd8eaa936a5ae",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -1173,24 +1173,12 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::anyzone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:cards in every zone]",
+          "ability_clause": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
           "semantic_fragments": [
             "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::eachplayer at abilities[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
-          "semantic_fragments": [
-            "ability:activated",
-            "scope:each-player"
-          ],
-          "likely_primitives": [
-            "SelectorKind::PlayersInTurnOrder"
-          ],
-          "provisional_route": "A"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -2110,6 +2098,38 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1195,
+      "blocked_cards": [
+        {
+          "name": "Consuming Aberration",
+          "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e"
+        },
+        {
+          "name": "Mind Grind",
+          "oracle_id": "8965ca34-5ea2-4797-9093-5a8ee02bfa43"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Consuming Aberration",
+          "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e"
+        }
+      ]
+    },
+    {
+      "rank": 2,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:greatest number that one player discarded]",
       "semantic_fragments": [
         "ability:activated",
@@ -2141,7 +2161,7 @@
       ]
     },
     {
-      "rank": 2,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -2165,34 +2185,6 @@
         {
           "name": "Sepulchral Primordial",
           "oracle_id": "480454a0-fb10-432b-a963-8b0c0ffc6680"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Consuming Aberration",
-          "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Consuming Aberration",
-          "oracle_id": "9b55fb72-237d-4935-b645-8ebc6eb4140e"
         }
       ]
     },
@@ -2789,29 +2781,6 @@
     {
       "rank": 26,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::anyzone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:cards in every zone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Mind Grind",
-          "oracle_id": "8965ca34-5ea2-4797-9093-5a8ee02bfa43"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:set read after an instruction of the same resolution]",
       "semantic_fragments": [
         "ability:activated"
@@ -2833,7 +2802,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -2856,7 +2825,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:library move sequence across steps]",
       "semantic_fragments": [
@@ -2879,7 +2848,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:zone order after an earlier instruction of the program]",
       "semantic_fragments": [
@@ -2902,33 +2871,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
-      "semantic_fragments": [
-        "ability:activated",
-        "scope:each-player"
-      ],
-      "likely_primitives": [
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Mind Grind",
-          "oracle_id": "8965ca34-5ea2-4797-9093-5a8ee02bfa43"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::limitx at abilities[{number}].body.instructions[{number}].operation [engine:no limit on an announced x that the body states]",
       "semantic_fragments": [
@@ -2951,7 +2894,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::paidcountersremoved at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -2996,7 +2939,6 @@
         "objectfilter::blockingobject at abilities[{number}].sources.allof[{number}] [engine:side of a block that a departed creature had]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.players.one.ownerof [engine:the object of this event at its observer]",
-        "objectset::anyzone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:cards in every zone]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:set read after an instruction of the same resolution]",
         "objectset::one at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:resolving spell as a member of a set]",
         "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
@@ -3012,8 +2954,8 @@
       "likely_primitives": [],
       "provisional_route": "D",
       "blocked_count": 17,
-      "complete_unlock_count": 15,
-      "score": 16724,
+      "complete_unlock_count": 16,
+      "score": 17723,
       "blocked_cards": [
         {
           "name": "Alms Beast",
@@ -3063,7 +3005,7 @@
         {
           "name": "Mind Grind",
           "oracle_id": "8965ca34-5ea2-4797-9093-5a8ee02bfa43",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Obzedat, Ghost Council",
@@ -3137,6 +3079,10 @@
         {
           "name": "Lazav, Dimir Mastermind",
           "oracle_id": "8027a610-613e-4640-9840-c8778694f312"
+        },
+        {
+          "name": "Mind Grind",
+          "oracle_id": "8965ca34-5ea2-4797-9093-5a8ee02bfa43"
         },
         {
           "name": "Obzedat, Ghost Council",
@@ -3312,31 +3258,6 @@
           "oracle_id": "afeba4d7-b659-4fb1-84dd-27704fbb2621"
         }
       ]
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
-        "scope:each-player"
-      ],
-      "ability_clauses": [
-        "operation::eachplayer at abilities[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]"
-      ],
-      "likely_primitives": [
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Mind Grind",
-          "oracle_id": "8965ca34-5ea2-4797-9093-5a8ee02bfa43",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }
