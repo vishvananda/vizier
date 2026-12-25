@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rules53.mana_next_spell_inside_payment";
+case = "A trigger that the payment of a spell creates sees that spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana", "delayed-trigger", "boundary:recipient-root-order"];
+covers = ["601.2i", "603.7a", "605.3a", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless = 1; };
+  card oracle "566533af-5e67-463f-ac33-dfcf1ec735c9" as $ether { owner = A; controller = A; zone = battlefield; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $spell { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3; }
+}
+
+actions {
+  A cast $spell;
+  A payment spend colorless;
+  A payment activate $ether;
+  A payment commit;
+}
