@@ -98,6 +98,7 @@ pub(super) fn lower(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<N
             optional_resolution: false,
             reads_source: false,
             damage_subject: None,
+            attacker_is_active: false,
         },
         body,
         zones: None,

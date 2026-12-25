@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.events53.your_own_attack_on_an_opponent_brings_the_token";
+case = "Your attack on an opponent is an attack of a player and makes you a token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers"];
+covers = ["508.4", "506.2"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  card oracle "299ff264-c6db-4b48-88fb-ca006cb84f88" as $ellie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bear] at C hold;
+  A pass priority; B pass priority; C pass priority;
+  C block [];
+  A pass priority; B pass priority; C pass priority;
+}

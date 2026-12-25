@@ -50,7 +50,8 @@ pub(super) fn lower(
         | EventPlayer::CaptureOnRead
         | EventPlayer::Requested
         | EventPlayer::Defender(_)
-        | EventPlayer::GroupDefender(_) => None,
+        | EventPlayer::GroupDefender(_)
+        | EventPlayer::GroupAttacked(_) => None,
     };
     let expected = source
         .into_iter()

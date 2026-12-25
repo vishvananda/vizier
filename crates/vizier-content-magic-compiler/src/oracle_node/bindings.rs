@@ -1098,6 +1098,10 @@ pub enum EventPlayer {
     /// The one player that an attack group names and that is attacked: "that
     /// player", also read as the other player of the event (rule 508.5).
     GroupDefender(Option<Register>),
+    /// A declaration of another player, grouped by the attacked player: "that
+    /// player" is the attacking player, who is the active player (rule
+    /// 506.2), and the attacked player is the other player of the event.
+    GroupAttacked(Option<Register>),
     Read(Register),
 }
 

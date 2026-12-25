@@ -611,6 +611,7 @@ fn triggered(
             optional_resolution: false,
             reads_source: false,
             damage_subject: None,
+            attacker_is_active: false,
         },
         body: NodeBody {
             targets,

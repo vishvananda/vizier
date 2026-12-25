@@ -45,6 +45,10 @@ pub(super) fn observes_other_player(spec: &crate::TriggerSpec) -> bool {
 fn stores_other_player(trigger: &super::NodeTrigger) -> bool {
     use crate::{TriggerCapture, TriggerControllerScope, TriggerEventKind};
     let specs = || std::iter::once(&trigger.spec).chain(&trigger.alternatives);
+    // An attack group that keeps the attacked player stores another player.
+    if trigger.attacker_is_active {
+        return true;
+    }
     // An activation always stores its player.
     specs().any(|spec| {
         observes_other_player(spec)

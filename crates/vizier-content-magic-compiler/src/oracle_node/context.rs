@@ -352,6 +352,8 @@ pub struct Lowering<'a> {
     pub(super) event_group: Option<super::event_members::Members>,
     /// A program of that body read them.
     pub(super) event_members_read: bool,
+    /// The triggered ability names the other player of its event.
+    pub(super) names_other_player: bool,
     /// The ability being lowered is the body of a trigger that another
     /// ability creates (rule 603.7), so it is not the ability that the card
     /// prints. It keeps the words of its creator, not those that its source

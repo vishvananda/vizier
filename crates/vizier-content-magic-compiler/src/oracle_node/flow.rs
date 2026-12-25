@@ -2296,6 +2296,7 @@ fn payment(
                     | super::bindings::EventPlayer::ManaRecipient(_)
                     | super::bindings::EventPlayer::Defender(_)
                     | super::bindings::EventPlayer::GroupDefender(_)
+                    | super::bindings::EventPlayer::GroupAttacked(_)
                     | super::bindings::EventPlayer::Read(_) => false,
                 }
                 && matches!(
@@ -2676,6 +2677,7 @@ fn optional_payment(
             | super::bindings::EventPlayer::ManaRecipient(_)
             | super::bindings::EventPlayer::Defender(_)
             | super::bindings::EventPlayer::GroupDefender(_)
+            | super::bindings::EventPlayer::GroupAttacked(_)
             | super::bindings::EventPlayer::Read(_) => return refuse(lowering, "payment payer"),
         }
     } else {

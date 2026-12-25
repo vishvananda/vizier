@@ -878,6 +878,7 @@ fn triggered(trigger: TriggerSpec, reads_source: bool, body: NodeBody) -> NodeAb
             optional_resolution: false,
             reads_source,
             damage_subject: None,
+            attacker_is_active: false,
         },
         body,
         zones: None::<Vec<AbilityZone>>,

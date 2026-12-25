@@ -267,6 +267,7 @@ fn compiled_node(
                 optional_resolution,
                 reads_source: _,
                 damage_subject: _,
+                attacker_is_active: _,
             } = trigger;
             std::iter::once(spec)
                 .chain(alternatives)

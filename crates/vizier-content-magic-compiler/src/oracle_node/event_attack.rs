@@ -1,6 +1,7 @@
 //! An attack is an occurrence for one declared attacker. A whole batch
 //! observes the simultaneous declaration once (rules 508.1 and 508.3).
 
+use oracle_ir_grammar::model::visit::{Visitor, Walk as _};
 use oracle_ir_grammar::model::{ir, mtg_types::CardType};
 use vizier_content_magic::AttackGroupDefenders;
 use vizier_rules::ObjectPredicate;
@@ -337,6 +338,42 @@ pub(super) fn attacker_predicate(
         })
 }
 
+/// Whether the body or the condition of an attack trigger names the other
+/// player of the declaration. Only the group of an attacked player reads this.
+///
+/// Work: one visit of the body and the condition of an attack trigger.
+pub(super) fn names_other_player(
+    event: &ir::EventSpec,
+    intervening_if: Option<&ir::Condition>,
+    body: &ir::Program,
+) -> bool {
+    let occurrence = if let ir::EventSpec::Batch { event, .. } = event {
+        event.as_ref()
+    } else {
+        event
+    };
+    if !matches!(occurrence, ir::EventSpec::Attack { .. }) {
+        return false;
+    }
+    let mut visitor = OtherPlayer { found: false };
+    body.walk(&mut visitor);
+    if let Some(condition) = intervening_if {
+        condition.walk(&mut visitor);
+    }
+    visitor.found
+}
+
+struct OtherPlayer {
+    found: bool,
+}
+
+impl Visitor for OtherPlayer {
+    fn player_ref(&mut self, player: &ir::PlayerRef) -> bool {
+        self.found |= matches!(player, ir::PlayerRef::EventOtherPlayer);
+        !self.found
+    }
+}
+
 /// "Whenever one or more Merfolk you control attack a player": one trigger for
 /// each attacked player or planeswalker (rule 603.2c). "That player" is the
 /// attacker for attacks on the controller and where another player is the
@@ -381,7 +418,15 @@ fn defender_groups(
         by,
         Some(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
     ) || by.is_none() && controlled_by_controller(attackers);
-    let named = if watched == AttackGroupDefenders::Controller || another_player_attacks(by) {
+    // "Attacking that opponent": only the attacked player needs a capture,
+    // since the player who attacks is the active player.
+    let attacked = lowering.names_other_player
+        && watched == AttackGroupDefenders::Opponents
+        && !planeswalkers
+        && another_player_attacks(by);
+    let named = if attacked {
+        Some(crate::TriggerCapture::DefendingPlayer)
+    } else if watched == AttackGroupDefenders::Controller || another_player_attacks(by) {
         Some(crate::TriggerCapture::AttackingPlayer)
     } else {
         // A planeswalker is no player, so "that player or planeswalker" stays
@@ -399,6 +444,7 @@ fn defender_groups(
         defenders: watched,
     });
     let mut trigger = NodeTrigger::single(group, true);
+    trigger.attacker_is_active = attacked;
     trigger.captures = Some(named.into_iter().collect());
     Ok(trigger)
 }

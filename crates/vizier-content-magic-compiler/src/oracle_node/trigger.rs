@@ -39,6 +39,9 @@ pub struct NodeTrigger {
     /// The side of watched damage that the text calls "it": the source of
     /// the damage or the damaged permanent.
     pub(super) damage_subject: Option<ir::DamageSubject>,
+    /// The kept player of an attack group is the attacked one, and "that
+    /// player" is the active player.
+    pub(super) attacker_is_active: bool,
 }
 
 /// A modal trigger announces a mode before it chooses that mode's
@@ -129,6 +132,7 @@ impl NodeTrigger {
             optional_resolution: false,
             reads_source,
             damage_subject: None,
+            attacker_is_active: false,
         }
     }
 
@@ -1393,6 +1397,7 @@ fn alternatives(
         optional_resolution: false,
         reads_source,
         damage_subject,
+        attacker_is_active: false,
     })
 }
 

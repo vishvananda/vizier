@@ -1097,12 +1097,17 @@ fn source_defender(player: &ir::PlayerRef) -> bool {
 /// the player of the event, or the defender of the source's attack.
 pub(super) fn stored_event_player(scope: &Scope, player: &ir::PlayerRef) -> bool {
     match player {
-        ir::PlayerRef::EventSubject => true,
+        // An attack on another player stores only the attacked player.
+        ir::PlayerRef::EventSubject => !matches!(
+            scope.event_player,
+            super::bindings::EventPlayer::GroupAttacked(_)
+        ),
         // The other player of an observed attack is the one attacked.
         ir::PlayerRef::EventOtherPlayer => matches!(
             scope.event_player,
             super::bindings::EventPlayer::Defender(_)
                 | super::bindings::EventPlayer::GroupDefender(_)
+                | super::bindings::EventPlayer::GroupAttacked(_)
         ),
         // A targeting or activation event stores the controller of the
         // spell or ability as its player.

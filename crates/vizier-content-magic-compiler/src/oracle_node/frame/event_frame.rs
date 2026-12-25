@@ -262,7 +262,11 @@ fn trigger_event_player(
     let single = trigger.alternatives.is_empty();
     if attack_group(trigger) {
         if trigger.captures.as_deref() == Some(&[TriggerCapture::DefendingPlayer]) {
-            EventPlayer::GroupDefender(None)
+            if trigger.attacker_is_active {
+                EventPlayer::GroupAttacked(None)
+            } else {
+                EventPlayer::GroupDefender(None)
+            }
         } else if trigger
             .captures
             .as_ref()

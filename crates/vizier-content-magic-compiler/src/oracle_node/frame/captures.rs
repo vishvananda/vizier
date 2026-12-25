@@ -737,7 +737,8 @@ fn check_event_parameters(
         ));
     }
     let event_player = if let super::EventPlayer::Read(player)
-    | super::EventPlayer::GroupDefender(Some(player)) = scope.event_player
+    | super::EventPlayer::GroupDefender(Some(player))
+    | super::EventPlayer::GroupAttacked(Some(player)) = scope.event_player
     {
         Some(player)
     } else {

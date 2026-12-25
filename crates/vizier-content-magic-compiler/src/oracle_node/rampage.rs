@@ -89,6 +89,7 @@ fn group(printed: NodePart, amount: i64) -> NodeAbility {
             optional_resolution: false,
             reads_source: true,
             damage_subject: None,
+            attacker_is_active: false,
         },
         body,
         zones: None,

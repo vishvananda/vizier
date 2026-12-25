@@ -232,13 +232,15 @@ fn finish_event_player(
         | EventPlayer::Requested
         | EventPlayer::EntryActor
         | EventPlayer::Defender(None)
-        | EventPlayer::GroupDefender(None) => {}
+        | EventPlayer::GroupDefender(None)
+        | EventPlayer::GroupAttacked(None) => {}
         EventPlayer::Available | EventPlayer::TurnPlayer | EventPlayer::ManaActivator { .. } => {
             bind_controller(lowering, body)?;
         }
         EventPlayer::Read(player)
         | EventPlayer::Defender(Some(player))
-        | EventPlayer::GroupDefender(Some(player)) => {
+        | EventPlayer::GroupDefender(Some(player))
+        | EventPlayer::GroupAttacked(Some(player)) => {
             if body.observed_permanent == Some(ObservedPermanent::StepHost)
                 && body.payment.as_ref().is_some_and(|payment| {
                     payment.payer == crate::TriggerPlayer::ActivePlayer

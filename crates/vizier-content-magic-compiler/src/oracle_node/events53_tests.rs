@@ -266,3 +266,31 @@ fn a_reflexive_body_reads_the_attacker_and_you() {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
 }
+
+#[test]
+fn a_token_attacks_the_opponent_that_another_player_attacked() {
+    let condition = "Whenever a player attacks one of your opponents,";
+    let text = format!(
+        "{condition} that attacking player creates a tapped 1/1 black Zombie creature token \
+         that's attacking that opponent."
+    );
+    assert_eq!(
+        refusals("Creature — Human", &text),
+        Vec::<String>::new(),
+        "{text}"
+    );
+    // A condition would read the kept player as "that player".
+    let conditional = refusals(
+        "Creature — Human",
+        &format!(
+            "{condition} if that opponent has more life than another of your opponents, that \
+             attacking player draws a card."
+        ),
+    );
+    assert!(
+        conditional
+            .iter()
+            .any(|refusal| refusal.contains("second player of the observed event")),
+        "{conditional:?}"
+    );
+}

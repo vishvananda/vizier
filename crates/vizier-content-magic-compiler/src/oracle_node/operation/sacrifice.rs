@@ -1031,6 +1031,7 @@ fn choose_sacrifice(
             | EventPlayer::EntryActor
             | EventPlayer::Defender(_)
             | EventPlayer::GroupDefender(_)
+            | EventPlayer::GroupAttacked(_)
             | EventPlayer::Read(_) => None,
         }
     } else if matches!(players, ir::PlayerSet::One(ir::PlayerRef::ControllerOf(object))

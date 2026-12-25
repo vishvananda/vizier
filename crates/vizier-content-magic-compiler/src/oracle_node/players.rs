@@ -191,6 +191,7 @@ fn lower_event_subject_player(
             scope.event_player = EventPlayer::Read(register);
             Ok(register)
         }
+        EventPlayer::GroupAttacked(_) => lower_player(lowering, scope, &ir::PlayerRef::Active),
         EventPlayer::Read(register) | EventPlayer::ManaRecipient(register) => Ok(register),
     }
 }
@@ -212,6 +213,13 @@ pub fn lower_player(
             };
             let player = defender.unwrap_or_else(|| scope.emitter.parameter(ValueType::Player));
             scope.event_player = EventPlayer::Defender(Some(player));
+            Ok(player)
+        }
+        ir::PlayerRef::EventOtherPlayer
+            if let EventPlayer::GroupAttacked(attacked) = scope.event_player =>
+        {
+            let player = attacked.unwrap_or_else(|| scope.emitter.parameter(ValueType::Player));
+            scope.event_player = EventPlayer::GroupAttacked(Some(player));
             Ok(player)
         }
         // "The player to your right" (rule 103.1).
