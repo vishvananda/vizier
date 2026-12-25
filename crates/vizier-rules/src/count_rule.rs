@@ -15,6 +15,9 @@ pub enum CountEvent {
     /// The entry of a described permanent, which then enters with more
     /// counters of one kind (rules 122.6a and 614.1c).
     Entry,
+    /// A player would mill cards (rule 701.17a). The players of the rule are
+    /// the players who mill.
+    Mill,
 }
 
 /// What the event becomes. A token of the rule is one that the ability of the
@@ -111,6 +114,7 @@ impl CountRule {
             CountEvent::Counters => 1,
             CountEvent::Tokens => 2,
             CountEvent::Entry => 3,
+            CountEvent::Mill => 4,
         };
         [
             event * 16 + change,
@@ -134,6 +138,7 @@ impl CountRule {
             1 => CountEvent::Counters,
             2 => CountEvent::Tokens,
             3 => CountEvent::Entry,
+            4 => CountEvent::Mill,
             _ => return None,
         };
         // A computed change states a register, not an amount.
@@ -205,6 +210,13 @@ impl CountRule {
                 ) && self.permanents
                     && self.players.is_none()
                     && self.counter.is_some()
+                    && !self.effect_only
+            }
+            CountEvent::Mill => {
+                matches!(self.change, CountChange::Times(_) | CountChange::Plus(_))
+                    && self.players.is_some()
+                    && !self.permanents
+                    && self.counter.is_none()
                     && !self.effect_only
             }
         }

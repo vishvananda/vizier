@@ -128,9 +128,6 @@ fn every_order(
         return Ok(());
     }
     for index in 0..changes.len() {
-        if results.len() > 1 {
-            break;
-        }
         let mut rest = changes.to_vec();
         let change = rest.remove(index);
         every_order(changed(amount, change)?, &rest, results)?;
@@ -186,6 +183,51 @@ fn stands(
         }
         (CountPlayers::You | CountPlayers::Opponents | CountPlayers::Team, None) => false,
     }
+}
+
+/// The number of cards that `player` mills when a mill of `count` cards
+/// would happen (rules 614.1a, 616.1 and 701.17a). Where two orders of the
+/// rules give different numbers, the player who mills orders them, and takes
+/// the order that mills the fewest. One gathering for each mill.
+pub(in crate::game) fn milled_number(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    count: i64,
+) -> Result<i64, EngineFault> {
+    if count <= 0 || !query.pack.has_count_rules() {
+        return Ok(count);
+    }
+    let changes: Vec<_> = CountRules::gather(query)?
+        .rules
+        .iter()
+        .filter(|rule| {
+            rule.event == CountEvent::Mill
+                && rule
+                    .players
+                    .is_some_and(|set| stands(query, set, rule.controller, Some(player)))
+        })
+        .map(|rule| rule.change)
+        .collect();
+    if changes.is_empty() {
+        return Ok(count);
+    }
+    if changes.len() > MAXIMUM_PERMUTED_RULES {
+        return changes.iter().copied().try_fold(count, changed);
+    }
+    let mut results = BTreeSet::new();
+    every_order(count, &changes, &mut results)?;
+    results.pop_first().ok_or(EngineFault::ProgramEvaluation)
+}
+
+/// The size of the top window that a mill of `count` cards takes.
+pub(in crate::game) fn milled_cards(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    count: usize,
+) -> Result<usize, EngineFault> {
+    let asked = i64::try_from(count).map_err(|_| EngineFault::ProgramEvaluation)?;
+    usize::try_from(milled_number(query, player, asked)?)
+        .map_err(|_| EngineFault::ProgramEvaluation)
 }
 
 /// The change with the computed number of the rule. A negative number adds

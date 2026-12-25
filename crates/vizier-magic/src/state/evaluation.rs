@@ -438,8 +438,9 @@ pub struct LibraryMillWalk {
 impl LibraryMillWalk {
     #[must_use]
     pub fn valid_progress(self) -> bool {
+        // A rule that replaces the number of one mill can put more cards
+        // there than the maximum (rule 701.17a).
         self.maximum_arrivals > 0
-            && self.arrivals <= self.maximum_arrivals
             && u64::try_from(self.arrivals).is_ok_and(|arrivals| arrivals <= self.visits)
             && (self.arrivals > 0 || self.creature.is_none())
     }

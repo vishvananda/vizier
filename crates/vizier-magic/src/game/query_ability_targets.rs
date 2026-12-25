@@ -532,6 +532,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         }
     }
 
+    fn milled_number(&self, player: PlayerId, count: i64) -> Option<i64> {
+        RuntimeQueries::milled_number(&self.query, player, count)
+    }
+
     fn region(&self, kind: RegionKind, owner: Option<PlayerId>) -> Option<ObjectLocation> {
         RuntimeQueries::region(&self.query, kind, owner)
     }

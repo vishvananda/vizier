@@ -790,9 +790,16 @@ fn evaluate_region_selection(
                 .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?;
             Ok(RuntimeValue::ObjectSet(bounded(objects, maximum)?))
         }
-        (SelectorKind::TopObjectsInRegion, [region, count]) => {
+        (SelectorKind::TopObjectsInRegion, [region, count, miller @ ..]) => {
             let region = region_value(registers, region.index)?;
-            let count_value = int_value(registers, count.index)?;
+            let mut count_value = int_value(registers, count.index)?;
+            // A mill asks the rules that replace its number.
+            if let [miller] = miller {
+                let player = player_value(registers, miller.index)?;
+                count_value = queries
+                    .milled_number(player, count_value)
+                    .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?;
+            }
             let count = usize::try_from(count_value)
                 .map_err(|_| EvaluationError::InvalidActionCount(count_value))?;
             let objects = queries

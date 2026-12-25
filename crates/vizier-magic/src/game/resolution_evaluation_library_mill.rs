@@ -94,7 +94,7 @@ pub(super) fn charged(evaluation: &ProgramEvaluation) -> u64 {
 }
 
 fn stopped(request: LibraryMillWalk) -> bool {
-    request.creature.is_some() || request.arrivals == request.maximum_arrivals
+    request.creature.is_some() || request.arrivals >= request.maximum_arrivals
 }
 
 fn observe_arrival(
@@ -125,22 +125,31 @@ pub(super) fn step(
     };
     let query = view.rules_query();
     let library = query.location(ZoneKind::Library, Some(request.player));
-    let Some(card) = query
+    // "Mills a card" can be replaced by a mill of more cards.
+    let window = crate::game::counted_replacement::milled_cards(query, request.player, 1)?;
+    let cards: Vec<_> = query
         .objects_in(library)
-        .last()
+        .iter()
+        .rev()
+        .take(if stopped(*request) { 0 } else { window })
         .copied()
-        .filter(|_| !stopped(*request))
-    else {
+        .collect();
+    if cards.is_empty() {
         return finish(view, object, context, evaluation, cause, available);
-    };
+    }
     if available == 0 {
         return Ok(yield_work(view, 1));
     }
     let graveyard = query.location(ZoneKind::Graveyard, Some(request.player));
-    let movement = zone_move::plan(query, &TargetRef::Object(card), graveyard, request.player)?
-        .ok_or(INVALID)?;
+    let movements = cards
+        .iter()
+        .map(|card| {
+            zone_move::plan(query, &TargetRef::Object(*card), graveyard, request.player)?
+                .ok_or(INVALID)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
     let mut plan = resolution_prefix(view, object);
-    plan.before_zone_change_batches.push(vec![movement]);
+    plan.before_zone_change_batches.push(movements);
     let (state, initial, events) = stage_prepared(view, object, cause, plan)?;
     let after = view.query_environment().query(&state);
     // The supported library departures all remove an object. A replacement
@@ -148,11 +157,13 @@ pub(super) fn step(
     if after.objects_in(library).len() >= query.objects_in(library).len() {
         return Err(EngineFault::InvalidResolutionEffect);
     }
-    let origins = [card];
-    let arrival = zone_move::committed_arrivals(&events, &origins, graveyard)
-        .next()
-        .map(|(_, arrival)| arrival);
-    observe_arrival(after, request, arrival)?;
+    for card in &cards {
+        let origin = std::slice::from_ref(card);
+        let arrival = zone_move::committed_arrivals(&events, origin, graveyard)
+            .next()
+            .map(|(_, arrival)| arrival);
+        observe_arrival(after, request, arrival)?;
+    }
     Ok(Step {
         state,
         initial,
@@ -412,9 +423,11 @@ fn validate_arrivals(
     let mut tops = starting_objects.iter().rev();
     for event in &work.events {
         if let MagicEventKind::ZoneChanged(batch) = &event.kind {
+            if stopped(*expected) {
+                return Err(INVALID);
+            }
             for transition in &batch.transitions {
                 if transition.from.location != library
-                    || stopped(*expected)
                     || tops.next() != Some(&transition.old_object)
                 {
                     return Err(INVALID);
@@ -468,12 +481,13 @@ fn committed_entry(
         .ok_or(INVALID)?;
     for event in &batch.events {
         if let MagicEventKind::ZoneChanged(batch) = &event.kind {
+            let mill_stopped = stopped(expected);
             for transition in batch
                 .transitions
                 .iter()
                 .filter(|transition| transition.from.location == library)
             {
-                if stopped(expected)
+                if mill_stopped
                     || event.provenance.source != RulesSource::Object(ObjectReference::Live(stack))
                 {
                     return Err(INVALID);

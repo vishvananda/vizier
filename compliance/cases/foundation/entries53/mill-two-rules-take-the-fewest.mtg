@@ -1,0 +1,37 @@
+compliance = 5;
+id = "foundation.entries53.mill_two_rules_take_the_fewest";
+case = "With both rules the player who mills adds four after the factor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "mill"];
+covers = ["616.1", "701.17a"];
+
+state {
+  mana A = { blue: 1 };
+  card oracle "274b999f-f193-48fd-9a4a-0fdaf535e6c3" as $bruvac { owner = A; zone = battlefield; }
+  card oracle "f8d2a94f-7be1-4b17-8556-398dde531360" as $crystal { owner = A; zone = battlefield; }
+  card oracle "446a9d7e-9c1a-4e83-8342-2ed5acae2eed" as $scour { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c0;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c5;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c6;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c7;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c8;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c9;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c10;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c11;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c12;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c13;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c14;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c15;
+  }
+}
+
+actions {
+  A cast $scour choosing { target_group 1 = [B]; };
+}

@@ -196,11 +196,12 @@ pub(super) fn mutations(
     {
         return Err(EngineFault::InvalidInFlightSource);
     }
+    let milled = crate::game::counted_replacement::milled_cards(query, player, count)?;
     let mill = library
         .iter()
         .rev()
         .skip(consumed)
-        .take(count)
+        .take(milled)
         .map(|card| {
             ZoneChangeRequest::move_to(
                 *card,

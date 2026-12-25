@@ -824,6 +824,11 @@ pub(in crate::game) trait RuntimeQueries {
     fn permanent_casting_mana(&self, _selector: i64) -> Option<i64> {
         None
     }
+    /// The number that `player` mills when a mill of `count` cards would
+    /// happen.
+    fn milled_number(&self, _player: PlayerId, _count: i64) -> Option<i64> {
+        None
+    }
     fn ability_resolutions_this_turn(&self) -> Option<i64> {
         None
     }

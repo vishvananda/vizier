@@ -59,6 +59,20 @@ pub(super) fn verify_inputs(
         require_inputs(inputs, &[ValueType::Int], registers)?;
     } else if kind == SelectorKind::SpentManaSources && !inputs.is_empty() {
         require_inputs(inputs, &[ValueType::Int], registers)?;
+    } else if kind == SelectorKind::TopObjectsInRegion && inputs.len() == 3 {
+        // A mill names the player who mills (rule 701.17a).
+        require_inputs(
+            inputs,
+            &[ValueType::Region, ValueType::Int, ValueType::Player],
+            registers,
+        )?;
+    } else if kind == SelectorKind::TopLibraryCardsOfPlayers && inputs.len() == 3 {
+        // The third operand states that each player mills the cards.
+        require_inputs(
+            inputs,
+            &[ValueType::PlayerSet, ValueType::Int, ValueType::Int],
+            registers,
+        )?;
     } else if kind == SelectorKind::ObjectsInSetByCardNames {
         verify_card_names(inputs, registers)?;
     } else if kind == SelectorKind::ObjectsInSetByManaValue {

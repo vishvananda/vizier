@@ -390,6 +390,10 @@ fn finish_mill(
     ) else {
         return super::command::faulted(EngineFault::AbilityDefinition);
     };
+    let Ok(count) = crate::game::counted_replacement::milled_cards(query, payment.player, count)
+    else {
+        return super::command::faulted(EngineFault::ProgramEvaluation);
+    };
     let requests = query
         .objects_in(library)
         .iter()

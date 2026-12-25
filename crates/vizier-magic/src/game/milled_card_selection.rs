@@ -41,13 +41,9 @@ impl MillSelectionBatch {
         {
             let library = query.location(ZoneKind::Library, Some(player));
             let graveyard = query.location(ZoneKind::Graveyard, Some(player));
-            for object in query
-                .objects_in(library)
-                .iter()
-                .rev()
-                .copied()
-                .take(usize::from(count))
-            {
+            let window =
+                crate::game::counted_replacement::milled_cards(query, player, usize::from(count))?;
+            for object in query.objects_in(library).iter().rev().copied().take(window) {
                 if origins.insert(object, library).is_some()
                     || moves.len() == usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
                 {
@@ -336,14 +332,18 @@ pub(super) fn committed(engine: &MagicEngine) -> Result<Option<CommittedMill>, E
         .ok_or(INVALID)?;
     let count = usize::from(vizier_rules::milled_creature_action::decode(program).ok_or(INVALID)?);
     let source = RulesSource::Object(ObjectReference::Live(stack));
-    let libraries: BTreeSet<_> = query
+    // Each library with the number of cards that its owner mills.
+    let libraries = query
         .active_game()
         .players
         .keys()
         .copied()
         .filter(|player| query.player_is_playing(*player))
-        .map(|player| query.location(ZoneKind::Library, Some(player)))
-        .collect();
+        .map(|player| {
+            let window = crate::game::counted_replacement::milled_cards(query, player, count)?;
+            Ok((query.location(ZoneKind::Library, Some(player)), window))
+        })
+        .collect::<Result<BTreeMap<_, _>, EngineFault>>()?;
     let batch = engine
         .batches()
         .iter()
@@ -355,7 +355,7 @@ pub(super) fn committed(engine: &MagicEngine) -> Result<Option<CommittedMill>, E
                     event.provenance.source == source
                         && matches!(&event.kind, MagicEventKind::ZoneChanged(batch)
                     if batch.transitions.iter().any(|transition|
-                        libraries.contains(&transition.from.location)))
+                        libraries.contains_key(&transition.from.location)))
                 })
         })
         .ok_or(INVALID)?;
@@ -363,7 +363,7 @@ pub(super) fn committed(engine: &MagicEngine) -> Result<Option<CommittedMill>, E
         event.provenance.source == source
             && matches!(&event.kind, MagicEventKind::ZoneChanged(batch)
                 if batch.transitions.iter().any(|transition|
-                    libraries.contains(&transition.from.location)))
+                    libraries.contains_key(&transition.from.location)))
     });
     let prefix = prefixes.next().ok_or(INVALID)?;
     if prefixes.next().is_some() {
@@ -374,15 +374,17 @@ pub(super) fn committed(engine: &MagicEngine) -> Result<Option<CommittedMill>, E
     let mut visits = BTreeMap::<_, usize>::new();
     for transition in transitions(events) {
         let library = transition.from.location;
-        if !libraries.contains(&library)
-            || origins.insert(transition.old_object, library).is_some()
+        let Some(window) = libraries.get(&library) else {
+            return Err(INVALID);
+        };
+        if origins.insert(transition.old_object, library).is_some()
             || origins.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS)
         {
             return Err(INVALID);
         }
         let seen = visits.entry(library).or_default();
         *seen += 1;
-        if *seen > count {
+        if *seen > *window {
             return Err(INVALID);
         }
     }

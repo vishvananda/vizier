@@ -129,7 +129,12 @@ pub fn lower_replacement(lowering: &mut Lowering, ability: &ir::Ability) -> Lowe
     if matches!(active, ir::ReplacementActive::Battlefield)
         && matches!(
             event,
-            ir::ReplacementEvent::Counters { .. } | ir::ReplacementEvent::Tokens { .. }
+            ir::ReplacementEvent::Counters { .. }
+                | ir::ReplacementEvent::Tokens { .. }
+                | ir::ReplacementEvent::Player {
+                    event: ir::ReplacedPlayerEvent::Mill,
+                    ..
+                }
         )
     {
         return count::lower(lowering, event, body);

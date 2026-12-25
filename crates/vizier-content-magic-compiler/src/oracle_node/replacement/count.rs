@@ -27,6 +27,13 @@ pub(super) fn lower(
     event: &ir::ReplacementEvent,
     body: &ir::Program,
 ) -> Lowered<NodeAbility> {
+    if let ir::ReplacementEvent::Player {
+        event: ir::ReplacedPlayerEvent::Mill,
+        players: recipients,
+    } = event
+    {
+        return milled(lowering, recipients, body);
+    }
     let change = match body.instructions.as_slice() {
         [instruction] => modification(instruction),
         _ => None,
@@ -38,6 +45,49 @@ pub(super) fn lower(
     };
     let rule = lowering.field("event", |lowering| stated(lowering, event, change))?;
     Ok(program(rule))
+}
+
+/// "They mill twice that many cards instead" (rules 614.1a and 701.17a). The
+/// body cancels the mill and then mills the changed number.
+fn milled(
+    lowering: &mut Lowering,
+    recipients: &ir::PlayerSet,
+    body: &ir::Program,
+) -> Lowered<NodeAbility> {
+    let change = if let [cancel, ir::Instruction::Effect { operation, .. }] =
+        body.instructions.as_slice()
+        && matches!(modification(cancel), Some(ir::EventChange::Cancel))
+        && let ir::Operation::Mill {
+            players: ir::PlayerSet::One(ir::PlayerRef::Prior(ir::PriorPlayer::That)),
+            amount,
+        } = operation
+        && let Some(change @ (CountChange::Times(_) | CountChange::Plus(_))) = amount_change(amount)
+    {
+        change
+    } else {
+        return Err(lowering.refuse(
+            "Program",
+            body,
+            NodeCapability::Engine("no mill replacement but a factor or an added number"),
+        ));
+    };
+    let rule = CountRule {
+        event: CountEvent::Mill,
+        change,
+        effect_only: false,
+        by: CountPlayers::Any,
+        players: Some(players(lowering, Some(recipients))?),
+        permanents: false,
+        counter: None,
+    };
+    Ok(program(Stated {
+        rule,
+        scope: Scope::default(),
+        predicate: None,
+        inputs: Vec::new(),
+        tokens: Vec::new(),
+        number: None,
+    }))
 }
 
 /// The same rule as a spell or ability creates it for this turn (rules
@@ -470,6 +520,11 @@ fn number_change(change: &ir::EventChange) -> Option<CountChange> {
     let ir::EventChange::SetAmount(amount) = change else {
         return None;
     };
+    amount_change(amount)
+}
+
+/// The change that `amount` states of the number of the event.
+fn amount_change(amount: &ir::Expr) -> Option<CountChange> {
     if let ir::Expr::Multiply(left, right) = amount {
         return beside(left, right)
             .filter(|factor| *factor > 1)

@@ -38,13 +38,29 @@ pub(in crate::game) fn rebuild(
     Ok(evaluation)
 }
 
+/// Whether `evaluation` waits at the encoding. A prefix that moved fewer
+/// objects than its bound, such as a replaced mill, leaves more work than the
+/// last instruction needs.
+fn expected(
+    engine: &MagicEngine,
+    object: ObjectId,
+    evaluation: &ProgramEvaluation,
+) -> Result<bool, EngineFault> {
+    let mut expected = rebuild(engine, object)?;
+    let left = evaluation.continuation.state.remaining_work;
+    if left >= expected.continuation.state.remaining_work {
+        expected.continuation.state.remaining_work = left;
+    }
+    Ok(expected == *evaluation)
+}
+
 pub(in crate::game) fn pending(engine: &MagicEngine, object: ObjectId) -> bool {
     engine.in_flight.as_ref().is_some_and(|cursor| {
         cursor.subject.object_opt() == Some(object)
             && cursor
                 .evaluation
                 .as_ref()
-                .is_some_and(|evaluation| rebuild(engine, object).as_ref() == Ok(evaluation))
+                .is_some_and(|evaluation| expected(engine, object, evaluation) == Ok(true))
     })
 }
 
@@ -59,7 +75,10 @@ pub(in crate::game) fn validate(
     cursor: &InFlightAction,
 ) -> Result<(), EngineFault> {
     let object = cursor.subject.object();
-    let expected = rebuild(engine, object)?;
+    let waits = match &cursor.evaluation {
+        Some(evaluation) => expected(engine, object, evaluation)?,
+        None => false,
+    };
     let Some(ObjectRole::Spell(spell)) = engine.state.active_object(object).map(|row| &row.role)
     else {
         return Err(EngineFault::InvalidInFlightCursor);
@@ -67,7 +86,7 @@ pub(in crate::game) fn validate(
     let InFlightStage::ObjectChoice { candidates, chosen } = &cursor.stage else {
         return Err(EngineFault::InvalidInFlightChoices);
     };
-    if cursor.evaluation.as_ref() != Some(&expected)
+    if !waits
         || !chosen.is_empty()
         || cursor.decision_player != spell.controller
         || *candidates != crate::game::cipher::candidates(engine.rules_query(), object)?

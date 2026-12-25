@@ -33,17 +33,17 @@ pub(super) fn mill(
     });
     let (visited, count) = (visited?, count?);
     scope.keyword_actions.insert("Mill");
-    let maximum = constant_bound(amount);
     // A later instruction can read the milled cards, so the cards of all
     // players move as one set, each to its owner's graveyard (CR 400.3).
     if matches!(players, ir::PlayerSet::All) && scope.result.is_some_and(|id| id != u32::MAX) {
         let order = players::turn_order(scope);
         let cards = scope.emitter.register(ValueType::ObjectSet);
         scope.emitter.require(Capability::CandidateSelection);
+        let mill = scope.emitter.constant(1);
         scope.emitter.push(Operation::Select {
             out: cards,
             selector: SelectorKind::TopLibraryCardsOfPlayers,
-            inputs: vec![order, count],
+            inputs: vec![order, count, mill],
             maximum: MAXIMUM_BOUNDED_ITEMS,
         });
         let player = scope.controller();
@@ -58,11 +58,11 @@ pub(super) fn mill(
     }
     if let players::Visited::One(player) = visited {
         let [library, graveyard] = regions.expect("one library");
-        let cards = objects::top_cards(scope, library, count, maximum);
+        let cards = milled_top(scope, library, count, player);
         return movement::move_batch(
             lowering,
             scope,
-            objects::Objects::Set(cards, maximum),
+            objects::Objects::Set(cards, MAXIMUM_BOUNDED_ITEMS),
             graveyard,
             player,
         );
@@ -74,7 +74,7 @@ pub(super) fn mill(
         players::Timing::Simultaneous,
         |scope, player| {
             let [library, graveyard] = mill_regions(scope, player);
-            let cards = objects::top_cards(scope, library, count, maximum);
+            let cards = milled_top(scope, library, count, player);
             let item = scope.emitter.register(ValueType::Object);
             scope.emitter.open_block();
             let card = objects::as_target(scope, item);
@@ -86,7 +86,7 @@ pub(super) fn mill(
             scope.emitter.push(Operation::ForEach {
                 collection: cards,
                 item,
-                maximum,
+                maximum: MAXIMUM_BOUNDED_ITEMS,
                 authority: vizier_rules::IterationAuthority::FiniteCollection,
                 operations,
             });
@@ -100,13 +100,16 @@ fn mill_regions(scope: &mut Scope, player: Register) -> [Register; 2] {
         .map(|kind| movement::resolve_region(scope, kind, Some(player)))
 }
 
-/// The selection bound of a count: the constant itself, or the IR limit.
-fn constant_bound(amount: &ir::Expr) -> u16 {
-    let ir::Expr::Constant(value) = amount else {
-        return MAXIMUM_BOUNDED_ITEMS;
-    };
-    u16::try_from(*value)
-        .ok()
-        .filter(|value| (1..=MAXIMUM_BOUNDED_ITEMS).contains(value))
-        .unwrap_or(MAXIMUM_BOUNDED_ITEMS)
+/// The top cards that `player` mills. The engine asks the rules that replace
+/// the number (rule 701.17a), so the selection has no bound of the count.
+fn milled_top(scope: &mut Scope, library: Register, count: Register, player: Register) -> Register {
+    scope.emitter.require(Capability::CandidateSelection);
+    let cards = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.push(Operation::Select {
+        out: cards,
+        selector: SelectorKind::TopObjectsInRegion,
+        inputs: vec![library, count, player],
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    cards
 }

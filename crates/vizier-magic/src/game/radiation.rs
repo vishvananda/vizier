@@ -157,6 +157,7 @@ fn resolution(
     let counters = count(query, player);
     let library = query.objects_in(query.location(ZoneKind::Library, Some(player)));
     let amount = usize::try_from(counters.get()).unwrap_or(0);
+    let amount = crate::game::counted_replacement::milled_cards(query, player, amount)?;
     let land = query.pack.catalog().registries.card_types.id_for("Land");
     let mut nonland = 0_i64;
     let mut mill = Vec::new();
@@ -183,8 +184,10 @@ fn resolution(
             .extend(super::effect_creation::life_change_mutation(
                 query, player, -nonland,
             )?);
+        // A replaced mill can mill more nonland cards than the player has
+        // counters to remove.
         let after = counters
-            .checked_sub(GameInt::new(nonland))
+            .checked_sub(GameInt::new(nonland).min(counters))
             .map_err(|_| EngineFault::ProgramEvaluation)?;
         plan.after.push(MagicEventKind::PlayerCounterChanged {
             game: query.address().game,
