@@ -62,3 +62,23 @@ fn a_damage_effect_keeps_the_value_that_its_sources_read() {
                       opponent controls.";
     assert!(compiles("Instant", recipients).is_err());
 }
+
+/// The body of a prevention on a chosen source reads the color of that source
+/// (rule 615.5). A reflexive trigger in that place is refused.
+#[test]
+fn a_rider_reads_the_color_of_the_prevented_source() {
+    for text in [
+        "The next time a source of your choice would deal damage to any target this turn, \
+         prevent that damage. If damage from a red source is prevented this way, Node Probe deals \
+         that much damage to the source's controller.",
+        "The next time a source of your choice would deal damage to you and/or creatures you \
+         control this turn, prevent that damage. If damage from a black source is prevented \
+         this way, you gain that much life.",
+    ] {
+        compiles("Instant", text).unwrap();
+    }
+    let reflexive = "Prevent all damage that would be dealt to you this turn by a source of \
+                     your choice. Whenever damage from a black or red source is prevented this \
+                     way this turn, you gain that much life.";
+    assert!(compiles("Instant", reflexive).is_err());
+}

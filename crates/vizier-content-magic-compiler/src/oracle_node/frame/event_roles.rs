@@ -110,16 +110,16 @@ impl Bound {
 pub(super) fn finish(
     lowering: &mut Lowering,
     program: &ir::Program,
-    bound: Bound,
+    (bound, spell): (Bound, bool),
     body: &mut NodeBody,
 ) -> Lowered<()> {
-    // The body runs for the ability, which the engine resolves without its
-    // targets.
+    // The body runs for the ability without its targets. A spell does so;
+    // the body of a triggered ability with targets would ask for them again.
     let names_target = body
         .effect_body
         .as_ref()
         .is_some_and(|rider| rider.rider_target.is_some());
-    if body.effect_body.is_some() && !body.targets.is_empty() && !names_target {
+    if body.effect_body.is_some() && !body.targets.is_empty() && !names_target && !spell {
         return Err(lowering.refuse(
             "Program",
             program,

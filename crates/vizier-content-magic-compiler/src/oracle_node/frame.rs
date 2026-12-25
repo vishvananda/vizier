@@ -2747,7 +2747,8 @@ fn lower_frame_once(
         scope.event_subject_read,
         scope.observed_permanent,
     );
-    event_roles::finish(lowering, program, event, &mut body)?;
+    let spell = matches!(frame, Frame::Spell);
+    event_roles::finish(lowering, program, (event, spell), &mut body)?;
     Ok(body)
 }
 
