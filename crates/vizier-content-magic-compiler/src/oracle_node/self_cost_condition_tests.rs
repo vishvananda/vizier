@@ -73,17 +73,39 @@ fn a_conditional_reduction_of_colored_mana_keeps_the_color() {
     );
 }
 
+/// The spell is on the stack as its cost is determined (rule 601.2a), so a
+/// count of the cards in the zone it was cast from leaves it out.
+#[test]
+fn a_count_of_cards_in_the_graveyard_leaves_the_spell_out() {
+    let units = [0, 1, 0, 0, 0];
+    for (cost, generic, colored) in [
+        ("{2}", 2, None),
+        (
+            "{U}",
+            0,
+            Some(vizier_content_magic::ColoredCostReduction {
+                units,
+                spills_into_generic: true,
+            }),
+        ),
+    ] {
+        assert_modifier(
+            &format!(
+                "This spell costs {cost} less to cast if you have nine or more cards in your graveyard.\nDraw a card."
+            ),
+            &StaticCostModifier::SelfSpellReductionIfCondition { generic, colored },
+        );
+    }
+}
+
 #[test]
 fn inexact_amounts_and_conditions_refuse() {
     let rules = crate::default_ruleset().unwrap();
     for text in [
         "This spell costs {X} less to cast if you control a creature with flying.\nDraw a card.",
-        // The count of cards reads the spell itself.
-        "This spell costs {U} less to cast if you have nine or more cards in your graveyard.\nDraw a card.",
         "This spell costs {2} more to cast if you control a creature with flying.\nDraw a card.",
-        // The spell is a sorcery card that can be cast from either zone.
+        // The number of hidden cards of one kind is not public.
         "This spell costs {2} less to cast if there are no sorcery cards in your hand.\nDraw a card.",
-        "This spell costs {2} less to cast if you have nine or more cards in your graveyard.\nDraw a card.",
     ] {
         let (path, result) = crate::OracleGrammarCompiler::shared()
             .unwrap()

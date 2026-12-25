@@ -95,7 +95,7 @@ fn exchange_life_refuses_an_unbound_player() {
     scope.resolution = super::super::bindings::Resolution::Triggered;
     assert!(lower_operation(&mut Lowering::default(), &mut scope, &operation).is_ok());
     let other = ir::Operation::TowardPlayer {
-        action: ir::PlayerPairAction::Heist,
+        action: ir::PlayerPairAction::ControlNextTurn,
         actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
         player: ir::PlayerRef::AbilityController,
     };

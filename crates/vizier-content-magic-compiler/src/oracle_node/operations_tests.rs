@@ -237,7 +237,7 @@ fn damage_from_each_to_its_own_controller_stays_refused() {
     refused_for(
         "Instant",
         "Each creature deals 1 damage to its controller.",
-        "damage from each source other than its power",
+        "each affected object as an operand",
     );
 }
 
