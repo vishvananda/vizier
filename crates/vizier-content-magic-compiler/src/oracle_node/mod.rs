@@ -72,7 +72,6 @@ mod casting_grant;
 #[cfg(test)]
 mod casts_tests;
 mod chance;
-mod heist;
 #[cfg(test)]
 mod changes_tests;
 mod characteristic_changes;
@@ -182,6 +181,7 @@ mod forms52_tests;
 mod granted_static;
 #[cfg(test)]
 mod hand_symbols_tests;
+mod heist;
 mod joint_step;
 mod keyword_gains;
 pub(crate) mod land_mana;
