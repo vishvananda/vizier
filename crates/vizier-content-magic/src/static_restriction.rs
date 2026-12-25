@@ -384,6 +384,10 @@ pub enum StaticRestriction {
     IncreaseLifeGain {
         amount: i64,
     },
+    /// A life gain of the controller is that many times as large.
+    MultiplyLifeGain {
+        factor: i64,
+    },
     OptionalSkipDrawStepGainLife {
         life: i64,
     },

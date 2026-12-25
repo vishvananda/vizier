@@ -1,4 +1,4 @@
-//! Magic's active-source and controller qualification for additive life gains.
+//! Magic's active-source and controller qualification for larger life gains.
 use super::{EngineFault, query::RulesQuery};
 use crate::state::{ObjectRole, ZoneKind};
 use vizier_content_magic::StaticRestriction;
@@ -13,6 +13,7 @@ pub(super) fn amount(
         return Ok(amount);
     }
     let mut increases = Vec::new();
+    let mut factors = Vec::new();
     for source in query.objects_in(query.location(ZoneKind::Battlefield, None)) {
         let Some(object) = query.object(*source) else {
             continue;
@@ -38,11 +39,20 @@ pub(super) fn amount(
                 if let StaticRestriction::IncreaseLifeGain { amount } = restriction {
                     increases.push(*amount);
                 }
+                if let StaticRestriction::MultiplyLifeGain { factor } = restriction {
+                    factors.push(*factor);
+                }
             }
         }
     }
-    vizier_engine::life_gain::increase_life_gain(amount, increases)
-        .map_err(|_| EngineFault::LifeOverflow)
+    let increased = vizier_engine::life_gain::increase_life_gain(amount, increases)
+        .map_err(|_| EngineFault::LifeOverflow)?;
+    // The affected player orders the replacements (rule 616.1). The order that
+    // gives the most is taken, as for counters and tokens: additions first.
+    factors
+        .into_iter()
+        .try_fold(increased, i64::checked_mul)
+        .ok_or(EngineFault::LifeOverflow)
 }
 
 #[cfg(test)]

@@ -1438,6 +1438,16 @@ fn render_evasion_restriction(
         StaticRestriction::IncreaseLifeGain { amount } => Ok(vec![RulesTextToken::Text(format!(
             "If you would gain life, you gain that much life plus {amount} instead."
         ))]),
+        StaticRestriction::MultiplyLifeGain { factor } => {
+            let times = if factor == 2 {
+                "twice".to_owned()
+            } else {
+                format!("{factor} times")
+            };
+            Ok(vec![RulesTextToken::Text(format!(
+                "If you would gain life, you gain {times} that much life instead."
+            ))])
+        }
         StaticRestriction::OptionalSkipDrawStepGainLife { life } => Ok(vec![
             RulesTextToken::Text(format!(
                 "If you would begin your draw step, you may skip that step instead. If you do, you gain {life} life."

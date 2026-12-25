@@ -369,6 +369,7 @@ fn restriction_place(
         | R::ReplaceDrawWithRevealTopCreature
         | R::RevealedDrawDeniableForLife { .. } => Err("guarded turn or draw rule"),
         R::IncreaseLifeGain { .. }
+        | R::MultiplyLifeGain { .. }
         | R::CantLoseForLifeTotal
         | R::PlayersCantGainLife
         | R::ReplaceLifeGainWithDraw => Err("guarded life rule"),

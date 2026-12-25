@@ -362,6 +362,7 @@ fn backlog_action_and_restriction_tags_remain_stable() {
         (RestrictionKind::CantBeBlockedByLowerPower, 122),
         (RestrictionKind::PlayLandsFromGraveyard, 128),
         (RestrictionKind::IncreaseLifeGain, 130),
+        (RestrictionKind::MultiplyLifeGain, 243),
     ] {
         assert_eq!(kind.tag(), tag);
         assert_eq!(RestrictionKind::from_tag(tag), Some(kind));
@@ -677,6 +678,7 @@ fn integrated_foundation_restrictions_have_distinct_stable_tags() {
         (RestrictionKind::FlashWithCleanupSacrifice, 127),
         (RestrictionKind::PlayLandsFromGraveyard, 128),
         (RestrictionKind::IncreaseLifeGain, 130),
+        (RestrictionKind::MultiplyLifeGain, 243),
         (RestrictionKind::ProtectionFromArtifacts, 114),
         (RestrictionKind::ProtectionFromInstants, 144),
         (RestrictionKind::SelfSpellCostReductionByCount, 159),

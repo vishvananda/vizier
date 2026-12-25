@@ -362,6 +362,7 @@ impl MagicEngine {
                         .controller(restriction.source)
                         .is_some_and(|controller| controller != owner),
                     StaticRestriction::IncreaseLifeGain { .. }
+                    | StaticRestriction::MultiplyLifeGain { .. }
                     | StaticRestriction::Dredge { .. }
                     | StaticRestriction::TapPowerBonus { .. }
                     | StaticRestriction::AdditionalBlockCapacity { .. }
@@ -734,6 +735,7 @@ impl MagicEngine {
                 | StaticRestriction::PlayersTopCardsRevealed
                 | StaticRestriction::RevealedDrawDeniableForLife { .. }
                 | StaticRestriction::IncreaseLifeGain { .. }
+                | StaticRestriction::MultiplyLifeGain { .. }
                 | StaticRestriction::Dredge { .. }
                 | StaticRestriction::DamageSourceColorOverride { .. }
                 | StaticRestriction::AuraSacrificeForIndestructible

@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.events34.lifelink_gain_is_doubled";
+case = "The life that lifelink gives is doubled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34", "life-gain-replacement"];
+covers = ["614.1a", "702.15b"];
+
+state {
+  card oracle "2abe9303-d498-4aad-b6b2-8b5064bd2ffd" as $faithmender { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$faithmender] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+}

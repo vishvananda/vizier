@@ -153,7 +153,7 @@ pub(super) fn lower(
     // The restriction replaces one original gain for its recipient. Interpret
     // each instruction in order and refuse any additional observable work.
     let mut cancelled = false;
-    let mut increase = None;
+    let mut change = None;
     for instruction in &body.instructions {
         if let ir::Instruction::Effect { operation, .. } = instruction {
             if matches!(
@@ -162,7 +162,7 @@ pub(super) fn lower(
                     change: ir::EventChange::Cancel
                 }
             ) && !cancelled
-                && increase.is_none()
+                && change.is_none()
             {
                 cancelled = true;
                 continue;
@@ -172,29 +172,44 @@ pub(super) fn lower(
                 amount,
             } = operation
                 && cancelled
-                && increase.is_none()
+                && change.is_none()
                 && players::is_controller_or_event_subject(recipient)
-                && let Some(amount) = values::event_amount_increase(amount)
+                && let Some(replaced) = gain_change(amount)
             {
-                increase = Some(amount);
+                change = Some(replaced);
+                continue;
+            }
+            // "You gain twice that much life instead" can change the
+            // amount of the gain itself.
+            if let ir::Operation::ModifyEvent {
+                change: ir::EventChange::SetAmount(amount),
+            } = operation
+                && !cancelled
+                && change.is_none()
+                && let Some(replaced) = gain_change(amount)
+            {
+                change = Some(replaced);
                 continue;
             }
         }
         return Err(lowering.refuse(
             "Instruction",
             instruction,
-            NodeCapability::Engine("no life gain replacement but an added amount or a draw"),
+            NodeCapability::Engine(
+                "no life gain replacement but an added amount, a factor or a draw",
+            ),
         ));
     }
-    let Some(increase) = increase else {
+    let Some((kind, value)) = change else {
         return Err(lowering.refuse(
             "Program",
             body,
-            NodeCapability::Engine("no life gain replacement but an added amount or a draw"),
+            NodeCapability::Engine(
+                "no life gain replacement but an added amount, a factor or a draw",
+            ),
         ));
     };
-    let program =
-        mechanic_cast::restriction(RestrictionKind::IncreaseLifeGain, &[i64::from(increase)]);
+    let program = mechanic_cast::restriction(kind, &[i64::from(value)]);
     if crate::decode_static_restriction(&program).is_err() {
         return Err(lowering.refuse(
             "Program",
@@ -726,4 +741,14 @@ mod draw_tests {
             assert_eq!(result.is_ok(), edit == 0, "edit {edit}");
         }
     }
+}
+
+/// The restriction that replaces a gain by more life, with its number.
+fn gain_change(amount: &ir::Expr) -> Option<(RestrictionKind, u32)> {
+    values::event_amount_increase(amount)
+        .map(|added| (RestrictionKind::IncreaseLifeGain, added))
+        .or_else(|| {
+            values::event_amount_factor(amount)
+                .map(|factor| (RestrictionKind::MultiplyLifeGain, factor))
+        })
 }

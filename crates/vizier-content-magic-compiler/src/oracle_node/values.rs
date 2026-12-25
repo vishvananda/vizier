@@ -112,6 +112,19 @@ pub(super) fn event_amount_increase(expr: &ir::Expr) -> Option<u32> {
     u32::try_from(*amount).ok()
 }
 
+/// "Twice that much": the factor of the event's amount.
+pub(super) fn event_amount_factor(expr: &ir::Expr) -> Option<u32> {
+    let ir::Expr::Multiply(left, right) = expr else {
+        return None;
+    };
+    let ((ir::Expr::EventAmount, ir::Expr::Constant(factor))
+    | (ir::Expr::Constant(factor), ir::Expr::EventAmount)) = (left.as_ref(), right.as_ref())
+    else {
+        return None;
+    };
+    u32::try_from(*factor).ok().filter(|factor| *factor > 1)
+}
+
 /// The same this-turn death count supplies resolution amounts, entry
 /// counters, and the condition for a fixed entry bonus (rule 700.4).
 pub(super) fn creature_deaths(expr: &ir::Expr) -> bool {

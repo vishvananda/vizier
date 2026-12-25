@@ -418,3 +418,22 @@ fn a_static_ability_forbids_prevention() {
         );
     }
 }
+
+/// Rules 614.1a and 616.1: "twice that much life" is a factor of the gain.
+#[test]
+fn a_life_gain_can_be_a_number_of_times_as_large() {
+    let card = admitted(
+        "Enchantment",
+        "If you would gain life, you gain twice that much life instead.",
+    );
+    assert_eq!(
+        crate::decode_static_restriction(&card.abilities[0].program),
+        Ok(crate::StaticRestriction::MultiplyLifeGain { factor: 2 })
+    );
+    for text in [
+        "If an opponent would gain life, that player gains twice that much life instead.",
+        "If you would gain life, you gain half that much life instead, rounded down.",
+    ] {
+        assert!(compile("Enchantment", text).is_err(), "{text}");
+    }
+}

@@ -278,6 +278,8 @@ tagged_kinds! {
         /// A spending permission for the abilities of the source alone
         /// (rule 609.4b).
         ManaSpendForOwnAbilities = 242,
+        /// A life gain of the controller is that many times as large.
+        MultiplyLifeGain = 243,
     }
 }
 
@@ -287,6 +289,7 @@ impl RestrictionKind {
         match self {
             Self::NonmanaActivationCostReduction
             | Self::IncreaseLifeGain
+            | Self::MultiplyLifeGain
             | Self::Dredge
             | Self::AllowControllerIgnoreAttachedRestrictions
             | Self::OpponentsCantCastSpellsWithManaValueAtMost
