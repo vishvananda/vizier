@@ -55,7 +55,10 @@ pub(super) fn of(query: RulesQuery<'_>, object: &ObjectReference) -> Option<Vec<
         ObjectRole::Permanent(_) => state
             .designations
             .iter()
-            .filter(|record| record.kind == super::casting_mana::MARKER)
+            .filter(|record| {
+                record.kind == super::casting_mana::MARKER
+                    && record.slot == super::casting_mana::SOURCE_SLOT
+            })
             .filter_map(|record| match &record.value {
                 TypedValue::Object(source) => Some(source),
                 TypedValue::Bool(_)

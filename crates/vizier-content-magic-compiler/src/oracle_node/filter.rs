@@ -910,7 +910,7 @@ pub(super) fn last_known(
             | ObjectPredicate::OnStack(_)
             | ObjectPredicate::AbilityOf(_)
             | ObjectPredicate::CastFrom { .. }
-            | ObjectPredicate::DamagedThisTurnBy(_)
+            | ObjectPredicate::DamagedThisTurnBy(_) | ObjectPredicate::ConvokedSource(_)
             | ObjectPredicate::DamagedPlayerThisTurn(_)
             | ObjectPredicate::NonManaActivatedAbility
             | ObjectPredicate::HasBasicLandType
@@ -1418,7 +1418,7 @@ fn lower(
             sets::attached_to_player(lowering, scope, inputs, filter, player)?
         }
         ir::ObjectFilter::History { event, window } => {
-            history::history(lowering, inputs, filter, event, window)?
+            history::history(lowering, scope, inputs, filter, (event, window))?
         }
         ir::ObjectFilter::BlockingObject(other) => {
             attacks::block(lowering, scope, inputs, filter, BlockRole::Blocker, other)?
@@ -2554,6 +2554,7 @@ fn any(members: Vec<Option<ObjectPredicate>>) -> Option<ObjectPredicate> {
             | ObjectPredicate::AbilityOf(_)
             | ObjectPredicate::CastFrom { .. }
             | ObjectPredicate::DamagedThisTurnBy(_)
+            | ObjectPredicate::ConvokedSource(_)
             | ObjectPredicate::DamagedPlayerThisTurn(_)
             | ObjectPredicate::NonManaActivatedAbility
             | ObjectPredicate::HasBasicLandType

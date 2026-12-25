@@ -742,6 +742,7 @@ fn lands_only(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType
@@ -802,6 +803,7 @@ fn requires_land(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType

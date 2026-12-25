@@ -174,8 +174,8 @@ pub use program_invocations::{
 mod play_offer;
 pub use play_offer::{MAXIMUM_CARD_COPIES, MAXIMUM_OFFERED_PLAYS, OfferFace, OfferTerms};
 pub use query_contract::{
-    PERMANENT_DISTINCT_COLORS_SELECTOR, ProgramQuery, QueryContract, QueryContractIr,
-    SNOW_MANA_SPENT_SELECTOR, TOTAL_MANA_SPENT_SELECTOR,
+    CONVOKERS_SELECTOR, PERMANENT_DISTINCT_COLORS_SELECTOR, ProgramQuery, QueryContract,
+    QueryContractIr, SNOW_MANA_SPENT_SELECTOR, TOTAL_MANA_SPENT_SELECTOR,
 };
 mod resolving_spell_exit;
 pub use resolving_spell_exit::{

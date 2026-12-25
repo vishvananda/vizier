@@ -90,6 +90,41 @@ fn asks_mana_sources(operation: &Operation) -> bool {
     asks
 }
 
+/// Whether the program reads the creatures that convoked a spell: a test of
+/// each candidate, or the count of them.
+fn asks_convokers(operations: &[Operation]) -> bool {
+    let tests = |operation: &Operation| {
+        let Operation::SelectMatching { predicate, .. } = operation else {
+            return false;
+        };
+        let mut asks = false;
+        predicate.visit(&mut |node| {
+            asks |= matches!(node, vizier_rules::ObjectPredicate::ConvokedSource(_));
+        });
+        asks
+    };
+    let selector = |operation: &Operation| {
+        matches!(
+            operation,
+            Operation::ConstInt {
+                value: vizier_rules::CONVOKERS_SELECTOR,
+                ..
+            }
+        )
+    };
+    let payment = |operation: &Operation| {
+        matches!(
+            operation,
+            Operation::Query {
+                kind: QueryKind::PermanentCastingMana,
+                ..
+            }
+        )
+    };
+    any_operation(operations, &tests)
+        || (any_operation(operations, &selector) && any_operation(operations, &payment))
+}
+
 /// A limited observer of departures spends its use from the state before the
 /// event.
 #[must_use]
@@ -169,6 +204,8 @@ pub struct ReleaseFlags {
     prevention_prohibitions: bool,
     /// A face holds the trigger of epic (rule 702.50a).
     epic_spells: bool,
+    /// A program reads which creatures convoked a spell.
+    convoke_records: bool,
 }
 
 impl ReleaseFlags {
@@ -399,6 +436,7 @@ impl ReleaseFlags {
                 )
             }),
         );
+        self.convoke_records |= asks_convokers(operations);
         self.set(
             CASTING_SOURCE_RECORDS,
             any_operation(operations, &asks_mana_sources),
@@ -482,20 +520,30 @@ impl ReleaseFlags {
         self.bits & other.bits == other.bits
             && (self.prevention_prohibitions || !other.prevention_prohibitions)
             && (self.epic_spells || !other.epic_spells)
+            && (self.convoke_records || !other.convoke_records)
             && self.player_actions & other.player_actions == other.player_actions
             && other
                 .minimum_spell_limit
                 .is_none_or(|limit| self.minimum_spell_limit.is_some_and(|own| own <= limit))
     }
 
-    pub(crate) const fn parts(self) -> (u32, u32, Option<u16>, bool, bool) {
+    pub(crate) const fn parts(self) -> (u32, u32, Option<u16>, [bool; 3]) {
         (
             self.bits,
             self.player_actions,
             self.minimum_spell_limit,
-            self.prevention_prohibitions,
-            self.epic_spells,
+            [
+                self.prevention_prohibitions,
+                self.epic_spells,
+                self.convoke_records,
+            ],
         )
+    }
+
+    /// Whether a program reads which creatures convoked a spell.
+    #[must_use]
+    pub const fn records_convokers(self) -> bool {
+        self.convoke_records
     }
 
     /// Refuses a player action that this version does not know. Each of the 32
@@ -504,8 +552,7 @@ impl ReleaseFlags {
         bits: u32,
         player_actions: u32,
         minimum_spell_limit: Option<u16>,
-        prevention_prohibitions: bool,
-        epic_spells: bool,
+        [prevention_prohibitions, epic_spells, convoke_records]: [bool; 3],
     ) -> Option<Self> {
         let known_actions = (0..=u8::MAX)
             .filter_map(PlayerAction::from_tag)
@@ -520,6 +567,7 @@ impl ReleaseFlags {
             minimum_spell_limit,
             prevention_prohibitions,
             epic_spells,
+            convoke_records,
         })
     }
 
@@ -927,7 +975,7 @@ mod tests {
                 let bit = 1 << action.tag();
                 assert_eq!(taken & bit, 0, "{action:?}");
                 taken |= bit;
-                let flags = ReleaseFlags::from_parts(0, bit, None, false, false).unwrap();
+                let flags = ReleaseFlags::from_parts(0, bit, None, [false; 3]).unwrap();
                 assert!(flags.watches_player_action(action));
             } else {
                 let every = ReleaseFlags {
@@ -937,6 +985,6 @@ mod tests {
                 assert!(!every.watches_player_action(action), "{action:?}");
             }
         }
-        assert!(ReleaseFlags::from_parts(0, taken, None, false, false).is_some());
+        assert!(ReleaseFlags::from_parts(0, taken, None, [false; 3]).is_some());
     }
 }

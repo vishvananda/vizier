@@ -711,6 +711,14 @@ impl Context<'_> {
                     .object_was_damaged_by(object, source)
                     .ok_or_else(missing)?
             }
+            ObjectPredicate::ConvokedSource(input) => {
+                let PredicateInput::Object(source) = self.input(*input)? else {
+                    return Err(missing());
+                };
+                queries
+                    .object_convoked(object, source)
+                    .ok_or_else(missing)?
+            }
             ObjectPredicate::DamagedPlayerThisTurn(input) => {
                 let PredicateInput::Player(player) = self.input(*input)? else {
                     return Err(missing());

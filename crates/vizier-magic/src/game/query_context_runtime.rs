@@ -1120,6 +1120,15 @@ impl RuntimeQueries for RulesQuery<'_> {
         let source = ObjectReference::Live(self.entering_spell()?);
         Some(crate::game::mana_spent::source_payment(*self, &source).snow())
     }
+    /// As a permanent enters, the spell that it was holds the records of who
+    /// convoked it (rule 614.12).
+    fn permanent_casting_mana(&self, selector: i64) -> Option<i64> {
+        if selector != vizier_rules::CONVOKERS_SELECTOR {
+            return None;
+        }
+        let source = ObjectReference::Live(self.entering_spell()?);
+        crate::game::casting_mana::read(*self, &source, selector)
+    }
     fn spell_mana_total(&self) -> Option<i64> {
         let source = ObjectReference::Live(self.entering_spell()?);
         Some(crate::game::mana_spent::source_payment(*self, &source).total())
@@ -1262,6 +1271,11 @@ impl RuntimeQueries for RulesQuery<'_> {
         Some(crate::state::characteristics::damaged_by_this_turn(
             self.state, record, object, source,
         ))
+    }
+
+    fn object_convoked(&self, object: &ObjectReference, source: &ObjectReference) -> Option<bool> {
+        let record = self.reference_object(source)?;
+        Some(crate::game::casting_mana::convoked(record, object))
     }
 
     fn object_damaged_player(&self, object: &ObjectReference, player: PlayerId) -> Option<bool> {

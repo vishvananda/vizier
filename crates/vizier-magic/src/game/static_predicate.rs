@@ -170,6 +170,7 @@ pub(crate) fn respell_colors(
         | ObjectPredicate::OnStack(_)
         | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType => {}

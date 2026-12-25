@@ -727,6 +727,11 @@ impl MagicEngine {
             self.in_flight = in_flight;
             return rejected(CommandRejection::CannotPay);
         };
+        let convokers = if self.pack.records_convokers() {
+            super::payment::convoke::convokers(&payment.record)
+        } else {
+            Vec::new()
+        };
         if !super::payment::assist::finalize(
             self,
             in_flight.as_ref(),
@@ -808,6 +813,12 @@ impl MagicEngine {
             self.in_flight = in_flight;
             return faulted(EngineFault::SpellDefinition);
         };
+        spell_request
+            .entering_designations
+            .extend(super::casting_mana::convoke_records(
+                &self.state,
+                &convokers,
+            ));
         if !super::graveyard_spell_permission::bind_paid_request(self, &mut spell_request) {
             self.in_flight = in_flight;
             return rejected(CommandRejection::InvalidInFlightCast);

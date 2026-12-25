@@ -1,8 +1,9 @@
 //! Actual payment of the resolving spell (rules 601.2h and 609.4b).
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    Capability, MAXIMUM_BOUNDED_ITEMS, Operation, PERMANENT_DISTINCT_COLORS_SELECTOR, QueryKind,
-    Register, SNOW_MANA_SPENT_SELECTOR, SelectorKind, TOTAL_MANA_SPENT_SELECTOR, ValueType,
+    CONVOKERS_SELECTOR, Capability, MAXIMUM_BOUNDED_ITEMS, Operation,
+    PERMANENT_DISTINCT_COLORS_SELECTOR, QueryKind, Register, SNOW_MANA_SPENT_SELECTOR,
+    SelectorKind, TOTAL_MANA_SPENT_SELECTOR, ValueType,
 };
 
 use super::bindings::{Resolution, Scope};
@@ -96,6 +97,36 @@ pub(super) fn lower(
     scope.emitter.require(Capability::StateQuery);
     let out = scope.emitter.register(ValueType::Int);
     scope.emitter.push(Operation::Query { out, kind, inputs });
+    Ok(out)
+}
+
+/// "The number of creatures that convoked this spell" (rule 702.51). A
+/// permanent reads the record of the spell that it was, and the number counts
+/// a creature that left since.
+pub(super) fn convokers(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+    object: &ir::ObjectRef,
+) -> Lowered<Register> {
+    let named = matches!(object, ir::ObjectRef::Source)
+        || (matches!(object, ir::ObjectRef::EventSubject) && scope.event_is_source);
+    let entering = scope.source_entry && scope.entering_source;
+    if !named || (matches!(scope.resolution, Resolution::Other) && !entering) {
+        return Err(lowering.refuse(
+            "Expr",
+            expr,
+            NodeCapability::Engine("creatures that convoked another object"),
+        ));
+    }
+    let selector = scope.emitter.constant(CONVOKERS_SELECTOR);
+    scope.emitter.require(Capability::StateQuery);
+    let out = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::PermanentCastingMana,
+        inputs: vec![selector],
+    });
     Ok(out)
 }
 

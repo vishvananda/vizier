@@ -339,6 +339,13 @@ impl RuntimeQueries for Queries<'_> {
     ) -> Option<bool> {
         self.query.object_was_damaged_by(object, source)
     }
+    fn object_convoked(
+        &self,
+        object: &crate::state::ObjectReference,
+        source: &crate::state::ObjectReference,
+    ) -> Option<bool> {
+        self.query.object_convoked(object, source)
+    }
     fn object_damaged_player(
         &self,
         object: &crate::state::ObjectReference,

@@ -169,6 +169,7 @@ fn quality_words(
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType
@@ -251,6 +252,7 @@ fn adjective(
             | ObjectPredicate::AbilityOf(_)
             | ObjectPredicate::CastFrom { .. }
             | ObjectPredicate::DamagedThisTurnBy(_)
+            | ObjectPredicate::ConvokedSource(_)
             | ObjectPredicate::DamagedPlayerThisTurn(_)
             | ObjectPredicate::NonManaActivatedAbility
             | ObjectPredicate::HasBasicLandType
@@ -320,6 +322,7 @@ fn adjective(
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType

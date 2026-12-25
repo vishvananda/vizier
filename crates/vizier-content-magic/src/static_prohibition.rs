@@ -76,6 +76,7 @@ pub fn blocker_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType
@@ -215,6 +216,7 @@ pub fn matching_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType

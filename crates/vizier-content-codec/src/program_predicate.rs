@@ -193,6 +193,10 @@ pub fn encode_predicate<E: From<CodecError>>(
             encoder.u8(u8::from(*activation));
             encode_predicate(encoder, source)?;
         }
+        ObjectPredicate::ConvokedSource(input) => {
+            encoder.u8(110);
+            encoder.u16(*input);
+        }
         ObjectPredicate::DamagedThisTurnBy(input) => {
             encoder.u8(43);
             encoder.u16(*input);
@@ -439,6 +443,7 @@ fn decode_node<E: From<CodecError>>(
         41 => ObjectPredicate::TargetsPlayer(decode_targeted_players(decoder)?),
         42 => decode_cast_from(decoder)?,
         43 => ObjectPredicate::DamagedThisTurnBy(decoder.u16()?),
+        110 => ObjectPredicate::ConvokedSource(decoder.u16()?),
         44 => ObjectPredicate::DamagedPlayerThisTurn(decoder.u16()?),
         45 => ObjectPredicate::OwnedByOpponentOf(decoder.u16()?),
         46 => {

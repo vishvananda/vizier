@@ -221,6 +221,14 @@ pub(in crate::game) trait RuntimeQueries {
     ) -> Option<bool> {
         None
     }
+    /// Whether a convoke record of `source` names the object.
+    fn object_convoked(
+        &self,
+        _object: &ObjectReference,
+        _source: &ObjectReference,
+    ) -> Option<bool> {
+        None
+    }
     /// Whether the object dealt damage to the player this turn.
     fn object_damaged_player(&self, _object: &ObjectReference, _player: PlayerId) -> Option<bool> {
         None

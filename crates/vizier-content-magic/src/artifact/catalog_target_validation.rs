@@ -246,7 +246,7 @@ pub(crate) fn validate_matching_predicate(
             | ObjectPredicate::OnStack(_)
             | ObjectPredicate::AbilityOf(_)
             | ObjectPredicate::CastFrom { .. }
-            | ObjectPredicate::DamagedThisTurnBy(_)
+            | ObjectPredicate::DamagedThisTurnBy(_) | ObjectPredicate::ConvokedSource(_)
             | ObjectPredicate::DamagedPlayerThisTurn(_)
             | ObjectPredicate::NonManaActivatedAbility
             | ObjectPredicate::HasBasicLandType

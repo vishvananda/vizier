@@ -519,3 +519,24 @@ fn an_attack_in_their_last_turn_is_the_attackers_own_turn() {
         "{text}"
     );
 }
+
+#[test]
+fn the_creatures_that_convoked_the_source_are_read() {
+    for text in [
+        "Convoke\nWhen this creature enters, put a +1/+1 counter on each creature that convoked it.",
+        "Convoke\nThis creature enters with two +1/+1 counters on it for each creature that \
+         convoked it.",
+    ] {
+        assert_eq!(
+            refusals("Creature — Human", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+    // The record is of the spell that the source is or was.
+    let other = refusals(
+        "Creature — Human",
+        "Whenever another creature enters, put a +1/+1 counter on each creature that convoked it.",
+    );
+    assert!(!other.is_empty());
+}

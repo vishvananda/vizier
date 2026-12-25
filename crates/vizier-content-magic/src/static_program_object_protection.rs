@@ -75,7 +75,7 @@ pub fn protection_quality_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::OnStack(_)
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::CastFrom { .. }
-        | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::DamagedThisTurnBy(_) | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType
@@ -144,6 +144,7 @@ pub fn protection_quality_is_supported_with_source(predicate: &ObjectPredicate) 
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType
@@ -268,6 +269,7 @@ fn shares_input_matches_source(
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType

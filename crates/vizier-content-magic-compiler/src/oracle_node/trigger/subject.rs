@@ -320,6 +320,7 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         | ObjectPredicate::OnStack(_)
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::CastFrom { .. } => Some("last known stack record"),
+        ObjectPredicate::ConvokedSource(_) => Some("convoke record of a departed object"),
         ObjectPredicate::DamagedThisTurnBy(_) | ObjectPredicate::DamagedPlayerThisTurn(_) => {
             Some("damage record of a departed object")
         }

@@ -183,6 +183,7 @@ fn target_supported(predicate: &ObjectPredicate, controllers: bool, chosen: bool
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType => false,
@@ -270,7 +271,7 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         ObjectPredicate::SameObject(_) => reading == Reading::RuleAnnouncement,
         ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
-        | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::DamagedThisTurnBy(_) | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType
@@ -597,6 +598,7 @@ pub fn activation_source_predicate_is_supported(predicate: &ObjectPredicate) -> 
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType

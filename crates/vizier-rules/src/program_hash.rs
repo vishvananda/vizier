@@ -873,6 +873,10 @@ pub fn hash_predicate(hash: &mut CanonicalHasher, predicate: &crate::ObjectPredi
             hash.tag(u8::from(*activation));
             hash_predicate(hash, source);
         }
+        ObjectPredicate::ConvokedSource(input) => {
+            hash.tag(110);
+            hash.u32(u32::from(*input));
+        }
         ObjectPredicate::DamagedThisTurnBy(input) => {
             hash.tag(43);
             hash.u32(u32::from(*input));

@@ -11,6 +11,9 @@ pub const TOTAL_MANA_SPENT_SELECTOR: i64 = -1;
 pub const PERMANENT_DISTINCT_COLORS_SELECTOR: i64 = -2;
 /// The selector of a payment that counts its snow mana.
 pub const SNOW_MANA_SPENT_SELECTOR: i64 = -3;
+/// The selector that counts the creatures that convoked a spell or the spell
+/// that a permanent was (rule 702.51).
+pub const CONVOKERS_SELECTOR: i64 = -4;
 
 /// Read-only inputs and outputs, capability ownership, and deterministic work.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

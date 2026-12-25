@@ -345,7 +345,7 @@ pub(in crate::oracle_node) fn spell_quality(predicate: &ObjectPredicate) -> bool
         ObjectPredicate::State(fact) => fact.on_spell(),
         // Only a permanent is transformed (rule 701.27g).
         ObjectPredicate::CardProperty(property) => *property != CardProperty::Transformed,
-        ObjectPredicate::DamagedThisTurnBy(_)
+        ObjectPredicate::DamagedThisTurnBy(_) | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType

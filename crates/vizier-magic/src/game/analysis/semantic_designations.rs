@@ -67,7 +67,10 @@ pub(super) fn declared_permanent(value: &SemanticDesignation) -> bool {
 /// A source of the mana that paid for the spell that a permanent was.
 pub(super) fn mana_source(value: &SemanticDesignation) -> bool {
     value.kind == crate::game::casting_mana::MARKER
-        && value.slot == crate::game::casting_mana::SOURCE_SLOT
+        && matches!(
+            value.slot,
+            crate::game::casting_mana::SOURCE_SLOT | crate::game::casting_mana::CONVOKED_SLOT
+        )
         && matches!(value.value, TypedValue::Object(_))
         && value.source == SemanticCostSource::Rule(crate::game::casting_mana::RULE)
         && value.duration == Duration::Permanent

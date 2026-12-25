@@ -8,8 +8,10 @@
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{ObjectPredicate, ObjectStateFact};
 
-use super::Inputs;
+use super::{Input, Inputs};
+use crate::oracle_node::bindings::Scope;
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability};
+use crate::oracle_node::event_subject::ObservedPermanent;
 
 /// "That was put there from the battlefield this turn". A card in a
 /// graveyard is a new object from the move that put it there, so the record
@@ -46,11 +48,27 @@ pub(super) fn arrival(
 
 pub(super) fn history(
     lowering: &mut Lowering,
-    inputs: &Inputs,
+    scope: &mut Scope,
+    inputs: &mut Inputs,
     filter: &ir::ObjectFilter,
-    event: &ir::ObjectHistory,
-    window: &ir::ObjectWindow,
+    (event, window): (&ir::ObjectHistory, &ir::ObjectWindow),
 ) -> Lowered<ObjectPredicate> {
+    // Rule 702.51: the creatures that convoked this spell, or the spell that
+    // this permanent was. It happens once, so the window adds nothing.
+    if let ir::ObjectHistory::Convoked(object) = event
+        && matches!(
+            window,
+            ir::ObjectWindow::ThisGame | ir::ObjectWindow::ThisTurn
+        )
+        && inputs.reads.source
+        && is_source(scope, object)
+    {
+        // A resolving spell is its own source.
+        let source = scope
+            .spell_source_count()
+            .map_or(Input::Source, Input::Register);
+        return Ok(ObjectPredicate::ConvokedSource(inputs.index(source)));
+    }
     // Rule 509.1: a creature that blocked, or that had a blocker.
     if matches!(window, ir::ObjectWindow::ThisTurn)
         && let ir::ObjectHistory::Blocked | ir::ObjectHistory::WasBlocked = event
@@ -75,6 +93,18 @@ pub(super) fn history(
     };
     fact.map(ObjectPredicate::State)
         .map_err(|gap| lowering.refuse("ObjectFilter", filter, NodeCapability::Engine(gap)))
+}
+
+/// Whether `object` is the source: by name, or as "it" where every event of
+/// the trigger happens to the source.
+fn is_source(scope: &Scope, object: &ir::ObjectRef) -> bool {
+    matches!(object, ir::ObjectRef::Source)
+        || (matches!(object, ir::ObjectRef::EventSubject)
+            && scope.event_is_source
+            && scope.event_subject.is_none()
+            && scope
+                .observed_permanent
+                .is_none_or(|observed| observed == ObservedPermanent::Other))
 }
 
 /// The fact that states `event` of this turn. `arrivals` says that the

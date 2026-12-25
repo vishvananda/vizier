@@ -11,7 +11,8 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_rules::{
-    PERMANENT_DISTINCT_COLORS_SELECTOR, SNOW_MANA_SPENT_SELECTOR, TOTAL_MANA_SPENT_SELECTOR,
+    CONVOKERS_SELECTOR, PERMANENT_DISTINCT_COLORS_SELECTOR, SNOW_MANA_SPENT_SELECTOR,
+    TOTAL_MANA_SPENT_SELECTOR,
 };
 
 use super::mana_spent::CastingMana;
@@ -28,6 +29,10 @@ pub(crate) const MARKER: DesignationKindId = DesignationKindId(400_007);
 pub(crate) const RULE: RuleTag = RuleTag(400_007);
 /// The slot of a record that names a source of the mana.
 pub(crate) const SOURCE_SLOT: u16 = 7;
+/// The slot of a record that names a creature that convoked the spell (rule
+/// 702.51). The record stays when the creature leaves, and then names how it
+/// last was.
+pub(crate) const CONVOKED_SLOT: u16 = 8;
 
 pub(super) fn record(
     state: &MagicState,
@@ -36,7 +41,8 @@ pub(super) fn record(
 ) -> Vec<MagicEventKind> {
     let amounts_read = pack.tracks_casting_mana();
     let sources_read = pack.tracks_casting_mana_sources();
-    if !amounts_read && !sources_read {
+    let convokers_read = pack.records_convokers();
+    if !amounts_read && !sources_read && !convokers_read {
         return Vec::new();
     }
     let MagicEventKind::ZoneChanged(batch) = event else {
@@ -55,7 +61,17 @@ pub(super) fn record(
         } else {
             Vec::new()
         };
-        if sources.is_empty() && amounts.iter().all(|amount| *amount == 0) {
+        // A permanent keeps who convoked the spell (rule 400.7d). The card
+        // that becomes the spell has no record yet.
+        let convokers = transition
+            .last_known
+            .object
+            .designations
+            .iter()
+            .filter(|record| record.kind == MARKER && record.slot == CONVOKED_SLOT)
+            .map(|record| record.value.clone())
+            .collect::<Vec<_>>();
+        if sources.is_empty() && convokers.is_empty() && amounts.iter().all(|amount| *amount == 0) {
             continue;
         }
         for successor in &transition.successors {
@@ -81,18 +97,11 @@ pub(super) fn record(
                     sources
                         .iter()
                         .map(|source| (SOURCE_SLOT, TypedValue::Object(source.clone()))),
-                );
+                )
+                .chain(convokers.iter().map(|value| (CONVOKED_SLOT, value.clone())));
             for (slot, value) in values {
                 id = id.saturating_add(1);
-                after.push(DesignationState {
-                    id: DesignationOccurrenceId(id),
-                    kind: MARKER,
-                    slot,
-                    value,
-                    source: RulesSource::Rule(RULE),
-                    created_at: state.next_timestamp,
-                    duration: Duration::Permanent,
-                });
+                after.push(entry(state, id, slot, value));
             }
             records.push(MagicEventKind::ObjectDesignationsChanged {
                 object: successor.object.id,
@@ -102,6 +111,56 @@ pub(super) fn record(
         }
     }
     records
+}
+
+fn entry(state: &MagicState, id: u64, slot: u16, value: TypedValue) -> DesignationState {
+    DesignationState {
+        id: DesignationOccurrenceId(id),
+        kind: MARKER,
+        slot,
+        value,
+        source: RulesSource::Rule(RULE),
+        created_at: state.next_timestamp,
+        duration: Duration::Permanent,
+    }
+}
+
+/// The records that a spell takes as it is cast, one for each creature that
+/// convoked it, in the order of the payment.
+pub(in crate::game) fn convoke_records(
+    state: &MagicState,
+    convokers: &[ObjectReference],
+) -> Vec<DesignationState> {
+    (state.next_transaction.0.saturating_add(1)..)
+        .zip(convokers)
+        .map(|(id, creature)| {
+            entry(
+                state,
+                id,
+                CONVOKED_SLOT,
+                TypedValue::Object(creature.clone()),
+            )
+        })
+        .collect()
+}
+
+/// Whether a creature that convoked `host`, or the spell that it was, is
+/// `creature`. Work: the records of `host`.
+pub(in crate::game) fn convoked(host: &ObjectState, creature: &ObjectReference) -> bool {
+    convoker_records(host).any(|named| named == creature)
+}
+
+fn convoker_records(host: &ObjectState) -> impl Iterator<Item = &ObjectReference> {
+    host.designations
+        .iter()
+        .filter(|record| record.kind == MARKER && record.slot == CONVOKED_SLOT)
+        .filter_map(|record| {
+            if let TypedValue::Object(named) = &record.value {
+                Some(named)
+            } else {
+                None
+            }
+        })
 }
 
 /// The source of each mana that paid for a spell that was not a copy. One
@@ -139,6 +198,7 @@ fn paying_objects(state: &MagicState, role: &ObjectRole) -> Vec<ObjectReference>
 pub(in crate::game) fn names_source(object: &ObjectState, source: &ObjectReference) -> bool {
     object.designations.iter().any(|record| {
         record.kind == MARKER
+            && record.slot == SOURCE_SLOT
             && matches!(&record.value, TypedValue::Object(named) if named == source)
     })
 }
@@ -146,7 +206,8 @@ pub(in crate::game) fn names_source(object: &ObjectState, source: &ObjectReferen
 /// Whether a record of a permanent is one that this module made.
 pub(in crate::game) fn valid_record(value: &TypedValue, slot: u16, source: &RulesSource) -> bool {
     let amount = matches!(value, TypedValue::Integer(amount) if amount.get() > 0) && slot < 7;
-    let object = matches!(value, TypedValue::Object(_)) && slot == SOURCE_SLOT;
+    let object =
+        matches!(value, TypedValue::Object(_)) && matches!(slot, SOURCE_SLOT | CONVOKED_SLOT);
     (amount || object) && *source == RulesSource::Rule(RULE)
 }
 
@@ -158,6 +219,12 @@ pub(in crate::game) fn read(
     source: &ObjectReference,
     selector: i64,
 ) -> Option<i64> {
+    if selector == CONVOKERS_SELECTOR {
+        // The number counts a creature that left since.
+        let host = query.reference_object(source);
+        let count = host.map_or(0, |host| convoker_records(host).count());
+        return i64::try_from(count).ok();
+    }
     let payment = match query.reference_object(source) {
         None => CastingMana::default(),
         Some(object) => match &object.role {

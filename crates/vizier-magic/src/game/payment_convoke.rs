@@ -111,6 +111,23 @@ pub(in crate::game) fn unit(activation: ManaAbilityActivation) -> ManaUnit {
     }
 }
 
+/// The creatures that the payment taps for convoke, before the payment drops
+/// their entries.
+pub(in crate::game) fn convokers(record: &PaymentRecord) -> Vec<ObjectReference> {
+    record
+        .payments
+        .iter()
+        .filter(|entry| entry.produced_by == CONVOKE_PAYMENT_EVENT)
+        .filter_map(|entry| {
+            if let crate::state::RulesSource::Object(creature) = &entry.source {
+                Some(creature.clone())
+            } else {
+                None
+            }
+        })
+        .collect()
+}
+
 pub(in crate::game) fn finalize_payment(record: &mut PaymentRecord) {
     // Tapping for convoke pays a cost without spending mana. Preserve its tap
     // events, but exclude the planner's temporary units from mana history.

@@ -760,6 +760,10 @@ pub enum ObjectPredicate {
     DamagedThisTurnBy(u16),
     /// The candidate dealt damage this turn to the player in this input.
     DamagedPlayerThisTurn(u16),
+    /// The candidate is a creature that convoked the spell that the object
+    /// in this input is or was (rules 400.7d and 702.51). A creature that
+    /// left the battlefield since is a new object, which did not (400.7).
+    ConvokedSource(u16),
     /// The candidate has an activated ability that isn't a mana ability
     /// (rules 602.1 and 605.1a).
     NonManaActivatedAbility,
@@ -854,6 +858,7 @@ impl ObjectPredicate {
             | Self::OnStack(_)
             | Self::CastFrom { .. }
             | Self::DamagedThisTurnBy(_)
+            | Self::ConvokedSource(_)
             | Self::DamagedPlayerThisTurn(_)
             | Self::NonManaActivatedAbility
             | Self::HasBasicLandType
@@ -886,6 +891,7 @@ impl ObjectPredicate {
         match self {
             Self::SameObject(input)
             | Self::DamagedThisTurnBy(input)
+            | Self::ConvokedSource(input)
             | Self::BlockRelation { input, .. }
             | Self::ChosenBySource { source: input, .. }
             | Self::SharesWithExiled { input, .. } => Some((*input, ValueType::Object)),

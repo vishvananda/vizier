@@ -75,6 +75,10 @@ impl CardPack {
     }
 
     /// Whether a program asks for the sources of a permanent's payment.
+    pub(crate) fn records_convokers(&self) -> bool {
+        self.flags.records_convokers()
+    }
+
     pub(crate) fn tracks_casting_mana_sources(&self) -> bool {
         self.flags.tracks_casting_mana_sources()
     }

@@ -820,6 +820,9 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         ir::Expr::ManaSpentFrom { object, sources } => {
             super::spent_mana::from_sources(lowering, scope, expr, object, sources)
         }
+        ir::Expr::ConvokeCount(object) => {
+            super::spent_mana::convokers(lowering, scope, expr, object)
+        }
         ir::Expr::CountObjects(objects) => {
             if let Some(moved) = super::performed::count(scope, objects) {
                 return Ok(moved);
@@ -946,8 +949,7 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         | ir::Expr::CountNameLetter { .. }
         | ir::Expr::CountDistinctCreatureTypesFrom { .. }
         | ir::Expr::CountCreatureTypeMatching { .. }
-        | ir::Expr::EntryLifePaid(..)
-        | ir::Expr::ConvokeCount(..) => Err(lowering.refuse("Expr", expr, unlowered::gap(expr))),
+        | ir::Expr::EntryLifePaid(..) => Err(lowering.refuse("Expr", expr, unlowered::gap(expr))),
     }
 }
 

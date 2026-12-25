@@ -755,6 +755,7 @@ impl SpellCondition {
             | ObjectPredicate::AbilityOf(_)
             | ObjectPredicate::CastFrom { .. }
             | ObjectPredicate::DamagedThisTurnBy(_)
+            | ObjectPredicate::ConvokedSource(_)
             | ObjectPredicate::DamagedPlayerThisTurn(_)
             | ObjectPredicate::NonManaActivatedAbility
             | ObjectPredicate::HasBasicLandType
