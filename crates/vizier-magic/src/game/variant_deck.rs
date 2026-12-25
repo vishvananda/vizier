@@ -222,7 +222,7 @@ pub(in crate::game) fn planeswalk(
         return Ok(Vec::new());
     };
     let Some(top) = query.objects_in(deck).last().copied() else {
-        return Ok(Vec::new());
+        return turns_up_again(query, player);
     };
     if query
         .object(top)
@@ -236,6 +236,27 @@ pub(in crate::game) fn planeswalk(
         .collect::<Result<Vec<_>, _>>()?;
     requests.push(turn_face_up(query, top));
     Ok(requests)
+}
+
+/// Rule 701.31b with a planar deck that holds no other card: the face-up
+/// plane of `player` goes to the bottom of that deck and is its top card, so
+/// it turns face up again as a new object. It stays in the command zone.
+fn turns_up_again(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+) -> Result<Vec<ZoneChangeRequest>, EngineFault> {
+    if !face_up_planes(query).any(|id| query.owner(id) == Some(player)) {
+        return Ok(Vec::new());
+    }
+    face_up_planes(query)
+        .map(|id| {
+            if query.owner(id) == Some(player) {
+                Ok(turn_face_up(query, id))
+            } else {
+                bottom_of_deck(query, id)
+            }
+        })
+        .collect()
 }
 
 fn face_up_planes(query: RulesQuery<'_>) -> impl Iterator<Item = ObjectId> + '_ {

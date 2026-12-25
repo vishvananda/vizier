@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.planes34.plane_grants_an_activated_ability";
+case = "A face up plane gives creatures an activated ability that changes their power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "planes"];
+covers = ["311.4", "901.7", "613.1f", "602.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "70edae19-e278-401d-9772-508bd66320a6" as $shiv { owner = A; zone = command; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { red: 2 };
+}
+
+actions {
+  A activate $mine ability printed 1;
+  A activate $mine ability printed 1;
+}

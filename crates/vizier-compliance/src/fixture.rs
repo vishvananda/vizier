@@ -807,10 +807,17 @@ fn add_decks(
     source: &proto::StateDescriptor,
     players: &BTreeMap<String, PlayerId>,
 ) -> Result<(), ComplianceError> {
+    // A deck without a card is stated by its zone alone.
     let zones = source
         .objects
         .iter()
         .filter_map(|object| object.zone.as_ref())
+        .chain(
+            source
+                .zones
+                .iter()
+                .filter_map(|descriptor| descriptor.zone.as_ref()),
+        )
         .filter(|zone| is_deck_zone(zone.kind()));
     for zone in zones {
         let owner = zone

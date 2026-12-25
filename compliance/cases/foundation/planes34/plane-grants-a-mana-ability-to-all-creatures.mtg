@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.planes34.plane_grants_a_mana_ability_to_all_creatures";
+case = "A face up plane gives the creatures of every player a mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "planes"];
+covers = ["311.4", "901.7", "613.1f", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "11b3fcb2-0b66-4d8b-8e66-a21a5da1c1f5" as $llanowar { owner = A; zone = command; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  mana A = { red: 0 };
+  mana B = { red: 0 };
+}
+
+actions {
+  A pass priority;
+  B activate $theirs ability printed 1;
+}

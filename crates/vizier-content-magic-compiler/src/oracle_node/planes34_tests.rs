@@ -67,3 +67,15 @@ fn a_plane_rule_that_no_command_zone_reader_asks_for_refuses() {
         compile("planar", "Plane — Dominaria", text).expect_err(text);
     }
 }
+
+/// Rules 311.4 and 613.1f: the characteristic layers read a grant of an
+/// ability from the command zone. The other rules of that body stay refused.
+#[test]
+fn a_plane_grants_abilities_from_the_command_zone() {
+    for text in [
+        "All creatures have \"{T}: Add {G}{G}.\"\nWhenever chaos ensues, untap all creatures you control.",
+        "Instant and sorcery cards in graveyards have flashback. The flashback cost is equal to the card's mana cost.\nWhenever chaos ensues, you draw a card.",
+    ] {
+        compile("planar", "Plane — Dominaria", text).expect(text);
+    }
+}

@@ -65,8 +65,12 @@ fn changes_characteristics(operation: &Operation) -> bool {
     matches!(
         operation,
         Operation::ConstInt { .. }
+            | Operation::ConstBool { .. }
+            | Operation::ConstSubtype { .. }
             | Operation::EmitContribution {
-                kind: ContributionKind::ModifyPowerToughness | ContributionKind::GrantKeyword,
+                kind: ContributionKind::ModifyPowerToughness
+                    | ContributionKind::GrantKeyword
+                    | ContributionKind::GrantAbility,
                 ..
             }
             | Operation::Return

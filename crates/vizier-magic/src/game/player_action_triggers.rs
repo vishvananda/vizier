@@ -448,19 +448,30 @@ fn performed(
     performed
 }
 
-/// A plane card that leaves a planar deck turns face up: the player of the
-/// deck planeswalked to it (rules 701.31b and 701.31d).
+/// A plane card that turns face up is the plane that a player planeswalked to
+/// (rules 701.31b and 701.31d). It leaves the deck of that player, or it is
+/// the face-up plane that turns up again, for the planar controller.
 fn planeswalked(
     state: &MagicState,
     pack: &CardPack,
     transition: &ZoneTransition,
 ) -> Option<Performed> {
-    let player = super::variant_deck::deck_owner(state, transition.from.location)?;
     let face_up = transition
         .successors
         .iter()
         .find(|row| super::variant_deck::deck_owner(state, row.object.location).is_none())?;
     super::variant_deck::plane(pack, &transition.last_known.object)?;
+    let player =
+        super::variant_deck::deck_owner(state, transition.from.location).or_else(|| {
+            let game = face_up.object.game;
+            let turn = state
+                .active_or_enclosing_flow(game)?
+                .flow()
+                .turn
+                .player
+                .id();
+            crate::state::variant_deck::planar_controller(state, game, turn)
+        })?;
     Some(Performed {
         object: Some(face_up.object.id),
         ..Performed::new(player, PlayerAction::Planeswalk)
@@ -476,12 +487,8 @@ fn departed_plane(
     event: &CommittedEvent,
     output: &mut Vec<ObservedTrigger>,
 ) -> Result<(), EngineFault> {
-    let was_face_up = transition.from.location == query.location(ZoneKind::Command, None) && {
-        matches!(transition.last_known.object.role, ObjectRole::ZoneCard)
-            && transition.successors.iter().all(|row| {
-                super::variant_deck::deck_owner(query.magic_state(), row.object.location).is_some()
-            })
-    };
+    let was_face_up = transition.from.location == query.location(ZoneKind::Command, None)
+        && matches!(transition.last_known.object.role, ObjectRole::ZoneCard);
     if !was_face_up {
         return Ok(());
     }
