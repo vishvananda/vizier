@@ -544,3 +544,20 @@ fn a_token_takes_a_power_and_another_toughness_as_it_is_created() {
          toughness.",
     );
 }
+
+#[test]
+fn a_cast_trigger_can_count_the_spells_cast_before_that_spell() {
+    accepts(
+        "Enchantment",
+        "Whenever you cast an instant or sorcery spell, copy it for each other instant and sorcery spell you've cast before it this turn. You may choose new targets for the copies.",
+    );
+    accepts(
+        "Artifact",
+        "Whenever an instant or sorcery spell is cast during your turn, this artifact deals damage to any target equal to 1 plus the number of instant and sorcery spells cast before that spell this turn.",
+    );
+    // "You" cast no spell that an opponent casts.
+    refuses(
+        "Enchantment",
+        "Whenever an opponent casts an instant or sorcery spell, copy it for each other instant and sorcery spell you've cast before it this turn. You may choose new targets for the copies.",
+    );
+}

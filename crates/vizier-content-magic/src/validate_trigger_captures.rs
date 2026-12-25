@@ -75,6 +75,11 @@ pub(super) fn valid(ability: &AbilityDefinition, catalog: &DefinitionCatalog) ->
             || crate::energy_cast::valid_capture(ability, catalog)
             || crate::player_counter_payment::valid_child(ability, catalog)
             || super::entry_amount::valid_capture(ability, catalog, trigger)
+            || (matches!(trigger.captures.as_slice(), [crate::TriggerCapture::PriorQualifiedCasts(_)])
+                && trigger.event == crate::TriggerEventKind::SpellCast
+                && ability.programs.resolution.and_then(|id| catalog.program(id)).is_some_and(|program| {
+                    program.parameters.iter().filter(|p| p.value_type == ValueType::Int).count() == 1
+                }))
             || ((trigger.captures.as_slice() == [crate::TriggerCapture::ConspirePaid]
                 || trigger.captures.as_slice() == [crate::TriggerCapture::PriorSpellsCastThisTurn]
                 || matches!(trigger.captures.as_slice(), [crate::TriggerCapture::ReplicatePayments(cost)] if match cost { crate::ReplicateCost::Mana(id) => catalog.cost(*id).is_some(), crate::ReplicateCost::Energy(count) => *count > 0 }))

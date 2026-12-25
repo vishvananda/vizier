@@ -281,6 +281,7 @@ pub(in crate::game) fn exile_count(
             | TriggerCapture::DefendingPlayer
             | TriggerCapture::GiftRecipient
             | TriggerCapture::PriorSpellsCastThisTurn
+            | TriggerCapture::PriorQualifiedCasts(_)
             | TriggerCapture::SpellManaSpent
             | TriggerCapture::DamageRecipientObject
             | TriggerCapture::StepAttachedObject

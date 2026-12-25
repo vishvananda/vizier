@@ -278,6 +278,7 @@ pub(super) fn observe_declared_attackers(
                     | vizier_content_magic::TriggerCapture::PaidCounterAmount
                     | vizier_content_magic::TriggerCapture::SourceCastFromHand
                     | vizier_content_magic::TriggerCapture::PriorSpellsCastThisTurn
+                    | vizier_content_magic::TriggerCapture::PriorQualifiedCasts(_)
                     | vizier_content_magic::TriggerCapture::SpellManaSpent
                     | vizier_content_magic::TriggerCapture::DamageRecipientObject
                     | vizier_content_magic::TriggerCapture::StepAttachedObject
@@ -419,6 +420,7 @@ pub(super) fn observe_unblocked_attackers(
                     | vizier_content_magic::TriggerCapture::PaidCounterAmount
                     | vizier_content_magic::TriggerCapture::SourceCastFromHand
                     | vizier_content_magic::TriggerCapture::PriorSpellsCastThisTurn
+                    | vizier_content_magic::TriggerCapture::PriorQualifiedCasts(_)
                     | vizier_content_magic::TriggerCapture::SpellManaSpent
                     | vizier_content_magic::TriggerCapture::DamageRecipientObject
                     | vizier_content_magic::TriggerCapture::StepAttachedObject

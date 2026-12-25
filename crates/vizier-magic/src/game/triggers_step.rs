@@ -379,6 +379,7 @@ fn boundary_captures(
             | TriggerCapture::PaidCounterAmount
             | TriggerCapture::SourceCastFromHand
             | TriggerCapture::PriorSpellsCastThisTurn
+            | TriggerCapture::PriorQualifiedCasts(_)
             | TriggerCapture::SpellManaSpent
             | TriggerCapture::DamageRecipientObject
             | TriggerCapture::AttackingPlayer

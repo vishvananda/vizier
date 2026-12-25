@@ -1,6 +1,6 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 //! Stable tags for zone provenance and explicit trigger captures.
-use super::{TriggerCapture, ZoneChangeReasonFilter};
+use super::{PriorCasts, TriggerCapture, ZoneChangeReasonFilter};
 
 impl ZoneChangeReasonFilter {
     #[must_use]
@@ -33,6 +33,8 @@ impl TriggerCapture {
             Self::SourceZoneChangeSuccessor => 22,
             Self::ZoneChangePredecessor => 13,
             Self::PriorSpellsCastThisTurn => 7,
+            Self::PriorQualifiedCasts(PriorCasts { by_you: false, .. }) => 35,
+            Self::PriorQualifiedCasts(PriorCasts { by_you: true, .. }) => 36,
             Self::SpellManaSpent => 18,
             Self::GiftRecipient => 8,
             Self::ExploitedBySource => 9,

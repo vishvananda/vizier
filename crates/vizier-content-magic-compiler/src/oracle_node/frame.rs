@@ -291,6 +291,7 @@ pub struct NodeBody {
     pub(super) notes_paid_mana_kind: bool,
     pub(super) linked_payment: bool,
     pub(super) reads_noted_mana_kind: bool,
+    pub(super) prior_casts: Option<crate::PriorCasts>,
     pub(super) restores_linked_exile_mana: bool,
     pub(super) event_amount_read: bool,
     pub(super) event_successor_read: bool,
@@ -391,6 +392,7 @@ impl NodeBody {
             notes_paid_mana_kind: false,
             linked_payment: false,
             reads_noted_mana_kind: false,
+            prior_casts: None,
             restores_linked_exile_mana: false,
             event_amount_read: false,
             event_successor_read: false,
@@ -2701,6 +2703,7 @@ fn lower_frame_once(
         notes_paid_mana_kind: scope.notes_paid_mana_kind,
         linked_payment: scope.linked_payment == Some(super::linked_payment::Stage::Complete),
         reads_noted_mana_kind: scope.reads_noted_mana_kind,
+        prior_casts: scope.prior_casts.map(|read| read.casts),
         restores_linked_exile_mana: scope.restores_linked_exile_mana,
         event_amount_read: matches!(
             scope.damage_amount,

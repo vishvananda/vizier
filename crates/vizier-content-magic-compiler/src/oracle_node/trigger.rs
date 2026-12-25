@@ -230,6 +230,38 @@ impl NodeTrigger {
         }
     }
 
+    /// Store the number of earlier casts as the spell is cast. The body
+    /// takes it as its one number.
+    fn store_prior_casts(
+        &mut self,
+        lowering: &mut Lowering,
+        ability: &ir::Ability,
+        body: &super::NodeBody,
+        casts: crate::PriorCasts,
+    ) -> Lowered<()> {
+        let numbers = body
+            .program
+            .parameters
+            .iter()
+            .filter(|parameter| parameter.value_type == vizier_rules::ValueType::Int)
+            .count();
+        let own_casts = self.spec.controller_scope == TriggerControllerScope::SourceController;
+        if self.spec.event != TriggerEventKind::SpellCast
+            || !self.alternatives.is_empty()
+            || self.captures.is_some()
+            || numbers != 1
+            || casts.by_you && !own_casts
+        {
+            return Err(lowering.refuse(
+                "Ability",
+                ability,
+                NodeCapability::Engine("number of earlier casts at this trigger"),
+            ));
+        }
+        self.captures = Some(vec![crate::TriggerCapture::PriorQualifiedCasts(casts)]);
+        Ok(())
+    }
+
     pub(super) fn check_damage_inputs(
         &mut self,
         lowering: &mut Lowering,
@@ -237,6 +269,9 @@ impl NodeTrigger {
         body: &super::NodeBody,
     ) -> Lowered<()> {
         use vizier_rules::ValueType;
+        if let Some(casts) = body.prior_casts {
+            return self.store_prior_casts(lowering, ability, body, casts);
+        }
         if self.spec.subject == TriggerSubject::DamageRecipientAttachedObject
             && self.alternatives.is_empty()
             && self.captures.is_none()

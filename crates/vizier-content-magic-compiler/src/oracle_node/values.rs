@@ -664,6 +664,10 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         }
         ir::Expr::Constant(value) => Ok(scope.emitter.constant(*value)),
         ir::Expr::AsOf {
+            moment: ir::Moment::Cast(ir::ObjectRef::EventSubject),
+            value,
+        } => super::prior_casts::lower(lowering, scope, expr, value),
+        ir::Expr::AsOf {
             moment: ir::Moment::TurnBegan,
             value,
         } if turn_start_untapped_lands(value) => turn_start_lands(lowering, scope, expr),

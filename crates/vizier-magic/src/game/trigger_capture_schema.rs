@@ -890,6 +890,7 @@ fn matches_event(
         | vizier_content_magic::TriggerCapture::DiscardingPlayer
                         | vizier_content_magic::TriggerCapture::SpellCaster
                         | vizier_content_magic::TriggerCapture::PriorSpellsCastThisTurn
+                    | vizier_content_magic::TriggerCapture::PriorQualifiedCasts(_)
                         | vizier_content_magic::TriggerCapture::SpellManaSpent
                         | vizier_content_magic::TriggerCapture::AttackingPlayer
                         | vizier_content_magic::TriggerCapture::EventMembers
@@ -1044,7 +1045,8 @@ fn spell_cast_values_match(
         || trigger.captures == [vizier_content_magic::TriggerCapture::SpellManaSpent]
         || matches!(
             trigger.captures.as_slice(),
-            [vizier_content_magic::TriggerCapture::ReplicatePayments(_)]
+            [vizier_content_magic::TriggerCapture::ReplicatePayments(_)
+                | vizier_content_magic::TriggerCapture::PriorQualifiedCasts(_)]
         )
     {
         matches!(values, [Object(_), Integer(n)] if n.get() >= 0)

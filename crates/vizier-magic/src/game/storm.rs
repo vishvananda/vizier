@@ -45,6 +45,11 @@ pub(super) fn cast_captures(
             .ok_or(EngineFault::ProgramEvaluation)?;
         captures.push(TypedValue::Integer(vizier_core::CheckedI64::new(casts)));
     }
+    if let Some([vizier_content_magic::TriggerCapture::PriorQualifiedCasts(casts)]) =
+        ability.trigger.as_ref().map(|t| t.captures.as_slice())
+    {
+        captures.push(TypedValue::Integer(prior_casts(query, *casts, caster)?));
+    }
     if ability.trigger.as_ref().is_some_and(|trigger| {
         trigger.captures == [vizier_content_magic::TriggerCapture::SpellManaSpent]
     }) {
@@ -62,6 +67,33 @@ pub(super) fn cast_captures(
         &mut captures,
     )?;
     Ok(captures)
+}
+
+/// The casts of one kind of spell this turn before the observed spell, whose
+/// own cast is not counted yet. One pass over the players.
+fn prior_casts(
+    query: RulesQuery<'_>,
+    casts: vizier_content_magic::PriorCasts,
+    caster: Option<vizier_core::PlayerId>,
+) -> Result<vizier_core::CheckedI64, EngineFault> {
+    use super::evaluator::RuntimeQueries as _;
+    let total = if casts.by_you {
+        caster.and_then(|player| query.player_spells_cast_this_turn(player, Some(casts.qualifier)))
+    } else {
+        query
+            .active_game()
+            .players
+            .keys()
+            .try_fold(0_i64, |total, player| {
+                total.checked_add(
+                    query.player_spells_cast_this_turn(*player, Some(casts.qualifier))?,
+                )
+            })
+    };
+    total
+        .filter(|n| *n >= 0)
+        .map(vizier_core::CheckedI64::new)
+        .ok_or(EngineFault::ProgramEvaluation)
 }
 
 #[cfg(test)]

@@ -38,6 +38,7 @@ pub(in crate::game) fn capture(
             | TriggerCapture::SourceCastFromHand
             | TriggerCapture::SpellManaSpent
             | TriggerCapture::PriorSpellsCastThisTurn
+            | TriggerCapture::PriorQualifiedCasts(_)
             | TriggerCapture::DamageRecipientObject
             | TriggerCapture::StepAttachedObject
             | TriggerCapture::BattlefieldEntryActor

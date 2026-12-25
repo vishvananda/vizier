@@ -928,6 +928,9 @@ pub enum TriggerCapture {
     GiftRecipient,
     /// All players' casts before this spell, captured when it is cast.
     PriorSpellsCastThisTurn,
+    /// The casts of one kind of spell before the observed spell, captured
+    /// when it is cast.
+    PriorQualifiedCasts(PriorCasts),
     /// Total actual mana paid for the observed spell, including colorless mana.
     SpellManaSpent,
     /// The casting election for this ability, with its repeatable printed cost.
@@ -962,6 +965,14 @@ pub enum TriggerCapture {
     /// The creatures of a block pair as of the event: the other creature, the
     /// attacker and the blocker (rules 509.3a, 603.10a and 608.2h).
     BlockPairMembers,
+}
+
+/// Which earlier casts of this turn a trigger counts.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct PriorCasts {
+    pub qualifier: SpellCastQualifier,
+    /// Only the casts of the controller of the ability.
+    pub by_you: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

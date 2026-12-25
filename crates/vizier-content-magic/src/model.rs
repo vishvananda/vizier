@@ -81,7 +81,7 @@ pub use subgame::{ResolutionSubgameDefinition, SubgameDeckSource, SubgameResultP
 pub use supertype::Supertype;
 pub use targeting_ability_source::TargetingAbilitySource;
 pub use trigger::{
-    AttackGroupDefenders, ObjectAct, PlayerAction, ResolutionNumberChoiceDefinition,
+    AttackGroupDefenders, ObjectAct, PlayerAction, PriorCasts, ResolutionNumberChoiceDefinition,
     ResolutionNumberExpression, ResolutionObjectChoiceDefinition, ResolutionObjectDefinition,
     ResolutionPaymentCost, ResolutionPaymentDefinition, ResolutionPaymentOutcome,
     ResolutionPaymentRepetition, ResolutionPermanentSelectionDefinition,

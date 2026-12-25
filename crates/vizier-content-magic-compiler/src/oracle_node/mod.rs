@@ -1424,6 +1424,7 @@ mod events49_tests;
 mod events53_tests;
 #[cfg(test)]
 mod forms43_tests;
+mod prior_casts;
 #[cfg(test)]
 mod moves53_tests;
 #[cfg(test)]

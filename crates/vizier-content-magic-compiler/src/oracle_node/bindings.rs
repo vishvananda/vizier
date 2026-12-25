@@ -551,6 +551,8 @@ pub struct Scope {
     pub(super) linked_payment: Option<super::linked_payment::Stage>,
     /// This production reads the source-owned stored mana kind.
     pub(super) reads_noted_mana_kind: bool,
+    /// A number of earlier casts that the trigger stores for this body.
+    pub(super) prior_casts: Option<super::prior_casts::Read>,
     /// The linked-exile receipt is read from the source after activation costs.
     pub(super) restores_linked_exile_mana: bool,
     /// What resolves the body. A decision waits for a player, and the
