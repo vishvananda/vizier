@@ -4,6 +4,7 @@
 #[path = "conjure.rs"]
 mod conjure;
 pub(super) use conjure::general as conjure_cards;
+pub(super) use conjure::note_result as note_card_result;
 
 #[path = "duplicate_counters.rs"]
 mod duplicate_counters;

@@ -21,6 +21,47 @@ impl MagicEngine {
             || self.public_hand_token_source_snapshot(id)
             || self.public_linked_hand_exile_snapshot(id)
             || self.public_copy_source_snapshot(id)
+            || self.public_exiled_source_snapshot(id)
+    }
+
+    /// The source that an activation exiled from a hand as its cost went to
+    /// exile face up (rule 406.3), and the announced ability names it.
+    fn public_exiled_source_snapshot(&self, id: LastKnownId) -> bool {
+        let Some(snapshot) = self.printed_hand_snapshot(id) else {
+            return false;
+        };
+        let query = self.rules_query();
+        let selects = |state: &ObjectState| {
+            let ObjectRole::StackAbility(ability) = &state.role else {
+                return false;
+            };
+            ability.kind == StackAbilityKind::Activated
+                && ability.controller == snapshot.effective_owner
+                && ability.source == ObjectReference::LastKnown(id)
+                && self
+                    .pack
+                    .catalog()
+                    .ability(ability.definition)
+                    .and_then(|definition| definition.activation.as_ref())
+                    .is_some_and(|activation| {
+                        activation.source_disposition == ActivationSourceDisposition::Exile
+                    })
+        };
+        self.stack_objects()
+            .iter()
+            .copied()
+            .chain(self.active_flow().stack.live_resolving())
+            .any(|object| {
+                query
+                    .resolution_object(object)
+                    .or_else(|| query.object(object))
+                    .is_some_and(selects)
+            })
+            || self.state.last_known.iter().any(|(_, announcement)| {
+                announcement.game == snapshot.game
+                    && announcement.visibility == VisibilityScope::Public
+                    && selects(&announcement.object)
+            })
     }
 
     /// A permanent on the battlefield whose copy layer names a last-known

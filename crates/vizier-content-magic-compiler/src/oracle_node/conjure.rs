@@ -31,6 +31,8 @@ fn card_object(lowering: &Lowering, scope: &Scope, object: &ir::ObjectRef) -> bo
         scope.bindings.card_groups.contains(&slot.0)
     } else if matches!(object, ir::ObjectRef::EventSubject) {
         lowering.card_event || scope.subject_role.observes_spell()
+    } else if let ir::ObjectRef::Result { result, .. } = object {
+        scope.card_results.contains(&result.0)
     } else {
         false
     }
@@ -68,8 +70,25 @@ fn cards_only(lowering: &Lowering, scope: &Scope, objects: &ir::ObjectSet) -> bo
         !parts.is_empty() && parts.iter().all(|part| cards_only(lowering, scope, part))
     } else if let ir::ObjectSet::Selected(result) = objects {
         scope.card_results.contains(&result.0)
+    } else if let ir::ObjectSet::Transition { result, .. } = objects {
+        scope.card_results.contains(&result.0)
     } else {
         false
+    }
+}
+
+/// Remember the result of an instruction that names only cards: a sacrifice
+/// of permanents that are no tokens.
+pub(in crate::oracle_node) fn note_result(
+    lowering: &Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    result: u32,
+) {
+    if let ir::Operation::Sacrifice { objects, .. } = operation
+        && cards_only(lowering, scope, objects)
+    {
+        scope.card_results.insert(result);
     }
 }
 

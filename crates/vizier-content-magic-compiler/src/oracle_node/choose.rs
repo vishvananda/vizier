@@ -315,7 +315,13 @@ pub fn lower(
         } else {
             false
         };
-        if cards {
+        if cards
+            || lowering.card_damage_sources
+                && matches!(
+                    choice.objects,
+                    ir::ObjectSet::Damage(ir::DamageSubject::Source)
+                )
+        {
             scope.card_results.insert(result);
         }
     }

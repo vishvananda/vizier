@@ -896,6 +896,13 @@ fn joined_event(
 
 /// Whether the event moves an object from a zone that holds only cards.
 fn moves_a_card(event: &ir::EventSpec) -> bool {
+    if let ir::EventSpec::Player {
+        event: ir::PlayerEvent::PlaysCardFromExile,
+        ..
+    } = event
+    {
+        return true;
+    }
     matches!(
         event,
         ir::EventSpec::ZoneChange {
@@ -908,6 +915,14 @@ fn moves_a_card(event: &ir::EventSpec) -> bool {
             ..
         }
     )
+}
+
+fn deals_card_damage(event: &ir::EventSpec) -> bool {
+    if let ir::EventSpec::Damage(damage) = event {
+        super::zone_groups::admits_only_cards(&damage.sources)
+    } else {
+        false
+    }
 }
 
 fn lower_triggered(
@@ -1090,7 +1105,10 @@ fn lower_triggered(
         let outer_attack = std::mem::replace(&mut lowering.attack_trigger, attacks);
         let cards = moves_a_card(event);
         let outer_cards = std::mem::replace(&mut lowering.card_event, cards);
+        let damage = deals_card_damage(event);
+        let outer_damage = std::mem::replace(&mut lowering.card_damage_sources, damage);
         let body = lower_spell(lowering, frame, announcement, body);
+        lowering.card_damage_sources = outer_damage;
         lowering.attack_trigger = outer_attack;
         lowering.card_event = outer_cards;
         body

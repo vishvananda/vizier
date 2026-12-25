@@ -319,8 +319,12 @@ pub struct Lowering<'a> {
     /// resolves during a combat phase (rule 508.1m).
     pub(super) attack_trigger: bool,
     /// The subject of the event of the triggered ability being lowered is a
-    /// card that left a hand, a library, a graveyard or exile.
+    /// card: it left a hand, a library, a graveyard or exile, or it is played
+    /// from exile.
     pub(super) card_event: bool,
+    /// No token deals the damage that the triggered ability observes, so
+    /// each source of that damage is a card.
+    pub(super) card_damage_sources: bool,
     /// The starting intensity that the card prints.
     pub(super) starting_intensity: Option<i64>,
     pub(super) guards: StaticGuards,

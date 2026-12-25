@@ -1389,6 +1389,9 @@ pub(super) fn lower_instruction(
     rest: &[ir::Instruction],
 ) -> Lowered<usize> {
     let instruction = &rest[0];
+    if let ir::Instruction::Effect { operation, result } = instruction {
+        super::keyword_action::note_card_result(lowering, scope, operation, result.0);
+    }
     if scope.combat_partition == Some(super::bindings::CombatPartition::Divided)
         && !matches!(instruction, ir::Instruction::ForEachObject { .. })
     {
