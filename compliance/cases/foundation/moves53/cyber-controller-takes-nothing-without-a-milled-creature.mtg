@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.moves53.cyber_controller_takes_nothing_without_a_milled_creature";
+case = "A mill of no card leaves the graveyard creature card where it is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["701.17a", "708.2a"];
+
+state {
+  mana A = { white: 6, blue: 6, black: 6, red: 6, green: 6, colorless: 9 };
+  mana B = {};
+  card oracle "06c25d71-f3f4-4089-b9bc-de96fbad73a5" as $cyber { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $mine; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $old { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $cyber choosing { variable x = 0; };
+}

@@ -10,7 +10,7 @@ use vizier_rules::{
 
 use super::super::bindings::Scope;
 use super::super::context::{Lowered, Lowering};
-use super::super::{movement, objects, players, values};
+use super::super::{card_choice, movement, objects, players, values};
 
 pub(super) fn mill(
     lowering: &mut Lowering,
@@ -34,10 +34,17 @@ pub(super) fn mill(
     let (visited, count) = (visited?, count?);
     scope.keyword_actions.insert("Mill");
     // A later instruction can read the milled cards, so the cards of all
-    // players move as one set, each to its owner's graveyard (CR 400.3).
-    if matches!(players, ir::PlayerSet::All) && scope.result.is_some_and(|id| id != u32::MAX) {
+    // the players move as one set, each to its owner's graveyard (CR 400.3).
+    // The grammar numbers the results that an instruction names from zero.
+    let opponents = matches!(
+        players,
+        ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+    ) && scope.result.is_some_and(|id| id < u32::MAX / 2);
+    if opponents
+        || matches!(players, ir::PlayerSet::All) && scope.result.is_some_and(|id| id != u32::MAX)
+    {
         let order = players::turn_order(scope);
-        let cards = scope.emitter.register(ValueType::ObjectSet);
+        let mut cards = scope.emitter.register(ValueType::ObjectSet);
         scope.emitter.require(Capability::CandidateSelection);
         let mill = scope.emitter.constant(1);
         scope.emitter.push(Operation::Select {
@@ -46,6 +53,11 @@ pub(super) fn mill(
             inputs: vec![order, count, mill],
             maximum: MAXIMUM_BOUNDED_ITEMS,
         });
+        if opponents {
+            let theirs = ir::ObjectFilter::OwnedBy(players.clone());
+            let test = card_choice::card_filter(lowering, scope, &theirs)?;
+            cards = objects::select_matching(lowering, scope, cards, MAXIMUM_BOUNDED_ITEMS, test)?;
+        }
         let player = scope.controller();
         let graveyard = movement::resolve_region(scope, RegionKind::Graveyard, Some(player));
         return movement::move_batch(

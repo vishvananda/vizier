@@ -137,3 +137,12 @@ fn an_instruction_reads_the_permanent_of_a_countered_ability() {
         .is_none()
     );
 }
+
+#[test]
+fn the_cards_that_each_opponent_milled_are_one_set() {
+    verified(
+        "When this creature enters, each opponent mills three cards. Put all creature cards \
+         milled this way onto the battlefield face down under your control. They're 2/2 \
+         Cyberman artifact creatures.",
+    );
+}

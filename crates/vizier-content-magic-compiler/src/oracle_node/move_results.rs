@@ -182,7 +182,8 @@ pub(super) fn remember(scope: &mut Scope, result: u32, operation: &ir::Operation
                 several_graveyards: matches!(
                     operation,
                     ir::Operation::Mill {
-                        players: ir::PlayerSet::All,
+                        players: ir::PlayerSet::All
+                            | ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController),
                         ..
                     }
                 ),
