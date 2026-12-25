@@ -1171,8 +1171,13 @@ fn moves_library_cost(activation: &NodeActivation) -> bool {
 /// Rule 605.1a: a loyalty ability, and an ability that moves a card from or
 /// to a library, use the stack.
 fn uses_stack(activation: Option<&NodeActivation>, body: &ir::Program) -> bool {
+    // An ability that can add no mana is no mana ability, so it uses the
+    // stack and its player can be asked while it resolves (rule 605.1a). A
+    // change to the mana that lands produce stays on the mana path.
     activation.is_some_and(|activation| {
-        activation.loyalty_cost.is_some() || moves_library_cost(activation)
+        activation.loyalty_cost.is_some()
+            || moves_library_cost(activation)
+            || !super::exile_record::handles_mana(body)
     }) || super::mana::moves_library_card(body)
 }
 

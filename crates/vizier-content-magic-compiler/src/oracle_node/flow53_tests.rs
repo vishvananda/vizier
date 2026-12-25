@@ -86,3 +86,14 @@ fn damage_from_each_takes_one_announced_target() {
     let text = "Choose up to two target creatures. Each creature you control deals damage equal to its power to those creatures.";
     assert!(compile("Sorcery", text).is_err());
 }
+
+/// An activated ability that can add no mana uses the stack, so its player is
+/// asked while it resolves (CR 605.1a).
+#[test]
+fn an_ability_that_adds_no_mana_asks_while_it_resolves() {
+    let text = "{1}, {T}: An opponent gains control of this artifact.";
+    compile("Artifact", text).unwrap_or_else(|error| panic!("{error}"));
+    // With mana in the program the ability stays a mana ability.
+    let text = "{1}, {T}: Add {G}. An opponent gains control of this artifact.";
+    assert!(compile("Artifact", text).is_err());
+}

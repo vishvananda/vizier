@@ -103,6 +103,12 @@ fn adds_mana<T: serde::Serialize>(node: &T) -> bool {
     holds(node, false, |name| name == "AddMana")
 }
 
+/// Whether the program adds mana or replaces what mana is produced, which
+/// keeps its ability on the mana path.
+pub(super) fn handles_mana<T: serde::Serialize>(node: &T) -> bool {
+    adds_mana(node) || holds(node, false, |name| name == "ProduceMana")
+}
+
 /// Whether the cursor has committed what the operation did before a later
 /// selection runs: a read, or a zone move, also one in a branch or a loop.
 pub(super) fn commits_before_the_read(operation: &Operation) -> bool {
