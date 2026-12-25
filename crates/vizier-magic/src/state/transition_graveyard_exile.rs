@@ -131,6 +131,11 @@ pub(super) fn replace_requests<'a>(
     Ok(replaced)
 }
 
+/// Whether a card, and not a token or a copy of a spell, is moving.
+pub(crate) fn is_card_object(object: &crate::state::ObjectState) -> bool {
+    is_card(object)
+}
+
 /// The players whose cards are exiled instead of reaching their graveyard
 /// for the rest of the turn. The effect is removed as the turn ends.
 fn exiled_owners(state: &MagicState) -> BTreeSet<PlayerId> {
@@ -195,23 +200,34 @@ pub(crate) struct DyingExiles {
     battlefield: Option<Vec<GraveyardExileRule>>,
 }
 
+/// One static rule that would exile a permanent as it dies.
+pub(crate) struct DyingExile {
+    pub(crate) source: ObjectId,
+    /// The ability of the rule, when it has an event body.
+    pub(crate) body: Option<AbilityDefId>,
+}
+
 impl DyingExiles {
-    /// The source of a rule that would exile the permanent `id` as it dies,
-    /// with its ability when that ability has an event body.
-    pub(crate) fn source(
+    /// Every rule that would exile the permanent `id` as it dies: its own
+    /// first, then the rules of the battlefield.
+    pub(crate) fn sources(
         &mut self,
         state: &MagicState,
         context: &ZoneChangeContext<'_>,
         id: ObjectId,
-    ) -> Result<Option<(ObjectId, Option<AbilityDefId>)>, ZoneChangeError> {
+    ) -> Result<Vec<DyingExile>, ZoneChangeError> {
+        let mut found = Vec::new();
         if !context.catalog.programs.replaces_graveyard_moves() {
-            return Ok(None);
+            return Ok(found);
         }
         let current = derive(state, context, id)?;
         if rules_of(context.catalog, id, &current).any(|rule| rule.of_source_anywhere())
             || source_leaves_battlefield_exile(context.catalog, &current)
         {
-            return Ok(Some((id, None)));
+            found.push(DyingExile {
+                source: id,
+                body: None,
+            });
         }
         let instance = state
             .instances
@@ -234,7 +250,18 @@ impl DyingExiles {
             on_battlefield: true,
             is_card: is_card(object),
         };
-        Ok(exiling_rule(&moving, rules)?.map(|rule| (rule.source(), rule.body())))
+        for rule in rules.iter().filter(|rule| !rule.of_source_anywhere()) {
+            if moving
+                .exiled_by(rule)
+                .ok_or(ZoneChangeError::TransitionMismatch)?
+            {
+                found.push(DyingExile {
+                    source: rule.source(),
+                    body: rule.body(),
+                });
+            }
+        }
+        Ok(found)
     }
 }
 

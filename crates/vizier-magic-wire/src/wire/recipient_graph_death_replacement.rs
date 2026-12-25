@@ -142,7 +142,7 @@ fn validate(value: &SemanticPendingDeathReplacement) -> Wired<()> {
     let mut effects = BTreeSet::new();
     let mut permanents = BTreeSet::new();
     let mut finality = false;
-    let mut static_exile = false;
+    let mut static_exiles = BTreeSet::new();
     let mut library = false;
     for option in &value.options {
         let valid = match *option {
@@ -154,7 +154,7 @@ fn validate(value: &SemanticPendingDeathReplacement) -> Wired<()> {
                 permanent == value.target && !std::mem::replace(&mut finality, true)
             }
             SemanticDeathOption::GraveyardExile(source) => {
-                source.0 != 0 && !std::mem::replace(&mut static_exile, true)
+                source.0 != 0 && static_exiles.insert(source)
             }
             SemanticDeathOption::Library { source, .. } => {
                 source == value.target && !std::mem::replace(&mut library, true)

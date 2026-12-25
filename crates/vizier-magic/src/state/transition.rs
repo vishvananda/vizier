@@ -17,7 +17,7 @@ mod apply;
 
 #[path = "transition_graveyard_exile.rs"]
 mod graveyard_exile;
-pub(crate) use graveyard_exile::DyingExiles;
+pub(crate) use graveyard_exile::{DyingExiles, is_card_object};
 
 #[path = "transition_replacement.rs"]
 mod replacement;

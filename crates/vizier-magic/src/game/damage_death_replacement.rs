@@ -1,3 +1,9 @@
+//! Replacements of a death (rules 614 and 616.1). Where the replacements of
+//! one death would have different outcomes, the controller of the dying
+//! permanent chooses one. One choice is enough (rule 616.1f): each of them
+//! moves the permanent elsewhere than a graveyard, so the event is no death
+//! any more, and no rule of the game replaces the move that results.
+
 use vizier_core::ObjectId;
 use vizier_rules::ProposalKind;
 
@@ -276,6 +282,92 @@ fn apply(
     }
     if let DeathReplacement::GraveyardExile(source, body) = option {
         request.exile_body = body.map(|ability| (source, ability));
+        request.exiled_with =
+            super::exile_record::reading_card(state, query.pack.catalog(), source);
+    }
+    Ok(())
+}
+
+/// The effect of the turn that exiles every card of this owner instead of
+/// putting it into a graveyard.
+fn owner_exile(
+    query: super::query::RulesQuery<'_>,
+    state: &MagicState,
+    target: ObjectId,
+) -> Result<Option<DeathReplacement>, EngineFault> {
+    let object = state
+        .objects()
+        .get(target)
+        .ok_or(EngineFault::CreatureOwner)?;
+    if !crate::state::is_card_object(object) {
+        return Ok(None);
+    }
+    let owner = query.owner(target).ok_or(EngineFault::CreatureOwner)?;
+    Ok(query.effects().find_map(|(id, effect)| {
+        let EffectKind::Query(rule) = &effect.kind else {
+            return None;
+        };
+        if rule.query != super::rule_query_effect::EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD
+            || !matches!(effect.captured.as_slice(), [TypedValue::Player(player)] if *player == owner)
+        {
+            return None;
+        }
+        let source = match effect.source {
+            RulesSource::Object(ObjectReference::Live(source)) => Some(source),
+            RulesSource::Object(ObjectReference::LastKnown(_))
+            | RulesSource::Ability(_)
+            | RulesSource::Rule(_)
+            | RulesSource::Format(_) => None,
+        };
+        Some(DeathReplacement::Exile { effect: id, source })
+    }))
+}
+
+/// What differs between two exiles of one death: the body that happens, with
+/// its source, and the object that records the card.
+#[derive(PartialEq, Eq)]
+struct ExileOutcome {
+    body: Option<(ObjectId, vizier_content_magic::AbilityDefId)>,
+    record: Option<ObjectId>,
+}
+
+/// Add each static exile whose outcome no candidate has. Rules with the same
+/// outcome need no choice between them (rule 616.1). A marker and the
+/// finality counters exile with no body and no record.
+fn static_exiles(
+    query: super::query::RulesQuery<'_>,
+    state: &MagicState,
+    target: ObjectId,
+    exiles: &mut crate::state::DyingExiles,
+    candidates: &mut Vec<DeathReplacement>,
+) -> Result<(), EngineFault> {
+    let context = ZoneChangeContext {
+        catalog: query.pack.catalog(),
+        characteristic_rules: query.characteristic_rules,
+    };
+    let mut outcomes = Vec::new();
+    if !candidates.is_empty() {
+        outcomes.push(ExileOutcome {
+            body: None,
+            record: None,
+        });
+    }
+    for exile in exiles
+        .sources(state, &context, target)
+        .map_err(|_| EngineFault::ZoneChange)?
+    {
+        let outcome = ExileOutcome {
+            body: exile.body.map(|ability| (exile.source, ability)),
+            record: super::exile_record::reading_card(state, query.pack.catalog(), exile.source),
+        };
+        // A static option names its source, so one source is offered once.
+        let offered = candidates.iter().any(|candidate| {
+            matches!(candidate, DeathReplacement::GraveyardExile(source, _) if *source == exile.source)
+        });
+        if !offered && !outcomes.contains(&outcome) {
+            outcomes.push(outcome);
+            candidates.push(DeathReplacement::GraveyardExile(exile.source, exile.body));
+        }
     }
     Ok(())
 }
@@ -387,18 +479,15 @@ fn replacements(
     } else {
         None
     };
-    // Each exile has the same outcome, so the static one is offered only when
-    // no other exile is and something else competes with it (rule 616.1).
-    if offer_alternatives && candidates.is_empty() && (library.is_some() || !returns.is_empty()) {
-        let context = ZoneChangeContext {
-            catalog: query.pack.catalog(),
-            characteristic_rules: query.characteristic_rules,
-        };
-        if let Some((source, body)) = exiles
-            .source(state, &context, target)
-            .map_err(|_| EngineFault::ZoneChange)?
-        {
-            candidates.push(DeathReplacement::GraveyardExile(source, body));
+    if offer_alternatives {
+        let marked = !candidates.is_empty();
+        if !marked {
+            candidates.extend(owner_exile(query, state, target)?);
+        }
+        static_exiles(query, state, target, exiles, &mut candidates)?;
+        // One exile alone is no choice: the transition applies it.
+        if !marked && candidates.len() == 1 && library.is_none() && returns.is_empty() {
+            candidates.clear();
         }
     }
     candidates.extend(library.map(|bottom| DeathReplacement::Library {

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.layers53.each_player_chooses_for_its_own_dying_creature";
+case = "Two creatures die at once and their controllers choose in turn order";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement", "persistence:layers53-death-apnap"];
+covers = ["616.1", "101.4"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 6, colorless: 6 };
+  card oracle "0523e271-5e0b-4e4b-9eac-86f915d18952" as $head { owner = A; controller = A; zone = battlefield; }
+  card oracle "0523e271-5e0b-4e4b-9eac-86f915d18952" as $other { owner = B; controller = B; zone = battlefield; }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $peace { owner = A; controller = A; zone = battlefield; }
+  card oracle "e4bcd4ea-e7cd-4471-8f3b-18bb51d3d70c" as $sweep { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $sweep;
+  A choose for $peace choice 0 = true;
+  checkpoint;
+  B choose for $head choice 0 = true;
+  A pass priority; B pass priority;
+}
