@@ -1030,6 +1030,24 @@
       ]
     },
     {
+      "vocabulary": "ActionKind",
+      "variant": "Specialize",
+      "operation": "Replace the definition of one physical card, and of the object that represents it, with its specialized version of a chosen color, or return it to the base card, in whatever zone it is and for the rest of the game.",
+      "consumers": [
+        "\"Specialize COST\" must turn the activating card into its version of the chosen color and keep that version in later zones.",
+        "Transform selects another face of one definition, and no existing action gives a card another definition's name, color and abilities."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "OpenAttraction",
+      "operation": "Put the top cards of a player's Attraction deck onto the battlefield under that player's control (rule 701.51b).",
+      "consumers": [
+        "\"Open an Attraction\" must take cards from a hidden deck in the command zone.",
+        "Draw, mill, library moves and `PlanarAction` name other regions, and no selection can name the unseen top card of this deck."
+      ]
+    },
+    {
       "vocabulary": "QueryKind",
       "variant": "ObjectInformation",
       "operation": "The object as it is, or its last known information once it left (rule 608.2h).",
@@ -1108,6 +1126,15 @@
       "consumers": [
         "\"Equipped creature has '..., Sacrifice this Equipment: ...'\" and other granted abilities that name their grantor.",
         "The source query names the permanent that has the ability and not the one that grants it."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ObjectColorMask",
+      "operation": "The colors of one live or last-known object, as a set of color bits.",
+      "consumers": [
+        "\"Protection from the colors of permanents you control\" must give a rule a set of colors that the game knows only at that moment.",
+        "The color tests answer for one fixed color, and no query gives the colors of an object as a value."
       ]
     },
     {
