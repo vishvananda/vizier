@@ -128,6 +128,10 @@ pub enum ScheduleStep {
     End,
     Draw,
     Cleanup,
+    /// "At the beginning of that turn's end step": the extra turn that the
+    /// creating resolution granted. The schedule waits until that turn begins
+    /// and lapses with it (rules 500.7 and 603.7b).
+    ThatTurnEnd,
 }
 
 impl ScheduleBoundaryKind {
@@ -161,9 +165,12 @@ impl ScheduleBoundaryKind {
             (ScheduleStep::End, Some(DurationPlayer::EffectController)) => 6,
             (ScheduleStep::ThisTurnEndOfCombat, None) => 9,
             (ScheduleStep::ThisTurnEndOfCombat, Some(DurationPlayer::EffectController)) => 10,
-            // Only a permission names its permitted player. No schedule has
-            // this tag, so every decoder refuses it.
-            (_, Some(DurationPlayer::PermittedPlayer)) => 0,
+            (ScheduleStep::ThatTurnEnd, None) => 13,
+            // Only a permission names its permitted player, and a granted turn
+            // names no player. No schedule has this tag, so every decoder
+            // refuses it.
+            (_, Some(DurationPlayer::PermittedPlayer))
+            | (ScheduleStep::ThatTurnEnd, Some(DurationPlayer::EffectController)) => 0,
         }
     }
 
@@ -182,6 +189,7 @@ impl ScheduleBoundaryKind {
             6 => Self::controller(ScheduleStep::End),
             9 => Self::any(ScheduleStep::ThisTurnEndOfCombat),
             10 => Self::controller(ScheduleStep::ThisTurnEndOfCombat),
+            13 => Self::any(ScheduleStep::ThatTurnEnd),
             _ => return None,
         })
     }
@@ -202,6 +210,6 @@ pub(crate) mod cleanup_tests {
             ScheduleBoundaryKind::from_tag(2),
             Some(ScheduleBoundaryKind::any(ScheduleStep::End))
         );
-        assert_eq!(ScheduleBoundaryKind::from_tag(13), None);
+        assert_eq!(ScheduleBoundaryKind::from_tag(14), None);
     }
 }

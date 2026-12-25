@@ -454,6 +454,17 @@ impl MagicEngine {
         let (skip_untap, restrictions) =
             self.prepare_untap_advance(&mut advance, next, step_removed)?;
         let query = super::turn_queries::UntapQuery::new(self, advance.query_state.as_deref());
+        // Granted turns are taken from the front, after the skipped ones.
+        let granted = before_turn
+            .schedule()
+            .filter(|_| prospective.extra_turn)
+            .and_then(|schedule| {
+                let taken = schedule
+                    .upcoming_turns
+                    .len()
+                    .checked_sub(prospective.upcoming_turns.len() + 1)?;
+                schedule.upcoming_turns.get(taken).cloned()
+            });
         let upcoming_turns = prospective.upcoming_turns;
         let turn_id = before_turn
             .turn
@@ -504,6 +515,7 @@ impl MagicEngine {
             upkeep_turn,
             restrictions,
             next,
+            granted,
             turn_id,
             skip_untap,
             limits,
@@ -641,6 +653,11 @@ impl MagicEngine {
             ) {
                 return faulted(error);
             }
+            after_turn_start.extend(super::schedule::turn_gate::open(
+                self.rules_query(),
+                plan.turn_id,
+                plan.granted.as_ref(),
+            ));
             self.reset_turn_facts(plan.turn_id, &mut after_turn_start);
         } else {
             let transition = BoundaryTransition::between(&plan.cleanup_turn, &plan.untap_turn);
@@ -662,6 +679,11 @@ impl MagicEngine {
             ) {
                 return faulted(error);
             }
+            after_turn_start.extend(super::schedule::turn_gate::open(
+                self.rules_query(),
+                plan.turn_id,
+                plan.granted.as_ref(),
+            ));
             if let Err(code) =
                 super::turn_queries::UntapQuery::new(self, plan.advance.query_state.as_deref())
                     .untap_active_permanents(
@@ -1152,6 +1174,8 @@ pub(super) struct UntapStepPlan {
     upkeep_turn: TurnMachineState,
     pub(super) restrictions: LiveStaticRestrictions,
     pub(super) next: PlayerId,
+    /// The grant of the extra turn that begins, if it is one.
+    granted: Option<TurnGrant>,
     turn_id: TurnId,
     pub(super) skip_untap: bool,
     pub(super) limits: Vec<UntapMaximum>,

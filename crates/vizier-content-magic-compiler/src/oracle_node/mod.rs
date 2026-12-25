@@ -1391,6 +1391,8 @@ mod zone_groups_tests;
 mod linked_payment;
 
 #[cfg(test)]
+mod events49_tests;
+#[cfg(test)]
 mod forms43_tests;
 #[cfg(test)]
 mod scenario_faults2_tests;

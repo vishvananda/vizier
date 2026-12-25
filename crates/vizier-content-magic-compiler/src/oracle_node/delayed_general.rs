@@ -129,10 +129,20 @@ pub(super) fn boundary(operation: &ir::Operation) -> Option<ScheduleBoundaryKind
         | ir::TurnPoint::DeclareAttackersStepBegins
         | ir::TurnPoint::ExtraTurnBegins => return None,
     };
+    let own = matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+    );
     let next_turn = match start {
         ir::DelayedStart::Immediately => false,
         ir::DelayedStart::NextTurn => true,
-        ir::DelayedStart::PlayersNextTurn(_) | ir::DelayedStart::ExtraTurn(_) => return None,
+        // "That turn" waits for the granted turn to begin, and the engine
+        // waits so for its end step only.
+        ir::DelayedStart::ExtraTurn(_) => {
+            return (step == ScheduleStep::End && (own || matches!(players, ir::PlayerSet::All)))
+                .then(|| ScheduleBoundaryKind::any(ScheduleStep::ThatTurnEnd));
+        }
+        ir::DelayedStart::PlayersNextTurn(_) => return None,
     };
     // An upkeep schedule already waits for a later turn than its creation.
     // No other step can express "of the next turn".
@@ -141,10 +151,7 @@ pub(super) fn boundary(operation: &ir::Operation) -> Option<ScheduleBoundaryKind
     }
     if matches!(players, ir::PlayerSet::All) {
         Some(ScheduleBoundaryKind::any(step))
-    } else if matches!(
-        players,
-        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
-    ) {
+    } else if own {
         Some(ScheduleBoundaryKind::controller(step))
     } else {
         None
@@ -386,9 +393,18 @@ pub(super) fn lower(
             Some(Inputs::Unnamed) | None => false,
         }
     };
+    let program_reads_players_only = program
+        .parameters
+        .iter()
+        .all(|parameter| parameter.value_type == ValueType::Player);
     if let Some(reference) = reference.filter(|_| captures_source) {
         reference.capture(lowering, scope, operation)?;
-    } else if !established && !scope.emitter.has_no_captures() {
+    } else if !established
+        && !scope.emitter.has_no_captures()
+        // The engine gives no capture of the creator to a payload that reads
+        // players only (rule 603.7c).
+        && !program_reads_players_only
+    {
         // Without its own capture the registration would take the values of
         // the continuous effects.
         return Err(lowering.refuse(

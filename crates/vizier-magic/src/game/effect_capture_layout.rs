@@ -396,7 +396,7 @@ pub(crate) fn delayed_trigger_captures_disclosable<O: Ord, C>(
     if catalog
         .program(program)
         .and_then(|program| scheduled::boundary(program, captured))
-        .is_some_and(|boundary| super::schedule::schedule_event_kind(boundary) == event_kind)
+        .is_some_and(|boundary| super::schedule::turn_gate::has_kind(boundary, event_kind))
     {
         return true;
     }
@@ -406,7 +406,7 @@ pub(crate) fn delayed_trigger_captures_disclosable<O: Ord, C>(
         && catalog
             .program(program)
             .and_then(vizier_content_magic::scheduled_target_power_boundary)
-            .is_some_and(|boundary| super::schedule::schedule_event_kind(boundary) == event_kind)
+            .is_some_and(|boundary| super::schedule::turn_gate::has_kind(boundary, event_kind))
     {
         return true;
     }
@@ -449,7 +449,7 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
         .program(program)
         .and_then(vizier_content_magic::delayed_arrivals::schedule)
     {
-        return trigger.event_kind == super::schedule::schedule_event_kind(boundary)
+        return super::schedule::turn_gate::has_kind(boundary, trigger.event_kind)
             && trigger.source_policy == crate::state::SourceSnapshotPolicy::LastKnownAtTrigger
             && trigger.predicate.is_none()
             && trigger.cancellation_cost.is_none()
@@ -497,7 +497,7 @@ pub(crate) fn delayed_registration_disclosable<O: Ord, C>(
             super::trigger_capture_schema::registered::cancellable_schedule_for(ability, catalog)
     {
         return program == producer
-            && trigger.event_kind == super::schedule::schedule_event_kind(boundary)
+            && super::schedule::turn_gate::has_kind(boundary, trigger.event_kind)
             && trigger
                 .cancellation_cost
                 .is_some_and(|value| value.get() == i64::from(cost))

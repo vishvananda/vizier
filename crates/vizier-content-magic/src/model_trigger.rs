@@ -596,7 +596,7 @@ impl From<vizier_rules::ScheduleStep> for TriggerStep {
             vizier_rules::ScheduleStep::Upkeep => Self::Upkeep,
             vizier_rules::ScheduleStep::EndOfCombat
             | vizier_rules::ScheduleStep::ThisTurnEndOfCombat => Self::EndOfCombat,
-            vizier_rules::ScheduleStep::End => Self::End,
+            vizier_rules::ScheduleStep::End | vizier_rules::ScheduleStep::ThatTurnEnd => Self::End,
             vizier_rules::ScheduleStep::Draw => Self::Draw,
             vizier_rules::ScheduleStep::Cleanup => Self::Cleanup,
         }

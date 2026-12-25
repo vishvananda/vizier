@@ -8,6 +8,8 @@ pub(in crate::game) mod arrivals;
 pub(super) mod exile_receipt;
 #[path = "schedule_registered_turn.rs"]
 pub(in crate::game) mod registered_turn;
+#[path = "schedule_turn_gate.rs"]
+pub(super) mod turn_gate;
 use vizier_content_magic::{AbilityDefId, DefinitionCatalog, ProgramId};
 use vizier_core::{CheckedI64, EventSeq, PlayerId};
 use vizier_rules::{DurationPlayer, ScheduleBoundaryKind, ScheduleStep, ValueType};
@@ -751,8 +753,10 @@ pub(super) const fn schedule_event_kind(boundary: ScheduleBoundaryKind) -> RuleT
         (ScheduleStep::End, Some(DurationPlayer::EffectController)) => {
             NEXT_CONTROLLER_END_STEP_SCHEDULE
         }
-        // No schedule names a permitted player: its tag does not decode.
-        (_, Some(DurationPlayer::PermittedPlayer)) => RuleTag(0),
+        (ScheduleStep::ThatTurnEnd, None) => turn_gate::THAT_TURN_WAITS,
+        // No such schedule decodes: its tag is zero.
+        (_, Some(DurationPlayer::PermittedPlayer))
+        | (ScheduleStep::ThatTurnEnd, Some(DurationPlayer::EffectController)) => RuleTag(0),
     }
 }
 
@@ -764,6 +768,8 @@ const fn object_controller_schedule_event_kind(boundary: ScheduleBoundaryKind) -
         ScheduleStep::End => NEXT_CAPTURED_CONTROLLER_END_STEP_SCHEDULE,
         ScheduleStep::Draw => NEXT_CAPTURED_CONTROLLER_DRAW_STEP_SCHEDULE,
         ScheduleStep::Cleanup => RuleTag(603_029),
+        // A captured controller has no granted turn to wait for.
+        ScheduleStep::ThatTurnEnd => RuleTag(0),
     }
 }
 
@@ -1197,7 +1203,7 @@ const fn scheduled_registration(boundary: ScheduleBoundaryKind) -> DelayedTrigge
         boundary: BoundarySelector::start(ScheduledPart::Step(match boundary.step {
             ScheduleStep::Upkeep => StepKind::Upkeep,
             ScheduleStep::EndOfCombat | ScheduleStep::ThisTurnEndOfCombat => StepKind::EndOfCombat,
-            ScheduleStep::End => StepKind::End,
+            ScheduleStep::End | ScheduleStep::ThatTurnEnd => StepKind::End,
             ScheduleStep::Draw => StepKind::Draw,
             ScheduleStep::Cleanup => StepKind::Cleanup,
         })),
@@ -1220,7 +1226,7 @@ const fn captured_controller_schedule_registration(
         boundary: BoundarySelector::start(ScheduledPart::Step(match boundary.step {
             ScheduleStep::Upkeep => StepKind::Upkeep,
             ScheduleStep::EndOfCombat | ScheduleStep::ThisTurnEndOfCombat => StepKind::EndOfCombat,
-            ScheduleStep::End => StepKind::End,
+            ScheduleStep::End | ScheduleStep::ThatTurnEnd => StepKind::End,
             ScheduleStep::Draw => StepKind::Draw,
             ScheduleStep::Cleanup => StepKind::Cleanup,
         })),
