@@ -1478,6 +1478,9 @@ pub(super) fn counted_set(
     if let Some(departed) = super::recorded_moves::departures(scope, objects) {
         return Ok(departed);
     }
+    if let Some(all) = super::any_zone::lower(lowering, scope, objects) {
+        return all;
+    }
     let (source, predicate) = if let ir::ObjectSet::Matching { objects, filter } = objects {
         (objects.as_ref(), Some(filter))
     } else {

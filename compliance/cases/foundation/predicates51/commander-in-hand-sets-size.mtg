@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.predicates51.commander_in_hand_sets_size";
+case = "Cactus Preserve counts a commander in its owner's hand across all zones";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "predicates"];
+covers = ["903.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "8da29533-f389-4bc2-ab9b-b469f893a362" as $cactus { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "d85f5edb-60a8-4abd-82b0-f9a58f3d4185" as $leader { owner = A; zone = hand; commander = A; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  mana A = { colorless: 3 };
+}
+
+actions {
+  A activate $cactus ability printed 3;
+}

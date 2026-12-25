@@ -41,3 +41,39 @@ fn targets_can_name_cards_exiled_with_the_source() {
         assert_node(type_line, text);
     }
 }
+
+#[test]
+fn any_zone_selects_objects_owned_by_one_player() {
+    for (type_line, text) in [
+        (
+            "Land",
+            "{3}: Until end of turn, this land becomes an X/X green Plant creature with reach, \
+             where X is the greatest mana value among your commanders. It's still a land.",
+        ),
+        (
+            "Artifact Creature",
+            "When this creature enters and whenever another artifact you control with mana value \
+             3 or greater enters, all artifact creature cards and Spacecraft cards you own \
+             perpetually get +1/+1.",
+        ),
+        (
+            "Creature",
+            "When this creature enters, each card you own with {X} in its mana cost perpetually \
+             gains \"This spell costs {1} less to cast.\"",
+        ),
+    ] {
+        assert_node(type_line, text);
+    }
+}
+
+#[test]
+fn any_zone_without_one_owner_is_refused() {
+    let audits = audit(
+        "Legendary Creature",
+        "Spells and abilities can't be countered.",
+    );
+    assert!(
+        format!("{audits:?}").contains("cards in every zone"),
+        "{audits:?}"
+    );
+}

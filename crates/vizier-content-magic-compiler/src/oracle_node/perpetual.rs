@@ -116,6 +116,10 @@ fn change_cards(
         if let Some(moved) = super::receipt::hidden_arrivals(scope, cards) {
             return Ok(Objects::Set(moved, MAXIMUM_BOUNDED_ITEMS));
         }
+        // Cards you own across every zone (rule 400.3).
+        if let Some(all) = super::any_zone::lower(lowering, scope, cards) {
+            return all.map(|set| Objects::Set(set, MAXIMUM_BOUNDED_ITEMS));
+        }
         // The set can be cards of a hand or a graveyard, not only permanents.
         let named = your_zone(cards);
         zone_groups::lower_objects(lowering, scope, named.as_ref().unwrap_or(cards))
