@@ -318,3 +318,17 @@ fn triggered_player_loop_batches_lose_game() {
         "{refused:?}"
     );
 }
+
+/// Rules 608.2d and 109.4: the controller of the target chooses the color.
+#[test]
+fn the_controller_of_the_target_may_choose_the_color() {
+    let text = "{2}: Target creature gains protection from the color of its \
+                controller's choice until end of turn.";
+    let abilities = audit("Creature", text);
+    assert!(
+        abilities.iter().all(|ability| ability.refusals.is_empty()),
+        "{abilities:?}"
+    );
+    let rows = format!("{abilities:?}");
+    assert!(rows.contains("TargetController"), "{rows}");
+}

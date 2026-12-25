@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.layers53.controller-color-other-player-activates";
+case = "Any player may activate, and the controller of the target still chooses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order"];
+covers = ["602.1a", "608.2d"];
+
+state {
+  card oracle "f68b90af-9502-4d99-aadf-2bfcea8a655a" as $monger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  mana B = { colorless: 2, red: 1 };
+}
+
+actions {
+  A pass priority;
+  B activate $monger ability printed 1 targeting $bears hold;
+  B pass priority;
+  A pass priority;
+  A choose for $monger choice 0 = 4;
+  A pass priority;
+  B cast $shock targeting $bears;
+}

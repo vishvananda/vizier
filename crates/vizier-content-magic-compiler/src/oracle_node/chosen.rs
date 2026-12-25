@@ -86,6 +86,9 @@ pub(super) enum Choice {
     Keyword(Vec<crate::GrantedKeyword>),
     Filter(Vec<ir::ObjectSet>),
     Color,
+    /// "The color of its controller's choice": the controller of the object
+    /// in this target register chooses (rules 608.2d and 109.4).
+    ColorByController(vizier_rules::Register),
     Colors,
     LandType,
     ActivatedLandType(vizier_rules::Register),
@@ -255,6 +258,16 @@ pub(super) fn bind(
             operation,
             NodeCapability::Engine("creature type choice that leaves out a type"),
         ));
+    }
+    if let Some(target) = target_controller_chooses(scope, choosers, kind, terms)
+        && scope.choice.is_none()
+        && scope.extent == Extent::Step
+        && !scope.final_step
+        && scope.emitter.body_is_empty()
+        && scope.resolution == Resolution::Activated
+    {
+        scope.choice = Some(Choice::ColorByController(target));
+        return Ok(());
     }
     let allowed = if except_wall {
         chooses_publicly(choosers, terms)
@@ -557,6 +570,34 @@ fn asked(scope: &mut Scope, opponents: bool, by_chance: bool) -> vizier_rules::R
     chosen
 }
 
+/// The one targeted permanent whose controller chooses a color.
+fn target_controller_chooses(
+    scope: &Scope,
+    choosers: &ir::PlayerSet,
+    kind: ir::ValueKind,
+    terms: &ir::ChoiceTerms,
+) -> Option<vizier_rules::Register> {
+    let ir::PlayerSet::One(ir::PlayerRef::ControllerOf(object)) = choosers else {
+        return None;
+    };
+    let ir::ObjectRef::Target {
+        slot: ir::TargetSlot(0),
+        index: 0,
+    } = object.as_ref()
+    else {
+        return None;
+    };
+    let public = !terms.secret && !terms.unchosen && !terms.random && terms.except.is_empty();
+    let any_color = terms.options.is_empty()
+        || matches!(terms.options.as_slice(),
+            [ir::Operand::Term { family, form, operands }] if family == "ChoosableColor" && form == "AnyColor" && operands.is_empty());
+    (kind == ir::ValueKind::Color && public && any_color && !terms.ordered && exactly(terms, 1))
+        .then(|| scope.bindings.target(0, 0))
+        .flatten()
+        .filter(|target| target.permanent && scope.bindings.single_permanent_target())
+        .map(|target| target.register)
+}
+
 /// What the engine lacks for a choice that no owner asks.
 fn unasked(
     scope: &Scope,
@@ -696,6 +737,13 @@ pub(super) fn open_for_creation(scope: &mut Scope, effect: &Effect<'_>) -> bool 
         return false;
     }
     match scope.choice {
+        Some(Choice::ColorByController(_)) => {
+            if !effect.changes.iter().any(reads_color) {
+                return false;
+            }
+            super::chosen_filter::color(scope);
+            true
+        }
         Some(Choice::Color) => {
             let source = matches!(objects, ir::ObjectSet::One(ir::ObjectRef::Source));
             let target = scope.bindings.single_permanent_target()
@@ -1151,7 +1199,9 @@ fn unapplied(scope: &Scope) -> &'static str {
     match scope.choice {
         Some(Choice::CardName(_)) => "effect beside a chosen card name",
         Some(Choice::Keyword(_)) => "chosen ability after another instruction",
-        Some(Choice::Color) => "one chosen color for this effect in this position",
+        Some(Choice::Color | Choice::ColorByController(_)) => {
+            "one chosen color for this effect in this position"
+        }
         Some(Choice::Colors) => "several chosen colors for this effect in this position",
         Some(Choice::CreatureType { .. }) => "chosen creature type for this effect",
         Some(Choice::LandType | Choice::ActivatedLandType(_)) => "chosen land type for this effect",

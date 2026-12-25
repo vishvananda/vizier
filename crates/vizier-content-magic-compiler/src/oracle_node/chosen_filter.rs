@@ -7,7 +7,8 @@
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    Capability, DecisionKind, MAXIMUM_BOUNDED_ITEMS, Operation, Register, SelectorKind, ValueType,
+    Capability, DecisionKind, MAXIMUM_BOUNDED_ITEMS, Operation, QueryKind, Register, SelectorKind,
+    ValueType,
 };
 
 use super::bindings::Scope;
@@ -250,7 +251,18 @@ fn ask(
     value_type: ValueType,
     maximum: u16,
 ) -> Register {
-    let player = scope.controller();
+    let player = if let Some(Choice::ColorByController(target)) = scope.choice {
+        let player = scope.emitter.register(ValueType::Player);
+        scope.emitter.require(Capability::StateQuery);
+        scope.emitter.push_prelude(Operation::Query {
+            out: player,
+            kind: QueryKind::TargetController,
+            inputs: vec![target],
+        });
+        player
+    } else {
+        scope.controller()
+    };
     let options = scope.emitter.register(ValueType::DecisionOptionSet);
     let chosen = scope.emitter.register(value_type);
     let continuation_slot = scope.emitter.continuation();
