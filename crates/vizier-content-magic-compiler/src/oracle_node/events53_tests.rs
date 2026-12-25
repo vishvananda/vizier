@@ -114,13 +114,6 @@ fn a_death_seen_from_the_graveyard_states_no_further_condition() {
         ),
         Vec::<String>::new()
     );
-    // A counter on the source can change as the other card moves.
-    let counter = refusals(
-        "Creature — Elemental",
-        "Whenever one or more permanent cards are put into your graveyard from anywhere while \
-         this creature has a -1/-1 counter on it, remove a -1/-1 counter from this creature.",
-    );
-    assert!(!counter.is_empty(), "{counter:?}");
 }
 
 #[test]

@@ -132,10 +132,19 @@ fn a_counted_depth_compiles_and_unkept_orders_still_refuse() {
             Err(ProposalKind::Draw),
         ]
     );
-    // A shuffle that follows a draw has no order here.
+    // A draw leaves the source where it is, so the shuffle can follow it.
     let audits = audit(
         "Creature — Wizard",
         "{6}: Draw three cards. Shuffle Node Probe into its owner's library.",
+    );
+    assert!(
+        audits.iter().all(super::AbilityAudit::admitted),
+        "{audits:?}"
+    );
+    // The source can be one of the destroyed creatures.
+    let audits = audit(
+        "Creature — Wizard",
+        "{6}: Destroy all creatures. Shuffle Node Probe into its owner's library.",
     );
     assert!(
         audits.iter().any(|audit| !audit.refusals.is_empty()),

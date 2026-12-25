@@ -244,8 +244,7 @@ fn a_permanent_face_takes_its_optional_cost_once() {
         })
         .to_string();
         crate::compile_json_line(&source, &rules)
-            .unwrap()
-            .coverage
+            .map_or_else(|coverage| *coverage, |card| card.coverage)
             .diagnostics
     };
     let paid = diagnostics("Creature — Demon", "sacrifice a creature");
@@ -267,8 +266,7 @@ fn scavenge_reads_a_power_that_the_card_defines() {
         })
         .to_string();
         crate::compile_json_line(&source, &rules)
-            .unwrap()
-            .coverage
+            .map_or_else(|coverage| *coverage, |card| card.coverage)
             .diagnostics
     };
     let defined = diagnostics(

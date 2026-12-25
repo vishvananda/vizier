@@ -84,8 +84,13 @@ fn an_emblem_is_one_step_among_the_others() {
             .any(|refusal| refusal.contains("second emblem template")),
         "{second:?}"
     );
+    // The reader of rules about players takes them from the command zone.
+    compiled(
+        "Planeswalker",
+        "+1: Draw a card. You get an emblem with \"Players can't gain life.\"",
+    );
     // No collector reads this rule from the command zone.
-    let unread = "+1: Draw a card. You get an emblem with \"Players can't gain life.\"";
+    let unread = "+1: Draw a card. You get an emblem with \"Creatures can't block.\"";
     assert!(!refusals("Planeswalker", unread).is_empty(), "{unread}");
 }
 
