@@ -1023,27 +1023,32 @@ fn the_damaged_player_chooses_two_cards_from_their_own_hand() {
     assert_recipient_roots(&engine);
     driver.pass_holder(&mut engine);
     let outcome = driver.pass_holder(&mut engine);
-    // Resolution can commit the priority pass before exposing the choice
-    // to the player who must discard.
-    let discard = engine
-        .pending_object_group_decision()
-        .unwrap_or_else(|| panic!("damaged player's choice: {outcome:?}"));
-    driver.next_command = engine.pending_command_id().expect("discard command").0;
-    assert_eq!((discard.player, discard.authority), (OPPONENT, OPPONENT));
-    assert_eq!((discard.minimum, discard.maximum), (2, 2));
-    assert_eq!(discard.candidates.len(), 3);
-    let public = engine.semantic_reference_graph(PLAYER).unwrap();
-    assert!(
-        public
-            .pending_object_group
-            .is_none_or(|group| group.candidates.is_empty())
-    );
-    assert_recipient_roots(&engine);
-    driver.commit(
-        &mut engine,
-        OPPONENT,
-        discard.choose(discard.candidates[1..].to_vec()).unwrap(),
-    );
+    // The instruction cursor asks for the discarded cards one at a time.
+    for remaining in [3, 2] {
+        let discard = engine
+            .pending_object_choice_decision()
+            .unwrap_or_else(|| panic!("damaged player's choice ({remaining}): {outcome:?}"));
+        driver.next_command = engine.pending_command_id().expect("discard command").0;
+        assert_eq!((discard.player, discard.authority), (OPPONENT, OPPONENT));
+        assert_eq!(discard.candidates.len(), remaining);
+        let public = engine.semantic_reference_graph(PLAYER).unwrap();
+        assert!(
+            public
+                .pending_object_choice
+                .is_none_or(|choice| choice.candidates.is_empty())
+        );
+        assert_recipient_roots(&engine);
+        let choice = discard.choose(discard.candidates[1]).unwrap();
+        if remaining == 3 {
+            let next = driver.submit(&mut engine, OPPONENT, choice, "first discard".to_owned());
+            assert!(
+                matches!(next, MagicOutcome::SuspendedObjectChoice(_)),
+                "second discard choice: {next:?}"
+            );
+        } else {
+            driver.commit(&mut engine, OPPONENT, choice);
+        }
+    }
     assert_eq!(hand(&engine, OPPONENT), 1);
     assert_eq!(hand(&engine, PLAYER), 2);
     assert_eq!(

@@ -35,9 +35,11 @@ fn light(engine: &mut MagicEngine, object: ObjectId, bits: i64) {
 
 #[test]
 fn each_recipient_root_holds_the_lit_numbers_of_a_public_attraction() {
-    let pack = CardPack::from_json_lines(
+    let pack = CardPack::from_json_lines(concat!(
+        r#"{"oracle_id":"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6","name":"Forest","layout":"normal","mana_cost":"","type_line":"Basic Land — Forest","oracle_text":"({T}: Add {G}.)","keywords":[],"produced_mana":["G"]}"#,
+        "\n",
         r#"{"oracle_id":"2155f3d8-c876-42bc-b546-a476425a4133","name":"Information Booth","layout":"normal","mana_cost":"","type_line":"Artifact — Attraction","oracle_text":"Visit — Draw a card.","attraction_light_sets":[[2,6],[3,6]]}"#,
-    )
+    ))
     .unwrap();
     // One card of the first player is on the battlefield.
     let (mut engine, _, _, shown, _) = crate::game::test_support::setup_battlefield_with_pack(

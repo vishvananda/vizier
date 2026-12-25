@@ -454,7 +454,6 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::SpellUsedTeamwork, 73),
         (QueryKind::SourceCanTransform, 74),
         (QueryKind::ObjectChosenColor, 75),
-        (QueryKind::ObjectColorMask, 122),
         (QueryKind::EmergeSacrificeToughness, 76),
         (QueryKind::ControlledPermanentColorCount, 77),
         (QueryKind::VoidCondition, 78),

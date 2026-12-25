@@ -78,7 +78,7 @@ fn an_optional_part_creates_the_delayed_trigger() {
 fn a_step_without_a_schedule_names_the_engine_gap() {
     refused(
         "Sorcery",
-        "At the beginning of your next turn's end step, you lose the game.",
+        "Target player exiles all cards from their hand face down. At the beginning of the end step of that player's next turn, that player returns those cards to their hand.",
         "schedule at that step or turn",
     );
 }
