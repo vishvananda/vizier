@@ -396,6 +396,11 @@ pub(super) fn known(
     if let Some(item) = visited_object(scope, object) {
         return Ok(item);
     }
+    if matches!(object, ir::ObjectRef::Affected)
+        && let Some(item) = scope.affected_item
+    {
+        return Ok(item);
+    }
     if let Some(subject) = super::references::object(lowering, scope, object) {
         return subject;
     }

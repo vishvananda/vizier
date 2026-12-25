@@ -236,3 +236,21 @@ fn static_counts_read_each_affected_creature_for_shared_traits_and_equipment() {
         assert_node(type_line, text);
     }
 }
+
+#[test]
+fn resolving_effects_count_battlefield_objects_relative_to_each_affected_creature() {
+    for (type_line, text) in [
+        (
+            "Instant",
+            "Each attacking creature gets +1/+0 until end of turn for each nonbasic land \
+             defending player controls.",
+        ),
+        (
+            "Instant",
+            "Attacking creatures you control get +1/+0 until end of turn for each other attacking \
+             creature.",
+        ),
+    ] {
+        assert_node(type_line, text);
+    }
+}

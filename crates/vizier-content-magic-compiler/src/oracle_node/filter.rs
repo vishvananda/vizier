@@ -1893,6 +1893,12 @@ fn object_input(
     if computed && let Some(item) = super::object_refs::visited_object(scope, object) {
         return Ok(Input::Register(item));
     }
+    if computed
+        && matches!(object, ir::ObjectRef::Affected)
+        && let Some(item) = scope.affected_item
+    {
+        return Ok(Input::Register(item));
+    }
     // The other creature of a block pair, and the permanent that the source
     // is or was attached to (rule 608.2h).
     if computed

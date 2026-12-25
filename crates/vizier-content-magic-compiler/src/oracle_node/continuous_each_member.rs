@@ -3,11 +3,12 @@
 //! each creature you control". Each member takes its own value, so the
 //! values are read inside the iteration that creates its effect.
 //!
-//! Only values that one read of the member gives are admitted, which keeps
-//! the work linear in the members. A count over a set is refused.
+//! Only values that read each member are admitted; counts over battlefield
+//! sets referencing the member are bounded by the member and battlefield sizes.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::visit::{Visitor, Walk};
 use vizier_rules::{IterationAuthority, Operation, ValueType};
 
 use super::{
@@ -66,11 +67,42 @@ fn member_value(value: &ir::Expr) -> Option<bool> {
     {
         return Some(true);
     }
+    if let ir::Expr::CountObjects(objects) = value
+        && let ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+            filter,
+        } = objects.as_ref()
+    {
+        let mut scan = FilterScan::default();
+        filter.walk(&mut scan);
+        if scan.affected && !scan.nested_count {
+            return Some(true);
+        }
+    }
     if let ir::Expr::Multiply(left, right) | ir::Expr::Add(left, right) = value {
         let (left, right) = (member_value(left)?, member_value(right)?);
         return Some(left || right);
     }
     None
+}
+
+#[derive(Default)]
+struct FilterScan {
+    affected: bool,
+    nested_count: bool,
+}
+
+impl Visitor for FilterScan {
+    fn object_ref(&mut self, object: &ir::ObjectRef) -> bool {
+        self.affected |= matches!(object, ir::ObjectRef::Affected);
+        true
+    }
+
+    fn expr(&mut self, expr: &ir::Expr) -> bool {
+        self.nested_count |= matches!(expr, ir::Expr::CountObjects(_));
+        !self.nested_count
+    }
 }
 
 fn reads_affected_counters(recipients: &ir::Recipients) -> bool {
