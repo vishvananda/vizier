@@ -439,6 +439,8 @@ pub enum Input {
     /// The card that the departed source became, which only a target reads
     /// (rule 400.7).
     SourceSuccessor,
+    /// The card that the object of the event became (rule 400.7).
+    EventSuccessor,
 }
 
 /// The registers of a filter's inputs, emitting a constant for each subtype.
@@ -484,6 +486,13 @@ pub fn registers(
                         "ObjectRef",
                         &ir::ObjectRef::EventDestination,
                         NodeCapability::Binding("card that the source became"),
+                    ));
+                }
+                Input::EventSuccessor => {
+                    return Err(lowering.refuse(
+                        "ObjectRef",
+                        &ir::ObjectRef::EventDestination,
+                        NodeCapability::Binding("card that the event object became"),
                     ));
                 }
                 Input::EventPlayer => {
@@ -1879,6 +1888,14 @@ fn object_input(
         && super::event_successor::card_zone(scope.event_successor_zone, objects).is_some()
     {
         return Ok(Input::SourceSuccessor);
+    }
+    // "When a creature dies, return another card": the card that the object
+    // of the event became (rule 400.7).
+    if !computed
+        && let ir::ObjectRef::Query { objects, index: 0 } = object
+        && super::event_successor::card_zone(scope.event_successor_zone, objects).is_some()
+    {
+        return Ok(Input::EventSuccessor);
     }
     // "When you cast this spell": the spell that was cast is the source.
     if matches!(object, ir::ObjectRef::EventSubject)

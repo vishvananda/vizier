@@ -254,6 +254,7 @@ impl RulesQuery<'_> {
             TargetPredicateInput::Source
             | TargetPredicateInput::Controller
             | TargetPredicateInput::SourceSuccessor
+            | TargetPredicateInput::EventSuccessor
             | TargetPredicateInput::DefendingPlayer
             | TargetPredicateInput::ActivePlayer
             | TargetPredicateInput::EventObject(_)

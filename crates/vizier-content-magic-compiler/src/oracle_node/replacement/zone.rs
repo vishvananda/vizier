@@ -240,6 +240,7 @@ fn graveyard_exile(
         | filter::Input::Counted(_)
         | filter::Input::SourceSuccessor
         | filter::Input::EventAmount
+        | filter::Input::EventSuccessor
         | filter::Input::DefendingPlayer
         | filter::Input::ActivePlayer
         | filter::Input::EventObject(_)

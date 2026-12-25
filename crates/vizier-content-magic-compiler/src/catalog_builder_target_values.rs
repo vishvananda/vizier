@@ -166,6 +166,7 @@ fn bind(
                 | TargetPredicateInput::ChosenX
                 | TargetPredicateInput::EventPlayer
                 | TargetPredicateInput::SourceSuccessor
+                | TargetPredicateInput::EventSuccessor
                 | TargetPredicateInput::DefendingPlayer
                 | TargetPredicateInput::ActivePlayer
                 | TargetPredicateInput::EventObject(_)

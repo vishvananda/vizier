@@ -84,6 +84,7 @@ pub(crate) fn selector_predicate_holds(
                 TargetPredicateInput::ChosenX
                 | TargetPredicateInput::EventPlayer
                 | TargetPredicateInput::SourceSuccessor
+                | TargetPredicateInput::EventSuccessor
                 | TargetPredicateInput::DefendingPlayer
                 | TargetPredicateInput::ActivePlayer
                 | TargetPredicateInput::EventObject(_)

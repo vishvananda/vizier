@@ -95,6 +95,7 @@ pub(crate) fn valid(ability: &AbilityDefinition, catalog: &DefinitionCatalog) ->
             | TargetPredicateInput::Counted { .. }
             | TargetPredicateInput::EventPlayer
             | TargetPredicateInput::SourceSuccessor
+            | TargetPredicateInput::EventSuccessor
             | TargetPredicateInput::DefendingPlayer
             | TargetPredicateInput::ActivePlayer
             | TargetPredicateInput::EventObject(_)

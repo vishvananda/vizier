@@ -131,6 +131,7 @@ fn object_filter(
             | Input::Counted(_)
             | Input::SourceSuccessor
             | Input::EventAmount
+            | Input::EventSuccessor
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)

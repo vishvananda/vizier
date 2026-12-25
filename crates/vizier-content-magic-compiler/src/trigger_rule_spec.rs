@@ -56,6 +56,7 @@ impl TriggerRuleSpec {
                 | TargetSpecPredicateInput::Counted(_)
                 | TargetSpecPredicateInput::EventPlayer
                 | TargetSpecPredicateInput::SourceSuccessor
+                | TargetSpecPredicateInput::EventSuccessor
                 | TargetSpecPredicateInput::DefendingPlayer
                 | TargetSpecPredicateInput::ActivePlayer
                 | TargetSpecPredicateInput::EventObject(_)
@@ -88,6 +89,7 @@ impl TriggerRuleSpec {
                             | TargetSpecPredicateInput::Counted(_)
                             | TargetSpecPredicateInput::EventPlayer
                             | TargetSpecPredicateInput::SourceSuccessor
+                            | TargetSpecPredicateInput::EventSuccessor
                             | TargetSpecPredicateInput::DefendingPlayer
                             | TargetSpecPredicateInput::ActivePlayer
                             | TargetSpecPredicateInput::EventObject(_)

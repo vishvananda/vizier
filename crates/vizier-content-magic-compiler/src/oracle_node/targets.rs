@@ -2114,6 +2114,7 @@ pub(super) fn target_inputs(inputs: Vec<Input>) -> Option<Vec<TargetSpecPredicat
             Input::EventObject(number) => Some(TargetSpecPredicateInput::EventObject(number)),
             Input::SourceSuccessor => Some(TargetSpecPredicateInput::SourceSuccessor),
             Input::EventAmount => Some(TargetSpecPredicateInput::EventAmount),
+            Input::EventSuccessor => Some(TargetSpecPredicateInput::EventSuccessor),
         })
         .gather::<Option<_>>()
 }

@@ -398,6 +398,7 @@ pub(super) fn predicate_of(
             | Input::ChosenX
             | Input::Counted(_)
             | Input::SourceSuccessor
+            | Input::EventSuccessor
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)

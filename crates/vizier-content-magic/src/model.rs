@@ -832,6 +832,9 @@ pub enum TargetPredicateInput {
     /// The object that the departed source became when it left its zone
     /// (rule 400.7). "Another card" after "when this dies" excludes it.
     SourceSuccessor,
+    /// The object that the object of the event became when it left its zone,
+    /// as "another" after "when a creature dies" excludes it.
+    EventSuccessor,
     /// The player who controls the ability.
     Controller,
     Subtype(SubtypeId),

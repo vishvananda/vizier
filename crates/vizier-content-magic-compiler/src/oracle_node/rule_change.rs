@@ -2311,6 +2311,7 @@ pub(super) fn described_untap(
             | filter::Input::ChosenX
             | filter::Input::Counted(_)
             | filter::Input::SourceSuccessor
+            | filter::Input::EventSuccessor
             | filter::Input::DefendingPlayer
             | filter::Input::ActivePlayer
             | filter::Input::EventObject(_)
@@ -2443,7 +2444,8 @@ pub(super) fn entry_program(
             | filter::Input::ActivePlayer
             | filter::Input::EventObject(_)
             | filter::Input::EventAmount
-            | filter::Input::SourceSuccessor => false,
+            | filter::Input::SourceSuccessor
+            | filter::Input::EventSuccessor => false,
         });
     let supported = lowered
         .predicate

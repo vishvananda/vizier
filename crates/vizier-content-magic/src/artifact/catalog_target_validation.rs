@@ -171,9 +171,9 @@ pub(crate) fn validate_matching_predicate(
     let types = inputs
         .iter()
         .map(|input| match input {
-            crate::TargetPredicateInput::Source | crate::TargetPredicateInput::SourceSuccessor => {
-                Ok(vizier_rules::ValueType::Object)
-            }
+            crate::TargetPredicateInput::Source
+            | crate::TargetPredicateInput::SourceSuccessor
+            | crate::TargetPredicateInput::EventSuccessor => Ok(vizier_rules::ValueType::Object),
             crate::TargetPredicateInput::Controller
             | crate::TargetPredicateInput::EventPlayer
             | crate::TargetPredicateInput::DefendingPlayer

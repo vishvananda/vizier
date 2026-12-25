@@ -177,6 +177,7 @@ pub(super) fn selection_predicate_with_programs(
                 crate::TargetSpecPredicateInput::ChosenX
                 | crate::TargetSpecPredicateInput::EventPlayer
                 | crate::TargetSpecPredicateInput::SourceSuccessor
+                | crate::TargetSpecPredicateInput::EventSuccessor
                 | crate::TargetSpecPredicateInput::DefendingPlayer
                 | crate::TargetSpecPredicateInput::ActivePlayer
                 | crate::TargetSpecPredicateInput::EventObject(_)
@@ -221,6 +222,7 @@ pub(super) fn selection_predicate(
                         | crate::TargetSpecPredicateInput::Counted(_)
                         | crate::TargetSpecPredicateInput::EventPlayer
                         | crate::TargetSpecPredicateInput::SourceSuccessor
+                        | crate::TargetSpecPredicateInput::EventSuccessor
                         | crate::TargetSpecPredicateInput::DefendingPlayer
                         | crate::TargetSpecPredicateInput::ActivePlayer
                         | crate::TargetSpecPredicateInput::EventObject(_)

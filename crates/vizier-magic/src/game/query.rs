@@ -379,7 +379,10 @@ pub(super) fn target_matches_with_context<'a>(
             crate::state::TargetRef::Object(object) => target_object_matches_for_event(
                 engine,
                 source_controller,
-                context.observation.event_player(),
+                (
+                    context.observation.event_player(),
+                    context.observation.event_object().as_ref(),
+                ),
                 Some(source),
                 *object,
                 (*domain, predicate, inputs),
@@ -409,7 +412,10 @@ pub(super) fn target_matches_with_context<'a>(
             (
                 source,
                 source_controller,
-                context.observation.event_player(),
+                (
+                    context.observation.event_player(),
+                    context.observation.event_object().as_ref(),
+                ),
             ),
             *object,
             filter,
@@ -417,7 +423,13 @@ pub(super) fn target_matches_with_context<'a>(
     } else if let TargetPredicate::KindsMatching { kinds, inputs } = predicate {
         matches!(target, crate::state::TargetRef::Object(object) if kinds_match(
             engine,
-            (source_controller, context.observation.event_player()),
+            (
+                source_controller,
+                (
+                    context.observation.event_player(),
+                    context.observation.event_object().as_ref(),
+                ),
+            ),
             Some(source),
             *object,
             (kinds, inputs),
@@ -597,7 +609,7 @@ pub(in crate::game) fn target_object_matches(
     target_object_matches_for_event(
         engine,
         controller,
-        None,
+        (None, None),
         source,
         object,
         definition,
@@ -636,7 +648,7 @@ fn domain_admits_player(
 fn target_object_matches_for_event(
     engine: RulesQuery<'_>,
     controller: PlayerId,
-    event_player: Option<PlayerId>,
+    event: EventRead<'_>,
     source: Option<&crate::state::ObjectReference>,
     object: vizier_core::ObjectId,
     (domain, predicate, inputs): (
@@ -697,7 +709,7 @@ fn target_object_matches_for_event(
     bound_predicate_holds_for_event(
         engine,
         controller,
-        event_player,
+        event,
         source,
         &crate::state::ObjectReference::Live(object),
         (predicate, inputs),
@@ -710,7 +722,7 @@ fn target_object_matches_for_event(
 /// at most four.
 fn kinds_match(
     engine: RulesQuery<'_>,
-    (controller, event_player): (PlayerId, Option<PlayerId>),
+    (controller, event): (PlayerId, EventRead<'_>),
     source: Option<&crate::state::ObjectReference>,
     object: vizier_core::ObjectId,
     (kinds, inputs): (
@@ -726,7 +738,7 @@ fn kinds_match(
         target_object_matches_for_event(
             engine,
             controller,
-            event_player,
+            event,
             source,
             object,
             (*domain, predicate, inputs),
@@ -768,13 +780,17 @@ pub(in crate::game) fn bound_predicate_holds(
     bound_predicate_holds_for_event(
         engine,
         controller,
-        None,
+        (None, None),
         source,
         object,
         definition,
         substitutions,
     )
 }
+
+/// The player and the object of the event that a trigger observed, which a
+/// target's predicate can read.
+pub(super) type EventRead<'a> = (Option<PlayerId>, Option<&'a crate::state::ObjectReference>);
 
 /// The object that `source` became when it left its zone. A source that is
 /// still there has no successor.
@@ -799,7 +815,7 @@ fn source_successor(
 fn bound_predicate_holds_for_event(
     engine: RulesQuery<'_>,
     controller: PlayerId,
-    event_player: Option<PlayerId>,
+    (event_player, event_object): EventRead<'_>,
     source: Option<&crate::state::ObjectReference>,
     object: &crate::state::ObjectReference,
     (predicate, inputs): (
@@ -813,6 +829,7 @@ fn bound_predicate_holds_for_event(
     // A departed source left one successor, which a moved card is again
     // after it leaves that zone too, as a new object (rule 400.7).
     let successor = source.and_then(|source| source_successor(engine, source));
+    let moved = event_object.and_then(|object| source_successor(engine, object));
     let Some(inputs) = inputs
         .iter()
         .map(|input| {
@@ -821,6 +838,7 @@ fn bound_predicate_holds_for_event(
                 TargetPredicateInput::SourceSuccessor => {
                     PredicateInput::Object(successor.as_ref()?)
                 }
+                TargetPredicateInput::EventSuccessor => PredicateInput::Object(moved.as_ref()?),
                 TargetPredicateInput::Controller => PredicateInput::Player(controller),
                 // Only a triggered ability's target check states this.
                 TargetPredicateInput::EventPlayer => PredicateInput::Player(event_player?),
@@ -946,7 +964,7 @@ pub(super) fn predicate_matches<'a>(
             crate::state::TargetRef::Object(object),
         ) => kinds_match(
             engine,
-            (source_controller, None),
+            (source_controller, (None, None)),
             None,
             *object,
             (kinds, inputs),

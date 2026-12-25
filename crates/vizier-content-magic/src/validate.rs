@@ -780,7 +780,8 @@ fn valid_selector_predicate(definition: &crate::SelectionPredicateDefinition) ->
                     Some(value_type)
                         == match input {
                             crate::TargetPredicateInput::Source
-                            | crate::TargetPredicateInput::SourceSuccessor => {
+                            | crate::TargetPredicateInput::SourceSuccessor
+                            | crate::TargetPredicateInput::EventSuccessor => {
                                 Some(ValueType::Object)
                             }
                             crate::TargetPredicateInput::Controller

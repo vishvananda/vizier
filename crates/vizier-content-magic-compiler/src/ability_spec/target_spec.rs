@@ -110,6 +110,7 @@ pub enum TargetSpecPredicateInput {
     Source,
     /// The object that the departed source became (rule 400.7).
     SourceSuccessor,
+    EventSuccessor,
     Controller,
     Subtype(String),
     /// The X that the ability announces.
@@ -208,6 +209,7 @@ impl TargetSpecPredicate {
                 | TargetSpecPredicateInput::ChosenX
                 | TargetSpecPredicateInput::EventPlayer
                 | TargetSpecPredicateInput::SourceSuccessor
+                | TargetSpecPredicateInput::EventSuccessor
                 | TargetSpecPredicateInput::DefendingPlayer
                 | TargetSpecPredicateInput::ActivePlayer
                 | TargetSpecPredicateInput::EventObject(_)

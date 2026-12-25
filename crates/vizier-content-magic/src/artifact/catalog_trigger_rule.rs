@@ -78,6 +78,7 @@ fn encode_filter(encoder: &mut Encoder, filter: &TriggerRuleFilter) -> Result<()
             | TargetPredicateInput::Counted { .. }
             | TargetPredicateInput::EventPlayer
             | TargetPredicateInput::SourceSuccessor
+            | TargetPredicateInput::EventSuccessor
             | TargetPredicateInput::DefendingPlayer
             | TargetPredicateInput::ActivePlayer
             | TargetPredicateInput::EventObject(_)

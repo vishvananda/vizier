@@ -81,6 +81,7 @@ pub(super) fn read(
             TargetPredicateInput::Source
             | TargetPredicateInput::Controller
             | TargetPredicateInput::SourceSuccessor
+            | TargetPredicateInput::EventSuccessor
             | TargetPredicateInput::DefendingPlayer
             | TargetPredicateInput::ActivePlayer
             | TargetPredicateInput::EventPlayer
@@ -140,6 +141,7 @@ fn computed(input: &TargetPredicateInput) -> bool {
         TargetPredicateInput::Source
         | TargetPredicateInput::Controller
         | TargetPredicateInput::SourceSuccessor
+        | TargetPredicateInput::EventSuccessor
         | TargetPredicateInput::DefendingPlayer
         | TargetPredicateInput::ActivePlayer
         | TargetPredicateInput::EventPlayer

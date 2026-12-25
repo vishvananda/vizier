@@ -146,6 +146,7 @@ pub(crate) fn values(
                 | TargetPredicateInput::Counted { .. }
                 | TargetPredicateInput::EventPlayer
                 | TargetPredicateInput::SourceSuccessor
+                | TargetPredicateInput::EventSuccessor
                 | TargetPredicateInput::DefendingPlayer
                 | TargetPredicateInput::ActivePlayer
                 | TargetPredicateInput::EventObject(_)

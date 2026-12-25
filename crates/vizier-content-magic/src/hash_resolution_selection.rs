@@ -73,6 +73,7 @@ fn hash_selection_predicate(
             crate::TargetPredicateInput::EventAmount => hash.tag(7),
             crate::TargetPredicateInput::SourceTimesKicked => hash.tag(12),
             crate::TargetPredicateInput::SourceSuccessor => hash.tag(8),
+            crate::TargetPredicateInput::EventSuccessor => hash.tag(13),
             crate::TargetPredicateInput::DefendingPlayer => hash.tag(9),
             crate::TargetPredicateInput::ActivePlayer => hash.tag(10),
             crate::TargetPredicateInput::EventObject(number) => {

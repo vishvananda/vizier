@@ -15,7 +15,7 @@ use crate::state::{ObjectReference, ObjectRole, StackAbilityKind, TargetRef};
 /// ability that targets.
 pub(super) fn matches(
     engine: RulesQuery<'_>,
-    (source, source_controller, event_player): (&ObjectReference, PlayerId, Option<PlayerId>),
+    (source, source_controller, event): (&ObjectReference, PlayerId, super::EventRead<'_>),
     object: ObjectId,
     filter: &StackObjectTarget,
 ) -> bool {
@@ -79,7 +79,7 @@ pub(super) fn matches(
             super::bound_predicate_holds_for_event(
                 engine,
                 source_controller,
-                event_player,
+                event,
                 Some(source),
                 &ObjectReference::Live(object),
                 (&matching.predicate, &matching.inputs),

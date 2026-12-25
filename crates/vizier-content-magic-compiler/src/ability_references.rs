@@ -984,6 +984,7 @@ impl TargetSpecPredicate {
                     | crate::TargetSpecPredicateInput::Counted(_)
                     | crate::TargetSpecPredicateInput::EventPlayer
                     | crate::TargetSpecPredicateInput::SourceSuccessor
+                    | crate::TargetSpecPredicateInput::EventSuccessor
                     | crate::TargetSpecPredicateInput::DefendingPlayer
                     | crate::TargetSpecPredicateInput::ActivePlayer
                     | crate::TargetSpecPredicateInput::EventObject(_)

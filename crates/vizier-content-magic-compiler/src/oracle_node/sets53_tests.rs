@@ -561,3 +561,16 @@ fn a_cast_trigger_can_count_the_spells_cast_before_that_spell() {
         "Whenever an opponent casts an instant or sorcery spell, copy it for each other instant and sorcery spell you've cast before it this turn. You may choose new targets for the copies.",
     );
 }
+
+#[test]
+fn another_card_after_a_death_excludes_the_card_that_the_dead_creature_became() {
+    accepts(
+        "Creature — Bird",
+        "Whenever this creature or another creature you control with flying dies, return another target creature card with lesser mana value from your graveyard to the battlefield.",
+    );
+    // The departed creature is read beside a single target only.
+    refuses(
+        "Creature — Bird",
+        "Whenever a creature you control dies, return up to one other target creature card with lesser toughness from your graveyard to your hand.",
+    );
+}

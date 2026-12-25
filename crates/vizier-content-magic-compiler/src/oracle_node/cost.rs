@@ -1540,6 +1540,7 @@ pub(super) fn object_predicate(
             | Input::ChosenX
             | Input::Counted(_)
             | Input::SourceSuccessor
+            | Input::EventSuccessor
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)

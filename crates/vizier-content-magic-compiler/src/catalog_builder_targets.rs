@@ -193,6 +193,9 @@ fn target_inputs(
                 crate::TargetSpecPredicateInput::SourceSuccessor => {
                     vizier_content_magic::TargetPredicateInput::SourceSuccessor
                 }
+                crate::TargetSpecPredicateInput::EventSuccessor => {
+                    vizier_content_magic::TargetPredicateInput::EventSuccessor
+                }
                 crate::TargetSpecPredicateInput::EventPlayer => {
                     vizier_content_magic::TargetPredicateInput::EventPlayer
                 }

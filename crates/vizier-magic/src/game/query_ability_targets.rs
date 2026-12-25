@@ -1469,6 +1469,7 @@ impl AbilityTargetQueries<'_> {
             Input::EventAmount => self.observation.event_amount(),
             Input::Source
             | Input::SourceSuccessor
+            | Input::EventSuccessor
             | Input::Controller
             | Input::EventPlayer
             | Input::DefendingPlayer

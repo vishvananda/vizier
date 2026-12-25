@@ -415,6 +415,7 @@ fn load(
         | filter::Input::ChosenX
         | filter::Input::Counted(_)
         | filter::Input::SourceSuccessor
+        | filter::Input::EventSuccessor
         | filter::Input::DefendingPlayer
         | filter::Input::ActivePlayer
         | filter::Input::EventObject(_)

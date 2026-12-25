@@ -95,6 +95,7 @@ pub(super) fn encode_selection_predicate(
             crate::TargetPredicateInput::ChosenX
             | crate::TargetPredicateInput::EventPlayer
             | crate::TargetPredicateInput::SourceSuccessor
+            | crate::TargetPredicateInput::EventSuccessor
             | crate::TargetPredicateInput::DefendingPlayer
             | crate::TargetPredicateInput::ActivePlayer
             | crate::TargetPredicateInput::EventObject(_)

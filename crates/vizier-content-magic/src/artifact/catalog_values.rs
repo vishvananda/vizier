@@ -467,6 +467,7 @@ fn encode_target_inputs(
             crate::TargetPredicateInput::EventAmount => encoder.u8(7),
             crate::TargetPredicateInput::SourceTimesKicked => encoder.u8(12),
             crate::TargetPredicateInput::SourceSuccessor => encoder.u8(8),
+            crate::TargetPredicateInput::EventSuccessor => encoder.u8(13),
             crate::TargetPredicateInput::DefendingPlayer => encoder.u8(9),
             crate::TargetPredicateInput::ActivePlayer => encoder.u8(10),
             crate::TargetPredicateInput::EventObject(number) => {
@@ -495,6 +496,7 @@ fn decode_target_inputs(
         7 => Ok(crate::TargetPredicateInput::EventAmount),
         12 => Ok(crate::TargetPredicateInput::SourceTimesKicked),
         8 => Ok(crate::TargetPredicateInput::SourceSuccessor),
+        13 => Ok(crate::TargetPredicateInput::EventSuccessor),
         9 => Ok(crate::TargetPredicateInput::DefendingPlayer),
         10 => Ok(crate::TargetPredicateInput::ActivePlayer),
         11 => vizier_rules::ObjectNumber::from_tag(decoder.u8()?)

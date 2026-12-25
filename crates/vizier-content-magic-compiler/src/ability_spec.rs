@@ -343,6 +343,7 @@ impl SelectionPredicateSpec {
             | TargetSpecPredicateInput::Counted(_)
             | TargetSpecPredicateInput::EventPlayer
             | TargetSpecPredicateInput::SourceSuccessor
+            | TargetSpecPredicateInput::EventSuccessor
             | TargetSpecPredicateInput::DefendingPlayer
             | TargetSpecPredicateInput::ActivePlayer
             | TargetSpecPredicateInput::EventObject(_)
