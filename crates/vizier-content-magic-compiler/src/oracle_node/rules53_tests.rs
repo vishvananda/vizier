@@ -148,3 +148,19 @@ fn a_payment_of_life_takes_a_colored_symbol() {
         "As an additional cost to cast white permanent spells, you may pay 2 life. Those spells cost {W} less to cast if you paid life this way. This effect reduces only the amount of white mana you pay.",
     );
 }
+
+#[test]
+fn a_later_permission_names_the_cards_that_each_player_exiled() {
+    lowers(
+        "Sorcery",
+        "Each opponent exiles the top two cards of their library. Until end of turn, you may \
+         play those cards without paying their mana costs.",
+    );
+    refuses(
+        "Sorcery",
+        "Each opponent exiles cards from the top of their library until they have exiled cards \
+         with total mana value 5 or greater this way. Until end of turn, you may cast cards \
+         exiled this way without paying their mana costs.",
+        NodeCapability::Engine("permission cards outside exile"),
+    );
+}

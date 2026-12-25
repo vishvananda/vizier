@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rules53.exiled_by_opponents_life";
+case = "You pay life to cast a card that an opponent exiled from their library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "exile", "boundary:recipient-root-order"];
+covers = ["101.4", "608.2c", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black = 6; };
+  card oracle "3df11e5c-19aa-441c-a889-6b40eb3fdabf" as $pact { owner = A; zone = A.hand; }
+  zone B.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = B; }
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $top { owner = B; }
+  }
+}
+
+actions {
+  A cast $pact choosing { mode_group 1 = [mode 1]; };
+  A cast $top targeting B;
+}

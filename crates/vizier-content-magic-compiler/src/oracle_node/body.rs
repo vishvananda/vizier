@@ -1706,6 +1706,17 @@ pub(super) fn lower_instruction(
                 partition_defenders(lowering, scope, instruction).map(|()| 1)
             } else if scope.coin_process.is_some() {
                 super::coin::each_player(lowering, scope, instruction).map(|()| 1)
+            } else if scope.loop_player.is_none()
+                && let Some((moved, depth)) =
+                    super::player_loop::named_library_exile(instruction, &rest[1..])
+            {
+                scope.library_depth = Some(depth);
+                let moved = ir::Program {
+                    instructions: vec![moved],
+                };
+                let lowered = lower_program(lowering, scope, &moved);
+                scope.library_depth = None;
+                lowered.map(|()| 1)
             } else {
                 for_each_player(lowering, scope, instruction).map(|()| 1)
             }

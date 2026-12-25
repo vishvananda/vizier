@@ -10,6 +10,7 @@ use crate::gather::Gather as _;
 use std::collections::BTreeSet;
 
 use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::visit::{Visitor, Walk};
 use vizier_rules::{
     ActionKind, GATHERED_PLAYERS_CAPTURE, HandLibraryTransfer, IterationAuthority,
     MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind, Register, ValueType,
@@ -219,6 +220,81 @@ pub(super) fn lower(
         scope.loop_player = None;
         lowered
     })
+}
+
+/// "Each opponent exiles the top two cards of their library" whose cards a
+/// later instruction names. The parts are one move of those cards of all the
+/// libraries (rule 608.2f), so the move reports what arrived. Returns that
+/// move and the number of cards of each library. `None` is another loop, or
+/// a move that no later instruction names.
+pub(super) fn named_library_exile(
+    instruction: &ir::Instruction,
+    later: &[ir::Instruction],
+) -> Option<(ir::Instruction, u16)> {
+    let ir::Instruction::ForEachPlayer {
+        players,
+        binding,
+        starting_with: None,
+        in_chosen_direction: false,
+        body,
+    } = instruction
+    else {
+        return None;
+    };
+    if !matches!(
+        players,
+        ir::PlayerSet::All | ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+    ) {
+        return None;
+    }
+    let [ir::Instruction::Effect { result, operation }] = body.instructions.as_slice() else {
+        return None;
+    };
+    let ir::Operation::Move {
+        objects,
+        destination:
+            destination @ ir::MovementDestination::Exile {
+                visibility: ir::ExileVisibility::FaceUp,
+                ..
+            },
+        qualifiers,
+    } = operation
+    else {
+        return None;
+    };
+    let Ok((ir::PlayerRef::Bound(owner), depth)) = super::objects::prefix(objects) else {
+        return None;
+    };
+    if owner.0 != binding.0 || !qualifiers.is_empty() || !names_result(later, result.0) {
+        return None;
+    }
+    let operation = ir::Operation::Move {
+        objects: ir::ObjectSet::LibraryTops(players.clone()),
+        destination: destination.clone(),
+        qualifiers: Vec::new(),
+    };
+    let moved = ir::Instruction::Effect {
+        result: result.clone(),
+        operation,
+    };
+    Some((moved, depth))
+}
+
+/// Whether an instruction names the objects that `result` moved. One walk
+/// over the instructions.
+fn names_result(instructions: &[ir::Instruction], result: u32) -> bool {
+    struct Names(u32, bool);
+    impl Visitor for Names {
+        fn object_set(&mut self, set: &ir::ObjectSet) -> bool {
+            self.1 |= super::play_grant::moved_by(set) == Some(self.0);
+            !self.1
+        }
+    }
+    let mut names = Names(result, false);
+    for instruction in instructions {
+        instruction.walk(&mut names);
+    }
+    names.1
 }
 
 /// The bodies that lower one player's part at a time: each player has an own

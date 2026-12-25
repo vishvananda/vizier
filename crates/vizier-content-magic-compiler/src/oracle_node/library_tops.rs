@@ -29,13 +29,14 @@ pub(super) fn lower(
         ));
     }
     let players = players::turn_order(scope);
-    let one = scope.emitter.constant(1);
+    let depth = i64::from(scope.library_depth.unwrap_or(1));
+    let depth = scope.emitter.constant(depth);
     let tops = scope.emitter.register(ValueType::ObjectSet);
     scope.emitter.require(Capability::CandidateSelection);
     scope.emitter.push(Operation::Select {
         out: tops,
         selector: SelectorKind::TopLibraryCardsOfPlayers,
-        inputs: vec![players, one],
+        inputs: vec![players, depth],
         maximum: MAXIMUM_BOUNDED_ITEMS,
     });
     if opponents {
