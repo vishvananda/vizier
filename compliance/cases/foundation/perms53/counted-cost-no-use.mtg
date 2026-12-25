@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.perms53.counted_cost_no_use";
+case = "Without the activation the black spell costs its whole cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["601.2f", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  card oracle "333c15c6-c8fd-4cdd-89d2-06b921edeb8b" as $rowan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c6207f6a-a624-4754-88f5-dbe700c841ff" as $blood { owner = A; zone = A.hand; }
+  card oracle "fea95888-e16a-4209-9cd4-623f7f4d2f67" as $creature { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $blood targeting A;
+  A cast $creature;
+}

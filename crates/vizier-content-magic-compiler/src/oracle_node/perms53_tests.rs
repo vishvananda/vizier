@@ -103,3 +103,12 @@ fn a_resolution_gives_flash_to_described_spells() {
         "Until your next turn, you may cast sorcery spells as though they had flash.",
     );
 }
+
+#[test]
+fn a_timed_spell_rule_reads_a_counted_reduction() {
+    lowers(
+        "Creature",
+        "{T}: Spells you cast this turn that are black and/or red cost {X} less to cast, where X \
+         is the amount of life you lost this turn. Activate only as a sorcery.",
+    );
+}

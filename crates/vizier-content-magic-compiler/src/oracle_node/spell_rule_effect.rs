@@ -133,7 +133,24 @@ fn cost_rule(
     let Some(span) = span_of(effect.duration) else {
         return Err(refuse(lowering, change, "duration of a spell cost rule"));
     };
-    let Some(amount) = next_spell::generic_cost(modifier) else {
+    // A counted reduction of generic mana is read as the effect is created
+    // (rule 608.2h).
+    let counted = if let ir::SpellCostModifier::Reduce { reductions, .. } = modifier
+        && let [
+            ir::ManaReduction {
+                color: None,
+                amount,
+            },
+        ] = reductions.as_slice()
+        && !matches!(amount, ir::Expr::Constant(_))
+    {
+        Some(amount)
+    } else {
+        None
+    };
+    let Some(change_made) = next_spell::generic_cost(modifier)
+        .or_else(|| counted.map(|_| SpellChange::ReduceGenericRead))
+    else {
         return Err(refuse(
             lowering,
             change,
@@ -163,8 +180,16 @@ fn cost_rule(
     let (predicate, words) = lowering.field("spells", |lowering| {
         next_spell::described(lowering, scope, &spells)
     })?;
+    let read: Option<Register> = counted
+        .map(|amount| {
+            lowering.field("amount", |lowering| {
+                values::lower_int(lowering, scope, amount)
+            })
+        })
+        .transpose()?;
     let mut inputs = vec![player];
     inputs.extend(words);
+    inputs.extend(read);
     scope.emitter.push(Operation::ChangeSpell {
         inputs,
         next: Some(NextSpell {
@@ -177,7 +202,7 @@ fn cost_rule(
                 span,
             }),
         }),
-        changes: vec![amount],
+        changes: vec![change_made],
     });
     Ok(())
 }
