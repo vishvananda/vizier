@@ -33,7 +33,16 @@ pub(super) fn subtype_changes(
             )
         )
     });
+    // A recipient that also loses its abilities is one replacement.
+    let replaced = changes
+        .iter()
+        .any(|change| matches!(change, Change::Replace(Replacement::Abilities)))
+        && changes.iter().any(|change| {
+            matches!(change, Change::Subtypes(Edit::ReplaceOf(PermanentType::Land, names))
+                if names.is_empty())
+        });
     if !edits_subtypes
+        || replaced
         || matches!(affected, Affected::Selector(selector) if selector.attached_to_source())
     {
         return None;

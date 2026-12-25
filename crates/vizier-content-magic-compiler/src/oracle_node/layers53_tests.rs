@@ -350,3 +350,13 @@ fn an_artifact_change_replaces_every_artifact_subtype() {
                     other card types and abilities.";
     compiles("Creature", treasure).unwrap();
 }
+
+#[test]
+fn lands_that_lose_their_types_and_abilities_gain_others() {
+    let attached = "Enchant land\nEnchanted land loses all land types and abilities and has \
+                    \"{T}: Add {C}\" and \"{T}, Pay 1 life: Add one mana of any color.\"";
+    compiles("Enchantment — Aura", attached).unwrap();
+    let group = "Lands your opponents control lose all land types and abilities, and they gain \
+                 \"{T}: Add one mana of any color.\"";
+    compiles("Enchantment", group).unwrap();
+}

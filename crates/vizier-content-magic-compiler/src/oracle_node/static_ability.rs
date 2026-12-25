@@ -3123,19 +3123,6 @@ fn combine_grant(
             "ability grant to cards outside the battlefield",
         ));
     }
-    // The two contributions of one ability have no order between them, so a
-    // group cannot lose its abilities and gain one.
-    if !selector.attached_to_source()
-        && rest
-            .iter()
-            .any(|change| matches!(change, Change::Replace(Replacement::Abilities)))
-    {
-        return Err(lowering.refuse(
-            TYPE,
-            ability,
-            NodeCapability::Engine("group that loses its abilities and gains one"),
-        ));
-    }
     let mut selector = *selector;
     // Untyped "other" selectors are reserved for selected keywords.
     // An ordinary grant must explicitly identify its permanent recipients.

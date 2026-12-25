@@ -31,6 +31,8 @@ struct Layers {
     name: Option<vizier_core::Hash256>,
     colors: Option<ColorChange>,
     remove: bool,
+    /// Every land type goes, and the card types stay (rule 205.1a).
+    clear_lands: bool,
     base: Option<(i64, i64)>,
     pump: Option<(i64, i64)>,
     removed_keyword: Option<crate::GrantedKeyword>,
@@ -80,6 +82,11 @@ impl Layers {
                         .subtype
                         .replace((PermanentType::Land, land.oracle_name(), Mode::Replace))
                         .is_none()
+                }
+                Change::Subtypes(Edit::ReplaceOf(PermanentType::Land, names))
+                    if names.is_empty() =>
+                {
+                    !std::mem::replace(&mut layers.clear_lands, true)
                 }
                 Change::Replace(
                     Replacement::AddCardType(_)
@@ -164,6 +171,17 @@ impl Layers {
                 },
                 mode,
                 Some(name),
+            )?;
+            contribution(&mut emitter, Kind::ChangeCardTypes, operands);
+        }
+        if self.clear_lands {
+            if self.kind.is_some() || self.subtype.is_some() {
+                return None;
+            }
+            let operands = subtype_change::operands(
+                PermanentType::Land.runtime_bit(),
+                Mode::ClearSubtypesOfCardType,
+                None,
             )?;
             contribution(&mut emitter, Kind::ChangeCardTypes, operands);
         }
