@@ -151,7 +151,10 @@ fn tests(
     // payment itself says whether it was made (rule 118.3).
     let declinable = declinable(options);
     for (number, option) in options.iter().enumerate() {
-        if always_possible(option) || (declinable && pays_mana(decider.0, option)) {
+        if always_possible(option)
+            || reveals_for_a_card(option)
+            || (declinable && pays_mana(decider.0, option))
+        {
             tests.push(None);
             continue;
         }
@@ -164,6 +167,35 @@ fn tests(
         tests.push(test);
     }
     Ok(Some(tests))
+}
+
+/// "Reveal cards until you reveal a land card. Put that card into your hand
+/// and the rest on the bottom": a library without such a card, or an empty
+/// one, is revealed as far as it goes, so this can always be chosen, and no
+/// step waits for an object that may not exist (rules 608.2d and 609.3).
+fn reveals_for_a_card(option: &ir::Program) -> bool {
+    let Some((first, rest)) = option.instructions.split_first() else {
+        return false;
+    };
+    matches!(
+        first,
+        ir::Instruction::Effect {
+            operation: ir::Operation::RevealUntil { .. },
+            ..
+        }
+    ) && !rest.is_empty()
+        && rest.iter().all(|instruction| {
+            matches!(
+                instruction,
+                ir::Instruction::Effect {
+                    operation: ir::Operation::Move {
+                        objects: ir::ObjectSet::Matching { .. },
+                        ..
+                    } | ir::Operation::ReorderLibrary { .. },
+                    ..
+                }
+            )
+        })
 }
 
 fn declinable(options: &[&ir::Program]) -> bool {
@@ -270,6 +302,7 @@ fn run_chosen(
                 // object finishes without a wait.
                 let possible = any
                     || tested[number].is_some()
+                    || reveals_for_a_card(option)
                     || declinable(options) && pays_mana(decider, option)
                     || operations.iter().all(waits_only_where_possible);
                 scope

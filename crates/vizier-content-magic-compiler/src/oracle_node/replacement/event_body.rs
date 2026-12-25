@@ -308,14 +308,57 @@ fn replacing(
                 ..
             },
         ] if draw_rule::is_drawing(actor, players) => {
-            let (cancels, others) = draw_rule::replacing_option(players, options)?;
-            (true, flat.cancels + cancels, owned(&others))
+            // "You may instead": each option cancels the draw, also beside
+            // the cancel of the whole body.
+            let (cancels, others) = draw_rule::replacing_option(players, options)
+                .map(|(cancels, others)| (cancels, owned(&others)))
+                .or_else(|| one_of_several(players, actor, options))?;
+            (true, usize::from(flat.cancels + cancels > 0), others)
         }
         others => (false, flat.cancels, owned(others)),
     };
     // Only the drawing player's own rule may be declined here.
     (cancels == 1 && !others.is_empty() && (!optional || players == ProtectedPlayers::Controller))
         .then_some((optional, others))
+}
+
+/// "You may instead choose [this] or [that] and ...": the last option only
+/// draws, and the others replace the draw, so the player who takes the
+/// replacement chooses among them.
+fn one_of_several(
+    players: ProtectedPlayers,
+    actor: &ir::PlayerSet,
+    options: &[ir::Operand],
+) -> Option<(usize, Vec<ir::Instruction>)> {
+    let (keep, others) = options.split_last()?;
+    let ir::Operand::Program(keep) = keep else {
+        return None;
+    };
+    if others.len() < 2 || !draw_rule::merely_draws(players, keep) {
+        return None;
+    }
+    let replacing = others
+        .iter()
+        .map(|option| {
+            let ir::Operand::Program(option) = option else {
+                return None;
+            };
+            let flat = draw_rule::instructions(option);
+            (flat.cancels == 1).then(|| {
+                let instructions = flat.others.iter().map(|one| (*one).clone()).gather();
+                ir::Operand::Program(ir::Program { instructions })
+            })
+        })
+        .collect::<Option<Vec<_>>>()?;
+    let choice = ir::Instruction::Effect {
+        result: ir::ResultId(u32::MAX),
+        operation: ir::Operation::ChooseAction {
+            actor: actor.clone(),
+            options: replacing,
+            villainous: false,
+        },
+    };
+    Some((1, vec![choice]))
 }
 
 /// Whether the body draws a card.

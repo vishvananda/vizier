@@ -163,20 +163,21 @@ pub(super) fn replacing_option(
     let [ir::Operand::Program(first), ir::Operand::Program(second)] = options else {
         return None;
     };
-    let keeps = |option: &Instructions<'_>| {
-        matches!(option.others.as_slice(), [only]
-            if matches!(step(watched, only), Some(DrawRuleStep::Draw { count: 1 })))
-    };
-    let first = instructions(first);
-    let second = instructions(second);
-    let replacing = if keeps(&second) {
+    let replacing = if merely_draws(watched, second) {
         first
-    } else if keeps(&first) {
+    } else if merely_draws(watched, first) {
         second
     } else {
         return None;
     };
+    let replacing = instructions(replacing);
     Some((replacing.cancels, replacing.others))
+}
+
+/// Whether the option is only to draw the card.
+pub(super) fn merely_draws(watched: ProtectedPlayers, option: &ir::Program) -> bool {
+    matches!(instructions(option).others.as_slice(), [only]
+        if matches!(step(watched, only), Some(DrawRuleStep::Draw { count: 1 })))
 }
 
 fn steps(

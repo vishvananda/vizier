@@ -141,3 +141,15 @@ fn another_player_may_choose_a_creature_they_control() {
     let text = "Flaming Gambit deals X damage to target player or planeswalker. That player or that planeswalker's controller may choose a creature they control and have Flaming Gambit deal that damage to it instead.";
     compile("Instant", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// "You may instead" in place of a draw: a search, or a choice of the kind of
+/// card to reveal, run as the body of the draw rule (CR 614.11).
+#[test]
+fn an_optional_body_in_place_of_a_draw_lowers() {
+    for text in [
+        "If you would draw a card, you may instead choose land or nonland and reveal cards from the top of your library until you reveal a card of the chosen kind. Put that card into your hand and put all other cards revealed this way on the bottom of your library in any order.",
+        "As long as this enchantment has six or more quest counters on it, if you would draw a card, you may instead search your library for a card, put that card into your hand, then shuffle.",
+    ] {
+        compile("Enchantment", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+}
