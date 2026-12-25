@@ -97,6 +97,7 @@ mod amplify;
 mod created_definition_tests;
 #[path = "cardpack_devour.rs"]
 mod devour;
+pub(crate) use devour::EntryTake;
 #[path = "cardpack_entry_counter_context.rs"]
 pub(crate) mod entry_counter_context;
 #[path = "cardpack_entry_counters.rs"]

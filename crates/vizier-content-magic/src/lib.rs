@@ -587,10 +587,10 @@ pub use static_program::object_protection::protection_quality_is_supported;
 pub use static_program::{
     CardTypeChangeMode, DefinedChoice, DevourQuality, EntryChange, EntryCharacteristicsChoice,
     EntryCharacteristicsOption, EntryCopyChanges, EntryCopyCondition, EntryCopyCounter,
-    EntryCopyPool, EntryCopyZone, EntryCost, EntryInput, EntryProgram, EntryQuestion, EntryTest,
-    MAXIMUM_ENTRY_SACRIFICES, StaticOperation, StaticProgramError, StoredIntegerChoice,
-    decode_entry_characteristics, decode_entry_life_payment, decode_entry_program,
-    decode_entry_stored_integer, decode_object_stored_integer,
+    EntryCopyPool, EntryCopyZone, EntryCost, EntryExiledCards, EntryInput, EntryProgram,
+    EntryQuestion, EntryTest, MAXIMUM_ENTRY_SACRIFICES, StaticOperation, StaticProgramError,
+    StoredIntegerChoice, decode_entry_characteristics, decode_entry_life_payment,
+    decode_entry_program, decode_entry_stored_integer, decode_object_stored_integer,
     decode_static_global_keyword_removal, decode_static_operation, decode_static_operations,
     entry_sacrifice_code, is_entry_event_program,
 };

@@ -282,9 +282,24 @@ pub(super) fn render_ordinary_static(
             crate::DevourQuality::Artifact => " artifact",
             crate::DevourQuality::Land => " land",
             crate::DevourQuality::Food => " Food",
+            crate::DevourQuality::CreatureOrPlaneswalker => " creature or planeswalker",
+            crate::DevourQuality::Permanent => " permanent",
         };
         return Ok(vec![RulesTextToken::Text(format!(
             "Devour{named} {multiplier}"
+        ))]);
+    }
+    if let StaticOperation::EntersExilingCards { cards, one } = operation {
+        let number = match (cards, one) {
+            (crate::EntryExiledCards::Creature, true) => "a creature card",
+            (crate::EntryExiledCards::Creature, false) => "any number of creature cards",
+            (crate::EntryExiledCards::InstantOrSorcery, true) => "an instant or sorcery card",
+            (crate::EntryExiledCards::InstantOrSorcery, false) => {
+                "any number of instant or sorcery cards"
+            }
+        };
+        return Ok(vec![RulesTextToken::Text(format!(
+            "As this permanent enters, exile {number} from your graveyard."
         ))]);
     }
     if let StaticOperation::Toxic { amount } = operation {

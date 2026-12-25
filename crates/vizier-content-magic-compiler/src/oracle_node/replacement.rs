@@ -56,6 +56,7 @@ pub(super) use entry_condition::reads_cast_record;
 mod entry_copy;
 mod entry_copy_changes;
 mod entry_program;
+mod entry_selection;
 mod escape;
 mod event_body;
 mod gaps;
@@ -357,6 +358,14 @@ fn choice_operation(instruction: &ir::Instruction) -> Option<&ir::Operation> {
 
 /// The body of the source's entry replacement.
 fn entry_body(lowering: &mut Lowering, body: &ir::Program) -> Lowered<NodeAbility> {
+    if let Some(program) = entry_selection::program(body) {
+        return Ok(NodeAbility::Replacement(NodeReplacement {
+            program,
+            counter_keyword: None,
+            entry_subtype: None,
+            tokens: Vec::new(),
+        }));
+    }
     if entry_program::offers(body) {
         return entry_program::lower(lowering, body).map(NodeAbility::Replacement);
     }

@@ -128,7 +128,9 @@ pub(super) fn validate_pinned(
         {
             !pack.amplify_multipliers(abilities).is_empty()
         } else {
-            !pack.devour_multipliers(abilities).is_empty()
+            pack.entry_takes(abilities)
+                .iter()
+                .any(|take| matches!(take, crate::cardpack::EntryTake::Devour { .. }))
         }
     };
     if entrant(graph).is_some_and(|row| supports_entry(&row.characteristics.abilities))

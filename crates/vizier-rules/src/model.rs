@@ -1118,6 +1118,7 @@ tagged_kinds! {
         /// Devour of a named quality: the incoming permanent, the counters
         /// for each permanent devoured and the quality.
         DevourNamed = 865 => devour_action_contract::named(),
+        EntryExileCards = 1050 => devour_action_contract::exiled_cards(),
         /// Counters that a permanent's "as turned face up" ability puts on
         /// it (rules 614.1e and 708.11).
         PutTurnedFaceUpCounters = 864 => face_up_action_contract::counters(),

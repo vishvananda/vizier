@@ -102,3 +102,36 @@ fn a_grouped_damage_trigger_names_its_sources() {
          player, put a +1/+1 counter on each of those creatures and draw a card.",
     );
 }
+
+/// What the controller takes as the permanent enters is chosen then and moved
+/// before it (rules 614.1c and 614.13).
+#[test]
+fn a_permanent_takes_objects_as_it_enters() {
+    for text in [
+        "As this creature enters, sacrifice any number of permanents. This creature enters with \
+         that many +1/+1 counters on it.",
+        "As this creature enters, you may sacrifice any number of creatures and/or \
+         planeswalkers. If you do, it enters with twice that many +1/+1 counters on it.",
+        "As this creature enters, exile any number of creature cards from your graveyard.",
+        "As this creature enters, exile an instant or sorcery card from your graveyard.",
+    ] {
+        assert_node("Creature", text);
+    }
+}
+
+/// A filter or a number that no choice holds is still refused.
+#[test]
+fn an_unknown_choice_of_an_entry_is_refused() {
+    for text in [
+        "As this creature enters, sacrifice any number of artifacts. This creature enters with \
+         that many +1/+1 counters on it.",
+        "As this creature enters, exile any number of land cards from your graveyard.",
+        "As this creature enters, exile two creature cards from your graveyard.",
+    ] {
+        assert_refused(
+            "Creature",
+            text,
+            "no entry program that runs an operation and reads its result",
+        );
+    }
+}

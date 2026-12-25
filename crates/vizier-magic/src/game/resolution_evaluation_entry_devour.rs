@@ -2,6 +2,7 @@
 //! The historical `EntryDevour` wire layout also carries amplify answers; typed
 //! replacement programs determine each choice, without storing a second rule.
 use super::entry_integer::{operand::EntryOperandRef, visit};
+use crate::cardpack::EntryTake;
 use crate::game::command::{InitialPlan, faulted, rejected};
 use crate::game::in_flight::{
     InFlightAction, InFlightStage, InFlightSubject, ObjectGroupChoiceSpec,
@@ -16,7 +17,7 @@ use crate::state::{
     ZoneKind,
 };
 use std::collections::{BTreeMap, BTreeSet};
-use vizier_content_magic::{AbilityDefId, DevourQuality};
+use vizier_content_magic::{AbilityDefId, DevourQuality, EntryExiledCards};
 use vizier_core::{ObjectId, PlayerId};
 #[path = "devour_sacrifices.rs"]
 pub(in crate::game) mod sacrifices;
@@ -26,12 +27,7 @@ struct Choice {
     entrant: ObjectId,
     prospective: bool,
     player: PlayerId,
-    /// Counters for each chosen object. `None` is the number of objects
-    /// that were chosen for this ability.
-    multiplier: Option<u32>,
-    reveal: bool,
-    /// What devour sacrifices. Amplify reveals cards and reads none.
-    quality: DevourQuality,
+    take: EntryTake,
     subtypes: Vec<vizier_content_magic::SubtypeId>,
 }
 
@@ -41,21 +37,18 @@ mod amplify;
 #[path = "devour_creation.rs"]
 mod creation;
 
-fn instances(
-    engine: &MagicEngine,
-    abilities: &[AbilityDefId],
-) -> Vec<(Option<u32>, bool, DevourQuality)> {
+/// Devour and exile abilities in printed order, then amplify abilities.
+fn instances(engine: &MagicEngine, abilities: &[AbilityDefId]) -> Vec<EntryTake> {
     engine
         .pack
-        .devour_multipliers(abilities)
+        .entry_takes(abilities)
         .into_iter()
-        .map(|(n, quality)| (n, false, quality))
         .chain(
             engine
                 .pack
                 .amplify_multipliers(abilities)
                 .into_iter()
-                .map(|n| (Some(n), true, DevourQuality::Creature)),
+                .map(|multiplier| EntryTake::Amplify { multiplier }),
         )
         .collect()
 }
@@ -92,33 +85,33 @@ fn choices(engine: &MagicEngine, entry: &DevourEntry) -> Result<Vec<Choice>, Eng
         } => {
             let abilities = spell_abilities(engine, *object, copy.as_deref())
                 .ok_or(EngineFault::SpellDefinition)?;
-            result.extend(instances(engine, &abilities).into_iter().map(
-                |(multiplier, reveal, quality)| Choice {
-                    entrant: *object,
-                    prospective: false,
-                    player: *controller,
-                    multiplier,
-                    reveal,
-                    quality,
-                    subtypes: amplify::subtypes(engine, *object, copy.as_deref()),
-                },
-            ));
+            result.extend(
+                instances(engine, &abilities)
+                    .into_iter()
+                    .map(|take| Choice {
+                        entrant: *object,
+                        prospective: false,
+                        player: *controller,
+                        take,
+                        subtypes: amplify::subtypes(engine, *object, copy.as_deref()),
+                    }),
+            );
         }
         DevourEntry::Effects { mutations, .. } => {
             super::entry_integer::inspect(mutations, &mut |operand| {
                 if let Some((player, abilities)) = operand.entry(engine) {
                     let subtypes = amplify::operand_subtypes(engine, &operand);
-                    result.extend(instances(engine, &abilities).into_iter().map(
-                        |(multiplier, reveal, quality)| Choice {
-                            entrant: operand.object(),
-                            prospective: matches!(operand, EntryOperandRef::Created(_)),
-                            player,
-                            multiplier,
-                            reveal,
-                            quality,
-                            subtypes: subtypes.clone(),
-                        },
-                    ));
+                    result.extend(
+                        instances(engine, &abilities)
+                            .into_iter()
+                            .map(|take| Choice {
+                                entrant: operand.object(),
+                                prospective: matches!(operand, EntryOperandRef::Created(_)),
+                                player,
+                                take,
+                                subtypes: subtypes.clone(),
+                            }),
+                    );
                 }
                 Ok(())
             })?;
@@ -128,7 +121,18 @@ fn choices(engine: &MagicEngine, entry: &DevourEntry) -> Result<Vec<Choice>, Eng
 }
 
 fn has_quality(engine: &MagicEngine, object: ObjectId, quality: DevourQuality) -> bool {
+    let has = |kind| {
+        engine
+            .rules_query()
+            .object_has_permanent_type(object, kind)
+            .unwrap_or(false)
+    };
     let kind = match quality {
+        DevourQuality::Permanent => return true,
+        DevourQuality::CreatureOrPlaneswalker => {
+            return has(vizier_content_magic::PermanentType::Creature)
+                || has(vizier_content_magic::PermanentType::Planeswalker);
+        }
         DevourQuality::Creature => vizier_content_magic::PermanentType::Creature,
         DevourQuality::Artifact => vizier_content_magic::PermanentType::Artifact,
         DevourQuality::Land => vizier_content_magic::PermanentType::Land,
@@ -141,10 +145,38 @@ fn has_quality(engine: &MagicEngine, object: ObjectId, quality: DevourQuality) -
                 .is_ok_and(|current| current.type_line.subtypes.contains(&food));
         }
     };
-    engine
-        .rules_query()
-        .object_has_permanent_type(object, kind)
-        .unwrap_or(false)
+    has(kind)
+}
+
+/// The cards of the player's graveyard that an entry exile may name. A card
+/// that enters at the same time cannot be chosen (rule 614.13a).
+fn exilable(
+    engine: &MagicEngine,
+    player: PlayerId,
+    cards: EntryExiledCards,
+    used: &BTreeSet<ObjectId>,
+) -> Vec<ObjectId> {
+    let types = &engine.pack.catalog().registries.card_types;
+    let wanted = match cards {
+        EntryExiledCards::Creature => [types.id_for("Creature"), None],
+        EntryExiledCards::InstantOrSorcery => [types.id_for("Instant"), types.id_for("Sorcery")],
+    };
+    let mut candidates = engine
+        .objects_in(engine.location(ZoneKind::Graveyard, Some(player)))
+        .iter()
+        .copied()
+        .filter(|card| !used.contains(card))
+        .filter(|card| {
+            engine.current_characteristics(*card).is_ok_and(|current| {
+                wanted
+                    .iter()
+                    .flatten()
+                    .any(|kind| current.type_line.card_types.contains(kind))
+            })
+        })
+        .collect::<Vec<_>>();
+    candidates.sort_unstable();
+    candidates
 }
 
 fn offered(
@@ -152,9 +184,24 @@ fn offered(
     choice: &Choice,
     used: &BTreeSet<ObjectId>,
 ) -> Result<ObjectGroupChoiceSpec, EngineFault> {
-    if choice.reveal {
-        return amplify::offered(engine, choice);
-    }
+    let quality = match choice.take {
+        EntryTake::Amplify { .. } => return amplify::offered(engine, choice),
+        EntryTake::Exile { cards, one } => {
+            let candidates = exilable(engine, choice.player, cards, used);
+            let found =
+                u32::try_from(candidates.len()).map_err(|_| EngineFault::ProgramEvaluation)?;
+            return Ok(ObjectGroupChoiceSpec {
+                source: Some(choice.entrant),
+                kind: ObjectGroupChoiceKind::CostPayment,
+                // "Exile a card" takes one when there is one (rule 609.3).
+                minimum: if one { found.min(1) } else { 0 },
+                maximum: if one { found.min(1) } else { found },
+                ordered: false,
+                candidates,
+            });
+        }
+        EntryTake::Devour { quality, .. } => quality,
+    };
     let mut candidates = engine
         .objects_in(engine.location(ZoneKind::Battlefield, None))
         .iter()
@@ -162,7 +209,7 @@ fn offered(
         .filter(|object| {
             !used.contains(object) && engine.controller(*object) == Some(choice.player)
         })
-        .filter(|object| has_quality(engine, *object, choice.quality))
+        .filter(|object| has_quality(engine, *object, quality))
         .filter(|object| {
             crate::game::sacrifice::request(engine.rules_query(), &TargetRef::Object(*object))
                 .is_ok_and(|request| request.is_some())
@@ -205,7 +252,12 @@ fn next(
     if request.answers.len() > choices.len() {
         return Err(EngineFault::InvalidInFlightChoices);
     }
-    let mut used = BTreeSet::new();
+    // No entry takes a card that enters at the same time (rule 614.13a), and
+    // no object is taken twice (rule 614.13b).
+    let mut used = choices
+        .iter()
+        .map(|choice| choice.entrant)
+        .collect::<BTreeSet<_>>();
     for (choice, answer) in choices.iter().zip(&request.answers) {
         let expected = offered(engine, choice, &used)?;
         let policy = vizier_engine::mode_selection::SelectionPolicy {
@@ -214,7 +266,8 @@ fn next(
             allow_repetition: false,
         };
         if !policy.accepts(&expected.candidates, answer)
-            || (!choice.reveal && answer.iter().any(|object| !used.insert(*object)))
+            || (!matches!(choice.take, EntryTake::Amplify { .. })
+                && answer.iter().any(|object| !used.insert(*object)))
         {
             return Err(EngineFault::InvalidInFlightChoices);
         }
@@ -536,35 +589,47 @@ fn payments(
 ) -> Result<EntryPayments, EngineFault> {
     next(engine, request)?;
     let mut counters = BTreeMap::<ObjectId, GameInt>::new();
-    let mut sacrifices = Vec::new();
+    // Sacrifices and exiles, which move before the permanent enters.
+    let mut moves = Vec::new();
     let mut reveals = Vec::new();
     for (choice, answer) in choices(engine, &request.entry)?
         .iter()
         .zip(&request.answers)
     {
         let chosen = i64::try_from(answer.len()).map_err(|_| EngineFault::ProgramEvaluation)?;
+        let multiplier = match choice.take {
+            EntryTake::Devour { multiplier, .. } => multiplier.map_or(chosen, i64::from),
+            EntryTake::Amplify { multiplier } => i64::from(multiplier),
+            EntryTake::Exile { .. } => {
+                moves.extend(crate::game::permanent_resolution::entry_exile_moves(
+                    engine,
+                    choice.entrant,
+                    answer.iter().copied(),
+                ));
+                continue;
+            }
+        };
         let count = GameInt::new(
             chosen
-                .checked_mul(choice.multiplier.map_or(chosen, i64::from))
+                .checked_mul(multiplier)
                 .ok_or(EngineFault::ProgramEvaluation)?,
         );
         let total = counters.entry(choice.entrant).or_insert(GameInt::ZERO);
         *total = total
             .checked_add(count)
             .map_err(|_| EngineFault::ProgramEvaluation)?;
-        if choice.reveal {
-            reveals.extend(answer.iter().copied());
-        } else {
-            let player = choice.player;
-            sacrifices.extend(sacrifices::requests(
+        if let EntryTake::Devour { quality, .. } = choice.take {
+            moves.extend(sacrifices::requests(
                 engine,
-                player,
-                choice.quality,
+                choice.player,
+                quality,
                 answer,
             )?);
+        } else {
+            reveals.extend(answer.iter().copied());
         }
     }
-    Ok((counters, sacrifices, reveals))
+    Ok((counters, moves, reveals))
 }
 
 pub(in crate::game) fn handles(engine: &MagicEngine, command: &MagicCommand) -> bool {
@@ -644,10 +709,11 @@ pub(in crate::game) fn resume(
             revealed,
             ..Default::default()
         };
-        entry.counters.insert(
-            crate::game::PLUS_ONE_PLUS_ONE_COUNTER,
-            counters.get(&object).copied().unwrap_or(GameInt::ZERO),
-        );
+        if let Some(count) = counters.get(&object) {
+            entry
+                .counters
+                .insert(crate::game::PLUS_ONE_PLUS_ONE_COUNTER, *count);
+        }
         engine.in_flight = None;
         engine.commit_permanent_entry_with_exile(
             meta,
@@ -702,6 +768,7 @@ fn spell_evaluation(
                 Some(
                     vizier_content_magic::StaticOperation::Devour { .. }
                         | vizier_content_magic::StaticOperation::DevourPerDevoured
+                        | vizier_content_magic::StaticOperation::EntersExilingCards { .. }
                         | vizier_content_magic::StaticOperation::Amplify { .. }
                 )
             )

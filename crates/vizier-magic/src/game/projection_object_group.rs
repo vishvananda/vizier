@@ -28,6 +28,7 @@ impl MagicEngine {
             }
             ObjectGroupChoiceKind::CostPayment => {
                 !super::super::entry_exile::is_pending(self)
+                    && !super::super::resolution_evaluation::devour::pending(self)
                     && !matches!(
                         cursor.subject,
                         InFlightSubject::ResolutionAbility(object)

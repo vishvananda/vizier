@@ -277,6 +277,7 @@ fn perform(
         | StaticOperation::Amplify { .. }
         | StaticOperation::Devour { .. }
         | StaticOperation::DevourPerDevoured
+        | StaticOperation::EntersExilingCards { .. }
         | StaticOperation::TurnedFaceUpCounters { .. }
         | StaticOperation::EntersPrepared
         | StaticOperation::InitializeDayAsEnters

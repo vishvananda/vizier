@@ -12,6 +12,9 @@ pub enum DevourQuality {
     Artifact,
     Land,
     Food,
+    /// A creature or a planeswalker.
+    CreatureOrPlaneswalker,
+    Permanent,
 }
 
 impl DevourQuality {
@@ -23,6 +26,8 @@ impl DevourQuality {
             Self::Artifact => 1,
             Self::Land => 2,
             Self::Food => 3,
+            Self::CreatureOrPlaneswalker => 4,
+            Self::Permanent => 5,
         }
     }
 
@@ -34,6 +39,35 @@ impl DevourQuality {
             1 => Some(Self::Artifact),
             2 => Some(Self::Land),
             3 => Some(Self::Food),
+            4 => Some(Self::CreatureOrPlaneswalker),
+            5 => Some(Self::Permanent),
+            _ => None,
+        }
+    }
+}
+
+/// The cards that a permanent exiles from its controller's graveyard as it
+/// enters.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EntryExiledCards {
+    Creature,
+    InstantOrSorcery,
+}
+
+impl EntryExiledCards {
+    #[must_use]
+    pub const fn code(self) -> i64 {
+        match self {
+            Self::Creature => 0,
+            Self::InstantOrSorcery => 1,
+        }
+    }
+
+    #[must_use]
+    pub const fn named_by(code: i64) -> Option<Self> {
+        match code {
+            0 => Some(Self::Creature),
+            1 => Some(Self::InstantOrSorcery),
             _ => None,
         }
     }
@@ -58,6 +92,13 @@ pub enum StaticOperation {
         quality: DevourQuality,
     },
     DevourPerDevoured,
+    /// As it enters, its controller exiles cards from their graveyard and the
+    /// permanent keeps them as the cards exiled with it (CR 607.2a, 614.1c).
+    EntersExilingCards {
+        cards: EntryExiledCards,
+        /// One card, or else any number.
+        one: bool,
+    },
     /// Counters that go on the permanent as it is turned face up.
     TurnedFaceUpCounters {
         counter: crate::CounterKind,

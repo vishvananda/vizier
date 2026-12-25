@@ -116,7 +116,7 @@ pub use type_change::CardTypeChangeMode;
 
 #[path = "static_program_operation.rs"]
 mod operation;
-pub use operation::{DevourQuality, StaticOperation};
+pub use operation::{DevourQuality, EntryExiledCards, StaticOperation};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EntryCharacteristicsChoice {
     pub options: Vec<EntryCharacteristicsOption>,

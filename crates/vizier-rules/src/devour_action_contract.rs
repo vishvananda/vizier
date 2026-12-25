@@ -33,3 +33,11 @@ pub(super) const fn per_devoured() -> ActionContract {
         ..contract()
     }
 }
+
+/// The entry exile of cards: which cards, and one or any number of them.
+pub(super) const fn exiled_cards() -> ActionContract {
+    ActionContract {
+        required_capabilities: &[Capability::PlayerDecision, Capability::ZoneMoveProposal],
+        ..named()
+    }
+}

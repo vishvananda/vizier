@@ -134,6 +134,7 @@ pub(super) fn is_captured_or_entry(operation: &StaticOperation) -> bool {
             | StaticOperation::Amplify { .. }
             | StaticOperation::Devour { .. }
             | StaticOperation::DevourPerDevoured
+            | StaticOperation::EntersExilingCards { .. }
             | StaticOperation::TurnedFaceUpCounters { .. }
             | StaticOperation::EntersWithCounters { .. }
             | StaticOperation::EntersWithCountersByCount { .. }

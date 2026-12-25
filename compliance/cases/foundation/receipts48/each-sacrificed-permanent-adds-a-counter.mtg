@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.receipts48.each_sacrificed_permanent_adds_a_counter";
+case = "Shimatsu enters with a counter for each permanent that it sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "records", "persistence:receipts48-each-sacrificed-permanent-adds"];
+covers = ["614.1c","614.12a","701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "af24dc1c-6726-4788-8be8-609ee19ad2c8" as $shimatsu { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = battlefield; controller = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = battlefield; controller = A; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = battlefield; controller = A; }
+  mana A = { red: 1, colorless: 3 };
+}
+
+actions {
+  A cast $shimatsu hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $shimatsu choice 0 = [$forest, $bears];
+}

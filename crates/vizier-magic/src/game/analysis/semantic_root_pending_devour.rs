@@ -21,7 +21,9 @@ pub(super) fn restore(
     use SimulationError as Error;
     if !matches!(
         choice.kind,
-        ObjectGroupChoiceKind::SacrificePermanents | ObjectGroupChoiceKind::RevealHandCards
+        ObjectGroupChoiceKind::SacrificePermanents
+            | ObjectGroupChoiceKind::RevealHandCards
+            | ObjectGroupChoiceKind::CostPayment
     ) {
         return Ok(false);
     }

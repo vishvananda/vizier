@@ -89,6 +89,37 @@ pub(super) fn per_devoured_program() -> Program {
     program
 }
 
+/// "As this enters, exile cards from your graveyard."
+pub(super) fn exile_program(cards: vizier_content_magic::EntryExiledCards, one: bool) -> Program {
+    let incoming = Register::new(0, ValueType::Target);
+    let kind = Register::new(1, ValueType::Int);
+    let count = Register::new(2, ValueType::Int);
+    let mut program = program(0);
+    program.required_capabilities = BTreeSet::from([
+        Capability::CoreAction(ActionKind::EntryExileCards),
+        Capability::PlayerDecision,
+        Capability::ZoneMoveProposal,
+    ]);
+    program.operations = vec![
+        Operation::ConstInt {
+            out: kind,
+            value: cards.code(),
+        },
+        Operation::ConstInt {
+            out: count,
+            value: i64::from(one),
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::EntryExileCards,
+            inputs: vec![incoming, kind, count],
+            continuation_slot: Some(0),
+            item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+        },
+        Operation::Return,
+    ];
+    program
+}
+
 pub(super) fn validate_source_keyword(
     card: &crate::source::NormalizedCard,
     abilities: &[crate::CompiledAbility],

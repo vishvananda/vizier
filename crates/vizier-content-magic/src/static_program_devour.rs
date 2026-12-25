@@ -1,5 +1,5 @@
 //! Strict decoding of the typed devour entry replacement.
-use super::{DevourQuality, StaticOperation, StaticProgramError};
+use super::{DevourQuality, EntryExiledCards, StaticOperation, StaticProgramError};
 use vizier_rules::{ActionKind, Operation, Program, ProgramKind, ValueType};
 pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, StaticProgramError> {
     if let [
@@ -60,6 +60,43 @@ pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, Stati
         return Ok(Some(StaticOperation::Devour {
             multiplier,
             quality,
+        }));
+    }
+    if let [
+        Operation::ConstInt { out, value },
+        Operation::ConstInt {
+            out: counted,
+            value: count,
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::EntryExileCards,
+            inputs,
+            continuation_slot: Some(0),
+            item_bound,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    {
+        let ([incoming], Some(cards), 0 | 1) = (
+            program.parameters.as_slice(),
+            EntryExiledCards::named_by(*value),
+            *count,
+        ) else {
+            return Err(StaticProgramError);
+        };
+        if program.kind != ProgramKind::Replacement
+            || !program.captures.is_empty()
+            || incoming.value_type != ValueType::Target
+            || out.value_type != ValueType::Int
+            || counted.value_type != ValueType::Int
+            || inputs.as_slice() != [*incoming, *out, *counted]
+            || *item_bound == 0
+        {
+            return Err(StaticProgramError);
+        }
+        return Ok(Some(StaticOperation::EntersExilingCards {
+            cards,
+            one: *count == 1,
         }));
     }
     let [

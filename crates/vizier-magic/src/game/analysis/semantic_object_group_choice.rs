@@ -43,7 +43,9 @@ pub(super) fn export(
     let public_reveal = cursor.evaluation.as_ref().is_some_and(|evaluation| matches!(
         evaluation.requests.front(), Some(crate::state::EvaluationRequest::RegionCardMove(request)) if request.revealed_top.is_some()
     ));
+    // An entry exile asks as a cost does, so only its chooser sees it pend.
     let public_devour = crate::game::resolution_evaluation::devour::pending(engine)
+        && *kind != crate::ObjectGroupChoiceKind::CostPayment
         && !crate::game::resolution_evaluation::devour::prospective_pending(cursor);
     let crafted = cursor.evaluation.as_ref().filter(|evaluation| {
         *kind == crate::ObjectGroupChoiceKind::LibrarySelection
