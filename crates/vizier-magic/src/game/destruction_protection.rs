@@ -33,6 +33,9 @@ pub(super) fn options(
                 Protection::ShieldCounter => {
                     (ReplacementChoiceKind::ShieldCounter, permanent, None)
                 }
+                Protection::StaticRegeneration(permanent) => {
+                    (ReplacementChoiceKind::Regeneration, Some(permanent), None)
+                }
                 Protection::Regeneration(effect) => (
                     ReplacementChoiceKind::Regeneration,
                     live_effect_source(query, effect)?,
@@ -78,7 +81,12 @@ pub(super) fn needs_effect_identity(protections: &[Protection]) -> bool {
         )
     }) || protections
         .iter()
-        .filter(|protection| matches!(protection, Protection::Regeneration(_)))
+        .filter(|protection| {
+            matches!(
+                protection,
+                Protection::Regeneration(_) | Protection::StaticRegeneration(_)
+            )
+        })
         .nth(1)
         .is_some()
 }

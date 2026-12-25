@@ -552,7 +552,7 @@ pub(super) fn decode_replacement_option(
     option: private::PendingReplacementOption,
 ) -> Result<crate::PendingReplacementOption, WireError> {
     let kind = decode_replacement_choice_kind(option.kind, "in_flight.replacement.kind")?;
-    if option.effect.is_some() != kind.requires_destruction_effect() {
+    if !kind.admits_effect(option.effect.is_some()) {
         return Err(WireError::new(
             WireErrorKind::InvalidDecision,
             "in_flight.replacement.effect",

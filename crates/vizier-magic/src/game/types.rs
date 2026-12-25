@@ -569,6 +569,13 @@ impl ReplacementChoiceKind {
     pub const fn requires_destruction_effect(self) -> bool {
         matches!(self, Self::Regeneration | Self::DestructionRemoveDamage)
     }
+
+    /// Whether an option of this kind can have, or lack, a stored effect. A
+    /// permanent's own rule regenerates it with none.
+    #[must_use]
+    pub const fn admits_effect(self, present: bool) -> bool {
+        matches!(self, Self::Regeneration) || present == self.requires_destruction_effect()
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.entries53.static_regenerate_forbidden_by_opponent";
+case = "An opponent forbids the regeneration of Knight of the Holy Nimbus for the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["701.19c", "602.5"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { white: 6, green: 3, black: 6, colorless: 6 };
+  mana B = { red: 3, black: 6, colorless: 6 };
+  card oracle "4e92c705-19c2-42df-ad12-808d272c505e" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib; }
+}
+
+actions {
+  A pass priority;
+  B activate $knight ability printed 3;
+  A pass priority;
+  B cast $murder targeting $knight;
+}

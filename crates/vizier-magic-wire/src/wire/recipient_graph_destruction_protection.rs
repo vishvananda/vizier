@@ -98,6 +98,9 @@ fn encode_option(value: Protection) -> proto::DestructionProtectionOption {
             Protection::AuraIndestructible(aura) => Kind::IndestructibilityAura(aura.0),
             Protection::DamageRemoval(effect) => Kind::DamageRemovalEffect(effect.0),
             Protection::ShieldCounter(permanent) => Kind::ShieldCounterPermanent(permanent.0),
+            Protection::StaticRegeneration(permanent) => {
+                Kind::StaticRegenerationPermanent(permanent.0)
+            }
         }),
     }
 }
@@ -114,6 +117,9 @@ fn decode_option(value: proto::DestructionProtectionOption) -> Wired<Protection>
         Kind::ShieldCounterPermanent(permanent) => {
             Protection::ShieldCounter(AnalysisHandle(permanent))
         }
+        Kind::StaticRegenerationPermanent(permanent) => {
+            Protection::StaticRegeneration(AnalysisHandle(permanent))
+        }
     };
     if option_identity(result) == 0 {
         return Err(invalid(FIELD));
@@ -126,7 +132,8 @@ fn option_identity(value: Protection) -> u64 {
         Protection::Regeneration(effect) | Protection::DamageRemoval(effect) => effect.0,
         Protection::UmbraArmor(permanent)
         | Protection::AuraIndestructible(permanent)
-        | Protection::ShieldCounter(permanent) => permanent.0,
+        | Protection::ShieldCounter(permanent)
+        | Protection::StaticRegeneration(permanent) => permanent.0,
     }
 }
 

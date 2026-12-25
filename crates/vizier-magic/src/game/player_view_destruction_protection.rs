@@ -65,7 +65,11 @@ pub(super) fn validate(
                 Some(permanent.0),
                 None,
             ),
-            Protection::UmbraArmor(_)
+            Protection::StaticRegeneration(permanent) if permanent == pending.target => {
+                (ReplacementChoiceKind::Regeneration, Some(permanent.0), None)
+            }
+            Protection::StaticRegeneration(_)
+            | Protection::UmbraArmor(_)
             | Protection::AuraIndestructible(_)
             | Protection::ShieldCounter(_) => return Err(WRONG),
         };

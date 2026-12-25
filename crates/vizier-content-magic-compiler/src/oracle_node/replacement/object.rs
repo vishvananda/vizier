@@ -25,6 +25,21 @@ pub(super) fn lower(
             event_body: None,
         }));
     }
+    if lowering.battlefield_only() && regenerates_source(event, body) {
+        let program = super::super::mechanic_cast::restriction(
+            vizier_rules::RestrictionKind::RegeneratesWhenDestroyed,
+            &[],
+        );
+        return Ok(NodeAbility::Static(super::super::NodeStatic {
+            contribution: None,
+            effects: Vec::new(),
+            zones: None,
+            program,
+            grant: None,
+            additional_costs: Vec::new(),
+            event_body: None,
+        }));
+    }
     if !lowering.battlefield_only() || lowering.host_type() != Some(crate::PermanentType::Land) {
         return Err(lowering.refuse("ReplacementEvent", event, super::gaps::event(event)));
     }
@@ -53,6 +68,26 @@ pub(super) fn lower(
         additional_costs: Vec::new(),
         event_body: None,
     }))
+}
+
+/// "If this creature would be destroyed, regenerate it" (rules 614.1a and
+/// 701.19c). "It" is the permanent that would be destroyed.
+fn regenerates_source(event: &ir::ReplacementEvent, body: &ir::Program) -> bool {
+    matches!(
+        event,
+        ir::ReplacementEvent::Object {
+            event: ir::ReplacedObjectEvent::Destroyed,
+            objects: ir::ObjectFilter::SameObject(ir::ObjectRef::Source),
+        }
+    ) && matches!(
+        body.instructions.as_slice(),
+        [ir::Instruction::Effect {
+            operation: ir::Operation::CreateRegenerationShields {
+                objects: ir::ObjectSet::One(ir::ObjectRef::EventSubject | ir::ObjectRef::Source),
+            },
+            ..
+        }]
+    )
 }
 
 /// "If this permanent would leave the battlefield, exile it instead of putting

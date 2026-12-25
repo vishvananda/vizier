@@ -114,7 +114,9 @@ pub(in crate::game) fn plan(
                     .find(|protection| match protection {
                         Protection::Aura(source) => source == answer,
                         Protection::AuraIndestructible { aura, .. } => aura == answer,
-                        Protection::Regeneration(_) => target == *answer,
+                        Protection::Regeneration(_) | Protection::StaticRegeneration(_) => {
+                            target == *answer
+                        }
                         Protection::DamageRemoval(_) | Protection::ShieldCounter => false,
                     })
                     .copied()
@@ -286,7 +288,7 @@ pub(in crate::game) fn offered(
             Protection::Aura(source) | Protection::AuraIndestructible { aura: source, .. } => {
                 Ok(source)
             }
-            Protection::Regeneration(_) => Ok(target),
+            Protection::Regeneration(_) | Protection::StaticRegeneration(_) => Ok(target),
             Protection::DamageRemoval(_) | Protection::ShieldCounter => {
                 Err(EngineFault::InvalidInFlightChoices)
             }

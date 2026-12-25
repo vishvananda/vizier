@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.entries53.static_regenerate_lethal_damage";
+case = "The rule of Knight of the Holy Nimbus replaces destruction for lethal damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["614.1a", "704.5g", "701.19a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { white: 6, green: 3, black: 6, colorless: 6 };
+  mana B = { red: 3, black: 6, colorless: 6 };
+  card oracle "4e92c705-19c2-42df-ad12-808d272c505e" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $knight;
+}

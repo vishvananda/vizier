@@ -18,6 +18,8 @@ pub(super) enum Protection {
         program: vizier_content_magic::ProgramId,
     },
     Regeneration(EffectId),
+    /// The permanent that its own rule regenerates.
+    StaticRegeneration(ObjectId),
     DamageRemoval(EffectId),
     /// The shield counters of the permanent that would be destroyed.
     ShieldCounter,
@@ -134,6 +136,9 @@ impl Rules for Destruction<'_> {
         let can_regenerate = regeneration_allowed
             && !applied.contains(&Replacement::Regeneration(target))
             && !super::regeneration_prohibition::cant_be_regenerated(query, target);
+        if can_regenerate && regeneration::by_rule(query, target)? {
+            options.push(Protection::StaticRegeneration(target));
+        }
         if self.effect_choices {
             append_shields(query, target, applied, can_regenerate, &mut options);
         } else if can_regenerate
@@ -181,6 +186,16 @@ impl Rules for Destruction<'_> {
                 let mut mutations =
                     regeneration::replacement_mutations(query, target, shield, self.combat)
                         .ok_or(EngineFault::InvalidInFlightChoices)?;
+                self.filter_damage(target, &mut mutations);
+                Ok(Step::Replace {
+                    key: Replacement::Regeneration(target),
+                    mutations,
+                    destroy: None,
+                })
+            }
+            Protection::StaticRegeneration(_) => {
+                let mut mutations = regeneration::regenerated(query, target, self.combat)
+                    .ok_or(EngineFault::InvalidInFlightChoices)?;
                 self.filter_damage(target, &mut mutations);
                 Ok(Step::Replace {
                     key: Replacement::Regeneration(target),
@@ -241,7 +256,8 @@ fn append_shields(
             Protection::Regeneration(id) | Protection::DamageRemoval(id) => id,
             Protection::Aura(_)
             | Protection::AuraIndestructible { .. }
-            | Protection::ShieldCounter => unreachable!(),
+            | Protection::ShieldCounter
+            | Protection::StaticRegeneration(_) => unreachable!(),
         };
         (query.effect(shield).map(|effect| effect.created_at), shield)
     });

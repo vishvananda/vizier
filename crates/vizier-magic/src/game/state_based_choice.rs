@@ -205,7 +205,9 @@ pub(super) fn derive_with_protections(
                         .map(|option| match option {
                             Protection::Aura(source)
                             | Protection::AuraIndestructible { aura: source, .. } => Ok(*source),
-                            Protection::Regeneration(_) => Ok(target),
+                            Protection::Regeneration(_) | Protection::StaticRegeneration(_) => {
+                                Ok(target)
+                            }
                             Protection::DamageRemoval(_) | Protection::ShieldCounter => {
                                 Err(EngineFault::InvalidInFlightChoices)
                             }

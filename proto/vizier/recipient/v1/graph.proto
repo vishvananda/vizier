@@ -455,6 +455,8 @@ message DestructionProtectionOption {
     uint64 indestructibility_aura = 3;
     uint64 damage_removal_effect = 4;
     uint64 shield_counter_permanent = 5;
+    // A rule of the permanent that regenerates it (rule 701.19).
+    uint64 static_regeneration_permanent = 6;
   }
 }
 

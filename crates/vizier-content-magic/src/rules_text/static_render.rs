@@ -1443,6 +1443,9 @@ fn render_evasion_restriction(
              anywhere else."
                 .to_owned(),
         )]),
+        StaticRestriction::RegeneratesWhenDestroyed => Ok(vec![RulesTextToken::Text(
+            "If this permanent would be destroyed, regenerate it.".to_owned(),
+        )]),
         StaticRestriction::SplitSecond => Ok(split_second::render(reminders)),
         StaticRestriction::TriggerRule => Err(RulesTextErrorKind::InvalidProgramShape(
             "trigger rule",

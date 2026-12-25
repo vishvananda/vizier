@@ -123,3 +123,16 @@ fn an_entry_runs_an_operation_that_asks_nothing() {
         assert!(compiles(type_line, text).is_err(), "{text}");
     }
 }
+
+/// A permanent's own rule that regenerates it (rule 701.19c). Another object's
+/// destruction stays refused.
+#[test]
+fn a_static_rule_regenerates_its_source() {
+    compiles(
+        "Creature — Troll",
+        "If this creature would be destroyed, regenerate it.",
+    )
+    .unwrap();
+    let other = "If enchanted creature would be destroyed, regenerate it.";
+    assert!(compiles("Enchantment — Aura", other).is_err());
+}

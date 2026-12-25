@@ -306,6 +306,8 @@ tagged_kinds! {
         /// The named players can't draw more than this many cards each turn
         /// (rules 101.2 and 121.1).
         DrawLimitPerTurn = 246,
+        /// The source is regenerated when it would be destroyed.
+        RegeneratesWhenDestroyed = 247,
         /// A card that a spell or ability of an opponent makes its owner
         /// discard enters the battlefield instead of going to the graveyard
         /// (rules 614.1a and 614.6). The operands are the number and the kind
@@ -509,6 +511,7 @@ impl RestrictionKind {
             | Self::LookAtExiledWithSource
             | Self::SourceToLibraryShuffled
             | Self::SourceLeavesBattlefieldExile
+            | Self::RegeneratesWhenDestroyed
             | Self::BeginGameOnBattlefield
             | Self::PlayWithHandRevealed
             | Self::ReplaceDrawWithRevealTopCreature

@@ -229,9 +229,10 @@ pub struct RuleReplacementSelection {
 impl RuleReplacementSelection {
     #[must_use]
     pub fn is_valid(&self) -> bool {
-        if self.selected.is_some_and(|option| {
-            option.effect.is_some() != option.kind.requires_destruction_effect()
-        }) {
+        if self
+            .selected
+            .is_some_and(|option| !option.kind.admits_effect(option.effect.is_some()))
+        {
             return false;
         }
         match (&self.proposal, self.selected, self.applied_program) {

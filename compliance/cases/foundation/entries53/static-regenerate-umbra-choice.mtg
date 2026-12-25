@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.entries53.static_regenerate_umbra_choice";
+case = "The controller takes the rule of the Knight and keeps the umbra armor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement", "persistence:entries53-static-regenerate-umbra-choice"];
+covers = ["614.1a", "616.1", "702.89"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { white: 6, green: 3, black: 6, colorless: 6 };
+  mana B = { red: 3, black: 6, colorless: 6 };
+  card oracle "4e92c705-19c2-42df-ad12-808d272c505e" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "354affb3-1be7-4a9e-91da-2989eb54f62d" as $armor { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib; }
+}
+
+actions {
+  A cast $armor targeting $knight;
+  A cast $murder targeting $knight;
+  checkpoint;
+  A choose for $murder choice 0 = $knight;
+}

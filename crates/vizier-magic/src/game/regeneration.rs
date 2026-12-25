@@ -1,4 +1,4 @@
-use vizier_content_magic::ProgramId;
+use vizier_content_magic::{ProgramId, StaticRestriction, decode_static_restriction};
 use vizier_core::{CheckedI64, ObjectId, PlayerId};
 
 use super::query::RulesQuery;
@@ -111,10 +111,6 @@ pub(super) fn replacement_mutations(
         REGENERATION_REPLACEMENT_CLASS,
         effect_id,
     )?;
-    let object = query.object(target)?;
-    let ObjectRole::Permanent(permanent) = &object.role else {
-        return None;
-    };
     let remove =
         if crate::state::regeneration_receipt::rider(&effect.kind, &effect.captured).is_some() {
             MagicEventKind::RegenerationShieldUsed {
@@ -128,6 +124,22 @@ pub(super) fn replacement_mutations(
             }
         };
     let mut mutations = vec![remove];
+    mutations.extend(regenerated(query, target, combat)?);
+    Some(mutations)
+}
+
+/// What regeneration does to the permanent: tap it, remove its damage and
+/// take it out of combat (rule 701.19a).
+pub(super) fn regenerated(
+    query: RulesQuery<'_>,
+    target: ObjectId,
+    combat: &mut CombatProgress,
+) -> Option<Vec<MagicEventKind>> {
+    let object = query.object(target)?;
+    let ObjectRole::Permanent(permanent) = &object.role else {
+        return None;
+    };
+    let mut mutations = Vec::new();
     if !permanent.tapped {
         let mut after = permanent.clone();
         after.set_tapped(true, query.next_timestamp());
@@ -156,6 +168,26 @@ pub(super) fn replacement_mutations(
         mutations.push(change);
     }
     Some(mutations)
+}
+
+/// Whether an ability of the permanent says to regenerate it when it would be
+/// destroyed (rules 614.1a and 701.19c). The rule is never used up.
+pub(super) fn by_rule(query: RulesQuery<'_>, target: ObjectId) -> Result<bool, super::EngineFault> {
+    let catalog = query.pack.catalog();
+    Ok(query
+        .current_characteristics_shared(target)
+        .map_err(|_| super::EngineFault::Characteristics)?
+        .abilities
+        .iter()
+        .filter_map(|id| catalog.ability(*id))
+        .flat_map(|ability| ability.programs.continuous.iter().copied())
+        .filter_map(|id| catalog.program(id))
+        .any(|program| {
+            matches!(
+                decode_static_restriction(program),
+                Ok(StaticRestriction::RegeneratesWhenDestroyed)
+            )
+        }))
 }
 
 pub(super) fn regeneration_shield(

@@ -568,6 +568,8 @@ pub enum StaticRestriction {
     /// This permanent is exiled instead of leaving the battlefield to any
     /// other zone.
     SourceLeavesBattlefieldExile,
+    /// "If this creature would be destroyed, regenerate it."
+    RegeneratesWhenDestroyed,
     /// The controller rolls one die more and ignores the lowest roll.
     RollExtraDie,
     /// The life gain of the controller's opponents, or of each player, does
@@ -1662,6 +1664,18 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         return inputs
             .is_empty()
             .then_some(StaticRestriction::SourceLeavesBattlefieldExile);
+    }
+    if let [
+        Operation::EmitRestriction {
+            kind: RestrictionKind::RegeneratesWhenDestroyed,
+            inputs,
+        },
+        Operation::Return,
+    ] = operations
+    {
+        return inputs
+            .is_empty()
+            .then_some(StaticRestriction::RegeneratesWhenDestroyed);
     }
     if let [
         Operation::ConstInt {
