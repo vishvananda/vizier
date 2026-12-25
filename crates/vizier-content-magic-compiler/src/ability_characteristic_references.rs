@@ -12,7 +12,9 @@ fn characteristic_permanent_types(
                 | CharacteristicCount::SourceControllerNonWallCreatures
                 | CharacteristicCount::ChosenPlayerCreatures
                 | CharacteristicCount::AllGraveyardCreatureCards
-                | CharacteristicCount::SourceControllerGraveyardCreatureCards => {
+                | CharacteristicCount::SourceControllerGraveyardCreatureCards
+                | CharacteristicCount::OtherCreaturesSharingCreatureType
+                | CharacteristicCount::OtherControlledCreaturesSharingName => {
                     Some(PermanentType::Creature)
                 }
                 CharacteristicCount::AllGraveyardArtifactCards
@@ -44,7 +46,8 @@ fn characteristic_permanent_types(
                 | CharacteristicCount::OpponentsWhiteNontokenPermanentsAndGraveyardCards
                 | CharacteristicCount::ActivePlayerChosenColorNontokenPermanents
                 | CharacteristicCount::SourceControllerHandSize
-                | CharacteristicCount::AttachedAurasAndEquipment => None,
+                | CharacteristicCount::AttachedAurasAndEquipment
+                | CharacteristicCount::AttachedEquipment => None,
             };
             if let Some(permanent_type) = permanent_type {
                 types.push(permanent_type);
@@ -97,7 +100,10 @@ fn characteristic_subtypes<'a>(
             | CharacteristicCount::OpponentsWhiteNontokenPermanentsAndGraveyardCards
             | CharacteristicCount::ActivePlayerChosenColorNontokenPermanents
             | CharacteristicCount::SourceControllerHandSize
-            | CharacteristicCount::AttachedAurasAndEquipment => {}
+            | CharacteristicCount::AttachedAurasAndEquipment
+            | CharacteristicCount::OtherCreaturesSharingCreatureType
+            | CharacteristicCount::OtherControlledCreaturesSharingName
+            | CharacteristicCount::AttachedEquipment => {}
         };
         if let Some(power) = power {
             for_each_characteristic_count(power, &mut collect);

@@ -380,5 +380,14 @@ fn render_count(
         CharacteristicCount::AttachedAurasAndEquipment => {
             output.text("Auras and Equipment attached to it");
         }
+        CharacteristicCount::OtherCreaturesSharingCreatureType => {
+            output.text("other creature on the battlefield that shares a creature type with it");
+        }
+        CharacteristicCount::OtherControlledCreaturesSharingName => {
+            output.text("other creature you control with the same name as it");
+        }
+        CharacteristicCount::AttachedEquipment => {
+            output.text("Equipment attached to it");
+        }
     }
 }

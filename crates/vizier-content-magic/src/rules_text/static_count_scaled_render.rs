@@ -132,6 +132,51 @@ pub(super) fn render(
                 };
                 return Ok(vec![RulesTextToken::Text(text.to_owned())]);
             }
+            if let Some(phrase) = match count {
+                CharacteristicCount::OtherCreaturesSharingCreatureType => {
+                    Some("other creature on the battlefield that shares a creature type with it")
+                }
+                CharacteristicCount::OtherControlledCreaturesSharingName => {
+                    Some("other creature you control with the same name as that creature")
+                }
+                CharacteristicCount::AttachedEquipment => Some("Equipment attached to it"),
+                CharacteristicCount::OwnManaSymbols(_)
+                | CharacteristicCount::ControllerGraveyardManaSymbols(_)
+                | CharacteristicCount::ControllerPermanentManaSymbols(_)
+                | CharacteristicCount::CraftedMaterialColors
+                | CharacteristicCount::SourceControllerColors
+                | CharacteristicCount::SourceControllerColor(_)
+                | CharacteristicCount::CraftedMaterialColor(_)
+                | CharacteristicCount::BattlefieldCreaturesNamedSource
+                | CharacteristicCount::SourceControllerCreatures
+                | CharacteristicCount::SourceControllerNonWallCreatures
+                | CharacteristicCount::SourceControllerSwamps
+                | CharacteristicCount::SourceControllerOrAttackingDefenderForests
+                | CharacteristicCount::OpponentsArtifacts
+                | CharacteristicCount::SourceControllerArtifacts
+                | CharacteristicCount::SourceControllerEnchantments
+                | CharacteristicCount::ChosenPlayerCreatures
+                | CharacteristicCount::AllGraveyardCreatureCards
+                | CharacteristicCount::AllGraveyardCards
+                | CharacteristicCount::SourceControllerGraveyardCards
+                | CharacteristicCount::OpponentsSwamps
+                | CharacteristicCount::OpponentsWhiteNontokenPermanentsAndGraveyardCards
+                | CharacteristicCount::ActivePlayerChosenColorNontokenPermanents
+                | CharacteristicCount::SourceControllerForests
+                | CharacteristicCount::SourceControllerLands
+                | CharacteristicCount::SourceControllerSnowLands
+                | CharacteristicCount::SourceControllerBasicLandTypes
+                | CharacteristicCount::AllGraveyardArtifactCards
+                | CharacteristicCount::SourceControllerGraveyardInstantOrSorceryCards
+                | CharacteristicCount::AllGraveyardCardTypes
+                | CharacteristicCount::SourceControllerGraveyardCreatureCards
+                | CharacteristicCount::SourceControllerHandSize
+                | CharacteristicCount::AttachedAurasAndEquipment => None,
+            } {
+                return Ok(vec![RulesTextToken::Text(format!(
+                    "{power:+}/{toughness:+} for each {phrase}"
+                ))]);
+            }
             power_toughness(count, power, toughness)
         }
         crate::StaticOperation::ModifyPowerToughnessByOtherControlledSubtype {

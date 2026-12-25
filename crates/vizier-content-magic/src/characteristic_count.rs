@@ -50,6 +50,9 @@ impl CharacteristicCount {
             Self::SourceControllerHandSize => 55,
             Self::SourceControllerGraveyardCards => 56,
             Self::AttachedAurasAndEquipment => 57,
+            Self::OtherCreaturesSharingCreatureType => 58,
+            Self::OtherControlledCreaturesSharingName => 59,
+            Self::AttachedEquipment => 60,
         }
     }
 
@@ -130,6 +133,9 @@ impl CharacteristicCount {
             55 => Some(Self::SourceControllerHandSize),
             56 => Some(Self::SourceControllerGraveyardCards),
             57 => Some(Self::AttachedAurasAndEquipment),
+            58 => Some(Self::OtherCreaturesSharingCreatureType),
+            59 => Some(Self::OtherControlledCreaturesSharingName),
+            60 => Some(Self::AttachedEquipment),
             _ => None,
         }
     }
@@ -212,6 +218,9 @@ mod tests {
             CharacteristicCount::AllGraveyardArtifactCards,
             CharacteristicCount::SourceControllerBasicLandTypes,
             CharacteristicCount::AttachedAurasAndEquipment,
+            CharacteristicCount::OtherCreaturesSharingCreatureType,
+            CharacteristicCount::OtherControlledCreaturesSharingName,
+            CharacteristicCount::AttachedEquipment,
         ];
         let mut tags = values
             .map(CharacteristicCount::runtime_tag)

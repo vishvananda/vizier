@@ -210,3 +210,29 @@ fn static_rules_read_counted_comparison_bounds_after_all_layers() {
         "{refused}"
     );
 }
+
+#[test]
+fn static_counts_read_each_affected_creature_for_shared_traits_and_equipment() {
+    for (type_line, text) in [
+        (
+            "Artifact",
+            "Each creature gets +1/+1 for each other creature on the battlefield that shares at \
+             least one creature type with it.",
+        ),
+        (
+            "Artifact",
+            "Each nontoken creature you control gets +1/+1 for each other creature you control \
+             with the same name as that creature.",
+        ),
+        (
+            "Creature",
+            "Each creature you control gets +2/+0 for each Equipment attached to it.",
+        ),
+        (
+            "Creature",
+            "This creature gets +2/+0 for each Equipment attached to it.",
+        ),
+    ] {
+        assert_node(type_line, text);
+    }
+}

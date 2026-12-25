@@ -236,6 +236,14 @@ pub enum CharacteristicCount {
     SourceControllerHandSize,
     /// Aura and Equipment permanents attached to this object.
     AttachedAurasAndEquipment,
+    /// Other creature permanents on the battlefield sharing at least one
+    /// creature type with this object (rules 205.3m and 613.1g).
+    OtherCreaturesSharingCreatureType,
+    /// Other creature permanents controlled by this object's controller that
+    /// have the same name as this object (rule 201.2a).
+    OtherControlledCreaturesSharingName,
+    /// Equipment permanents attached to this object (rule 301.5).
+    AttachedEquipment,
 }
 
 /// A numeric value derived while an object's characteristics are evaluated.

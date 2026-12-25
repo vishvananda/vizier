@@ -65,6 +65,9 @@ pub(super) fn decode(program: &Program) -> Option<StaticOperation> {
                     | CharacteristicCount::SourceControllerEnchantments
                     | CharacteristicCount::SourceControllerHandSize
                     | CharacteristicCount::AttachedAurasAndEquipment
+                    | CharacteristicCount::OtherCreaturesSharingCreatureType
+                    | CharacteristicCount::OtherControlledCreaturesSharingName
+                    | CharacteristicCount::AttachedEquipment
                     | CharacteristicCount::OwnManaSymbols(_)
                     | CharacteristicCount::ControllerGraveyardManaSymbols(_)
                     | CharacteristicCount::ControllerPermanentManaSymbols(_)

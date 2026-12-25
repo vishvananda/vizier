@@ -168,6 +168,103 @@ fn ordinary_measure(expr: &ir::Expr) -> Option<Measure> {
     {
         return Some(Measure::Subject(CharacteristicCount::AttachedAurasAndEquipment));
     }
+    // Equipment attached to the affected creature or to the source itself.
+    if filters.len() == 2
+        && filters.iter().any(|filter| {
+            matches!(
+                filter,
+                ir::ObjectFilter::Subtype(oracle_ir_grammar::model::mtg_types::SubType::Equipment)
+            )
+        })
+    {
+        if filters.iter().any(|filter| {
+            matches!(
+                filter,
+                ir::ObjectFilter::AttachedTo(inner)
+                    if matches!(inner.as_ref(), ir::ObjectFilter::SameObject(ir::ObjectRef::Affected))
+            )
+        }) {
+            return Some(Measure::Subject(CharacteristicCount::AttachedEquipment));
+        }
+        if filters.iter().any(|filter| {
+            matches!(
+                filter,
+                ir::ObjectFilter::AttachedTo(inner)
+                    if matches!(inner.as_ref(), ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
+            )
+        }) {
+            return Some(Measure::Source(CharacteristicCount::AttachedEquipment));
+        }
+    }
+    // Other creatures on the battlefield sharing a creature type with the
+    // affected creature (Coat of Arms, Velis Vel).
+    if filters.len() == 3
+        && filters.iter().any(|filter| {
+            matches!(
+                filter,
+                ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Creature)
+            )
+        }) && filters.iter().any(|filter| {
+        matches!(
+            filter,
+            ir::ObjectFilter::Not(inner)
+                if matches!(inner.as_ref(), ir::ObjectFilter::SameObject(ir::ObjectRef::Affected))
+        )
+    }) && filters.iter().any(|filter| {
+        matches!(
+            filter,
+            ir::ObjectFilter::Shares {
+                property: ir::DistinctProperty::CreatureTypes,
+                with: ir::ObjectRef::Affected,
+            }
+        ) || matches!(
+            filter,
+            ir::ObjectFilter::SharesWithAny {
+                property: ir::DistinctProperty::CreatureTypes,
+                with,
+            } if matches!(with.as_ref(), ir::ObjectSet::One(ir::ObjectRef::Affected))
+        )
+    }) {
+        return Some(Measure::Subject(
+            CharacteristicCount::OtherCreaturesSharingCreatureType,
+        ));
+    }
+    // Other creatures controlled by the source's controller sharing a name
+    // with the affected creature (Mirror Box).
+    if filters.len() == 4
+        && filters.iter().any(|filter| {
+            matches!(
+                filter,
+                ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Creature)
+            )
+        })
+        && filters.iter().any(|filter| {
+            matches!(
+                filter,
+                ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(
+                    ir::PlayerRef::AbilityController
+                ))
+            )
+        }) && filters.iter().any(|filter| {
+        matches!(
+            filter,
+            ir::ObjectFilter::Not(inner)
+                if matches!(inner.as_ref(), ir::ObjectFilter::SameObject(ir::ObjectRef::Affected))
+        )
+    }) && filters.iter().any(|filter| {
+        matches!(
+            filter,
+            ir::ObjectFilter::SharesNameWith(ir::ObjectRef::Affected)
+                | ir::ObjectFilter::Shares {
+                    property: ir::DistinctProperty::Names,
+                    with: ir::ObjectRef::Affected,
+                }
+        )
+    }) {
+        return Some(Measure::Subject(
+            CharacteristicCount::OtherControlledCreaturesSharingName,
+        ));
+    }
     if filters.len() != 3 {
         return None;
     }
@@ -280,8 +377,12 @@ pub(super) fn combine(
             if (selected.object_relation == StaticObjectRelation::AttachedToSource
                 || matches!(
                     &pump.measure,
-                    PumpMeasure::Count(Measure::Subject(CharacteristicCount::OwnManaSymbols(_)))
-                        | PumpMeasure::Counters(_, crate::ability_spec::CounterCountSource::Source)
+                    PumpMeasure::Count(Measure::Subject(
+                        CharacteristicCount::OwnManaSymbols(_)
+                            | CharacteristicCount::OtherCreaturesSharingCreatureType
+                            | CharacteristicCount::OtherControlledCreaturesSharingName
+                            | CharacteristicCount::AttachedEquipment,
+                    )) | PumpMeasure::Counters(_, crate::ability_spec::CounterCountSource::Source)
                 ))
                 && selected.permanent_types == [PermanentType::Creature] =>
         {
@@ -298,9 +399,19 @@ pub(super) fn combine(
     };
     match &pump.measure {
         PumpMeasure::Count(Measure::Subject(count))
-            if !matches!(count, CharacteristicCount::OwnManaSymbols(_))
-                && selected.object_relation != StaticObjectRelation::AttachedToSource =>
+            if !matches!(
+                count,
+                CharacteristicCount::OwnManaSymbols(_)
+                    | CharacteristicCount::OtherCreaturesSharingCreatureType
+                    | CharacteristicCount::OtherControlledCreaturesSharingName
+                    | CharacteristicCount::AttachedEquipment
+            ) && selected.object_relation != StaticObjectRelation::AttachedToSource =>
         {
+            return Err(refuse(lowering));
+        }
+        PumpMeasure::Count(Measure::Subject(
+            CharacteristicCount::OtherControlledCreaturesSharingName,
+        )) if selected.controller != crate::StaticControllerScope::SourceController => {
             return Err(refuse(lowering));
         }
         PumpMeasure::HalfBasicLands(_)

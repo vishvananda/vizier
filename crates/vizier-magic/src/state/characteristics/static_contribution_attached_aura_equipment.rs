@@ -6,6 +6,25 @@ pub(super) fn count(
     rules: &super::CharacteristicRules,
     source: ObjectId,
 ) -> Result<CheckedI64, super::CharacteristicError> {
+    count_matching(state, catalog, rules, source, true)
+}
+
+pub(super) fn count_equipment(
+    state: &super::MagicState,
+    catalog: &super::DefinitionCatalog,
+    rules: &super::CharacteristicRules,
+    source: ObjectId,
+) -> Result<CheckedI64, super::CharacteristicError> {
+    count_matching(state, catalog, rules, source, false)
+}
+
+fn count_matching(
+    state: &super::MagicState,
+    catalog: &super::DefinitionCatalog,
+    rules: &super::CharacteristicRules,
+    source: ObjectId,
+    include_auras: bool,
+) -> Result<CheckedI64, super::CharacteristicError> {
     let source_game = state
         .objects()
         .get(source)
@@ -44,7 +63,8 @@ pub(super) fn count(
             continue;
         }
         let current = super::derive_before_power_toughness(state, catalog, rules, candidate)?;
-        let is_aura = aura_type.is_some_and(|kind| current.type_line.card_types.contains(&kind))
+        let is_aura = include_auras
+            && aura_type.is_some_and(|kind| current.type_line.card_types.contains(&kind))
             && aura_subtype.is_some_and(|kind| current.type_line.subtypes.contains(&kind));
         let is_equipment = artifact_type
             .is_some_and(|kind| current.type_line.card_types.contains(&kind))

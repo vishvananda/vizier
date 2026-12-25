@@ -104,6 +104,9 @@ pub(crate) fn object_characteristic_count(
     if selector == CharacteristicCount::AttachedAurasAndEquipment {
         return attached_aura_equipment::count(state, catalog, rules, source);
     }
+    if selector == CharacteristicCount::AttachedEquipment {
+        return attached_aura_equipment::count_equipment(state, catalog, rules, source);
+    }
     match selector {
         CharacteristicCount::OwnManaSymbols(_)
         | CharacteristicCount::ControllerGraveyardManaSymbols(_)
@@ -389,6 +392,35 @@ fn battlefield_characteristic_count(
                     && creature.is_some_and(|kind| candidate.type_line.card_types.contains(&kind))
                     && candidate.name == source_current.name
             }
+            CharacteristicCount::OtherCreaturesSharingCreatureType => {
+                let creature_types = rules
+                    .pack
+                    .as_ref()
+                    .map(|pack| pack.creature_types.as_slice())
+                    .unwrap_or(&[]);
+                candidate_id != source
+                    && creature.is_some_and(|kind| candidate.type_line.card_types.contains(&kind))
+                    && source_current.type_line.subtypes.iter().any(|subtype| {
+                        creature_types.contains(subtype)
+                            && candidate.type_line.subtypes.contains(subtype)
+                    })
+            }
+            CharacteristicCount::OtherControlledCreaturesSharingName => {
+                let source_face_up = state
+                    .objects()
+                    .get(source)
+                    .and_then(|object| object.representation.card_like())
+                    .is_some_and(|card| card.face.face_down.is_none());
+                candidate_id != source
+                    && source_face_up
+                    && candidate.controller == source_player
+                    && candidate_state
+                        .representation
+                        .card_like()
+                        .is_some_and(|card| card.face.face_down.is_none())
+                    && creature.is_some_and(|kind| candidate.type_line.card_types.contains(&kind))
+                    && candidate.name == source_current.name
+            }
             CharacteristicCount::SourceControllerCreatures => {
                 candidate.controller == source_player
                     && creature.is_some_and(|kind| candidate.type_line.card_types.contains(&kind))
@@ -460,6 +492,7 @@ fn battlefield_characteristic_count(
             | CharacteristicCount::SourceControllerGraveyardCreatureCards
             | CharacteristicCount::SourceControllerGraveyardCards
             | CharacteristicCount::AttachedAurasAndEquipment
+            | CharacteristicCount::AttachedEquipment
             | CharacteristicCount::SourceControllerGraveyardInstantOrSorceryCards => {
                 unreachable!("handled above")
             }
