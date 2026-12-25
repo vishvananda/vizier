@@ -239,6 +239,18 @@ pub(super) fn parameter(scope: &mut Scope) -> Register {
     card
 }
 
+/// The card of an event that no permanent observation names. Its owner does
+/// not change when it moves (rule 108.3), so a read of the owner tests no
+/// zone.
+pub(super) fn arrived_card(scope: &mut Scope) -> Option<Register> {
+    let unnamed = scope.event_successor_zone.is_some()
+        && scope.event_subject.is_none()
+        && scope.observed_permanent.is_none()
+        && !scope.event_is_source
+        && !scope.subject_role.observes_spell();
+    unnamed.then(|| parameter(scope))
+}
+
 /// Keep the card for a program that a later step runs. The reference stays
 /// on this object, so that program finds nothing after the card leaves the
 /// zone, also when it comes back (rules 400.7 and 603.7c).

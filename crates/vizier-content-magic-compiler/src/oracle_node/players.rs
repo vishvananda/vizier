@@ -464,6 +464,16 @@ pub fn lower_player(
             ))
         }
         ir::PlayerRef::OwnerOf(object) => {
+            if matches!(object.as_ref(), ir::ObjectRef::EventSubject)
+                && let Some(card) = super::event_successor::arrived_card(scope)
+            {
+                return Ok(query_player(
+                    scope,
+                    QueryKind::ObjectOwner,
+                    Capability::OwnerQuery,
+                    card,
+                ));
+            }
             if matches!(object.as_ref(), ir::ObjectRef::Affected)
                 && let Some(item) = scope.affected_item
             {
