@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.flow53.pipes_manifests_dread_twice";
+case = "They Came from the Pipes manifests dread twice and each look starts from the new top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice", "persistence:flow53-pipes-manifests-dread-twice"];
+covers = ["608.2c", "701.62a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 8, green: 2, blue: 3, black: 2, white: 2 };
+  mana B = { colorless: 8, green: 2 };
+  card oracle "1b8870fd-2d8a-42af-8173-b747d8d4c04f" as $pipes { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bbelow;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bsecond;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bfirst;
+  }
+}
+
+actions {
+  A cast $pipes;
+  checkpoint;
+  A choose for $pipes choice 0 = [$a2];
+  checkpoint;
+  A choose for $pipes choice 0 = [$b1];
+}

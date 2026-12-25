@@ -13,9 +13,8 @@
 //! (rule 701.39a); manifest dread is a private look at two cards, one private
 //! library selection, the manifest and the move of the other card (rule
 //! 701.62a). A program that is only the action, or that the engine resumes by
-//! a procedure of its own, keeps it. So does a bolster or a manifest dread
-//! beside another chosen set, and a manifest dread of another player, whose
-//! private choice the selection does not take.
+//! a procedure of its own, keeps it. So does a bolster beside another chosen
+//! set.
 //!
 //! Work: one pass over the program, then at run time one scan of the
 //! battlefield for each bolster and two cards for each manifest dread.
@@ -31,7 +30,7 @@ use vizier_rules::{
 
 /// Give the program its staged form. `true` means that the program changed
 /// and no longer chooses with a resolution object choice.
-pub(super) fn stage(program: &mut Program, controller: Option<Register>) -> bool {
+pub(super) fn stage(program: &mut Program) -> bool {
     // Some steps, as a discard of a chosen card, take their slot late.
     let free_slot = crate::compiler_program_sequence::continuation_slots(&program.operations)
         .last()
@@ -50,15 +49,21 @@ pub(super) fn stage(program: &mut Program, controller: Option<Register>) -> bool
     let actions = program
         .operations
         .iter()
-        .filter_map(|operation| action(operation, controller, cursor, free_slot))
+        .filter_map(|operation| action(operation, cursor, free_slot))
         .collect::<Vec<_>>();
-    if actions.len() != 1
+    // Each manifest dread looks and chooses for itself (rule 701.62a), so
+    // several of them and another chosen set fit one program.
+    let dreads = actions
+        .iter()
+        .all(|action| matches!(action, Action::ManifestDread { .. }));
+    if actions.is_empty()
+        || actions.len() != 1 && !dreads
         || vizier_rules::inspect_invocations(program).actions_are_isolated
         || choice_prefix::one_effect(program)
         || vizier_content_magic::sequence_staging::bolster_after_life_gain(program).is_some()
-        // An Army is chosen after the earlier set was used. The other actions
-        // keep a program with one chosen set.
-        || chosen && !matches!(actions.as_slice(), [Action::Amass { .. }])
+        // An Army is chosen after the earlier set was used. A bolster keeps a
+        // program with one chosen set.
+        || chosen && !dreads && !matches!(actions.as_slice(), [Action::Amass { .. }])
     {
         return false;
     }
@@ -66,7 +71,7 @@ pub(super) fn stage(program: &mut Program, controller: Option<Register>) -> bool
     let mut next = Registers(next_register(program));
     let mut operations = Vec::with_capacity(staged.operations.len() + 24);
     for operation in staged.operations.drain(..) {
-        match action(&operation, controller, cursor, free_slot) {
+        match action(&operation, cursor, free_slot) {
             Some(Action::Bolster {
                 player,
                 amount,
@@ -157,12 +162,7 @@ enum Action {
 
 /// An action of the top block that has a staged form. An action without a
 /// continuation slot takes a free one.
-fn action(
-    operation: &Operation,
-    controller: Option<Register>,
-    cursor: bool,
-    free_slot: u16,
-) -> Option<Action> {
+fn action(operation: &Operation, cursor: bool, free_slot: u16) -> Option<Action> {
     let Operation::ApplyAction {
         kind,
         inputs,
@@ -195,7 +195,6 @@ fn action(
     }
     if *kind == ActionKind::ManifestFromInspectedLibraryTop
         && let [player] = inputs.as_slice()
-        && Some(*player) == controller
     {
         return Some(Action::ManifestDread {
             player: *player,

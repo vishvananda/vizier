@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.flow53.under_the_skin_returns_nothing";
+case = "Under the Skin may return nothing after it manifests";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice"];
+covers = ["608.2c", "608.2d", "701.62a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 8, green: 2, blue: 3, black: 2, white: 2 };
+  mana B = { colorless: 8, green: 2 };
+  card oracle "8e121178-e9e3-43a5-a174-ecbe47d759f9" as $skin { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $below;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bbelow;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bsecond;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bfirst;
+  }
+}
+
+actions {
+  A cast $skin;
+  A choose for $skin choice 0 = [$second];
+  A choose for $skin choice 0 = false;
+}

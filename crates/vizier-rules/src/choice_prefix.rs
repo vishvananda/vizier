@@ -1051,7 +1051,9 @@ fn keeps_controllers(operation: &Operation) -> bool {
                         | ActionKind::Connive
                         | ActionKind::BindLibrarySelection
                         | ActionKind::ShuffleLibrary
-                        | ActionKind::InspectHand,
+                        | ActionKind::InspectHand
+                        | ActionKind::InspectLibraryTop
+                        | ActionKind::ManifestCards,
                     ..
                 }
         )

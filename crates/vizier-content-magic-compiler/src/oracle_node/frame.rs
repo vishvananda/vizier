@@ -2549,7 +2549,7 @@ fn lower_frame_once(
             || scope.attached_destroy_damage_complete)
             && scope.emitter.is_sole_program());
     let mut resolution = finish_program(lowering, &mut scope, program, complete, complete_hand)?;
-    if super::staged_actions::stage(&mut resolution, scope.bindings.bound_controller()) {
+    if super::staged_actions::stage(&mut resolution) {
         scope.object_choice = None;
     }
     super::listed_choice::admit(lowering, program, &scope)?;
