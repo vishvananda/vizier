@@ -342,28 +342,49 @@ impl MagicEngine {
             .copied()
             .chain(self_source.filter(|source| !sources.contains(source)))
         {
-            let Ok(source_characteristics) = derive_characteristics_shared(
-                &self.state,
-                self.pack.catalog(),
-                &self.characteristic_rules,
-                source,
-            ) else {
-                continue;
+            let derived;
+            let emblem_abilities = self.emblem_abilities(source);
+            let (ability_ids, text_substitutions): (
+                &[vizier_content_magic::AbilityDefId],
+                &[crate::state::TextWordSubstitution],
+            ) = if let Some(emblem_abilities) = emblem_abilities {
+                (emblem_abilities, &[])
+            } else {
+                let Ok(characteristics) = derive_characteristics_shared(
+                    &self.state,
+                    self.pack.catalog(),
+                    &self.characteristic_rules,
+                    source,
+                ) else {
+                    continue;
+                };
+                derived = characteristics;
+                (&derived.abilities, &derived.text_substitutions)
             };
             // Each instance of a granted cost rule changes the cost once more.
-            let Ok(instances) = self.rules_query().ability_instances(
-                source,
-                &source_characteristics.abilities,
-                |ability| {
-                    ability
-                        .programs
-                        .continuous
-                        .iter()
-                        .filter_map(|program| self.pack.catalog().program(*program))
-                        .any(|program| decode_static_cost_modifier(program).is_ok())
-                },
-            ) else {
-                continue;
+            // An emblem's abilities never change (rule 114.5).
+            let has_modifier = |ability: &vizier_content_magic::AbilityDefinition| {
+                ability
+                    .programs
+                    .continuous
+                    .iter()
+                    .filter_map(|program| self.pack.catalog().program(*program))
+                    .any(|program| decode_static_cost_modifier(program).is_ok())
+            };
+            let instances = if emblem_abilities.is_some() {
+                ability_ids
+                    .iter()
+                    .filter_map(|id| self.pack.catalog().ability(*id))
+                    .filter(|ability| has_modifier(ability))
+                    .collect()
+            } else {
+                let Ok(instances) =
+                    self.rules_query()
+                        .ability_instances(source, ability_ids, has_modifier)
+                else {
+                    continue;
+                };
+                instances
             };
             for (modifier, condition) in instances
                 .into_iter()
@@ -380,10 +401,7 @@ impl MagicEngine {
                 })
                 .map(|(modifier, condition)| {
                     (
-                        super::text_words::static_cost_modifier(
-                            modifier,
-                            &source_characteristics.text_substitutions,
-                        ),
+                        super::text_words::static_cost_modifier(modifier, text_substitutions),
                         condition,
                     )
                 })
@@ -448,9 +466,8 @@ impl MagicEngine {
                     match modifier {
                         StaticCostModifier::SpellSacrificeSwampPerBlackManaSymbol
                         | StaticCostModifier::ActivatedAbilitySacrificeSwampPerBlackManaSymbol => {
-                            let (land, color) = super::additional_cost::land_tax::words(
-                                &source_characteristics.text_substitutions,
-                            );
+                            let (land, color) =
+                                super::additional_cost::land_tax::words(text_substitutions);
                             let count = self.cost_mana_symbol_count(subject, color)?;
                             land_sacrifices.add(land, count)?;
                         }
@@ -662,12 +679,14 @@ impl MagicEngine {
     }
 
     fn static_cost_source_candidates_uncached(&self) -> Vec<ObjectId> {
-        if !self.pack.has_static_cost_modifiers()
-            || (!crate::state::verifying_memos() && self.rules_query().has_stable_battlefield())
-        {
+        if !self.pack.has_static_cost_modifiers() {
             return Vec::new();
         }
-        let candidates = self.static_ability_source_candidates(|ability| {
+        let emblems = self.emblem_static_cost_sources();
+        if !crate::state::verifying_memos() && self.rules_query().has_stable_battlefield() {
+            return emblems;
+        }
+        let mut candidates = self.static_ability_source_candidates(|ability| {
             ability
                 .programs
                 .continuous
@@ -675,6 +694,7 @@ impl MagicEngine {
                 .filter_map(|program| self.pack.catalog().program(*program))
                 .any(|program| decode_static_cost_modifier(program).is_ok())
         });
+        candidates.sources.extend(emblems);
         #[cfg(any(test, feature = "runtime-profiling"))]
         crate::state::profile::record_static_cost_source_query(
             candidates.objects_scanned,
@@ -682,6 +702,35 @@ impl MagicEngine {
             candidates.grant_fallback,
         );
         candidates.sources
+    }
+
+    fn emblem_abilities(&self, source: ObjectId) -> Option<&[vizier_content_magic::AbilityDefId]> {
+        let object = self.state.objects().get(source)?;
+        let crate::state::Representation::Emblem { definition, .. } = &object.representation else {
+            return None;
+        };
+        crate::state::emblem::ability_face(self.pack.catalog(), *definition)
+            .map(|face| face.abilities.as_slice())
+    }
+
+    fn emblem_static_cost_sources(&self) -> Vec<ObjectId> {
+        let command = self.location(crate::state::ZoneKind::Command, None);
+        let mut sources = Vec::new();
+        for source in self.objects_in(command).iter().copied() {
+            let Some(abilities) = self.emblem_abilities(source) else {
+                continue;
+            };
+            if abilities
+                .iter()
+                .filter_map(|ability| self.pack.catalog().ability(*ability))
+                .flat_map(|ability| ability.programs.continuous.iter())
+                .filter_map(|program| self.pack.catalog().program(*program))
+                .any(|program| decode_static_cost_modifier(program).is_ok())
+            {
+                sources.push(source);
+            }
+        }
+        sources
     }
 
     /// Evaluate a type union once on the face being cast (CR 601.2f).

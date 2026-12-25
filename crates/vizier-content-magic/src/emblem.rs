@@ -102,6 +102,7 @@ pub(crate) fn valid_template(catalog: &DefinitionCatalog, definition: CardDefId)
                             valid_static(catalog, ability)
                                 || valid_hand_size(catalog, ability)
                                 || valid_permission(catalog, ability)
+                                || valid_cost_modifier(catalog, ability)
                         }
                         AbilityKind::Spell | AbilityKind::Activated => false,
                     }
@@ -126,6 +127,71 @@ fn valid_hand_size(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> 
                     })
                 )
             })
+        })
+}
+
+/// Whether a static cost-modifier program reads only facts that an emblem
+/// has (no source card characteristics, chosen values, or exiled cards).
+#[must_use]
+pub fn emblem_cost_modifier_supported(program: &vizier_rules::Program) -> bool {
+    use crate::StaticCostModifier as M;
+    use vizier_rules::ObjectPredicate as P;
+    let Ok(modifier) = crate::decode_static_cost_modifier(program) else {
+        return false;
+    };
+    match modifier {
+        M::Spell { .. }
+        | M::InstantSorcerySpellReduction { .. }
+        | M::SpellReduction { .. }
+        | M::FilteredSpellIncrease { .. }
+        | M::FilteredSpellReduction { .. }
+        | M::SpellSubtypeReduction { .. } => true,
+        M::FilteredSpellAdjustment {
+            predicate,
+            count: None,
+            ..
+        } => predicate.is_none_or(|predicate| {
+            let mut source_free = true;
+            predicate.visit(&mut |node| {
+                source_free &= !matches!(
+                    node,
+                    P::ChosenBySource { .. }
+                        | P::SameObject(_)
+                        | P::Shares { .. }
+                        | P::SharesWithExiled { .. }
+                );
+            });
+            source_free
+        }),
+        M::FilteredSpellAdjustment { count: Some(_), .. }
+        | M::MorphCostIncrease { .. }
+        | M::SpellChosenCardTypeReduction { .. }
+        | M::ActivationAdjustment { .. }
+        | M::SelfSpellReductionIfControlsSubtype { .. }
+        | M::SelfSpellReductionIfOpponentCounters { .. }
+        | M::SelfSpellReductionByCount { .. }
+        | M::SelfSpellReductionIfBargained { .. }
+        | M::SelfSpellReductionIfControllerAttacked { .. }
+        | M::SelfSpellReductionIfTargetsTappedCreature { .. }
+        | M::SpellTargetReduction { .. }
+        | M::SelfSpellReductionIfCondition { .. }
+        | M::SelfSpellReductionIfTargetMatches { .. }
+        | M::SpellColored { .. }
+        | M::ActivatedAbility { .. }
+        | M::ControllerNonmanaActivationReduction { .. }
+        | M::SpellSacrificeSwampPerBlackManaSymbol
+        | M::ActivatedAbilitySacrificeSwampPerBlackManaSymbol => false,
+    }
+}
+
+/// A static spell-cost modifier that the cost reader takes from the command
+/// zone: programs without a condition or source-card reads.
+fn valid_cost_modifier(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    restricts_only(ability)
+        && ability.programs.continuous.iter().all(|program| {
+            catalog
+                .program(*program)
+                .is_some_and(emblem_cost_modifier_supported)
         })
 }
 

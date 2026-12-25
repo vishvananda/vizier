@@ -199,3 +199,16 @@ fn hexproof_family_loss_and_prohibition_lower() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn emblem_spell_cost_reduction_lowers() {
+    assert_eq!(
+        refusals(
+            "Legendary Planeswalker — Saheeli",
+            "+1: Scry 1. Draw a card.\n\
+             −2: Create two 1/1 colorless Servo artifact creature tokens. They gain haste until end of turn.\n\
+             −4: You get an emblem with \"Artifact creatures you control get +1/+1\" and \"Artifact spells you cast cost {1} less to cast.\"",
+        ),
+        Vec::<String>::new()
+    );
+}

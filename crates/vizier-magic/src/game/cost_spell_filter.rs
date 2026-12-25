@@ -126,9 +126,24 @@ fn describes_from(
     let Some(predicate) = filter.predicate else {
         return true;
     };
-    // Color words of the source can be changed (rule 612.2).
-    let Ok(source) = engine.current_characteristics_shared(filter.source) else {
-        return false;
+    // Color words of a permanent source can be changed (rule 612.2).
+    // An emblem has no card characteristics or word changes (rule 114.5).
+    let source;
+    let text_substitutions: &[crate::state::TextWordSubstitution] = if matches!(
+        engine
+            .state
+            .objects()
+            .get(filter.source)
+            .map(|object| &object.role),
+        Some(ObjectRole::Emblem { .. })
+    ) {
+        &[]
+    } else {
+        let Ok(derived) = engine.current_characteristics_shared(filter.source) else {
+            return false;
+        };
+        source = derived;
+        &source.text_substitutions
     };
     // The inputs after the words are the source, whose choice an atom reads,
     // and the controller, whom a test of the targets reads.
@@ -154,7 +169,7 @@ fn describes_from(
         &ObjectReference::Live(object),
         predicate,
         &inputs,
-        &source.text_substitutions,
+        text_substitutions,
     )
     .unwrap_or(false)
 }

@@ -515,7 +515,7 @@ fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
         return Some("emblem granted ability");
     }
     // A maximum hand size changes no permanent, and the reader of play
-    // permissions finds an emblem's permission itself.
+    // permissions and static cost modifiers find an emblem's rule themselves.
     if contribution.is_none()
         && (matches!(
             vizier_content_magic::decode_static_restriction(program),
@@ -525,7 +525,8 @@ fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
                     | StaticPlayerReference::EachPlayer,
                 ..
             })
-        ) || vizier_content_magic::has_static_play_permission(program))
+        ) || vizier_content_magic::has_static_play_permission(program)
+            || vizier_content_magic::emblem_cost_modifier_supported(program))
     {
         return None;
     }

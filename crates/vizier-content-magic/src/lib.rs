@@ -101,7 +101,7 @@ mod emblem;
 pub mod named_conjure;
 pub use emblem::{
     contains_only_official_and_embedded_definitions, embedded_emblem_identity, emblem_ability_face,
-    is_ring_emblem, ring_emblem_identity,
+    emblem_cost_modifier_supported, is_ring_emblem, ring_emblem_identity,
 };
 mod card_name_filter;
 mod card_name_hash;
