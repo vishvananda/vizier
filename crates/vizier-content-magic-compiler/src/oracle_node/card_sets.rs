@@ -540,6 +540,22 @@ fn chosen_cards(scope: &Scope, objects: &ir::ObjectSet) -> Option<(Register, u16
     scope.selections.get(&result.0).copied()
 }
 
+/// The cards of several choices among looked-at or revealed cards, as in
+/// "reveal a creature card and/or a land card from among them". `None` when a
+/// part is no such choice.
+pub(super) fn chosen_union(scope: &mut Scope, objects: &ir::ObjectSet) -> Option<Register> {
+    let ir::ObjectSet::Union(parts) = objects else {
+        return None;
+    };
+    let choices: Vec<Register> = parts
+        .iter()
+        .map(|part| chosen_cards(scope, part).map(|(cards, _)| cards))
+        .collect::<Option<_>>()?;
+    choices
+        .into_iter()
+        .reduce(|all, next| union(scope, all, next))
+}
+
 /// The members of the first set and then those of the second.
 pub(super) fn union(scope: &mut Scope, first: Register, second: Register) -> Register {
     let out = scope.emitter.register(ValueType::ObjectSet);
@@ -1637,7 +1653,7 @@ pub(super) fn moved(scope: &mut Scope, objects: &ir::ObjectSet) {
     } else if let ir::ObjectSet::Unselected(result) = objects {
         scope.piles.other(result.0)
     } else {
-        None
+        chosen_union(scope, objects)
     };
     let narrowed = root(scope, objects).is_some();
     let taken = chosen.or_else(|| scope.card_sets.read.take().filter(|_| narrowed));

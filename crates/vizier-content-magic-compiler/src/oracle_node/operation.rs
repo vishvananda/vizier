@@ -2827,7 +2827,9 @@ fn reveal(
         super::card_sets::reveal_hand_part(lowering, scope, players, filter, None, false)
     } else if scope.paying_cost {
         top_card::reveal(lowering, scope, operation, objects)
-    } else if let Some(cards) = chosen_cards(scope, objects) {
+    } else if let Some(cards) =
+        chosen_cards(scope, objects).or_else(|| super::card_sets::chosen_union(scope, objects))
+    {
         let viewers = players::turn_order(scope);
         propose(
             scope,

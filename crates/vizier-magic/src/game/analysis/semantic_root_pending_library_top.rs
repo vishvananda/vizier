@@ -266,12 +266,17 @@ pub(super) fn restore(
             })
         });
         if unseen_offer
+            // An inspected card that is not offered was chosen by an earlier
+            // answer. The record of the pause, from the graph or from the
+            // hypothesis, holds that answer.
             || inspected.difference(&offered).any(|handle| {
-                !graph
-                    .resolution_progress
-                    .iter()
-                    .flat_map(crate::game::analysis::semantic_references::value_choice::SemanticResolutionProgress::chosen_present)
-                    .any(|chosen| chosen == *handle)
+                bindings.get(handle).is_none_or(|object| {
+                    !engine.resolution_progress.iter().any(|record| {
+                        record.selections.iter().flatten().any(|chosen| {
+                            *chosen == crate::state::ObjectReference::Live(*object)
+                        })
+                    })
+                })
             })
             || inspected.len() != choice.inspected.len()
             || choice.inspected.iter().any(|card| {

@@ -529,6 +529,22 @@ pub struct SemanticConcealedProgress {
     pub values: Vec<SemanticRecordedValue<SemanticConcealedReference>>,
 }
 
+impl SemanticConcealedProgress {
+    /// The objects that an earlier answer chose and that the graph names.
+    pub(super) fn chosen_seen(&self) -> impl Iterator<Item = AnalysisHandle> + '_ {
+        self.selections
+            .iter()
+            .flatten()
+            .filter_map(|reference| match reference {
+                SemanticConcealedReference::Seen(SemanticObjectReference::Present(handle)) => {
+                    Some(*handle)
+                }
+                SemanticConcealedReference::Seen(SemanticObjectReference::Snapshot(_))
+                | SemanticConcealedReference::Hidden(_) => None,
+            })
+    }
+}
+
 /// An object of a concealed record.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SemanticConcealedReference {

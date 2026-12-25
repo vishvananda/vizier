@@ -113,6 +113,15 @@ pub(super) fn bind(
         .resolution_progress
         .iter()
         .flat_map(super::super::value_choice::SemanticResolutionProgress::chosen_present)
+        // The graph holds no record that names a card which the viewer's
+        // graph has no row for, such as a looked-at card not offered again.
+        // The hypothesis then holds the whole record.
+        .chain(
+            hypothesis
+                .concealed_progress
+                .iter()
+                .flat_map(crate::SemanticConcealedProgress::chosen_seen),
+        )
         // The same holds for a card that a waiting offer leaves out.
         .chain(
             graph
