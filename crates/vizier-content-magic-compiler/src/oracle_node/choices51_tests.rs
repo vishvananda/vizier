@@ -82,3 +82,26 @@ fn computed_discover_limit_lowers_with_read_only_prefix() {
         "{refused:?}"
     );
 }
+
+/// Token copy creation iterates over multi-player sets with `each_player`
+/// after reading the copied object and entry flags once (rules 101.4, 608.2h,
+/// and 707.2).
+#[test]
+fn token_copy_creation_accepts_multi_player_sets() {
+    let fractured = audit(
+        "Sorcery",
+        "Exile target permanent. Each player other than its controller creates a token that's a copy of it.",
+    );
+    assert!(
+        fractured.iter().all(|ability| ability.refusals.is_empty()),
+        "{fractured:?}"
+    );
+    let refused = audit(
+        "Sorcery",
+        "Exile target creature. Each player creates a token that's a copy of a creature they control.",
+    );
+    assert!(
+        refused.iter().any(|ability| !ability.refusals.is_empty()),
+        "{refused:?}"
+    );
+}

@@ -88,14 +88,18 @@ pub(super) fn lower(
         apply_exceptions(lowering, &mut spec, exceptions)
     });
     let definition = scope.emitter.parameter(ValueType::Definition);
-    let player = lowering.field("players", |lowering| {
-        players::lower_single_player(lowering, scope, players)
+    let visited = lowering.field("players", |lowering| {
+        players::visited_players(lowering, scope, players)
     });
-    let (copied, links, player) = (copied?, links?, player?);
+    let (copied, links, visited) = (copied?, links?, visited?);
+    let single_player = match visited {
+        players::Visited::One(player) => Some(player),
+        players::Visited::LegalTarget(_) | players::Visited::Each(_) => None,
+    };
     // A sole copy of the first target by the ability's controller keeps the
     // canonical three-operand program, which other owners match exactly.
-    let canonical = match copied {
-        Copied::Target(target)
+    let canonical = match (copied, single_player) {
+        (Copied::Target(target), Some(_))
             if single
                 && first_instruction
                 && exceptions.is_empty()
@@ -114,55 +118,88 @@ pub(super) fn lower(
         {
             Some(target)
         }
-        Copied::Target(_) | Copied::Object(_) => None,
+        (Copied::Target(_) | Copied::Object(_), _) => None,
     };
-    let inputs = if let Some(target) = canonical {
-        vec![target, definition, player]
-    } else {
-        let object = match copied {
-            Copied::Object(object) => object,
-            Copied::Target(target) => {
-                scope.emitter.require(Capability::StateQuery);
-                let out = scope.emitter.register(ValueType::Object);
-                // Name the permanent before an earlier instruction moves it,
-                // so the copy reads it as it last existed (rule 608.2h).
-                scope.emitter.read_property(
-                    target,
-                    Operation::Query {
-                        out,
-                        kind: QueryKind::TargetObject,
-                        inputs: vec![target],
-                    },
-                );
-                out
-            }
-        };
-        let count = lowering.field("amount", |lowering| {
-            super::count(lowering, scope, &token.amount)
-        })?;
-        let mut inputs = vec![object, definition, player, count];
-        // The fifth input enters the tokens tapped, the sixth attacking.
-        let used = if entry.attacking {
-            2
+    if let Some(player) = single_player {
+        let inputs = if let Some(target) = canonical {
+            vec![target, definition, player]
         } else {
-            usize::from(entry.tapped)
+            let object = copied_register(scope, copied);
+            let count = lowering.field("amount", |lowering| {
+                super::count(lowering, scope, &token.amount)
+            })?;
+            let mut inputs = vec![object, definition, player, count];
+            push_entry_flags(scope, entry, &mut inputs);
+            inputs
         };
-        for value in [entry.tapped, entry.attacking].into_iter().take(used) {
-            let out = scope.emitter.register(ValueType::Bool);
-            scope.emitter.push(Operation::ConstBool { out, value });
-            inputs.push(out);
-        }
-        inputs
-    };
+        insert_links(lowering, token, &spec, links)?;
+        scope.tokens.push(spec);
+        scope.emitter.require(Capability::CreateTokenProposal);
+        super::created::record(scope, &inputs);
+        scope.emitter.push(Operation::ProposeEvent {
+            kind: ProposalKind::CreateTokenCopy,
+            inputs,
+        });
+        return Ok(());
+    }
+    let object = copied_register(scope, copied);
+    let count = lowering.field("amount", |lowering| {
+        super::count(lowering, scope, &token.amount)
+    })?;
+    let mut flags = Vec::new();
+    push_entry_flags(scope, entry, &mut flags);
     insert_links(lowering, token, &spec, links)?;
     scope.tokens.push(spec);
     scope.emitter.require(Capability::CreateTokenProposal);
-    super::created::record(scope, &inputs);
-    scope.emitter.push(Operation::ProposeEvent {
-        kind: ProposalKind::CreateTokenCopy,
-        inputs,
-    });
+    players::each_player(
+        scope,
+        visited,
+        players::Timing::TurnOrder,
+        |scope, player| {
+            let mut inputs = vec![object, definition, player, count];
+            inputs.extend_from_slice(&flags);
+            scope.emitter.push(Operation::ProposeEvent {
+                kind: ProposalKind::CreateTokenCopy,
+                inputs,
+            });
+        },
+    );
     Ok(())
+}
+
+fn copied_register(scope: &mut Scope, copied: Copied) -> Register {
+    match copied {
+        Copied::Object(object) => object,
+        Copied::Target(target) => {
+            scope.emitter.require(Capability::StateQuery);
+            let out = scope.emitter.register(ValueType::Object);
+            // Name the permanent before an earlier instruction moves it,
+            // so the copy reads it as it last existed (rule 608.2h).
+            scope.emitter.read_property(
+                target,
+                Operation::Query {
+                    out,
+                    kind: QueryKind::TargetObject,
+                    inputs: vec![target],
+                },
+            );
+            out
+        }
+    }
+}
+
+fn push_entry_flags(scope: &mut Scope, entry: Entry, inputs: &mut Vec<Register>) {
+    // The fifth input enters the tokens tapped, the sixth attacking.
+    let used = if entry.attacking {
+        2
+    } else {
+        usize::from(entry.tapped)
+    };
+    for value in [entry.tapped, entry.attacking].into_iter().take(used) {
+        let out = scope.emitter.register(ValueType::Bool);
+        scope.emitter.push(Operation::ConstBool { out, value });
+        inputs.push(out);
+    }
 }
 
 /// Which members of the printed set get a copy.
@@ -223,38 +260,47 @@ fn each_of(
         apply_exceptions(lowering, &mut spec, exceptions)
     });
     let definition = scope.emitter.parameter(ValueType::Definition);
-    let player = lowering.field("players", |lowering| {
-        players::lower_single_player(lowering, scope, players)
+    let visited = lowering.field("players", |lowering| {
+        players::visited_players(lowering, scope, players)
     });
     let count = lowering.field("amount", |lowering| {
         super::count(lowering, scope, &token.amount)
     });
-    let (links, player, count) = (links?, player?, count?);
+    let (links, visited, count) = (links?, visited?, count?);
     insert_links(lowering, token, &spec, links)?;
     scope.tokens.push(spec);
     scope.emitter.require(Capability::CreateTokenProposal);
-    let item = scope.emitter.register(ValueType::Object);
-    scope.emitter.open_block();
-    let mut inputs = vec![item, definition, player, count];
+    let mut flags = Vec::new();
     if entry.tapped {
         let out = scope.emitter.register(ValueType::Bool);
         scope
             .emitter
             .push(Operation::ConstBool { out, value: true });
-        inputs.push(out);
+        flags.push(out);
     }
-    scope.emitter.push(Operation::ProposeEvent {
-        kind: ProposalKind::CreateTokenCopy,
-        inputs,
-    });
-    let operations = scope.emitter.close_block();
-    scope.emitter.push(Operation::ForEach {
-        collection: set,
-        item,
-        maximum,
-        authority: IterationAuthority::FiniteCollection,
-        operations,
-    });
+    players::each_player(
+        scope,
+        visited,
+        players::Timing::TurnOrder,
+        |scope, player| {
+            let item = scope.emitter.register(ValueType::Object);
+            scope.emitter.open_block();
+            let mut inputs = vec![item, definition, player, count];
+            inputs.extend_from_slice(&flags);
+            scope.emitter.push(Operation::ProposeEvent {
+                kind: ProposalKind::CreateTokenCopy,
+                inputs,
+            });
+            let operations = scope.emitter.close_block();
+            scope.emitter.push(Operation::ForEach {
+                collection: set,
+                item,
+                maximum,
+                authority: IterationAuthority::FiniteCollection,
+                operations,
+            });
+        },
+    );
     Ok(())
 }
 
