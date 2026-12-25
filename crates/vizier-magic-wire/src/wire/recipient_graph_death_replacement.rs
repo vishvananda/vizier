@@ -19,6 +19,7 @@ pub(super) fn encode(
         command_player: value.command_player.0,
         decision_player: value.decision_player.0,
         target: value.target.0,
+        stack_object: value.stack_object.map(|object| object.0),
         prior_protections: super::destruction_protection::encode_answers(&value.prior_protections)?,
         prior_objects: value.prior_objects.iter().map(|object| object.0).collect(),
         prior: value
@@ -102,6 +103,7 @@ pub(super) fn decode(
         command_player: PlayerId(value.command_player),
         decision_player: PlayerId(value.decision_player),
         target: AnalysisHandle(value.target),
+        stack_object: value.stack_object.map(AnalysisHandle),
         prior_protections: super::destruction_protection::decode_answers(value.prior_protections)?,
         prior_objects: value
             .prior_objects
@@ -127,6 +129,7 @@ fn validate(value: &SemanticPendingDeathReplacement) -> Wired<()> {
     if value.command_player.0 == 0
         || value.decision_player.0 == 0
         || value.target.0 == 0
+        || value.stack_object.is_some_and(|object| object.0 == 0)
         || value.prior_objects.len() > maximum
         || value.prior.len() > maximum
         || value.options.len() < 2

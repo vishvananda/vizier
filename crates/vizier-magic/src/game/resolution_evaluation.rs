@@ -1236,7 +1236,8 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
         None if matches!(
             cursor.stage,
             InFlightStage::ReplacementChoice {
-                proposal: crate::game::in_flight::RuleReplacementProposal::Destruction { .. },
+                proposal: crate::game::in_flight::RuleReplacementProposal::Destruction { .. }
+                    | crate::game::in_flight::RuleReplacementProposal::DeathZoneMove { .. },
                 ..
             }
         ) =>

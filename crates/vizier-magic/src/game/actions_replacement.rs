@@ -18,8 +18,13 @@ impl MagicEngine {
             return Err(EngineFault::InvalidInFlightChoices);
         };
         if let in_flight::RuleReplacementProposal::DeathZoneMove { .. } = proposal {
-            return crate::game::state_based_death_choice::validate(
-                self, in_flight, proposal, options,
+            if in_flight.subject == in_flight::InFlightSubject::TurnBoundary {
+                return crate::game::state_based_death_choice::validate(
+                    self, in_flight, proposal, options,
+                );
+            }
+            return crate::game::resolution_evaluation::destruction::validate_bound(
+                self, in_flight,
             );
         }
         if let in_flight::RuleReplacementProposal::LifeGain { .. }

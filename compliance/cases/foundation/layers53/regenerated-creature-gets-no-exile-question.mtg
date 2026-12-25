@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.layers53.regenerated_creature_gets_no_exile_question";
+case = "A regenerated creature asks nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["616.1", "701.19a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6, colorless: 6, white: 4 };
+  mana B = { black: 2 };
+  card oracle "0523e271-5e0b-4e4b-9eac-86f915d18952" as $head { owner = A; controller = A; zone = battlefield; }
+  card oracle "087f9ad7-e74f-40e2-8102-1ed2925d0418" as $peace { owner = A; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $theirs { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $murder targeting $theirs hold;
+  A pass priority;
+  B activate $theirs ability printed 1;
+  A pass priority;
+  B pass priority;
+}

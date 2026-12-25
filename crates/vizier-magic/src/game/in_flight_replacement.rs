@@ -265,6 +265,13 @@ impl InFlightAction {
                 {
                     true
                 }
+                // The next question of one destruction.
+                InFlightStage::ReplacementChoice {
+                    proposal:
+                        RuleReplacementProposal::Destruction { .. }
+                        | RuleReplacementProposal::DeathZoneMove { .. },
+                    ..
+                } if evaluation.requests.is_empty() => true,
                 InFlightStage::ReplacementChoice { .. }
                 | InFlightStage::ProliferateChoice { .. }
                 | InFlightStage::VentureChoice { .. }

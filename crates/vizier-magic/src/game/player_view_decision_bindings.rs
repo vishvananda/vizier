@@ -824,6 +824,12 @@ fn validate_death_replacement(
     if decision.subject != pending.decision_player
         || decision.options.len() != pending.options.len()
         || !permanent(pending.target)
+        || pending.stack_object.is_some_and(|stack_object| {
+            graph
+                .stack
+                .last()
+                .is_none_or(|row| row.object != stack_object)
+        })
         || pending
             .prior_objects
             .iter()

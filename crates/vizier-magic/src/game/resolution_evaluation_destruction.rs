@@ -2,6 +2,7 @@
 //! The ordinary typed evaluator remains at the instruction's input boundary;
 //! the object-choice answer stream is the only extra continuation data.
 use super::{Step, context::Context};
+use crate::game::damage_death_replacement::{DeathAnswer, DeathChoice, DeathPlan};
 use crate::game::destruction_protection;
 use crate::game::evaluator::{DestroySelection, ProgramEffect};
 use crate::game::in_flight::{
@@ -147,19 +148,117 @@ fn plan_bound(
     })
 }
 
+/// The next question of a destruction: a protection of a permanent (rule
+/// 616.1) or the destination of a permanent that would die.
+pub(in crate::game) enum Question {
+    Protection(PlayerId, InFlightStage),
+    Death(DeathChoice),
+}
+
+enum Settled {
+    Done(crate::game::resolve::DestructionPlan),
+    Ask(Question),
+}
+
+/// Apply the answers: protections come first, then the destinations. The
+/// destinations are asked after every protection, so a permanent that is not
+/// destroyed is in no question.
+fn settled(
+    engine: &MagicEngine,
+    evaluation: &ProgramEvaluation,
+    proposal: Proposal,
+    answers: &[RuleReplacementSelection],
+) -> Result<Settled, EngineFault> {
+    let (protections, deaths) = crate::game::state_based_death_choice::split_history(answers)?;
+    match plan_bound(engine, proposal, protections) {
+        Err(PlanError::Choice { target, options }) if deaths.is_empty() => {
+            let (chooser, stage) = destruction_protection::offered(
+                engine.rules_query(),
+                target,
+                &options,
+                Vec::new(),
+            )?;
+            Ok(Settled::Ask(Question::Protection(chooser, stage)))
+        }
+        Err(PlanError::Choice { .. }) => Err(EngineFault::InvalidInFlightChoices),
+        Err(PlanError::Fault(fault)) => Err(fault),
+        // The answer to a coin batch carries no destinations.
+        Ok(destruction) if super::object_coins::pending(evaluation).is_some() => {
+            Ok(Settled::Done(destruction))
+        }
+        Ok(destruction) => death_destinations(engine, destruction, &deaths),
+    }
+}
+
+/// Without a choice between outcomes the requests stay as they are, and the
+/// zone change applies the replacements of each death.
+fn death_destinations(
+    engine: &MagicEngine,
+    mut destruction: crate::game::resolve::DestructionPlan,
+    answers: &[DeathAnswer],
+) -> Result<Settled, EngineFault> {
+    let query = engine.rules_query();
+    Ok(
+        match crate::game::damage_death_replacement::plan(
+            &engine.state,
+            &engine.pack,
+            query.characteristic_rules,
+            &destruction.requests,
+            Some(answers),
+        )? {
+            DeathPlan::Complete(requests) => {
+                if !answers.is_empty() {
+                    destruction.requests = requests;
+                }
+                Settled::Done(destruction)
+            }
+            DeathPlan::Choice(choice) => Settled::Ask(Question::Death(choice)),
+        },
+    )
+}
+
+impl Question {
+    fn stage(self, engine: &MagicEngine) -> Result<(PlayerId, InFlightStage), EngineFault> {
+        match self {
+            Self::Protection(chooser, stage) => Ok((chooser, stage)),
+            Self::Death(choice) => Ok((
+                engine
+                    .rules_query()
+                    .surviving_rule_chooser(choice.controller)
+                    .ok_or(EngineFault::DecisionRouting)?,
+                InFlightStage::ReplacementChoice {
+                    proposal: RuleReplacementProposal::DeathZoneMove {
+                        target: choice.target,
+                        player: choice.controller,
+                        prior_objects: Vec::new(),
+                    },
+                    options: crate::game::state_based_death_choice::options(&choice)?,
+                },
+            )),
+        }
+    }
+}
+
+pub(in crate::game) fn bound_question(
+    engine: &MagicEngine,
+    object: ObjectId,
+    evaluation: &ProgramEvaluation,
+    answers: &[RuleReplacementSelection],
+) -> Result<Question, EngineFault> {
+    let (_, proposal) = next_proposal(engine, object, evaluation)?;
+    match settled(engine, evaluation, proposal, answers)? {
+        Settled::Ask(question) => Ok(question),
+        Settled::Done(_) => Err(EngineFault::InvalidInFlightChoices),
+    }
+}
+
 pub(in crate::game) fn bound_choice_at_input(
     engine: &MagicEngine,
     object: ObjectId,
     evaluation: &ProgramEvaluation,
     answers: &[RuleReplacementSelection],
 ) -> Result<(PlayerId, InFlightStage), EngineFault> {
-    let (_, proposal) = next_proposal(engine, object, evaluation)?;
-    match plan_bound(engine, proposal, answers) {
-        Err(PlanError::Choice { target, options }) => {
-            destruction_protection::offered(engine.rules_query(), target, &options, Vec::new())
-        }
-        Ok(_) | Err(PlanError::Fault(_)) => Err(EngineFault::InvalidInFlightChoices),
-    }
+    bound_question(engine, object, evaluation, answers)?.stage(engine)
 }
 
 pub(in crate::game) fn offered(
@@ -306,6 +405,17 @@ pub(super) fn step(
     if use_bound_offers {
         match plan_bound(view, proposal.clone(), &[]) {
             Ok(destruction) => {
+                let destruction = match death_destinations(view, destruction, &[])? {
+                    Settled::Done(destruction) => destruction,
+                    Settled::Ask(question) => {
+                        *evaluation = rebuild_bound_inputs(view, object, &[])
+                            .ok()
+                            .filter(|(_, after)| after == &*evaluation)
+                            .map_or_else(|| before.clone(), |(input, _)| input);
+                        let decision = question.stage(view)?;
+                        return suspended(view, object, cause, decision).map(Some);
+                    }
+                };
                 return Ok(Some(stage_destruction(
                     view,
                     object,
@@ -328,21 +438,7 @@ pub(super) fn step(
                         &options,
                         Vec::new(),
                     )?;
-                    let (state, initial, events) = super::stage_prepared(
-                        view,
-                        object,
-                        cause,
-                        super::resolution_prefix(view, object),
-                    )?;
-                    return Ok(Some(Step {
-                        state,
-                        initial,
-                        events,
-                        decision: Some(decision),
-                        pending: None,
-                        complete: false,
-                        work_required: None,
-                    }));
+                    return suspended(view, object, cause, decision).map(Some);
                 }
             }
             Err(PlanError::Fault(error)) => return Err(error),
@@ -397,6 +493,26 @@ pub(super) fn step(
             )?))
         }
     }
+}
+
+/// Stage what the resolution did so far and wait for `decision`.
+fn suspended(
+    view: &MagicEngine,
+    object: ObjectId,
+    cause: CauseRef,
+    decision: (PlayerId, InFlightStage),
+) -> Result<Step, EngineFault> {
+    let (state, initial, events) =
+        super::stage_prepared(view, object, cause, super::resolution_prefix(view, object))?;
+    Ok(Step {
+        state,
+        initial,
+        events,
+        decision: Some(decision),
+        pending: None,
+        complete: false,
+        work_required: None,
+    })
 }
 
 pub(super) fn step_coin_batch(
@@ -556,7 +672,8 @@ pub(in crate::game) fn resume_bound(
         return rejected(CommandRejection::IllegalObjectDecision);
     }
     let InFlightStage::ReplacementChoice {
-        proposal: RuleReplacementProposal::Destruction { .. },
+        proposal:
+            RuleReplacementProposal::Destruction { .. } | RuleReplacementProposal::DeathZoneMove { .. },
         options,
     } = &cursor.stage
     else {
@@ -599,14 +716,14 @@ fn resume_bound_selected(
         .ok_or(EngineFault::InvalidInFlightCursor)?;
     let (after, proposal) = next_proposal(engine, object, evaluation)?;
     let result = proposal.result;
-    match plan_bound(engine, proposal, &cursor.rule_replacement_selections) {
-        Err(PlanError::Choice { target, options }) => {
-            let (chooser, stage) = destruction_protection::offered(
-                engine.rules_query(),
-                target,
-                &options,
-                Vec::new(),
-            )?;
+    match settled(
+        engine,
+        evaluation,
+        proposal,
+        &cursor.rule_replacement_selections,
+    )? {
+        Settled::Ask(question) => {
+            let (chooser, stage) = question.stage(engine)?;
             engine.in_flight = Some(cursor.clone());
             Ok(super::choice::continue_choice(
                 engine,
@@ -616,7 +733,7 @@ fn resume_bound_selected(
                 true,
             ))
         }
-        Ok(destruction) => {
+        Settled::Done(destruction) => {
             let (plan, receipt) = destruction_plan(engine, object, &after, destruction, result)?;
             engine.in_flight = Some(cursor.clone());
             Ok(super::run(
@@ -627,7 +744,6 @@ fn resume_bound_selected(
                 Some(super::Prefix::FinishDestruction { plan, receipt }),
             ))
         }
-        Err(PlanError::Fault(error)) => Err(error),
     }
 }
 
@@ -743,7 +859,7 @@ fn rebuild_inputs(
     object: ObjectId,
     answers: &[ObjectId],
 ) -> Result<(ProgramEvaluation, ProgramEvaluation), EngineFault> {
-    rebuild_inputs_matching(engine, object, |proposal| {
+    rebuild_inputs_matching(engine, object, |_, proposal| {
         matches!(
             plan(
                 engine,
@@ -761,10 +877,10 @@ pub(in crate::game) fn rebuild_bound_inputs(
     object: ObjectId,
     answers: &[RuleReplacementSelection],
 ) -> Result<(ProgramEvaluation, ProgramEvaluation), EngineFault> {
-    rebuild_inputs_matching(engine, object, |proposal| {
+    rebuild_inputs_matching(engine, object, |evaluation, proposal| {
         matches!(
-            plan_bound(engine, proposal, answers),
-            Err(PlanError::Choice { .. })
+            settled(engine, evaluation, proposal, answers),
+            Ok(Settled::Ask(_))
         )
     })
 }
@@ -772,7 +888,7 @@ pub(in crate::game) fn rebuild_bound_inputs(
 fn rebuild_inputs_matching(
     engine: &MagicEngine,
     object: ObjectId,
-    pending: impl Fn(Proposal) -> bool,
+    pending: impl Fn(&ProgramEvaluation, Proposal) -> bool,
 ) -> Result<(ProgramEvaluation, ProgramEvaluation), EngineFault> {
     let query = engine.rules_query();
     let context = Context::load(query, object)?;
@@ -806,7 +922,7 @@ fn rebuild_inputs_matching(
     for _ in 0..program.operations.len() {
         let before = evaluation.clone();
         let chunk = context.resume(query, object, &mut evaluation, u64::MAX)?;
-        if proposal(&chunk.effects).is_some_and(&pending) {
+        if proposal(&chunk.effects).is_some_and(|proposal| pending(&evaluation, proposal)) {
             let input =
                 replay_action_inputs(query, &context, object, program, &before, &evaluation)
                     .unwrap_or(before);

@@ -44,7 +44,17 @@ pub(super) fn options(choice: &DeathChoice) -> Result<Vec<PendingReplacementOpti
         .collect()
 }
 
+/// The waiting choice of a death by a state-based action.
 pub(super) fn pending(engine: &MagicEngine) -> Option<&InFlightAction> {
+    waiting(engine).filter(|cursor| cursor.subject == InFlightSubject::TurnBoundary)
+}
+
+/// The waiting choice of a death by a destruction that resolves.
+pub(super) fn resolving(engine: &MagicEngine) -> Option<&InFlightAction> {
+    waiting(engine).filter(|cursor| cursor.subject != InFlightSubject::TurnBoundary)
+}
+
+fn waiting(engine: &MagicEngine) -> Option<&InFlightAction> {
     engine.in_flight.as_ref().filter(|cursor| {
         matches!(
             cursor.stage,

@@ -137,6 +137,9 @@ pub(super) fn resume(
     if super::state_based_death_choice::pending(engine).is_some() {
         return super::state_based_death_choice::resume(engine, meta, command);
     }
+    if super::state_based_death_choice::resolving(engine).is_some() {
+        return super::resolution_evaluation::destruction::resume_bound(engine, meta, command);
+    }
     if super::life_replacement::pending(engine).is_some() {
         return super::life_replacement::resume(engine, meta, command);
     }

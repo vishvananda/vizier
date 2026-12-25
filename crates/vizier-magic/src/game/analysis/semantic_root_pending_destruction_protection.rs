@@ -68,27 +68,14 @@ pub(super) fn restore(
             .ok_or(invalid)
     };
     let handles = effect_handles(engine)?;
-    let mut history = Vec::new();
-    for answer in &choice.prior {
-        let (_, _, stage) = rebuild(engine, object, &history, coin_evaluation.as_ref())?;
-        let InFlightStage::ReplacementChoice { proposal, options } = stage else {
-            return Err(invalid);
-        };
-        let protected = bound_battlefield(graph, bindings, answer.target)?;
-        if !matches!(proposal, RuleReplacementProposal::Destruction { target, .. } if target == protected)
-        {
-            return Err(invalid);
-        }
-        let selected = options
-            .into_iter()
-            .find(|&option| bind_destruction_option(option, &handles, bind) == Ok(answer.selected))
-            .ok_or(invalid)?;
-        history.push(RuleReplacementSelection {
-            proposal,
-            selected: Some(selected),
-            applied_program: None,
-        });
-    }
+    let history = replay_resolution_history(
+        engine,
+        graph,
+        bindings,
+        object,
+        &choice.prior,
+        coin_evaluation.as_ref(),
+    )?;
     let (evaluation, chooser, stage) = rebuild(engine, object, &history, coin_evaluation.as_ref())?;
     let InFlightStage::ReplacementChoice { proposal, options } = &stage else {
         return Err(invalid);
@@ -225,6 +212,47 @@ pub(super) fn replay_sba_history(
         };
         let target = bound_battlefield(graph, bindings, answer.target)?;
         if !matches!(proposal, RuleReplacementProposal::Destruction { target: protected, .. } if protected == target)
+        {
+            return Err(invalid);
+        }
+        let selected = options
+            .into_iter()
+            .find(|&option| bind_destruction_option(option, &handles, bind) == Ok(answer.selected))
+            .ok_or(invalid)?;
+        history.push(RuleReplacementSelection {
+            proposal,
+            selected: Some(selected),
+            applied_program: None,
+        });
+    }
+    Ok(history)
+}
+
+/// The protections that were chosen in the destruction that resolves.
+pub(super) fn replay_resolution_history(
+    engine: &MagicEngine,
+    graph: &SemanticReferenceGraph,
+    bindings: &BTreeMap<AnalysisHandle, ObjectId>,
+    object: ObjectId,
+    prior: &[SemanticDestructionProtectionAnswer],
+    coin_evaluation: Option<&ProgramEvaluation>,
+) -> Result<Vec<RuleReplacementSelection>, SimulationError> {
+    let invalid = SimulationError::InvalidObservation;
+    let bind = |object| {
+        bindings
+            .iter()
+            .find_map(|(handle, id)| (*id == object).then_some(*handle))
+            .ok_or(invalid)
+    };
+    let handles = effect_handles(engine)?;
+    let mut history = Vec::new();
+    for answer in prior {
+        let (_, _, stage) = rebuild(engine, object, &history, coin_evaluation)?;
+        let InFlightStage::ReplacementChoice { proposal, options } = stage else {
+            return Err(invalid);
+        };
+        let protected = bound_battlefield(graph, bindings, answer.target)?;
+        if !matches!(proposal, RuleReplacementProposal::Destruction { target, .. } if target == protected)
         {
             return Err(invalid);
         }

@@ -431,6 +431,8 @@ message PendingDeathReplacement {
   repeated uint64 prior_objects = 5;
   repeated DeathReplacementAnswer prior = 6;
   repeated DestructionProtectionAnswer prior_protections = 8;
+  // The resolving object of a destruction; absent for a state-based action.
+  optional uint64 stack_object = 9;
 }
 
 message PendingDestructionProtection {

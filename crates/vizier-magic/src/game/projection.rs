@@ -1203,7 +1203,9 @@ impl MagicEngine {
             authority,
             cancelable: false,
             prompt: if super::life_replacement::pending(self).is_some()
-                || super::state_based_death_choice::pending(self).is_some()
+                || options
+                    .iter()
+                    .all(|option| option.kind.is_death_zone_move())
                 || super::skip_replacement::draw_replacement_order_required(self)
                 || options
                     .iter()

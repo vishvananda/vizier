@@ -15,7 +15,8 @@ pub(super) fn committed_outcome(engine: &MagicEngine, outcome: MagicOutcome) -> 
             matches!(
                 cursor.stage,
                 InFlightStage::ReplacementChoice {
-                    proposal: crate::game::in_flight::RuleReplacementProposal::Destruction { .. },
+                    proposal: crate::game::in_flight::RuleReplacementProposal::Destruction { .. }
+                        | crate::game::in_flight::RuleReplacementProposal::DeathZoneMove { .. },
                     ..
                 }
             ) || super::destruction::current_choice(engine, cursor.subject.object()).is_some()
