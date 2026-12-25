@@ -916,6 +916,10 @@ impl RuntimeQueries for AsCast<'_> {
     fn object_toughness(&self, _: &ObjectReference) -> Option<i64> {
         self.toughness
     }
+    // A spell that is being cast has its printed numbers (rule 208.4b).
+    fn object_base_power_toughness(&self, _: &ObjectReference) -> Option<(i64, i64)> {
+        self.power.zip(self.toughness)
+    }
     fn region(&self, _: RegionKind, _: Option<PlayerId>) -> Option<ObjectLocation> {
         None
     }

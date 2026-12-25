@@ -28,3 +28,21 @@ fn a_filter_reads_base_power_and_toughness() {
     let anthem = "Creatures you control with base power 1 get +1/+1.";
     assert!(compiles("Enchantment", anthem).is_err());
 }
+
+/// A recorded move keeps no base numbers (rule 208.4b), so a count of the
+/// turn's events refuses them.
+#[test]
+fn a_history_count_refuses_base_power() {
+    let count = |creatures: &str| {
+        compiles(
+            "Sorcery",
+            &format!("Draw a card for each {creatures} that died this turn."),
+        )
+    };
+    count("creature with power 1").unwrap();
+    let refusal = count("creature with base power 1").unwrap_err();
+    assert!(
+        refusal.contains("characteristic that a move does not record"),
+        "{refusal}"
+    );
+}

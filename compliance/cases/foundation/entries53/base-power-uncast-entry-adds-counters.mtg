@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.entries53.base_power_uncast_entry_adds_counters";
+case = "Creatures that were not cast give Rapid Augmenter counters and evasion";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "layers"];
+covers = ["603.4", "509.1b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { white: 3, green: 3, red: 3, blue: 3, colorless: 6 };
+  card oracle "098a43e3-341d-4b27-8c17-ef5990e21b0a" as $augmenter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee243f81-f51c-4d9a-a396-f7cef84b46c1" as $herd { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $herd;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$augmenter] at B hold;
+  A pass priority; B pass priority;
+  B block [$blocker -> $augmenter];
+}
