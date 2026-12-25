@@ -285,7 +285,8 @@ fn direct_kinds(
             };
             inputs
         } else {
-            let Some(inputs) = mana_program_inputs(program, land.controller, sample, kinds) else {
+            let Some(inputs) = mana_program_inputs(program, land.controller, sample, kinds, None)
+            else {
                 continue;
             };
             inputs

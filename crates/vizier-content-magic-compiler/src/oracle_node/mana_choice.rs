@@ -453,8 +453,12 @@ fn activation_amount(
             NodeCapability::Engine("source counters read by a mana ability"),
         ));
     }
+    // The number of counters that the cost removes is the X of the ability
+    // (rule 107.3a), which the payment holds.
+    let removed = lowering.counter_x_part.and(scope.bindings.announced_x);
     for parameter in added {
         if parameter != controller
+            && Some(parameter) != removed
             && (parameter.value_type != ValueType::Object
                 || scope.source_object() != Some(parameter))
         {

@@ -208,8 +208,7 @@ impl<'a, 'b> Rules<'a, 'b> {
             .map_err(|_| CommandRejection::CannotPay)?;
         }
         if let Some((counter, _)) = definition.activation_time_source_counter_payment() {
-            let amount = activation
-                .counters_removed
+            let amount = super::counter_mana::mana_counters_removed(*activation)
                 .ok_or(CommandRejection::CannotPay)?;
             super::super::source_counter::pay_amount(
                 self.engine,

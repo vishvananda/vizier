@@ -1370,12 +1370,21 @@ fn lower_activated(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<No
     }
     // Rule 605.1a excludes loyalty abilities, and abilities whose cost moves
     // a library card, from mana abilities.
-    let mana_program =
+    let mut mana_program =
         if counter_mana || activation.loyalty_cost.is_some() || moves_library_cost(&activation) {
             None
         } else {
             mana_program_kind(lowering, ability, &activation, &body)?
         };
+    if mana_program.is_some() {
+        staged::announced_mana_counters(
+            lowering,
+            ability,
+            &mut activation,
+            &mut body,
+            &mut mana_program,
+        )?;
+    }
     // This deployed program reads the source after payment. Its supported
     // activation is a tap alone, so payment cannot move or replace that source.
     if body.program == vizier_content_magic::craft::colors_mana() {

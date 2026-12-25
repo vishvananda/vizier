@@ -30,10 +30,38 @@ impl MagicEngine {
         if kinds.len() < 2 || !self.divides_mana(ability) {
             return picks;
         }
-        if let Some(amount) = self.combination_amount(object, ordinal, kinds[0]) {
+        if ability.activation_time_source_counter_payment().is_some() {
+            picks.extend(self.counted_divisions(object, ordinal, kinds));
+        } else if let Some(amount) = self.combination_amount(object, ordinal, kinds[0]) {
             picks.extend(mixed(kinds, amount).into_iter().map(ManaPick::Combination));
         }
         picks
+    }
+
+    /// The divisions of each number of counters that the source holds, the
+    /// smallest first, within the bound of the offered divisions.
+    fn counted_divisions(
+        &self,
+        object: ObjectId,
+        ordinal: u32,
+        kinds: &[ManaKind],
+    ) -> Vec<ManaPick> {
+        let held = self.mana_counters_available(ManaAbilityActivation {
+            source: object,
+            ability_ordinal: ordinal,
+            mana_kind: None,
+            sacrifice: None,
+            counters_removed: None,
+        });
+        let mut found = Vec::new();
+        for amount in 2..=held.unwrap_or(0).min(ManaCombination::MOST) {
+            let next = mixed(kinds, amount);
+            if next.is_empty() || found.len() + next.len() > MOST_OFFERED {
+                break;
+            }
+            found.extend(next.into_iter().map(ManaPick::Combination));
+        }
+        found
     }
 
     fn divides_mana(&self, ability: &AbilityDefinition) -> bool {

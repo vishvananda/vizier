@@ -1743,7 +1743,6 @@ impl AbilityDefinition {
         if self.kind != AbilityKind::Activated
             || !activation.is_mana_ability
             || activation.mana_cost.is_none()
-            || !activation.taps_source
             || activation.source_disposition != ActivationSourceDisposition::None
             || activation.source_counter_cost.is_some()
             || !self.additional_costs.is_empty()

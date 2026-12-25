@@ -1335,6 +1335,8 @@ mod player_condition_tests;
 #[cfg(test)]
 mod player_facts_tests;
 #[cfg(test)]
+mod rules53_tests;
+#[cfg(test)]
 mod static_condition_tests;
 #[cfg(test)]
 mod static_count_tests;

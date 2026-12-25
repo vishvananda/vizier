@@ -9,6 +9,7 @@ use crate::game::{
     EngineFault, MagicEngine, ManaAbilityActivation, TriggeredManaSelection,
     mana_activation_triggers, resolve,
 };
+use crate::state::VariableId;
 use crate::state::{
     ManaExpiry, ManaPick, ManaUnit, ObjectReference, StackChoices, TargetRef, ZoneKind,
 };
@@ -268,14 +269,22 @@ impl MagicEngine {
             .activation
             .as_ref()
             .ok_or(EngineFault::AbilityDefinition)?;
-        let counter_choices = match (choices, ability.activation_time_source_counter_payment()) {
-            (None, Some((_, variable))) => Some(
-                self.mana_source_counter_choices(activation, variable)
-                    .ok_or(EngineFault::ManaAbilityShape)?,
+        // The number of removed counters is an input of the program, beside
+        // the named color (rule 107.3a).
+        let counters = match ability.activation_time_source_counter_payment() {
+            Some((_, variable)) => Some(
+                match choices {
+                    Some(choices) => choices
+                        .variables
+                        .get(&VariableId(u32::from(variable)))
+                        .map(|value| value.get()),
+                    None => self.mana_counter_quote(activation).map(i64::from),
+                }
+                .ok_or(EngineFault::ManaAbilityShape)?,
             ),
-            (Some(_), Some(_) | None) | (None, None) => None,
+            None => None,
         };
-        let choices = choices.or(counter_choices.as_ref());
+        let choices = choices.filter(|_| counters.is_none());
         let program_id = choices
             .map_or(ability.programs.resolution, |choices| {
                 crate::game::activation_announcement::resolution_program(ability, choices)
@@ -339,6 +348,7 @@ impl MagicEngine {
                 controller,
                 intrinsic_activation,
                 &activation_definition.mana_kind_choices,
+                counters,
             )
             .ok_or(EngineFault::ManaAbilityShape)?;
             if program

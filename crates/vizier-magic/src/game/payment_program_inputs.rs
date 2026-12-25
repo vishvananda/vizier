@@ -3,6 +3,7 @@ pub(super) fn mana_program_inputs(
     controller: PlayerId,
     activation: ManaAbilityActivation,
     choices: &[vizier_content_magic::ManaKind],
+    counters: Option<i64>,
 ) -> Option<Vec<RuntimeValue>> {
     let selected_kind = match (choices.is_empty(), activation.mana_kind) {
         (true, None) => None,
@@ -18,11 +19,13 @@ pub(super) fn mana_program_inputs(
         _ => return None,
     };
     let mut inputs = Vec::with_capacity(program.parameters.len());
+    // The named color comes before the number of removed counters.
+    let mut numbers = selected_kind.into_iter().chain(counters);
     for (index, parameter) in program.parameters.iter().enumerate() {
         match parameter.value_type {
             vizier_rules::ValueType::Player => inputs.push(RuntimeValue::Player(controller)),
             vizier_rules::ValueType::Int => {
-                inputs.push(RuntimeValue::Int(selected_kind?));
+                inputs.push(RuntimeValue::Int(numbers.next()?));
             }
             vizier_rules::ValueType::Target => inputs.push(RuntimeValue::Target(
                 crate::state::TargetRef::Object(activation.source),

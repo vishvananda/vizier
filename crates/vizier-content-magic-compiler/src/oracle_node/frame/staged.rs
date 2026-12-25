@@ -271,6 +271,65 @@ pub(super) fn counter_payment(
     Ok(counter_mana)
 }
 
+/// "Remove X counters: Add X mana": the payment removes the counters as it
+/// activates the mana ability, and the program reads their number.
+pub(super) fn announced_mana_counters(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    activation: &mut NodeActivation,
+    body: &mut NodeBody,
+    mana_program: &mut Option<vizier_rules::ProgramKind>,
+) -> Lowered<()> {
+    let counted = |part: &crate::AdditionalCostSpec| match part {
+        crate::AdditionalCostSpec::RemoveSourceCounters {
+            counter,
+            count: crate::NumberExpr::Variable(crate::NumberVariable::ChosenX),
+        } => Some(*counter),
+        crate::AdditionalCostSpec::Sacrifice(_)
+        | crate::AdditionalCostSpec::Exile(_)
+        | crate::AdditionalCostSpec::Exhaust(_)
+        | crate::AdditionalCostSpec::PayLife(_)
+        | crate::AdditionalCostSpec::GainLife { .. }
+        | crate::AdditionalCostSpec::RemoveCounters { .. }
+        | crate::AdditionalCostSpec::RemoveSourceCounters { .. }
+        | crate::AdditionalCostSpec::PutSourceCounters { .. }
+        | crate::AdditionalCostSpec::Extension(_) => None,
+    };
+    // The named color is the first integer input. Another one is X.
+    let numbers = body
+        .program
+        .parameters
+        .iter()
+        .filter(|parameter| parameter.value_type == vizier_rules::ValueType::Int)
+        .count();
+    if numbers <= usize::from(!body.mana_kinds.is_empty()) {
+        return Ok(());
+    }
+    let Some(counter) = activation.additional_costs.iter().find_map(counted) else {
+        return Ok(());
+    };
+    // A source that neither taps nor takes mana could be used without end.
+    let bounded = activation.taps_source
+        || activation
+            .mana_cost
+            .as_ref()
+            .is_some_and(|cost| !cost.symbols.is_empty());
+    if activation.additional_costs.len() != 1 || !bounded || body.payment.is_some() {
+        return Err(lowering.refuse(
+            TYPE,
+            ability,
+            NodeCapability::Engine("counted mana beside this activation cost"),
+        ));
+    }
+    activation.additional_costs.clear();
+    // The payment with a counted removal reads a resolution program.
+    *mana_program = Some(vizier_rules::ProgramKind::Resolution);
+    body.payment = Some(Box::new(crate::compiler_storage_counters::counter_payment(
+        counter,
+    )));
+    Ok(())
+}
+
 pub(super) fn finish_payment(
     lowering: &mut Lowering,
     program: &ir::Program,

@@ -116,13 +116,10 @@ impl MagicEngine {
         }
         let subject = InFlightSubject::ActivatedAbility(ability_activation(selected));
         if needs_activation {
-            if !self.subject_has_variable_cost(subject)
-                && !self.additional_costs_have_completion(
-                    meta.player,
-                    subject,
-                    &StackChoices::default(),
-                )
-            {
+            let divided = self.divided_counter_choices(selected);
+            let asks_x = divided.is_none() && self.subject_has_variable_cost(subject);
+            let choices = divided.unwrap_or_default();
+            if !asks_x && !self.additional_costs_have_completion(meta.player, subject, &choices) {
                 return rejected(CommandRejection::CannotPay);
             }
             let mana_kind_choices =
@@ -140,24 +137,24 @@ impl MagicEngine {
                 next_mana_trigger: None,
                 payment_resume: None,
             };
-            if self.subject_has_variable_cost(subject) {
+            if asks_x {
                 let outcome =
                     self.suspend_activation_for_variables(meta, ability_activation(selected));
                 return self.carry_mana_ability(outcome, mana_ability);
             }
-            if self.subject_cost_is_free(meta.player, subject, &StackChoices::default())
+            if self.subject_cost_is_free(meta.player, subject, &choices)
                 && !self.subject_requires_cost_choice(subject)
             {
                 return self.finish_activation_with_sources(
                     meta,
                     ability_activation(selected),
-                    &StackChoices::default(),
+                    &choices,
                     &[],
                     selected.mana_kind,
                     false,
                 );
             }
-            let outcome = self.suspend_subject_for_payment(meta, subject, &StackChoices::default());
+            let outcome = self.suspend_subject_for_payment(meta, subject, &choices);
             return self.carry_mana_ability(outcome, mana_ability);
         }
         if let Some(accepted) = accepted_triggered_mana {

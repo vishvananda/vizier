@@ -65,13 +65,23 @@ pub(super) fn valid_choice(ability: &AbilityDefinition, catalog: &DefinitionCata
                     .iter()
                     .filter(|parameter| parameter.value_type == ValueType::Int)
                     .count()
-                    <= 1
+                    <= 1 + usize::from(names_counted_color(ability))
                     && (program
                         .parameters
                         .iter()
                         .any(|parameter| parameter.value_type == ValueType::Int)
                         || valid_counter_payment(ability))
             })
+}
+
+/// A mana ability names the color beside the number of counters that its
+/// activation removes.
+fn names_counted_color(ability: &AbilityDefinition) -> bool {
+    ability
+        .activation
+        .as_ref()
+        .is_some_and(|activation| !activation.mana_kind_choices.is_empty())
+        && ability.activation_time_source_counter_payment().is_some()
 }
 
 fn valid_bound(

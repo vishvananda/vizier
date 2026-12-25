@@ -896,7 +896,8 @@ impl MagicEngine {
             suspended,
         } = paid;
         let produced_mana = if selected.mana_kind.is_some() {
-            self.checked_mana_units(selected)
+            // The payment announced the number of counters that it removes.
+            self.checked_mana_units(self.with_announced_counters(selected, &evaluation_choices))
         } else {
             self.checked_mana_units_with_choices(selected, &evaluation_choices)
         };
