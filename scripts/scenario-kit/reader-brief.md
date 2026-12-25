@@ -184,7 +184,8 @@ so it is not a legal target (115.1a, 601.2c), and the whole answer is `illegal;`
 - Another defending player without a `block` line blocks nothing.
 - Learn asks first about the Lesson card outside the game, then about the discard. `true` and a `component "Name"` take the Lesson; `false`, `true` and a card of the hand discard that card.
 - `$x.supertypes` is a list: `["Legendary"]`, `["Basic", "Snow"]`, `[]` for none. "Add three mana in any combination of colors", all of one color, is one entry with 3.
-- Surveil: `ordered [$x]`, or one `choose` line for each card, names the cards that go to the **graveyard**; the others stay on top.
+- Surveil: `ordered [$x]`, or one `choose` line for each card, names the cards that go to the **graveyard**; the others stay on top. In the form with one line for each card a number stands for no object:
+  `choice 0 = 2;` after `choice 0 = $second;` means that the other card stays on top.
 - "Venture into the dungeon" with a new dungeon enters its first room: Tomb of Annihilation: each player loses 1 life; Lost Mine of Phandelver: scry 1; Dungeon of the Mad Mage: you gain 1 life; Undercity (the initiative): search for a basic land card.
 - Riot and "you may": `choice 0 = 1` is the counter, `choice 0 = 0` is haste; for "you may draw a card" 1 is yes and 0 is no. `true` and `false` mean yes and no.
 - A trigger caused by a mana ability: after an `activate` line without `hold` it has already resolved, like any other trigger. With `hold`, or when the mana pays for a spell with `hold`, it waits on the stack until the next two passes.
