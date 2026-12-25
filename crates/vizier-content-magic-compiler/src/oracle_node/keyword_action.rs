@@ -572,8 +572,9 @@ pub fn lower_keyword(
         }
         ir::KeywordAction::TurnFaceUp { object } => {
             if !matches!(actor, ir::PlayerSet::One(ir::PlayerRef::AbilityController))
-                || !matches!(object, ir::ObjectRef::Target { slot, index }
+                || !(matches!(object, ir::ObjectRef::Target { slot, index }
                     if scope.bindings.target(slot.0, *index).is_some_and(|binding| binding.permanent))
+                    || matches!(object, ir::ObjectRef::EventSubject))
             {
                 return Err(lowering.refuse(
                     "KeywordAction",

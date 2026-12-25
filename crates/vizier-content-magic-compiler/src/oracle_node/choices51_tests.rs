@@ -160,6 +160,33 @@ fn bounded_number_choice_lowers_for_filters_and_sacrifice() {
     );
 }
 
+/// Resolution choices and `TurnFaceUp` accept `EventSubject` when testing
+/// whether each option can be carried out on the triggering permanent (rules
+/// 608.2d and 708.6).
+#[test]
+fn event_subject_possibility_and_turn_face_up_lower() {
+    let staff_room = audit(
+        "Enchantment — Room",
+        "Whenever a creature you control deals combat damage to a player, turn that creature face up or put a +1/+1 counter on it.",
+    );
+    assert!(
+        staff_room.iter().all(|ability| ability.refusals.is_empty()),
+        "{staff_room:?}"
+    );
+    let refused = audit(
+        "Creature — Insect",
+        "When this creature enters, you may discard a card or pay {2}. When you do, destroy target Room.",
+    );
+    assert!(
+        refused
+            .iter()
+            .flat_map(|ability| &ability.refusals)
+            .any(|refusal| format!("{refusal:?}")
+                .contains("no offer of only the possible options of a resolution choice")),
+        "{refused:?}"
+    );
+}
+
 #[test]
 fn modal_death_trigger_lowers_joint_opponent_discard_mode() {
     let text = "When this creature dies, choose one —\n\

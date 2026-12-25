@@ -295,6 +295,9 @@ fn counters_placed<'a>(
     if matches!(object, ir::ObjectRef::Source) {
         return Some(Requirement::Source(None));
     }
+    if matches!(object, ir::ObjectRef::EventSubject) {
+        return Some(one_of(permanent(object)));
+    }
     super::lone_target(scope, object).then_some(Requirement::Nothing)
 }
 
@@ -355,6 +358,16 @@ fn one_permanent<'a>(
 ) -> Option<Requirement<'a>> {
     if matches!(object, ir::ObjectRef::Source) {
         return Some(Requirement::Source(Some(state)));
+    }
+    if matches!(object, ir::ObjectRef::EventSubject) {
+        return Some(one_of(ir::ObjectSet::Zone {
+            kind: ir::ObjectKind::Permanent,
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            filter: ir::ObjectFilter::AllOf(vec![
+                ir::ObjectFilter::SameObject(object.clone()),
+                state,
+            ]),
+        }));
     }
     let ir::ObjectRef::Target { slot, index } = object else {
         return None;
