@@ -17,8 +17,8 @@ use super::EngineFault;
 use super::query::RulesQuery;
 use crate::state::{
     EffectKind, EffectState, MagicEventKind, MagicState, NEXT_DRAW_BODY_CLASS, ObjectReference,
-    ObjectRole, PendingTrigger, PendingTriggerOrigin, RegionPlacement, StackAbilityKind, TriggerId,
-    TriggerPlacement, TypedValue, ZoneChangeRequest, ZoneKind,
+    ObjectRole, PendingTrigger, PendingTriggerOrigin, RegionPlacement, StackAbilityKind, TargetRef,
+    TriggerId, TriggerPlacement, TypedValue, ZoneChangeRequest, ZoneKind,
 };
 
 /// A rule of one permanent that replaces an event of its controller.
@@ -53,6 +53,52 @@ impl BodyRule {
             source,
             controller,
         })
+    }
+}
+
+/// The last value of the record of a created effect, when the body names a
+/// target. A record without the slot has only the values of the event.
+fn target_slot<'a>(
+    program: &vizier_rules::Program,
+    captured: &'a [TypedValue],
+) -> Option<&'a TypedValue> {
+    let names_one = program
+        .parameters
+        .iter()
+        .any(|parameter| parameter.value_type == vizier_rules::ValueType::Target);
+    match captured {
+        [_, .., last] if names_one => Some(last),
+        _ => None,
+    }
+}
+
+/// The target that a prevention stored for its event body. A target that was
+/// gone when the effect started leaves no target.
+pub(super) fn target(
+    query: RulesQuery<'_>,
+    definition: &vizier_content_magic::AbilityDefinition,
+    program: &vizier_rules::Program,
+    captured: &[TypedValue],
+) -> Option<TargetRef> {
+    let body = definition.programs.event_body?;
+    if query.pack.catalog().program(body) != Some(program) {
+        return None;
+    }
+    match target_slot(program, captured)? {
+        TypedValue::Player(player) => Some(TargetRef::Player(*player)),
+        TypedValue::Object(object) => Some(TargetRef::Object(query.reference_object(object)?.id)),
+        TypedValue::Bool(_)
+        | TypedValue::Integer(_)
+        | TypedValue::Component(_)
+        | TypedValue::AbilityDefinition(_)
+        | TypedValue::BasicLandType(_)
+        | TypedValue::CardDefinition(_)
+        | TypedValue::CardName(_)
+        | TypedValue::CreatureType(_)
+        | TypedValue::CardType(_)
+        | TypedValue::Color(_)
+        | TypedValue::KeywordAbility(_)
+        | TypedValue::Rule(_) => None,
     }
 }
 
@@ -590,3 +636,47 @@ pub(super) fn take_next(
 /// that does not end its own condition would run again and again (rule
 /// 104.4b).
 pub(super) const MAXIMUM_BATCHES_PER_COMMAND: usize = 512;
+
+#[cfg(test)]
+mod tests {
+    use vizier_core::PlayerId;
+    use vizier_rules::{Program, ProgramKind, Register, ValueType};
+
+    use super::target_slot;
+    use crate::state::{ObjectReference, TypedValue};
+
+    fn body(parameters: &[ValueType]) -> Program {
+        Program {
+            version: vizier_rules::IR_VERSION,
+            continuation_version: vizier_rules::CONTINUATION_VERSION,
+            kind: ProgramKind::TriggerResolution,
+            parameters: (0..)
+                .zip(parameters)
+                .map(|(index, value_type)| Register::new(index, *value_type))
+                .collect(),
+            captures: Vec::new(),
+            required_capabilities: std::collections::BTreeSet::new(),
+            operations: Vec::new(),
+        }
+    }
+
+    #[test]
+    fn only_a_body_with_a_target_reads_the_last_value_of_the_record() {
+        let amount = TypedValue::Integer(crate::state::GameInt::new(2));
+        let source = TypedValue::Object(ObjectReference::Live(vizier_core::ObjectId::from_parts(
+            1, 1,
+        )));
+        let player = TypedValue::Player(PlayerId(2));
+        let gone = TypedValue::Integer(crate::state::GameInt::new(-1));
+        let named = body(&[ValueType::Int, ValueType::Target]);
+        let plain = body(&[ValueType::Int]);
+        let full = [amount.clone(), source.clone(), player.clone()];
+        assert_eq!(target_slot(&named, &full), Some(&player));
+        // The target is gone: the slot holds no operand, not the source.
+        let lost = [amount.clone(), source.clone(), gone.clone()];
+        assert_eq!(target_slot(&named, &lost), Some(&gone));
+        // A body with no target takes nothing from the record.
+        assert_eq!(target_slot(&plain, &[amount.clone(), source]), None);
+        assert_eq!(target_slot(&plain, std::slice::from_ref(&amount)), None);
+    }
+}

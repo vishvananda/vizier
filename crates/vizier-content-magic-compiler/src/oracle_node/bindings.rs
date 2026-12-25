@@ -276,6 +276,8 @@ pub struct Scope {
     /// The parameter for the object that would have received prevented
     /// damage.
     pub(super) replaced_object: Option<Register>,
+    /// The announced target that a prevention body names, as its parameter.
+    pub(super) rider_target: Option<Register>,
     /// The cards that the next offer casts copies of.
     pub(super) offered_copies: Option<super::offered_copies::OfferedCopies>,
     /// Independently lowered operands for the labeled combat partition action.

@@ -10,7 +10,7 @@ use vizier_rules::{
 use super::{Lowered, Lowering, NodeAbility, NodeCapability, draw_rule};
 use crate::gather::Gather as _;
 use crate::oracle_node::bindings::{EventAmount, Extent, Scope};
-use crate::oracle_node::context::Refused;
+use crate::oracle_node::context::{Refused, RiderTarget};
 use crate::oracle_node::{NodeBody, NodeStatic, mechanic_cast, players};
 
 /// "If you would lose the game, instead ...".
@@ -137,13 +137,20 @@ pub(super) fn after_created_prevention(
         return false;
     }
     lowering.replaced_source = one_source;
+    lowering.rider_target = RiderTarget::Open;
     let amount = EventAmount::Prevented {
         result: prevented,
         read: None,
     };
     let lowered = lowering.trial(|lowering| lower(lowering, rest, amount));
     lowering.replaced_source = false;
-    scope.effect_body = lowered.map(Box::new);
+    let named = std::mem::take(&mut lowering.rider_target);
+    scope.effect_body = lowered.map(|mut body| {
+        if let RiderTarget::Named(slot) = named {
+            body.rider_target = Some(slot);
+        }
+        Box::new(body)
+    });
     scope.effect_body.is_some()
 }
 

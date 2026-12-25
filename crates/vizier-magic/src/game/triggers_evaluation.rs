@@ -424,7 +424,17 @@ fn triggered_parameters(
         definition,
         &ability.captured,
     );
-    let mut targets = ability.choices.targets().cloned();
+    // An event body of a prevention reads its target from the record.
+    let mut targets = ability
+        .choices
+        .targets()
+        .cloned()
+        .chain(super::super::event_body::target(
+            engine,
+            definition,
+            program,
+            &ability.captured,
+        ));
     let mut players = captured
         .iter()
         .filter_map(|value| match value {

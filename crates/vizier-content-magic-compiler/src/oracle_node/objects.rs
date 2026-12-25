@@ -8,7 +8,7 @@ use vizier_rules::{
 };
 
 use super::bindings::{Extent, Scope};
-use super::context::{Lowered, Lowering, NodeCapability};
+use super::context::{Lowered, Lowering, NodeCapability, RiderTarget};
 use super::{filter, movement, players};
 
 /// The destinations of this turn's damage-qualified death events.
@@ -2276,6 +2276,15 @@ pub fn lower_single_recipient(
                 let gap = NodeCapability::Engine("a target that this frame does not hold");
                 lowering.refuse("Recipients", recipients, gap)
             }),
+        ir::Recipients::Targets(slot)
+            if matches!(lowering.rider_target, RiderTarget::Open)
+                || lowering.rider_target == RiderTarget::Named(slot.0) =>
+        {
+            lowering.rider_target = RiderTarget::Named(slot.0);
+            Ok(*scope
+                .rider_target
+                .get_or_insert_with(|| scope.emitter.parameter(ValueType::Target)))
+        }
         ir::Recipients::Targets(slot) => match scope.bindings.sole_target(slot.0) {
             Some(target) => Ok(target.register),
             None => match scope

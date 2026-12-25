@@ -256,21 +256,23 @@ fn record_effect_bodies(
         if !super::described::has_body(effect) {
             continue;
         }
-        let Some((ability, named)) = super::described::body_rider(&query, effect)? else {
+        let Some(rider) = super::described::body_rider(&query, effect)? else {
             continue;
         };
         let RulesSource::Object(source) = &effect.source else {
             return Err(EngineFault::ProgramEvaluation);
         };
         let controller = effect.controller.ok_or(EngineFault::ProgramEvaluation)?;
-        let body = event_body::BodyRule::created(query, ability, source.clone(), controller)?;
+        let body = event_body::BodyRule::created(query, rider.ability, source.clone(), controller)?;
         let mut values = vec![TypedValue::Integer(GameInt::new(amount))];
-        if let Some(mut named) = named {
+        if let Some(mut named) = rider.source {
             query
                 .resume_information_reference(&mut named)
                 .ok_or(EngineFault::ProgramEvaluation)?;
             values.push(TypedValue::Object(named));
         }
+        // The target is the last value of the record.
+        values.extend(rider.target);
         event_body::record(query, mutations, vec![body], &values)?;
     }
     Ok(())

@@ -81,6 +81,8 @@ pub(in crate::game) struct DamageEffectRequest {
     /// The effect ends after the first damage that it applies to (rule 615.8).
     pub next_time: bool,
     pub rider: PreventionRider,
+    /// The announced target that the event body of the rider names.
+    pub rider_target: Option<TargetRef>,
     pub duration: DurationKind,
 }
 
@@ -237,7 +239,14 @@ pub(in crate::game) fn creation_event(
     let (change, value, destination) = match &request.outcome {
         DamageOutcome::Change(change) => {
             let (tag, value) = change.tags();
-            (i64::from(tag), i64::from(value), Some(integer(NO_OPERAND)))
+            // The slot of a redirection recipient holds the target of the
+            // rider. A target that is gone takes nothing later.
+            let target = match &request.rider_target {
+                Some(target) => locked(query, target)?,
+                None => None,
+            };
+            let target = target.unwrap_or_else(|| integer(NO_OPERAND));
+            (i64::from(tag), i64::from(value), Some(target))
         }
         DamageOutcome::Redirect(target) => (REDIRECT_DAMAGE_CHANGE, 0, locked(query, target)?),
         DamageOutcome::RedirectToSourceController => (
@@ -312,6 +321,7 @@ pub(in crate::game) fn creation_event(
 /// The positions of the source and the rider among the captured operands.
 const SOURCE_CAPTURE: usize = 4;
 const RIDER_CAPTURE: usize = 8;
+const DESTINATION_CAPTURE: usize = 6;
 
 pub(super) fn is_general(effect: &EffectState) -> bool {
     matches!(
@@ -1039,18 +1049,37 @@ pub(super) fn counter_rider(
     })
 }
 
-/// The ability whose body follows the prevention of a created effect, with
-/// the one source that the effect names, when it names one.
+/// The body that follows the prevention of a created effect, with the values
+/// that the effect holds for it.
+pub(super) struct BodyRider {
+    pub(super) ability: vizier_content_magic::AbilityDefId,
+    /// The one source that the effect names, when it names one.
+    pub(super) source: Option<ObjectReference>,
+    /// The slot of the target that the creating ability announced and the
+    /// body names. It is the last value of the record.
+    pub(super) target: Option<TypedValue>,
+}
+
 pub(super) fn body_rider(
     query: &RulesQuery<'_>,
     effect: &EffectState,
-) -> Result<Option<(vizier_content_magic::AbilityDefId, Option<ObjectReference>)>, EngineFault> {
+) -> Result<Option<BodyRider>, EngineFault> {
     let coverage = decode(query, effect)?;
     let source = match effect.captured.get(SOURCE_CAPTURE) {
         Some(TypedValue::Object(source)) => Some(source.clone()),
         _ => None,
     };
-    Ok(coverage.body.map(|body| (body, source)))
+    // A changed effect has the slot in every record, with no operand when it
+    // holds no target. A record must not end with another value in its place.
+    let target = match &coverage.outcome {
+        Outcome::Change(_) => effect.captured.get(DESTINATION_CAPTURE).cloned(),
+        Outcome::Redirect(_) | Outcome::RedirectToSourceController => None,
+    };
+    Ok(coverage.body.map(|ability| BodyRider {
+        ability,
+        source,
+        target,
+    }))
 }
 
 /// Whether the effect runs a body. It reads only the rider operand.

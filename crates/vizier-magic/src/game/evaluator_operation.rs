@@ -80,7 +80,8 @@ pub(super) fn evaluate_operation(
             item_bound,
             ..
         } => {
-            if !has_invalid_register(inputs, &state.invalid_registers) {
+            let lost = action::lost_rider_target(*kind, inputs, registers, state)?;
+            if lost || !has_invalid_register(inputs, &state.invalid_registers) {
                 action::continuous_capture::dispatch(
                     queries,
                     *kind,
@@ -90,6 +91,10 @@ pub(super) fn evaluate_operation(
                     *item_bound,
                     effects,
                 )?;
+                if lost && let Some(ProgramEffect::CreateDamageEffect(request)) = effects.last_mut()
+                {
+                    request.rider_target = None;
+                }
             } else if *kind == vizier_rules::ActionKind::BindLibrarySelection {
                 // A skipped search finds no objects (rule 609.3).
                 state.captures.insert(

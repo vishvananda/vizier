@@ -126,6 +126,21 @@ pub(super) fn lower(
             (REDIRECT_DAMAGE_CHANGE, 0, destination)
         }
     };
+    // The body deals with a target of the creating ability, which the
+    // effect holds where a redirection would hold its recipient.
+    let destination = match scope
+        .effect_body
+        .as_ref()
+        .and_then(|body| body.rider_target)
+    {
+        Some(slot) => {
+            let Some(target) = scope.bindings.sole_target(slot) else {
+                return Ok(false);
+            };
+            Side::Bound(target.register)
+        }
+        None => destination,
+    };
     let effect = Effect {
         damage: kind,
         duration,

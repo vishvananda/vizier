@@ -74,6 +74,8 @@ fn evaluate_prevention(
                 return Err(EvaluationError::UnsupportedAction(kind));
             }
             let change = int_value(registers, change.index)?;
+            let rider = prevention_value(registers, *rider, PreventionRider::from_tag)?;
+            let mut rider_target = None;
             let outcome = if change == vizier_rules::REDIRECT_DAMAGE_CHANGE {
                 match destination {
                     SideOperand::Bound(destination) => DamageOutcome::Redirect(destination),
@@ -84,6 +86,12 @@ fn evaluate_prevention(
                 }
             } else {
                 let value = int_value(registers, value.index)?;
+                // Only an event body names a target of its own.
+                if rider == PreventionRider::Body
+                    && let SideOperand::Bound(target) = &destination
+                {
+                    rider_target = Some(target.clone());
+                }
                 DamageOutcome::Change(
                     u8::try_from(change)
                         .ok()
@@ -100,7 +108,8 @@ fn evaluate_prevention(
                 recipient,
                 budget: int_value(registers, budget.index)?,
                 next_time: bool_value(registers, next_time.index)?,
-                rider: prevention_value(registers, *rider, PreventionRider::from_tag)?,
+                rider,
+                rider_target,
                 duration: duration_value(registers, duration.index)?,
             }));
         }
@@ -287,4 +296,36 @@ fn prevention_value<T>(
 ) -> Result<T, EvaluationError> {
     let tag = int_value(registers, register.index)?;
     decode(tag).ok_or(EvaluationError::InvalidActionCount(tag))
+}
+
+/// Whether the one illegal operand of a created damage effect is the target
+/// that only its event body names. The effect then starts without that
+/// target, because the rest of the spell still resolves (rule 608.2b).
+pub(super) fn lost_rider_target(
+    kind: ActionKind,
+    inputs: &[Register],
+    registers: &RegisterFile,
+    state: &super::EvaluationState,
+) -> Result<bool, EvaluationError> {
+    const CHANGE: usize = 1;
+    const RIDER: usize = 6;
+    const DESTINATION: usize = 10;
+    let invalid = |register: &Register| state.invalid_registers.contains(&register.index);
+    // The operand of a bound destination is the last input.
+    let Some((last, others)) = inputs.split_last() else {
+        return Ok(false);
+    };
+    if kind != ActionKind::CreateDamageEffect
+        || !invalid(last)
+        || others.iter().any(invalid)
+        || others.len() <= DESTINATION
+    {
+        return Ok(false);
+    }
+    Ok(matches!(
+        prevention_value(registers, inputs[DESTINATION], DamageSideForm::from_tag)?,
+        DamageSideForm::Bound
+    ) && int_value(registers, inputs[CHANGE].index)? != vizier_rules::REDIRECT_DAMAGE_CHANGE
+        && prevention_value(registers, inputs[RIDER], PreventionRider::from_tag)?
+            == PreventionRider::Body)
 }

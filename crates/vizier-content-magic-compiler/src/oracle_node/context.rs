@@ -208,6 +208,18 @@ pub(super) struct StaticGuards {
     pub(super) conditional: bool,
 }
 
+/// The announced target that a prevention body names.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(super) enum RiderTarget {
+    /// No body of a prevention is being lowered.
+    #[default]
+    Closed,
+    /// A body is being lowered and has named no target.
+    Open,
+    /// The body names this target slot.
+    Named(u16),
+}
+
 /// The state of one lowering run over one ability.
 #[derive(Default)]
 #[expect(
@@ -238,6 +250,9 @@ pub struct Lowering<'a> {
     /// The body being lowered follows the prevention of damage from one
     /// source, so "that source" is a value of the prevention.
     pub(super) replaced_source: bool,
+    /// The body being lowered follows the prevention of damage, so it may
+    /// name a target that the creating ability announced.
+    pub(super) rider_target: RiderTarget,
     /// The body being lowered follows the prevention of damage to objects,
     /// so "that creature" is a value of the prevention.
     pub(super) replaced_recipient: bool,

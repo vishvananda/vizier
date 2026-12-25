@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.layers53.prevented_damage_target_gone";
+case = "A target that is gone takes nothing for the prevented damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "prevention", "target", "persistence:layers53-prevented-damage-target-gone"];
+covers = ["615.5", "615.7"];
+
+state {
+  card oracle "944689b2-f9f7-45c3-952c-54287b9824d5" as $reward { owner = A; zone = hand; }
+  mana A = { white: 1, colorless: 1 };
+  card oracle "dff66bcf-e126-49d2-b67e-ea3b0a38d390" as $zealot { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = B; zone = hand; }
+  mana B = { red: 2 };
+}
+
+actions {
+  A cast $reward hold choosing { target_group 1 = [$bear]; target_group 2 = [$victim]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B cast $shock targeting $victim;
+  A pass priority;
+  B cast $shock2 targeting $bear;
+}

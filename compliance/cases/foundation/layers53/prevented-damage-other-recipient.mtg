@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.layers53.prevented_damage_other_recipient";
+case = "Damage to another recipient is not prevented and nothing is dealt for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "prevention", "target", "persistence:layers53-prevented-damage-other-recipient"];
+covers = ["615.5", "615.7"];
+
+state {
+  card oracle "c3ef4311-c7f1-45ae-8bd5-9c05bdf2ae88" as $archon { owner = A; controller = A; zone = battlefield; }
+  mana A = { colorless: 2 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  mana B = { red: 1 };
+}
+
+actions {
+  A activate $archon ability printed 2 choosing { variable x = 2; target_group 1 = [B]; };
+  A pass priority;
+  B cast $shock targeting $bear hold;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+}

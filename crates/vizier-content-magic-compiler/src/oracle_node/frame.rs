@@ -304,6 +304,8 @@ pub struct NodeBody {
     /// The event body of the ability, which a created effect of its program
     /// runs after it prevents damage (rule 615.5).
     pub(super) effect_body: Option<Box<NodeBody>>,
+    /// The target slot of the creating ability that this event body names.
+    pub(super) rider_target: Option<u16>,
     /// Mandatory additional costs of casting this spell.
     pub additional_costs: Vec<crate::AdditionalCostSpec>,
     pub target_count_cost_increase: Option<crate::TargetCountCostIncreaseSpec>,
@@ -396,6 +398,7 @@ impl NodeBody {
             pair_members_read: false,
             emblem: Vec::new(),
             effect_body: None,
+            rider_target: None,
             additional_costs: Vec::new(),
             target_count_cost_increase: None,
             reads_announced_x: false,

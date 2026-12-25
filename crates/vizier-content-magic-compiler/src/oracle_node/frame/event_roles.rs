@@ -36,6 +36,8 @@ pub(super) struct Bound {
     /// The object that would have received prevented damage, if the body
     /// reads it.
     replaced_object: Option<Register>,
+    /// The announced target that a prevention body names.
+    rider_target: Option<Register>,
     source_object: Option<Register>,
     source_information: Option<Register>,
     controller: Option<Register>,
@@ -65,6 +67,7 @@ impl Bound {
             targeting_stack: scope.targeting_stack,
             dealer: scope.dealer,
             replaced_object: scope.replaced_object,
+            rider_target: scope.rider_target,
             amount: match scope.damage_amount {
                 EventAmount::Read(amount) => Some(amount),
                 EventAmount::Prevented { read, .. } => read,
@@ -112,7 +115,11 @@ pub(super) fn finish(
 ) -> Lowered<()> {
     // The body runs for the ability, which the engine resolves without its
     // targets.
-    if body.effect_body.is_some() && !body.targets.is_empty() {
+    let names_target = body
+        .effect_body
+        .as_ref()
+        .is_some_and(|rider| rider.rider_target.is_some());
+    if body.effect_body.is_some() && !body.targets.is_empty() && !names_target {
         return Err(lowering.refuse(
             "Program",
             program,
@@ -487,6 +494,10 @@ fn classify(body: &NodeBody, inputs: &Bound, parameter: Register) -> Option<Inpu
     }
     if is(inputs.amount) {
         return Some(Input::Event(EventRole::Amount));
+    }
+    // The record of the prevention stores it after the values of the event.
+    if is(inputs.rider_target) {
+        return Some(Input::Own);
     }
     let validated = || vizier_rules::is_validated_target(&body.program, parameter);
     if matches!(

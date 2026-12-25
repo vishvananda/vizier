@@ -78,3 +78,21 @@ fn a_created_redirection_protects_the_object_of_its_trigger() {
                      to target creature this turn, destroy that creature instead.";
     assert!(compiles("Creature — Cleric", destroyed).is_err());
 }
+
+#[test]
+fn a_prevention_body_names_an_announced_target() {
+    let dealt = "{X}: Prevent the next X damage that would be dealt to you this turn. \
+                 If damage is prevented this way, this creature deals that much damage \
+                 to target player or planeswalker.";
+    let card = compiles("Creature — Archon", dealt).unwrap();
+    assert!(
+        card.abilities
+            .iter()
+            .any(|ability| ability.event_body.is_some() && ability.spec.targets.len() == 1)
+    );
+    // A shared amount over described recipients has no stored effect.
+    let shared = "Prevent the next X damage that would be dealt to you and/or \
+                  permanents you control this turn. If damage is prevented this way, \
+                  Node Probe deals that much damage to any target.";
+    assert!(compiles("Instant", shared).is_err());
+}
