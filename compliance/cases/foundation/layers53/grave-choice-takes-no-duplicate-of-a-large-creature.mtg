@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.layers53.grave_choice_takes_no_duplicate_of_a_large_creature";
+case = "Grave Choice conjures nothing for a creature with mana value six";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["608.2h"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f24d0138-c3d9-48ba-9031-6249808b220b" as $grave { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana A = { black: 5 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $grave targeting B hold;
+  A pass priority;
+  B pass priority;
+  B choose for $grave choice 0 = [$wurm];
+}

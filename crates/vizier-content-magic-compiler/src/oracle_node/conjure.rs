@@ -9,6 +9,7 @@
 
 use super::super::bindings::{Resolution, Scope};
 use super::super::context::{Lowered, Lowering, NodeCapability};
+use super::super::objects::Objects;
 use super::super::operation::apply;
 use super::super::{players, values, zone_groups};
 use oracle_ir_grammar::model::ir;
@@ -33,6 +34,8 @@ fn card_object(lowering: &Lowering, scope: &Scope, object: &ir::ObjectRef) -> bo
         lowering.card_event || scope.subject_role.observes_spell()
     } else if let ir::ObjectRef::Result { result, .. } = object {
         scope.card_results.contains(&result.0)
+    } else if let ir::ObjectRef::Query { objects, .. } = object {
+        cards_only(lowering, scope, objects)
     } else {
         false
     }
@@ -68,7 +71,13 @@ fn cards_only(lowering: &Lowering, scope: &Scope, objects: &ir::ObjectSet) -> bo
         zone_groups::card_zone_only(zone) || cards_only(lowering, scope, objects)
     } else if let ir::ObjectSet::Union(parts) = objects {
         !parts.is_empty() && parts.iter().all(|part| cards_only(lowering, scope, part))
-    } else if let ir::ObjectSet::Selected(result) = objects {
+    } else if let ir::ObjectSet::Selected(result) | ir::ObjectSet::Recorded(result) = objects {
+        scope.card_results.contains(&result.0)
+    } else if let ir::ObjectSet::CostObjects {
+        payment: ir::PaymentRef::Resolution(result),
+        ..
+    } = objects
+    {
         scope.card_results.contains(&result.0)
     } else if let ir::ObjectSet::Transition { result, .. } = objects {
         scope.card_results.contains(&result.0)
@@ -78,18 +87,39 @@ fn cards_only(lowering: &Lowering, scope: &Scope, objects: &ir::ObjectSet) -> bo
 }
 
 /// Remember the result of an instruction that names only cards: a sacrifice
-/// of permanents that are no tokens.
+/// or a move of cards, such as of permanents that are no tokens, and a
+/// payment that only moves cards.
 pub(in crate::oracle_node) fn note_result(
     lowering: &Lowering,
     scope: &mut Scope,
     instruction: &ir::Instruction,
 ) {
-    if let ir::Instruction::Effect { operation, result } = instruction
-        && let ir::Operation::Sacrifice { objects, .. } = operation
-        && cards_only(lowering, scope, objects)
+    let ir::Instruction::Effect { operation, result } = instruction else {
+        return;
+    };
+    let cards = if let ir::Operation::Sacrifice { objects, .. }
+    | ir::Operation::Move { objects, .. } = operation
     {
+        cards_only(lowering, scope, objects)
+    } else if let ir::Operation::PayCost { cost, .. } = operation {
+        moves_only_cards(lowering, scope, cost)
+    } else {
+        false
+    };
+    if cards {
         scope.card_results.insert(result.0);
     }
+}
+
+/// Whether the cost is only moves of cards.
+fn moves_only_cards(lowering: &Lowering, scope: &Scope, cost: &ir::Cost) -> bool {
+    !cost.parts.is_empty()
+        && cost.parts.iter().all(|part| {
+            matches!(part, ir::CostPart::Move { selections, .. }
+            if selections.iter().all(|selection| {
+                cards_only(lowering, scope, &selection.objects)
+            }))
+        })
 }
 
 /// The zone of the new cards, and whether their library is then shuffled.
@@ -256,6 +286,33 @@ fn named(
     Ok(player)
 }
 
+/// The cards of an earlier instruction that no reference finds: what it
+/// sacrificed, as each last existed (rule 608.2h), and the card that it
+/// moved into a hand or a library, where the duplicate is made of it (rule
+/// 400.7j).
+fn performed_cards(scope: &mut Scope, objects: &ir::ObjectSet) -> Option<Register> {
+    if let ir::ObjectSet::Recorded(result) = objects
+        && scope.unnamed.contains(&result.0)
+    {
+        return super::super::performed::departed(scope, result.0, None);
+    }
+    let ir::ObjectSet::One(ir::ObjectRef::Result {
+        result,
+        index: 0,
+        phase: ir::ObjectPhase::After,
+    }) = objects
+    else {
+        return None;
+    };
+    super::super::receipt::hidden_arrivals(
+        scope,
+        &ir::ObjectSet::Transition {
+            result: result.clone(),
+            phase: ir::ObjectPhase::After,
+        },
+    )
+}
+
 fn duplicates(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -265,6 +322,9 @@ fn duplicates(
     zone: ConjureZone,
 ) -> Lowered<Register> {
     let cards = lowering.field("card", |lowering| {
+        if let Some(set) = performed_cards(scope, objects) {
+            return Ok(Objects::Set(set, MAXIMUM_BOUNDED_ITEMS));
+        }
         zone_groups::lower_objects(lowering, scope, objects)
     })?;
     let (objects, maximum) = cards.into_set(scope);

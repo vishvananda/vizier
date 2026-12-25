@@ -41,6 +41,8 @@ pub(super) fn takes_one(scope: &Scope, objects: &ir::ObjectSet) -> bool {
             .is_some_and(|group| group.maximum == 1)
     } else if let ir::ObjectSet::Selected(selected) = objects {
         matches!(scope.selections.get(&selected.0), Some((_, 1)))
+    } else if let ir::ObjectSet::Recorded(result) = objects {
+        super::receipt::one_sacrificed(scope, result.0)
     } else {
         false
     }
@@ -508,7 +510,6 @@ pub(super) fn conjured(scope: &mut Scope, result: u32) -> Option<Register> {
     }
     let (first, last) = span(scope, &instruction, instruction.total)?;
     scope.emitter.require(Capability::StateQuery);
-    scope.emitter.require(Capability::CandidateSelection);
     let mark = scope.emitter.register(ValueType::Int);
     let cards = scope.emitter.register(ValueType::ObjectSet);
     let read = Operation::Query {

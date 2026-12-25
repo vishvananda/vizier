@@ -285,3 +285,20 @@ fn an_attack_ban_names_the_players_of_the_creature_itself() {
     let others = "Creatures you control can't attack a player it has already attacked this turn.";
     assert!(compiles("Creature", others).is_err());
 }
+
+#[test]
+fn a_duplicate_follows_the_card_that_an_instruction_sacrificed_or_hid() {
+    let kicked = "Kicker {1}{B}\nReturn target nontoken, nonland permanent to its owner's \
+                  hand. If this spell was kicked, conjure a duplicate of that card into your \
+                  hand. It perpetually gains prismatic.";
+    compiles("Instant", kicked).unwrap();
+    let sacrificed = "Target opponent sacrifices a nontoken creature of their choice. If that \
+                      creature had mana value 2 or less, conjure a duplicate of it into your \
+                      hand. That duplicate perpetually gains prismatic.";
+    compiles("Instant", sacrificed).unwrap();
+    // A token can be sacrificed, and a token is no card.
+    let any = sacrificed.replace("nontoken creature", "creature");
+    assert!(compiles("Instant", &any).is_err());
+    let token = kicked.replace("nontoken, nonland", "nonland");
+    assert!(compiles("Instant", &token).is_err());
+}

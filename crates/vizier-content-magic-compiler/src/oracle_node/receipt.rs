@@ -503,6 +503,15 @@ fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
     None
 }
 
+/// Whether the noted instruction of `result` is a sacrifice of one permanent
+/// by one player.
+pub(super) fn one_sacrificed(scope: &Scope, result: u32) -> bool {
+    scope
+        .receipts
+        .get(&result)
+        .is_some_and(|receipt| matches!(receipt.did, Did::Sacrifice { one: true }))
+}
+
 /// The zone that the noted move of `result` puts its objects into, when every
 /// player can see them there.
 pub(super) fn destination(scope: &Scope, result: u32) -> Option<RegionKind> {
