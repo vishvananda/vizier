@@ -50,16 +50,46 @@ pub(crate) fn valid_binding(catalog: &DefinitionCatalog, ability: &AbilityDefini
         .filter_map(|id| catalog.program(id));
     let mut conjures = false;
     let mut enters = false;
+    let mut linked = true;
     for program in programs {
         conjures |= applies(&program.operations, ActionKind::ConjureCards);
         enters |= conjures_onto_battlefield(&program.operations);
+        linked &= linked_within(&program.operations, ability.named_conjure_definitions.len());
     }
     let definitions = &ability.named_conjure_definitions;
-    conjures != definitions.is_empty()
+    linked
+        && conjures != definitions.is_empty()
         && definitions.iter().all(|id| {
             default_face(catalog, *id)
                 .is_some_and(|face| !enters || enters_without_choice(catalog, face))
         })
+}
+
+/// Whether every conjure of the program names one of the `length` definitions
+/// that the ability links.
+fn linked_within(operations: &[Operation], length: usize) -> bool {
+    let read = std::cell::RefCell::new(Vec::<Register>::new());
+    crate::any_operation(operations, &|operation| {
+        if let Operation::ApplyAction {
+            kind: ActionKind::ConjureCards,
+            inputs,
+            ..
+        } = operation
+        {
+            read.borrow_mut().extend(inputs.last());
+        }
+        false
+    });
+    let read = read.into_inner();
+    !crate::any_operation(operations, &|operation| {
+        matches!(
+            operation,
+            Operation::ConstInt { out, value }
+                if read.contains(out)
+                    && ConjureZone::from_operand(*value)
+                        .is_none_or(|(_, which)| usize::from(which) >= length)
+        )
+    })
 }
 
 /// Whether a conjure of the program puts its cards onto the battlefield.
@@ -119,4 +149,33 @@ fn enters_without_choice(catalog: &DefinitionCatalog, face: &FaceDefinition) -> 
                 | StaticOperation::InitializeDayAsEnters)
         ) && !crate::is_entry_event_program(program)
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use vizier_rules::ValueType;
+
+    #[test]
+    fn a_conjure_names_a_linked_definition() {
+        let zone = Register::new(0, ValueType::Int);
+        let operations = |which| {
+            vec![
+                Operation::ConstInt {
+                    out: zone,
+                    value: ConjureZone::Hand.operand(which),
+                },
+                Operation::ApplyAction {
+                    kind: ActionKind::ConjureCards,
+                    inputs: vec![zone],
+                    continuation_slot: None,
+                    item_bound: 1,
+                },
+            ]
+        };
+        assert!(linked_within(&operations(0), 1));
+        assert!(linked_within(&operations(1), 2));
+        assert!(!linked_within(&operations(2), 2));
+        assert!(!linked_within(&operations(0), 0));
+    }
 }
