@@ -167,7 +167,7 @@ pub mod linked_exile_schedule;
 pub mod next_spell_copy;
 pub mod ordered_gift_phase_program;
 mod remove_all_counters;
-pub use discover::{discover_limit, is_discover_procedure};
+pub use discover::{discover_limit, is_computed_discover_program, is_discover_procedure};
 mod discard_followup;
 pub mod dungeon;
 pub mod optional_discard_followup;

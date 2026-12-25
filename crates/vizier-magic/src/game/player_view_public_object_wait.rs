@@ -79,14 +79,10 @@ pub(super) fn permitted(graph: &SemanticReferenceGraph) -> bool {
             return false;
         }
         match trigger.captures.as_slice() {
-            [SemanticTriggerCapture::Object(source), extra @ ..]
+            [SemanticTriggerCapture::Object(_), extra @ ..]
                 if extra.is_empty()
                     || matches!(extra, [SemanticTriggerCapture::Player(caster), SemanticTriggerCapture::Integer(value)] if value.get() == 1 && *caster == trigger.controller) =>
-            {
-                if references.source.as_ref() != Some(source) {
-                    return false;
-                }
-            }
+                {}
             [SemanticTriggerCapture::UnusedObject] | [] => {}
             _ => return false,
         }
@@ -161,22 +157,31 @@ pub(in crate::game) fn validate_pinned(
     let catalog = pack.catalog();
     let valid = if let Some(trigger) = &entry.references.triggered {
         catalog.ability(trigger.definition).is_some_and(|definition| {
-            definition.trigger.as_ref().is_some_and(|trigger| trigger.subject == TriggerSubject::Source)
-                && definition.programs.resolution.and_then(|program| catalog.program(program))
-                    .is_some_and(|program| {
-                        (definition.active_zones.zones == [AbilityZone::Stack]
-                            && definition.trigger.as_ref().is_some_and(|trigger| trigger.event == TriggerEventKind::SpellCast)
-                            && matches!(trigger.captures.as_slice(), [SemanticTriggerCapture::Object(_)])
-                            && matches!(program.operations.as_slice(), [
-                                Operation::ApplyAction { kind: ActionKind::Cascade, inputs,
-                                    continuation_slot: Some(0), item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS },
-                                Operation::Return,
-                            ] if inputs.is_empty()))
-                        || (definition.trigger.as_ref().is_some_and(|trigger| trigger.event == TriggerEventKind::ZoneChange)
-                            && (vizier_content_magic::discover_limit(program).is_some()
-                                || (vizier_content_magic::energy_cast::is_procedure(program)
-                                    && matches!(trigger.captures.as_slice(), [SemanticTriggerCapture::Object(_), SemanticTriggerCapture::Player(caster), SemanticTriggerCapture::Integer(value)] if value.get() == 1 && *caster == trigger.controller))))
-                    })
+            definition.programs.resolution.and_then(|program| catalog.program(program))
+                .is_some_and(|program| {
+                    let source_matches = match trigger.captures.as_slice() {
+                        [SemanticTriggerCapture::Object(source), ..] => {
+                            entry.references.source.as_ref() == Some(source)
+                        }
+                        [SemanticTriggerCapture::UnusedObject] | [] => true,
+                        _ => false,
+                    };
+                    vizier_content_magic::is_computed_discover_program(program)
+                        || (source_matches
+                            && definition.trigger.as_ref().is_some_and(|trigger| trigger.subject == TriggerSubject::Source)
+                            && ((definition.active_zones.zones == [AbilityZone::Stack]
+                                && definition.trigger.as_ref().is_some_and(|trigger| trigger.event == TriggerEventKind::SpellCast)
+                                && matches!(trigger.captures.as_slice(), [SemanticTriggerCapture::Object(_)])
+                                && matches!(program.operations.as_slice(), [
+                                    Operation::ApplyAction { kind: ActionKind::Cascade, inputs,
+                                        continuation_slot: Some(0), item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS },
+                                    Operation::Return,
+                                ] if inputs.is_empty()))
+                            || (definition.trigger.as_ref().is_some_and(|trigger| trigger.event == TriggerEventKind::ZoneChange)
+                                && (vizier_content_magic::discover_limit(program).is_some()
+                                    || (vizier_content_magic::energy_cast::is_procedure(program)
+                                        && matches!(trigger.captures.as_slice(), [SemanticTriggerCapture::Object(_), SemanticTriggerCapture::Player(caster), SemanticTriggerCapture::Integer(value)] if value.get() == 1 && *caster == trigger.controller))))))
+                })
         })
     } else if let Some(activation) = &entry.references.activated {
         activation.cardpack_hash == pack.canonical_hash()

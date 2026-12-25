@@ -93,6 +93,13 @@ pub(in crate::game::analysis) fn public_trigger_selection(
     let Some(definition) = catalog.ability(ability.definition) else {
         return false;
     };
+    if definition.programs.resolution == Some(ability.program)
+        && catalog
+            .program(ability.program)
+            .is_some_and(vizier_content_magic::is_computed_discover_program)
+    {
+        return public_exile_prefix(engine, object, &ability.choices);
+    }
     let mut source = ability.source.clone();
     if query.resume_information_reference(&mut source).is_none() {
         return false;

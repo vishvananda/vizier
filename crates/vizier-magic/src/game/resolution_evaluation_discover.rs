@@ -162,7 +162,10 @@ pub(in crate::game) fn rebuild_direct(
         .verified_program(context.program())
         .ok_or(EngineFault::AbilityProgram)?;
     let energy = vizier_content_magic::energy_cast::is_procedure(program);
-    if !energy && vizier_content_magic::discover_limit(program).is_none() {
+    if !energy
+        && vizier_content_magic::discover_limit(program).is_none()
+        && !vizier_content_magic::is_computed_discover_program(program)
+    {
         return super::discover_prefix::rebuild(engine, object);
     }
     let mut evaluation = context.new_evaluation(engine.rules_query())?;

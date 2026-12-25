@@ -38,7 +38,39 @@ pub fn discover_limit(program: &Program) -> Option<NumberExpr> {
     .then_some(limit)
 }
 
-/// Admit the pinned direct or targeted-prefix procedure.
+/// Whether a resolution program runs only read-only operations to compute its
+/// limit before ending in a direct discover action (rule 701.57a).
+#[must_use]
+pub fn is_computed_discover_program(program: &Program) -> bool {
+    if !matches!(
+        program.kind,
+        ProgramKind::Resolution | ProgramKind::TriggerResolution
+    ) {
+        return false;
+    }
+    let [
+        prefix @ ..,
+        Operation::ApplyAction {
+            kind: ActionKind::Discover,
+            inputs,
+            continuation_slot: Some(0),
+            item_bound,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return false;
+    };
+    let [player, quantity] = inputs.as_slice() else {
+        return false;
+    };
+    player.value_type == ValueType::Player
+        && quantity.value_type == ValueType::Int
+        && *item_bound == vizier_rules::MAXIMUM_BOUNDED_ITEMS
+        && prefix.iter().all(vizier_rules::choice_prefix::read_only)
+}
+
+/// Admit the pinned direct, computed-limit, or targeted-prefix procedure.
 #[must_use]
 pub fn is_discover_procedure(
     catalog: &crate::DefinitionCatalog,
@@ -48,6 +80,8 @@ pub fn is_discover_procedure(
         .programs
         .resolution
         .and_then(|id| catalog.program(id))
-        .is_some_and(|program| discover_limit(program).is_some())
+        .is_some_and(|program| {
+            discover_limit(program).is_some() || is_computed_discover_program(program)
+        })
         || crate::rules_text::is_targeted_discover(catalog, ability)
 }

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.choices51.computed_discover_declines_to_hand";
+case = "Monstrous Vortex discovers for the cast creature spell's mana value and puts a declined hit into your hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "discover", "persistence:choices51-computed-discover-declines-to-hand"];
+covers = ["603.2", "608.2h", "701.57a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "6e27956e-ba2f-41a9-8e39-ec54424591b6" as $vortex { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "08c7db90-c0cf-4482-b7ee-bb033e5996d2" as $dreadmaw { owner = A; zone = hand; }
+  mana A = { colorless: 4, green: 2 };
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $untouched;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $hit;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b;
+  }
+}
+
+actions {
+  A cast $dreadmaw hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $vortex choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

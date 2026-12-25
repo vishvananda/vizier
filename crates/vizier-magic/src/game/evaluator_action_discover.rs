@@ -12,7 +12,8 @@ pub(super) fn evaluate(
     };
     effects.push(ProgramEffect::ResolveDiscover {
         player: player_value(registers, player.index)?,
-        limit: int_value(registers, limit.index)?,
+        // A calculated negative discover limit uses zero (rule 107.1b).
+        limit: int_value(registers, limit.index)?.max(0),
     });
     Ok(())
 }

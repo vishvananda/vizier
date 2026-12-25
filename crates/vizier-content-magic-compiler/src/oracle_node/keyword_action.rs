@@ -679,7 +679,7 @@ pub fn lower_keyword(
     }
 }
 
-/// Discover takes a printed limit, the announced X or a countered spell's mana value.
+/// Discover takes a printed limit, the announced X, or a computed value.
 fn discover(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -687,34 +687,12 @@ fn discover(
     amount: &ir::Expr,
 ) -> Lowered<()> {
     let player = single_actor(lowering, scope, actor)?;
-    let countered_value = if let ir::Expr::ObjectProperty {
-        property: ir::Property::ManaValue,
-        information: ir::Information::CurrentOrLastKnown,
-        object: ir::ObjectRef::Target { slot, index },
-    } = amount
-    {
-        scope
-            .bindings
-            .target(slot.0, *index)
-            .is_some_and(|target| scope.countered_spell_targets.contains(&target.register))
+    let amount = if let ir::Expr::Constant(value @ 0..) = amount {
+        scope.emitter.constant(*value)
     } else {
-        false
-    };
-    let amount = if countered_value || matches!(amount, ir::Expr::AnnouncedX) {
         lowering.field("amount", |lowering| {
             super::values::lower_int(lowering, scope, amount)
         })?
-    } else if let ir::Expr::Constant(value @ 0..) = amount {
-        scope.emitter.constant(*value)
-    } else {
-        // The pending cast choice admits a printed limit or X.
-        return lowering.field("amount", |lowering| {
-            Err(lowering.refuse(
-                "Expr",
-                amount,
-                NodeCapability::Engine("computed discover limit"),
-            ))
-        });
     };
     apply(
         scope,
