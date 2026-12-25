@@ -127,7 +127,7 @@ mod tests {
             player,
             step: DurationStep::Cleanup,
         });
-        for tag in [0, 5, 258] {
+        for tag in [0, 6, 258] {
             malformed.step = tag;
             assert!(decode(malformed.clone()).is_err());
         }

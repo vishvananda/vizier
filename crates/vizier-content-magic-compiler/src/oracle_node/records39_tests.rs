@@ -73,9 +73,9 @@ fn a_zone_test_of_a_departed_card_stays_refused() {
 #[test]
 fn those_objects_are_what_an_earlier_instruction_recorded() {
     assert_node(
-        "Instant",
-        "Tap X target creatures. Put a stun counter on each of those creatures you don't \
-         control.",
+        "Enchantment",
+        "When this enchantment enters, tap X target creatures. Put a stun counter on each of \
+         those creatures you don't control.",
     );
     assert_node(
         "Enchantment",
@@ -90,7 +90,7 @@ fn those_objects_are_what_an_earlier_instruction_recorded() {
 fn an_action_on_destroyed_objects_in_an_unnamed_zone_stays_refused() {
     assert_refused(
         "Sorcery",
-        "Destroy all enchantments. Threshold — If there are seven or more cards in your \
+        "Destroy all enchantments.\nThreshold — If there are seven or more cards in your \
          graveyard, instead destroy all enchantments, then return all cards in your graveyard \
          destroyed this way to the battlefield.",
         "selection that no choice of this program records",

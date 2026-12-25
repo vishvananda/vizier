@@ -264,9 +264,8 @@ fn restricted_mana_can_follow_another_instruction() {
 
 #[test]
 fn a_spending_limit_that_payment_cannot_test_stays_refused() {
-    let text =
-        "{T}: Add {G}. When you spend this mana to cast a Dragon creature spell, you gain 2 life.";
-    refused("Artifact", "{1}", text);
+    let text = "{T}: Add one mana of any color in your commander's color identity. When that mana is spent to cast a creature spell that shares a creature type with your commander, scry 1.";
+    refused("Land", "", text);
 }
 
 #[test]
