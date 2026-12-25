@@ -424,3 +424,12 @@ fn reflexive_trigger_reads_the_arrived_object_of_its_receipt() {
         "unexpected refusal: {refused}"
     );
 }
+
+#[test]
+fn group_object_condition_reads_a_target_group_after_exchange_control() {
+    assert_node(
+        "Sorcery",
+        "Exchange control of two target creatures controlled by different players. If you \
+         control neither creature, draw three cards.",
+    );
+}

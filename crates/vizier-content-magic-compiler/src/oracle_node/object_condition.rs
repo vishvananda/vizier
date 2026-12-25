@@ -386,6 +386,7 @@ fn keeps_place(operation: &Operation, card: bool, library: &mut BTreeSet<u16>) -
                 | ActionKind::InstallObjectDamagePrevention
                 | ActionKind::BecomeCopy
                 | ActionKind::Fight
+                | ActionKind::ExchangeControl
                 | ActionKind::AttachSourceToTarget
                 | ActionKind::InspectLibraryTop
                 | ActionKind::ReorderRegionTop
@@ -1133,6 +1134,183 @@ fn keeps_facts_in(operation: &Operation) -> bool {
         | Operation::Return
         | Operation::Fail { .. } => true,
     }
+}
+
+/// A conjunction of the same object test across every index of one permanent
+/// target group, such as "If you control neither creature". Lowered as the
+/// negation of a single membership test over `group.objects`, keeping the
+/// post-effect read inside the instruction cursor (rules 608.2b and 608.2c).
+pub(super) fn group_all(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    condition: &ir::Condition,
+) -> Option<Lowered<(Register, bool)>> {
+    let ir::Condition::AllOf(parts) = condition else {
+        return None;
+    };
+    if parts.len() < 2 {
+        return None;
+    }
+    let (first_inner, inverted) = flow::polarity(&parts[0]);
+    let ir::Condition::ObjectMatches {
+        object: ir::ObjectRef::Target {
+            slot,
+            index: first_index,
+        },
+        filter: first_filter,
+    } = first_inner
+    else {
+        return None;
+    };
+    let group = scope.bindings.group(slot.0)?;
+    if !group.permanent || usize::from(group.maximum) != parts.len() {
+        return None;
+    }
+    let first_json = serde_json::to_value(first_filter).ok()?;
+    let mut seen = BTreeSet::new();
+    seen.insert(*first_index);
+    for part in &parts[1..] {
+        let (inner, part_inverted) = flow::polarity(part);
+        let ir::Condition::ObjectMatches {
+            object:
+                ir::ObjectRef::Target {
+                    slot: part_slot,
+                    index,
+                },
+            filter,
+        } = inner
+        else {
+            return None;
+        };
+        if part_inverted != inverted
+            || part_slot.0 != slot.0
+            || !seen.insert(*index)
+            || serde_json::to_value(filter).ok().as_ref() != Some(&first_json)
+        {
+            return None;
+        }
+    }
+    if seen.len() != parts.len()
+        || seen.iter().max().copied() != u16::try_from(parts.len() - 1).ok()
+    {
+        return None;
+    }
+    let now = scope.emitter.reading_initial_state();
+    let inner_filter = if inverted {
+        first_filter
+    } else if let ir::ObjectFilter::Not(inner) = first_filter {
+        inner.as_ref()
+    } else {
+        first_filter
+    };
+    let negate_predicate = !inverted && !matches!(first_filter, ir::ObjectFilter::Not(_));
+    let lowered = (|| {
+        scope.emitter.open_block();
+        let reads = filter::Reads {
+            computed: true,
+            source: true,
+            ..filter::Reads::default()
+        };
+        let selection = lowering.field("filter", |lowering| {
+            filter::lower_reading(lowering, scope, reads, inner_filter)
+        });
+        let selection = match selection {
+            Ok(selection) => selection,
+            Err(refused) => {
+                scope.emitter.close_block();
+                return Err(refused);
+            }
+        };
+        let Some(predicate) = selection.predicate.filter(|_| selection.zone.is_none()) else {
+            scope.emitter.close_block();
+            return Err(lowering.refuse(
+                "Condition",
+                condition,
+                NodeCapability::Engine("facts of a tested object that no register holds"),
+            ));
+        };
+        let invariant = !now && exchange_preserves_controllers(scope, group, &predicate);
+        if !(now || invariant) {
+            scope.emitter.close_block();
+            return Err(lowering.refuse(
+                "Condition",
+                condition,
+                NodeCapability::Slot("moment of an object condition"),
+            ));
+        }
+        let predicate = if negate_predicate {
+            ObjectPredicate::Not(Box::new(predicate))
+        } else {
+            predicate
+        };
+        let inputs = match filter::registers(lowering, scope, selection.inputs) {
+            Ok(inputs) => inputs,
+            Err(refused) => {
+                scope.emitter.close_block();
+                return Err(refused);
+            }
+        };
+        let matched = scope.emitter.register(ValueType::ObjectSet);
+        scope.emitter.require(Capability::CandidateSelection);
+        scope.emitter.push(Operation::SelectMatching {
+            out: matched,
+            objects: group.objects,
+            predicate,
+            inputs,
+            maximum: group.maximum,
+        });
+        let size = scope.emitter.register(ValueType::Int);
+        scope.emitter.require(Capability::StateQuery);
+        scope.emitter.push(Operation::Query {
+            out: size,
+            kind: QueryKind::ObjectSetSize,
+            inputs: vec![matched],
+        });
+        let one = scope.emitter.constant(1);
+        let occupied = scope.emitter.register(ValueType::Bool);
+        scope.emitter.push(Operation::CompareInt {
+            out: occupied,
+            comparison: vizier_rules::IntegerComparison::GreaterThanOrEqual,
+            left: size,
+            right: one,
+        });
+        let operations = scope.emitter.close_block();
+        for op in operations {
+            if invariant {
+                scope.emitter.push_prelude(op);
+            } else {
+                scope.emitter.push(op);
+            }
+        }
+        Ok((occupied, true))
+    })();
+    Some(lowered)
+}
+
+/// Exchanging control of a two-object target group permutes its controllers
+/// (or leaves both unchanged if the exchange fails, rule 701.12a-b), so any
+/// controller membership test across the whole group is invariant.
+fn exchange_preserves_controllers(
+    scope: &Scope,
+    group: TargetGroup,
+    predicate: &ObjectPredicate,
+) -> bool {
+    let controller_test = matches!(
+        predicate,
+        ObjectPredicate::ControlledBy(_) | ObjectPredicate::ControlledByOpponentOf(_)
+    );
+    group.maximum == 2
+        && controller_test
+        && scope.emitter.effects().all(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::ExchangeControl,
+                    inputs,
+                    ..
+                } if inputs.as_slice() == [group.objects]
+            )
+        })
 }
 
 #[cfg(test)]

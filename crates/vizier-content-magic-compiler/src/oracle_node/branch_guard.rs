@@ -26,6 +26,12 @@ pub(super) fn lower(
 ) -> Lowered<Tests> {
     let equivalent = condition_leaf::normalized(condition);
     let condition = equivalent.as_ref().unwrap_or(condition);
+    if let Some(holds) = super::object_condition::group_all(lowering, scope, condition) {
+        return holds.map(|(value, inverted)| Tests {
+            tests: vec![(value, inverted)],
+            any: false,
+        });
+    }
     // The Void ability word has one engine flag for its two histories.
     let (name, parts, any) = if let ir::Condition::AllOf(parts) = condition {
         ("AllOf", parts, false)
