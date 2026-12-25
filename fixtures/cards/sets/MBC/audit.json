@@ -416,6 +416,15 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
+          "ability_clause": "condition::choseextreme at abilities[{number}].body.instructions[{number}].operation.options.matching [engine:no record of an extreme choice]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
           "ability_clause": "count::exactly at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
           "semantic_fragments": [
             "ability:activated"
@@ -435,18 +444,6 @@
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
           "semantic_fragments": [
             "ability:activated",
             "choice:choose"
@@ -1861,6 +1858,29 @@
     {
       "rank": 25,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::choseextreme at abilities[{number}].body.instructions[{number}].operation.options.matching [engine:no record of an extreme choice]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Itazura, Lingering Wick",
+          "oracle_id": "55b45ac9-9ce7-4d17-9efb-3c0c51482950"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 26,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
         "ability:activated"
@@ -1882,7 +1902,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::exactly at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
       "semantic_fragments": [
@@ -1905,7 +1925,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
       "semantic_fragments": [
@@ -1928,7 +1948,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::caused at abilities[{number}].event.events[{number}] [engine:cause of an event at observation]",
       "semantic_fragments": [
@@ -1951,7 +1971,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::damage at abilities[{number}].event [engine:this damaged player relation]",
       "semantic_fragments": [
@@ -1979,7 +1999,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event.events[{number}] [engine:coin flip event observer]",
       "semantic_fragments": [
@@ -2002,7 +2022,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event.events[{number}] [engine:observer of this player act]",
       "semantic_fragments": [
@@ -2025,7 +2045,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::amongplayers at abilities[{number}].body.instructions[{number}].operation.amount [engine:number that a player chose]",
       "semantic_fragments": [
@@ -2048,7 +2068,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthcast at abilities[{number}].ability.event.event.spells [engine:record of the qualities of each spell cast this turn]",
       "semantic_fragments": [
@@ -2071,7 +2091,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -2094,7 +2114,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::costobjects at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:paid objects that the payment did not record]",
       "semantic_fragments": [
@@ -2117,7 +2137,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].ability.affected.objects [engine:contribution to a set of spells]",
       "semantic_fragments": [
@@ -2140,7 +2160,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].affected.objects [engine:contribution to a set of spells]",
       "semantic_fragments": [
@@ -2163,7 +2183,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spending trigger that also watches abilities or one turn]",
       "semantic_fragments": [
@@ -2186,7 +2206,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attacheach at abilities[{number}].body.instructions[{number}].operation [engine:choice of the attachment host]",
       "semantic_fragments": [
@@ -2209,35 +2229,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Itazura, Lingering Wick",
-          "oracle_id": "55b45ac9-9ce7-4d17-9efb-3c0c51482950"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 41,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
+      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -2530,6 +2524,7 @@
         "ability::scoped at abilities[{number}].ability [engine:ability that works from the library, command or ante zone]",
         "ability::static at abilities[{number}].abilities[{number}] [engine:a solved ability of another ability kind]",
         "ability::triggered at abilities[{number}] [engine:cast spell read beside the source or another event value]",
+        "condition::choseextreme at abilities[{number}].body.instructions[{number}].operation.options.matching [engine:no record of an extreme choice]",
         "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
         "count::exactly at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
@@ -2572,7 +2567,7 @@
       "provisional_route": "E",
       "blocked_count": 29,
       "complete_unlock_count": 26,
-      "score": 28943,
+      "score": 28944,
       "blocked_cards": [
         {
           "name": "Case of the Lost Witness",
@@ -2627,7 +2622,7 @@
         {
           "name": "Itazura, Lingering Wick",
           "oracle_id": "55b45ac9-9ce7-4d17-9efb-3c0c51482950",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         },
         {
           "name": "Kuroki, Thief of Talents",
@@ -2967,32 +2962,6 @@
       "rank": 6,
       "semantic_fragments": [
         "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 102,
-      "blocked_cards": [
-        {
-          "name": "Itazura, Lingering Wick",
-          "oracle_id": "55b45ac9-9ce7-4d17-9efb-3c0c51482950",
-          "remaining_blocker_count": 3
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
         "action:damage"
       ],
       "ability_clauses": [
@@ -3011,6 +2980,31 @@
           "name": "Miss Highwater",
           "oracle_id": "75d7f864-1240-43f5-8dd5-a5f7577bfa5b",
           "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 7,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Itazura, Lingering Wick",
+          "oracle_id": "55b45ac9-9ce7-4d17-9efb-3c0c51482950",
+          "remaining_blocker_count": 4
         }
       ],
       "unlocked_cards": []

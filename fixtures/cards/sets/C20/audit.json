@@ -1993,7 +1993,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
+          "ability_clause": "objectfilter::allof at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3000,7 +3000,7 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
+      "normalized_template": "objectfilter::allof at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -4156,8 +4156,8 @@
         "expr::performed at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the performed amount of this instruction]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.destination [engine:attacking entry after another decision]",
+        "objectfilter::allof at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
         "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a chosen color that no entry choice of this face records]",
-        "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
         "objectfilter::history at abilities[{number}].objects.allof[{number}].not [engine:history of a combat or of the game]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",

@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 152,
-    "unsupported": 13
+    "parsed": 155,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -88,28 +88,9 @@
     {
       "name": "Archetype of Endurance",
       "oracle_id": "79254223-3fa6-4b7c-8163-1e48bf5cb708",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operand::term at abilities[{number}].changes[{number}].losesability [engine:removal of a keyword family or of an unmarked keyword]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operand::term at abilities[{number}].changes[{number}].rule.cantgainability [engine:removal of a keyword family or of an unmarked keyword]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Archetype of Finality",
@@ -682,19 +663,9 @@
     {
       "name": "Kraken of the Straits",
       "oracle_id": "c282581f-3d77-47ce-ac92-ed6217754e38",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "numbertest::compare at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lightning Volley",
@@ -1147,19 +1118,9 @@
     {
       "name": "Spirit of the Labyrinth",
       "oracle_id": "1463795b-ec0c-44d6-ae1a-55f78d9843ec",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Spiteful Returned",
@@ -1417,34 +1378,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kraken of the Straits",
-          "oracle_id": "c282581f-3d77-47ce-ac92-ed6217754e38"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kraken of the Straits",
-          "oracle_id": "c282581f-3d77-47ce-ac92-ed6217754e38"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].ability.body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
       "semantic_fragments": [
         "ability:activated",
@@ -1478,7 +1411,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:token that enters blocking]",
       "semantic_fragments": [
@@ -1513,7 +1446,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].ability.body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
@@ -1541,35 +1474,7 @@
       ]
     },
     {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Spirit of the Labyrinth",
-          "oracle_id": "1463795b-ec0c-44d6-ae1a-55f78d9843ec"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Spirit of the Labyrinth",
-          "oracle_id": "1463795b-ec0c-44d6-ae1a-55f78d9843ec"
-        }
-      ]
-    },
-    {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::objects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection [engine:protection from one kind of source object]",
       "semantic_fragments": [
@@ -1597,7 +1502,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatcost at abilities[{number}].ability.changes[{number}].rule [engine:counted, nonmana or described combat cost]",
       "semantic_fragments": [
@@ -1625,7 +1530,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].ability.changes[{number}].rule [engine:block only by every creature of the defending player]",
       "semantic_fragments": [
@@ -1653,7 +1558,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:player loop in a chosen order or direction]",
       "semantic_fragments": [
@@ -1676,7 +1581,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inpile at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter [engine:object pile]",
       "semantic_fragments": [
@@ -1699,7 +1604,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1725,53 +1630,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operand::term at abilities[{number}].changes[{number}].losesability [engine:removal of a keyword family or of an unmarked keyword]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Archetype of Endurance",
-          "oracle_id": "79254223-3fa6-4b7c-8163-1e48bf5cb708"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operand::term at abilities[{number}].changes[{number}].rule.cantgainability [engine:removal of a keyword family or of an unmarked keyword]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Archetype of Endurance",
-          "oracle_id": "79254223-3fa6-4b7c-8163-1e48bf5cb708"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepile at abilities[{number}].ability.body.instructions[{number}].operation [engine:no piles that chance or a player names]",
       "semantic_fragments": [
@@ -1797,7 +1656,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -1833,27 +1692,18 @@
         "ability::static at abilities[{number}] [engine:changes that one contribution cannot hold]",
         "condition::playerdid at abilities[{number}].intervening_if [engine:no record of this act of a player]",
         "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:player loop in a chosen order or direction]",
-        "numbertest::compare at abilities[{number}].changes[{number}].rule.beblocked.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::inpile at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter [engine:object pile]",
-        "operand::term at abilities[{number}].changes[{number}].losesability [engine:removal of a keyword family or of an unmarked keyword]",
-        "operand::term at abilities[{number}].changes[{number}].rule.cantgainability [engine:removal of a keyword family or of an unmarked keyword]",
         "operation::exchange at abilities[{number}].ability.body.instructions[{number}].operation [engine:payment possibility of this instruction]",
-        "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
         "protection::objects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection [engine:protection from one kind of source object]",
         "rulechange::combatcost at abilities[{number}].ability.changes[{number}].rule [engine:counted, nonmana or described combat cost]",
         "rulechange::unique at abilities[{number}].ability.changes[{number}].rule [engine:block only by every creature of the defending player]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 9,
-      "score": 10012,
+      "blocked_count": 7,
+      "complete_unlock_count": 6,
+      "score": 6708,
       "blocked_cards": [
-        {
-          "name": "Archetype of Endurance",
-          "oracle_id": "79254223-3fa6-4b7c-8163-1e48bf5cb708",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Crypsis",
           "oracle_id": "6077e650-32f9-4954-8286-9c8a3f3227ae",
@@ -1875,18 +1725,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Kraken of the Straits",
-          "oracle_id": "c282581f-3d77-47ce-ac92-ed6217754e38",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Perplexing Chimera",
           "oracle_id": "7d075b8a-a606-4590-b52b-b4ef3a9e342f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Spirit of the Labyrinth",
-          "oracle_id": "1463795b-ec0c-44d6-ae1a-55f78d9843ec",
           "remaining_blocker_count": 0
         },
         {
@@ -1901,10 +1741,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Archetype of Endurance",
-          "oracle_id": "79254223-3fa6-4b7c-8163-1e48bf5cb708"
-        },
         {
           "name": "Crypsis",
           "oracle_id": "6077e650-32f9-4954-8286-9c8a3f3227ae"
@@ -1922,16 +1758,8 @@
           "oracle_id": "1031bc78-7eca-44aa-9ea8-47fa67b4ce62"
         },
         {
-          "name": "Kraken of the Straits",
-          "oracle_id": "c282581f-3d77-47ce-ac92-ed6217754e38"
-        },
-        {
           "name": "Perplexing Chimera",
           "oracle_id": "7d075b8a-a606-4590-b52b-b4ef3a9e342f"
-        },
-        {
-          "name": "Spirit of the Labyrinth",
-          "oracle_id": "1463795b-ec0c-44d6-ae1a-55f78d9843ec"
         },
         {
           "name": "Tromokratis",

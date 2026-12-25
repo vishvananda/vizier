@@ -2300,7 +2300,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.not.left.countobjects [engine:share of one player in this action]",
+          "ability_clause": "objectfilter::hasdefinedcharacteristics at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.not.left.countobjects.filter.allof[{number}] [engine:characteristic-defining ability of an object]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2873,7 +2873,7 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.not.left.countobjects [engine:share of one player in this action]",
+      "normalized_template": "objectfilter::hasdefinedcharacteristics at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.not.left.countobjects.filter.allof[{number}] [engine:characteristic-defining ability of an object]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3722,8 +3722,8 @@
         "expr::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:measure of cards that an earlier instruction or cost revealed]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:choice that no single entry choice of the face makes]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:choice that no single entry choice of the face makes]",
+        "objectfilter::hasdefinedcharacteristics at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.not.left.countobjects.filter.allof[{number}] [engine:characteristic-defining ability of an object]",
         "objectfilter::shareswitheach at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.filter.allof[{number}] [engine:a quality shared with each object of a set]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.not.left.countobjects [engine:share of one player in this action]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
         "operation::lookat at abilities[{number}].announcement.modes.options[{number}].body [engine:private library look after the initial state]",

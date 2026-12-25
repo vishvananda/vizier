@@ -2028,16 +2028,19 @@
       "name": "Heroic Sacrifice",
       "oracle_id": "03c47f1c-02a7-428c-a126-9e85325ebc71",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].ability.body.instructions[{number}].operation.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
+          "ability_clause": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.allof[{number}].not [engine:a stored test that compares with a chosen target]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "selection:target"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -7225,29 +7228,6 @@
     {
       "rank": 68,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].ability.body.instructions[{number}].operation.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Heroic Sacrifice",
-          "oracle_id": "03c47f1c-02a7-428c-a126-9e85325ebc71"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 69,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.one [engine:the object of this event in this frame]",
       "semantic_fragments": [
         "ability:activated"
@@ -7269,7 +7249,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 70,
+      "rank": 69,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -7292,7 +7272,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 71,
+      "rank": 70,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:card that an exile-until instruction stops at]",
       "semantic_fragments": [
@@ -7320,7 +7300,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 72,
+      "rank": 71,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:card that an exile-until instruction stops at]",
       "semantic_fragments": [
@@ -7348,7 +7328,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 73,
+      "rank": 72,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object of a move that places counters]",
       "semantic_fragments": [
@@ -7371,7 +7351,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 74,
+      "rank": 73,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].body.cards.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -7394,7 +7374,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 75,
+      "rank": 74,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -7412,6 +7392,32 @@
         {
           "name": "Ancestral Communion",
           "oracle_id": "a45bb088-16fd-4d91-8fd6-3c52f1c24748"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 75,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.allof[{number}].not [engine:a stored test that compares with a chosen target]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Heroic Sacrifice",
+          "oracle_id": "03c47f1c-02a7-428c-a126-9e85325ebc71"
         }
       ],
       "unlocked_cards": []
@@ -7982,7 +7988,6 @@
         "objectfilter::cast at abilities[{number}].intervening_if.filter.allof[{number}].not [engine:cast record of a permanent or a card]",
         "objectfilter::chosen at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.event.sources.allof[{number}] [engine:card name chosen for a filter]",
         "objectfilter::inset at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.event.sources [engine:comparison with a set of an announcement or a rule]",
-        "objectfilter::sameobject at abilities[{number}].ability.body.instructions[{number}].operation.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
         "objectfilter::shares at abilities[{number}].changes[{number}].grantability.event.spells [engine:trigger subscription that tests its subject with a predicate]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::state at abilities[{number}].event.sources.allof[{number}] [engine:base power]",
@@ -8015,9 +8020,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 52,
+      "blocked_count": 51,
       "complete_unlock_count": 43,
-      "score": 48266,
+      "score": 48165,
       "blocked_cards": [
         {
           "name": "Advancing the Spirit",
@@ -8112,11 +8117,6 @@
         {
           "name": "Hercules, Olympian Hero",
           "oracle_id": "ee3dfdb2-07ef-4ce2-9806-0a5b7f19aa67",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Heroic Sacrifice",
-          "oracle_id": "03c47f1c-02a7-428c-a126-9e85325ebc71",
           "remaining_blocker_count": 1
         },
         {
@@ -8465,6 +8465,7 @@
         "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
         "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
         "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation [engine:connive of an optional target or of each target of a group]",
+        "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.allof[{number}].not [engine:a stored test that compares with a chosen target]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.filter [engine:a stored test that compares with a chosen target]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.one [engine:a target that this frame does not hold]",
@@ -8483,8 +8484,8 @@
       ],
       "provisional_route": "A",
       "blocked_count": 9,
-      "complete_unlock_count": 5,
-      "score": 5915,
+      "complete_unlock_count": 6,
+      "score": 6916,
       "blocked_cards": [
         {
           "name": "Batroc the Leaper",
@@ -8494,7 +8495,7 @@
         {
           "name": "Heroic Sacrifice",
           "oracle_id": "03c47f1c-02a7-428c-a126-9e85325ebc71",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Lethal Scheme",
@@ -8536,6 +8537,10 @@
         {
           "name": "Batroc the Leaper",
           "oracle_id": "ebbea7a7-c990-43fa-8f67-a5da17fbbb10"
+        },
+        {
+          "name": "Heroic Sacrifice",
+          "oracle_id": "03c47f1c-02a7-428c-a126-9e85325ebc71"
         },
         {
           "name": "Lethal Scheme",

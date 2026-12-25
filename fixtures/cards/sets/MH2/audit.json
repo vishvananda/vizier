@@ -1927,7 +1927,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:entry choice read by a rule that cannot name its source]",
+          "ability_clause": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3419,7 +3419,7 @@
     {
       "rank": 28,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:entry choice read by a rule that cannot name its source]",
+      "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3961,7 +3961,7 @@
         "objectfilter::allof at abilities[{number}].objects [engine:no zone change replacement for this subject]",
         "objectfilter::cardtype at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:choice that no single entry choice of the face makes]",
-        "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:entry choice read by a rule that cannot name its source]",
+        "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
         "objectfilter::chosenfilter at abilities[{number}].body.instructions[{number}].operation.filter [engine:filter that an earlier choice made]",
         "objectfilter::couldproduce at abilities[{number}].amount.countobjects.zone.filter.allof[{number}] [engine:mana that an object could produce]",
         "objectfilter::manacostis at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.filter.allof[{number}].anyof[{number}] [engine:exact printed mana cost]",

@@ -226,18 +226,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -798,12 +786,15 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
+          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.anyof[{number}] [engine:a stored test that compares with a chosen target]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "selection:target"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -3979,29 +3970,6 @@
     {
       "rank": 37,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Feint",
-          "oracle_id": "1bb8fe05-abb3-40a8-9e80-5d99ed0e4284"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 38,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharescolorwithany at abilities[{number}].event.spells.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
         "ability:activated"
@@ -4023,7 +3991,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharestypefrom at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -4049,7 +4017,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].intervening_if.filter [engine:object history]",
       "semantic_fragments": [
@@ -4072,7 +4040,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -4095,7 +4063,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].member [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -4116,6 +4084,32 @@
         {
           "name": "Glyph of Delusion",
           "oracle_id": "e23ba169-4eb5-4083-a199-ac7e3026e67f"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 42,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.anyof[{number}] [engine:a stored test that compares with a chosen target]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Feint",
+          "oracle_id": "1bb8fe05-abb3-40a8-9e80-5d99ed0e4284"
         }
       ],
       "unlocked_cards": []
@@ -4347,32 +4341,6 @@
     {
       "rank": 52,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Backdraft",
-          "oracle_id": "80734bb0-5032-4355-9304-49f4a4557aba"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 53,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
         "ability:activated",
@@ -4397,7 +4365,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a created set that waits for an event]",
       "semantic_fragments": [
@@ -4423,7 +4391,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no action that ends the game as a draw]",
       "semantic_fragments": [
@@ -4451,7 +4419,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::performphysicalaction at abilities[{number}].body.instructions[{number}].operation [engine:no action at the physical table]",
       "semantic_fragments": [
@@ -4474,7 +4442,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of putting onto the battlefield]",
       "semantic_fragments": [
@@ -4497,7 +4465,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -4520,7 +4488,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -4543,7 +4511,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 59,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::putontobattlefield at abilities[{number}].event [engine:no replacement of putting onto the battlefield]",
       "semantic_fragments": [
@@ -4566,7 +4534,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 61,
+      "rank": 60,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::counterlimit at abilities[{number}].changes[{number}].rule [engine:limit on counters]",
       "semantic_fragments": [
@@ -4589,7 +4557,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 62,
+      "rank": 61,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::unpicked at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4612,7 +4580,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
+      "rank": 62,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
@@ -4635,7 +4603,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 64,
+      "rank": 63,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
       "semantic_fragments": [
@@ -4682,7 +4650,6 @@
         "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
         "objectfilter::history at abilities[{number}].condition.filter [engine:history of another turn or since one]",
         "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.object.objects [engine:comparison with a set of an announcement or a rule]",
-        "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
         "objectfilter::sameobject at abilities[{number}].objects [engine:no zone replacement slot for this subject]",
         "objectfilter::sharescolorwithany at abilities[{number}].event.spells.allof[{number}].not [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::state at abilities[{number}].intervening_if.filter [engine:object history]",
@@ -4711,8 +4678,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 28,
-      "complete_unlock_count": 21,
-      "score": 23836,
+      "complete_unlock_count": 20,
+      "score": 22835,
       "blocked_cards": [
         {
           "name": "Arboria",
@@ -4722,7 +4689,7 @@
         {
           "name": "Backdraft",
           "oracle_id": "80734bb0-5032-4355-9304-49f4a4557aba",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         },
         {
           "name": "Clergy of the Holy Nimbus",
@@ -4742,7 +4709,7 @@
         {
           "name": "Feint",
           "oracle_id": "1bb8fe05-abb3-40a8-9e80-5d99ed0e4284",
-          "remaining_blocker_count": 0
+          "remaining_blocker_count": 1
         },
         {
           "name": "Firestorm Phoenix",
@@ -4865,10 +4832,6 @@
           "oracle_id": "66566999-f70a-4f14-9bf0-23325295a977"
         },
         {
-          "name": "Feint",
-          "oracle_id": "1bb8fe05-abb3-40a8-9e80-5d99ed0e4284"
-        },
-        {
           "name": "Firestorm Phoenix",
           "oracle_id": "5653b40f-c566-4a14-b188-a9268ea36218"
         },
@@ -4954,6 +4917,7 @@
         "objectfilter::targetsany at abilities[{number}].then[{number}].sources [engine:targets of an object that is not on the stack]",
         "objectref::eventstackobject at abilities[{number}].ability.body.instructions[{number}].operation.players.one.controllerof [engine:stack object of a targeting event]",
         "objectref::target at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].member [engine:a stored test that compares with a chosen target]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.anyof[{number}] [engine:a stored test that compares with a chosen target]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.mana.amount [engine:a property of a target that is no permanent or card]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}].member [engine:one object of a group of targets]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:a property of a target that is no permanent or card]",
@@ -4965,14 +4929,19 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 8,
+      "blocked_count": 9,
       "complete_unlock_count": 5,
-      "score": 5811,
+      "score": 5912,
       "blocked_cards": [
         {
           "name": "Bronze Horse",
           "oracle_id": "a7887b24-977d-4a40-bb30-4bf467e5dba6",
           "remaining_blocker_count": 0
+        },
+        {
+          "name": "Feint",
+          "oracle_id": "1bb8fe05-abb3-40a8-9e80-5d99ed0e4284",
+          "remaining_blocker_count": 1
         },
         {
           "name": "Gauntlets of Chaos",
@@ -5097,7 +5066,7 @@
         {
           "name": "Backdraft",
           "oracle_id": "80734bb0-5032-4355-9304-49f4a4557aba",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         },
         {
           "name": "Blazing Effigy",
@@ -5312,37 +5281,6 @@
       "rank": 11,
       "semantic_fragments": [
         "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation.options[{number}] [engine:chosen ability that is no keyword]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 202,
-      "blocked_cards": [
-        {
-          "name": "Backdraft",
-          "oracle_id": "80734bb0-5032-4355-9304-49f4a4557aba",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Gabriel Angelfire",
-          "oracle_id": "e8521fdf-0896-4747-8c66-ea3bb69eb876",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "semantic_fragments": [
-        "ability:activated",
         "action:sacrifice"
       ],
       "ability_clauses": [
@@ -5360,6 +5298,31 @@
         {
           "name": "Wood Elemental",
           "oracle_id": "2b6da458-e075-4696-a74f-c8846e0cc370",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 12,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation.options[{number}] [engine:chosen ability that is no keyword]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Gabriel Angelfire",
+          "oracle_id": "e8521fdf-0896-4747-8c66-ea3bb69eb876",
           "remaining_blocker_count": 1
         }
       ],

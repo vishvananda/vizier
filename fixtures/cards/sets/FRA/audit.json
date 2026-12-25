@@ -746,7 +746,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching.left.countobjects [engine:share of one player in this action]",
+          "ability_clause": "program at abilities[{number}].body [engine:value with two definitions across a decision]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2691,34 +2691,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching.left.countobjects [engine:share of one player in this action]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Garruk, Veiled Butcher",
-          "oracle_id": "4a6972fe-348a-4a19-a1d0-bdf8f1f9c792"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Garruk, Veiled Butcher",
-          "oracle_id": "4a6972fe-348a-4a19-a1d0-bdf8f1f9c792"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].ability.body.instructions[{number}].body [engine:offer of a card group with its own limit]",
       "semantic_fragments": [
         "ability:activated"
@@ -2745,7 +2717,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event value]",
       "semantic_fragments": [
@@ -2776,7 +2748,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
       "semantic_fragments": [
@@ -2807,7 +2779,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:granted created trigger]",
       "semantic_fragments": [
@@ -2838,7 +2810,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
       "semantic_fragments": [
@@ -2866,7 +2838,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.then[{number}].changes[{number}] [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -2894,7 +2866,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].condition.left.event [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -2918,6 +2890,34 @@
         {
           "name": "Whiplash Wordsmith // Vicious Verse",
           "oracle_id": "e1ffb884-a89e-4e2a-9beb-8bd5838b6a94"
+        }
+      ]
+    },
+    {
+      "rank": 16,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body [engine:value with two definitions across a decision]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Garruk, Veiled Butcher",
+          "oracle_id": "4a6972fe-348a-4a19-a1d0-bdf8f1f9c792"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Garruk, Veiled Butcher",
+          "oracle_id": "4a6972fe-348a-4a19-a1d0-bdf8f1f9c792"
         }
       ]
     },
@@ -3604,7 +3604,6 @@
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "objectref::source at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone [engine:the source as an object in this frame]",
         "objectset::difference at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.intersection[{number}].matching.left.countobjects [engine:share of one player in this action]",
         "objectset::outsidethegame at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:cards outside the game]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -3616,6 +3615,7 @@
         "playerrule::playpermission at abilities[{number}].ability.then[{number}].changes[{number}] [engine:permission for this set of cards]",
         "playerset::opponentsof at abilities[{number}].ability.ability.limits.condition.left.event [engine:several players for this instruction]",
         "playerset::opponentsof at abilities[{number}].condition.left.event [engine:several players for this instruction]",
+        "program at abilities[{number}].body [engine:value with two definitions across a decision]",
         "rulechange::legendruleexempt at abilities[{number}].body.instructions[{number}].operation.changes [engine:legend rule exemption]",
         "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:planeswalker that stays with zero loyalty]"
       ],

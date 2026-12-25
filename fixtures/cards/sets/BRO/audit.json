@@ -8,8 +8,8 @@
   },
   "card_count": 280,
   "status_counts": {
-    "parsed": 262,
-    "unsupported": 18
+    "parsed": 264,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -183,19 +183,9 @@
     {
       "name": "Bladecoil Serpent",
       "oracle_id": "e469bb22-57f1-4555-b3c0-9ea108e6cc12",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Blanchwood Armor",
@@ -1585,19 +1575,9 @@
     {
       "name": "Saheeli, Filigree Master",
       "oracle_id": "68cf7415-b434-4284-89b4-c7d44a003eb8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "spellcostmodifier::reduce at abilities[{number}].abilities[{number}] [engine:no cost program states this reduction of a spell cost]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Sardian Cliffstomper",
@@ -2542,34 +2522,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Bladecoil Serpent",
-          "oracle_id": "e469bb22-57f1-4555-b3c0-9ea108e6cc12"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Bladecoil Serpent",
-          "oracle_id": "e469bb22-57f1-4555-b3c0-9ea108e6cc12"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::oneforeachcardtype at abilities[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]",
       "semantic_fragments": [
         "ability:activated"
@@ -2596,35 +2548,7 @@
       ]
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "spellcostmodifier::reduce at abilities[{number}].abilities[{number}] [engine:no cost program states this reduction of a spell cost]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Saheeli, Filigree Master",
-          "oracle_id": "68cf7415-b434-4284-89b4-c7d44a003eb8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Saheeli, Filigree Master",
-          "oracle_id": "68cf7415-b434-4284-89b4-c7d44a003eb8"
-        }
-      ]
-    },
-    {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
       "semantic_fragments": [
@@ -2647,7 +2571,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2670,7 +2594,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this effect over several players]",
       "semantic_fragments": [
@@ -2693,7 +2617,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:face down exile by a resolving move]",
       "semantic_fragments": [
@@ -2721,7 +2645,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2744,7 +2668,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].inset [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2767,7 +2691,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2790,7 +2714,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2813,7 +2737,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
       "semantic_fragments": [
@@ -2836,7 +2760,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepile at abilities[{number}].body.instructions[{number}].operation [engine:no piles of this instruction]",
       "semantic_fragments": [
@@ -2862,7 +2786,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:end the turn after another effect or a condition]",
       "semantic_fragments": [
@@ -2885,7 +2809,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no face-down piles]",
       "semantic_fragments": [
@@ -2908,7 +2832,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
       "semantic_fragments": [
@@ -2931,7 +2855,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -2959,7 +2883,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -2987,7 +2911,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}].event [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -3040,21 +2964,14 @@
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no face-down piles]",
         "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
-        "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
-        "selectionconstraint::oneforeachcardtype at abilities[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]",
-        "spellcostmodifier::reduce at abilities[{number}].abilities[{number}] [engine:no cost program states this reduction of a spell cost]"
+        "selectionconstraint::oneforeachcardtype at abilities[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 13,
-      "score": 14521,
+      "blocked_count": 13,
+      "complete_unlock_count": 11,
+      "score": 12319,
       "blocked_cards": [
-        {
-          "name": "Bladecoil Serpent",
-          "oracle_id": "e469bb22-57f1-4555-b3c0-9ea108e6cc12",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Gix, Yawgmoth Praetor",
           "oracle_id": "928d977e-cff0-4e0e-83bb-16d73a754f35",
@@ -3106,11 +3023,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Saheeli, Filigree Master",
-          "oracle_id": "68cf7415-b434-4284-89b4-c7d44a003eb8",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Soul Partition",
           "oracle_id": "2cfd5c18-47d0-4549-aacc-2428db21df2f",
           "remaining_blocker_count": 0
@@ -3127,10 +3039,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Bladecoil Serpent",
-          "oracle_id": "e469bb22-57f1-4555-b3c0-9ea108e6cc12"
-        },
         {
           "name": "Hulking Metamorph",
           "oracle_id": "b2b09dc3-8239-4f3b-91d2-e7cbbdc062f7"
@@ -3162,10 +3070,6 @@
         {
           "name": "Queen Kayla bin-Kroog",
           "oracle_id": "10c2428f-6e4a-4b92-9087-720242a5c25c"
-        },
-        {
-          "name": "Saheeli, Filigree Master",
-          "oracle_id": "68cf7415-b434-4284-89b4-c7d44a003eb8"
         },
         {
           "name": "Soul Partition",

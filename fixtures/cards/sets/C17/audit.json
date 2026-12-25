@@ -8,8 +8,8 @@
   },
   "card_count": 299,
   "status_counts": {
-    "parsed": 257,
-    "unsupported": 42
+    "parsed": 258,
+    "unsupported": 41
   },
   "cards": [
     {
@@ -2517,19 +2517,9 @@
     {
       "name": "The Ur-Dragon",
       "oracle_id": "87b22b09-4f6d-4bc5-9cfc-663e4c7c6981",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "spellcostmodifier::reduce at abilities[{number}].ability.ability.changes[{number}] [engine:no cost program states this reduction of a spell cost]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tithe Drinker",
@@ -3394,34 +3384,6 @@
     {
       "rank": 23,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "spellcostmodifier::reduce at abilities[{number}].ability.ability.changes[{number}] [engine:no cost program states this reduction of a spell cost]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "The Ur-Dragon",
-          "oracle_id": "87b22b09-4f6d-4bc5-9cfc-663e4c7c6981"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "The Ur-Dragon",
-          "oracle_id": "87b22b09-4f6d-4bc5-9cfc-663e4c7c6981"
-        }
-      ]
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
       "semantic_fragments": [
         "ability:activated",
@@ -3453,7 +3415,7 @@
       ]
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].event [engine:attack group of a described player]",
       "semantic_fragments": [
@@ -3488,7 +3450,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3519,7 +3481,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:part that a casting cost cannot take]",
       "semantic_fragments": [
@@ -3542,7 +3504,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::paymentchosen at abilities[{number}].body.instructions[{number}].condition [engine:record of this payment]",
       "semantic_fragments": [
@@ -3565,7 +3527,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::revealchoice at abilities[{number}].cost.parts[{number}] [engine:a reveal cost part beyond forecast]",
       "semantic_fragments": [
@@ -3588,7 +3550,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
       "semantic_fragments": [
@@ -3614,7 +3576,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:player loop in a chosen order or direction]",
       "semantic_fragments": [
@@ -3637,7 +3599,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].intervening_if.anyof[{number}].filter [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -3660,7 +3622,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.attachments.one [engine:object that granted the ability]",
       "semantic_fragments": [
@@ -3683,7 +3645,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3706,7 +3668,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3729,7 +3691,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation.host [engine:new object of a move where this instruction reads it]",
       "semantic_fragments": [
@@ -3752,7 +3714,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3778,7 +3740,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -3801,7 +3763,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3824,7 +3786,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3847,7 +3809,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
       "semantic_fragments": [
@@ -3873,7 +3835,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
@@ -3896,7 +3858,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -3919,7 +3881,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -3942,7 +3904,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3965,7 +3927,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -3988,7 +3950,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].ability.event [engine:attack group of a described player]",
       "semantic_fragments": [
@@ -4011,7 +3973,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -4037,7 +3999,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -4060,7 +4022,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -4083,7 +4045,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4106,7 +4068,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -4178,14 +4140,13 @@
         "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
         "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
-        "spellcostmodifier::reduce at abilities[{number}].ability.ability.changes[{number}] [engine:no cost program states this reduction of a spell cost]",
         "zonescope::shared at abilities[{number}].ability.ability.intervening_if.filter.anyof[{number}].inzone [engine:zone condition in a predicate of this reader]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 34,
-      "complete_unlock_count": 33,
-      "score": 36441,
+      "blocked_count": 33,
+      "complete_unlock_count": 32,
+      "score": 35340,
       "blocked_cards": [
         {
           "name": "Alms Collector",
@@ -4351,11 +4312,6 @@
           "name": "Taigam, Ojutai Master",
           "oracle_id": "e4cf3710-8600-4f95-abb2-faefdc25693d",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "The Ur-Dragon",
-          "oracle_id": "87b22b09-4f6d-4bc5-9cfc-663e4c7c6981",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -4486,10 +4442,6 @@
         {
           "name": "Taigam, Ojutai Master",
           "oracle_id": "e4cf3710-8600-4f95-abb2-faefdc25693d"
-        },
-        {
-          "name": "The Ur-Dragon",
-          "oracle_id": "87b22b09-4f6d-4bc5-9cfc-663e4c7c6981"
         }
       ]
     },

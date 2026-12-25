@@ -8,8 +8,8 @@
   },
   "card_count": 285,
   "status_counts": {
-    "parsed": 275,
-    "unsupported": 10
+    "parsed": 276,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -1825,19 +1825,9 @@
     {
       "name": "Teferi, Timeless Voyager",
       "oracle_id": "7240037f-ddea-425e-9824-866e2bb0dc84",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::affected at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tempered Veteran",
@@ -2225,34 +2215,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::affected at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Teferi, Timeless Voyager",
-          "oracle_id": "7240037f-ddea-425e-9824-866e2bb0dc84"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Teferi, Timeless Voyager",
-          "oracle_id": "7240037f-ddea-425e-9824-866e2bb0dc84"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event value]",
       "semantic_fragments": [
         "ability:activated",
@@ -2282,7 +2244,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::grantkeyword at abilities[{number}].ability.changes[{number}] [engine:player protection of this form]",
       "semantic_fragments": [
@@ -2310,7 +2272,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission to cast from the hand for a time]",
       "semantic_fragments": [
@@ -2338,7 +2300,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -2366,7 +2328,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::increase at abilities[{number}].changes[{number}] [engine:no cost program states this increase of a spell cost]",
       "semantic_fragments": [
@@ -2394,7 +2356,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation [engine:amount of this damage at its observer]",
       "semantic_fragments": [
@@ -2422,7 +2384,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
       "semantic_fragments": [
@@ -2445,7 +2407,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2468,7 +2430,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2491,7 +2453,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -2514,7 +2476,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2537,7 +2499,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -2574,7 +2536,6 @@
         "expr::aggregate at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
         "instruction::optional at abilities[{number}].body.instructions[{number}] [engine:optional resolution]",
         "objectfilter::cast at abilities[{number}].event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
-        "objectset::affected at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
@@ -2586,9 +2547,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 7,
-      "score": 7912,
+      "blocked_count": 8,
+      "complete_unlock_count": 6,
+      "score": 6811,
       "blocked_cards": [
         {
           "name": "Carrion Grub",
@@ -2626,11 +2587,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Teferi, Timeless Voyager",
-          "oracle_id": "7240037f-ddea-425e-9824-866e2bb0dc84",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Terror of the Peaks",
           "oracle_id": "f8e17f4f-080d-4bba-bd05-ca27e94ccecc",
           "remaining_blocker_count": 0
@@ -2656,10 +2612,6 @@
         {
           "name": "Sanctum of All",
           "oracle_id": "63f60dfc-2bc4-411f-ae53-504156fe0102"
-        },
-        {
-          "name": "Teferi, Timeless Voyager",
-          "oracle_id": "7240037f-ddea-425e-9824-866e2bb0dc84"
         },
         {
           "name": "Terror of the Peaks",

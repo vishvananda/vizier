@@ -2361,16 +2361,19 @@
       "name": "Strong Back",
       "oracle_id": "097992a9-7b88-4c3f-8191-1ff10a4a735d",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "activationcostchange::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
+          "ability_clause": "objectref::attachedto at abilities[{number}].changes[{number}].abilities.targetsany [engine:attached permanent as an operand of a stored test]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "selection:target"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -4197,29 +4200,6 @@
     {
       "rank": 33,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "activationcostchange::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Strong Back",
-          "oracle_id": "097992a9-7b88-4c3f-8191-1ff10a4a735d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 34,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::hadextreme at abilities[{number}].body.instructions[{number}].condition [engine:no record of an extreme choice]",
       "semantic_fragments": [
         "ability:activated"
@@ -4241,7 +4221,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -4264,7 +4244,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -4287,7 +4267,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::outcome at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].condition [engine:no receipt of a vote without ballots]",
       "semantic_fragments": [
@@ -4310,7 +4290,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::energy at abilities[{number}].cost.parts[{number}] [engine:an energy amount that x or the game fixes]",
       "semantic_fragments": [
@@ -4333,7 +4313,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].cost.parts[{number}] [engine:an exile cost of a permanent by more than its types]",
       "semantic_fragments": [
@@ -4361,7 +4341,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].ability.event [engine:mill event observer]",
       "semantic_fragments": [
@@ -4384,7 +4364,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::amongplayers at abilities[{number}].body.instructions[{number}].condition.left [engine:number that a player chose]",
       "semantic_fragments": [
@@ -4407,7 +4387,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::amongplayers at abilities[{number}].body.instructions[{number}].condition.test.value [engine:number that a player chose]",
       "semantic_fragments": [
@@ -4430,7 +4410,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
@@ -4456,7 +4436,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::dice at abilities[{number}].body.instructions[{number}].condition.left [engine:this count of the results of a roll]",
       "semantic_fragments": [
@@ -4479,7 +4459,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.body.cost.instructions[{number}].operation.tokens[{number}].amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -4502,7 +4482,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.amount [engine:base power]",
       "semantic_fragments": [
@@ -4525,7 +4505,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::sharingwithanother at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:objects that share a value with another]",
       "semantic_fragments": [
@@ -4548,7 +4528,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::anyof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
       "semantic_fragments": [
@@ -4571,7 +4551,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}] [engine:mill record of a card]",
       "semantic_fragments": [
@@ -4597,7 +4577,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:mill record of a card]",
       "semantic_fragments": [
@@ -4623,7 +4603,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects.zone.filter [engine:choice record]",
       "semantic_fragments": [
@@ -4646,7 +4626,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:attached permanent as an operand of a stored test]",
       "semantic_fragments": [
@@ -4667,6 +4647,32 @@
         {
           "name": "Plasma Caster",
           "oracle_id": "1c50c637-750c-4e31-a69c-915430fc3194"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 52,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::attachedto at abilities[{number}].changes[{number}].abilities.targetsany [engine:attached permanent as an operand of a stored test]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Strong Back",
+          "oracle_id": "097992a9-7b88-4c3f-8191-1ff10a4a735d"
         }
       ],
       "unlocked_cards": []
@@ -5306,7 +5312,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "activationcostchange::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
         "condition::hadextreme at abilities[{number}].body.instructions[{number}].condition [engine:no record of an extreme choice]",
         "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
@@ -5365,9 +5370,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 39,
+      "blocked_count": 38,
       "complete_unlock_count": 32,
-      "score": 35956,
+      "score": 35855,
       "blocked_cards": [
         {
           "name": "Aradesh, the Founder",
@@ -5503,11 +5508,6 @@
           "name": "Screeching Scorchbeast",
           "oracle_id": "ed5889c9-e524-40c1-9011-7559a992bb1b",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Strong Back",
-          "oracle_id": "097992a9-7b88-4c3f-8191-1ff10a4a735d",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Strong, the Brutish Thespian",
@@ -5708,6 +5708,7 @@
         "objectfilter::history at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}] [engine:mill record of a card]",
         "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:mill record of a card]",
         "objectref::attachedto at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:attached permanent as an operand of a stored test]",
+        "objectref::attachedto at abilities[{number}].changes[{number}].abilities.targetsany [engine:attached permanent as an operand of a stored test]",
         "objectref::attachedto at abilities[{number}].changes[{number}].spells.allof[{number}].targetsany [engine:attached permanent as an operand of a stored test]",
         "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
@@ -5725,8 +5726,8 @@
       ],
       "provisional_route": "A",
       "blocked_count": 11,
-      "complete_unlock_count": 7,
-      "score": 8116,
+      "complete_unlock_count": 8,
+      "score": 9117,
       "blocked_cards": [
         {
           "name": "Behemoth of Vault 0",
@@ -5761,7 +5762,7 @@
         {
           "name": "Strong Back",
           "oracle_id": "097992a9-7b88-4c3f-8191-1ff10a4a735d",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Tato Farmer",
@@ -5800,6 +5801,10 @@
         {
           "name": "Plasma Caster",
           "oracle_id": "1c50c637-750c-4e31-a69c-915430fc3194"
+        },
+        {
+          "name": "Strong Back",
+          "oracle_id": "097992a9-7b88-4c3f-8191-1ff10a4a735d"
         },
         {
           "name": "Tato Farmer",

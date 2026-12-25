@@ -272,7 +272,7 @@
       "name": "Death Cloud",
       "oracle_id": "680f5eca-b98e-4f73-a852-ab629d94297e",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
@@ -287,16 +287,6 @@
             "ProposalKind::ZoneMove"
           ],
           "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::all at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
-          "semantic_fragments": [
-            "ability:activated",
-            "scope:object-set"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -1530,6 +1520,39 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation [engine:second joint choice]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:sacrifice",
+        "proposal:zone-move"
+      ],
+      "likely_primitives": [
+        "ActionKind::SacrificeObject",
+        "ProposalKind::ZoneMove"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Death Cloud",
+          "oracle_id": "680f5eca-b98e-4f73-a852-ab629d94297e"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Death Cloud",
+          "oracle_id": "680f5eca-b98e-4f73-a852-ab629d94297e"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::minimum at abilities[{number}].ability.then[{number}].changes[{number}] [engine:no least total cost of a spell]",
       "semantic_fragments": [
         "ability:activated"
@@ -1556,7 +1579,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -1579,7 +1602,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -1602,7 +1625,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -1630,59 +1653,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation [engine:second joint choice]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:sacrifice",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Death Cloud",
-          "oracle_id": "680f5eca-b98e-4f73-a852-ab629d94297e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::all at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
-      "semantic_fragments": [
-        "ability:activated",
-        "scope:object-set"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Death Cloud",
-          "oracle_id": "680f5eca-b98e-4f73-a852-ab629d94297e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
       "semantic_fragments": [
@@ -1831,27 +1802,52 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
+        "action:sacrifice"
+      ],
+      "ability_clauses": [
+        "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation [engine:second joint choice]"
+      ],
+      "likely_primitives": [
+        "ActionKind::SacrificeObject",
+        "ProposalKind::ZoneMove"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Death Cloud",
+          "oracle_id": "680f5eca-b98e-4f73-a852-ab629d94297e",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Death Cloud",
+          "oracle_id": "680f5eca-b98e-4f73-a852-ab629d94297e"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
         "scope:object-set"
       ],
       "ability_clauses": [
-        "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:removing all counters from several objects at once]",
-        "playerset::all at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]"
+        "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:removing all counters from several objects at once]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 1,
-      "score": 1202,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Aether Snap",
           "oracle_id": "1a1a16e5-ce4f-42b8-a1c6-05dd635d83cc",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Death Cloud",
-          "oracle_id": "680f5eca-b98e-4f73-a852-ab629d94297e",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -1862,7 +1858,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -1890,32 +1886,6 @@
           "oracle_id": "fa360a9d-3cff-4833-9ce2-b2f53d26127f"
         }
       ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:sacrifice"
-      ],
-      "ability_clauses": [
-        "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation [engine:second joint choice]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Death Cloud",
-          "oracle_id": "680f5eca-b98e-4f73-a852-ab629d94297e",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

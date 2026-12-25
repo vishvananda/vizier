@@ -1344,7 +1344,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
+          "ability_clause": "objectfilter::allof at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1645,16 +1645,19 @@
       "name": "Terrifying Presence",
       "oracle_id": "ca8f6e19-6ef3-4d77-8312-867767ffeda6",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
+          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.allof[{number}].not [engine:a stored test that compares with a chosen target]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "selection:target"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -1943,7 +1946,7 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
+      "normalized_template": "objectfilter::allof at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1971,12 +1974,15 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
+      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.allof[{number}].not [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
-        "ability:activated"
+        "ability:activated",
+        "selection:target"
       ],
-      "likely_primitives": [],
-      "provisional_route": "B",
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
       "blocked_count": 1,
       "complete_unlock_count": 1,
       "prerequisite_reuse": 1,
@@ -2456,9 +2462,8 @@
         "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
         "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:payment gathered from several players]",
         "keywordfamily::soulbond at abilities[{number}].condition.filter.member.allof[{number}] [engine:ability that no compiled card marks with this keyword]",
-        "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter.allof[{number}] [engine:entry choice read by a rule that cannot name its source]",
+        "objectfilter::allof at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
         "objectfilter::nthchosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:order of a choice]",
-        "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
         "objectfilter::state at abilities[{number}].body.instructions[{number}].condition.filter [engine:object relation]",
         "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.zone.filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
         "objectref::pairedwith at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:paired creature as an operand]",
@@ -2470,9 +2475,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 9,
-      "score": 10214,
+      "blocked_count": 11,
+      "complete_unlock_count": 8,
+      "score": 9113,
       "blocked_cards": [
         {
           "name": "Angel of Jubilation",
@@ -2528,11 +2533,6 @@
           "name": "Sigarda, Host of Herons",
           "oracle_id": "e55104e2-4900-48de-b288-d3e6abd5e09e",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Terrifying Presence",
-          "oracle_id": "ca8f6e19-6ef3-4d77-8312-867767ffeda6",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2567,10 +2567,6 @@
         {
           "name": "Sigarda, Host of Herons",
           "oracle_id": "e55104e2-4900-48de-b288-d3e6abd5e09e"
-        },
-        {
-          "name": "Terrifying Presence",
-          "oracle_id": "ca8f6e19-6ef3-4d77-8312-867767ffeda6"
         }
       ]
     },
@@ -2582,19 +2578,25 @@
       ],
       "ability_clauses": [
         "objectfilter::nthcast at abilities[{number}].announcement.targets[{number}].filter [engine:record of the qualities of each spell cast this turn]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.allof[{number}].not [engine:a stored test that compares with a chosen target]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1102,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2203,
       "blocked_cards": [
         {
           "name": "Second Guess",
           "oracle_id": "b036eac6-60db-48ca-b6e1-b42afac959bd",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Terrifying Presence",
+          "oracle_id": "ca8f6e19-6ef3-4d77-8312-867767ffeda6",
           "remaining_blocker_count": 0
         }
       ],
@@ -2602,6 +2604,10 @@
         {
           "name": "Second Guess",
           "oracle_id": "b036eac6-60db-48ca-b6e1-b42afac959bd"
+        },
+        {
+          "name": "Terrifying Presence",
+          "oracle_id": "ca8f6e19-6ef3-4d77-8312-867767ffeda6"
         }
       ]
     },

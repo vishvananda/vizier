@@ -322,7 +322,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:identity of the source in a predicate of this reader]",
+          "ability_clause": "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:a decision inside a loop over objects]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1317,7 +1317,7 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:identity of the source in a predicate of this reader]",
+      "normalized_template": "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:a decision inside a loop over objects]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1570,7 +1570,7 @@
         "duration::untilpaid at abilities[{number}].body.instructions[{number}].operation [engine:end payment other than one colored mana]",
         "expr::countobjects at abilities[{number}].changes.characteristic [engine:a static value cannot read this while layers apply]",
         "expr::repeatedcostsunpaid at abilities[{number}].body.instructions[{number}].amount [engine:unpaid repetitions of a cost]",
-        "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:identity of the source in a predicate of this reader]",
+        "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:a decision inside a loop over objects]",
         "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
         "operation::playerspayrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",

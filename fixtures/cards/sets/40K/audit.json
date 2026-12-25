@@ -20,7 +20,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].ability.then[{number}].affected.objects [engine:contribution to a set of spells]",
+          "ability_clause": "numbertest::compare at abilities[{number}].ability.then[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2668,6 +2668,34 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "numbertest::compare at abilities[{number}].ability.then[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Abaddon the Despoiler",
+          "oracle_id": "8dedb9a7-0afa-4dff-b124-2344c170f11a"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Abaddon the Despoiler",
+          "oracle_id": "8dedb9a7-0afa-4dff-b124-2344c170f11a"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inzone at abilities[{number}].ability.then[{number}].changes[{number}].abilities.inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
         "ability:activated"
@@ -2694,7 +2722,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2722,7 +2750,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].then.instructions[{number}].operation.source [engine:new object of a move where this instruction reads it]",
       "semantic_fragments": [
@@ -2750,7 +2778,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2774,34 +2802,6 @@
         {
           "name": "Lucius the Eternal",
           "oracle_id": "fa726aac-f4ae-4e34-ac08-36c1f50215f3"
-        }
-      ]
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].ability.then[{number}].affected.objects [engine:contribution to a set of spells]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Abaddon the Despoiler",
-          "oracle_id": "8dedb9a7-0afa-4dff-b124-2344c170f11a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Abaddon the Despoiler",
-          "oracle_id": "8dedb9a7-0afa-4dff-b124-2344c170f11a"
         }
       ]
     },
@@ -3621,6 +3621,7 @@
         "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.mana [engine:recorded color mana beside another effect]",
         "manaproduction::repeat at abilities[{number}].ability.body.instructions[{number}].operation.mana [engine:mana amount from a value that a payment does not give]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana amount from a value that a payment does not give]",
+        "numbertest::compare at abilities[{number}].ability.then[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectevent::crewed at abilities[{number}].ability.event.object [engine:crewed event observer]",
         "objectfilter::allof at abilities[{number}].ability.event.zonechange.objects [engine:identity of a departed permanent]",
         "objectfilter::inzone at abilities[{number}].ability.then[{number}].changes[{number}].abilities.inzone [engine:zone condition in a predicate of this reader]",
@@ -3630,7 +3631,6 @@
         "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
-        "objectset::zone at abilities[{number}].ability.then[{number}].affected.objects [engine:contribution to a set of spells]",
         "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment that moves these objects]",

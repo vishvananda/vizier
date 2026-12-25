@@ -8,8 +8,8 @@
   },
   "card_count": 287,
   "status_counts": {
-    "parsed": 272,
-    "unsupported": 15
+    "parsed": 273,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -349,7 +349,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.left.countobjects [engine:share of one player in this action]",
+          "ability_clause": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.left.countobjects.filter [engine:comparison with a set of an announcement or a rule]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2019,19 +2019,9 @@
     {
       "name": "Triskaidekaphobia",
       "oracle_id": "d5b131c7-29d4-4745-95e3-70bdf9bf54b3",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::foreachplayer at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "True-Faith Censer",
@@ -2410,7 +2400,7 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::foreachplayer at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
+      "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.left.countobjects.filter [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2424,47 +2414,19 @@
       "score": 1095,
       "blocked_cards": [
         {
-          "name": "Triskaidekaphobia",
-          "oracle_id": "d5b131c7-29d4-4745-95e3-70bdf9bf54b3"
+          "name": "Creeping Dread",
+          "oracle_id": "3bb16720-18dc-44b7-adb0-c9b7adda9ebe"
         }
       ],
       "unlocked_cards": [
         {
-          "name": "Triskaidekaphobia",
-          "oracle_id": "d5b131c7-29d4-4745-95e3-70bdf9bf54b3"
+          "name": "Creeping Dread",
+          "oracle_id": "3bb16720-18dc-44b7-adb0-c9b7adda9ebe"
         }
       ]
     },
     {
       "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.left.countobjects [engine:share of one player in this action]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Creeping Dread",
-          "oracle_id": "3bb16720-18dc-44b7-adb0-c9b7adda9ebe"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Creeping Dread",
-          "oracle_id": "3bb16720-18dc-44b7-adb0-c9b7adda9ebe"
-        }
-      ]
-    },
-    {
-      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body [engine:cards of a sequence other than a fixed number from the top]",
       "semantic_fragments": [
@@ -2492,7 +2454,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::firstwilling at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -2520,7 +2482,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability.changes[{number}].grantability [engine:a mana cost that payment reads from an object]",
       "semantic_fragments": [
@@ -2543,7 +2505,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
@@ -2569,7 +2531,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharesnamewith at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}] [engine:comparison with an object of an announcement or a rule]",
       "semantic_fragments": [
@@ -2595,7 +2557,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.body.instructions[{number}].body.cards.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2621,7 +2583,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].ability.affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -2644,7 +2606,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::limitx at abilities[{number}].body.instructions[{number}].operation [engine:no limit on an announced x that the body states]",
       "semantic_fragments": [
@@ -2667,7 +2629,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this mana cost paid as an ability resolves]",
       "semantic_fragments": [
@@ -2690,7 +2652,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -2726,10 +2688,9 @@
         "cost at abilities[{number}].cost [engine:one payment for a cost list with this component]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:investigation count of a turn]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
-        "instruction::foreachplayer at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
+        "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.left.countobjects.filter [engine:comparison with a set of an announcement or a rule]",
         "objectset::anyzone at abilities[{number}].ability.affected.objects [engine:cards in every zone]",
-        "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.left.countobjects [engine:share of one player in this action]",
         "objectset::take at abilities[{number}].body [engine:cards of a sequence other than a fixed number from the top]",
         "operation::limitx at abilities[{number}].body.instructions[{number}].operation [engine:no limit on an announced x that the body states]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:this mana cost paid as an ability resolves]",
@@ -2738,9 +2699,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
-      "complete_unlock_count": 13,
-      "score": 14415,
+      "blocked_count": 13,
+      "complete_unlock_count": 12,
+      "score": 13314,
       "blocked_cards": [
         {
           "name": "Accursed Witch // Infectious Curse",
@@ -2803,11 +2764,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Triskaidekaphobia",
-          "oracle_id": "d5b131c7-29d4-4745-95e3-70bdf9bf54b3",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Welcome to the Fold",
           "oracle_id": "b8647f54-f50b-4bc6-bd44-fda25ef189fa",
           "remaining_blocker_count": 0
@@ -2857,10 +2813,6 @@
         {
           "name": "Skin Invasion // Skin Shedder",
           "oracle_id": "b5a146e6-053f-43ce-8b01-24505a398976"
-        },
-        {
-          "name": "Triskaidekaphobia",
-          "oracle_id": "d5b131c7-29d4-4745-95e3-70bdf9bf54b3"
         },
         {
           "name": "Welcome to the Fold",

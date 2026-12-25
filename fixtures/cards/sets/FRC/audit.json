@@ -537,7 +537,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:entry choice read by a rule that cannot name its source]",
+          "ability_clause": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -753,7 +753,7 @@
       "name": "The Ur-Sphinx",
       "oracle_id": "4a3fdb8e-4699-4bd9-84e6-3cc7fea0e1ef",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
@@ -766,15 +766,6 @@
             "SelectorKind::PlayersInTurnOrder"
           ],
           "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "spellcostmodifier::reduce at abilities[{number}].ability.ability.changes[{number}] [engine:no cost program states this reduction of a spell cost]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -895,6 +886,37 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "count::perplayer at abilities[{number}].body.instructions[{number}].operation [engine:casts for each player during a resolution]",
+      "semantic_fragments": [
+        "ability:activated",
+        "scope:each-player"
+      ],
+      "likely_primitives": [
+        "SelectorKind::PlayersInTurnOrder"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "The Ur-Sphinx",
+          "oracle_id": "4a3fdb8e-4699-4bd9-84e6-3cc7fea0e1ef"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "The Ur-Sphinx",
+          "oracle_id": "4a3fdb8e-4699-4bd9-84e6-3cc7fea0e1ef"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::untilnextturn at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that ends on another player's turn]",
       "semantic_fragments": [
         "ability:activated"
@@ -921,7 +943,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
       "semantic_fragments": [
@@ -949,7 +971,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:move of a discarded card to this destination]",
       "semantic_fragments": [
@@ -986,7 +1008,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
       "semantic_fragments": [
@@ -1014,7 +1036,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1042,7 +1064,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -1070,7 +1092,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:controller read before a control change]",
       "semantic_fragments": [
@@ -1098,7 +1120,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]",
       "semantic_fragments": [
@@ -1124,32 +1146,6 @@
           "oracle_id": "3321c134-bf5b-4f63-8035-fca0bbdfa86b"
         }
       ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "count::perplayer at abilities[{number}].body.instructions[{number}].operation [engine:casts for each player during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "scope:each-player"
-      ],
-      "likely_primitives": [
-        "SelectorKind::PlayersInTurnOrder"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Ur-Sphinx",
-          "oracle_id": "4a3fdb8e-4699-4bd9-84e6-3cc7fea0e1ef"
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 12,
@@ -1246,7 +1242,7 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:entry choice read by a rule that cannot name its source]",
+      "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1334,29 +1330,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "spellcostmodifier::reduce at abilities[{number}].ability.ability.changes[{number}] [engine:no cost program states this reduction of a spell cost]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Ur-Sphinx",
-          "oracle_id": "4a3fdb8e-4699-4bd9-84e6-3cc7fea0e1ef"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1374,7 +1347,7 @@
         "expr::playernumber at abilities[{number}].changes[{number}].power [engine:unspent mana of a player]",
         "expr::playernumber at abilities[{number}].changes[{number}].toughness [engine:unspent mana of a player]",
         "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
-        "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:entry choice read by a rule that cannot name its source]",
+        "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
         "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:record of an earlier object]",
@@ -1382,14 +1355,13 @@
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
         "playerrule::grantkeyword at abilities[{number}].changes[{number}] [engine:player protection of this form]",
         "program at abilities[{number}].body [engine:controller read before a control change]",
-        "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]",
-        "spellcostmodifier::reduce at abilities[{number}].ability.ability.changes[{number}] [engine:no cost program states this reduction of a spell cost]"
+        "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
+      "blocked_count": 13,
       "complete_unlock_count": 13,
-      "score": 14418,
+      "score": 14317,
       "blocked_cards": [
         {
           "name": "Dack Fayden, Helping Hand",
@@ -1455,11 +1427,6 @@
           "name": "Teferi's Reproach",
           "oracle_id": "9381b4a5-a8e0-412d-bc7f-ae15afa0f135",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "The Ur-Sphinx",
-          "oracle_id": "4a3fdb8e-4699-4bd9-84e6-3cc7fea0e1ef",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -1565,16 +1532,21 @@
       ],
       "provisional_route": "A",
       "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "The Ur-Sphinx",
           "oracle_id": "4a3fdb8e-4699-4bd9-84e6-3cc7fea0e1ef",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         }
       ],
-      "unlocked_cards": []
+      "unlocked_cards": [
+        {
+          "name": "The Ur-Sphinx",
+          "oracle_id": "4a3fdb8e-4699-4bd9-84e6-3cc7fea0e1ef"
+        }
+      ]
     }
   ]
 }

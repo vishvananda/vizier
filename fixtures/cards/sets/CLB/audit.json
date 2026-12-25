@@ -2393,15 +2393,21 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
+          "ability_clause": "playerref::named at abilities[{number}].body.instructions[{number}].operation.options.intersection[{number}].othersthan [engine:memory of a player that an earlier part named]",
           "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "Operation::Choose"
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerref::named at abilities[{number}].body.instructions[{number}].operation.options.othersthan [engine:memory of a player that an earlier part named]",
+          "semantic_fragments": [
+            "ability:activated"
           ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -9367,32 +9373,6 @@
     {
       "rank": 122,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Gluntch, the Bestower",
-          "oracle_id": "0222dc7c-459b-4909-a037-72b2eb248599"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 123,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
         "ability:activated",
@@ -9417,7 +9397,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 124,
+      "rank": 123,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an ability or a permission for an exiled card]",
       "semantic_fragments": [
@@ -9445,7 +9425,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 125,
+      "rank": 124,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
       "semantic_fragments": [
@@ -9468,7 +9448,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 126,
+      "rank": 125,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:several dice with ignored results]",
       "semantic_fragments": [
@@ -9491,7 +9471,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 127,
+      "rank": 126,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].body.instructions[{number}].then.instructions[{number}] [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -9517,7 +9497,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 128,
+      "rank": 127,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealchoices at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choices that are revealed together]",
       "semantic_fragments": [
@@ -9540,7 +9520,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 129,
+      "rank": 128,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -9563,7 +9543,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 130,
+      "rank": 129,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -9586,9 +9566,32 @@
       "unlocked_cards": []
     },
     {
+      "rank": 130,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::named at abilities[{number}].body.instructions[{number}].operation.options.intersection[{number}].othersthan [engine:memory of a player that an earlier part named]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Gluntch, the Bestower",
+          "oracle_id": "0222dc7c-459b-4909-a037-72b2eb248599"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
       "rank": 131,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::named at abilities[{number}].body.instructions[{number}].operation.placements[{number}].selection.player [engine:memory of a player that an earlier part named]",
+      "normalized_template": "playerref::named at abilities[{number}].body.instructions[{number}].operation.options.othersthan [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -9611,7 +9614,7 @@
     {
       "rank": 132,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::named at abilities[{number}].body.instructions[{number}].operation.placements[{number}].selection.recipients.zone.filter.allof[{number}].controlledby [engine:memory of a player that an earlier part named]",
+      "normalized_template": "playerref::named at abilities[{number}].body.instructions[{number}].operation.placements[{number}].selection.player [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -9634,7 +9637,7 @@
     {
       "rank": 133,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::named at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
+      "normalized_template": "playerref::named at abilities[{number}].body.instructions[{number}].operation.placements[{number}].selection.recipients.zone.filter.allof[{number}].controlledby [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -9657,6 +9660,29 @@
     {
       "rank": 134,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::named at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Gluntch, the Bestower",
+          "oracle_id": "0222dc7c-459b-4909-a037-72b2eb248599"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 135,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].ability.event [engine:attack group of a described player]",
       "semantic_fragments": [
         "ability:activated"
@@ -9678,7 +9704,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 135,
+      "rank": 136,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -9701,7 +9727,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 136,
+      "rank": 137,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -9727,7 +9753,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 137,
+      "rank": 138,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].changes[{number}].grantability.active [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -9750,7 +9776,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 138,
+      "rank": 139,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::firsteachturn at abilities[{number}].changes[{number}].grantability.event [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -9773,7 +9799,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 139,
+      "rank": 140,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]",
       "semantic_fragments": [
@@ -9796,7 +9822,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 140,
+      "rank": 141,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -9819,7 +9845,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 141,
+      "rank": 142,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -9845,7 +9871,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 142,
+      "rank": 143,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -9871,7 +9897,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 143,
+      "rank": 144,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.recipients.objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -9987,6 +10013,8 @@
         "operation::turnfacedownas at abilities[{number}].ability.body.instructions[{number}].operation [engine:no face-down turn with characteristics that the effect states]",
         "playerref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.defender [engine:the player of this event at its observer]",
+        "playerref::named at abilities[{number}].body.instructions[{number}].operation.options.intersection[{number}].othersthan [engine:memory of a player that an earlier part named]",
+        "playerref::named at abilities[{number}].body.instructions[{number}].operation.options.othersthan [engine:memory of a player that an earlier part named]",
         "playerref::named at abilities[{number}].body.instructions[{number}].operation.placements[{number}].selection.player [engine:memory of a player that an earlier part named]",
         "playerref::named at abilities[{number}].body.instructions[{number}].operation.placements[{number}].selection.recipients.zone.filter.allof[{number}].controlledby [engine:memory of a player that an earlier part named]",
         "playerref::named at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
@@ -10013,8 +10041,8 @@
       "likely_primitives": [],
       "provisional_route": "D",
       "blocked_count": 88,
-      "complete_unlock_count": 77,
-      "score": 85908,
+      "complete_unlock_count": 78,
+      "score": 86910,
       "blocked_cards": [
         {
           "name": "Abdel Adrian, Gorion's Ward",
@@ -10169,7 +10197,7 @@
         {
           "name": "Gluntch, the Bestower",
           "oracle_id": "0222dc7c-459b-4909-a037-72b2eb248599",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Gond Gate",
@@ -10567,6 +10595,10 @@
           "oracle_id": "aaed2f39-6d5d-4880-a7c4-5a045399dab3"
         },
         {
+          "name": "Gluntch, the Bestower",
+          "oracle_id": "0222dc7c-459b-4909-a037-72b2eb248599"
+        },
+        {
           "name": "Gond Gate",
           "oracle_id": "4306938b-c0db-4e63-a4fb-61628e5ff41f"
         },
@@ -10887,54 +10919,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::chooseatrandom at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 4,
-      "complete_unlock_count": 1,
-      "score": 1404,
-      "blocked_cards": [
-        {
-          "name": "Call to the Void",
-          "oracle_id": "c2db2c28-3ddc-41ce-a0c2-ddc555dea133",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Gluntch, the Bestower",
-          "oracle_id": "0222dc7c-459b-4909-a037-72b2eb248599",
-          "remaining_blocker_count": 3
-        },
-        {
-          "name": "Territorial Hellkite",
-          "oracle_id": "1c772df4-bd88-4f7e-853c-5dd06f4cf70e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Volo, Itinerant Scholar",
-          "oracle_id": "9b61f5b1-7688-4336-8fe9-66da37a34df9",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Territorial Hellkite",
-          "oracle_id": "1c772df4-bd88-4f7e-853c-5dd06f4cf70e"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:exile"
       ],
       "ability_clauses": [
@@ -10971,6 +10955,48 @@
         {
           "name": "Vivien, Champion of the Wilds",
           "oracle_id": "146eb8c8-93d5-4dd5-af7a-46d5acd4a89d"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "choice:choose"
+      ],
+      "ability_clauses": [
+        "operation::chooseatrandom at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
+        "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:secret choice of a value]",
+        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]"
+      ],
+      "likely_primitives": [
+        "Operation::Choose"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 3,
+      "complete_unlock_count": 1,
+      "score": 1303,
+      "blocked_cards": [
+        {
+          "name": "Call to the Void",
+          "oracle_id": "c2db2c28-3ddc-41ce-a0c2-ddc555dea133",
+          "remaining_blocker_count": 2
+        },
+        {
+          "name": "Territorial Hellkite",
+          "oracle_id": "1c772df4-bd88-4f7e-853c-5dd06f4cf70e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Volo, Itinerant Scholar",
+          "oracle_id": "9b61f5b1-7688-4336-8fe9-66da37a34df9",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Territorial Hellkite",
+          "oracle_id": "1c772df4-bd88-4f7e-853c-5dd06f4cf70e"
         }
       ]
     },

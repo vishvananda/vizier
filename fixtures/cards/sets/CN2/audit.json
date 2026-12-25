@@ -8,8 +8,8 @@
   },
   "card_count": 221,
   "status_counts": {
-    "parsed": 178,
-    "unsupported": 43
+    "parsed": 180,
+    "unsupported": 41
   },
   "cards": [
     {
@@ -1404,19 +1404,9 @@
     {
       "name": "Leovold, Emissary of Trest",
       "oracle_id": "d5d91377-fd66-4dbe-a092-07f2ea379ca7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lieutenants of the Guard",
@@ -1774,19 +1764,9 @@
     {
       "name": "Regal Behemoth",
       "oracle_id": "797c2b1c-c373-4735-b397-f561559c7c61",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Regicide",
@@ -2666,34 +2646,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Regal Behemoth",
-          "oracle_id": "797c2b1c-c373-4735-b397-f561559c7c61"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Regal Behemoth",
-          "oracle_id": "797c2b1c-c373-4735-b397-f561559c7c61"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:a destination that depends on the countered spell]",
       "semantic_fragments": [
         "ability:activated"
@@ -2720,7 +2672,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
       "semantic_fragments": [
@@ -2748,7 +2700,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
       "semantic_fragments": [
@@ -2776,35 +2728,7 @@
       ]
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Leovold, Emissary of Trest",
-          "oracle_id": "d5d91377-fd66-4dbe-a092-07f2ea379ca7"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Leovold, Emissary of Trest",
-          "oracle_id": "d5d91377-fd66-4dbe-a092-07f2ea379ca7"
-        }
-      ]
-    },
-    {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:result of an instruction beside an action that waits]",
       "semantic_fragments": [
@@ -2832,7 +2756,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body [engine:voting continuation]",
       "semantic_fragments": [
@@ -2860,7 +2784,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::draftrule at abilities[{number}].ability [engine:draft rule]",
       "semantic_fragments": [
@@ -2891,7 +2815,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2925,7 +2849,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::draftnoted at abilities[{number}].body.instructions[{number}].operation.amount [engine:number noted during a draft]",
       "semantic_fragments": [
@@ -2952,7 +2876,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2979,7 +2903,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_keyword",
       "normalized_template": "double agenda",
       "semantic_fragments": [
@@ -3003,7 +2927,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::beforegame at [engine:no conspiracy in the command zone]",
       "semantic_fragments": [
@@ -3026,7 +2950,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::beforegame at abilities[{number}] [engine:action before the game]",
       "semantic_fragments": [
@@ -3049,7 +2973,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::draftrule at [engine:no conspiracy in the command zone]",
       "semantic_fragments": [
@@ -3072,7 +2996,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::startinghandsize at abilities[{number}] [engine:value of the game setup]",
       "semantic_fragments": [
@@ -3095,7 +3019,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at [engine:no conspiracy in the command zone]",
       "semantic_fragments": [
@@ -3118,7 +3042,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:a bound on the x of an activation]",
       "semantic_fragments": [
@@ -3141,7 +3065,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keyword quality that another object supplies]",
       "semantic_fragments": [
@@ -3164,7 +3088,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::notedfordraft at abilities[{number}].intervening_if [engine:no draft notes]",
       "semantic_fragments": [
@@ -3187,7 +3111,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].intervening_if [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -3210,7 +3134,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachgame at abilities[{number}].event [engine:event count of the whole game]",
       "semantic_fragments": [
@@ -3233,7 +3157,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].castspell.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -3256,7 +3180,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].on.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -3279,7 +3203,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::draftnoted at abilities[{number}].affected.objects.zone.filter [engine:noted draft information]",
       "semantic_fragments": [
@@ -3302,7 +3226,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::draftnoted at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:noted draft information]",
       "semantic_fragments": [
@@ -3328,7 +3252,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::draftnoted at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter [engine:noted draft information]",
       "semantic_fragments": [
@@ -3351,7 +3275,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::draftnoted at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:noted draft information]",
       "semantic_fragments": [
@@ -3374,7 +3298,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::draftnoted at abilities[{number}].condition.left.countobjects.zone.filter.allof[{number}] [engine:noted draft information]",
       "semantic_fragments": [
@@ -3397,7 +3321,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::draftnoted at abilities[{number}].then[{number}].affected.objects.zone.filter.anyof[{number}].allof[{number}] [engine:noted draft information]",
       "semantic_fragments": [
@@ -3420,7 +3344,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.object [engine:no record of the object that an earlier step acted on]",
       "semantic_fragments": [
@@ -3443,7 +3367,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no operand for this permanent target]",
       "semantic_fragments": [
@@ -3469,7 +3393,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -3492,7 +3416,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -3515,7 +3439,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3538,7 +3462,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:library move sequence across steps]",
       "semantic_fragments": [
@@ -3561,7 +3485,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3584,7 +3508,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:copies of the cards of a zone that satisfy a condition]",
       "semantic_fragments": [
@@ -3607,7 +3531,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -3633,7 +3557,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::joinresults at abilities[{number}].body.instructions[{number}].operation [engine:one receipt for the results of alternative branches]",
       "semantic_fragments": [
@@ -3656,7 +3580,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -3679,7 +3603,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3705,7 +3629,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3728,7 +3652,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -3756,7 +3680,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3779,7 +3703,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -3802,7 +3726,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countplayers at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -3828,7 +3752,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::draftnoted at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -3876,7 +3800,6 @@
         "condition::notedfordraft at abilities[{number}].intervening_if [engine:no draft notes]",
         "condition::playerdid at abilities[{number}].intervening_if [engine:no record of this act of a player]",
         "eventspec::attackswith at abilities[{number}].event [engine:declaration that relates one attacker to the others]",
-        "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
         "eventspec::firsteachgame at abilities[{number}].event [engine:event count of the whole game]",
         "expr::draftnoted at abilities[{number}].body.instructions[{number}].operation.amount [engine:number noted during a draft]",
         "numbertest::compare at abilities[{number}].changes[{number}].castspell.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
@@ -3900,7 +3823,6 @@
         "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
-        "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
         "program at abilities[{number}].ability [engine:result of an instruction beside an action that waits]",
         "program at abilities[{number}].ability.body [engine:voting continuation]",
@@ -3908,9 +3830,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 35,
-      "complete_unlock_count": 31,
-      "score": 34544,
+      "blocked_count": 33,
+      "complete_unlock_count": 29,
+      "score": 32342,
       "blocked_cards": [
         {
           "name": "Animus of Predation",
@@ -4013,11 +3935,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Leovold, Emissary of Trest",
-          "oracle_id": "d5d91377-fd66-4dbe-a092-07f2ea379ca7",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Messenger Jays",
           "oracle_id": "dfeb1d36-d1d9-43dd-a79f-a98560676bb3",
           "remaining_blocker_count": 0
@@ -4035,11 +3952,6 @@
         {
           "name": "Pyretic Hunter",
           "oracle_id": "6ea507d3-2b8d-4f08-824c-0de0ae214da5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Regal Behemoth",
-          "oracle_id": "797c2b1c-c373-4735-b397-f561559c7c61",
           "remaining_blocker_count": 0
         },
         {
@@ -4162,10 +4074,6 @@
           "oracle_id": "8fedb2c2-fb13-4af1-b85e-714832562da7"
         },
         {
-          "name": "Leovold, Emissary of Trest",
-          "oracle_id": "d5d91377-fd66-4dbe-a092-07f2ea379ca7"
-        },
-        {
           "name": "Messenger Jays",
           "oracle_id": "dfeb1d36-d1d9-43dd-a79f-a98560676bb3"
         },
@@ -4180,10 +4088,6 @@
         {
           "name": "Pyretic Hunter",
           "oracle_id": "6ea507d3-2b8d-4f08-824c-0de0ae214da5"
-        },
-        {
-          "name": "Regal Behemoth",
-          "oracle_id": "797c2b1c-c373-4735-b397-f561559c7c61"
         },
         {
           "name": "Selvala's Stampede",

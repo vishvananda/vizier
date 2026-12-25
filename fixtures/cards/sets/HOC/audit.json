@@ -769,24 +769,12 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::source at abilities[{number}].body.instructions[{number}].operation.changes.beblocked.allof[{number}].controlledby [engine:the source as an object in this frame]",
+          "ability_clause": "playerref::chosen at abilities[{number}].body.instructions[{number}].operation.changes.beblocked.allof[{number}].controlledby [engine:record of a player chosen as an ability resolved]",
           "semantic_fragments": [
             "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -1028,6 +1016,34 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerref::chosen at abilities[{number}].body.instructions[{number}].operation.changes.beblocked.allof[{number}].controlledby [engine:record of a player chosen as an ability resolved]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "The Black Gate",
+          "oracle_id": "40eb9904-dea3-47cf-963a-04821f98ba64"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "The Black Gate",
+          "oracle_id": "40eb9904-dea3-47cf-963a-04821f98ba64"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from the triggering event]",
       "semantic_fragments": [
         "ability:activated",
@@ -1052,7 +1068,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -1070,29 +1086,6 @@
         {
           "name": "Saruman of Many Colors",
           "oracle_id": "c2d04138-cc17-4dd0-9a4c-9c87df72ed01"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.changes.beblocked.allof[{number}].controlledby [engine:the source as an object in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Black Gate",
-          "oracle_id": "40eb9904-dea3-47cf-963a-04821f98ba64"
         }
       ],
       "unlocked_cards": []
@@ -1145,32 +1138,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Black Gate",
-          "oracle_id": "40eb9904-dea3-47cf-963a-04821f98ba64"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1184,14 +1151,14 @@
         "expr::earlier at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.amount [engine:measure of the cards of an earlier move without an arrival record]",
         "objectfilter::allof at abilities[{number}].event.object.objects [engine:chapter resolution observer]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].objects.one [engine:object of an instruction that records no receipt]",
-        "objectref::source at abilities[{number}].body.instructions[{number}].operation.changes.beblocked.allof[{number}].controlledby [engine:the source as an object in this frame]",
-        "objectset::copies at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]"
+        "objectset::copies at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
+        "playerref::chosen at abilities[{number}].body.instructions[{number}].operation.changes.beblocked.allof[{number}].controlledby [engine:record of a player chosen as an ability resolved]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 5,
-      "complete_unlock_count": 3,
-      "score": 3506,
+      "complete_unlock_count": 4,
+      "score": 4506,
       "blocked_cards": [
         {
           "name": "Bilbo's Ring",
@@ -1211,7 +1178,7 @@
         {
           "name": "The Black Gate",
           "oracle_id": "40eb9904-dea3-47cf-963a-04821f98ba64",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Tom Bombadil",
@@ -1227,6 +1194,10 @@
         {
           "name": "Palantír of Orthanc",
           "oracle_id": "7798a4d9-1c1d-48e6-b9a2-ecd6aec1efa7"
+        },
+        {
+          "name": "The Black Gate",
+          "oracle_id": "40eb9904-dea3-47cf-963a-04821f98ba64"
         },
         {
           "name": "Tom Bombadil",
@@ -1287,31 +1258,6 @@
           "name": "Saruman of Many Colors",
           "oracle_id": "c2d04138-cc17-4dd0-9a4c-9c87df72ed01",
           "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "The Black Gate",
-          "oracle_id": "40eb9904-dea3-47cf-963a-04821f98ba64",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

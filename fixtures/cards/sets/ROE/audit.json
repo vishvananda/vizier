@@ -8,8 +8,8 @@
   },
   "card_count": 233,
   "status_counts": {
-    "parsed": 217,
-    "unsupported": 16
+    "parsed": 220,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -446,24 +446,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.objects.one.ownerof [engine:the source as an object in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.players.one.ownerof [engine:the source as an object in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "protection::objects at abilities[{number}].keyword.protection [engine:protection from one kind of source object]",
           "semantic_fragments": [
             "ability:activated"
@@ -696,19 +678,9 @@
     {
       "name": "Haze Frog",
       "oracle_id": "d4cbf16d-6da8-4018-8398-8e263ef6c69e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Heat Ray",
@@ -913,28 +885,9 @@
     {
       "name": "Kozilek, Butcher of Truth",
       "oracle_id": "7b8528b0-71eb-4c9e-bed9-aa2d2e84038f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.objects.one.ownerof [engine:the source as an object in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.players.one.ownerof [engine:the source as an object in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lagac Lizard",
@@ -1694,28 +1647,9 @@
     {
       "name": "Ulamog, the Infinite Gyre",
       "oracle_id": "b817bc56-9b4d-4c50-bafa-3c652b99578f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.objects.one.ownerof [engine:the source as an object in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.players.one.ownerof [engine:the source as an object in this frame]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Umbra Mystic",
@@ -1981,34 +1915,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Haze Frog",
-          "oracle_id": "d4cbf16d-6da8-4018-8398-8e263ef6c69e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Haze Frog",
-          "oracle_id": "d4cbf16d-6da8-4018-8398-8e263ef6c69e"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventdestination at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:the card of an event that is not a move into a graveyard or into exile]",
       "semantic_fragments": [
         "ability:activated",
@@ -2040,7 +1946,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::outsidethegame at abilities[{number}].body.instructions[{number}].operation.cards [engine:cards outside the game]",
       "semantic_fragments": [
@@ -2068,7 +1974,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addphases at abilities[{number}].body.instructions[{number}].operation [engine:effect at the start of an added phase]",
       "semantic_fragments": [
@@ -2096,7 +2002,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation.recipients [engine:damage from each source to several recipients]",
       "semantic_fragments": [
@@ -2129,7 +2035,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::cantbecaused at abilities[{number}].changes[{number}] [engine:no action reads which object causes it]",
       "semantic_fragments": [
@@ -2157,7 +2063,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::mustattack at abilities[{number}].body.instructions[{number}].operation [engine:no attack requirement of a player rule]",
       "semantic_fragments": [
@@ -2185,7 +2091,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.stages[{number}].abilities[{number}].body [engine:spell copy within a sequence]",
       "semantic_fragments": [
@@ -2213,69 +2119,35 @@
       ]
     },
     {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "protection::objects at abilities[{number}].keyword.protection [engine:protection from one kind of source object]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Emrakul, the Aeons Torn",
+          "oracle_id": "900ca697-ad38-4b2b-bc74-2ff7eb6ea951"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Emrakul, the Aeons Torn",
+          "oracle_id": "900ca697-ad38-4b2b-bc74-2ff7eb6ea951"
+        }
+      ]
+    },
+    {
       "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.objects.one.ownerof [engine:the source as an object in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 295,
-      "blocked_cards": [
-        {
-          "name": "Emrakul, the Aeons Torn",
-          "oracle_id": "900ca697-ad38-4b2b-bc74-2ff7eb6ea951"
-        },
-        {
-          "name": "Kozilek, Butcher of Truth",
-          "oracle_id": "7b8528b0-71eb-4c9e-bed9-aa2d2e84038f"
-        },
-        {
-          "name": "Ulamog, the Infinite Gyre",
-          "oracle_id": "b817bc56-9b4d-4c50-bafa-3c652b99578f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.players.one.ownerof [engine:the source as an object in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 295,
-      "blocked_cards": [
-        {
-          "name": "Emrakul, the Aeons Torn",
-          "oracle_id": "900ca697-ad38-4b2b-bc74-2ff7eb6ea951"
-        },
-        {
-          "name": "Kozilek, Butcher of Truth",
-          "oracle_id": "7b8528b0-71eb-4c9e-bed9-aa2d2e84038f"
-        },
-        {
-          "name": "Ulamog, the Infinite Gyre",
-          "oracle_id": "b817bc56-9b4d-4c50-bafa-3c652b99578f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
       "semantic_fragments": [
@@ -2298,7 +2170,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::attachedto at abilities[{number}].ability.affected.objects.zone.filter [engine:static selector that reads a related object]",
       "semantic_fragments": [
@@ -2319,29 +2191,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "protection::objects at abilities[{number}].keyword.protection [engine:protection from one kind of source object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Emrakul, the Aeons Torn",
-          "oracle_id": "900ca697-ad38-4b2b-bc74-2ff7eb6ea951"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2356,9 +2205,6 @@
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.amount [engine:object named by a query that no capture keeps]",
         "keywordfamily::levelup at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:ability that no compiled card marks with this keyword]",
         "objectfilter::attachedto at abilities[{number}].ability.affected.objects.zone.filter [engine:static selector that reads a related object]",
-        "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.allof[{number}].not [engine:identity of the source in a predicate of this reader]",
-        "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.objects.one.ownerof [engine:the source as an object in this frame]",
-        "objectref::source at abilities[{number}].ability.body.instructions[{number}].operation.players.one.ownerof [engine:the source as an object in this frame]",
         "objectset::outsidethegame at abilities[{number}].body.instructions[{number}].operation.cards [engine:cards outside the game]",
         "operation::addphases at abilities[{number}].body.instructions[{number}].operation [engine:effect at the start of an added phase]",
         "playerrule::cantbecaused at abilities[{number}].changes[{number}] [engine:no action reads which object causes it]",
@@ -2368,9 +2214,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 13,
-      "complete_unlock_count": 13,
-      "score": 14314,
+      "blocked_count": 10,
+      "complete_unlock_count": 10,
+      "score": 11011,
       "blocked_cards": [
         {
           "name": "Baneful Omen",
@@ -2393,18 +2239,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Haze Frog",
-          "oracle_id": "d4cbf16d-6da8-4018-8398-8e263ef6c69e",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Joraga Treespeaker",
           "oracle_id": "a011aefe-5853-4435-b686-179e931ba897",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kozilek, Butcher of Truth",
-          "oracle_id": "7b8528b0-71eb-4c9e-bed9-aa2d2e84038f",
           "remaining_blocker_count": 0
         },
         {
@@ -2415,11 +2251,6 @@
         {
           "name": "Tajuru Preserver",
           "oracle_id": "d12d4b54-a13a-46ba-b176-3aaa453ce3e2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ulamog, the Infinite Gyre",
-          "oracle_id": "b817bc56-9b4d-4c50-bafa-3c652b99578f",
           "remaining_blocker_count": 0
         },
         {
@@ -2456,16 +2287,8 @@
           "oracle_id": "7340dbcb-4b26-4038-be8c-a89e76294221"
         },
         {
-          "name": "Haze Frog",
-          "oracle_id": "d4cbf16d-6da8-4018-8398-8e263ef6c69e"
-        },
-        {
           "name": "Joraga Treespeaker",
           "oracle_id": "a011aefe-5853-4435-b686-179e931ba897"
-        },
-        {
-          "name": "Kozilek, Butcher of Truth",
-          "oracle_id": "7b8528b0-71eb-4c9e-bed9-aa2d2e84038f"
         },
         {
           "name": "Spawnsire of Ulamog",
@@ -2474,10 +2297,6 @@
         {
           "name": "Tajuru Preserver",
           "oracle_id": "d12d4b54-a13a-46ba-b176-3aaa453ce3e2"
-        },
-        {
-          "name": "Ulamog, the Infinite Gyre",
-          "oracle_id": "b817bc56-9b4d-4c50-bafa-3c652b99578f"
         },
         {
           "name": "Umbra Mystic",
