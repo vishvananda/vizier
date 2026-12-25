@@ -2013,6 +2013,9 @@ fn player_event_trigger(
     {
         return Ok(trigger);
     }
+    if matches!(player_event, ir::PlayerEvent::BecomesTarget) && lowering.battlefield_only() {
+        return super::event_becomes_target::players(lowering, event, players, objects);
+    }
     // A trigger of another zone would compile but never be collected (113.6
     // and 603.2). Day and night also reach graveyards; a sacrifice does not.
     if !lowering.battlefield_only()

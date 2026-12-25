@@ -8,6 +8,7 @@ use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::trigger::{self, NodeTrigger};
 use super::{filter, group_trigger, targets};
+use crate::gather::Gather as _;
 use crate::{
     TargetSpecPredicate, TriggerControllerScope, TriggerEventKind, TriggerObservationCondition,
     TriggerSubject,
@@ -39,6 +40,92 @@ pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<N
     let mut trigger = targeted(lowering, objects)?;
     trigger.spec.observation_condition = cause;
     Ok(trigger)
+}
+
+/// A player who becomes the target. `objects` describes the spell or ability
+/// that chooses the player, and the observer stores only that object.
+pub(super) fn players(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    players: &ir::PlayerSet,
+    objects: Option<&Filter>,
+) -> Lowered<NodeTrigger> {
+    let Some(scope) = trigger::scope_of(players) else {
+        return Err(lowering.refuse(
+            "EventSpec",
+            event,
+            NodeCapability::Engine("targeting observer for these players"),
+        ));
+    };
+    let cause = match objects {
+        Some(objects) => player_cause(lowering, objects)?,
+        None => None,
+    };
+    let mut spec = trigger::spec(
+        TriggerEventKind::BecomesTarget,
+        TriggerSubject::TargetedPlayer,
+    );
+    spec.controller_scope = scope;
+    spec.observation_condition = cause;
+    Ok(NodeTrigger::single(spec, true))
+}
+
+/// The cause that a player observer names: who controls the spell or ability,
+/// or the description of a spell.
+fn player_cause(
+    lowering: &mut Lowering,
+    objects: &Filter,
+) -> Lowered<Option<TriggerObservationCondition>> {
+    let refused = |lowering: &mut Lowering| {
+        lowering.refuse(
+            "ObjectFilter",
+            objects,
+            NodeCapability::Engine("kind or source of the targeting ability"),
+        )
+    };
+    if matches!(objects, Filter::Any) {
+        return Ok(None);
+    }
+    if let Filter::ControlledBy(players) = objects {
+        let Some(controller) = trigger::scope_of(players) else {
+            return Err(refused(lowering));
+        };
+        return Ok((controller != TriggerControllerScope::Any).then_some(
+            TriggerObservationCondition::TargetedBy {
+                spells_only: false,
+                controller,
+                spell: None,
+            },
+        ));
+    }
+    let terms = if let Filter::AllOf(terms) = objects {
+        terms.as_slice()
+    } else {
+        std::slice::from_ref(objects)
+    };
+    let spell = |term: &Filter| matches!(term, Filter::OnStack(ir::StackTrait::Spell));
+    if !terms.iter().any(spell) {
+        return Err(refused(lowering));
+    }
+    let described: Vec<Filter> = terms
+        .iter()
+        .filter(|term| !spell(term) && !matches!(term, Filter::Any))
+        .cloned()
+        .gather();
+    let described = match described.len() {
+        0 => None,
+        1 => described.into_iter().next(),
+        _ => Some(Filter::AllOf(described)),
+    };
+    let described = match described {
+        Some(filter) => Some(Box::new(described_spell(lowering, &filter)?)),
+        None => None,
+    };
+    Ok(Some(TriggerObservationCondition::TargetedBy {
+        spells_only: true,
+        controller: TriggerControllerScope::Any,
+        spell: described,
+    }))
 }
 
 /// The permanents that become targets: the source, or each permanent that the

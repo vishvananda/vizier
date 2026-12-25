@@ -351,7 +351,8 @@ fn listed_event_values(
             | TriggerSubject::AttacksAttachedOrSourcePlayer
             | TriggerSubject::PlayerAttacksSourceController
             | TriggerSubject::CombatAttacker
-            | TriggerSubject::CombatBlocker => NONE,
+            | TriggerSubject::CombatBlocker
+            | TriggerSubject::TargetedPlayer => NONE,
         },
         TriggerEventKind::LandPlayed => PLAYER,
         // The observer keeps the other object of the act, or the first one
@@ -545,7 +546,8 @@ fn damage_values(
         | TriggerSubject::AttacksAttachedOrSourcePlayer
         | TriggerSubject::PlayerAttacksSourceController
         | TriggerSubject::CombatAttacker
-        | TriggerSubject::CombatBlocker => NONE,
+        | TriggerSubject::CombatBlocker
+        | TriggerSubject::TargetedPlayer => NONE,
     }
 }
 

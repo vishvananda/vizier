@@ -1875,8 +1875,16 @@ fn bind_stack_capture(
             .iter()
             .filter(|parameter| parameter.value_type == vizier_rules::ValueType::Object)
             .count();
+        let players = std::iter::once(&trigger.spec)
+            .chain(&trigger.alternatives)
+            .all(|spec| {
+                spec.event == TriggerEventKind::BecomesTarget && spec.additional_events.is_empty()
+            })
+            && std::iter::once(&trigger.spec)
+                .chain(&trigger.alternatives)
+                .any(|spec| spec.subject == crate::TriggerSubject::TargetedPlayer);
         if trigger.spec.event != TriggerEventKind::BecomesTarget
-            || !trigger.alternatives.is_empty()
+            || !trigger.alternatives.is_empty() && !players
             || !trigger.spec.additional_events.is_empty()
             || trigger.captures.is_some()
             || objects != 1

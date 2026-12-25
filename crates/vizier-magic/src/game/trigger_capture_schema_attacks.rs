@@ -134,6 +134,8 @@ pub(super) fn matches(
         TriggerSubject::AttacksAttachedOrSourcePlayer => {
             event == TriggerEventKind::AttackersDeclared && values.is_empty()
         }
+        // No attack or block targets a player.
+        TriggerSubject::TargetedPlayer => false,
         // The trigger of a whole declaration keeps no member of it.
         TriggerSubject::SimultaneousMatching => {
             matches!(

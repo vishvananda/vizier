@@ -353,6 +353,7 @@ pub(super) fn subject_role(
         || role.identifies_source()
         || role == Role::OwnCast
         || role == Role::TargetedPermanent
+        || role == Role::TargetedPlayer
         // A condition that the observer itself holds leaves the event's
         // object named: the cast spell, or the activated ability.
         || matches!(role, Role::CastSpell | Role::ActivatedStackAbility)

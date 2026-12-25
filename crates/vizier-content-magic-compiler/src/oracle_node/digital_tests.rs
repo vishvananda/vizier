@@ -171,7 +171,9 @@ fn a_quoted_ability_is_a_companion_that_the_card_gains() {
 
 #[test]
 fn other_perpetual_changes_still_refuse() {
-    for text in ["Target creature perpetually loses flying."] {
+    for text in [
+        "Target creature perpetually loses flying.",
+    ] {
         assert!(!refusals("Sorcery", text).is_empty(), "{text}");
     }
 }

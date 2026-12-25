@@ -143,8 +143,12 @@ pub(super) fn check(
     }
     // A body names "it" when the frame bound the permanent, also beside
     // targets, or when one event has no targets to take.
+    // The spell or ability that chose the target is stored in place of the
+    // permanent.
     let observed = usize::from(
-        body.observed_permanent.is_some() || (!announced && trigger.alternatives.is_empty()),
+        body.observed_permanent.is_some()
+            || body.targeting_stack_read
+            || (!announced && trigger.alternatives.is_empty()),
     );
     let modes = body
         .modes

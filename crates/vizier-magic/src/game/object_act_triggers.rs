@@ -232,6 +232,7 @@ fn matches(
         | TriggerSubject::ControlledCreatureSubtypeCombatDamage(_)
         | TriggerSubject::SimultaneousMatching
         | TriggerSubject::EnteredTappedPermanent
+        | TriggerSubject::TargetedPlayer
         | TriggerSubject::SourceOrMatching
         | TriggerSubject::SourceCombatDamage
         | TriggerSubject::TokenCreatedBySource

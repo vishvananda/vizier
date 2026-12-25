@@ -24,6 +24,7 @@ pub(super) struct TargetingObservation {
     pub(super) stack: ObjectId,
     pub(super) controller: PlayerId,
     pub(super) targets: BTreeSet<ObjectId>,
+    pub(super) players: BTreeSet<PlayerId>,
 }
 
 fn new_targets(choices: &StackChoices, before: Option<&StackChoices>) -> BTreeSet<ObjectId> {
@@ -44,6 +45,20 @@ fn new_targets(choices: &StackChoices, before: Option<&StackChoices>) -> BTreeSe
         .collect()
 }
 
+fn new_player_targets(choices: &StackChoices, before: Option<&StackChoices>) -> BTreeSet<PlayerId> {
+    let players = |choices: &StackChoices| {
+        choices
+            .targets()
+            .filter_map(|target| match target {
+                TargetRef::Player(player) => Some(*player),
+                TargetRef::Object(_) | TargetRef::Team(_) => None,
+            })
+            .collect::<BTreeSet<_>>()
+    };
+    let previous = before.map(players).unwrap_or_default();
+    players(choices).difference(&previous).copied().collect()
+}
+
 fn observation(
     object: &crate::state::ObjectState,
     before: Option<&StackChoices>,
@@ -54,10 +69,12 @@ fn observation(
         _ => return None,
     };
     let targets = new_targets(choices, before);
-    (!targets.is_empty()).then_some(TargetingObservation {
+    let players = new_player_targets(choices, before);
+    (!targets.is_empty() || !players.is_empty()).then_some(TargetingObservation {
         stack: object.id,
         controller,
         targets,
+        players,
     })
 }
 

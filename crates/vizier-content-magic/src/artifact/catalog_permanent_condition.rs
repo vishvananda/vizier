@@ -1249,11 +1249,12 @@ fn cast_or_target_observer(
             ability.kind == crate::AbilityKind::Triggered
                 && trigger.event == crate::TriggerEventKind::BecomesTarget
                 && trigger.additional_events.is_empty()
-                && matches!(
-                    trigger.subject,
-                    crate::TriggerSubject::Source | crate::TriggerSubject::Any
-                )
-                && trigger.controller_scope == crate::TriggerControllerScope::Any
+                // The scope of a player observer names the targeted player.
+                && (trigger.subject == crate::TriggerSubject::TargetedPlayer
+                    || matches!(
+                        trigger.subject,
+                        crate::TriggerSubject::Source | crate::TriggerSubject::Any
+                    ) && trigger.controller_scope == crate::TriggerControllerScope::Any)
                 && matches!(
                     controller,
                     crate::TriggerControllerScope::Any

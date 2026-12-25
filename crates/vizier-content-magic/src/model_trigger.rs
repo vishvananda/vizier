@@ -792,6 +792,10 @@ pub enum TriggerSubject {
     PlayerAttacksSourceController,
     CombatAttacker,
     CombatBlocker,
+    /// Each player that a spell or ability newly chooses as a target and that
+    /// the controller scope admits (rule 603.2). It stores that spell or
+    /// ability.
+    TargetedPlayer,
 }
 
 impl TriggerSubject {
@@ -835,6 +839,7 @@ impl TriggerSubject {
             Self::DamageRecipientController => 6,
             Self::CombatAttacker => 7,
             Self::CombatBlocker => 8,
+            Self::TargetedPlayer => 42,
             Self::MatchingDamage(watch) => match watch.fixed_tag() {
                 Some(tag) => tag,
                 None => crate::DamageWatch::CODED_TAG,

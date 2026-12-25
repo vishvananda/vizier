@@ -137,7 +137,8 @@ pub(super) fn valid(
         | TriggerSubject::AttacksAttachedPlayer
         | TriggerSubject::AttacksAttachedOrSourcePlayer
         | TriggerSubject::PlayerAttacksSourceController
-        | TriggerSubject::SimultaneousMatching => false,
+        | TriggerSubject::SimultaneousMatching
+        | TriggerSubject::TargetedPlayer => false,
     }
 }
 

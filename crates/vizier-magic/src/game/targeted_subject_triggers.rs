@@ -8,6 +8,7 @@ use vizier_content_magic::{
     SourceTapCondition, TriggerCapture, TriggerControllerScope, TriggerDefinition,
     TriggerEventKind, TriggerSubject,
 };
+use vizier_core::PlayerId;
 
 pub(super) fn collect(
     query: RulesQuery<'_>,
@@ -29,7 +30,10 @@ pub(super) fn collect(
             .ability_instances(source, &current.abilities, |ability| {
                 ability.trigger.as_ref().is_some_and(|trigger| {
                     trigger.event == TriggerEventKind::BecomesTarget
-                        && trigger.subject == TriggerSubject::Any
+                        && matches!(
+                            trigger.subject,
+                            TriggerSubject::Any | TriggerSubject::TargetedPlayer
+                        )
                 })
             })
             .map_err(|_| EngineFault::Characteristics)?
@@ -37,13 +41,25 @@ pub(super) fn collect(
             let Some(trigger) = &ability.trigger else {
                 continue;
             };
+            let of_players = trigger.subject == TriggerSubject::TargetedPlayer;
             if trigger.source_tap_condition != SourceTapCondition::Any
-                || trigger.controller_scope != TriggerControllerScope::Any
+                || !of_players && trigger.controller_scope != TriggerControllerScope::Any
                 || trigger.condition_program.is_some()
             {
                 return Err(EngineFault::TriggerConditionProgramUnhandled);
             }
             if !super::describes_cause(query, observed, source, controller, ability)? {
+                continue;
+            }
+            if of_players {
+                players(
+                    query,
+                    observed,
+                    (source, controller),
+                    ability,
+                    event,
+                    output,
+                )?;
                 continue;
             }
             let condition = trigger.observation_condition.as_ref();
@@ -114,6 +130,51 @@ pub(super) fn collect(
                 });
             }
         }
+    }
+    Ok(())
+}
+
+/// One trigger for each targeted player that the controller scope of the
+/// observer admits (rule 603.2). Work: one pass over the targeted players.
+fn players(
+    query: RulesQuery<'_>,
+    observed: &super::TargetingObservation,
+    (source, controller): (ObjectId, PlayerId),
+    ability: &vizier_content_magic::AbilityDefinition,
+    event: &CommittedEvent,
+    output: &mut Vec<ObservedTrigger>,
+) -> Result<(), EngineFault> {
+    let Some(trigger) = &ability.trigger else {
+        return Ok(());
+    };
+    for &player in &observed.players {
+        let admitted = match trigger.controller_scope {
+            TriggerControllerScope::Any => true,
+            TriggerControllerScope::SourceController => player == controller,
+            TriggerControllerScope::OpponentOfSourceController => {
+                query.players_are_opponents(controller, player)
+            }
+            TriggerControllerScope::AttachedController | TriggerControllerScope::ChosenPlayer => {
+                return Err(EngineFault::TriggerConditionProgramUnhandled);
+            }
+        };
+        if !admitted {
+            continue;
+        }
+        let mut captured = if stores_stack_object(trigger) {
+            vec![TypedValue::Object(ObjectReference::Live(observed.stack))]
+        } else {
+            Vec::new()
+        };
+        add_player(query, ability, observed.controller, &mut captured)?;
+        output.push(ObservedTrigger {
+            address: query.address(),
+            ability: ability.clone(),
+            source: ObjectReference::Live(source),
+            controller,
+            caused_by: event.sequence,
+            captured,
+        });
     }
     Ok(())
 }

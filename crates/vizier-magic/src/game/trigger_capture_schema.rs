@@ -697,6 +697,15 @@ fn matches_event(
                 matches!(values, [Object(_)])
             }
         }
+        // A player is no object: only a program that reads the spell or
+        // ability stores one.
+        TriggerEventKind::BecomesTarget if trigger.subject == TriggerSubject::TargetedPlayer => {
+            if trigger.captures.is_empty() {
+                values.is_empty()
+            } else {
+                matches!(values, [Object(_)])
+            }
+        }
         TriggerEventKind::MiracleRevealed
         | TriggerEventKind::BecomesPlotted
         | TriggerEventKind::SpellCopied

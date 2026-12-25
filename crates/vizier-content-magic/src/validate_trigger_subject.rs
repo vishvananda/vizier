@@ -47,6 +47,21 @@ pub(super) fn valid_trigger_subject(
     if let Some(valid) = grouping_subject(ability, trigger) {
         return valid;
     }
+    // A player who becomes a target: the controller scope names the player.
+    if trigger.subject == crate::TriggerSubject::TargetedPlayer {
+        return trigger.event == crate::TriggerEventKind::BecomesTarget
+            && trigger.additional_events.is_empty()
+            && matches!(
+                trigger.controller_scope,
+                crate::TriggerControllerScope::Any
+                    | crate::TriggerControllerScope::SourceController
+                    | crate::TriggerControllerScope::OpponentOfSourceController
+            )
+            && trigger.object_filter.is_none()
+            && !trigger.exclude_source
+            && (trigger.captures.is_empty()
+                || trigger.captures == [crate::TriggerCapture::ActivatedStackAbility]);
+    }
     if trigger.subject == crate::TriggerSubject::EnchantedCreatureCombatDamage {
         return trigger.event == crate::TriggerEventKind::Damage
             && trigger.additional_events.is_empty()

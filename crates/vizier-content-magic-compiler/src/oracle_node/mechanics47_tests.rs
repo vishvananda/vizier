@@ -36,3 +36,21 @@ fn a_choice_reads_the_filtered_union_of_two_card_piles() {
     );
     assert!(selects(&program.operations, SelectorKind::ObjectSetUnion));
 }
+
+#[test]
+fn a_player_observer_names_the_cause_that_an_observer_can_test() {
+    accepted(
+        "Creature",
+        "Whenever you become the target of a spell, you may untap this creature.",
+    );
+    // No observer reads the kind of an ability on the stack.
+    let refused = compile(
+        "Creature",
+        "Whenever you become the target of an activated ability, you may untap this creature.",
+    )
+    .expect_err("an activated ability");
+    assert!(
+        refused.contains("kind or source of the targeting ability"),
+        "{refused}"
+    );
+}

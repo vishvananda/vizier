@@ -17,6 +17,8 @@ pub(super) enum Role {
     TargetedSource,
     /// A described permanent became the target.
     TargetedPermanent,
+    /// A player became the target. No permanent is the subject.
+    TargetedPlayer,
     BlockingSource,
     StateSource,
     StateGroup,
@@ -58,7 +60,10 @@ impl Role {
 
     /// A spell or ability on the stack chose the target of this event.
     pub(super) fn observes_targeting(self) -> bool {
-        matches!(self, Self::TargetedSource | Self::TargetedPermanent)
+        matches!(
+            self,
+            Self::TargetedSource | Self::TargetedPermanent | Self::TargetedPlayer
+        )
     }
 
     /// These event subjects are the same incarnation as the ability source.
@@ -104,6 +109,15 @@ impl Role {
             && spec.additional_events == [E::SpellCopied]
         {
             return Self::CastOrCopiedSpell;
+        }
+        // A player or a permanent becomes a target: both events have the
+        // spell or ability that chose it.
+        let mut specs = std::iter::once(spec).chain(&trigger.alternatives);
+        if trigger.captures.is_none()
+            && specs.clone().all(|next| next.event == E::BecomesTarget)
+            && specs.any(|next| next.subject == S::TargetedPlayer)
+        {
+            return Self::TargetedPlayer;
         }
         if !trigger.alternatives.is_empty()
             || !spec.additional_events.is_empty()
@@ -152,6 +166,7 @@ impl Role {
             }
             (E::BecomesTarget, S::Source) => Self::TargetedSource,
             (E::BecomesTarget, S::Any) => Self::TargetedPermanent,
+            (E::BecomesTarget, S::TargetedPlayer) => Self::TargetedPlayer,
             (E::BecomesBlocking | E::BecomesBlocked, S::Source) => Self::BlockingSource,
             (E::SpellCast, S::Any) => Self::CastSpell,
             (E::SpellCast, S::Source) => Self::OwnCast,

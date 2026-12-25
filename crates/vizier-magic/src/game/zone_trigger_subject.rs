@@ -69,7 +69,8 @@ pub(super) fn matches(
         | TriggerSubject::SourceWithTwoOtherAttackers
         | TriggerSubject::AttacksAttachedPlayer
         | TriggerSubject::AttacksAttachedOrSourcePlayer
-        | TriggerSubject::PlayerAttacksSourceController => false,
+        | TriggerSubject::PlayerAttacksSourceController
+        | TriggerSubject::TargetedPlayer => false,
     }
 }
 
