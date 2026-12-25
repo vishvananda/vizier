@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.sets53.revoke_demise_small_card";
+case = "Revoke Demise is reduced only for a creature card with mana value three or less (small card)";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["601.2c", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 1, colorless: 2 };
+  card oracle "83f0b573-58a0-457d-80e5-6e0b690e5f4e" as $revoke { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $card; }
+}
+
+actions {
+  A cast $revoke targeting $card;
+}

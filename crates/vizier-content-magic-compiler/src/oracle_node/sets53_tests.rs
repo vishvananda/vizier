@@ -66,3 +66,15 @@ fn a_mandatory_cost_joins_a_modal_spell_and_a_buyback_spell() {
         "As an additional cost to cast this spell, sacrifice a creature.\nDraw a card.\nBuyback {2}",
     );
 }
+
+#[test]
+fn a_cost_reduction_can_read_a_target_that_is_a_spell_or_a_card() {
+    accepts(
+        "Instant",
+        "This spell costs {2} less to cast if it targets a blue spell.\nCounter target spell unless its controller pays {3}.",
+    );
+    accepts(
+        "Sorcery",
+        "This spell costs {2} less to cast if it targets a creature card with mana value 3 or less.\nReturn target creature card from your graveyard to the battlefield.",
+    );
+}
