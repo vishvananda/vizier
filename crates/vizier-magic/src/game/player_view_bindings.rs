@@ -732,6 +732,8 @@ fn offer_source_facts(
         .collect::<Vec<_>>();
     castable.extend(&command_casts);
     back_playable.extend(&command_casts);
+    // An ability that names the command zone is activated from there.
+    ability_sources.extend(&command_casts);
     for zone in &graph.zones {
         if graph.locations.regions.iter().any(|region| {
             region.handle == zone.location.region

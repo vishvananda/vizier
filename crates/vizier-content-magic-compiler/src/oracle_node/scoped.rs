@@ -145,6 +145,8 @@ pub fn lower_scoped(
         // from each zone that it can be in (rule 113.6), and command-zone
         // cost modifiers from cards in the command zone.
         zones
+    } else if zones.contains(&AbilityZone::Command) && super::command_zone::works(&zones, &inner) {
+        zones
     } else {
         if zones.iter().any(|zone| {
             matches!(

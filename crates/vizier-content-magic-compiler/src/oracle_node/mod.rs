@@ -1409,6 +1409,8 @@ mod zone_groups_tests;
 
 mod linked_payment;
 
+mod command_zone;
+
 #[cfg(test)]
 mod events49_tests;
 #[cfg(test)]

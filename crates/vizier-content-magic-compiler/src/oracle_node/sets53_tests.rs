@@ -140,3 +140,22 @@ fn an_affinity_for_a_described_permanent_counts_those_you_control() {
     accepts("Creature — Kraken", "Affinity for snow lands");
     accepts("Creature — Construct", "Affinity for artifact creatures");
 }
+
+#[test]
+fn an_ability_of_a_commander_works_from_the_command_zone() {
+    let creature = "Legendary Creature — Vampire Knight";
+    for text in [
+        "Whenever you cast another Vampire spell, if Node Probe is in the command zone or on \
+         the battlefield, create a 1/1 black Vampire creature token.",
+        "At the beginning of your upkeep, if Node Probe is in the command zone, you gain 2 life.",
+        "{1}{G}{W}{U}: Put Node Probe onto the battlefield from the command zone.",
+    ] {
+        accepts(creature, text);
+    }
+    // No read of a card in the command zone observes a gain of life.
+    refuses(
+        creature,
+        "Eminence — Whenever you gain life, if Node Probe is in the command zone or on the \
+         battlefield, draw a card.",
+    );
+}

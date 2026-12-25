@@ -2719,6 +2719,11 @@ pub(super) fn intervening(
     {
         return Ok(None);
     }
+    if let Some(program) = super::command_zone::intervening(condition)
+        && trigger.is_some()
+    {
+        return Ok(Some(program));
+    }
     if intervening_if::unique_greatest_life_exists(condition)
         && trigger.as_ref().is_some_and(|trigger| {
             trigger.spec.event == TriggerEventKind::StepOrPhase

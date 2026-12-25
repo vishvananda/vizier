@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.sets53.eminence_from_command_zone";
+case = "A commander in the command zone waits for a cast of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "command-zone"];
+covers = ["109.5", "113.6b", "603.2", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "41e2790d-49f5-4e98-b8d9-04179f47f13a" as $edgar { owner = A; zone = command; commander = A; }
+  card oracle "41e2790d-49f5-4e98-b8d9-04179f47f13a" as $exiled { owner = B; zone = exile; }
+  mana A = { black: 2 };
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $child { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $child;
+}

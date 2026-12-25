@@ -427,10 +427,11 @@ fn emblem_sources(
     query: RulesQuery<'_>,
     sources: &mut Vec<observation::TriggerSource>,
 ) -> Result<(), EngineFault> {
+    use super::step_sources::{command_source, command_zone, commanders};
     use vizier_content_magic::TriggerEventKind;
-    for id in super::step_sources::command_zone(query) {
-        let (controller, definition) = crate::game::variant_deck::command_source(query, id)
-            .ok_or(EngineFault::AbilityDefinition)?;
+    for id in command_zone(query).chain(commanders(query)) {
+        let (controller, definition) =
+            command_source(query, id).ok_or(EngineFault::AbilityDefinition)?;
         let abilities = query
             .pack
             .default_face(definition)
@@ -577,7 +578,7 @@ fn add_moved_player(
 
 fn emblem(query: RulesQuery<'_>, source: &ObjectReference) -> bool {
     matches!(source, ObjectReference::Live(id)
-        if crate::game::variant_deck::command_source(query, *id).is_some())
+        if super::step_sources::command_source(query, *id).is_some())
 }
 
 fn collect_catalog_triggers(

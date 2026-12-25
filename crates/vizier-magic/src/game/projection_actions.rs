@@ -394,6 +394,7 @@ impl MagicEngine {
             .chain(graveyard_sources)
             .chain(hand_sources)
             .chain(exile_sources)
+            .chain(super::super::commander_cast::castable_cards(self, viewer))
         {
             let span_derive = crate::state::profile::span("offers_abilities_derive");
             let Ok(current) = query.derive_shared(source) else {
