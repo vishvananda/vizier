@@ -119,7 +119,9 @@ pub(super) fn commits_before_the_read(operation: &Operation) -> bool {
 
 /// Whether every operation of this one, at any depth, satisfies the test.
 fn all_leaves(operation: &Operation, test: &dyn Fn(&Operation) -> bool) -> bool {
-    if let Operation::ForEach { operations, .. } = operation {
+    if let Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } =
+        operation
+    {
         return operations.iter().all(|inner| all_leaves(inner, test));
     }
     if let Operation::If {
@@ -153,6 +155,12 @@ fn keeps_the_record_read(operation: &Operation) -> bool {
                         | ProposalKind::LifeChange
                         | ProposalKind::Damage
                         | ProposalKind::Draw,
+                    ..
+                }
+                // A sacrifice and a discard of a hand move no card to or
+                // from exile.
+                | Operation::ApplyAction {
+                    kind: ActionKind::BatchSacrifice | ActionKind::DiscardHand,
                     ..
                 }
                 // These mark a card where it is.

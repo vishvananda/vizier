@@ -106,3 +106,19 @@ fn a_set_is_read_after_a_reveal_or_a_choice() {
          the game.",
     );
 }
+
+#[test]
+fn the_exile_record_is_read_after_the_instruction_before() {
+    assert_node(
+        "Artifact",
+        "{2}, {T}: Exile the top card of your library face down.\n{0}: Sacrifice this artifact. \
+         If you do, discard your hand, then put all cards exiled with this artifact into their \
+         owner's hand.",
+    );
+    assert_node(
+        "Enchantment",
+        "Whenever you cast your first instant or sorcery spell each turn, exile an instant or \
+         sorcery card at random from your graveyard. Then copy each card exiled with this \
+         enchantment. You may cast any number of the copies without paying their mana costs.",
+    );
+}
