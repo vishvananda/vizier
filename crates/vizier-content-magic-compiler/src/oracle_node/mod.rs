@@ -273,6 +273,8 @@ mod amass_result;
 mod ante_exchange_tests;
 pub(crate) mod aura_return;
 mod beam_me_up;
+#[cfg(test)]
+mod choices51_tests;
 mod chosen_matching;
 pub(crate) mod clash;
 mod cloak;

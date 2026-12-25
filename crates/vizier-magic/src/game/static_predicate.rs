@@ -152,6 +152,7 @@ pub(crate) fn respell_colors(
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::Shares { .. }
         | ObjectPredicate::KeywordFamily(_)
         | ObjectPredicate::AttackingPlayer { .. }

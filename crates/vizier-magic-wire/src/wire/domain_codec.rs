@@ -156,6 +156,26 @@ pub(crate) fn decode_basic_land_type_decision(value: wire::CardNameId) -> Option
         })
 }
 
+/// Sentinel range in `CardNameId` carrying `DeckCardType` without a proto change.
+const CARD_TYPE_DECISION_MARKER: u32 = u32::MAX - 32;
+
+pub(crate) fn encode_card_type_decision(
+    value: vizier_content_magic::DeckCardType,
+) -> wire::CardNameId {
+    wire::CardNameId {
+        value: CARD_TYPE_DECISION_MARKER + u32::from(value.tag() - 1),
+    }
+}
+
+pub(crate) fn decode_card_type_decision(
+    value: wire::CardNameId,
+) -> Option<vizier_content_magic::DeckCardType> {
+    let index = value.value.checked_sub(CARD_TYPE_DECISION_MARKER)?;
+    vizier_content_magic::DeckCardType::ALL
+        .get(usize::try_from(index).ok()?)
+        .copied()
+}
+
 dense_id_codec!(
     encode_supertype_id,
     decode_supertype_id,

@@ -1373,6 +1373,8 @@ pub enum DecisionKind {
     BasicLandType,
     CreatureType,
     LandType,
+    /// One of the nine card types of a deck (rules 205.2a and 300.1).
+    CardType,
     CounterKind,
     Branch,
     /// A player of the game, named by the chooser (rule 608.2d).

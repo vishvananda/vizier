@@ -323,6 +323,7 @@ fn token_quality_holds(
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::AttachedTo(_)
         | ObjectPredicate::KeywordFamily(_)
         | ObjectPredicate::AttackingPlayer { .. }
@@ -412,6 +413,7 @@ fn quality_holds(
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::AttachedTo(_)
         | ObjectPredicate::KeywordFamily(_)
         | ObjectPredicate::AttackingPlayer { .. }

@@ -358,6 +358,7 @@ pub(in crate::oracle_node) fn spell_quality(predicate: &ObjectPredicate) -> bool
         | ObjectPredicate::Blocking
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::AttachedTo(_)
         | ObjectPredicate::KeywordFamily(_)
         | ObjectPredicate::AttackingPlayer { .. }

@@ -734,6 +734,29 @@ impl RuntimeQueries for RulesQuery<'_> {
         })
     }
 
+    fn object_has_deck_card_type(
+        &self,
+        object: &ObjectReference,
+        kind: vizier_content_magic::DeckCardType,
+    ) -> Option<bool> {
+        let id = self
+            .pack
+            .catalog()
+            .registries
+            .card_types
+            .id_for(kind.oracle_name());
+        match object {
+            ObjectReference::Live(object) => {
+                let characteristics = self.current_characteristics_shared(*object).ok()?;
+                Some(id.is_some_and(|id| characteristics.type_line.card_types.contains(&id)))
+            }
+            ObjectReference::LastKnown(object) => {
+                let known = self.last_known(*object)?;
+                Some(id.is_some_and(|id| known.characteristics.type_line.card_types.contains(&id)))
+            }
+        }
+    }
+
     fn object_has_basic_land_type(
         &self,
         object: &ObjectReference,

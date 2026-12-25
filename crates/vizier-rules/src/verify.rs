@@ -1543,7 +1543,10 @@ const fn decision_result_type(kind: DecisionKind) -> ValueType {
         DecisionKind::ChooseOne => ValueType::Target,
         DecisionKind::ChooseMany => ValueType::TargetSet,
         DecisionKind::Order => ValueType::ObjectSet,
-        DecisionKind::Divide | DecisionKind::LandType | DecisionKind::Branch => ValueType::Int,
+        DecisionKind::Divide
+        | DecisionKind::LandType
+        | DecisionKind::CardType
+        | DecisionKind::Branch => ValueType::Int,
         DecisionKind::NameValue => ValueType::Definition,
         DecisionKind::NameCard => ValueType::CardName,
         DecisionKind::Color => ValueType::Color,

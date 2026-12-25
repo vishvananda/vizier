@@ -1110,6 +1110,7 @@ pub(super) fn branch(
         scope.chosen_color,
         scope.chosen_subtype,
         scope.chosen_basic_land,
+        scope.chosen_card_type,
         scope.listed_keywords.clone(),
         scope.chosen_parity,
     );
@@ -1130,6 +1131,7 @@ pub(super) fn branch(
             scope.chosen_color,
             scope.chosen_subtype,
             scope.chosen_basic_land,
+            scope.chosen_card_type,
             scope.listed_keywords,
             scope.chosen_parity,
         ) = chosen;

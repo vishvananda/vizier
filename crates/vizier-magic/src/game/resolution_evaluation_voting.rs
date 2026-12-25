@@ -350,6 +350,7 @@ pub(super) fn resume_value(
             | DecisionValue::CreatureType(_)
             | DecisionValue::CounterKind(_)
             | DecisionValue::LandType(_)
+            | DecisionValue::CardType(_)
             | DecisionValue::Player(_) => return Err(EngineFault::InvalidInFlightChoices),
         };
         cast(&mut evaluation, choice)?;

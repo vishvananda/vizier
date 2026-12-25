@@ -223,6 +223,8 @@ pub enum SelectorKind {
     EnergyAmountOptions,
     /// The amounts of life that the chooser can pay.
     LifeAmountOptions,
+    /// The card types allowed by a 9-bit `DeckCardType` mask input.
+    CardTypeOptions,
     /// The members of a set that are nearest the top of an ordered region,
     /// at most the count, from the top (rule 404.1). The work is linear in the
     /// size of the region.
@@ -335,6 +337,7 @@ impl SelectorKind {
             Self::OpponentChoiceOptions => 214,
             Self::EnergyAmountOptions => 249,
             Self::LifeAmountOptions => 250,
+            Self::CardTypeOptions => 243,
             Self::TopObjectsOfSetInRegion => 179,
             Self::ExcessDamageDealt => 198,
             Self::OwnersOfObjects => 202,
@@ -426,6 +429,7 @@ impl SelectorKind {
             214 => Some(Self::OpponentChoiceOptions),
             249 => Some(Self::EnergyAmountOptions),
             250 => Some(Self::LifeAmountOptions),
+            243 => Some(Self::CardTypeOptions),
             190 => Some(Self::ColorSubsetOptions),
             179 => Some(Self::TopObjectsOfSetInRegion),
             198 => Some(Self::ExcessDamageDealt),

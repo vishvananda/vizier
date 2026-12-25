@@ -904,6 +904,7 @@ pub(super) fn lasting(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::Token
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::CardName(_) => true,
         // A transform or a copy effect changes the other properties.
         ObjectPredicate::CardProperty(property) => matches!(

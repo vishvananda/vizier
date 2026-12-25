@@ -776,6 +776,10 @@ pub fn hash_predicate(hash: &mut CanonicalHasher, predicate: &crate::ObjectPredi
             hash.tag(51);
             hash.u32(u32::from(*input));
         }
+        ObjectPredicate::HasCardTypeInput(input) => {
+            hash.tag(90);
+            hash.u32(u32::from(*input));
+        }
         ObjectPredicate::ChosenBySource { kind, source } => {
             hash.tag(25);
             hash.tag(kind.tag());

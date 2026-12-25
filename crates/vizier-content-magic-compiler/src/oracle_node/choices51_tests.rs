@@ -1,0 +1,58 @@
+//! Node-lowering tests for resolution choices.
+
+use super::tests::audit;
+
+/// A resolution can choose a card type, a permanent type, or a listed subset
+/// of card types and read that answer in a later filter (rules 205.2a, 300.1,
+/// and 608.2d). A single listed type or a non-card-type option still refuses.
+#[test]
+fn card_type_choice_lowers_for_all_permanent_and_listed_domains() {
+    for (type_line, text) in [
+        (
+            "Instant",
+            "Choose a card type. Target opponent reveals their hand. This spell deals 3 damage to that player for each card of the chosen type revealed this way.",
+        ),
+        (
+            "Sorcery",
+            "Choose a permanent type. Return all cards of the chosen type from your graveyard to your hand.",
+        ),
+        (
+            "Instant",
+            "Choose artifact, creature, or land. Tap all untapped permanents of the chosen type target player controls, or untap all tapped permanents of that type that player controls.",
+        ),
+        (
+            "Sorcery",
+            "Choose creature or land. Reveal the top four cards of your library. Put all cards of the chosen type revealed this way into your hand and the rest into your graveyard.",
+        ),
+        (
+            "Instant",
+            "Choose a card type, then reveal the top four cards of your library. Put all cards of the chosen type revealed this way into your hand and the rest into your graveyard.",
+        ),
+    ] {
+        let abilities = audit(type_line, text);
+        let refusals: Vec<_> = abilities
+            .iter()
+            .flat_map(|ability| &ability.refusals)
+            .collect();
+        assert!(refusals.is_empty(), "{text}: {refusals:?}");
+    }
+    let text =
+        "Choose a card type. Return all cards of the chosen type from your graveyard to your hand.";
+    let abilities = audit("Sorcery", text);
+    assert!(
+        abilities.iter().all(|ability| ability.refusals.is_empty()),
+        "{text}: {abilities:?}"
+    );
+    // Protection from a chosen card type still needs a continuous-effect capture.
+    let refused = audit(
+        "Legendary Creature — Halfling Soldier",
+        "{T}: Another target creature you control gains protection from the card type of your choice until end of turn.",
+    );
+    assert!(
+        refused
+            .iter()
+            .flat_map(|ability| &ability.refusals)
+            .any(|refusal| format!("{refusal:?}").contains("card type chosen by a resolution")),
+        "{refused:?}"
+    );
+}

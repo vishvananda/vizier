@@ -100,6 +100,7 @@ pub(super) fn substitute_quality_color(
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::KeywordFamily(_)
         | ObjectPredicate::AttackingPlayer { .. }
         | ObjectPredicate::InSet { .. }

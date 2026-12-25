@@ -884,6 +884,7 @@ pub(super) fn last_known(
             | ObjectPredicate::ChosenBySource { .. }
             | ObjectPredicate::HasColorInput(_)
             | ObjectPredicate::HasCardNameInput(_)
+            | ObjectPredicate::HasCardTypeInput(_)
             | ObjectPredicate::AttachedTo(_)
             | ObjectPredicate::KeywordFamily(_)
             | ObjectPredicate::AttackingPlayer { .. }
@@ -1611,6 +1612,9 @@ fn chosen(
             }
             Read::CardName(register) => {
                 ObjectPredicate::HasCardNameInput(inputs.index(Input::Register(register)))
+            }
+            Read::CardType(register) => {
+                ObjectPredicate::HasCardTypeInput(inputs.index(Input::Register(register)))
             }
             Read::Entry(kind) => ObjectPredicate::ChosenBySource {
                 kind,
@@ -2494,6 +2498,7 @@ fn any(members: Vec<Option<ObjectPredicate>>) -> Option<ObjectPredicate> {
             | ObjectPredicate::HasColorInput(_)
             | ObjectPredicate::CardProperty(_)
             | ObjectPredicate::HasCardNameInput(_)
+            | ObjectPredicate::HasCardTypeInput(_)
             | ObjectPredicate::AttachedTo(_)
             | ObjectPredicate::KeywordFamily(_)
             | ObjectPredicate::AttackingPlayer { .. }

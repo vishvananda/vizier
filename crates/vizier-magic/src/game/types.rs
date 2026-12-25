@@ -359,6 +359,7 @@ impl PendingCardNameDecision {
                 | crate::state::DecisionValue::BasicLandType(_)
                 | crate::state::DecisionValue::CounterKind(_)
                 | crate::state::DecisionValue::LandType(_)
+                | crate::state::DecisionValue::CardType(_)
                 | crate::state::DecisionValue::Player(_)
                 | crate::state::DecisionValue::CreatureType(_) => None,
             })

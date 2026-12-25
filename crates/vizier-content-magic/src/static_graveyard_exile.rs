@@ -124,6 +124,7 @@ fn answered(predicate: &ObjectPredicate, from_battlefield: bool) -> bool {
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::AttachedTo(_)
         | ObjectPredicate::Shares { .. }
         | ObjectPredicate::KeywordFamily(_)

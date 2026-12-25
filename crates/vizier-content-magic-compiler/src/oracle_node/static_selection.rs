@@ -537,6 +537,7 @@ fn readable(
         ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::HasColorInput(_)
+        | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::Shares { .. }
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::InSet { .. }

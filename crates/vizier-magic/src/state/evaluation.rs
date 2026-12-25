@@ -919,6 +919,7 @@ pub enum DecisionValue {
     BasicLandType(vizier_content_magic::BasicLandType),
     CreatureType(vizier_content_magic::SubtypeId),
     LandType(vizier_content_magic::LandType),
+    CardType(vizier_content_magic::DeckCardType),
     CounterKind(super::CounterKindId),
     Player(PlayerId),
 }
@@ -934,6 +935,9 @@ impl DecisionValue {
             Self::BasicLandType(_) => vizier_rules::ScalarChoiceKind::BasicLandType,
             Self::CreatureType(_) => vizier_rules::ScalarChoiceKind::CreatureType,
             Self::LandType(_) => vizier_rules::ScalarChoiceKind::LandType,
+            Self::CardType(_) => vizier_rules::ScalarChoiceKind::CardTypeSubset(
+                vizier_content_magic::DeckCardType::ALL_MASK,
+            ),
             Self::CounterKind(_) => vizier_rules::ScalarChoiceKind::CounterKind,
             Self::Player(_) => vizier_rules::ScalarChoiceKind::Player,
         }
@@ -977,6 +981,11 @@ impl DecisionValue {
                 vizier_rules::ScalarChoiceKind::CreatureType
                     | vizier_rules::ScalarChoiceKind::CreatureTypeExceptWall
             ),
+            Self::CardType(kind) => matches!(
+                domain,
+                vizier_rules::ScalarChoiceKind::CardTypeSubset(mask)
+                    if mask & kind.bit() != 0
+            ),
             Self::Bool(_) | Self::BasicLandType(_) | Self::LandType(_) | Self::CounterKind(_) => {
                 self.domain() == domain
             }
@@ -1007,6 +1016,9 @@ impl DecisionValue {
             (Kind::LandType, EvaluationValue::Int(value)) => Self::LandType(
                 vizier_content_magic::LandType::from_tag((*value).try_into().ok()?)?,
             ),
+            (Kind::CardType, EvaluationValue::Int(value)) => Self::CardType(
+                vizier_content_magic::DeckCardType::from_runtime_tag(*value)?,
+            ),
             _ => return None,
         };
         Some(answer)
@@ -1021,6 +1033,7 @@ impl DecisionValue {
             Self::BasicLandType(value) => EvaluationValue::BasicLandType(value),
             Self::CreatureType(value) => EvaluationValue::CreatureType(value),
             Self::LandType(value) => EvaluationValue::Int(value.tag() as i64),
+            Self::CardType(value) => EvaluationValue::Int(value.tag() as i64),
             Self::CounterKind(value) => EvaluationValue::CounterKind(value),
             Self::Player(value) => EvaluationValue::Player(value),
         }

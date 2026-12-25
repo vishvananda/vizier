@@ -214,6 +214,7 @@ pub(super) fn on_a_card(atom: &ObjectPredicate) -> bool {
         | ObjectPredicate::ChosenBySource { .. }
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::HasBasicLandType
         // Every card has an owner (rule 108.3).
         | ObjectPredicate::OwnedBy(_)

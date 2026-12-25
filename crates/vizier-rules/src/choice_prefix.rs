@@ -1108,6 +1108,7 @@ const fn scalar(kind: DecisionKind) -> bool {
             | DecisionKind::BasicLandType
             | DecisionKind::CreatureType
             | DecisionKind::LandType
+            | DecisionKind::CardType
             | DecisionKind::CounterKind
             | DecisionKind::Branch
             | DecisionKind::Player

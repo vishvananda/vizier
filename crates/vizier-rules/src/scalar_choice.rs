@@ -40,6 +40,9 @@ pub enum ScalarChoiceKind {
     CardNameWithin(crate::NameRestriction),
     /// Any creature type but Wall, as the choice prints.
     CreatureTypeExceptWall,
+    /// One of the deck card types selected by the 9-bit mask (rules 205.2a and
+    /// 300.1).
+    CardTypeSubset(u16),
 }
 
 /// The fewest and the most instructions that one choice can offer.
@@ -49,6 +52,12 @@ const BRANCH_TAG: u8 = 16;
 /// The tag of a restricted name domain is this number plus the restriction.
 const NAME_WITHIN_TAG: u8 = 192;
 const CREATURE_TYPE_EXCEPT_WALL_TAG: u8 = 25;
+/// Compact tag for any `CardTypeSubset`; full mask travels in `wire_tag`.
+const CARD_TYPE_SUBSET_TAG: u8 = 26;
+/// Wire tag prefix carrying the 9-bit `DeckCardType` mask in the low bits.
+const CARD_TYPE_SUBSET_WIRE_BASE: u32 = 0x1000;
+/// Range of valid 9-bit `DeckCardType` masks (must be nonempty).
+pub const CARD_TYPE_SUBSET_MASKS: std::ops::RangeInclusive<u16> = 1..=0b1_1111_1111;
 /// A choice among some colors offers at least one and not all five.
 pub const COLOR_SUBSET_MASKS: std::ops::RangeInclusive<u8> = 1..=30;
 /// The tag of a color subset is this number plus its mask.
@@ -96,9 +105,53 @@ impl ScalarChoiceKind {
             Self::OtherPlayer => 15,
             Self::CardNameWithin(restriction) => NAME_WITHIN_TAG + restriction.index(),
             Self::CreatureTypeExceptWall => CREATURE_TYPE_EXCEPT_WALL_TAG,
+            Self::CardTypeSubset(_) => CARD_TYPE_SUBSET_TAG,
             Self::Branch(count) => BRANCH_TAG + count,
             Self::ColorSubset(mask) => COLOR_SUBSET_TAG + mask,
             Self::BranchSubset(mask) => BRANCH_SUBSET_TAG + mask,
+        }
+    }
+    /// Tag used on the wire, carrying the full mask for `CardTypeSubset`.
+    #[must_use]
+    pub const fn wire_tag(self) -> u32 {
+        match self {
+            Self::CardTypeSubset(mask) => CARD_TYPE_SUBSET_WIRE_BASE | mask as u32,
+            Self::VoteOption
+            | Self::CardName
+            | Self::Color
+            | Self::Boolean
+            | Self::BasicLandType
+            | Self::LandType
+            | Self::CreatureType
+            | Self::CounterKind
+            | Self::Branch(_)
+            | Self::ColorSubset(_)
+            | Self::BranchSubset(_)
+            | Self::Player
+            | Self::Opponent
+            | Self::EnergyAmount
+            | Self::LifeAmount
+            | Self::RandomPlayer
+            | Self::RandomOpponent
+            | Self::OtherPlayer
+            | Self::CardNameWithin(_)
+            | Self::CreatureTypeExceptWall => self.tag() as u32,
+        }
+    }
+    /// Decode a wire tag produced by [`Self::wire_tag`].
+    #[must_use]
+    pub const fn from_wire_tag(tag: u32) -> Option<Self> {
+        if tag >= CARD_TYPE_SUBSET_WIRE_BASE && tag <= CARD_TYPE_SUBSET_WIRE_BASE | 0b1_1111_1111 {
+            let mask = (tag & 0b1_1111_1111) as u16;
+            if mask == 0 {
+                None
+            } else {
+                Some(Self::CardTypeSubset(mask))
+            }
+        } else if tag <= u8::MAX as u32 {
+            Self::from_tag(tag as u8)
+        } else {
+            None
         }
     }
     #[must_use]
@@ -135,6 +188,7 @@ impl ScalarChoiceKind {
         match self {
             Self::VoteOption
             | Self::LandType
+            | Self::CardTypeSubset(_)
             | Self::Branch(_)
             | Self::BranchSubset(_)
             | Self::EnergyAmount
@@ -161,6 +215,7 @@ impl ScalarChoiceKind {
             Self::Boolean => DecisionKind::Boolean,
             Self::BasicLandType => DecisionKind::BasicLandType,
             Self::LandType => DecisionKind::LandType,
+            Self::CardTypeSubset(_) => DecisionKind::CardType,
             Self::CreatureType | Self::CreatureTypeExceptWall => DecisionKind::CreatureType,
             Self::CounterKind => DecisionKind::CounterKind,
             Self::Branch(_) | Self::BranchSubset(_) | Self::EnergyAmount | Self::LifeAmount => {

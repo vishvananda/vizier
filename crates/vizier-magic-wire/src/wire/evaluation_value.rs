@@ -30,9 +30,7 @@ pub(super) fn encode(value: &EvaluationValue) -> private::EvaluationValue {
             EvaluationValue::BasicLandType(value) => {
                 Kind::CardName(encode_basic_land_type_decision(*value))
             }
-            EvaluationValue::DecisionOptions(value) => {
-                Kind::DecisionOptions(u32::from(value.tag()))
-            }
+            EvaluationValue::DecisionOptions(value) => Kind::DecisionOptions(value.wire_tag()),
             EvaluationValue::CounterKind(value) => {
                 Kind::CounterKind(vizier_protocol::vizier::mtg::v2::CounterKindId {
                     value: value.0,
@@ -43,7 +41,7 @@ pub(super) fn encode(value: &EvaluationValue) -> private::EvaluationValue {
                     source: source.map(super::encode_object_id),
                 })
             }
-            EvaluationValue::PendingChoice(value) => Kind::PendingChoice(u32::from(value.tag())),
+            EvaluationValue::PendingChoice(value) => Kind::PendingChoice(value.wire_tag()),
             EvaluationValue::Bool(value) => Kind::Boolean(*value),
             EvaluationValue::Int(value) => Kind::Integer(*value),
             EvaluationValue::Player(value) => Kind::Player(encode_player(*value)),

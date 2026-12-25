@@ -25,6 +25,8 @@ pub(super) enum Read {
     Color(Register),
     /// The card name that this resolution chose.
     CardName(Register),
+    /// The deck card type that this resolution chose.
+    CardType(Register),
     /// The entry choice of the source, of this kind.
     Entry(EntryValueKind),
 }
@@ -85,6 +87,12 @@ pub(super) fn read(
             scope.chosen_name = Some(chosen);
             return Ok(Read::CardName(chosen));
         }
+    }
+    if matches!(kind, K::CardType | K::PermanentType)
+        && let Some(register) = scope.chosen_card_type
+    {
+        super::listed_choice::read(scope, register);
+        return Ok(Read::CardType(register));
     }
     let entry = match kind {
         K::Color => Some(EntryValueKind::Color),

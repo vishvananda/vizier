@@ -2,9 +2,9 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use super::{
-    WireError, WireErrorKind, decode_basic_land_type_decision, decode_color, decode_object_id,
-    decode_player, encode_basic_land_type_decision, encode_color, encode_object_id, encode_player,
-    required,
+    WireError, WireErrorKind, decode_basic_land_type_decision, decode_card_type_decision,
+    decode_color, decode_object_id, decode_player, encode_basic_land_type_decision,
+    encode_card_type_decision, encode_color, encode_object_id, encode_player, required,
 };
 use crate::PendingValueDecision;
 use crate::state::DecisionValue;
@@ -40,6 +40,7 @@ pub(super) fn encode(value: DecisionValue) -> wire::DecisionValue {
                 Kind::CardName(encode_basic_land_type_decision(value))
             }
             DecisionValue::LandType(value) => Kind::LandType(i32::from(value.tag())),
+            DecisionValue::CardType(value) => Kind::CardName(encode_card_type_decision(value)),
             DecisionValue::CounterKind(value) => {
                 Kind::CounterKind(wire::CounterKindId { value: value.0 })
             }
@@ -53,14 +54,14 @@ pub(super) fn decode(value: wire::DecisionValue) -> Result<DecisionValue, WireEr
         Kind::CardName(value) => match value.value {
             BOOLEAN_FALSE_CARD_NAME => DecisionValue::Bool(false),
             BOOLEAN_TRUE_CARD_NAME => DecisionValue::Bool(true),
-            _ => decode_basic_land_type_decision(value).map_or_else(
-                || {
+            _ => decode_basic_land_type_decision(value)
+                .map(DecisionValue::BasicLandType)
+                .or_else(|| decode_card_type_decision(value).map(DecisionValue::CardType))
+                .unwrap_or_else(|| {
                     DecisionValue::CardName(vizier_content_magic::CardNameId::from_index(
                         value.value,
                     ))
-                },
-                DecisionValue::BasicLandType,
-            ),
+                }),
         },
         Kind::CreatureType(value) => {
             DecisionValue::CreatureType(vizier_content_magic::SubtypeId::from_index(value.value))
@@ -85,9 +86,7 @@ pub(super) fn decode(value: wire::DecisionValue) -> Result<DecisionValue, WireEr
     })
 }
 pub(super) fn domain(tag: u32) -> Result<vizier_rules::ScalarChoiceKind, WireError> {
-    u8::try_from(tag)
-        .ok()
-        .and_then(vizier_rules::ScalarChoiceKind::from_tag)
+    vizier_rules::ScalarChoiceKind::from_wire_tag(tag)
         .ok_or_else(|| WireError::new(WireErrorKind::InvalidEnum, "choice.domain"))
 }
 pub(super) fn encode_pending(value: &PendingValueDecision) -> private::PendingValueDecision {
@@ -145,6 +144,7 @@ pub(super) fn encode_visible(value: &crate::VisibleValueDecision) -> wire::Typed
             Some(DecisionValue::Bool(_)) => "Choose one",
             Some(DecisionValue::BasicLandType(_)) => "Choose a basic land type",
             Some(DecisionValue::LandType(_)) => "Choose a land type",
+            Some(DecisionValue::CardType(_)) => "Choose a card type",
             Some(DecisionValue::CounterKind(_)) => "Choose a counter kind",
             Some(DecisionValue::Player(_)) => "Choose a player",
             Some(DecisionValue::Color(_)) => "Choose a color",

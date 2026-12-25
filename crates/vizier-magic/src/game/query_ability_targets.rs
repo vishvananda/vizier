@@ -565,6 +565,14 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::object_has_permanent_type(&self.query, object, permanent_type)
     }
 
+    fn object_has_deck_card_type(
+        &self,
+        object: &ObjectReference,
+        kind: vizier_content_magic::DeckCardType,
+    ) -> Option<bool> {
+        RuntimeQueries::object_has_deck_card_type(&self.query, object, kind)
+    }
+
     fn object_has_basic_land_type(
         &self,
         object: &ObjectReference,

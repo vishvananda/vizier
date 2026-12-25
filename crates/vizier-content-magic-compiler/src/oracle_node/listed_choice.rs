@@ -143,8 +143,25 @@ pub(super) fn bind(
             scope.chosen_parity = Some(ask_parity(scope));
             Ok(())
         }),
+        K::CardType | K::PermanentType => {
+            (scope.chosen_card_type.is_none()).then_some(())?;
+            let mask = card_type_mask(kind, &terms.options)?;
+            Some({
+                let maximum = u16::try_from(mask.count_ones()).expect("9-bit mask");
+                let input = scope.emitter.constant(i64::from(mask));
+                let answer = ask_from(
+                    scope,
+                    SelectorKind::CardTypeOptions,
+                    vec![input],
+                    DecisionKind::CardType,
+                    ValueType::Int,
+                    maximum,
+                );
+                scope.chosen_card_type = Some(answer);
+                Ok(())
+            })
+        }
         K::ColorOrColorless
-        | K::CardType
         | K::CardName
         | K::Number
         | K::Direction
@@ -156,7 +173,6 @@ pub(super) fn bind(
         | K::Recipient
         | K::Filter
         | K::Object
-        | K::PermanentType
         | K::NonbasicLandType
         | K::Letter
         | K::Action
@@ -164,6 +180,59 @@ pub(super) fn bind(
         | K::Name
         | K::MagicArtist => None,
     }
+}
+
+/// The 9-bit `DeckCardType` mask for a card-type or permanent-type choice.
+/// Returns `None` when any printed option is outside the nine deck types.
+fn card_type_mask(kind: ir::ValueKind, options: &[ir::Operand]) -> Option<u16> {
+    if options.is_empty() {
+        return match kind {
+            ir::ValueKind::CardType => Some(vizier_content_magic::DeckCardType::ALL_MASK),
+            ir::ValueKind::PermanentType => {
+                Some(vizier_content_magic::DeckCardType::PERMANENT_MASK)
+            }
+            ir::ValueKind::Color
+            | ir::ValueKind::ColorOrColorless
+            | ir::ValueKind::CreatureType
+            | ir::ValueKind::BasicLandType
+            | ir::ValueKind::CardName
+            | ir::ValueKind::Number
+            | ir::ValueKind::Parity
+            | ir::ValueKind::Direction
+            | ir::ValueKind::LandType
+            | ir::ValueKind::Word
+            | ir::ValueKind::Player
+            | ir::ValueKind::Ability
+            | ir::ValueKind::ColorWord
+            | ir::ValueKind::PlaneswalkerType
+            | ir::ValueKind::Recipient
+            | ir::ValueKind::Filter
+            | ir::ValueKind::Object
+            | ir::ValueKind::NonbasicLandType
+            | ir::ValueKind::Letter
+            | ir::ValueKind::Action
+            | ir::ValueKind::ColorAndCreatureType
+            | ir::ValueKind::Name
+            | ir::ValueKind::MagicArtist => None,
+        };
+    }
+    let mut mask = 0_u16;
+    for option in options {
+        let ir::Operand::Vocabulary { family, form } = option else {
+            return None;
+        };
+        if family != "CardType" {
+            return None;
+        }
+        let card_type = vizier_content_magic::DeckCardType::from_oracle_name(form)?;
+        if kind == ir::ValueKind::PermanentType
+            && vizier_content_magic::DeckCardType::PERMANENT_MASK & card_type.bit() == 0
+        {
+            return None;
+        }
+        mask |= card_type.bit();
+    }
+    (mask.count_ones() >= 2).then_some(mask)
 }
 
 /// Whether a color or a creature type is asked here and not ahead of the body,

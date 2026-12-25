@@ -141,6 +141,7 @@ fn target_supported(predicate: &ObjectPredicate, controllers: bool) -> bool {
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::AttachedTo(_)
         | ObjectPredicate::Shares { .. }
         | ObjectPredicate::KeywordFamily(_)
@@ -264,6 +265,7 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::HasCardTypeInput(_)
         // A spell is attached to nothing while it is cast.
         | ObjectPredicate::AttachedTo(_)
         | ObjectPredicate::KeywordFamily(_)

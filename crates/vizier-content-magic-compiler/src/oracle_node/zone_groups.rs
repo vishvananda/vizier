@@ -590,6 +590,7 @@ fn card_atom(atom: &ObjectPredicate) -> bool {
             | ObjectPredicate::Colors(_)
             | ObjectPredicate::Colorless
             | ObjectPredicate::HasColorInput(_)
+            | ObjectPredicate::HasCardTypeInput(_)
             | ObjectPredicate::CardName(_)
             | ObjectPredicate::KeywordFamily(_)
             | ObjectPredicate::Shares { .. }

@@ -309,6 +309,7 @@ pub fn hash_decision_kind(hash: &mut CanonicalHasher, value: DecisionKind) {
         DecisionKind::Branch => 13,
         DecisionKind::Player => 29,
         DecisionKind::PlayerAtRandom => 37,
+        DecisionKind::CardType => 38,
     });
 }
 

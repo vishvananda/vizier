@@ -206,6 +206,17 @@ pub(super) fn evaluate(
                 })
                 .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
         }
+        (SelectorKind::CardTypeOptions, [mask]) => {
+            u16::try_from(super::int_value(registers, mask.index)?)
+                .ok()
+                .filter(|mask| vizier_rules::CARD_TYPE_SUBSET_MASKS.contains(mask))
+                .map(|mask| {
+                    RuntimeValue::DecisionOptions(vizier_rules::ScalarChoiceKind::CardTypeSubset(
+                        mask,
+                    ))
+                })
+                .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
+        }
         (SelectorKind::PossibleBranchOptions, tests)
             if tests.len() <= usize::from(vizier_rules::MAXIMUM_POSSIBLE_BRANCHES) =>
         {

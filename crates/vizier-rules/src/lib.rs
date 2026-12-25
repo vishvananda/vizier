@@ -182,8 +182,8 @@ pub use ruleset::{
     RulesetIr, SemanticDescriptor, SemanticDescriptorIr, SemanticNamespace,
 };
 pub use scalar_choice::{
-    BRANCH_OPTIONS, BRANCH_SUBSET_MASKS, COLOR_SUBSET_MASKS, MAXIMUM_POSSIBLE_BRANCHES,
-    ScalarChoiceKind,
+    BRANCH_OPTIONS, BRANCH_SUBSET_MASKS, CARD_TYPE_SUBSET_MASKS, COLOR_SUBSET_MASKS,
+    MAXIMUM_POSSIBLE_BRANCHES, ScalarChoiceKind,
 };
 pub use simultaneous::simultaneous_proposal_kind;
 mod prohibition;

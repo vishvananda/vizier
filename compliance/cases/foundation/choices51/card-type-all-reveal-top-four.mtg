@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.choices51.card_type_all_reveal_top_four";
+case = "Vigean Intuition puts every card sharing the chosen card type from the top four cards into your hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "values", "persistence:choices51-card-type-all-reveal-top-four"];
+covers = ["205.2a", "608.2d", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0be157fa-b2d3-415e-acb0-173fd1603fde" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "d6911456-42cb-4b23-a560-dc98784530f5" as $inversion;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b;
+  }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $spell choice 0 = instant;
+}

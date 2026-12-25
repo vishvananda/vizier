@@ -155,9 +155,9 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
             (&[ValueType::TargetSet], ValueType::TargetSet)
         }
         SelectorKind::PlayersInTurnOrderFrom => (&[ValueType::Player], ValueType::PlayerSet),
-        SelectorKind::BranchOptions | SelectorKind::ColorSubsetOptions => {
-            (&[ValueType::Int], ValueType::DecisionOptionSet)
-        }
+        SelectorKind::BranchOptions
+        | SelectorKind::ColorSubsetOptions
+        | SelectorKind::CardTypeOptions => (&[ValueType::Int], ValueType::DecisionOptionSet),
         SelectorKind::PossibleBranchOptions
         | SelectorKind::PlayerChoiceOptions
         | SelectorKind::OpponentChoiceOptions

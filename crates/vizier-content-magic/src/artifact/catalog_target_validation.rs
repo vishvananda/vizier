@@ -200,7 +200,9 @@ pub(crate) fn validate_matching_predicate(
                 crate::GrantedKeyword::from_runtime_tag(*tag).is_some()
             }
             // A target predicate has no register of a chosen color.
-            ObjectPredicate::HasColorInput(_) | ObjectPredicate::HasCardNameInput(_) => false,
+            ObjectPredicate::HasColorInput(_)
+            | ObjectPredicate::HasCardNameInput(_)
+            | ObjectPredicate::HasCardTypeInput(_) => false,
             ObjectPredicate::Colors(mask) => mask & !0b1_1111 == 0,
             ObjectPredicate::All(_)
             | ObjectPredicate::Any(_)

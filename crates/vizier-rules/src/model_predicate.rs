@@ -754,6 +754,9 @@ pub enum ObjectPredicate {
     /// The object has the card name in this input, which the resolution
     /// chose (rules 201.2 and 608.2d).
     HasCardNameInput(u16),
+    /// The object has the deck card type in this input, which the resolution
+    /// chose (rules 205.2a and 608.2d).
+    HasCardTypeInput(u16),
     /// Mana from a source that satisfies the member was spent on the
     /// candidate (rules 106.3 and 601.2h). With `activation`, on the
     /// activated ability that is resolving, and no candidate is read
@@ -838,6 +841,7 @@ impl ObjectPredicate {
             | Self::HasBasicLandType
             | Self::CardProperty(_)
             | Self::HasCardNameInput(_)
+            | Self::HasCardTypeInput(_)
             | Self::Blocking => &[],
         }
     }
@@ -870,6 +874,7 @@ impl ObjectPredicate {
             Self::Shares { with, input, .. } => Some((*input, with.input_type())),
             Self::HasColorInput(input) => Some((*input, ValueType::Color)),
             Self::HasCardNameInput(input) => Some((*input, ValueType::CardName)),
+            Self::HasCardTypeInput(input) => Some((*input, ValueType::Int)),
             Self::Subtype(input) => Some((*input, ValueType::Subtype)),
             Self::InSet { input } => Some((*input, ValueType::ObjectSet)),
             Self::TargetsPlayer(

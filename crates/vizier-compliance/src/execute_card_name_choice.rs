@@ -63,6 +63,11 @@ impl Driver {
                 .find(|land_type| land_type.oracle_name().eq_ignore_ascii_case(name))
                 .map(vizier_magic::state::DecisionValue::LandType),
             (
+                Some(vizier_magic::state::DecisionValue::CardType(_)),
+                Some(proto::value::Kind::RuleKey(name)),
+            ) => vizier_content_magic::DeckCardType::from_oracle_name(name)
+                .map(vizier_magic::state::DecisionValue::CardType),
+            (
                 Some(vizier_magic::state::DecisionValue::CounterKind(_)),
                 Some(proto::value::Kind::RuleKey(name)),
             ) => crate::fixture::counter_kind(name)

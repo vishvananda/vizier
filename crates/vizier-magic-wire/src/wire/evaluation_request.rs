@@ -284,7 +284,7 @@ pub(super) fn encode(request: &EvaluationRequest) -> private::EvaluationRequest 
             EvaluationRequest::ValueChoice(request) => {
                 private::evaluation_request::Kind::ValueChoice(private::EvaluationValueChoice {
                     player: Some(encode_player(request.player)),
-                    domain: u32::from(request.domain.tag()),
+                    domain: request.domain.wire_tag(),
                     result: u32::from(request.result),
                     counter_source: request.counter_source.map(encode_object_id),
                 })

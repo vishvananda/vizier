@@ -115,6 +115,10 @@ pub fn encode_predicate<E: From<CodecError>>(
             encoder.u8(51);
             encoder.u16(*input);
         }
+        ObjectPredicate::HasCardTypeInput(input) => {
+            encoder.u8(90);
+            encoder.u16(*input);
+        }
         ObjectPredicate::AttachedTo(host) => {
             encoder.u8(27);
             encode_predicate(encoder, host)?;
@@ -364,6 +368,7 @@ fn decode_node<E: From<CodecError>>(
             )
         }
         51 => ObjectPredicate::HasCardNameInput(decoder.u16()?),
+        90 => ObjectPredicate::HasCardTypeInput(decoder.u16()?),
         27 => ObjectPredicate::AttachedTo(Box::new(decode_node(decoder, depth + 1, nodes)?)),
         28 => ObjectPredicate::Shares {
             quality: SharedQuality::Of(ObjectQuality::Name),

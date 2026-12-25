@@ -121,6 +121,13 @@ pub(super) fn scalar_prefix(
                     )?)
                 }
                 Some(EvaluationValue::Int(value))
+                    if matches!(domain, vizier_rules::ScalarChoiceKind::CardTypeSubset(_)) =>
+                {
+                    DecisionValue::CardType(vizier_content_magic::DeckCardType::from_runtime_tag(
+                        *value,
+                    )?)
+                }
+                Some(EvaluationValue::Int(value))
                     if matches!(
                         domain,
                         vizier_rules::ScalarChoiceKind::Branch(_)

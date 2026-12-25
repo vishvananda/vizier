@@ -105,6 +105,11 @@ pub(super) fn candidates(
             .into_iter()
             .map(DecisionValue::LandType)
             .collect(),
+        ScalarChoiceKind::CardTypeSubset(mask) => vizier_content_magic::DeckCardType::ALL
+            .into_iter()
+            .filter(|kind| mask & kind.bit() != 0)
+            .map(DecisionValue::CardType)
+            .collect(),
         ScalarChoiceKind::CreatureTypeExceptWall => {
             let wall = engine.pack.catalog().registries.subtypes.id_for("Wall");
             engine

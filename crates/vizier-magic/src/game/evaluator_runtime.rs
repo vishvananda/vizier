@@ -524,6 +524,13 @@ pub(in crate::game) trait RuntimeQueries {
         }
         Some(false)
     }
+    fn object_has_deck_card_type(
+        &self,
+        _object: &ObjectReference,
+        _kind: vizier_content_magic::DeckCardType,
+    ) -> Option<bool> {
+        None
+    }
     fn object_has_supertype(
         &self,
         _object: &ObjectReference,

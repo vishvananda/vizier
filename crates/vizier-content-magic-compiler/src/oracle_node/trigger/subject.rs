@@ -307,6 +307,7 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         ObjectPredicate::PairedWith(_) => Some("last known pairing"),
         ObjectPredicate::SameObject(_) => Some("identity of a departed permanent"),
         ObjectPredicate::HasColorInput(_) => Some("last known chosen color"),
+        ObjectPredicate::HasCardTypeInput(_) => Some("last known chosen card type"),
         ObjectPredicate::KeywordFamily(_) => Some("last known keyword family"),
         ObjectPredicate::NonManaActivatedAbility => Some("last known abilities"),
         ObjectPredicate::HasBasicLandType => Some("last known basic land types"),

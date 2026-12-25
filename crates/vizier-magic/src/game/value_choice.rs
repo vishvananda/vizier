@@ -78,6 +78,7 @@ pub(super) fn project(engine: &MagicEngine, viewer: PlayerId) -> Option<VisibleV
                 DecisionValue::BasicLandType(land_type) => land_type.oracle_name().to_owned(),
                 DecisionValue::CounterKind(id) => counter_name(*id),
                 DecisionValue::LandType(land_type) => land_type.oracle_name().to_owned(),
+                DecisionValue::CardType(card_type) => card_type.oracle_name().to_owned(),
                 DecisionValue::Player(player) => format!("Player {}", player.0),
             })
             .collect(),

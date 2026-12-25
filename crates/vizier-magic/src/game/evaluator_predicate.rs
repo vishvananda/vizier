@@ -730,6 +730,17 @@ impl Context<'_> {
                 };
                 self.has_quality(object, ChosenQuality::Color(color))?
             }
+            ObjectPredicate::HasCardTypeInput(input) => {
+                let PredicateInput::Int(tag) = self.input(*input)? else {
+                    return Err(missing());
+                };
+                let Some(kind) = vizier_content_magic::DeckCardType::from_runtime_tag(tag) else {
+                    return Err(missing());
+                };
+                queries
+                    .object_has_deck_card_type(object, kind)
+                    .ok_or_else(missing)?
+            }
             ObjectPredicate::AttachedTo(host) => match queries.attached_object(object) {
                 RuntimeLookup::Present(attached) => self.holds(&attached, host)?,
                 RuntimeLookup::Absent => false,

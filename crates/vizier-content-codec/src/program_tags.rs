@@ -60,6 +60,7 @@ pub(crate) const fn decision_tag(value: DecisionKind) -> u8 {
         DecisionKind::Branch => 13,
         DecisionKind::Player => 29,
         DecisionKind::PlayerAtRandom => 37,
+        DecisionKind::CardType => 38,
     }
 }
 
@@ -80,6 +81,7 @@ pub(crate) fn decode_decision(tag: u8) -> Result<DecisionKind, CodecError> {
         13 => DecisionKind::Branch,
         29 => DecisionKind::Player,
         37 => DecisionKind::PlayerAtRandom,
+        38 => DecisionKind::CardType,
         _ => return Err(unknown("decision_kind", tag)),
     })
 }

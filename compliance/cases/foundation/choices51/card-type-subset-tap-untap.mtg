@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.choices51.card_type_subset_tap_untap";
+case = "Turnabout offers artifact, creature, or land and taps only untapped permanents of the chosen type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "values", "persistence:choices51-card-type-subset-tap-untap"];
+covers = ["608.2d", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "715d0777-4d36-463b-9102-6bb6bb00b7e9" as $spell { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b;
+  }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $spell choice 0 = artifact;
+  A choose for $spell choice 0 = 1;
+}

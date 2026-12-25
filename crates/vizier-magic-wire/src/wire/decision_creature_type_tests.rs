@@ -38,6 +38,24 @@ pub(crate) fn creature_type_values_round_trip_without_losing_their_domain() {
         domain(25).unwrap(),
         vizier_rules::ScalarChoiceKind::CreatureTypeExceptWall
     );
+    assert!(domain(0x1000).is_err());
+    assert!(domain(0x1200).is_err());
+    for mask in [
+        vizier_content_magic::DeckCardType::ALL_MASK,
+        vizier_content_magic::DeckCardType::PERMANENT_MASK,
+        vizier_content_magic::DeckCardType::Creature.bit()
+            | vizier_content_magic::DeckCardType::Land.bit(),
+    ] {
+        let subset = vizier_rules::ScalarChoiceKind::CardTypeSubset(mask);
+        assert_eq!(domain(subset.wire_tag()).unwrap(), subset);
+    }
+    for kind in vizier_content_magic::DeckCardType::ALL {
+        let value = DecisionValue::CardType(kind);
+        assert_eq!(decode(encode(value)).unwrap(), value);
+        assert!(value.is_in(vizier_rules::ScalarChoiceKind::CardTypeSubset(
+            vizier_content_magic::DeckCardType::ALL_MASK
+        )));
+    }
     for gap in [16, 17, 26, 32, 63, 192] {
         assert!(domain(gap).is_err());
     }

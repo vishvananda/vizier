@@ -50,6 +50,7 @@ pub(super) fn plan(
                 | DecisionValue::Bool(_)
                 | DecisionValue::CounterKind(_)
                 | DecisionValue::LandType(_)
+                | DecisionValue::CardType(_)
                 | DecisionValue::Player(_) => {
                     return Err(EngineFault::InvalidResolutionEffect);
                 }

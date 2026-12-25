@@ -422,6 +422,7 @@ fn recorded(predicate: &ObjectPredicate, cast: bool) -> bool {
         // A recorded move keeps no card representation and no chosen name.
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::HasCardTypeInput(_)
         // A recorded move does not keep the host of an attachment.
         | ObjectPredicate::AttachedTo(_)
         // A recorded move does not keep a name, a keyword family or an attack.

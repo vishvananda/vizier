@@ -300,6 +300,9 @@ impl CanonicalEncode for super::EvaluationRequest {
                 hash.tag(5);
                 hash.u32(request.player.0);
                 hash.tag(request.domain.tag());
+                if let vizier_rules::ScalarChoiceKind::CardTypeSubset(mask) = request.domain {
+                    hash.u32(u32::from(mask));
+                }
                 hash.u32(u32::from(request.result));
                 if let Some(source) = request.counter_source {
                     hash.value(&source);
