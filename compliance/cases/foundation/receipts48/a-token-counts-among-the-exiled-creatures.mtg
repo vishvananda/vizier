@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.receipts48.a_token_counts_among_the_exiled_creatures";
+case = "Day of the Dragons makes a Dragon for each exiled creature, a token too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "records", "persistence:receipts48-a_token_counts_among_the_exiled_creatures"];
+covers = ["608.2c","111.7","607.2a"];
+
+state {
+  mana A = { red: 1, blue: 3, colorless: 5 };
+  card oracle "c4df259a-cdd4-420a-8e3d-7b69da5c9f6f" as $day { owner = A; zone = hand; }
+  card oracle "d0d2c45b-b6e3-4999-bdab-976e8f0d6617" as $alarm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = battlefield; controller = A; }
+}
+
+actions {
+  A cast $alarm;
+  A cast $day;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

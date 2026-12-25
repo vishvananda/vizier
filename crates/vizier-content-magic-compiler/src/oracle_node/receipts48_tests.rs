@@ -1,0 +1,67 @@
+//! A later instruction of a resolution reads what an earlier one of the same
+//! resolution did (rules 608.2c and 608.2h).
+
+use super::tests::{audit, probe_source};
+use crate::oracle_node::CompilePath;
+
+fn assert_node(type_line: &str, text: &str) {
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let (path, card) = compiler.compile_with_path(&probe_source(type_line, text), &rules);
+    assert_eq!(
+        path,
+        CompilePath::Node,
+        "{text}: {:?}",
+        audit(type_line, text)
+    );
+    let card = card.unwrap_or_else(|error| panic!("{text}: {error:?}"));
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    crate::build_catalog(vec![card], &linked)
+        .unwrap_or_else(|error| panic!("catalog {text}: {error:?}"));
+}
+
+fn assert_refused(type_line: &str, text: &str, gap: &str) {
+    let audits = audit(type_line, text);
+    assert!(format!("{audits:?}").contains(gap), "{text}: {audits:?}");
+}
+
+#[test]
+fn a_set_is_read_after_any_earlier_instruction() {
+    for (type_line, text) in [
+        (
+            "Enchantment",
+            "When this enchantment enters, distribute three +1/+1 counters among one, two, or \
+             three target creatures, then you gain life equal to the greatest toughness among \
+             creatures you control.",
+        ),
+        (
+            "Creature",
+            "At the beginning of combat on your turn, target creature you control gets +1/+0 \
+             until end of turn. Then that creature gains menace until end of turn if creatures \
+             you control have total power 8 or greater.",
+        ),
+        (
+            "Sorcery",
+            "This spell deals 2 damage to each opponent. Each opponent sacrifices a creature \
+             with the greatest power among creatures that player controls.",
+        ),
+        (
+            "Sorcery",
+            "Destroy all creatures target opponent controls. This spell deals damage to that \
+             player equal to their total power.",
+        ),
+    ] {
+        assert_node(type_line, text);
+    }
+}
+
+/// A mana ability resolves at once, without the instruction evaluator.
+#[test]
+fn a_mana_ability_does_not_read_a_set_after_an_effect() {
+    assert_refused(
+        "Creature",
+        "{T}: Creatures you control get +1/+1 until end of turn. Add an amount of {G} equal \
+         to the greatest power among creatures you control.",
+        "object test after an effect of a mana ability",
+    );
+}

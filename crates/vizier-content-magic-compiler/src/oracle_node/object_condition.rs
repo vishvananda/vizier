@@ -329,6 +329,17 @@ fn has_cursor(scope: &Scope) -> bool {
     )
 }
 
+/// Whether the instruction evaluator can make a later read current, by
+/// committing each earlier instruction first (rule 608.2c). `tests_resume`
+/// then refuses a resolution that cannot run through it.
+pub(super) fn read_by_cursor(scope: &Scope) -> bool {
+    let cursor = has_cursor(scope);
+    if cursor {
+        scope.emitter.read_through_cursor();
+    }
+    cursor
+}
+
 /// Whether a read at this instruction finds the object: the instruction
 /// evaluator resolves this body, and no earlier instruction moved the object.
 fn present(scope: &Scope, tested: Tested) -> bool {

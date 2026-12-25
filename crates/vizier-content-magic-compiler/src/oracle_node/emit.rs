@@ -106,6 +106,9 @@ pub struct Emitter {
     captures: Vec<CaptureSpec>,
     /// A rule reads all the damage that the resolving spell deals.
     reads_spell_damage: bool,
+    /// A read is of the current state only if the instruction evaluator
+    /// runs the program.
+    awaits_cursor: std::cell::Cell<bool>,
     /// Each operation that another one took the place of, with what took it,
     /// in the order of the changes.
     replaced: Vec<(Operation, Vec<Operation>)>,
@@ -782,6 +785,15 @@ impl Emitter {
     /// it sees the same game state.
     pub(super) const fn reads_only(&self) -> bool {
         self.read_only
+    }
+
+    /// Record a read that only the instruction evaluator makes current.
+    pub(super) fn read_through_cursor(&self) {
+        self.awaits_cursor.set(true);
+    }
+
+    pub(super) fn awaits_cursor(&self) -> bool {
+        self.awaits_cursor.get()
     }
 
     /// No earlier effect or enclosing block can invalidate an initial read.

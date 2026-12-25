@@ -1650,6 +1650,45 @@ fn set_follows(operations: &[Operation], mut changed: bool) -> bool {
     false
 }
 
+/// Whether a set of objects is read after an operation that can change it,
+/// other than a plain move, draw, counter change, life change or damage of the
+/// program itself before the read (rule 608.2c). The resolution already runs
+/// through the instruction evaluator for those. The evaluator commits each
+/// instruction before the next one reads the game. The work is linear in the
+/// program.
+#[must_use]
+pub fn reads_set_after_other_change(program: &Program) -> bool {
+    other_change_then_set(&program.operations, false, false)
+}
+
+fn other_change_then_set(operations: &[Operation], mut changed: bool, in_block: bool) -> bool {
+    for operation in operations {
+        let reads =
+            selects_objects(operation) || matches!(operation, Operation::AggregateObjects { .. });
+        if changed && reads
+            || blocks(operation)
+                .into_iter()
+                .any(|block| other_change_then_set(block, changed, true))
+        {
+            return true;
+        }
+        let routed = !in_block
+            && matches!(
+                operation,
+                Operation::ProposeEvent {
+                    kind: ProposalKind::ZoneMove
+                        | ProposalKind::CounterChange
+                        | ProposalKind::LifeChange
+                        | ProposalKind::Damage
+                        | ProposalKind::Draw,
+                    ..
+                } | Operation::ProposeEventWithResult { .. }
+            );
+        changed = changed || !routed && changes_reads(operation);
+    }
+    false
+}
+
 /// A target was chosen as the spell or ability was put on the stack, so its
 /// selection is not a later reading of the board.
 const fn selects_objects(operation: &Operation) -> bool {

@@ -71,6 +71,8 @@ fn selects_current_state(scope: &Scope) -> bool {
     scope.emitter.reading_initial_state()
         || scope.emitter.effects().all(leaves_region_reads)
         || scope.emitter.depth() == 0 && scope.emitter.effects().all(committed_by_cursor)
+        // Last, because it records that the program needs the evaluator.
+        || super::object_condition::read_by_cursor(scope)
 }
 
 /// Whether the resolution cursor commits this instruction before a later
@@ -229,17 +231,16 @@ pub(super) fn counters(
         }
         // The resolution stops before a counter read that follows a counter
         // change, so the selection before that read is current too.
-        if !selects_current_state(scope)
-            && !scope.emitter.effects().all(|operation| {
-                leaves_region_reads(operation)
-                    || matches!(
-                        operation,
-                        Operation::ProposeEvent {
-                            kind: vizier_rules::ProposalKind::CounterChange,
-                            ..
-                        }
-                    )
-            })
+        if !scope.emitter.effects().all(|operation| {
+            leaves_region_reads(operation)
+                || matches!(
+                    operation,
+                    Operation::ProposeEvent {
+                        kind: vizier_rules::ProposalKind::CounterChange,
+                        ..
+                    }
+                )
+        }) && !selects_current_state(scope)
         {
             return Err(lowering.refuse("ObjectSet", objects, READ_AFTER_INSTRUCTION));
         }

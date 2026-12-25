@@ -637,6 +637,7 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
         && (vizier_rules::choice_prefix::reads_number_after_change(program)
             || vizier_rules::choice_prefix::reads_fact_after_change(program)
             || vizier_rules::choice_prefix::selects_after_continuous_effect(program)
+            || vizier_rules::choice_prefix::reads_set_after_other_change(program)
             || vizier_rules::choice_prefix::reads_count_after_change(program))
     {
         return true;

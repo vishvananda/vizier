@@ -25,7 +25,8 @@ pub(super) fn lower(
     // No rule makes the cursor commit an earlier move for a selection alone,
     // so no instruction before this one may change what it selects.
     let unchanged = scope.emitter.reading_initial_state()
-        || scope.emitter.effects().all(aggregate::leaves_region_reads);
+        || scope.emitter.effects().all(aggregate::leaves_region_reads)
+        || super::object_condition::read_by_cursor(scope);
     if !fixed(noted) && !unchanged {
         return Err(lowering.refuse(
             "ObjectSet",

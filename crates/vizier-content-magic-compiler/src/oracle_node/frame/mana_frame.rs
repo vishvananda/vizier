@@ -256,6 +256,7 @@ pub(super) fn mana_program_kind(
     // A test of one object is read before the cost removes a counter.
     if (vizier_rules::choice_prefix::tests_after_effect(&tested)
         || vizier_rules::choice_prefix::reads_fact_after_change(&tested)
+        || vizier_rules::choice_prefix::reads_set_after_other_change(&tested)
         || activation.source_counter_cost.is_some()
             && vizier_rules::choice_prefix::tests_object(&tested))
         && body.targets.is_empty()

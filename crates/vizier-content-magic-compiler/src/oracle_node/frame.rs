@@ -2595,7 +2595,8 @@ fn lower_frame_once(
             || scope.number_choice.is_some()
             || scope.object_choice.is_some()
             || subgame.is_some();
-        resume::tests_resume(lowering, program, &resolution, separate)?;
+        let awaits = scope.emitter.awaits_cursor();
+        resume::tests_resume(lowering, program, &resolution, separate, awaits)?;
         let separate = separate || scope.controller_sacrifice.is_some();
         resume::random_discard_resumes(lowering, program, &resolution, separate)
     })?;
@@ -2888,7 +2889,7 @@ pub(super) fn admit_branches(
         false,
     )?;
     resume::payments_resume(lowering, body, program, false)?;
-    resume::tests_resume(lowering, body, program, false)?;
+    resume::tests_resume(lowering, body, program, false, false)?;
     resume::random_discard_resumes(lowering, body, program, false)
 }
 

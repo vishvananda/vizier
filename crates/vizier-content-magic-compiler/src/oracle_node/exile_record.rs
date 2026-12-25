@@ -311,7 +311,9 @@ fn members(
     }
     // The read takes the record as the earlier instructions left it. Another
     // earlier instruction is not committed before the read.
-    if !scope.emitter.effects().all(keeps_the_record_read) {
+    if !scope.emitter.effects().all(keeps_the_record_read)
+        && !super::object_condition::read_by_cursor(scope)
+    {
         return Err(lowering.refuse(
             "ObjectSet",
             set,

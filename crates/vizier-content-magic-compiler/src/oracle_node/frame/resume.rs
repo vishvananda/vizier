@@ -555,17 +555,21 @@ pub(super) fn tests_resume(
     body: &ir::Program,
     program: &Program,
     separate: bool,
+    awaits_cursor: bool,
 ) -> Lowered<()> {
     let batch = vizier_rules::choice_prefix::batch_among_effects(program);
     if !(batch
         || vizier_rules::choice_prefix::tests_after_effect(program)
-        || vizier_rules::choice_prefix::reads_fact_after_change(program))
+        || vizier_rules::choice_prefix::reads_fact_after_change(program)
+        || awaits_cursor)
         || !separate && !action_kinds(program).into_iter().any(takes_every_effect)
     {
         return Ok(());
     }
     let gap = if batch {
         "one batch of several players beside another procedure"
+    } else if awaits_cursor {
+        "set read after an effect beside another procedure"
     } else {
         "object test after an effect beside another procedure"
     };

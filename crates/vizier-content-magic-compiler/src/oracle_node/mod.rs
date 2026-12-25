@@ -515,6 +515,8 @@ mod reads_tests;
 mod reattach;
 mod receipt;
 mod receipt_value;
+#[cfg(test)]
+mod receipts48_tests;
 mod recorded_moves;
 #[cfg(test)]
 mod recorded_selection_tests;
