@@ -466,6 +466,8 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "Creatures you control with X have ..." and "as long as ...": one case in which the creature or the player does not have X, and the effect is missing.
 - `C2-point pN:effect` for a trigger with a target, although your case proves it: cast with `hold` and write the passes. Without `hold` the copy without the effect settles
   earlier, and the passes after it run into combat, so the control has no answer.
+- **A number that the text counts must differ from the simpler number that an engine could use instead.** "The number of opponents being attacked": attack one of two opponents, because with every opponent attacked "the number of opponents"
+  passes too. "Creatures you control": give the opponent another number of creatures. "Differently named lands": control two lands with one name.
 - A coin flip that a player calls ("flip a coin", "if you win the flip") asks for the call first: `A choose for $card choice 0 = true;`. Without this line the run ends with `decision_pending`. This is no reason to park.
 - A die roll, a coin flip or a choice at random: write `seed = 1;` in the header, above `covers`, and fix the facts of each row of the table by the rules. Then
   `./scn seeds CASE` tries 3,000 seeds in a few seconds and names up to three that give your facts, also in the copies of `scn check`. Write one of them into the
