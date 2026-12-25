@@ -522,6 +522,17 @@ pub(super) fn discard(
             NodeCapability::Engine("group discard beside another instruction"),
         ));
     }
+    if super::super::targeted_players::is_group(scope, players)
+        && !random
+        && let ir::Expr::Constant(n) = amount
+        && let Some(count) = u16::try_from(*n)
+            .ok()
+            .filter(|count| (1..=MAXIMUM_BOUNDED_ITEMS).contains(count))
+    {
+        return lowering.field("players", |lowering| {
+            super::super::targeted_players::discard(lowering, scope, players, count)
+        });
+    }
     // Beside other instructions, or among other players than the group
     // procedure serves, the same rule is one joint choice and then one
     // discard of each chosen card. The frame admits only a sequence that the

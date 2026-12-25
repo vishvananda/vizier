@@ -495,6 +495,15 @@ fn region(
             })?;
             Ok((region, Owners::Several, Some((player, OwnerTest::Opponent))))
         }
+        // The graveyards of several target players.
+        Some(set @ ir::PlayerSet::Targets(..))
+            if cards == Zone::Graveyard && super::targeted_players::is_group(scope, set) =>
+        {
+            let players = lowering.field("players", |lowering| {
+                super::targeted_players::gather(lowering, scope, set)
+            })?;
+            Ok((Region::GraveyardsOf(players), Owners::Several, None))
+        }
         Some(set @ (ir::PlayerSet::One(..) | ir::PlayerSet::Targets(..))) => {
             let owner = lowering.field("players", |lowering| {
                 players::lower_single_player(lowering, scope, set)

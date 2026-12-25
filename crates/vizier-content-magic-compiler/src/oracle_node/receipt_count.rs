@@ -14,6 +14,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::mtg_types::CardType;
 use vizier_rules::{
     ActionKind, Capability, CaptureKind, CaptureSpec, MAXIMUM_BOUNDED_ITEMS, Operation,
     ProposalKind, QueryKind, RegionKind, Register, SelectorKind, ValueType,
@@ -297,12 +298,49 @@ fn count_reached(
         return Some(Ok(number));
     };
     let set = reached_set(scope, named.result, zone)?;
+    // The node of "creature card" is the node of the type alone, and a token
+    // is no card (rule 111.6). Only a move of cards is counted by a filter.
+    if zone == RegionKind::Exile && describes_only(filter) && !moves_only_cards(scope, named.result)
+    {
+        return Some(Err(lowering.refuse(
+            "ObjectFilter",
+            filter,
+            NodeCapability::Engine("number of the cards among exiled permanents"),
+        )));
+    }
     Some(filtered(
         lowering,
         scope,
         Some(Members::LastKnown(set)),
         filter,
     ))
+}
+
+/// Whether the filter says only what an object is, as "creature card" reads.
+/// A filter that names a controller or leaves out tokens reads permanents.
+fn describes_only(filter: &ir::ObjectFilter) -> bool {
+    if let ir::ObjectFilter::AllOf(parts) | ir::ObjectFilter::AnyOf(parts) = filter {
+        return parts.iter().all(describes_only);
+    }
+    // No permanent is an instant or a sorcery, so those count only cards.
+    if let ir::ObjectFilter::CardType(card_type) = filter {
+        return !matches!(card_type, CardType::Instant | CardType::Sorcery);
+    }
+    matches!(
+        filter,
+        ir::ObjectFilter::Supertype(..)
+            | ir::ObjectFilter::Subtype(..)
+            | ir::ObjectFilter::Color(..)
+            | ir::ObjectFilter::Colorless
+    )
+}
+
+/// Whether the move of `result` can take no permanent.
+fn moves_only_cards(scope: &Scope, result: u32) -> bool {
+    matches!(
+        scope.receipts.get(&result).map(|receipt| &receipt.did),
+        Some(Did::Move { cards: true, .. })
+    )
 }
 
 /// The objects that the instruction of `result` took to `zone`, as they last

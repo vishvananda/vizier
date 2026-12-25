@@ -594,6 +594,7 @@ mod target_chooser;
 mod target_count_gap;
 mod target_division;
 mod target_groups;
+mod targeted_players;
 mod target_player;
 mod target_relations;
 pub(crate) mod targets;

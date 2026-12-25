@@ -278,3 +278,18 @@ fn each_opponent_faces_a_villainous_choice_in_turn() {
     let error = compile("Creature", text).expect_err(text);
     assert!(error.contains("decision inside a player loop"), "{error}");
 }
+
+/// Any number of target players act on their own cards together (rules 101.4
+/// and 608.2b).
+#[test]
+fn a_group_of_target_players_discards_and_loses_graveyards() {
+    for text in [
+        "When this creature enters, any number of target players each discard a card.",
+        "When this creature enters, exile any number of target players' graveyards.",
+    ] {
+        compile("Creature", text).unwrap();
+    }
+    let text = "When this creature enters, any number of target players each discard a number of cards equal to the greatest mana value among permanents you control.";
+    let error = compile("Creature", text).expect_err("the number is read at resolution");
+    assert!(error.contains("group of targets"), "{error}");
+}

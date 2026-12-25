@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.acts34.each_target_player_of_a_group_discards_together";
+case = "Each targeted player chooses in turn order, then all chosen cards are discarded";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34", "multiplayer", "persistence:acts34-target-group-discard"];
+covers = ["101.4", "115.1", "608.2b", "701.9a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 1 };
+  card oracle "3d2bd4f6-174d-411a-b930-9161aeefd33a" as $tiny { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $a1 { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b1 { owner = B; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b2 { owner = B; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $c1 { owner = C; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $c2 { owner = C; zone = hand; }
+}
+
+actions {
+  A cast $tiny;
+  A choose for $tiny choice 0 = [B, C];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B choose for $tiny choice 0 = [$b2];
+  checkpoint;
+  C choose for $tiny choice 0 = [$c1];
+}
