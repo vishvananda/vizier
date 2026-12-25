@@ -269,8 +269,11 @@ pub(super) fn lower(
     if !child.continuous_grants.is_empty() && !scope.continuous_grants.is_empty() {
         return Err(refuse(lowering, operation, "grants of both abilities"));
     }
-    let (mut numbers, counts) = lifted
-        .map(|lifting| (lifting.numbers, lifting.counts))
+    let (mut numbers, counts, reads_object) = lifted
+        .map(|lifting| {
+            let reads_object = lifting.reads_object();
+            (lifting.numbers, lifting.counts, reads_object)
+        })
         .unwrap_or_default();
     for number in &mut numbers {
         if let Lifted::Count(place) = *number {
@@ -294,9 +297,45 @@ pub(super) fn lower(
     {
         return Err(refuse(lowering, operation, "value of the first ability"));
     }
-    let reads = numbers
-        .iter()
-        .any(|number| matches!(number, Lifted::Object(_)));
+    let mut child = child;
+    if reads_object {
+        if child.observed_permanent == Some(ObservedPermanent::Inherited)
+            || child.event_player.is_some()
+        {
+            return Err(refuse(
+                lowering,
+                operation,
+                "object of the first ability beside an event capture",
+            ));
+        }
+        let object_params = child
+            .program
+            .parameters
+            .iter()
+            .filter(|parameter| parameter.value_type == ValueType::Object)
+            .count();
+        if object_params != 1 {
+            return Err(refuse(
+                lowering,
+                operation,
+                "object of the first ability beside another object parameter",
+            ));
+        }
+        // Trigger captures precede announced targets in the runtime input list.
+        if let Some(index) = child
+            .program
+            .parameters
+            .iter()
+            .position(|parameter| parameter.value_type == ValueType::Object)
+        {
+            let param = child.program.parameters.remove(index);
+            child.program.parameters.insert(0, param);
+        }
+    }
+    let reads = reads_object
+        || numbers
+            .iter()
+            .any(|number| matches!(number, Lifted::Object(_)));
     // The creator captures the X that the child read.
     let x = if numbers.iter().any(|number| matches!(number, Lifted::X)) {
         let Some(x) = scope.announced_x() else {
@@ -321,8 +360,12 @@ pub(super) fn lower(
     if reads && object.is_none() {
         return Err(refuse(lowering, operation, "value of the first ability"));
     }
-    // The creator captures the object of its event that the child read.
-    let event = if child.observed_permanent == Some(ObservedPermanent::Inherited) {
+    // The creator captures the object of its event or receipt that the child read.
+    let event = if reads_object {
+        let set =
+            object.ok_or_else(|| refuse(lowering, operation, "value of the first ability"))?;
+        Some(object_refs::sole(scope, set))
+    } else if child.observed_permanent == Some(ObservedPermanent::Inherited) {
         let subject = object_refs::known(lowering, scope, &ir::ObjectRef::EventSubject)?;
         Some(object_refs::object_of(scope, subject))
     } else {

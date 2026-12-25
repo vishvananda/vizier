@@ -40,6 +40,8 @@ pub(super) struct Lifting {
     paid_x: Option<u32>,
     /// The payments whose paid amounts the ability can read.
     paid: Vec<(u32, Register)>,
+    /// The one object of the receipt, when the reflexive body acts on it.
+    object: Option<Register>,
     pub(super) numbers: Vec<Lifted>,
     pub(super) counts: Vec<ir::Expr>,
 }
@@ -54,10 +56,41 @@ impl Lifting {
             result,
             paid_x,
             paid,
+            object: None,
             numbers: Vec::new(),
             counts: Vec::new(),
         }
     }
+
+    pub(super) fn reads_object(&self) -> bool {
+        self.object.is_some()
+    }
+}
+
+/// The parameter for `object`, if it names the receipt's arrived object.
+/// Repeated references in one reflexive body share the same parameter.
+pub(super) fn object(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    object: &ir::ObjectRef,
+) -> Option<Register> {
+    let lifting = lowering.lifting.as_mut()?;
+    let result = lifting.result?;
+    if !matches!(
+        object,
+        ir::ObjectRef::Result {
+            phase: ir::ObjectPhase::After,
+            ..
+        } | ir::ObjectRef::Query { .. }
+    ) || !names_receipt(object, result)
+    {
+        return None;
+    }
+    Some(
+        *lifting
+            .object
+            .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object)),
+    )
 }
 
 /// The parameter for `expr`, if it is a number of the receipt's object.

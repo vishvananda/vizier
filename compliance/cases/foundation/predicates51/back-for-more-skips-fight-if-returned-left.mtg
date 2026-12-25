@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.predicates51.back_for_more_skips_fight_if_returned_left";
+case = "If the creature returned by Back for More leaves the battlefield before the reflexive trigger resolves, the targeted creature takes no damage and stays on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "predicates"];
+covers = ["400.7", "603.12", "701.14b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "670df8be-21cd-49d8-92e3-d7cc38b256d6" as $bfm { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top {
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $lib_a; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $lib_b; }
+}
+
+actions {
+  A cast $bfm targeting $giant;
+  A choose for $bfm choice 0 = [$bears];
+  A cast $bolt targeting $giant hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

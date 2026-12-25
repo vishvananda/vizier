@@ -35,6 +35,9 @@ pub fn lower_object(
     if let Some(captured) = scheduled(scope, object) {
         return Ok(captured);
     }
+    if let Some(receipt) = super::receipt_value::object(lowering, scope, object) {
+        return Ok(as_target(scope, receipt));
+    }
     if let Some(item) = visited_object(scope, object) {
         return Ok(as_target(scope, item));
     }

@@ -403,3 +403,24 @@ fn object_test_reads_the_top_card_of_a_graveyard_at_initial_state() {
         "unexpected refusal: {refused}"
     );
 }
+
+#[test]
+fn reflexive_trigger_reads_the_arrived_object_of_its_receipt() {
+    assert_node(
+        "Instant",
+        "Return target creature card from your graveyard to the battlefield. When you do, it \
+         fights up to one target creature you don't control.",
+    );
+    let refused = format!(
+        "{:?}",
+        audit(
+            "Instant",
+            "Return up to two target creature cards from your graveyard to the battlefield. When \
+             you do, it fights up to one target creature you don't control.",
+        )
+    );
+    assert!(
+        refused.contains("reflexive trigger beside several targets"),
+        "unexpected refusal: {refused}"
+    );
+}
