@@ -993,7 +993,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:record of devoured creatures]",
+          "ability_clause": "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:devoured permanents of one kind only]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1063,7 +1063,7 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:record of devoured creatures]",
+      "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:devoured permanents of one kind only]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1153,7 +1153,7 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:record of devoured creatures]",
+        "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount.multiply[{number}] [engine:devoured permanents of one kind only]",
         "objectfilter::state at abilities[{number}].condition.filter [engine:object history]"
       ],
       "likely_primitives": [],

@@ -8,8 +8,8 @@
   },
   "card_count": 242,
   "status_counts": {
-    "parsed": 224,
-    "unsupported": 18
+    "parsed": 225,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -907,22 +907,9 @@
     {
       "name": "Katara's Reversal",
       "oracle_id": "83ccbcb1-7cf0-41a0-8abd-18f4bc647b5f",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:one action on a group of announced targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Katara, Heroic Healer",
@@ -2281,37 +2268,6 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:one action on a group of announced targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Katara's Reversal",
-          "oracle_id": "83ccbcb1-7cf0-41a0-8abd-18f4bc647b5f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Katara's Reversal",
-          "oracle_id": "83ccbcb1-7cf0-41a0-8abd-18f4bc647b5f"
-        }
-      ]
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
       "semantic_fragments": [
         "ability:activated"
@@ -2338,7 +2294,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -2366,7 +2322,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::additionallandplays at abilities[{number}].changes[{number}] [engine:land plays of another player or a variable number]",
       "semantic_fragments": [
@@ -2394,7 +2350,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::waterbend at abilities[{number}].ability [engine:a waterbend amount that x fixes]",
       "semantic_fragments": [
@@ -2417,7 +2373,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:x targets beside other targets or costs]",
       "semantic_fragments": [
@@ -2443,7 +2399,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:attacking entry after another decision]",
       "semantic_fragments": [
@@ -2466,7 +2422,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2492,7 +2448,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2518,7 +2474,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -2544,7 +2500,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -2567,7 +2523,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2746,22 +2702,16 @@
         "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:x targets beside other targets or costs]",
         "objectfilter::inset at abilities[{number}].announcement.targets[{number}].filter [engine:comparison with a set of an announcement or a rule]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:one action on a group of announced targets]",
         "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 2,
-      "score": 2305,
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
+      "score": 1204,
       "blocked_cards": [
-        {
-          "name": "Katara's Reversal",
-          "oracle_id": "83ccbcb1-7cf0-41a0-8abd-18f4bc647b5f",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Nyla, Shirshu Sleuth",
           "oracle_id": "3492cee8-b854-449a-ada4-a4e8a4333d87",
@@ -2774,10 +2724,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Katara's Reversal",
-          "oracle_id": "83ccbcb1-7cf0-41a0-8abd-18f4bc647b5f"
-        },
         {
           "name": "Nyla, Shirshu Sleuth",
           "oracle_id": "3492cee8-b854-449a-ada4-a4e8a4333d87"

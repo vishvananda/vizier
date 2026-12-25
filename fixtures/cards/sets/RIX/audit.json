@@ -269,7 +269,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::tokens at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of token creation]",
+          "ability_clause": "eventchange::setcontroller at abilities[{number}].body.instructions[{number}].operation.event [engine:this change of a token creation]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1653,6 +1653,34 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "eventchange::setcontroller at abilities[{number}].body.instructions[{number}].operation.event [engine:this change of a token creation]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Crafty Cutpurse",
+          "oracle_id": "2ef53e18-0baf-4eee-b671-4c19b464cbfb"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Crafty Cutpurse",
+          "oracle_id": "2ef53e18-0baf-4eee-b671-4c19b464cbfb"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:exploration of a departed permanent]",
       "semantic_fragments": [
         "ability:activated"
@@ -1679,7 +1707,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -1712,7 +1740,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
       "semantic_fragments": [
@@ -1747,7 +1775,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].changes[{number}].losesability [engine:removal of a keyword family or of an unmarked keyword]",
       "semantic_fragments": [
@@ -1775,7 +1803,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:this effect on an object]",
       "semantic_fragments": [
@@ -1803,7 +1831,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].announcement.modes.options[{number}].body [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -1827,34 +1855,6 @@
         {
           "name": "Mastermind's Acquisition",
           "oracle_id": "6aec5b1f-cea6-4ec3-9759-e4544da8c52b"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::tokens at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of token creation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Crafty Cutpurse",
-          "oracle_id": "2ef53e18-0baf-4eee-b671-4c19b464cbfb"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Crafty Cutpurse",
-          "oracle_id": "2ef53e18-0baf-4eee-b671-4c19b464cbfb"
         }
       ]
     },
@@ -1965,14 +1965,14 @@
       "ability_clauses": [
         "costpart::playeraction at abilities[{number}].cost.parts[{number}] [engine:a cost part that a player performs]",
         "costpart::reveal at abilities[{number}].ability.cost.parts[{number}] [engine:a reveal cost part beyond forecast]",
+        "eventchange::setcontroller at abilities[{number}].body.instructions[{number}].operation.event [engine:this change of a token creation]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:exploration of a departed permanent]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "operand::term at abilities[{number}].changes[{number}].losesability [engine:removal of a keyword family or of an unmarked keyword]",
         "operation::changespell at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:this effect on an object]",
         "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
-        "program at abilities[{number}].announcement.modes.options[{number}].body [engine:decision within a sequence]",
-        "replacementevent::tokens at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of token creation]"
+        "program at abilities[{number}].announcement.modes.options[{number}].body [engine:decision within a sequence]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",

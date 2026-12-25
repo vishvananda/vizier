@@ -8,8 +8,8 @@
   },
   "card_count": 306,
   "status_counts": {
-    "parsed": 273,
-    "unsupported": 33
+    "parsed": 274,
+    "unsupported": 32
   },
   "cards": [
     {
@@ -241,19 +241,9 @@
     {
       "name": "Breena, the Demagogue",
       "oracle_id": "d11e627b-8a48-411d-a261-2c9a02a758ba",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::eventotherplayer at abilities[{number}].intervening_if.left.player [engine:second player of the observed event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Cactus Preserve",
@@ -3355,34 +3345,6 @@
     {
       "rank": 25,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::eventotherplayer at abilities[{number}].intervening_if.left.player [engine:second player of the observed event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Breena, the Demagogue",
-          "oracle_id": "d11e627b-8a48-411d-a261-2c9a02a758ba"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Breena, the Demagogue",
-          "oracle_id": "d11e627b-8a48-411d-a261-2c9a02a758ba"
-        }
-      ]
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
         "ability:activated",
@@ -3412,7 +3374,7 @@
       ]
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -3438,7 +3400,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -3464,7 +3426,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
       "semantic_fragments": [
@@ -3490,7 +3452,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
       "semantic_fragments": [
@@ -3513,7 +3475,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -3536,7 +3498,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.cards.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
       "semantic_fragments": [
@@ -3559,7 +3521,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:no operand for this permanent target]",
       "semantic_fragments": [
@@ -3585,7 +3547,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3608,7 +3570,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3631,7 +3593,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3657,7 +3619,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3683,7 +3645,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyeach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no copy of each of several objects that are chosen at resolution]",
       "semantic_fragments": [
@@ -3706,7 +3668,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
       "semantic_fragments": [
@@ -3732,7 +3694,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3758,7 +3720,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3781,7 +3743,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -3841,23 +3803,17 @@
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::paycost at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].operation [engine:a counter chosen from a permanent as a payment]",
         "operation::pickfromhand at abilities[{number}].body.instructions[{number}].operation [engine:cast of a card from another player's hand during a resolution]",
-        "playerref::eventotherplayer at abilities[{number}].intervening_if.left.player [engine:second player of the observed event]",
         "playerref::eventsubject at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects [engine:the player of this event at its observer]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 25,
-      "complete_unlock_count": 23,
-      "score": 25527,
+      "blocked_count": 24,
+      "complete_unlock_count": 22,
+      "score": 24426,
       "blocked_cards": [
         {
           "name": "Aetherborn Marauder",
           "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Breena, the Demagogue",
-          "oracle_id": "d11e627b-8a48-411d-a261-2c9a02a758ba",
           "remaining_blocker_count": 0
         },
         {
@@ -3980,10 +3936,6 @@
         {
           "name": "Aetherborn Marauder",
           "oracle_id": "ff6427f6-d2b1-4e33-984d-c06bd15d7c2c"
-        },
-        {
-          "name": "Breena, the Demagogue",
-          "oracle_id": "d11e627b-8a48-411d-a261-2c9a02a758ba"
         },
         {
           "name": "Chaos Warp",

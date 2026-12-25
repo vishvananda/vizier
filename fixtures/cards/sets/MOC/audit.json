@@ -2542,16 +2542,16 @@
       "name": "Teferi's Talent",
       "oracle_id": "efc23669-1bbb-487f-94b3-cc07f3cd35f6",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "E",
       "blockers": [
         {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::static at abilities[{number}].changes[{number}].grantability.abilities[{number}] [engine:emblem static rule]",
+          "gap_kind": "unsupported_layout",
+          "ability_clause": "normal",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:unsupported_layout"
           ],
           "likely_primitives": [],
-          "provisional_route": "B"
+          "provisional_route": "E"
         }
       ]
     },
@@ -3027,34 +3027,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::static at abilities[{number}].changes[{number}].grantability.abilities[{number}] [engine:emblem static rule]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Teferi's Talent",
-          "oracle_id": "efc23669-1bbb-487f-94b3-cc07f3cd35f6"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Teferi's Talent",
-          "oracle_id": "efc23669-1bbb-487f-94b3-cc07f3cd35f6"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].ability [engine:a value that the event of this trigger does not store]",
       "semantic_fragments": [
         "ability:activated"
@@ -3081,7 +3053,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::wascastfrom at abilities[{number}].condition [engine:no read of the zone a spell was cast from]",
       "semantic_fragments": [
@@ -3109,7 +3081,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a cost alternative that no alternative kind states]",
       "semantic_fragments": [
@@ -3137,7 +3109,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.left.countobjects.objects.zone.filter [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -3165,7 +3137,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:history of a combat or of the game]",
       "semantic_fragments": [
@@ -3193,7 +3165,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3221,7 +3193,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no planar deck]",
       "semantic_fragments": [
@@ -3249,7 +3221,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:counters divided among several recipients]",
       "semantic_fragments": [
@@ -3277,7 +3249,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -3305,7 +3277,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}].ability.body.instructions[{number}].operation.event [engine:no replacement of leaving the battlefield]",
       "semantic_fragments": [
@@ -3333,7 +3305,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no planar deck]",
       "semantic_fragments": [
@@ -3357,6 +3329,34 @@
         {
           "name": "Ichor Elixir",
           "oracle_id": "81b06e8d-ed30-4f90-b729-0aa93b0d870f"
+        }
+      ]
+    },
+    {
+      "rank": 15,
+      "gap_kind": "unsupported_layout",
+      "normalized_template": "normal",
+      "semantic_fragments": [
+        "ability:unsupported_layout"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "E",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 2,
+      "exceptional_interactions": 0,
+      "score": 1080,
+      "blocked_cards": [
+        {
+          "name": "Teferi's Talent",
+          "oracle_id": "efc23669-1bbb-487f-94b3-cc07f3cd35f6"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Teferi's Talent",
+          "oracle_id": "efc23669-1bbb-487f-94b3-cc07f3cd35f6"
         }
       ]
     },
@@ -4064,7 +4064,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::static at abilities[{number}].changes[{number}].grantability.abilities[{number}] [engine:emblem static rule]",
         "ability::triggered at abilities[{number}].ability [engine:a value that the event of this trigger does not store]",
         "ballot::words at abilities[{number}].ability.body.instructions[{number}].body [engine:no vote after another instruction of the program]",
         "condition::objectmatches at abilities[{number}].ability.ability.intervening_if [engine:intervening condition of this observed event]",
@@ -4106,9 +4105,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 32,
-      "complete_unlock_count": 31,
-      "score": 34239,
+      "blocked_count": 31,
+      "complete_unlock_count": 30,
+      "score": 33138,
       "blocked_cards": [
         {
           "name": "Chaos Warp",
@@ -4261,11 +4260,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Teferi's Talent",
-          "oracle_id": "efc23669-1bbb-487f-94b3-cc07f3cd35f6",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Venerated Loxodon",
           "oracle_id": "d157a9df-59bc-40ad-b62b-43f973f14be1",
           "remaining_blocker_count": 0
@@ -4389,10 +4383,6 @@
           "oracle_id": "b229f314-a5e5-41a3-a8c6-217a3c5a61c3"
         },
         {
-          "name": "Teferi's Talent",
-          "oracle_id": "efc23669-1bbb-487f-94b3-cc07f3cd35f6"
-        },
-        {
           "name": "Venerated Loxodon",
           "oracle_id": "d157a9df-59bc-40ad-b62b-43f973f14be1"
         }
@@ -4431,6 +4421,33 @@
     },
     {
       "rank": 3,
+      "semantic_fragments": [
+        "ability:unsupported_layout"
+      ],
+      "ability_clauses": [
+        "normal"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "E",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Teferi's Talent",
+          "oracle_id": "efc23669-1bbb-487f-94b3-cc07f3cd35f6",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Teferi's Talent",
+          "oracle_id": "efc23669-1bbb-487f-94b3-cc07f3cd35f6"
+        }
+      ]
+    },
+    {
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"

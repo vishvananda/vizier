@@ -8,8 +8,8 @@
   },
   "card_count": 311,
   "status_counts": {
-    "parsed": 280,
-    "unsupported": 31
+    "parsed": 282,
+    "unsupported": 29
   },
   "cards": [
     {
@@ -181,7 +181,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
+          "ability_clause": "instruction::foreachobject at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}] [engine:steps for each object]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -193,19 +193,9 @@
     {
       "name": "Brad Boimler, Eager Ensign",
       "oracle_id": "10af9cd9-1700-48f9-97e1-61e239536fef",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::counters at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of counter placement]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Branching Timeline",
@@ -611,19 +601,9 @@
     {
       "name": "Death Is Irrelevant",
       "oracle_id": "aeec05f1-43ea-4012-82d8-cded5494535d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no assimilate action]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Deep Space 9",
@@ -2757,6 +2737,34 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "instruction::foreachobject at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}] [engine:steps for each object]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Borg Cube",
+          "oracle_id": "a59b854c-0e04-4581-b9d3-1516263d7ace"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Borg Cube",
+          "oracle_id": "a59b854c-0e04-4581-b9d3-1516263d7ace"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
         "ability:activated"
@@ -2783,7 +2791,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthcast at abilities[{number}].ability.body.instructions[{number}].condition.filter [engine:record of the qualities of each spell cast this turn]",
       "semantic_fragments": [
@@ -2811,7 +2819,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:exploration of a departed permanent]",
       "semantic_fragments": [
@@ -2839,7 +2847,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
       "semantic_fragments": [
@@ -2867,7 +2875,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
       "semantic_fragments": [
@@ -2898,7 +2906,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
       "semantic_fragments": [
@@ -2929,7 +2937,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtriggerrule at abilities[{number}].body.instructions[{number}].operation [engine:no temporary change to how often abilities trigger]",
       "semantic_fragments": [
@@ -2960,7 +2968,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
       "semantic_fragments": [
@@ -2988,63 +2996,7 @@
       ]
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no assimilate action]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Death Is Irrelevant",
-          "oracle_id": "aeec05f1-43ea-4012-82d8-cded5494535d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Death Is Irrelevant",
-          "oracle_id": "aeec05f1-43ea-4012-82d8-cded5494535d"
-        }
-      ]
-    },
-    {
       "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Borg Cube",
-          "oracle_id": "a59b854c-0e04-4581-b9d3-1516263d7ace"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Borg Cube",
-          "oracle_id": "a59b854c-0e04-4581-b9d3-1516263d7ace"
-        }
-      ]
-    },
-    {
-      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle after a search step that is not modeled]",
       "semantic_fragments": [
@@ -3072,7 +3024,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:look at the cards of a permission]",
       "semantic_fragments": [
@@ -3100,7 +3052,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3128,7 +3080,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:sacrifice has many places]",
       "semantic_fragments": [
@@ -3161,7 +3113,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
       "semantic_fragments": [
@@ -3189,7 +3141,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].then[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -3221,35 +3173,7 @@
       ]
     },
     {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::counters at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of counter placement]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Brad Boimler, Eager Ensign",
-          "oracle_id": "10af9cd9-1700-48f9-97e1-61e239536fef"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Brad Boimler, Eager Ensign",
-          "oracle_id": "10af9cd9-1700-48f9-97e1-61e239536fef"
-        }
-      ]
-    },
-    {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}] [engine:no replacement of this destruction]",
       "semantic_fragments": [
@@ -3277,7 +3201,7 @@
       ]
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:beam up prohibition]",
       "semantic_fragments": [
@@ -3305,7 +3229,7 @@
       ]
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].ability.event.spells.test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -3336,7 +3260,7 @@
       ]
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countdistinct at abilities[{number}].ability.body.instructions[{number}] [engine:computed number of copies of a card]",
       "semantic_fragments": [
@@ -3359,7 +3283,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:record of this event]",
       "semantic_fragments": [
@@ -3382,7 +3306,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -3405,7 +3329,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::abilityof at abilities[{number}].event.events[{number}].abilities [engine:test of the source of an observed activation]",
       "semantic_fragments": [
@@ -3428,7 +3352,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -3451,7 +3375,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::acting at abilities[{number}].ability.body.instructions[{number}].operation.amount.event.one [engine:record of the player who acted]",
       "semantic_fragments": [
@@ -3474,7 +3398,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3497,7 +3421,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
       "semantic_fragments": [
@@ -3537,6 +3461,7 @@
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:record of this event]",
         "expr::eventhistory at abilities[{number}].stages[{number}].abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:history of a window other than this turn]",
         "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:no record of the performed amount of this instruction]",
+        "instruction::foreachobject at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}] [engine:steps for each object]",
         "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:decision inside a player loop]",
         "objectfilter::abilityof at abilities[{number}].event.events[{number}].abilities [engine:test of the source of an observed activation]",
         "objectfilter::nthcast at abilities[{number}].ability.body.instructions[{number}].condition.filter [engine:record of the qualities of each spell cast this turn]",
@@ -3544,8 +3469,6 @@
         "objectset::copies at abilities[{number}].ability.body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
         "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which kind of counter to copy]",
-        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no assimilate action]",
-        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
         "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle after a search step that is not modeled]",
         "playerref::acting at abilities[{number}].ability.body.instructions[{number}].operation.amount.event.one [engine:record of the player who acted]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
@@ -3553,24 +3476,18 @@
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
         "playterms at abilities[{number}].body.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
         "playterms at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
-        "replacementevent::counters at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of counter placement]",
         "replacementevent::object at abilities[{number}] [engine:no replacement of this destruction]",
         "rulechange::prohibit at abilities[{number}].changes[{number}].rule [engine:beam up prohibition]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 25,
-      "complete_unlock_count": 25,
-      "score": 27529,
+      "blocked_count": 23,
+      "complete_unlock_count": 23,
+      "score": 25327,
       "blocked_cards": [
         {
           "name": "Borg Cube",
           "oracle_id": "a59b854c-0e04-4581-b9d3-1516263d7ace",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Brad Boimler, Eager Ensign",
-          "oracle_id": "10af9cd9-1700-48f9-97e1-61e239536fef",
           "remaining_blocker_count": 0
         },
         {
@@ -3606,11 +3523,6 @@
         {
           "name": "Dathon, His Heart Open",
           "oracle_id": "8de259a9-99d0-4f07-8dbc-f065e3af352b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Death Is Irrelevant",
-          "oracle_id": "aeec05f1-43ea-4012-82d8-cded5494535d",
           "remaining_blocker_count": 0
         },
         {
@@ -3695,10 +3607,6 @@
           "oracle_id": "a59b854c-0e04-4581-b9d3-1516263d7ace"
         },
         {
-          "name": "Brad Boimler, Eager Ensign",
-          "oracle_id": "10af9cd9-1700-48f9-97e1-61e239536fef"
-        },
-        {
           "name": "Brazen Bluff",
           "oracle_id": "9ac20f38-adc4-40a9-95c9-bbdc689b928b"
         },
@@ -3725,10 +3633,6 @@
         {
           "name": "Dathon, His Heart Open",
           "oracle_id": "8de259a9-99d0-4f07-8dbc-f065e3af352b"
-        },
-        {
-          "name": "Death Is Irrelevant",
-          "oracle_id": "aeec05f1-43ea-4012-82d8-cded5494535d"
         },
         {
           "name": "Dr. McCoy, Surly Surgeon",

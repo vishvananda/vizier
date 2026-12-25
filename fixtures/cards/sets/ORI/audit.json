@@ -840,27 +840,23 @@
       "name": "Hallowed Moonlight",
       "oracle_id": "e9541db2-2874-4307-b896-c403f6d82e68",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::cast at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]",
+          "ability_clause": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:no exile of an uncast token that would be created]",
           "semantic_fragments": [
             "ability:activated",
-            "proposal:tap-state"
+            "action:create-token",
+            "action:exile",
+            "proposal:create-token",
+            "proposal:zone-move"
           ],
           "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
+            "EffectSpec::CreateToken",
+            "ProposalKind::CreateToken",
+            "ProposalKind::ZoneMove",
+            "RegionKind::Exile"
           ],
           "provisional_route": "A"
         }
@@ -2312,6 +2308,43 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:no exile of an uncast token that would be created]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token",
+        "action:exile",
+        "proposal:create-token",
+        "proposal:zone-move"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken",
+        "ProposalKind::CreateToken",
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Hallowed Moonlight",
+          "oracle_id": "e9541db2-2874-4307-b896-c403f6d82e68"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Hallowed Moonlight",
+          "oracle_id": "e9541db2-2874-4307-b896-c403f6d82e68"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].instructions[{number}].condition.anyof[{number}].left.countobjects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
         "ability:activated"
@@ -2338,7 +2371,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:end the turn after another effect or a condition]",
       "semantic_fragments": [
@@ -2366,7 +2399,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2394,7 +2427,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem trigger body]",
       "semantic_fragments": [
@@ -2417,7 +2450,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
       "semantic_fragments": [
@@ -2435,29 +2468,6 @@
         {
           "name": "The Great Aurora",
           "oracle_id": "b9d7341e-10e7-43f9-bee2-e8053b287acd"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::cast at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hallowed Moonlight",
-          "oracle_id": "e9541db2-2874-4307-b896-c403f6d82e68"
         }
       ],
       "unlocked_cards": []
@@ -2824,33 +2834,6 @@
     {
       "rank": 24,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Hallowed Moonlight",
-          "oracle_id": "e9541db2-2874-4307-b896-c403f6d82e68"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::requirecombat at abilities[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
       "semantic_fragments": [
         "ability:activated"
@@ -2872,7 +2855,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -2907,7 +2890,6 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
         "objectfilter::allof at abilities[{number}].ability.event.object.objects [engine:look back for one card that leaves a graveyard]",
-        "objectfilter::cast at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
         "objectfilter::chosen at abilities[{number}].ability.changes[{number}].castspell [engine:card name chosen for a filter]",
         "objectfilter::condition at abilities[{number}].intervening_if.allof.filter [engine:candidate condition other than an event of this turn]",
         "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
@@ -2922,9 +2904,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
+      "blocked_count": 11,
       "complete_unlock_count": 8,
-      "score": 9217,
+      "score": 9116,
       "blocked_cards": [
         {
           "name": "Alhammarret, High Arbiter",
@@ -2940,11 +2922,6 @@
           "name": "Erebos's Titan",
           "oracle_id": "1341b64e-1f8f-4613-abea-a337cd0169de",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Hallowed Moonlight",
-          "oracle_id": "e9541db2-2874-4307-b896-c403f6d82e68",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Kytheon, Hero of Akros // Gideon, Battle-Forged",
@@ -3026,6 +3003,40 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
+        "action:create-token",
+        "action:exile"
+      ],
+      "ability_clauses": [
+        "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:no exile of an uncast token that would be created]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken",
+        "ProposalKind::CreateToken",
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Hallowed Moonlight",
+          "oracle_id": "e9541db2-2874-4307-b896-c403f6d82e68",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Hallowed Moonlight",
+          "oracle_id": "e9541db2-2874-4307-b896-c403f6d82e68"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
         "action:sacrifice"
       ],
       "ability_clauses": [
@@ -3054,7 +3065,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:exile",
@@ -3094,7 +3105,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -3120,7 +3131,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -3146,7 +3157,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -3166,32 +3177,6 @@
           "name": "Alhammarret, High Arbiter",
           "oracle_id": "c2531360-61f8-4edc-886b-408811a0639d",
           "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state"
-      ],
-      "ability_clauses": [
-        "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Hallowed Moonlight",
-          "oracle_id": "e9541db2-2874-4307-b896-c403f6d82e68",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

@@ -8,8 +8,8 @@
   },
   "card_count": 268,
   "status_counts": {
-    "parsed": 257,
-    "unsupported": 11
+    "parsed": 258,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -1025,19 +1025,9 @@
     {
       "name": "Martial Impetus",
       "oracle_id": "c8decfdf-1421-4649-acde-5215e7f08bb9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:a filter atom for an attack on one of several players]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Masked Blackguard",
@@ -2145,34 +2135,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:a filter atom for an attack on one of several players]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Martial Impetus",
-          "oracle_id": "c8decfdf-1421-4649-acde-5215e7f08bb9"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Martial Impetus",
-          "oracle_id": "c8decfdf-1421-4649-acde-5215e7f08bb9"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
         "ability:activated",
@@ -2203,7 +2165,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
@@ -2234,7 +2196,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::pair at abilities[{number}].ability.event [engine:mentor pair observer]",
       "semantic_fragments": [
@@ -2257,7 +2219,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the second object of this event at its observer]",
       "semantic_fragments": [
@@ -2280,7 +2242,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2303,7 +2265,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2326,7 +2288,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:library move sequence across steps]",
       "semantic_fragments": [
@@ -2349,7 +2311,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.objects [engine:cards of a move read after another card moved]",
       "semantic_fragments": [
@@ -2372,7 +2334,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:new defender given to an attacking creature]",
       "semantic_fragments": [
@@ -2395,7 +2357,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no evidence collected outside an optional payment]",
       "semantic_fragments": [
@@ -2418,7 +2380,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive trigger beside several targets]",
       "semantic_fragments": [
@@ -2444,7 +2406,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -2487,14 +2449,13 @@
         "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:new defender given to an attacking creature]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no evidence collected outside an optional payment]",
         "oracle face assembly refused: variablebesidecostbranch",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
-        "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:a filter atom for an attack on one of several players]"
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 9,
-      "complete_unlock_count": 7,
-      "score": 7912,
+      "blocked_count": 8,
+      "complete_unlock_count": 6,
+      "score": 6811,
       "blocked_cards": [
         {
           "name": "Aegis of the Legion",
@@ -2514,11 +2475,6 @@
         {
           "name": "Headliner Scarlett",
           "oracle_id": "f5420901-b5e6-4d54-b3e8-5f45e37f1fab",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Martial Impetus",
-          "oracle_id": "c8decfdf-1421-4649-acde-5215e7f08bb9",
           "remaining_blocker_count": 0
         },
         {
@@ -2558,10 +2514,6 @@
         {
           "name": "Headliner Scarlett",
           "oracle_id": "f5420901-b5e6-4d54-b3e8-5f45e37f1fab"
-        },
-        {
-          "name": "Martial Impetus",
-          "oracle_id": "c8decfdf-1421-4649-acde-5215e7f08bb9"
         },
         {
           "name": "Sludge Titan",

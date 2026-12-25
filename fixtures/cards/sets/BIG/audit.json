@@ -8,8 +8,8 @@
   },
   "card_count": 30,
   "status_counts": {
-    "parsed": 26,
-    "unsupported": 4
+    "parsed": 27,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -123,19 +123,9 @@
     {
       "name": "Memory Vessel",
       "oracle_id": "0179bc62-823e-46b9-b536-342904fedafc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Molten Duplication",
@@ -335,34 +325,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Memory Vessel",
-          "oracle_id": "0179bc62-823e-46b9-b536-342904fedafc"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Memory Vessel",
-          "oracle_id": "0179bc62-823e-46b9-b536-342904fedafc"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
       "semantic_fragments": [
         "ability:activated"
@@ -384,7 +346,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::chooseone at abilities[{number}].options[{number}] [engine:choice, payment or added mana inside a resolution choice]",
       "semantic_fragments": [
@@ -419,23 +381,17 @@
       "ability_clauses": [
         "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
         "manaproduction::colorsamong at abilities[{number}].body.instructions[{number}].operation.mana [engine:a mana color among the colors of objects]",
-        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.tokens[{number}] [engine:no record of the event's object in this frame]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]"
+        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.tokens[{number}] [engine:no record of the event's object in this frame]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 4,
-      "complete_unlock_count": 3,
-      "score": 3404,
+      "blocked_count": 3,
+      "complete_unlock_count": 2,
+      "score": 2303,
       "blocked_cards": [
         {
           "name": "Esoteric Duplicator",
           "oracle_id": "0752fe67-9b8a-42c0-90e3-087d426b2f3b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Memory Vessel",
-          "oracle_id": "0179bc62-823e-46b9-b536-342904fedafc",
           "remaining_blocker_count": 0
         },
         {
@@ -453,10 +409,6 @@
         {
           "name": "Esoteric Duplicator",
           "oracle_id": "0752fe67-9b8a-42c0-90e3-087d426b2f3b"
-        },
-        {
-          "name": "Memory Vessel",
-          "oracle_id": "0179bc62-823e-46b9-b536-342904fedafc"
         },
         {
           "name": "Tarnation Vista",

@@ -8,8 +8,8 @@
   },
   "card_count": 336,
   "status_counts": {
-    "parsed": 301,
-    "unsupported": 35
+    "parsed": 302,
+    "unsupported": 34
   },
   "cards": [
     {
@@ -128,7 +128,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
+          "ability_clause": "objectref::query at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.instructions[{number}].operation.objects.one [engine:no operand for the one matching card of an earlier instruction]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -145,7 +145,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
+          "ability_clause": "instruction::foreachobject at abilities[{number}].ability.body.instructions[{number}] [engine:steps for each object]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -285,19 +285,9 @@
     {
       "name": "Borg Queen, Perfection Manifest",
       "oracle_id": "f9b46a1a-474f-4fac-8d71-131c1720e4c0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no assimilate action]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Borg Scout Sphere",
@@ -2416,15 +2406,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -2436,7 +2417,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::difference at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
+          "ability_clause": "instruction::foreachobject at abilities[{number}].ability.body.instructions[{number}] [engine:steps for each object]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2445,7 +2426,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
+          "ability_clause": "objectset::difference at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2867,23 +2848,19 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
+      "normalized_template": "instruction::foreachobject at abilities[{number}].ability.body.instructions[{number}] [engine:steps for each object]",
       "semantic_fragments": [
         "ability:activated"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 2,
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
       "prerequisite_reuse": 1,
       "new_primitives": 1,
       "exceptional_interactions": 0,
-      "score": 2295,
+      "score": 1195,
       "blocked_cards": [
-        {
-          "name": "Assimilate the Wounded",
-          "oracle_id": "2147101f-d24a-45bb-a141-b69ef7841f53"
-        },
         {
           "name": "Assimilation Assessor",
           "oracle_id": "48848570-00c4-4a89-a84c-e3df47a8b0d2"
@@ -2894,10 +2871,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Assimilate the Wounded",
-          "oracle_id": "2147101f-d24a-45bb-a141-b69ef7841f53"
-        },
         {
           "name": "Assimilation Assessor",
           "oracle_id": "48848570-00c4-4a89-a84c-e3df47a8b0d2"
@@ -3310,6 +3283,34 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.instructions[{number}].operation.objects.one [engine:no operand for the one matching card of an earlier instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Assimilate the Wounded",
+          "oracle_id": "2147101f-d24a-45bb-a141-b69ef7841f53"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Assimilate the Wounded",
+          "oracle_id": "2147101f-d24a-45bb-a141-b69ef7841f53"
+        }
+      ]
+    },
+    {
+      "rank": 17,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:new object that a cost payment made]",
       "semantic_fragments": [
         "ability:activated"
@@ -3336,7 +3337,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::costobjects at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects.excluding [engine:new cards of a paid sacrifice]",
       "semantic_fragments": [
@@ -3369,7 +3370,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addphases at abilities[{number}].body.instructions[{number}].operation [engine:effect at the start of an added phase]",
       "semantic_fragments": [
@@ -3397,7 +3398,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].ability.body.instructions[{number}].operation [engine:new defender for an attacking creature chosen at resolution]",
       "semantic_fragments": [
@@ -3421,34 +3422,6 @@
         {
           "name": "Tuvok, Chief Tactical Officer",
           "oracle_id": "05c5f17e-40f9-4259-9b03-03683e1c5ba6"
-        }
-      ]
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no assimilate action]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Borg Queen, Perfection Manifest",
-          "oracle_id": "f9b46a1a-474f-4fac-8d71-131c1720e4c0"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Borg Queen, Perfection Manifest",
-          "oracle_id": "f9b46a1a-474f-4fac-8d71-131c1720e4c0"
         }
       ]
     },
@@ -3960,29 +3933,6 @@
     {
       "rank": 41,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "The Best of Both Worlds",
-          "oracle_id": "a53d9c36-a033-450b-a095-7645876c9ef3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 42,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
         "ability:activated"
@@ -4004,7 +3954,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealuntil at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
       "semantic_fragments": [
@@ -4027,7 +3977,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::named at abilities[{number}].body.instructions[{number}].operation.recipients.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -4064,12 +4014,14 @@
         "effectsubjects::objects at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
         "expr::countersplaced at abilities[{number}].body.instructions[{number}].condition.left [engine:record of the counters that an instruction placed]",
         "expr::objectproperty at abilities[{number}].intervening_if.left [engine:no record of the event subject value in this frame]",
+        "instruction::foreachobject at abilities[{number}].ability.body.instructions[{number}] [engine:steps for each object]",
         "objectfilter::assimilatedwith at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:assimilation record]",
         "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate history of another event]",
         "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects.zone.filter.allof[{number}] [engine:counters put on an object this turn]",
         "objectfilter::inset at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.event.zonechange.objects [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event in this frame]",
+        "objectref::query at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.instructions[{number}].operation.objects.one [engine:no operand for the one matching card of an earlier instruction]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:new object that a cost payment made]",
         "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not.inset [engine:record of the objects that an earlier instruction affected]",
@@ -4082,10 +4034,7 @@
         "objectset::transition at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that this instruction changed]",
         "operation::addphases at abilities[{number}].body.instructions[{number}].operation [engine:effect at the start of an added phase]",
         "operation::changecombat at abilities[{number}].ability.body.instructions[{number}].operation [engine:new defender for an attacking creature chosen at resolution]",
-        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
-        "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no assimilate action]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:no procedure that ends the combat phase]",
-        "operation::keyword at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no assimilate action]",
         "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation [engine:reflexive performed result]",
         "operation::reorderlibrary at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
         "operation::revealuntil at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
@@ -4096,9 +4045,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 29,
-      "complete_unlock_count": 28,
-      "score": 30936,
+      "blocked_count": 28,
+      "complete_unlock_count": 27,
+      "score": 29835,
       "blocked_cards": [
         {
           "name": "Alexander, Ship's Fool",
@@ -4118,11 +4067,6 @@
         {
           "name": "Augur of Autumn",
           "oracle_id": "9e774188-caa1-4b62-b9cc-547f8e444b7f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Borg Queen, Perfection Manifest",
-          "oracle_id": "f9b46a1a-474f-4fac-8d71-131c1720e4c0",
           "remaining_blocker_count": 0
         },
         {
@@ -4258,10 +4202,6 @@
         {
           "name": "Augur of Autumn",
           "oracle_id": "9e774188-caa1-4b62-b9cc-547f8e444b7f"
-        },
-        {
-          "name": "Borg Queen, Perfection Manifest",
-          "oracle_id": "f9b46a1a-474f-4fac-8d71-131c1720e4c0"
         },
         {
           "name": "Cmdr. Troi, Outgoing Empath",

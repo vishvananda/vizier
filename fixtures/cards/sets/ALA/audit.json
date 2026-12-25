@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 223,
-    "unsupported": 11
+    "parsed": 224,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -1485,19 +1485,9 @@
     {
       "name": "Skullmulcher",
       "oracle_id": "66cdbd34-a864-4c39-acac-9fb26ef4adf9",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount [engine:record of devoured creatures]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Soul's Fire",
@@ -1601,16 +1591,23 @@
       "name": "Tar Fiend",
       "oracle_id": "82bc2ee1-9b51-4b3b-804b-1b4e8aab9a4f",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount [engine:record of devoured creatures]",
+          "ability_clause": "expr::earlier at abilities[{number}].body.instructions[{number}].operation [engine:count that the source holds for targeted discard]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:discard",
+            "proposal:discard",
+            "selection:target"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
+            "ProposalKind::Discard",
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -1801,42 +1798,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount [engine:record of devoured creatures]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 2195,
-      "blocked_cards": [
-        {
-          "name": "Skullmulcher",
-          "oracle_id": "66cdbd34-a864-4c39-acac-9fb26ef4adf9"
-        },
-        {
-          "name": "Tar Fiend",
-          "oracle_id": "82bc2ee1-9b51-4b3b-804b-1b4e8aab9a4f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Skullmulcher",
-          "oracle_id": "66cdbd34-a864-4c39-acac-9fb26ef4adf9"
-        },
-        {
-          "name": "Tar Fiend",
-          "oracle_id": "82bc2ee1-9b51-4b3b-804b-1b4e8aab9a4f"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::activated at abilities[{number}] [engine:mana ability body]",
       "semantic_fragments": [
         "ability:activated"
@@ -1863,7 +1824,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
       "semantic_fragments": [
@@ -1887,6 +1848,41 @@
         {
           "name": "Qasali Ambusher",
           "oracle_id": "cbd106fb-c9c5-4c5e-8801-619b7c8ff5a6"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].operation [engine:count that the source holds for targeted discard]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:discard",
+        "proposal:discard",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
+        "ProposalKind::Discard",
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Tar Fiend",
+          "oracle_id": "82bc2ee1-9b51-4b3b-804b-1b4e8aab9a4f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Tar Fiend",
+          "oracle_id": "82bc2ee1-9b51-4b3b-804b-1b4e8aab9a4f"
         }
       ]
     },
@@ -2159,7 +2155,6 @@
       "ability_clauses": [
         "ability::activated at abilities[{number}] [engine:mana ability body]",
         "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
-        "expr::earlier at abilities[{number}].body.instructions[{number}].operation.amount [engine:record of devoured creatures]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.cards [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
@@ -2171,9 +2166,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 9,
-      "score": 9911,
+      "blocked_count": 7,
+      "complete_unlock_count": 7,
+      "score": 7710,
       "blocked_cards": [
         {
           "name": "Brilliant Ultimatum",
@@ -2209,16 +2204,6 @@
           "name": "Sacellum Godspeaker",
           "oracle_id": "891e9a08-35ec-422f-87a8-1f3f5c705699",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Skullmulcher",
-          "oracle_id": "66cdbd34-a864-4c39-acac-9fb26ef4adf9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Tar Fiend",
-          "oracle_id": "82bc2ee1-9b51-4b3b-804b-1b4e8aab9a4f",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2249,14 +2234,6 @@
         {
           "name": "Sacellum Godspeaker",
           "oracle_id": "891e9a08-35ec-422f-87a8-1f3f5c705699"
-        },
-        {
-          "name": "Skullmulcher",
-          "oracle_id": "66cdbd34-a864-4c39-acac-9fb26ef4adf9"
-        },
-        {
-          "name": "Tar Fiend",
-          "oracle_id": "82bc2ee1-9b51-4b3b-804b-1b4e8aab9a4f"
         }
       ]
     },
@@ -2293,6 +2270,38 @@
     },
     {
       "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:discard"
+      ],
+      "ability_clauses": [
+        "expr::earlier at abilities[{number}].body.instructions[{number}].operation [engine:count that the source holds for targeted discard]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
+        "ProposalKind::Discard",
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Tar Fiend",
+          "oracle_id": "82bc2ee1-9b51-4b3b-804b-1b4e8aab9a4f",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Tar Fiend",
+          "oracle_id": "82bc2ee1-9b51-4b3b-804b-1b4e8aab9a4f"
+        }
+      ]
+    },
+    {
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"

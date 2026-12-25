@@ -1151,7 +1151,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.destination [engine:shuffle of a card that another effect moved]",
+          "ability_clause": "program at abilities[{number}].body [engine:shuffle within a sequence]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2012,34 +2012,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.destination [engine:shuffle of a card that another effect moved]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mirror-Mad Phantasm",
-          "oracle_id": "fd26127d-6807-41e3-9dcf-20ef257d71d3"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mirror-Mad Phantasm",
-          "oracle_id": "fd26127d-6807-41e3-9dcf-20ef257d71d3"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}] [engine:no static damage change for this source]",
       "semantic_fragments": [
         "ability:activated",
@@ -2071,7 +2043,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]",
       "semantic_fragments": [
@@ -2102,7 +2074,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
       "semantic_fragments": [
@@ -2130,7 +2102,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -2158,6 +2130,34 @@
         {
           "name": "Essence of the Wild",
           "oracle_id": "9d105f83-583d-438b-8f26-b39e818ed295"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body [engine:shuffle within a sequence]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Mirror-Mad Phantasm",
+          "oracle_id": "fd26127d-6807-41e3-9dcf-20ef257d71d3"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Mirror-Mad Phantasm",
+          "oracle_id": "fd26127d-6807-41e3-9dcf-20ef257d71d3"
         }
       ]
     },
@@ -2268,9 +2268,9 @@
         "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}].changes.characteristic [engine:counters of the object that granted the ability]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the event subject value in this frame]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:attached entry to this host]",
-        "movementdestination::library at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.destination [engine:shuffle of a card that another effect moved]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].one [engine:new object that a cost payment made]",
         "operation::withselections at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
+        "program at abilities[{number}].body [engine:shuffle within a sequence]",
         "recipients::chosen at abilities[{number}].body.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]"
       ],
       "likely_primitives": [],
