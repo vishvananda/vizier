@@ -298,3 +298,24 @@ fn graveyard_from_anywhere_triggers_read_the_source_owner() {
         "When this creature is put into a graveyard from anywhere, you gain 1 life.",
     );
 }
+
+#[test]
+fn standing_spell_rules_match_spells_cast_from_your_graveyard() {
+    for (type_line, text) in [
+        (
+            "Creature — Rat Wizard",
+            "Threshold — {T}: Spells you cast from your graveyard this turn cost {2} less to \
+             cast. Activate only if seven or more cards are in your graveyard.",
+        ),
+        (
+            "Enchantment",
+            "Spells you cast from your graveyard cost {2} less to cast.",
+        ),
+        (
+            "Enchantment",
+            "Spells you cast from your graveyard have convoke.",
+        ),
+    ] {
+        assert_node(type_line, text);
+    }
+}

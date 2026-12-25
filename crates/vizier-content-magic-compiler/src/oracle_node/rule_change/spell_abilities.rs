@@ -62,8 +62,8 @@ fn named_zone(zone: &ir::EventZone) -> Option<CastOrigin> {
     match zone {
         ir::EventZone::Hand => Some(CastOrigin::Hand),
         ir::EventZone::Exile => Some(CastOrigin::Exile),
+        ir::EventZone::Graveyard => Some(CastOrigin::Graveyard),
         ir::EventZone::Battlefield
-        | ir::EventZone::Graveyard
         | ir::EventZone::Library
         | ir::EventZone::Stack
         | ir::EventZone::Command
@@ -111,13 +111,34 @@ pub(in crate::oracle_node) fn split_origin(
                 )
             )
         });
-        if origin.is_some()
-            || !same_caster
-            || !matches!(zone, ir::ZoneScope::Shared(ir::EventZone::Exile))
-        {
+        let zone_origin = match zone {
+            ir::ZoneScope::Shared(ir::EventZone::Exile) => CastOrigin::Exile,
+            ir::ZoneScope::Players {
+                zone: ir::EventZone::Graveyard,
+                players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            } if matches!(
+                players,
+                ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+            ) =>
+            {
+                CastOrigin::Graveyard
+            }
+            ir::ZoneScope::Players {
+                zone: ir::EventZone::Hand,
+                players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            } if matches!(
+                players,
+                ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+            ) =>
+            {
+                CastOrigin::Hand
+            }
+            ir::ZoneScope::Shared(..) | ir::ZoneScope::Players { .. } => return None,
+        };
+        if origin.is_some() || !same_caster {
             return None;
         }
-        origin = Some(CastOrigin::Exile);
+        origin = Some(zone_origin);
     }
     let spells = if rest.len() > 1 {
         ir::ObjectFilter::AllOf(rest)

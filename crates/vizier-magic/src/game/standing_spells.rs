@@ -107,6 +107,7 @@ pub(super) fn cast_from(
     let zone = match origin {
         CastOrigin::Hand => query.location(ZoneKind::Hand, Some(caster)),
         CastOrigin::Exile => query.location(ZoneKind::Exile, None),
+        CastOrigin::Graveyard => query.location(ZoneKind::Graveyard, Some(caster)),
     };
     query.object(object).is_some_and(|value| {
         let from = if let ObjectRole::Spell(spell) = &value.role {

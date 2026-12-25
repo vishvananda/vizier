@@ -158,8 +158,10 @@ fn cost_rule(
     } else {
         return Err(refuse(lowering, change, "players of a spell cost rule"));
     };
+    let (spells, origin) =
+        rule_change::split_origin(affected, spells, None).unwrap_or_else(|| (spells.clone(), None));
     let (predicate, words) = lowering.field("spells", |lowering| {
-        next_spell::described(lowering, scope, spells)
+        next_spell::described(lowering, scope, &spells)
     })?;
     let mut inputs = vec![player];
     inputs.extend(words);
@@ -171,7 +173,7 @@ fn cost_rule(
             standing: Some(StandingSpells {
                 players: named,
                 frequency: SpellFrequency::Every,
-                origin: None,
+                origin,
                 span,
             }),
         }),

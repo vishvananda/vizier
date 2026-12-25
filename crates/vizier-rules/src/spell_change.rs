@@ -282,6 +282,8 @@ pub enum CastOrigin {
     /// The hand of the caster.
     Hand,
     Exile,
+    /// The graveyard of the caster.
+    Graveyard,
 }
 
 impl CastOrigin {
@@ -291,6 +293,7 @@ impl CastOrigin {
         match self {
             Self::Hand => 1,
             Self::Exile => 2,
+            Self::Graveyard => 3,
         }
     }
 
@@ -300,6 +303,7 @@ impl CastOrigin {
         match tag {
             1 => Some(Self::Hand),
             2 => Some(Self::Exile),
+            3 => Some(Self::Graveyard),
             _ => None,
         }
     }
