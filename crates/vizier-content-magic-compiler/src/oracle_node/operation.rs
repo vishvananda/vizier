@@ -1064,6 +1064,26 @@ fn draw_then_discard(
     Ok(())
 }
 
+/// The target group that `objects` names whole, also as "the spells on the
+/// stack that are among the targets".
+fn announced_group(objects: &ir::ObjectSet) -> Option<u16> {
+    if let ir::ObjectSet::Targets(slot) = objects {
+        return Some(slot.0);
+    }
+    let ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Stack),
+        kind: ir::ObjectKind::Spell,
+        filter: ir::ObjectFilter::InSet(set),
+    } = objects
+    else {
+        return None;
+    };
+    let ir::ObjectSet::Targets(slot) = set.as_ref() else {
+        return None;
+    };
+    Some(slot.0)
+}
+
 pub(super) fn single_object_action(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -1089,16 +1109,17 @@ pub(super) fn single_object_action(
         act_on_object(scope, kind, target, destination);
         return Ok(());
     }
-    // "Up to one target": the action is applied to the announced object, when
-    // one was announced (rule 601.2c).
-    if let ir::ObjectSet::Targets(slot) = objects
-        && let Some(group) = scope.bindings.group(slot.0)
-        && group.maximum == 1
+    // "Up to one target", "up to two target spells": the action is applied to
+    // each announced object (rule 601.2c).
+    if let Some(slot) = announced_group(objects)
+        && let Some(group) = scope.bindings.group(slot)
+        && (group.maximum == 1 || counters)
     {
-        return super::objects::each_optional(
+        return super::objects::for_each_selected(
             lowering,
             scope,
             group.objects,
+            group.maximum,
             |_, scope, object| {
                 act_on_object(scope, kind, object, destination);
                 Ok(())

@@ -169,3 +169,10 @@ fn a_chosen_number_of_counters_moves() {
     let text = "Move any number of +1/+1 counters from target creature onto another target creature with the same controller.";
     compile("Instant", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// "Counter up to two target spells" counters each announced spell.
+#[test]
+fn several_announced_spells_are_countered() {
+    compile("Instant", "Counter up to two target spells.")
+        .unwrap_or_else(|error| panic!("{error}"));
+}

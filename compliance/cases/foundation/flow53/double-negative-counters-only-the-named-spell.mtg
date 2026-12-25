@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.flow53.double_negative_counters_only_the_named_spell";
+case = "Double Negative with one target leaves the other spell to resolve";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "targets", "counter"];
+covers = ["601.2c", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { blue: 2, red: 1 };
+  mana B = { red: 2 };
+  card oracle "9fe57d74-0394-4263-a1b1-da9773b485a6" as $negative { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $first targeting A hold;
+  B cast $second targeting A hold;
+  B pass priority;
+  A cast $negative hold choosing { target_group 1 = [$first]; };
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}
