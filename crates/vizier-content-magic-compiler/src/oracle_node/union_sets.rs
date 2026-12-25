@@ -11,6 +11,7 @@ use super::context::{Lowered, Lowering, NodeCapability};
 use super::objects::Objects;
 use super::zone_groups;
 use crate::MAXIMUM_BOUNDED_ITEMS;
+use crate::gather::Gather as _;
 
 pub(super) fn lower(
     lowering: &mut Lowering,
@@ -33,6 +34,26 @@ pub(super) fn lower(
         all = pair(scope, all, next);
     }
     Ok(Objects::Set(all, MAXIMUM_BOUNDED_ITEMS))
+}
+
+/// A filter over a union keeps the matching members of each part, so each
+/// part takes the filter by itself.
+pub(super) fn distributed(objects: &ir::ObjectSet) -> Option<Vec<ir::ObjectSet>> {
+    let ir::ObjectSet::Matching { objects, filter } = objects else {
+        return None;
+    };
+    let ir::ObjectSet::Union(parts) = objects.as_ref() else {
+        return None;
+    };
+    Some(
+        parts
+            .iter()
+            .map(|part| ir::ObjectSet::Matching {
+                objects: Box::new(part.clone()),
+                filter: filter.clone(),
+            })
+            .gather(),
+    )
 }
 
 /// The members of either set, each one once.

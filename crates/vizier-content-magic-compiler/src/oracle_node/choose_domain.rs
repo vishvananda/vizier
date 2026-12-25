@@ -629,7 +629,7 @@ fn select_set(
     // "A creature card from among them" narrows a pile of a hand or a
     // graveyard with the facts that a card has there.
     if let ir::ObjectSet::Matching { objects, filter } = printed
-        && card_choice::domain(objects).is_some()
+        && card_piles(objects)
     {
         let pile = select_set(lowering, scope, objects)?;
         let test = lowering.field("filter", |lowering| {
@@ -644,6 +644,16 @@ fn select_set(
             objects::Objects::One(object) => singleton(scope, object),
         },
     )
+}
+
+/// Whether every card of the set is a card of a hand or a graveyard: one
+/// pile, or a union of piles.
+fn card_piles(objects: &ir::ObjectSet) -> bool {
+    if let ir::ObjectSet::Union(parts) = objects {
+        !parts.is_empty() && parts.iter().all(card_piles)
+    } else {
+        card_choice::domain(objects).is_some()
+    }
 }
 
 fn singleton(scope: &mut Scope, object: Register) -> Register {

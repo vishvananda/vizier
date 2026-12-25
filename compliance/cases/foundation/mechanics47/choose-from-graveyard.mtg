@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.mechanics47.choose_from_graveyard_of_the_union";
+case = "A card of the graveyard is chosen among the nonland cards of a graveyard and a hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "mechanics47", "union-choice", "persistence:mechanics47-union-choice-graveyard"];
+covers = ["400.2", "608.2d", "701.20a"];
+
+state {
+  mana A = { black: 2, colorless: 3 };
+  card oracle "ec4a1a8d-4071-40e9-812e-42c746180d99" as $never { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = B; zone = hand; }
+  zone B.graveyard bottom_to_top {
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $buried { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; }
+  }
+}
+
+actions {
+  A cast $never hold choosing { target_group 1 = [B]; };
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $never choice 0 = $buried;
+}

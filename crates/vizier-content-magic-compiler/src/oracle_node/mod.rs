@@ -399,6 +399,10 @@ mod mechanic;
 mod mechanic_cast;
 mod mechanic_scavenge;
 mod mechanic_trigger;
+#[cfg(test)]
+mod mechanics45_tests;
+#[cfg(test)]
+mod mechanics47_tests;
 mod meld;
 mod mill_walk;
 #[cfg(test)]
@@ -513,8 +517,6 @@ mod receipt_value;
 mod recorded_moves;
 #[cfg(test)]
 mod recorded_selection_tests;
-#[cfg(test)]
-mod mechanics45_tests;
 #[cfg(test)]
 mod records39_tests;
 #[cfg(test)]
