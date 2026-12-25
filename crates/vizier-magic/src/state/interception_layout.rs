@@ -216,7 +216,8 @@ pub(in crate::state) fn interception_shape_valid<O, T, I, E, V, C>(
 }
 
 /// A created damage effect on a chosen source also holds the kind and the
-/// mask of the properties that the source must have. An effect with a body
+/// mask of the properties that the source must have, and one on described
+/// sources the value that it keeps. An effect with a body
 /// rider ends with the ability that owns the body.
 fn chosen_source_damage_effect<O, T, I, E, V, C>(
     kind: &EffectKind<O, T, I, E>,
@@ -247,6 +248,18 @@ fn chosen_source_damage_effect<O, T, I, E, V, C>(
         captured
     };
     if body && layout_matches(layout, captured) {
+        return true;
+    }
+    // Described sources can keep one value that their predicate reads: its
+    // register, then the chosen color or the player.
+    if let [
+        created @ ..,
+        TypedValue::Integer(_),
+        TypedValue::Color(_) | TypedValue::Player(_),
+    ] = captured
+        && matches!(created.get(4), Some(TypedValue::Integer(_)))
+        && layout_matches(layout, created)
+    {
         return true;
     }
     let [

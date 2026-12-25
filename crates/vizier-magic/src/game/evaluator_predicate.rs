@@ -50,7 +50,7 @@ pub(in crate::game) enum ChosenQuality {
     CardName(vizier_content_magic::CardNameId),
 }
 
-const fn chosen_color(color: Color) -> ManaColor {
+pub(in crate::game) const fn chosen_color(color: Color) -> ManaColor {
     match color {
         Color::White => ManaColor::White,
         Color::Blue => ManaColor::Blue,

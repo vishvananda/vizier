@@ -89,6 +89,10 @@ pub enum DamageSideForm {
     /// Redirection only: the controller of the damage's source as the damage
     /// would be dealt (rule 614.9).
     SourceController,
+    /// A described set, then one value that its predicate reads and that the
+    /// effect keeps: a chosen color or a player. Only the source side takes
+    /// this form.
+    DescribedKeeping,
 }
 
 impl DamageSideForm {
@@ -100,6 +104,7 @@ impl DamageSideForm {
             Self::Described => 2,
             Self::Chosen => 3,
             Self::SourceController => 4,
+            Self::DescribedKeeping => 5,
         }
     }
 
@@ -111,6 +116,7 @@ impl DamageSideForm {
             2 => Some(Self::Described),
             3 => Some(Self::Chosen),
             4 => Some(Self::SourceController),
+            5 => Some(Self::DescribedKeeping),
             _ => None,
         }
     }

@@ -24,7 +24,7 @@ use vizier_rules::{
 
 use super::matching::{matches_locked, recipient_amount, set_recipient_amount};
 use super::{DamageAffected, DamageInterceptionKind, EngineFault};
-use crate::game::evaluator::{PredicateInput, predicate_holds};
+use crate::game::evaluator::{PredicateInput, chosen_color, predicate_holds};
 use crate::game::query::RulesQuery;
 use crate::state::{
     CREATED_DAMAGE_EFFECT_PREDICATE, ChosenSourceFilter, Color,
@@ -46,6 +46,13 @@ pub(in crate::game) enum SideOperand {
     /// The output register of the program's selection that describes the
     /// objects.
     Described(u16),
+    /// Such a set of sources, and the value of one input register of its
+    /// predicate, which the effect keeps (rule 608.2h).
+    DescribedKeeping {
+        set: u16,
+        register: u16,
+        value: TypedValue,
+    },
     /// The chosen source and the properties that it must still have when
     /// it would deal damage (rule 609.7b). No object could be chosen: the
     /// effect has nothing to apply to.
@@ -223,7 +230,8 @@ pub(in crate::game) fn creation_event(
         match operand {
             SideOperand::Any => Ok(Some(integer(NO_OPERAND))),
             SideOperand::Bound(target) => locked(query, target),
-            SideOperand::Described(register) => {
+            SideOperand::Described(register)
+            | SideOperand::DescribedKeeping { set: register, .. } => {
                 query
                     .pack
                     .catalog()
@@ -263,8 +271,11 @@ pub(in crate::game) fn creation_event(
     else {
         return Ok(None);
     };
-    // Only the source of the damage is a chosen one.
-    if matches!(request.recipient, SideOperand::Chosen { .. }) {
+    // Only the source of the damage is a chosen one, or keeps a value.
+    if matches!(
+        request.recipient,
+        SideOperand::Chosen { .. } | SideOperand::DescribedKeeping { .. }
+    ) {
         return Err(EngineFault::ProgramEvaluation);
     }
     let substitutions = crate::game::text_words::substitutions(query, source);
@@ -285,6 +296,12 @@ pub(in crate::game) fn creation_event(
     {
         let (kind, mask) = filter.operands();
         captured.extend([integer(kind), integer(mask)]);
+    }
+    if let SideOperand::DescribedKeeping {
+        register, value, ..
+    } = &request.source
+    {
+        captured.extend([integer(i64::from(*register)), value.clone()]);
     }
     if request.rider == PreventionRider::Body {
         // The ability owns the body, so it is stored with the effect.
@@ -441,6 +458,7 @@ fn side<'a, 'q: 'a>(
     effect: &'a EffectState,
     controller: PlayerId,
     value: &'a TypedValue,
+    kept: &'a [TypedValue],
 ) -> Result<Side<'a>, EngineFault> {
     let TypedValue::Integer(register) = value else {
         return Ok(Side::Bound(value));
@@ -459,7 +477,11 @@ fn side<'a, 'q: 'a>(
     let inputs = registers
         .iter()
         .map(|register| {
-            if register.value_type == ValueType::Player {
+            if let [TypedValue::Integer(index), value] = kept
+                && index.get() == i64::from(register.index)
+            {
+                kept_input(value)
+            } else if register.value_type == ValueType::Player {
                 Some(PredicateInput::Player(controller))
             } else if register.value_type == ValueType::Subtype {
                 subtype_constant(&program.operations, register.index)
@@ -475,6 +497,26 @@ fn side<'a, 'q: 'a>(
         .collect::<Option<Vec<_>>>()
         .ok_or(EngineFault::ProgramEvaluation)?;
     Ok(Side::Described(Selection { predicate, inputs }))
+}
+
+/// The predicate input of a value that the effect keeps.
+fn kept_input<'a>(value: &TypedValue) -> Option<PredicateInput<'a>> {
+    match value {
+        TypedValue::Player(player) => Some(PredicateInput::Player(*player)),
+        TypedValue::Color(color) => Some(PredicateInput::Color(chosen_color(*color))),
+        TypedValue::Bool(_)
+        | TypedValue::Integer(_)
+        | TypedValue::Object(_)
+        | TypedValue::Component(_)
+        | TypedValue::AbilityDefinition(_)
+        | TypedValue::BasicLandType(_)
+        | TypedValue::CardDefinition(_)
+        | TypedValue::CardName(_)
+        | TypedValue::CreatureType(_)
+        | TypedValue::CardType(_)
+        | TypedValue::KeywordAbility(_)
+        | TypedValue::Rule(_) => None,
+    }
 }
 
 fn decode<'a, 'q: 'a>(
@@ -524,9 +566,11 @@ fn decode<'a, 'q: 'a>(
         outcome,
         players: ProtectedPlayers::from_tag(tag(players)?).ok_or(EngineFault::ProgramEvaluation)?,
         controller,
-        source: side(query, effect, controller, source)?,
+        // A chosen source has a filter after it, and a described one has
+        // the value that it keeps.
+        source: side(query, effect, controller, source, source_filter)?,
         source_filter,
-        recipient: side(query, effect, controller, recipient)?,
+        recipient: side(query, effect, controller, recipient, &[])?,
         next_time: *next_time,
         rider: match PreventionRider::from_tag(tag(rider)?) {
             Some(rider) if (rider == PreventionRider::Body) == body.is_some() => rider,

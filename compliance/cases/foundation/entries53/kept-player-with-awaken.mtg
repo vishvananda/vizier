@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.entries53.kept_player_with_awaken";
+case = "Encircling Fissure with awaken also animates the land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "prevention"];
+covers = ["608.2h", "611.2c", "615.1", "702.113a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { white: 8, red: 3, colorless: 9 };
+  mana B = { red: 3 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39d7569e-62b0-4f37-813a-0985632c66c9" as $fissure { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $fissure choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; target_group 2 = [$land]; };
+  A pass priority; B pass priority;
+}

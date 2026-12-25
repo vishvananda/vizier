@@ -46,3 +46,19 @@ fn a_history_count_refuses_base_power() {
         "{refusal}"
     );
 }
+
+/// Described sources can keep the color or the player that their predicate
+/// reads (rule 608.2h). Described recipients cannot.
+#[test]
+fn a_damage_effect_keeps_the_value_that_its_sources_read() {
+    for text in [
+        "Prevent all damage that sources of the color of your choice would deal this turn.",
+        "Prevent all combat damage that would be dealt this turn by creatures target \
+         opponent controls.",
+    ] {
+        compiles("Instant", text).unwrap();
+    }
+    let recipients = "Prevent all damage that would be dealt this turn to creatures target \
+                      opponent controls.";
+    assert!(compiles("Instant", recipients).is_err());
+}

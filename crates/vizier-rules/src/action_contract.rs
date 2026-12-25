@@ -159,8 +159,15 @@ impl ProgramAction for ActionKind {
 
     fn variadic_inputs(self) -> &'static [ValueType] {
         match self {
-            // The source, the recipient and the redirection recipient.
-            Self::CreateDamageEffect => &[ValueType::Target, ValueType::ObjectSet, ValueType::Int],
+            // The source, the recipient and the redirection recipient, and
+            // the value that a described source keeps.
+            Self::CreateDamageEffect => &[
+                ValueType::Target,
+                ValueType::ObjectSet,
+                ValueType::Int,
+                ValueType::Color,
+                ValueType::Player,
+            ],
             // The flags and the counters that the entry adds to the copy.
             Self::ChooseEntryCopy => &[ValueType::Int],
             // The required count, then a test of the whole answer: its code,

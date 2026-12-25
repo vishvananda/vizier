@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.entries53.kept_color_leaves_the_creature";
+case = "Avacyn with another color does not protect the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "prevention", "persistence:entries53-kept-color-leaves-the-creature"];
+covers = ["608.2h", "611.2c", "615.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { white: 8, red: 3, colorless: 9 };
+  mana B = { red: 3 };
+  card oracle "6da0b6d2-3c5e-49ef-9264-076269c04744" as $avacyn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A activate $avacyn ability printed 2 choosing { target_group 1 = [$bear]; };
+  A choose for $avacyn choice 0 = 5;
+  checkpoint;
+  A pass priority;
+  B cast $shock targeting $bear;
+}

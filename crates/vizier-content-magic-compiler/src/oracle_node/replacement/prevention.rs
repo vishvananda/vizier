@@ -328,6 +328,9 @@ enum Side {
     Any,
     Bound(Register),
     Described(Register),
+    /// A described set of sources, and the one value of its predicate that
+    /// the effect keeps.
+    DescribedKeeping(Register, Register),
     /// The chosen set of at most one source, then its filter.
     Chosen {
         source: Register,
@@ -650,13 +653,15 @@ fn basic_land_word(input: &filter::Input) -> bool {
 }
 
 /// Select the described objects. The action names the selection, and the
-/// engine reads its predicate again when damage would be dealt. Returns
-/// `None` for a set that this form cannot store.
+/// engine reads its predicate again when damage would be dealt. A chosen
+/// color or a player that the predicate reads is known only now, so the
+/// effect keeps it (rule 608.2h). Returns `None` for a set that this form
+/// cannot store.
 fn described_set(
     lowering: &mut Lowering,
     scope: &mut Scope,
     filter: &ir::ObjectFilter,
-) -> Lowered<Option<Register>> {
+) -> Lowered<Option<(Register, Option<Register>)>> {
     // The stored effect names the program that made it, also the program of
     // one mode. A body without a frame has no program to name.
     if scope.resolution == Resolution::Other && !(scope.spell_mode || scope.triggered_mode) {
@@ -672,16 +677,25 @@ fn described_set(
     }
     // A color word follows the text changes that the effect stores. A land
     // word is a subtype name, which they do not reach.
-    if lowered.zone.is_some()
-        || lowered.inputs.iter().any(basic_land_word)
-        || lowered
-            .inputs
-            .iter()
-            .any(|input| matches!(input, filter::Input::Register(_)))
-    {
+    if lowered.zone.is_some() || lowered.inputs.iter().any(basic_land_word) {
         return Ok(None);
     }
-    objects::select_region(lowering, scope, objects::Region::Battlefield, lowered).map(Some)
+    let mut values = lowered.inputs.iter().filter_map(|input| {
+        if let filter::Input::Register(register) = input {
+            Some(*register)
+        } else {
+            None
+        }
+    });
+    let kept = values.next();
+    let kept_type = |register: Register| {
+        register.value_type == ValueType::Color || register.value_type == ValueType::Player
+    };
+    if values.next().is_some() || !kept.is_none_or(kept_type) {
+        return Ok(None);
+    }
+    let set = objects::select_region(lowering, scope, objects::Region::Battlefield, lowered)?;
+    Ok(Some((set, kept)))
 }
 
 /// The operand of the sources that one effect names.
@@ -695,7 +709,12 @@ fn source_side(
         Sources::Bound(object) => {
             Some(Side::Bound(objects::lower_object(lowering, scope, object)?))
         }
-        Sources::Described(filter) => described_set(lowering, scope, filter)?.map(Side::Described),
+        Sources::Described(filter) => {
+            described_set(lowering, scope, filter)?.map(|(set, kept)| match kept {
+                Some(value) => Side::DescribedKeeping(set, value),
+                None => Side::Described(set),
+            })
+        }
         Sources::Members(_) => None,
         Sources::Chosen { kind, mask } => Some(choose_source(lowering, scope, kind, mask)?),
     })
@@ -788,7 +807,8 @@ fn recipient_side(
         Recipients::Described {
             players,
             objects: Some(filter),
-        } => described_set(lowering, scope, filter)?.map(|set| (players, Side::Described(set))),
+        } => described_set(lowering, scope, filter)?
+            .and_then(|(set, kept)| kept.is_none().then_some((players, Side::Described(set)))),
         Recipients::Members(_) => None,
     })
 }
@@ -1042,6 +1062,10 @@ impl Effect {
                 Side::Described(operand) => {
                     operands.push(operand);
                     DamageSideForm::Described
+                }
+                Side::DescribedKeeping(set, value) => {
+                    operands.extend([set, value]);
+                    DamageSideForm::DescribedKeeping
                 }
                 Side::Chosen { source, kind, mask } => {
                     operands.extend([source, kind, mask]);

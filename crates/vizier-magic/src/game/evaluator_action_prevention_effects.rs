@@ -80,7 +80,10 @@ fn evaluate_prevention(
                 match destination {
                     SideOperand::Bound(destination) => DamageOutcome::Redirect(destination),
                     SideOperand::SourceController => DamageOutcome::RedirectToSourceController,
-                    SideOperand::Any | SideOperand::Described(_) | SideOperand::Chosen { .. } => {
+                    SideOperand::Any
+                    | SideOperand::Described(_)
+                    | SideOperand::DescribedKeeping { .. }
+                    | SideOperand::Chosen { .. } => {
                         return Err(EvaluationError::UnsupportedAction(kind));
                     }
                 }
@@ -285,6 +288,25 @@ fn damage_side(
             }
         }
         DamageSideForm::SourceController => SideOperand::SourceController,
+        DamageSideForm::DescribedKeeping => {
+            let set = operand()?.index;
+            let kept = operand()?;
+            let value = if kept.value_type == ValueType::Player {
+                crate::state::TypedValue::Player(player_value(registers, kept.index)?)
+            } else {
+                let RuntimeValue::Color(color) =
+                    super::require(registers, kept.index, ValueType::Color)?
+                else {
+                    return Err(EvaluationError::UnsupportedAction(kind));
+                };
+                crate::state::TypedValue::Color(*color)
+            };
+            SideOperand::DescribedKeeping {
+                set,
+                register: kept.index,
+                value,
+            }
+        }
     })
 }
 

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.entries53.kept_color_spares_the_other_color";
+case = "Prismatic Strands with another color lets the red damage through";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "prevention", "persistence:entries53-kept-color-spares-the-other-color"];
+covers = ["608.2h", "611.2c", "615.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { white: 8, red: 3, colorless: 9 };
+  mana B = { red: 3 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8e414ad6-ba19-44a1-a291-2e420734a6dd" as $strands { owner = A; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $strands;
+  A choose for $strands choice 0 = 5;
+  checkpoint;
+  A cast $goblin;
+  A pass priority; B pass priority;
+  A attack [$bear, $goblin] at B;
+  A pass priority; B pass priority;
+}
