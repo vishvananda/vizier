@@ -9,13 +9,14 @@
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     ActionKind, GATHERED_DISCARDS_CAPTURE, GATHERED_OBJECTS_CAPTURE, GATHERED_PLAYERS_CAPTURE,
-    IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Operation, ValueType,
+    IntegerComparison, IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Operation, QueryKind, Register,
+    ValueType,
 };
 
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::flow::accepted_payment;
-use super::{body, flow, hands, loop_takers, operation, players, receipt};
+use super::{body, flow, hands, loop_takers, objects, operation, players, receipt};
 
 /// What the accepting players do at one instruction of the offer.
 enum Step<'a> {
@@ -36,13 +37,28 @@ enum Step<'a> {
     /// All of them shuffle their hand and graveyard into their library. The
     /// cards move at once, and then each shuffles.
     ShuffleAll([&'a ir::Instruction; 2]),
+    /// Each puts counters on a creature or other permanent of their own that
+    /// they choose as they answer, or on each of those. All counters are put
+    /// with one instruction.
+    Counters(Counters<'a>),
+}
+
+/// The counters that each accepting player puts on their own permanents.
+struct Counters<'a> {
+    instruction: &'a ir::Instruction,
+    result: &'a ir::ResultId,
+    placement: &'a ir::CounterPlacement,
+    /// The permanents that the player can put them on.
+    objects: &'a ir::ObjectSet,
+    /// The player chooses one of them. Otherwise each takes the counters.
+    one: bool,
 }
 
 impl<'a> Step<'a> {
     /// Whether the player chooses what to give up as they answer.
     fn chooses(&self) -> bool {
         match self {
-            Self::Card(_) | Self::Sacrifice { .. } => true,
+            Self::Card(_) | Self::Sacrifice { .. } | Self::Counters(_) => true,
             Self::Hands(_) | Self::Own(_) | Self::Create(_) | Self::ShuffleAll(_) => false,
         }
     }
@@ -55,6 +71,7 @@ impl<'a> Step<'a> {
             | Self::Create(instruction)
             | Self::Sacrifice { instruction, .. } => vec![*instruction],
             Self::ShuffleAll(pair) => pair.to_vec(),
+            Self::Counters(counters) => vec![counters.instruction],
         }
     }
 }
@@ -92,9 +109,12 @@ fn steps(offer: &ir::Program, binding: u32) -> Option<Vec<Step<'_>>> {
 /// A step that the players can do after all of them have answered. Each number
 /// is printed, so no player's step reads what an earlier player did.
 fn step(instruction: &ir::Instruction, binding: u32) -> Option<Step<'_>> {
-    let ir::Instruction::Effect { operation, .. } = instruction else {
+    let ir::Instruction::Effect { operation, result } = instruction else {
         return None;
     };
+    if let ir::Operation::PutCounters { placements } = operation {
+        return own_counters(instruction, result, placements, binding).map(Step::Counters);
+    }
     if hands::discards_own_hand(operation, binding) {
         return Some(Step::Hands(instruction));
     }
@@ -149,6 +169,66 @@ fn step(instruction: &ir::Instruction, binding: u32) -> Option<Step<'_>> {
         return None;
     };
     (player.0 == binding).then_some(Step::Own(instruction))
+}
+
+/// A printed number of counters on permanents that the loop player controls.
+fn own_counters<'a>(
+    instruction: &'a ir::Instruction,
+    result: &'a ir::ResultId,
+    placements: &'a [ir::CounterPlacement],
+    binding: u32,
+) -> Option<Counters<'a>> {
+    let [placement] = placements else {
+        return None;
+    };
+    let ir::Recipients::Objects(
+        objects @ ir::ObjectSet::Zone {
+            kind: ir::ObjectKind::Permanent,
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            filter,
+        },
+    ) = &placement.recipients
+    else {
+        return None;
+    };
+    if !matches!(placement.amount, ir::Expr::Constant(_)) || !controlled_by(filter, binding) {
+        return None;
+    }
+    let one = match &placement.selection {
+        None => false,
+        Some(selection) => {
+            let own = matches!(&selection.player, ir::PlayerRef::Bound(id) if id.0 == binding);
+            let single = matches!(
+                selection.count,
+                ir::Count::Exactly(ir::Expr::Constant(1))
+                    | ir::Count::AsManyAsCan(ir::Expr::Constant(1))
+            );
+            if !own || !single {
+                return None;
+            }
+            true
+        }
+    };
+    Some(Counters {
+        instruction,
+        result,
+        placement,
+        objects,
+        one,
+    })
+}
+
+/// Whether the filter keeps only permanents of the loop player.
+fn controlled_by(filter: &ir::ObjectFilter, binding: u32) -> bool {
+    let own = |part: &ir::ObjectFilter| {
+        matches!(part, ir::ObjectFilter::ControlledBy(
+            ir::PlayerSet::One(ir::PlayerRef::Bound(player))) if player.0 == binding)
+    };
+    if let ir::ObjectFilter::AllOf(parts) = filter {
+        parts.iter().any(own)
+    } else {
+        own(filter)
+    }
 }
 
 /// The lowering of a loop whose whole body offers each player an action of
@@ -252,10 +332,36 @@ fn offered(
     })?;
     let sacrificed = steps.iter().find_map(|step| match step {
         Step::Sacrifice { filter, .. } => Some(*filter),
-        Step::Hands(_) | Step::Card(_) | Step::Own(_) | Step::Create(_) | Step::ShuffleAll(_) => {
-            None
-        }
+        Step::Hands(_)
+        | Step::Card(_)
+        | Step::Own(_)
+        | Step::Create(_)
+        | Step::ShuffleAll(_)
+        | Step::Counters(_) => None,
     });
+    let counters = steps.iter().find_map(|step| match step {
+        Step::Counters(counters) => Some(counters),
+        Step::Hands(_)
+        | Step::Card(_)
+        | Step::Own(_)
+        | Step::Create(_)
+        | Step::ShuffleAll(_)
+        | Step::Sacrifice { .. } => None,
+    });
+    let countered = if counters.is_some() {
+        let Some(countered) =
+            receipt::gathered_set(scope, GATHERED_OBJECTS_CAPTURE, ValueType::ObjectSet)
+        else {
+            return Err(lowering.refuse(
+                "Instruction",
+                instruction,
+                NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
+            ));
+        };
+        Some(countered)
+    } else {
+        None
+    };
     let chooser = ir::PlayerRef::Bound(ir::LoopBinding(binding));
     let permanents = if sacrificed.is_some() {
         let Some(permanents) =
@@ -292,15 +398,20 @@ fn offered(
         }
         lowered = (|| {
             scope.loop_player = Some((binding, item));
+            // The permanents of the player that can take counters.
+            let own = counters
+                .map(|counters| candidates(lowering, scope, counters.objects))
+                .transpose()?;
             // A player who has nothing to give up cannot choose to (rule
             // 608.2d).
-            let can = match sacrificed {
-                Some(filter) => Some(accepted_payment::can_sacrifice(
+            let can = match (sacrificed, counters, own) {
+                (Some(filter), _, _) => Some(accepted_payment::can_sacrifice(
                     lowering,
                     scope,
                     (&chooser, filter),
                 )?),
-                None => cards.map(|_| loop_takers::holds_a_card(scope, item)),
+                (None, Some(counters), Some(own)) => counters.one.then(|| holds_one(scope, own)),
+                (None, _, _) => cards.map(|_| loop_takers::holds_a_card(scope, item)),
             };
             if can.is_some() {
                 scope.emitter.open_block();
@@ -322,7 +433,21 @@ fn offered(
                 (_, _, Some(cards)) => {
                     accepted_payment::forced_discard(lowering, scope, item, (1, cards))
                 }
-                (_, _, None) => Ok(()),
+                (_, _, None) => {
+                    if let (Some(counters), Some(own), Some(countered)) = (counters, own, countered)
+                    {
+                        let taken = if counters.one {
+                            super::choose::select(scope, item, own, 1, true)
+                        } else {
+                            own
+                        };
+                        scope.emitter.push(Operation::Capture {
+                            capture_tag: countered,
+                            value: taken,
+                        });
+                    }
+                    Ok(())
+                }
             };
             let operations = scope.emitter.close_block();
             scope
@@ -369,6 +494,12 @@ fn offered(
                     discards: None,
                 },
             ),
+            Step::Counters(counters) => {
+                if let Some(tag) = countered {
+                    let set = receipt::load(scope, tag, ValueType::ObjectSet);
+                    put_counters(lowering, scope, counters, set)?;
+                }
+            }
             Step::ShuffleAll(_) => {
                 super::player_loop::shuffle_hands_and_graveyards(scope, accepted);
             }
@@ -401,5 +532,81 @@ fn offered(
             }
         }
     }
+    Ok(())
+}
+
+/// The objects of a printed set of the loop player.
+fn candidates(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    printed: &ir::ObjectSet,
+) -> Lowered<Register> {
+    let lowered = lowering.field("objects", |lowering| {
+        objects::lower_objects(lowering, scope, printed)
+    })?;
+    let objects::Objects::Set(set, _) = lowered else {
+        return Err(lowering.refuse(
+            "ObjectSet",
+            printed,
+            NodeCapability::Slot("offered recipients"),
+        ));
+    };
+    Ok(set)
+}
+
+fn holds_one(scope: &mut Scope, objects: Register) -> Register {
+    let size = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::Query {
+        out: size,
+        kind: QueryKind::ObjectSetSize,
+        inputs: vec![objects],
+    });
+    let one = scope.emitter.constant(1);
+    let holds = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out: holds,
+        left: size,
+        right: one,
+        comparison: IntegerComparison::GreaterThanOrEqual,
+    });
+    holds
+}
+
+/// Put the counters on everything that the accepting players named, with the
+/// ordinary owner of the instruction. A later instruction reads the same set
+/// as the objects that "had counters put on them this way".
+fn put_counters(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    counters: &Counters<'_>,
+    set: Register,
+) -> Lowered<()> {
+    let result = counters.result.0;
+    let mut placement = counters.placement.clone();
+    placement.recipients =
+        ir::Recipients::Objects(ir::ObjectSet::Selected(counters.result.clone()));
+    placement.selection = None;
+    let program = ir::Program {
+        instructions: vec![ir::Instruction::Effect {
+            result: ir::ResultId(u32::MAX),
+            operation: ir::Operation::PutCounters {
+                placements: vec![placement],
+            },
+        }],
+    };
+    let earlier = scope
+        .selections
+        .insert(result, (set, MAXIMUM_BOUNDED_ITEMS));
+    let lowered = lowering.field("body", |lowering| {
+        body::lower_program(lowering, scope, &program)
+    });
+    match earlier {
+        Some(earlier) => scope.selections.insert(result, earlier),
+        None => scope.selections.remove(&result),
+    };
+    lowered?;
+    scope
+        .affected_sets
+        .insert(result, (set, MAXIMUM_BOUNDED_ITEMS));
     Ok(())
 }

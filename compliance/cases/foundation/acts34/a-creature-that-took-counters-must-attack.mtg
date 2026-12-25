@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.acts34.a_creature_that_took_counters_must_attack";
+case = "A creature goaded by the counters cannot stay back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "acts34"];
+covers = ["508.1d", "701.15b"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  card oracle "abe377f8-35f0-4dea-a681-91d31a36815c" as $ant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a0; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b0; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $ant choice 0 = true;
+  A choose for $ant choice 0 = $bear;
+  B choose for $ant choice 0 = true;
+  B choose for $ant choice 0 = $giant;
+  A pass priority;
+  B pass priority;
+  B attack [] at A hold;
+}

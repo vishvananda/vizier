@@ -329,3 +329,25 @@ fn a_delayed_trigger_holds_the_targets_of_a_group() {
         "{error}"
     );
 }
+
+/// Each player who accepts chooses one permanent of their own, and one
+/// instruction then puts all counters (rules 101.4 and 608.2d).
+#[test]
+fn each_player_may_put_counters_on_their_own_creature() {
+    compile(
+        "Creature",
+        "At the beginning of your end step, each player may put two +1/+1 counters on a creature they control. Goad each creature that had counters put on it this way.",
+    )
+    .unwrap();
+    compile(
+        "Sorcery",
+        "Put a +1/+1 counter on each creature you control. Each opponent may put a +1/+1 counter on each creature they control. For each opponent who does, put a +1/+1 counter on each creature you control.",
+    )
+    .unwrap();
+    // A creature of another player is no permanent of the asked player.
+    compile(
+        "Creature",
+        "At the beginning of your end step, each player may put two +1/+1 counters on a creature you control.",
+    )
+    .expect_err("counters on a creature of the controller");
+}
