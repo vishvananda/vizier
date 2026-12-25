@@ -4,7 +4,9 @@
 //! named kind costs one query and one action, whatever the number is.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_rules::QueryKind;
+use vizier_rules::{DecisionKind, QueryKind, SelectorKind};
+
+use crate::oracle_node::listed_choice::ask_from;
 
 use super::{
     ActionKind, Capability, Extent, Lowered, Lowering, NodeCapability, Operation, Register, Scope,
@@ -16,6 +18,8 @@ use crate::oracle_node::context::Refused;
 enum Number<'a> {
     One,
     Stated(&'a ir::Expr),
+    /// The controller chooses as the counters move (rule 608.2d).
+    Chosen,
     All,
 }
 
@@ -44,7 +48,7 @@ pub(super) fn move_counters(
         ir::MovedCounters::One | ir::MovedCounters::Exactly(ir::Expr::Constant(1)) => Number::One,
         ir::MovedCounters::Exactly(number) => Number::Stated(number),
         ir::MovedCounters::All => Number::All,
-        // Rule 608.2d: the number is chosen while the instruction resolves.
+        ir::MovedCounters::AnyNumber if kind.is_some() => Number::Chosen,
         ir::MovedCounters::AnyNumber | ir::MovedCounters::AtLeast(_) => {
             return Err(gap(
                 lowering,
@@ -102,6 +106,10 @@ pub(super) fn move_counters(
             // The action counts each kind of an every-kind move itself.
             Number::All if counter.is_none() => scope.emitter.constant(0),
             Number::All => present(scope, donor, tag),
+            Number::Chosen => {
+                let present = present(scope, donor, tag);
+                chosen(scope, present)
+            }
             Number::Stated(stated) => {
                 let stated = lowering.field("amount", |lowering| {
                     super::super::values::nonnegative(lowering, scope, stated)
@@ -123,6 +131,27 @@ pub(super) fn move_counters(
         // "Up to one target": no target, no move.
         objects::Objects::Set(set, _) => objects::each_optional(lowering, scope, set, emit),
     }
+}
+
+/// A number from zero to `present`, which the controller chooses. One choice
+/// offers no more numbers than any number choice does.
+fn chosen(scope: &mut Scope, present: Register) -> Register {
+    let most = scope
+        .emitter
+        .constant(i64::from(vizier_rules::NUMBER_RANGE_MAX));
+    let most = smaller(scope, present, most);
+    let none = scope.emitter.constant(0);
+    let number = ask_from(
+        scope,
+        SelectorKind::NumberRangeOptions,
+        vec![none, most],
+        DecisionKind::Branch,
+        ValueType::Int,
+        u16::from(vizier_rules::NUMBER_RANGE_MAX) + 1,
+    );
+    // The move that follows reads it.
+    scope.unread_choice = None;
+    number
 }
 
 fn gap(lowering: &mut Lowering, operation: &ir::Operation, missing: &'static str) -> Refused {

@@ -153,3 +153,10 @@ fn an_optional_body_in_place_of_a_draw_lowers() {
         compile("Enchantment", text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
 }
+
+/// "Move any number of counters" asks for the number as they move.
+#[test]
+fn a_chosen_number_of_counters_moves() {
+    let text = "Move any number of +1/+1 counters from target creature onto another target creature with the same controller.";
+    compile("Instant", text).unwrap_or_else(|error| panic!("{error}"));
+}

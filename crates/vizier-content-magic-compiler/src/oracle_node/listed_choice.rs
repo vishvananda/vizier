@@ -368,7 +368,7 @@ fn ask(
 
 /// Ask the controller at the present place of the program. The answer is
 /// unread until a filter or a change takes it.
-fn ask_from(
+pub(super) fn ask_from(
     scope: &mut Scope,
     selector: SelectorKind,
     inputs: Vec<Register>,
