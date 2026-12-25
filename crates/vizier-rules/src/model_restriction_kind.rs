@@ -302,7 +302,6 @@ impl RestrictionKind {
     #[must_use]
     pub const fn inputs(self) -> &'static [ValueType] {
         match self {
-            Self::OpponentDiscardToBattlefield => &[ValueType::Int, ValueType::Int],
             Self::NonmanaActivationCostReduction
             | Self::IncreaseLifeGain
             | Self::MultiplyLifeGain
@@ -362,7 +361,8 @@ impl RestrictionKind {
             | Self::PlayLibraryTopTypes
             | Self::TapPowerBonus
             | Self::SpellLimitPerTurn
-            | Self::DrawLimitPerTurn => &[ValueType::Int, ValueType::Int],
+            | Self::DrawLimitPerTurn
+            | Self::OpponentDiscardToBattlefield => &[ValueType::Int, ValueType::Int],
             Self::CantBlockAttackerPowerAtLeastUnlessPaid
             | Self::CantBlockAttackerColorPowerAtLeast
             | Self::MaximumHandSize

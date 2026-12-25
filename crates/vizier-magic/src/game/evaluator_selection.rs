@@ -58,6 +58,17 @@ fn fixed_options(
     })
 }
 
+/// One entry for each mana that a source paid.
+fn spent_mana_sources(
+    sources: Option<Vec<ObjectReference>>,
+    maximum: u16,
+) -> Result<RuntimeValue, EvaluationError> {
+    let sources = sources.ok_or(EvaluationError::UnavailableSelectorQuery(
+        SelectorKind::SpentManaSources,
+    ))?;
+    Ok(RuntimeValue::ObjectSet(bounded(sources, maximum)?))
+}
+
 pub(super) fn evaluate(
     queries: &dyn RuntimeQueries,
     selector: SelectorKind,
@@ -116,14 +127,11 @@ pub(super) fn evaluate(
         return Ok(RuntimeValue::DecisionOptions(kind));
     }
     match (selector, inputs) {
-        (SelectorKind::SpentManaSources, inputs @ ([] | [_])) => {
-            let sources = if inputs.is_empty() {
-                queries.activation_mana_sources()
-            } else {
-                queries.casting_mana_sources()
-            }
-            .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?;
-            Ok(RuntimeValue::ObjectSet(bounded(sources, maximum)?))
+        (SelectorKind::SpentManaSources, []) => {
+            spent_mana_sources(queries.activation_mana_sources(), maximum)
+        }
+        (SelectorKind::SpentManaSources, [_casting]) => {
+            spent_mana_sources(queries.casting_mana_sources(), maximum)
         }
         (SelectorKind::ObjectsInSetByCardNames, [objects, exclude, words @ ..]) => {
             card_names::select(queries, *objects, *exclude, words, maximum, registers)

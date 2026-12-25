@@ -248,6 +248,7 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
         SelectorKind::ObjectsInSetWithAnySubtype
         | SelectorKind::ObjectsInSetByCardNames
         | SelectorKind::ObjectsInSetByManaValue
+        | SelectorKind::SpentManaSources
         | SelectorKind::UnionOfOrderedObjectSubsets => (&[], ValueType::ObjectSet),
         SelectorKind::ObjectsInSetWithSubtype | SelectorKind::ObjectsInSetWithoutSubtype => (
             &[ValueType::ObjectSet, ValueType::Subtype],
@@ -272,7 +273,6 @@ pub(super) const fn selector_signature(kind: SelectorKind) -> (&'static [ValueTy
         | SelectorKind::ObjectsInSetWithLeastPower
         | SelectorKind::ObjectsInSetUntapped
         | SelectorKind::ObjectsInSetTapped => (&[ValueType::ObjectSet], ValueType::ObjectSet),
-        SelectorKind::SpentManaSources => (&[], ValueType::ObjectSet),
         SelectorKind::TargetsFromObjects => (&[ValueType::ObjectSet], ValueType::TargetSet),
         SelectorKind::ObjectsFromTargets => (&[ValueType::TargetSet], ValueType::ObjectSet),
         SelectorKind::PlayersInSetWithUniqueGreatestLifeTotal => {

@@ -1235,6 +1235,33 @@
         "Resolution choices of a number in a printed range such as By Invitation Only and Expel the Interlopers (`listed_choice.rs`).",
         "BranchOptions accepts only two to eight printed options and labels them as generic options rather than numbers."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "ApplySourceAmountDamageToTarget",
+      "operation": "Each object of a set deals one computed amount of damage to one recipient, as one event with a source for each dealer (rule 120.2b).",
+      "consumers": [
+        "\"Each creature you control deals 1 damage to\" one recipient (`operation/damage_from_each.rs`).",
+        "ApplySourcePowerDamageToTarget reads the amount from the power of each dealer, and a loop of single damage actions makes one event for each dealer."
+      ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "SpentManaSources",
+      "operation": "Give one entry for each mana that a source paid for the resolving spell, the source of the resolving ability or the resolving activation (rules 106.3 and 601.2h).",
+      "consumers": [
+        "\"For each mana from a Treasure spent to cast it\" with any quality of the source (`spent_mana.rs`).",
+        "The predicate on the sources of a payment tests one object and cannot count the mana, and the spent mana queries keep no source."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "RecordGivenGift",
+      "operation": "Record that the controller of the resolving ability gave a promised gift (rule 702.174).",
+      "consumers": [
+        "Each gift delivery of a spell or a permanent, for \"whenever you give a gift\" (`cost_branch.rs`, `gift.rs`).",
+        "The delivery itself is a draw or a token of the recipient, and no event of it names the player who gives."
+      ]
     }
   ]
 }

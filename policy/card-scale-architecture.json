@@ -1103,6 +1103,15 @@
         ]
       },
       {
+        "id": "ActionKind::prefix:Apply",
+        "members": [
+          "ApplyObjectPowerDamageToSelf",
+          "ApplySourceAmountDamageToTarget",
+          "ApplySourcePowerDamageToTarget"
+        ],
+        "reason": "All three plan one damage event with a source for each dealer (rule 120.2b) and share one contract and one planner. ApplySourcePowerDamageToTarget reads the amount from the power of each dealer, ApplySourceAmountDamageToTarget takes one computed amount, and ApplyObjectPowerDamageToSelf makes each dealer its own recipient. The first two are candidates to merge into one action with an optional amount."
+      },
+      {
         "id": "ActionKind::prefix:Attach",
         "members": [
           "AttachObjects",
