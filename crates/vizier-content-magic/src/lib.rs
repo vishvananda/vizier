@@ -569,8 +569,8 @@ pub use static_cost_filtered::{
     spell_adjustment_predicate_is_supported, spell_cost_predicate_is_supported,
 };
 pub use static_cost_offer::{
-    OfferedFrom, SpellCostOffer, decode_permission_price, decode_spell_cost_offer,
-    with_permission_price,
+    OfferedFrom, SpellCostOffer, decode_permission_price, decode_spell_cost_offer, offer_bound,
+    offered_predicate_is_supported, with_permission_price,
 };
 pub use static_count_rule::StaticCountRule;
 pub use static_land_play_permission::{

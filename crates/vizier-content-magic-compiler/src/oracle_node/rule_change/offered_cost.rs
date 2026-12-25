@@ -16,7 +16,7 @@ use vizier_rules::{
     Capability, EntryTerm, GrantMana, Operation, Program, ProgramKind, RestrictionKind,
 };
 
-use crate::oracle_node::bindings::{Scope, SourceBinding};
+use crate::oracle_node::bindings::{Bindings, Scope, SourceBinding};
 use crate::oracle_node::context::{AbilityOrigin, Lowered, Lowering, NodeCapability, Refused};
 use crate::oracle_node::{chosen_filter, filter, play_terms, vocabulary};
 
@@ -323,23 +323,65 @@ fn spells_predicate(
         [only] => Some((*only).clone()),
         _ => Some(ir::ObjectFilter::AllOf(parts.into_iter().cloned().gather())),
     };
-    let lowered = match &described {
+    let mut lowered = match &described {
         None => None,
         Some(described) => Some(lowering.field("spells", |lowering| {
-            filter::lower_reading(lowering, &mut scope, reads, described)
+            filter::lower_reading(
+                lowering,
+                &mut scope,
+                filter::Reads {
+                    rule_bounds: true,
+                    ..reads
+                },
+                described,
+            )
         })?),
     };
+    // A computed number is read by the offer's own program, before the words,
+    // from the source and its controller.
+    let computed = lowered.as_ref().is_some_and(|lowered| {
+        lowered
+            .inputs
+            .iter()
+            .any(|input| matches!(input, filter::Input::Counted(_)))
+    });
+    if computed && let Some(described) = &described {
+        scope = Scope::default();
+        scope.emitter.read_only();
+        scope.bindings = Bindings::with_source();
+        scope.source_object();
+        scope.controller();
+        lowered = Some(lowering.field("spells", |lowering| {
+            filter::lower_reading(
+                lowering,
+                &mut scope,
+                filter::Reads {
+                    computed: true,
+                    ..reads
+                },
+                described,
+            )
+        })?);
+    }
     let (predicate, inputs) = match lowered {
         None => (None, Vec::new()),
         Some(lowered) => (lowered.predicate, lowered.inputs),
     };
-    let readable = chosen_filter::static_inputs(&inputs)
-        && inputs
+    // The computed number is one input, after the words.
+    let words = inputs.len().saturating_sub(usize::from(computed));
+    let readable = chosen_filter::static_inputs(&inputs[..words])
+        && inputs[..words]
             .iter()
             .all(|input| matches!(input, filter::Input::Subtype(_)))
-        && predicate
-            .as_ref()
-            .is_none_or(vizier_content_magic::rule_adjustment_predicate_is_supported);
+        && inputs[words..]
+            .iter()
+            .all(|input| matches!(input, filter::Input::Register(_)))
+        && predicate.as_ref().is_none_or(|predicate| {
+            vizier_content_magic::offered_predicate_is_supported(
+                predicate,
+                computed.then_some(words),
+            )
+        });
     if !readable {
         return Err(lowering.refuse(
             "ObjectFilter",

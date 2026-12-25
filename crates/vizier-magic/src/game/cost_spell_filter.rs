@@ -39,6 +39,8 @@ pub(super) struct Filter<'a> {
     pub words: SpellFilterWords<'a>,
     /// The inputs after the words: the source and the controller of the rule.
     pub bound: &'a [Register],
+    /// A number that the rule computes, the input after the words.
+    pub number: Option<i64>,
 }
 
 pub(super) fn matches(
@@ -151,6 +153,7 @@ fn describes_from(
         .iter()
         .map(PredicateInput::SubtypeName)
         .collect::<Vec<_>>();
+    inputs.extend(filter.number.map(PredicateInput::Int));
     for bound in filter.bound {
         if bound.value_type == ValueType::Player {
             let Some(controller) = controller else {

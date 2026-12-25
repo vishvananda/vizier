@@ -11,7 +11,7 @@
 
 use vizier_content_magic::{
     AbilityDefId, AbilityDefinition, OfferedFrom, SpellCostOffer, SpellCostPayer,
-    decode_spell_cost_offer,
+    decode_spell_cost_offer, offer_bound,
 };
 use vizier_core::{ObjectId, PlayerId};
 
@@ -147,6 +147,15 @@ fn applies(
     {
         return false;
     }
+    // The number is computed now, not when the permanent entered.
+    let number = if stated.computed {
+        let Some(number) = computed_bound(engine, player, offer) else {
+            return false;
+        };
+        Some(number)
+    } else {
+        None
+    };
     let Ok(characteristics) = engine.current_characteristics(object) else {
         return false;
     };
@@ -160,10 +169,32 @@ fn applies(
             predicate: stated.predicate,
             words: stated.words,
             bound: &[],
+            number,
         },
         Some(player),
         choices,
     )
+}
+
+/// The number that the offer compares with, read from its source.
+fn computed_bound(engine: &MagicEngine, player: PlayerId, offer: Offer) -> Option<i64> {
+    let catalog = engine.pack.catalog();
+    let (program, register) = catalog
+        .ability(offer.ability)?
+        .programs
+        .continuous
+        .iter()
+        .filter_map(|id| catalog.program(*id))
+        .find_map(offer_bound)?;
+    super::condition_program::count_inline(
+        &engine.state,
+        &engine.characteristic_rules,
+        &program,
+        register,
+        offer.source,
+        player,
+    )
+    .ok()
 }
 
 /// The choices of a spell that takes an offered cost. Its X is zero (rule

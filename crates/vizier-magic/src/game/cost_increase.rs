@@ -1026,6 +1026,7 @@ impl MagicEngine {
                     predicate,
                     words,
                     bound,
+                    number: None,
                 },
                 caster,
                 choices.selected,

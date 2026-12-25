@@ -161,6 +161,7 @@ fn matched(
                 predicate,
                 words,
                 bound,
+                number: None,
             },
             caster,
         )

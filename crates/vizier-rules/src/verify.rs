@@ -1731,7 +1731,7 @@ fn verify_spell_cost_adjustment<Q: ProgramQuery<A>, A: ProgramAction, C: Program
             "a spell cost adjustment has a positive amount",
         ));
     }
-    require_words_then_rule(inputs, &state.program.parameters, registers)?;
+    require_words_then_number(inputs, &state.program.parameters, registers)?;
     if let Some(predicate) = predicate {
         self::predicate::verify(predicate, inputs, registers)?;
     } else if !inputs.is_empty() {
@@ -2005,6 +2005,23 @@ fn verify_group_block_inputs(
         self::predicate::verify_predicate_inputs(predicate, &types)?;
     }
     Ok(())
+}
+
+/// Subtype words, then at most one number that a rule with parameters
+/// computed before them.
+fn require_words_then_number(
+    inputs: &[Register],
+    parameters: &[Register],
+    registers: &BTreeMap<u16, ValueType>,
+) -> Result<(), VerificationError> {
+    if let [words @ .., number] = inputs
+        && number.value_type == ValueType::Int
+        && !parameters.is_empty()
+    {
+        require_type(*number, ValueType::Int, registers)?;
+        return require_words_then_rule(words, parameters, registers);
+    }
+    require_words_then_rule(inputs, parameters, registers)
 }
 
 /// Subtype words, then the parameters that bind the permanent of a rule and

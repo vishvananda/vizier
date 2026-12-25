@@ -7,8 +7,8 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_rules::{
-    Capability, ObjectPredicate, Operation, Program, ProgramKind, Register, RestrictionKind,
-    SpellCostPayer, ValueType,
+    Capability, ObjectNumber, ObjectPredicate, Operation, Program, ProgramKind, Register,
+    RestrictionKind, SpellCostPayer, ValueType,
 };
 
 use crate::SpellFilterWords;
@@ -52,14 +52,22 @@ pub struct SpellCostOffer<'a> {
     pub from: OfferedFrom,
     pub once_each_turn: bool,
     pub own_turn: bool,
+    /// The predicate compares with a number that `offer_bound` computes.
+    pub computed: bool,
 }
 
 /// The offer that `program` states, or `None` for any other program.
 #[must_use]
 pub fn decode_spell_cost_offer(program: &Program) -> Option<SpellCostOffer<'_>> {
-    if program.kind != ProgramKind::ContinuousContribution
-        || !program.parameters.is_empty()
-        || !program.captures.is_empty()
+    if program.kind != ProgramKind::ContinuousContribution || !program.captures.is_empty() {
+        return None;
+    }
+    // A computed bound reads the source and its controller.
+    let computed = !program.parameters.is_empty();
+    if computed
+        && !matches!(program.parameters.as_slice(), [source, controller]
+            if source.value_type == ValueType::Object
+                && controller.value_type == ValueType::Player)
     {
         return None;
     }
@@ -108,7 +116,20 @@ pub fn decode_spell_cost_offer(program: &Program) -> Option<SpellCostOffer<'_>> 
     else {
         return None;
     };
-    if inputs.len() != words.len() || predicate.is_none() && !words.is_empty() {
+    // The words are the last operations; a computed bound is read before
+    // them, and its register is the input after theirs.
+    let (bound, inputs) = if computed {
+        let (bound, inputs) = inputs.split_last()?;
+        (Some(*bound), inputs)
+    } else {
+        (None, inputs.as_slice())
+    };
+    let start = words.len().checked_sub(inputs.len())?;
+    let (computation, words) = words.split_at(start);
+    if computation.is_empty() == computed
+        || bound.is_some_and(|bound| bound.value_type != ValueType::Int)
+        || predicate.is_none() && (computed || !words.is_empty())
+    {
         return None;
     }
     for (word, input) in words.iter().zip(inputs) {
@@ -119,9 +140,10 @@ pub fn decode_spell_cost_offer(program: &Program) -> Option<SpellCostOffer<'_>> 
             return None;
         }
     }
+    let bound_input = computed.then_some(words.len());
     if predicate
         .as_ref()
-        .is_some_and(|predicate| !crate::rule_adjustment_predicate_is_supported(predicate))
+        .is_some_and(|predicate| !offered_predicate_is_supported(predicate, bound_input))
     {
         return None;
     }
@@ -156,7 +178,61 @@ pub fn decode_spell_cost_offer(program: &Program) -> Option<SpellCostOffer<'_>> 
         from: OfferedFrom::from_operand(from)?,
         once_each_turn: flag(once)?,
         own_turn: flag(own)?,
+        computed,
     })
+}
+
+/// Whether an offer can test its spells with `predicate`. With a computed
+/// bound, a part of the top conjunction can compare with the input at
+/// `bound`.
+#[must_use]
+pub fn offered_predicate_is_supported(predicate: &ObjectPredicate, bound: Option<usize>) -> bool {
+    if let ObjectPredicate::CompareInput { number, input, .. } = predicate {
+        return bound == Some(usize::from(*input)) && matches!(number, ObjectNumber::ManaValue);
+    }
+    if let ObjectPredicate::All(members) = predicate {
+        return members
+            .iter()
+            .all(|member| offered_predicate_is_supported(member, bound));
+    }
+    crate::rule_adjustment_predicate_is_supported(predicate)
+}
+
+/// The read-only program of an offer's computed bound and the register that
+/// holds it. The engine runs it against the source each time it asks for the
+/// offer. `None` for an offer without one.
+#[must_use]
+pub fn offer_bound(program: &Program) -> Option<(Program, u16)> {
+    if !decode_spell_cost_offer(program)?.computed {
+        return None;
+    }
+    let (adjustment, inputs) =
+        program
+            .operations
+            .iter()
+            .enumerate()
+            .find_map(|(index, operation)| {
+                if let Operation::EmitSpellCostAdjustment { inputs, .. } = operation {
+                    Some((index, inputs))
+                } else {
+                    None
+                }
+            })?;
+    let (bound, words) = inputs.split_last()?;
+    let end = adjustment.checked_sub(words.len())?;
+    let mut operations = program.operations.get(..end)?.to_vec();
+    operations.push(Operation::Return);
+    let mut required_capabilities = program.required_capabilities.clone();
+    required_capabilities.remove(&Capability::CostCalculation);
+    Some((
+        Program {
+            kind: ProgramKind::TriggerCondition,
+            operations,
+            required_capabilities,
+            ..program.clone()
+        },
+        bound.index,
+    ))
 }
 
 /// The instructions of a permission's price: the adjustment marker, the ten

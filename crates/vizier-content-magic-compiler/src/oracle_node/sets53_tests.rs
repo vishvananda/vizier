@@ -385,3 +385,17 @@ fn a_created_trigger_watches_the_damage_of_each_member_of_a_set() {
          dies.",
     );
 }
+
+#[test]
+fn an_offered_cost_compares_with_a_number_that_is_read_at_use() {
+    accepts(
+        "Enchantment",
+        "Once each turn, you may pay {0} rather than pay the mana cost for a spell you cast with \
+         mana value X or less, where X is the number of time counters on this enchantment.",
+    );
+    accepts(
+        "Enchantment",
+        "You may cast spells with mana value less than or equal to the number of creatures you \
+         control from your hand without paying their mana costs.",
+    );
+}
