@@ -376,21 +376,12 @@ pub(super) fn plan_draw_replacements(
             drew: turn_draw_step_player.is_none() && drew_in_draw_step(engine, instruction.player),
         };
         let mut kept = 0_i64;
-        let draw_limit = if has_draw_limits {
-            draw_limit_for(engine, instruction.player)?
-        } else {
-            None
-        };
-        let drawn = if draw_limit.is_some() {
-            Some(drawn_counts.entry(instruction.player).or_insert_with(|| {
-                engine
-                    .player(instruction.player)
-                    .map_or(0, |player| player.turn_usage.cards_drawn.get())
-            }))
-        } else {
-            None
-        };
-        let mut drawn_so_far = drawn.map(|count| *count).unwrap_or(0);
+        let (draw_limit, mut drawn_so_far) = player_draw_cap(
+            engine,
+            has_draw_limits,
+            &mut drawn_counts,
+            instruction.player,
+        );
         for done in 1..=instruction.count {
             // The game has ended, so no later draw happens.
             if !win.is_empty() {
@@ -524,13 +515,7 @@ pub(super) fn plan_draw_replacements(
                         progress.keep();
                         drawn_so_far = drawn_so_far.saturating_add(1);
                         if has_draw_limits {
-                            let entry =
-                                drawn_counts.entry(instruction.player).or_insert_with(|| {
-                                    engine
-                                        .player(instruction.player)
-                                        .map_or(0, |player| player.turn_usage.cards_drawn.get())
-                                });
-                            *entry = entry.saturating_add(1);
+                            record_drawn_card(engine, &mut drawn_counts, instruction.player);
                         }
                         if original {
                             kept = kept.checked_add(1).ok_or(EngineFault::DrawCountOverflow)?;
@@ -583,10 +568,42 @@ pub(super) fn plan_draw_replacements(
     Ok(DrawReplacementPlan::Complete(Box::new(plan)))
 }
 
-fn draw_limit_for(
+fn player_draw_cap(
     engine: &MagicEngine,
+    has_draw_limits: bool,
+    drawn_counts: &mut std::collections::BTreeMap<vizier_core::PlayerId, i64>,
     player: vizier_core::PlayerId,
-) -> Result<Option<i64>, EngineFault> {
+) -> (Option<i64>, i64) {
+    if !has_draw_limits {
+        return (None, 0);
+    }
+    let limit = draw_limit_for(engine, player);
+    let drawn = if limit.is_some() {
+        *drawn_counts.entry(player).or_insert_with(|| {
+            engine
+                .player(player)
+                .map_or(0, |value| value.turn_usage.cards_drawn.get())
+        })
+    } else {
+        0
+    };
+    (limit, drawn)
+}
+
+fn record_drawn_card(
+    engine: &MagicEngine,
+    drawn_counts: &mut std::collections::BTreeMap<vizier_core::PlayerId, i64>,
+    player: vizier_core::PlayerId,
+) {
+    let entry = drawn_counts.entry(player).or_insert_with(|| {
+        engine
+            .player(player)
+            .map_or(0, |value| value.turn_usage.cards_drawn.get())
+    });
+    *entry = entry.saturating_add(1);
+}
+
+fn draw_limit_for(engine: &MagicEngine, player: vizier_core::PlayerId) -> Option<i64> {
     let battlefield = engine.location(crate::state::ZoneKind::Battlefield, None);
     let mut limit: Option<i64> = None;
     for source in engine.objects_in(battlefield).iter().copied() {
@@ -636,7 +653,7 @@ fn draw_limit_for(
             }
         }
     }
-    Ok(limit)
+    limit
 }
 
 pub(super) fn suspend_draw_choice(

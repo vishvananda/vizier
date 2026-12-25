@@ -979,9 +979,11 @@ fn lower_triggered(
     let mut frame = frame_by_role(
         lowering.host,
         trigger.as_mut().ok(),
-        unconditional,
-        tested_at_event,
-        card_readable,
+        TriggerFrameOptions {
+            unconditional,
+            tested_at_event,
+            card_readable,
+        },
         announcement,
         body,
         by_role,
@@ -3083,7 +3085,7 @@ fn snow_bonus_body(
     })
 }
 
-use event_frame::{frame_by_role, supplies_defender, trigger_frame};
+use event_frame::{TriggerFrameOptions, frame_by_role, supplies_defender, trigger_frame};
 
 use mana_frame::mana_program_kind;
 use staged::check_activation_x;

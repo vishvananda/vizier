@@ -183,7 +183,8 @@ impl ScalarChoiceKind {
                 None
             }
         } else if tag >= PLAYER_SUBSET_WIRE_BASE && tag <= PLAYER_SUBSET_WIRE_BASE | 0xFFFF {
-            Some(Self::PlayerSubset((tag & 0xFFFF) as u16))
+            let bytes = (tag & 0xFFFF).to_le_bytes();
+            Some(Self::PlayerSubset(u16::from_le_bytes([bytes[0], bytes[1]])))
         } else if tag <= u8::MAX as u32 {
             Self::from_tag(tag.to_le_bytes()[0])
         } else {

@@ -13,6 +13,14 @@ pub(super) fn supplies_defender(event: crate::TriggerEventKind) -> bool {
     )
 }
 
+/// Flags describing how a trigger's event condition affects its frame.
+#[derive(Clone, Copy)]
+pub(super) struct TriggerFrameOptions {
+    pub(super) unconditional: bool,
+    pub(super) tested_at_event: bool,
+    pub(super) card_readable: bool,
+}
+
 /// Choose the bindings the event makes available to the resolving body.
 /// A refused event still gets a body audit, with no implicit event values.
 pub(super) fn trigger_frame(
@@ -26,9 +34,11 @@ pub(super) fn trigger_frame(
     frame_by_role(
         host,
         trigger,
-        unconditional,
-        false,
-        card_readable,
+        TriggerFrameOptions {
+            unconditional,
+            tested_at_event: false,
+            card_readable,
+        },
         announcement,
         body,
         false,
@@ -76,19 +86,57 @@ fn body_binds_alone(spec: &crate::TriggerSpec) -> bool {
     )
 }
 
+fn departure_frame(
+    host: Option<super::super::context::Host>,
+    trigger: &mut NodeTrigger,
+    options: TriggerFrameOptions,
+    announcement: &ir::Announcement,
+    body: &ir::Program,
+) -> Option<Frame> {
+    use crate::{AbilityZone, TriggerCapture, TriggerEventKind, TriggerSubject};
+    let spec = &trigger.spec;
+    let single = trigger.alternatives.is_empty();
+    let source_changes_zone =
+        spec.event == TriggerEventKind::ZoneChange && spec.subject == TriggerSubject::Source;
+    let departs = single
+        && source_changes_zone
+        && (spec.from_zone == Some(AbilityZone::Battlefield)
+            || (spec.from_zone.is_none() && spec.to_zone == Some(AbilityZone::Graveyard)));
+    if staged::attached_departure(trigger)
+        && staged::aura_successor(host, trigger, options.unconditional, announcement, body)
+    {
+        trigger.spec.zone_change_reason = crate::ZoneChangeReasonFilter::DiesOrExiled;
+        trigger.captures = Some(vec![TriggerCapture::SourceZoneChangeSuccessor]);
+        return Some(Frame::AuraSuccessor);
+    }
+    if departs {
+        return Some(Frame::SourceDeparture {
+            successor_zone: captures::event_successor_zone(
+                trigger,
+                options.card_readable,
+                announcement,
+            ),
+        });
+    }
+    (single && observes_deaths(trigger)).then_some(Frame::ObservedDeparture)
+}
+
 /// [`trigger_frame`], with the player of the event named by role where
 /// `by_role` is set and every observer supplies it.
 pub(super) fn frame_by_role(
     host: Option<super::super::context::Host>,
     trigger: Option<&mut NodeTrigger>,
-    unconditional: bool,
-    tested_at_event: bool,
-    card_readable: bool,
+    options: TriggerFrameOptions,
     announcement: &ir::Announcement,
     body: &ir::Program,
     by_role: bool,
 ) -> Frame {
-    use crate::{AbilityZone, TriggerCapture, TriggerEventKind, TriggerSubject};
+    use crate::{AbilityZone, TriggerEventKind, TriggerSubject};
+    let TriggerFrameOptions {
+        unconditional,
+        card_readable,
+        ..
+    } = options;
     let Some(trigger) = trigger else {
         // The event is refused already. Its body reads the source as any
         // triggered body can, so only its own gaps are reported.
@@ -98,164 +146,15 @@ pub(super) fn frame_by_role(
         }
         return frame;
     };
+    if let Some(frame) = departure_frame(host, trigger, options, announcement, body) {
+        return frame;
+    }
     let spec = &trigger.spec;
     let single = trigger.alternatives.is_empty();
     let source_changes_zone =
         spec.event == TriggerEventKind::ZoneChange && spec.subject == TriggerSubject::Source;
-    let departs = single
-        && source_changes_zone
-        && (spec.from_zone == Some(AbilityZone::Battlefield)
-            || (spec.from_zone.is_none() && spec.to_zone == Some(AbilityZone::Graveyard)));
     let host_departs = staged::attached_departure(trigger);
-    if host_departs && staged::aura_successor(host, trigger, unconditional, announcement, body) {
-        trigger.spec.zone_change_reason = crate::ZoneChangeReasonFilter::DiesOrExiled;
-        trigger.captures = Some(vec![TriggerCapture::SourceZoneChangeSuccessor]);
-        return Frame::AuraSuccessor;
-    }
-    if departs {
-        return Frame::SourceDeparture {
-            successor_zone: captures::event_successor_zone(trigger, card_readable, announcement),
-        };
-    }
-    if single && observes_deaths(trigger) {
-        return Frame::ObservedDeparture;
-    }
-    let event_player = if attack_group(trigger) {
-        // The lowering of the group names the one player that "that
-        // player" can be.
-        if trigger.captures.as_deref() == Some(&[TriggerCapture::DefendingPlayer]) {
-            EventPlayer::GroupDefender(None)
-        } else if trigger
-            .captures
-            .as_ref()
-            .is_some_and(|named| !named.is_empty())
-        {
-            EventPlayer::CaptureOnRead
-        } else {
-            EventPlayer::Unavailable
-        }
-    } else if by_role && super::super::event_player::supplied(trigger) {
-        EventPlayer::Requested
-    } else if unconditional && whole_declaration(trigger) {
-        // The capture is named only for a body that reads the player.
-        EventPlayer::CaptureOnRead
-    } else if single
-        && spec.event == TriggerEventKind::AttackersDeclared
-        && spec.additional_events.is_empty()
-        && trigger.captures.as_deref() == Some(&[TriggerCapture::DefendingPlayer])
-        && (spec.subject == TriggerSubject::Source
-            || super::super::group_trigger::is_described(spec))
-    {
-        // "That player" of an attack on described defenders, which the
-        // trigger keeps already. A read names it by role, so that it takes
-        // neither the attacker's nor the source's parameter.
-        EventPlayer::Requested
-    } else if single
-        && (unconditional || tested_at_event)
-        && spec.event == TriggerEventKind::AbilityActivated
-        && spec.activation_kind_filter == crate::TriggerActivationKindFilter::Mana
-        && spec.activation_cost_filter == crate::TriggerActivationCostFilter::TapsSource
-        // The observer stores an opponent only for a program that names the
-        // role, which the request below does.
-        && spec.controller_scope != crate::TriggerControllerScope::OpponentOfSourceController
-    {
-        EventPlayer::ManaActivator {
-            own: spec.controller_scope == crate::TriggerControllerScope::SourceController,
-        }
-    } else if single
-        && unconditional
-        && trigger.captures.as_deref() == Some(&[TriggerCapture::BattlefieldEntryActor])
-    {
-        EventPlayer::EntryActor
-    } else if single && unconditional && other_players_step(trigger) {
-        EventPlayer::TurnPlayer
-    } else if single && unconditional && any_spell_cast(trigger) {
-        EventPlayer::SpellCaster(crate::ResolutionPaymentOutcome::Paid)
-    } else if single
-        && unconditional
-        && spec.event == TriggerEventKind::SpellCast
-        && spec.subject == TriggerSubject::Any
-        && spec.controller_scope == crate::TriggerControllerScope::OpponentOfSourceController
-        && (matches!(
-            spec.object_filter,
-            Some(
-                crate::TargetSpecPredicate::Spell
-                    | crate::TargetSpecPredicate::SpellNoncreature
-                    | crate::TargetSpecPredicate::SpellType(crate::PermanentType::Creature)
-            )
-        ) || (spec.object_filter.is_none()
-            && matches!(
-                spec.observation_condition,
-                Some(crate::TriggerObservationCondition::QualifiedSpellCastOrdinal { .. })
-            )))
-        && spec.additional_events.is_empty()
-        && (spec.observation_condition.is_none()
-            || matches!(
-                spec.observation_condition,
-                Some(crate::TriggerObservationCondition::QualifiedSpellCastOrdinal { .. })
-            ))
-        && trigger.captures.is_none()
-    {
-        EventPlayer::SpellCaster(crate::ResolutionPaymentOutcome::Declined)
-    } else if single
-        && unconditional
-        && super::super::event_subject::Role::of(trigger)
-            == super::super::event_subject::Role::AttachedDamagePlayer
-    {
-        // The recipient is separate from target selection and is bound
-        // only when a body actually reads it.
-        EventPlayer::CaptureOnRead
-    } else if single
-        && unconditional
-        && spec.additional_events.is_empty()
-        && trigger.captures.is_none()
-        && (spec.observation_condition.is_none()
-            && (matches!(
-                spec.event,
-                TriggerEventKind::LifeChange | TriggerEventKind::LifeGain
-            ) || (spec.event == TriggerEventKind::AbilityActivated
-                && spec.controller_scope
-                    == crate::TriggerControllerScope::OpponentOfSourceController))
-            // The condition of a targeting event only filters its cause.
-            || spec.event == TriggerEventKind::BecomesTarget)
-    {
-        EventPlayer::Requested
-    } else if single && observes_other_player(spec) {
-        EventPlayer::Available
-    } else if single
-        && unconditional
-        && (spec.event == TriggerEventKind::SpellCast
-            || (trigger.observes_discard() && announcement.targets.is_empty())
-            || (spec.event == TriggerEventKind::DrawCard
-                && matches!(spec.observation_condition, None | Some(crate::TriggerObservationCondition::DrawOrdinal(1..)))
-                // The attached player filters the event but is not an
-                // admitted DrawingPlayer capture in the catalog.
-                && spec.controller_scope != crate::TriggerControllerScope::AttachedController)
-            || (spec.event == TriggerEventKind::ZoneChange
-                && spec.from_zone.is_none()
-                && spec.to_zone == Some(AbilityZone::Battlefield)
-                && spec.controller_scope
-                    == crate::TriggerControllerScope::OpponentOfSourceController
-                && spec.observation_condition.is_none()))
-        && spec.subject == TriggerSubject::Any
-        && trigger.captures.is_none()
-    {
-        EventPlayer::CaptureOnRead
-    } else if single
-        && supplies_defender(spec.event)
-        && spec.additional_events.is_empty()
-        && spec.subject == TriggerSubject::Source
-        && trigger.captures.is_none()
-        && ((unconditional && spec.observation_condition.is_none())
-            || matches!(
-                spec.observation_condition,
-                Some(crate::TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_))
-            ))
-    {
-        EventPlayer::Defender(None)
-    } else {
-        EventPlayer::Unavailable
-    };
+    let event_player = trigger_event_player(trigger, options, announcement, by_role);
     let damage_amount = captures::event_amount(trigger, unconditional, announcement);
     Frame::Triggered {
         reads_source: trigger.reads_source,
@@ -344,6 +243,148 @@ pub(super) fn frame_by_role(
                 }),
         event_player,
         damage_amount,
+    }
+}
+
+fn trigger_event_player(
+    trigger: &NodeTrigger,
+    options: TriggerFrameOptions,
+    announcement: &ir::Announcement,
+    by_role: bool,
+) -> EventPlayer {
+    use crate::{AbilityZone, TriggerCapture, TriggerEventKind, TriggerSubject};
+    let TriggerFrameOptions {
+        unconditional,
+        tested_at_event,
+        ..
+    } = options;
+    let spec = &trigger.spec;
+    let single = trigger.alternatives.is_empty();
+    if attack_group(trigger) {
+        if trigger.captures.as_deref() == Some(&[TriggerCapture::DefendingPlayer]) {
+            EventPlayer::GroupDefender(None)
+        } else if trigger
+            .captures
+            .as_ref()
+            .is_some_and(|named| !named.is_empty())
+        {
+            EventPlayer::CaptureOnRead
+        } else {
+            EventPlayer::Unavailable
+        }
+    } else if by_role && super::super::event_player::supplied(trigger) {
+        EventPlayer::Requested
+    } else if unconditional && whole_declaration(trigger) {
+        EventPlayer::CaptureOnRead
+    } else if single
+        && spec.event == TriggerEventKind::AttackersDeclared
+        && spec.additional_events.is_empty()
+        && trigger.captures.as_deref() == Some(&[TriggerCapture::DefendingPlayer])
+        && (spec.subject == TriggerSubject::Source
+            || super::super::group_trigger::is_described(spec))
+    {
+        EventPlayer::Requested
+    } else if single
+        && (unconditional || tested_at_event)
+        && spec.event == TriggerEventKind::AbilityActivated
+        && spec.activation_kind_filter == crate::TriggerActivationKindFilter::Mana
+        && spec.activation_cost_filter == crate::TriggerActivationCostFilter::TapsSource
+        && spec.controller_scope != crate::TriggerControllerScope::OpponentOfSourceController
+    {
+        EventPlayer::ManaActivator {
+            own: spec.controller_scope == crate::TriggerControllerScope::SourceController,
+        }
+    } else if single
+        && unconditional
+        && trigger.captures.as_deref() == Some(&[TriggerCapture::BattlefieldEntryActor])
+    {
+        EventPlayer::EntryActor
+    } else if single && unconditional && other_players_step(trigger) {
+        EventPlayer::TurnPlayer
+    } else if single && unconditional && any_spell_cast(trigger) {
+        EventPlayer::SpellCaster(crate::ResolutionPaymentOutcome::Paid)
+    } else if single
+        && unconditional
+        && spec.event == TriggerEventKind::SpellCast
+        && spec.subject == TriggerSubject::Any
+        && spec.controller_scope == crate::TriggerControllerScope::OpponentOfSourceController
+        && (matches!(
+            spec.object_filter,
+            Some(
+                crate::TargetSpecPredicate::Spell
+                    | crate::TargetSpecPredicate::SpellNoncreature
+                    | crate::TargetSpecPredicate::SpellType(crate::PermanentType::Creature)
+            )
+        ) || (spec.object_filter.is_none()
+            && matches!(
+                spec.observation_condition,
+                Some(crate::TriggerObservationCondition::QualifiedSpellCastOrdinal { .. })
+            )))
+        && spec.additional_events.is_empty()
+        && (spec.observation_condition.is_none()
+            || matches!(
+                spec.observation_condition,
+                Some(crate::TriggerObservationCondition::QualifiedSpellCastOrdinal { .. })
+            ))
+        && trigger.captures.is_none()
+    {
+        EventPlayer::SpellCaster(crate::ResolutionPaymentOutcome::Declined)
+    } else if single
+        && unconditional
+        && super::super::event_subject::Role::of(trigger)
+            == super::super::event_subject::Role::AttachedDamagePlayer
+    {
+        EventPlayer::CaptureOnRead
+    } else if single
+        && unconditional
+        && spec.additional_events.is_empty()
+        && trigger.captures.is_none()
+        && (spec.observation_condition.is_none()
+            && (matches!(
+                spec.event,
+                TriggerEventKind::LifeChange | TriggerEventKind::LifeGain
+            ) || (spec.event == TriggerEventKind::AbilityActivated
+                && spec.controller_scope
+                    == crate::TriggerControllerScope::OpponentOfSourceController))
+            || spec.event == TriggerEventKind::BecomesTarget)
+    {
+        EventPlayer::Requested
+    } else if single && observes_other_player(spec) {
+        EventPlayer::Available
+    } else if single
+        && unconditional
+        && (spec.event == TriggerEventKind::SpellCast
+            || (trigger.observes_discard() && announcement.targets.is_empty())
+            || (spec.event == TriggerEventKind::DrawCard
+                && matches!(
+                    spec.observation_condition,
+                    None | Some(crate::TriggerObservationCondition::DrawOrdinal(1..))
+                )
+                && spec.controller_scope != crate::TriggerControllerScope::AttachedController)
+            || (spec.event == TriggerEventKind::ZoneChange
+                && spec.from_zone.is_none()
+                && spec.to_zone == Some(AbilityZone::Battlefield)
+                && spec.controller_scope
+                    == crate::TriggerControllerScope::OpponentOfSourceController
+                && spec.observation_condition.is_none()))
+        && spec.subject == TriggerSubject::Any
+        && trigger.captures.is_none()
+    {
+        EventPlayer::CaptureOnRead
+    } else if single
+        && supplies_defender(spec.event)
+        && spec.additional_events.is_empty()
+        && spec.subject == TriggerSubject::Source
+        && trigger.captures.is_none()
+        && ((unconditional && spec.observation_condition.is_none())
+            || matches!(
+                spec.observation_condition,
+                Some(crate::TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_))
+            ))
+    {
+        EventPlayer::Defender(None)
+    } else {
+        EventPlayer::Unavailable
     }
 }
 

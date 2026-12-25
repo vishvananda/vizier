@@ -144,6 +144,7 @@ pub fn protection_quality_is_supported_with_source(predicate: &ObjectPredicate) 
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
+        | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::CardName(_) => protection_quality_is_supported(predicate),
     }
 }
@@ -267,6 +268,7 @@ fn shares_input_matches_source(
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
+        | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::CardName(_) => true,
     }
 }

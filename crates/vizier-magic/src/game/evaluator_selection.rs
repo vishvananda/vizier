@@ -237,30 +237,12 @@ pub(super) fn evaluate(
         (SelectorKind::PossibleBranchOptions, tests)
             if tests.len() <= usize::from(vizier_rules::MAXIMUM_POSSIBLE_BRANCHES) =>
         {
-            let mut mask = 0_u8;
-            for (place, test) in tests.iter().enumerate() {
-                if super::bool_value(registers, test.index)? {
-                    mask |= 1 << place;
-                }
-            }
-            Ok(RuntimeValue::DecisionOptions(
-                vizier_rules::ScalarChoiceKind::BranchSubset(mask),
-            ))
+            possible_branch_options(registers, tests)
         }
         (SelectorKind::PlayerChoiceOptions, [players])
             if players.value_type == ValueType::PlayerSet =>
         {
-            let mut mask = 0_u16;
-            for player in player_set_value(registers, players.index)? {
-                let bit = u16::try_from(player.0)
-                    .ok()
-                    .filter(|index| u32::from(*index) < vizier_rules::PLAYER_SUBSET_BITS)
-                    .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))?;
-                mask |= 1 << bit;
-            }
-            Ok(RuntimeValue::DecisionOptions(
-                vizier_rules::ScalarChoiceKind::PlayerSubset(mask),
-            ))
+            player_subset_options(registers, *players, maximum)
         }
         (SelectorKind::BranchOptions, [count]) => {
             u8::try_from(super::int_value(registers, count.index)?)
@@ -1636,4 +1618,37 @@ fn evaluate_enchantable_objects(
         }
     }
     Ok(RuntimeValue::ObjectSet(bounded(chosen, maximum)?))
+}
+
+fn possible_branch_options(
+    registers: &RegisterFile,
+    tests: &[Register],
+) -> Result<RuntimeValue, EvaluationError> {
+    let mut mask = 0_u8;
+    for (place, test) in tests.iter().enumerate() {
+        if super::bool_value(registers, test.index)? {
+            mask |= 1 << place;
+        }
+    }
+    Ok(RuntimeValue::DecisionOptions(
+        vizier_rules::ScalarChoiceKind::BranchSubset(mask),
+    ))
+}
+
+fn player_subset_options(
+    registers: &RegisterFile,
+    players: Register,
+    maximum: u16,
+) -> Result<RuntimeValue, EvaluationError> {
+    let mut mask = 0_u16;
+    for player in player_set_value(registers, players.index)? {
+        let bit = u16::try_from(player.0)
+            .ok()
+            .filter(|index| u32::from(*index) < vizier_rules::PLAYER_SUBSET_BITS)
+            .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))?;
+        mask |= 1 << bit;
+    }
+    Ok(RuntimeValue::DecisionOptions(
+        vizier_rules::ScalarChoiceKind::PlayerSubset(mask),
+    ))
 }

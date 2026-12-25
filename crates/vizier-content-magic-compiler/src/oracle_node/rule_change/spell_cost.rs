@@ -319,8 +319,10 @@ fn filtered_adjustment(
     // with an eminence-style rule in the command zone or on the battlefield.
     let command_and_battlefield = matches!(
         lowering.zones.as_deref(),
-        Some([crate::AbilityZone::Command, crate::AbilityZone::Battlefield])
-            | Some([crate::AbilityZone::Battlefield, crate::AbilityZone::Command])
+        Some(
+            [crate::AbilityZone::Command, crate::AbilityZone::Battlefield]
+                | [crate::AbilityZone::Battlefield, crate::AbilityZone::Command]
+        )
     ) && count.is_none();
     if !matches!(
         lowering.zones.as_deref(),

@@ -761,43 +761,62 @@ fn lower_contributions(
     let grant_source = recipient_creature(affected.as_ref().ok());
     let group = matches!(&affected, Ok(Affected::Selector(selector))
         if group_rule::describes_group(selector.object_relation));
+    let source_affected = matches!(&affected, Ok(Affected::Source));
     let changes = lowering.each("changes", changes, |lowering, change| {
-        if group
-            && let ir::Change::Rule(rule) = change
-            && let Some(program) =
-                lowering.field("Rule", |lowering| selection::group_block(lowering, rule))?
-        {
-            return Ok(vec![Change::BlockedBy(Box::new(program))]);
-        }
-        if let Some(rule) = super::untap_share::rule(written, change) {
-            Ok(vec![Change::Rule(rule)])
-        } else if matches!(&affected, Ok(Affected::Source))
-            && let ir::Change::GrantAbility(granted) = change
-            && vocabulary::same_name_bands(lowering, granted)
-        {
-            Ok(vec![Change::Keyword(GrantedKeyword::BandsWithOther)])
-        } else if let Some(creature) = grant_source
-            && matches!(change, ir::Change::GrantAbility(..))
-        {
-            lower_recipient_change(lowering, change, creature).map(|change| vec![change])
-        } else if let ir::Change::LosesAbility(operand) = change {
-            lowering.field("LosesAbility", |lowering| {
-                keyword::removed_set(lowering, operand).map(|keywords| {
-                    keywords
-                        .into_iter()
-                        .map(Change::RemoveKeyword)
-                        .gather::<Vec<_>>()
-                })
-            })
-        } else if let Some(change) = super::other_members::rewrite(written, change) {
-            lower_change(lowering, &change).map(|change| vec![change])
-        } else {
-            lower_change(lowering, change).map(|change| vec![change])
-        }
+        lower_contribution_change(
+            lowering,
+            written,
+            group,
+            source_affected,
+            grant_source,
+            change,
+        )
     });
     kind?;
     let (affected, changes) = (affected?, changes?.into_iter().flatten().gather::<Vec<_>>());
     composition::finish(lowering, ability, affected, changes)
+}
+
+fn lower_contribution_change(
+    lowering: &mut Lowering,
+    written: &ir::EffectSubjects,
+    group: bool,
+    source_affected: bool,
+    grant_source: Option<bool>,
+    change: &ir::Change,
+) -> Lowered<Vec<Change>> {
+    if group
+        && let ir::Change::Rule(rule) = change
+        && let Some(program) =
+            lowering.field("Rule", |lowering| selection::group_block(lowering, rule))?
+    {
+        return Ok(vec![Change::BlockedBy(Box::new(program))]);
+    }
+    if let Some(rule) = super::untap_share::rule(written, change) {
+        Ok(vec![Change::Rule(rule)])
+    } else if source_affected
+        && let ir::Change::GrantAbility(granted) = change
+        && vocabulary::same_name_bands(lowering, granted)
+    {
+        Ok(vec![Change::Keyword(GrantedKeyword::BandsWithOther)])
+    } else if let Some(creature) = grant_source
+        && matches!(change, ir::Change::GrantAbility(..))
+    {
+        lower_recipient_change(lowering, change, creature).map(|change| vec![change])
+    } else if let ir::Change::LosesAbility(operand) = change {
+        lowering.field("LosesAbility", |lowering| {
+            keyword::removed_set(lowering, operand).map(|keywords| {
+                keywords
+                    .into_iter()
+                    .map(Change::RemoveKeyword)
+                    .gather::<Vec<_>>()
+            })
+        })
+    } else if let Some(change) = super::other_members::rewrite(written, change) {
+        lower_change(lowering, &change).map(|change| vec![change])
+    } else {
+        lower_change(lowering, change).map(|change| vec![change])
+    }
 }
 
 fn nonbasic_lands(affected: &ir::EffectSubjects) -> bool {

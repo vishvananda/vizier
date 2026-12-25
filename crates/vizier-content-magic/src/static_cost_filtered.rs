@@ -588,7 +588,8 @@ pub fn activation_source_predicate_is_supported(predicate: &ObjectPredicate) -> 
         | ObjectPredicate::DamagedThisTurnBy(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
-        | ObjectPredicate::HasBasicLandType => target_supported(predicate, false, true),
+        | ObjectPredicate::HasBasicLandType
+        | ObjectPredicate::HasCardTypeInput(_) => target_supported(predicate, false, true),
     }
 }
 

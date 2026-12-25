@@ -177,14 +177,6 @@ impl MagicEngine {
                         let targeted_reduction = match (subject, modifier) {
                             (
                                 InFlightSubject::ActivatedAbility(_),
-                                StaticCostModifier::ActivationAdjustment {
-                                    predicate,
-                                    modification: StaticGenericCostModification::Reduce { .. },
-                                    ..
-                                },
-                            ) => predicate.is_some_and(vizier_content_magic::reads_targets),
-                            (
-                                InFlightSubject::ActivatedAbility(_),
                                 StaticCostModifier::ActivatedAbility {
                                     selector:
                                         vizier_content_magic::StaticActivatedAbilitySelector {
@@ -202,6 +194,14 @@ impl MagicEngine {
                             // The content admits a reduction by targets only
                             // when its source is the target that it names.
                             (
+                                InFlightSubject::ActivatedAbility(_),
+                                StaticCostModifier::ActivationAdjustment {
+                                    predicate,
+                                    modification: StaticGenericCostModification::Reduce { .. },
+                                    ..
+                                },
+                            )
+                            | (
                                 InFlightSubject::Cast(_) | InFlightSubject::CastBack(_),
                                 StaticCostModifier::FilteredSpellAdjustment {
                                     predicate,
@@ -369,39 +369,10 @@ impl MagicEngine {
                 derived = characteristics;
                 (&derived.abilities, &derived.text_substitutions)
             };
-            // Each instance of a granted cost rule changes the cost once more.
-            // An emblem's abilities never change (rule 114.5).
-            let in_command_zone = self.state.objects().get(source).is_some_and(|object| {
-                matches!(object.role, ObjectRole::ZoneCard)
-                    && object.location == self.location(crate::state::ZoneKind::Command, None)
-            });
-            let has_modifier = |ability: &vizier_content_magic::AbilityDefinition| {
-                (!in_command_zone
-                    || ability
-                        .active_zones
-                        .zones
-                        .contains(&vizier_content_magic::AbilityZone::Command))
-                    && ability
-                        .programs
-                        .continuous
-                        .iter()
-                        .filter_map(|program| self.pack.catalog().program(*program))
-                        .any(|program| decode_static_cost_modifier(program).is_ok())
-            };
-            let instances = if emblem_abilities.is_some() || in_command_zone {
-                ability_ids
-                    .iter()
-                    .filter_map(|id| self.pack.catalog().ability(*id))
-                    .filter(|ability| has_modifier(ability))
-                    .collect()
-            } else {
-                let Ok(instances) =
-                    self.rules_query()
-                        .ability_instances(source, ability_ids, has_modifier)
-                else {
-                    continue;
-                };
-                instances
+            let Some(instances) =
+                self.cost_modifier_instances(source, ability_ids, emblem_abilities.is_some())
+            else {
+                continue;
             };
             for (modifier, condition) in instances
                 .into_iter()
@@ -719,6 +690,46 @@ impl MagicEngine {
             candidates.grant_fallback,
         );
         candidates.sources
+    }
+
+    fn cost_modifier_instances(
+        &self,
+        source: ObjectId,
+        ability_ids: &[vizier_content_magic::AbilityDefId],
+        emblem: bool,
+    ) -> Option<Vec<&vizier_content_magic::AbilityDefinition>> {
+        // Each instance of a granted cost rule changes the cost once more.
+        // An emblem's abilities never change (rule 114.5).
+        let in_command_zone = self.state.objects().get(source).is_some_and(|object| {
+            matches!(object.role, ObjectRole::ZoneCard)
+                && object.location == self.location(crate::state::ZoneKind::Command, None)
+        });
+        let has_modifier = |ability: &vizier_content_magic::AbilityDefinition| {
+            (!in_command_zone
+                || ability
+                    .active_zones
+                    .zones
+                    .contains(&vizier_content_magic::AbilityZone::Command))
+                && ability
+                    .programs
+                    .continuous
+                    .iter()
+                    .filter_map(|program| self.pack.catalog().program(*program))
+                    .any(|program| decode_static_cost_modifier(program).is_ok())
+        };
+        if emblem || in_command_zone {
+            Some(
+                ability_ids
+                    .iter()
+                    .filter_map(|id| self.pack.catalog().ability(*id))
+                    .filter(|ability| has_modifier(ability))
+                    .collect(),
+            )
+        } else {
+            self.rules_query()
+                .ability_instances(source, ability_ids, has_modifier)
+                .ok()
+        }
     }
 
     fn emblem_abilities(&self, source: ObjectId) -> Option<&[vizier_content_magic::AbilityDefId]> {
