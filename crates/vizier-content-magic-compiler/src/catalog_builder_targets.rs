@@ -196,6 +196,9 @@ fn target_inputs(
                 crate::TargetSpecPredicateInput::EventPlayer => {
                     vizier_content_magic::TargetPredicateInput::EventPlayer
                 }
+                crate::TargetSpecPredicateInput::SourceTimesKicked => {
+                    vizier_content_magic::TargetPredicateInput::SourceTimesKicked
+                }
                 crate::TargetSpecPredicateInput::EventAmount => {
                     vizier_content_magic::TargetPredicateInput::EventAmount
                 }

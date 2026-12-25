@@ -426,3 +426,17 @@ fn a_target_group_reads_what_an_earlier_group_chose() {
          deal damage equal to their power to another target creature, planeswalker, or battle.",
     );
 }
+
+#[test]
+fn a_count_of_targets_reads_the_kicks_of_the_source_or_the_attacked_opponents() {
+    accepts(
+        "Creature — Drake",
+        "Multikicker {U}\nWhen this creature enters, up to X target creatures gain flying until \
+         end of turn, where X is the number of times this creature was kicked.",
+    );
+    accepts(
+        "Creature — Human",
+        "Whenever you attack, put a +1/+1 counter on each of up to X target creatures you \
+         control, where X is the number of opponents you attacked this turn.",
+    );
+}

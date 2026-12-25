@@ -346,6 +346,7 @@ impl SelectionPredicateSpec {
             | TargetSpecPredicateInput::DefendingPlayer
             | TargetSpecPredicateInput::ActivePlayer
             | TargetSpecPredicateInput::EventObject(_)
+            | TargetSpecPredicateInput::SourceTimesKicked
             | TargetSpecPredicateInput::EventAmount => None,
         })
     }

@@ -851,6 +851,10 @@ pub enum TargetPredicateInput {
     /// is or was last known (rules 603.7c and 608.2h): the first object that
     /// the ability stored.
     EventObject(vizier_rules::ObjectNumber),
+    /// The number of times the source was kicked, as the object is or was
+    /// last known (rules 702.33d and 400.7d). Only a count of targets reads
+    /// it.
+    SourceTimesKicked,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

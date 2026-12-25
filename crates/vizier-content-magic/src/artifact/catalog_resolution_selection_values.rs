@@ -98,6 +98,7 @@ pub(super) fn encode_selection_predicate(
             | crate::TargetPredicateInput::DefendingPlayer
             | crate::TargetPredicateInput::ActivePlayer
             | crate::TargetPredicateInput::EventObject(_)
+            | crate::TargetPredicateInput::SourceTimesKicked
             | crate::TargetPredicateInput::EventAmount => {
                 return Err(ArtifactError::InvalidReference);
             }

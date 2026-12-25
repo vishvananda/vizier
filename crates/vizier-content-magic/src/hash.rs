@@ -1188,6 +1188,7 @@ fn hash_target_inputs(hash: &mut CanonicalHasher, inputs: &[crate::TargetPredica
             crate::TargetPredicateInput::ChosenX => hash.tag(4),
             crate::TargetPredicateInput::EventPlayer => hash.tag(6),
             crate::TargetPredicateInput::EventAmount => hash.tag(7),
+            crate::TargetPredicateInput::SourceTimesKicked => hash.tag(12),
             crate::TargetPredicateInput::SourceSuccessor => hash.tag(8),
             crate::TargetPredicateInput::DefendingPlayer => hash.tag(9),
             crate::TargetPredicateInput::ActivePlayer => hash.tag(10),

@@ -131,6 +131,9 @@ pub enum TargetSpecPredicateInput {
     /// is or was last known (rules 603.7c and 608.2h): the first object that
     /// the ability stored.
     EventObject(vizier_rules::ObjectNumber),
+    /// The number of times the source was kicked, which a count of targets
+    /// reads.
+    SourceTimesKicked,
 }
 
 impl TargetSpecPredicate {
@@ -208,6 +211,7 @@ impl TargetSpecPredicate {
                 | TargetSpecPredicateInput::DefendingPlayer
                 | TargetSpecPredicateInput::ActivePlayer
                 | TargetSpecPredicateInput::EventObject(_)
+                | TargetSpecPredicateInput::SourceTimesKicked
                 | TargetSpecPredicateInput::EventAmount => None,
             })
     }

@@ -1453,6 +1453,7 @@ impl AbilityTargetQueries<'_> {
             | Input::DefendingPlayer
             | Input::ActivePlayer
             | Input::EventObject(_)
+            | Input::SourceTimesKicked
             | Input::Subtype(_) => None,
         }
     }

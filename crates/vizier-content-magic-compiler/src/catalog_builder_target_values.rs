@@ -169,6 +169,7 @@ fn bind(
                 | TargetPredicateInput::DefendingPlayer
                 | TargetPredicateInput::ActivePlayer
                 | TargetPredicateInput::EventObject(_)
+                | TargetPredicateInput::SourceTimesKicked
                 | TargetPredicateInput::EventAmount => None,
             })
             .chain(player_program(&group.predicate))

@@ -59,6 +59,7 @@ impl TriggerRuleSpec {
                 | TargetSpecPredicateInput::DefendingPlayer
                 | TargetSpecPredicateInput::ActivePlayer
                 | TargetSpecPredicateInput::EventObject(_)
+                | TargetSpecPredicateInput::SourceTimesKicked
                 | TargetSpecPredicateInput::EventAmount => None,
             })
     }
@@ -90,6 +91,7 @@ impl TriggerRuleSpec {
                             | TargetSpecPredicateInput::DefendingPlayer
                             | TargetSpecPredicateInput::ActivePlayer
                             | TargetSpecPredicateInput::EventObject(_)
+                            | TargetSpecPredicateInput::SourceTimesKicked
                             | TargetSpecPredicateInput::EventAmount => {
                                 unreachable!("a trigger rule refuses a computed value as it lowers")
                             }

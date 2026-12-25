@@ -987,6 +987,7 @@ impl TargetSpecPredicate {
                     | crate::TargetSpecPredicateInput::DefendingPlayer
                     | crate::TargetSpecPredicateInput::ActivePlayer
                     | crate::TargetSpecPredicateInput::EventObject(_)
+                    | crate::TargetSpecPredicateInput::SourceTimesKicked
                     | crate::TargetSpecPredicateInput::EventAmount => None,
                 })
                 .collect(),

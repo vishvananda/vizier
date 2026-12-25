@@ -178,7 +178,8 @@ pub(crate) fn validate_matching_predicate(
             | crate::TargetPredicateInput::EventPlayer
             | crate::TargetPredicateInput::DefendingPlayer
             | crate::TargetPredicateInput::ActivePlayer => Ok(vizier_rules::ValueType::Player),
-            crate::TargetPredicateInput::EventAmount
+            crate::TargetPredicateInput::SourceTimesKicked
+            | crate::TargetPredicateInput::EventAmount
             | crate::TargetPredicateInput::EventObject(_) => Ok(vizier_rules::ValueType::Int),
             crate::TargetPredicateInput::Subtype(subtype) => {
                 require_ids(std::slice::from_ref(subtype), subtype_count)

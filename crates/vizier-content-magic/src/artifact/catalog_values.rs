@@ -456,6 +456,7 @@ fn encode_target_inputs(
             crate::TargetPredicateInput::ChosenX => encoder.u8(4),
             crate::TargetPredicateInput::EventPlayer => encoder.u8(6),
             crate::TargetPredicateInput::EventAmount => encoder.u8(7),
+            crate::TargetPredicateInput::SourceTimesKicked => encoder.u8(12),
             crate::TargetPredicateInput::SourceSuccessor => encoder.u8(8),
             crate::TargetPredicateInput::DefendingPlayer => encoder.u8(9),
             crate::TargetPredicateInput::ActivePlayer => encoder.u8(10),
@@ -483,6 +484,7 @@ fn decode_target_inputs(
         4 => Ok(crate::TargetPredicateInput::ChosenX),
         6 => Ok(crate::TargetPredicateInput::EventPlayer),
         7 => Ok(crate::TargetPredicateInput::EventAmount),
+        12 => Ok(crate::TargetPredicateInput::SourceTimesKicked),
         8 => Ok(crate::TargetPredicateInput::SourceSuccessor),
         9 => Ok(crate::TargetPredicateInput::DefendingPlayer),
         10 => Ok(crate::TargetPredicateInput::ActivePlayer),
@@ -507,6 +509,7 @@ fn encode_standard_target_predicate(
                 count,
                 crate::TargetPredicateInput::ChosenX
                     | crate::TargetPredicateInput::Counted { .. }
+                    | crate::TargetPredicateInput::SourceTimesKicked
                     | crate::TargetPredicateInput::EventAmount
             ) || matches!(inner.as_ref(), super::TargetPredicate::UpToCount { .. })
             {
@@ -869,6 +872,7 @@ pub(super) fn decode_target_predicate(
             count,
             crate::TargetPredicateInput::ChosenX
                 | crate::TargetPredicateInput::Counted { .. }
+                | crate::TargetPredicateInput::SourceTimesKicked
                 | crate::TargetPredicateInput::EventAmount
         ) {
             return Err(ArtifactError::InvalidReference);

@@ -834,6 +834,7 @@ fn bound_predicate_holds_for_event(
                 TargetPredicateInput::ChosenX
                 | TargetPredicateInput::Counted { .. }
                 | TargetPredicateInput::EventObject(_)
+                | TargetPredicateInput::SourceTimesKicked
                 | TargetPredicateInput::EventAmount => {
                     return None;
                 }

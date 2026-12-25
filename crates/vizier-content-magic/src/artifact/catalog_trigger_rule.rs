@@ -81,6 +81,7 @@ fn encode_filter(encoder: &mut Encoder, filter: &TriggerRuleFilter) -> Result<()
             | TargetPredicateInput::DefendingPlayer
             | TargetPredicateInput::ActivePlayer
             | TargetPredicateInput::EventObject(_)
+            | TargetPredicateInput::SourceTimesKicked
             | TargetPredicateInput::EventAmount => {
                 return Err(ArtifactError::InvalidReference);
             }

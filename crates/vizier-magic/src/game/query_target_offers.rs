@@ -240,6 +240,17 @@ impl RulesQuery<'_> {
                     .unwrap_or(0)
             }
             TargetPredicateInput::EventAmount => bindings.observation.event_amount().unwrap_or(0),
+            TargetPredicateInput::SourceTimesKicked => {
+                let object = match source {
+                    ObjectReference::Live(object) => self.object(*object),
+                    ObjectReference::LastKnown(known) => {
+                        self.last_known(*known).map(|known| &known.object)
+                    }
+                };
+                object.map_or(0, |object| {
+                    i64::from(super::kicker_record::times_kicked(object))
+                })
+            }
             TargetPredicateInput::Source
             | TargetPredicateInput::Controller
             | TargetPredicateInput::SourceSuccessor

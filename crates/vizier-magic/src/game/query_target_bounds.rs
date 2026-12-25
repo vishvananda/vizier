@@ -76,6 +76,7 @@ pub(super) fn read(
             | TargetPredicateInput::DefendingPlayer
             | TargetPredicateInput::ActivePlayer
             | TargetPredicateInput::EventPlayer
+            | TargetPredicateInput::SourceTimesKicked
             | TargetPredicateInput::EventAmount
             | TargetPredicateInput::Subtype(_) => None,
         })
@@ -134,6 +135,7 @@ fn computed(input: &TargetPredicateInput) -> bool {
         | TargetPredicateInput::DefendingPlayer
         | TargetPredicateInput::ActivePlayer
         | TargetPredicateInput::EventPlayer
+        | TargetPredicateInput::SourceTimesKicked
         | TargetPredicateInput::EventAmount
         | TargetPredicateInput::Subtype(_) => false,
     }

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.sets53.galvanizing_tenor_goaded_creature_must_attack";
+case = "Galvanizing Tenor goaded creature cannot stay home";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "targets"];
+covers = ["601.2c", "603.3d", "702.33d"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 4, red: 2, white: 6, colorless: 8 };
+  card oracle "d974fee0-7d20-465c-a7e3-bc361e241cd4" as $tenor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+  zone C.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lc0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lc1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lc2; }
+}
+
+actions {
+  A pass priority; B pass priority; C pass priority;
+  A attack [$tenor -> C, $one] at B hold;
+  A choose for $tenor choice 0 = [$one, $theirs];
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  B attack [] at C hold;
+}

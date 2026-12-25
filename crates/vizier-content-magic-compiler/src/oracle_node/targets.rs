@@ -960,7 +960,8 @@ fn target_count(
     // "Up to X targets": the group takes the printed bounds, and the engine
     // reads the number as the targets are chosen.
     if let Some(value) = computed_maximum(&target.count, scope)
-        && let Some(input) = lowering.trial(|lowering| count_input(lowering, scope, value))
+        && let Some(input) = source_kicks(value)
+            .or_else(|| lowering.trial(|lowering| count_input(lowering, scope, value)))
     {
         *limit = Some(input);
         return Ok((
@@ -970,6 +971,13 @@ fn target_count(
         ));
     }
     lower_count(lowering, scope, &target.count, count_x)
+}
+
+/// "The number of times this was kicked", which the announcement reads from
+/// the source itself.
+fn source_kicks(value: &ir::Expr) -> Option<crate::TargetSpecPredicateInput> {
+    matches!(value, ir::Expr::TimesKicked(ir::ObjectRef::Source))
+        .then_some(crate::TargetSpecPredicateInput::SourceTimesKicked)
 }
 
 /// The players who each take a target group of their own.
