@@ -136,6 +136,10 @@ pub(super) fn apply_selected_card_types(
         current.type_line.subtypes.retain(|id| Some(*id) != subtype);
         return Ok(current.type_line != before);
     }
+    if type_change == CardTypeChangeMode::ClearSubtypesOfCardType {
+        super::type_change::clear_subtypes_of(catalog, &mut current.type_line, &card_types);
+        return Ok(current.type_line != before);
+    }
     if type_change == CardTypeChangeMode::ReplaceLandSubtypes {
         super::land_types::replace_land_subtypes(catalog, current);
     }

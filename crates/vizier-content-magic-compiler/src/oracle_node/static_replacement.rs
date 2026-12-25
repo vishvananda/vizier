@@ -90,7 +90,8 @@ impl Layers {
                     Edit::Creature { .. }
                     | Edit::Added(_)
                     | Edit::Removed(_)
-                    | Edit::ClearCreatureTypes,
+                    | Edit::ClearCreatureTypes
+                    | Edit::ReplaceOf(..),
                 )
                 | Change::EntryColor
                 | Change::SecondLandType

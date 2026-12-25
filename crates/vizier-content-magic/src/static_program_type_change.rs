@@ -16,6 +16,10 @@ pub enum CardTypeChangeMode {
     /// Remove the named card types and the subtypes that no remaining card
     /// type can have (CR 205.1a). The operation names no subtype.
     RemoveCardTypes,
+    /// Remove every subtype of the one named card type and keep the card
+    /// types and the other subtypes (CR 205.1a). The operation names no
+    /// subtype.
+    ClearSubtypesOfCardType,
 }
 
 impl CardTypeChangeMode {
@@ -30,6 +34,7 @@ impl CardTypeChangeMode {
             Self::RemoveSubtype => 5,
             Self::AllCreatureSubtypes => 6,
             Self::RemoveCardTypes => 7,
+            Self::ClearSubtypesOfCardType => 8,
         }
     }
 
@@ -44,6 +49,7 @@ impl CardTypeChangeMode {
             5 => Some(Self::RemoveSubtype),
             6 => Some(Self::AllCreatureSubtypes),
             7 => Some(Self::RemoveCardTypes),
+            8 => Some(Self::ClearSubtypesOfCardType),
             _ => None,
         }
     }
@@ -92,6 +98,7 @@ pub(super) fn decode_operands(
             count == 0 && subtype.is_none()
         }
         CardTypeChangeMode::RemoveCardTypes => count != 0 && subtype.is_none(),
+        CardTypeChangeMode::ClearSubtypesOfCardType => count == 1 && subtype.is_none(),
         CardTypeChangeMode::RemoveSubtype => count == 0 && subtype.is_some(),
     };
     if !valid_operands {

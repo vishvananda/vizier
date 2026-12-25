@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.layers53.treasure-vraska-creature";
+case = "The creature becomes a Treasure artifact and loses its creature types";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "layers", "boundary:recipient-root-order", "persistence:treasure-vraska-creature"];
+covers = ["205.1a", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "05d09c55-f551-4cb4-a8d2-4811dccc848d" as $vraska { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 6}; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $vraska ability printed 3 choosing { target_group 1 = [$thopter]; };
+  checkpoint;
+  A pass priority; B pass priority;
+}

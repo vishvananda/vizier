@@ -49,6 +49,21 @@ pub(super) fn apply_card_type_change(
         remove_card_types(catalog, &mut current.type_line, &removed);
         return Ok(());
     }
+    if type_change == CardTypeChangeMode::ClearSubtypesOfCardType {
+        let cleared = PermanentType::ALL
+            .into_iter()
+            .filter(|kind| card_type_mask & kind.runtime_bit() != 0)
+            .map(|kind| {
+                catalog
+                    .registries
+                    .card_types
+                    .id_for(kind.oracle_name())
+                    .ok_or(CharacteristicError::UnknownEffectSelector)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        clear_subtypes_of(catalog, &mut current.type_line, &cleared);
+        return Ok(());
+    }
     if card_type_mask == 0 && subtype.is_none() {
         return Err(CharacteristicError::InvalidEffectCapture);
     }
@@ -118,6 +133,26 @@ pub(super) fn apply_card_type_change(
         false,
     );
     Ok(())
+}
+
+/// Remove each artifact, enchantment or land subtype of one of these card
+/// types. Creature types and the card types stay.
+pub(super) fn clear_subtypes_of(
+    catalog: &DefinitionCatalog,
+    line: &mut TypeLine,
+    cleared: &[CardTypeId],
+) {
+    line.subtypes.retain(|id| {
+        let required = catalog
+            .registries
+            .subtypes
+            .get(*id)
+            .and_then(|entry| {
+                vizier_content_magic::noncreature_subtype_card_type(&entry.external_id)
+            })
+            .and_then(|kind| catalog.registries.card_types.id_for(kind.oracle_name()));
+        required.is_none_or(|kind| !cleared.contains(&kind))
+    });
 }
 
 /// An object gains an artifact or land type only if it has that card type,

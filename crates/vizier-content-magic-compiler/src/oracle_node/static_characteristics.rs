@@ -45,6 +45,16 @@ fn subtypes(edit: &Edit) -> Vec<Effect> {
             .map(|name| types(0, Mode::RemoveSubtype, Some(name)))
             .gather(),
         Edit::ClearCreatureTypes => vec![types(0, Mode::ClearCreatureSubtypes, None)],
+        Edit::ReplaceOf(kind, names) => {
+            let clear = types(kind.runtime_bit(), Mode::ClearSubtypesOfCardType, None);
+            std::iter::once(clear)
+                .chain(
+                    names
+                        .iter()
+                        .map(|name| types(0, Mode::RetainExisting, Some(name))),
+                )
+                .gather()
+        }
         Edit::Land(lands) => {
             let names = lands
                 .iter()

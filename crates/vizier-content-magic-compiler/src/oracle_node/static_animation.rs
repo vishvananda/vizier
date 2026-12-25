@@ -29,6 +29,7 @@ pub(super) fn subtype_changes(
                     | Edit::Added(_)
                     | Edit::Removed(_)
                     | Edit::ClearCreatureTypes
+                    | Edit::ReplaceOf(..)
             )
         )
     });

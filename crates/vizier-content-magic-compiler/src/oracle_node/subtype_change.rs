@@ -26,6 +26,9 @@ pub(super) enum Edit {
     Removed(Vec<&'static str>),
     /// Remove every creature type.
     ClearCreatureTypes,
+    /// Remove every subtype of one noncreature card type, then add the
+    /// named subtypes of that type.
+    ReplaceOf(PermanentType, Vec<&'static str>),
 }
 
 /// The card type an object needs to have the subtype (rule 205.3d).
@@ -94,17 +97,29 @@ fn literal(edit: &ir::SubtypeEdit) -> Option<Edit> {
         }),
         E::Remove(types) => names(types).map(Edit::Removed),
         E::Clear(Domain::Creature) => Some(Edit::ClearCreatureTypes),
+        E::Clear(Domain::Land) => Some(Edit::ReplaceOf(PermanentType::Land, Vec::new())),
+        E::Clear(Domain::Artifact) => Some(Edit::ReplaceOf(PermanentType::Artifact, Vec::new())),
+        E::Replace(R::Artifact(types)) => {
+            let names = types
+                .iter()
+                .map(|ty| {
+                    let name = serde_json::to_value(ty).ok()?;
+                    let name = vizier_content_magic::characteristic_subtype_tag(name.as_str()?)
+                        .and_then(vizier_content_magic::characteristic_subtype_name)?;
+                    (card_type_of(name) == PermanentType::Artifact).then_some(name)
+                })
+                .collect::<Option<Vec<_>>>()?;
+            Some(Edit::ReplaceOf(PermanentType::Artifact, names))
+        }
         E::Clear(
-            Domain::Artifact
-            | Domain::Battle
+            Domain::Battle
             | Domain::Dungeon
             | Domain::Enchantment
-            | Domain::Land
             | Domain::Plane
             | Domain::Planeswalker
             | Domain::Spell,
         )
-        | E::Replace(R::Artifact(_) | R::Enchantment(_)) => None,
+        | E::Replace(R::Enchantment(_)) => None,
     }
 }
 
@@ -172,6 +187,17 @@ pub(super) fn contributions(edit: Option<&Edit>, mask: u8) -> Option<Vec<[i64; 3
             }
             Some(all)
         }
+        Some(Edit::ReplaceOf(kind, names)) => {
+            let cleared = kind.runtime_bit();
+            let mut all = vec![operands(cleared, Mode::ClearSubtypesOfCardType, None)?];
+            if mask != 0 {
+                all.push(types()?);
+            }
+            for name in names {
+                all.push(operands(0, Mode::RetainExisting, Some(name))?);
+            }
+            Some(all)
+        }
         Some(Edit::Land(_)) => None,
     }
 }
@@ -227,7 +253,8 @@ impl Edit {
             | Self::Creature { .. }
             | Self::Added(_)
             | Self::Removed(_)
-            | Self::ClearCreatureTypes => return None,
+            | Self::ClearCreatureTypes
+            | Self::ReplaceOf(..) => return None,
         }
         Some(())
     }

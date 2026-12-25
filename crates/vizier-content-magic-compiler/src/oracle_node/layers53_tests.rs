@@ -342,3 +342,11 @@ fn tokens_enter_with_counters_of_the_instruction() {
                    creatures you control.";
     compiles("Creature", counted).unwrap();
 }
+
+#[test]
+fn an_artifact_change_replaces_every_artifact_subtype() {
+    let treasure = "When this creature enters, target creature becomes a Treasure artifact with \
+                    \"{T}, Sacrifice this artifact: Add one mana of any color\" and loses all \
+                    other card types and abilities.";
+    compiles("Creature", treasure).unwrap();
+}

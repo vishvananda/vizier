@@ -320,7 +320,8 @@ fn typed(lowering: &mut Lowering, change: &ir::Change) -> Lowered<Perpetual> {
             | subtype_change::Edit::Land(..)
             | subtype_change::Edit::Added(..)
             | subtype_change::Edit::Removed(..)
-            | subtype_change::Edit::ClearCreatureTypes => Err(refuse_change(
+            | subtype_change::Edit::ClearCreatureTypes
+            | subtype_change::Edit::ReplaceOf(..) => Err(refuse_change(
                 lowering,
                 change,
                 "perpetual subtype change other than added creature types",
