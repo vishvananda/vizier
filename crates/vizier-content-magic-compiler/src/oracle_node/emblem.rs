@@ -546,6 +546,11 @@ fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
     {
         return None;
     }
+    // The reader of live restrictions returns an emblem's rule with its
+    // player, as it does a rule that an effect fixed for a player.
+    if contribution.is_none() && vizier_content_magic::is_fixed_player_restriction(program) {
+        return None;
+    }
     let Some(NodeStaticContribution {
         selector,
         condition,

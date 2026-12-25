@@ -181,6 +181,20 @@ pub fn player_rule_contribution(program: &Program, tag: u16) -> Option<Program> 
     Some(contribution)
 }
 
+/// Whether `program` is a static rule about players that the reader of live
+/// restrictions returns for a player whom something fixes, such as an emblem's
+/// owner.
+#[must_use]
+pub fn is_fixed_player_restriction(program: &Program) -> bool {
+    let tag = 0;
+    matches!(
+        player_rule_contribution(program, tag)
+            .as_ref()
+            .and_then(decode_player_rule_contribution),
+        Some((_, PlayerRuleContribution::Restriction(_)))
+    )
+}
+
 /// The capture tag and the rule of a player rule contribution.
 #[must_use]
 pub fn decode_player_rule_contribution(program: &Program) -> Option<(u16, PlayerRuleContribution)> {

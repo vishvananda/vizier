@@ -351,7 +351,8 @@ mod static_land_play_permission;
 mod static_library_top_permission;
 mod static_look_rule;
 pub use player_rule_contribution::{
-    PlayerRuleContribution, decode_player_rule_contribution, player_rule_contribution,
+    PlayerRuleContribution, decode_player_rule_contribution, is_fixed_player_restriction,
+    player_rule_contribution,
 };
 pub use static_look_rule::{
     LookControllers, StaticLookRule, decode_static_look_rule, static_look_rule_program,

@@ -233,3 +233,14 @@ fn a_count_rule_can_be_created_for_this_turn() {
                  those tokens plus a Food token are created instead.";
     assert!(compiles("Sorcery", named).is_err());
 }
+
+#[test]
+fn an_emblem_holds_a_rule_about_its_player() {
+    let text = "−10: You get an emblem with \"You may activate loyalty abilities of \
+                planeswalkers you control on any player's turn any time you could cast an \
+                instant.\"";
+    let card = compiles("Legendary Planeswalker — Teferi", text).unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let bytes = crate::artifact::encode_structured_fixture_artifact(vec![card], &rules).unwrap();
+    crate::load_cardpack(&bytes).unwrap();
+}

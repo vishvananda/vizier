@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers53.loyalty_as_an_instant_needs_the_emblem";
+case = "Without the emblem loyalty waits for an empty stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["606.3"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { green: 1 };
+  card oracle "07d0b06b-80cb-4518-92c9-84ea87a7e08a" as $teferi { counters = {"loyalty": 10}; owner = A; zone = battlefield; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { counters = {"loyalty": 3}; owner = A; zone = battlefield; }
+  card oracle "650bf82e-7f83-470c-bf4a-34281bfe9341" as $grow { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $grow targeting $bear hold;
+  A activate $jace ability printed 1;
+}

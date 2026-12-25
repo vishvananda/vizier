@@ -111,6 +111,7 @@ pub(crate) fn valid_template(catalog: &DefinitionCatalog, definition: CardDefId)
                                 || valid_untap_limit(catalog, ability)
                                 || valid_permission(catalog, ability)
                                 || valid_cost_modifier(catalog, ability)
+                                || valid_player_rule(catalog, ability)
                         }
                         AbilityKind::Spell | AbilityKind::Activated => false,
                     }
@@ -253,6 +254,17 @@ fn valid_permission(catalog: &DefinitionCatalog, ability: &AbilityDefinition) ->
                 .program(*program)
                 .and_then(crate::decode_static_play_permissions)
                 .is_some()
+        })
+}
+
+/// A rule about players that the reader of live restrictions takes from the
+/// command zone, with the emblem's owner as "you".
+fn valid_player_rule(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    restricts_only(ability)
+        && ability.programs.continuous.iter().all(|program| {
+            catalog
+                .program(*program)
+                .is_some_and(crate::is_fixed_player_restriction)
         })
 }
 

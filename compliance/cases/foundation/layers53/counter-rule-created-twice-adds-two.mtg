@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers53.counter_rule_created_twice_adds_two";
+case = "Two rules of one source each add a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["122.6", "614.1a", "616.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { white: 2, green: 1, colorless: 8 };
+  card oracle "70987216-f84d-43b9-8d75-bb21ff37747b" as $dog { owner = A; zone = battlefield; }
+  card oracle "650bf82e-7f83-470c-bf4a-34281bfe9341" as $grow { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A activate $dog ability printed 3;
+  A activate $dog ability printed 3;
+  A cast $grow targeting $bear;
+}
