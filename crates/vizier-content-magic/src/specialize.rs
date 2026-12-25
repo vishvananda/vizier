@@ -4,7 +4,9 @@
 //! No rule of the Comprehensive Rules covers this digital procedure. The
 //! card data names the six cards as components of each other. The color of a
 //! version is the color that it adds to the base card; the version that adds
-//! none is the version of the base color. A partial catalog supplies no family.
+//! none is the version of the base color. A catalog that holds a card that can
+//! specialize without all five versions is refused, because a player would
+//! pay for an ability that does nothing.
 //!
 //! Work: one pass over the cards, and for each card that can specialize the
 //! names of its components.
@@ -47,9 +49,7 @@ pub(crate) fn index(
             .is_some_and(|face| face.keywords.contains(&keyword))
     });
     for base in bases {
-        let Some(family) = family(catalog, base.id)? else {
-            continue;
-        };
+        let family = family(catalog, base.id)?;
         for member in std::iter::once(family.base).chain(family.versions) {
             if families
                 .insert(member, family)
@@ -82,15 +82,12 @@ fn colors(catalog: &DefinitionCatalog, card: CardDefId) -> Option<ColorSet> {
         .map(|face| face.colors)
 }
 
-/// The family of this base card, or `None` when the catalog lacks a member.
-/// A complete family whose colors do not fit is an error.
-fn family(
-    catalog: &DefinitionCatalog,
-    base: CardDefId,
-) -> Result<Option<SpecializeFamily>, CatalogError> {
+/// The family of this base card. A missing member and a member whose colors do
+/// not fit are errors.
+fn family(catalog: &DefinitionCatalog, base: CardDefId) -> Result<SpecializeFamily, CatalogError> {
     let members = names(catalog, base).ok_or(CatalogError::InvalidReference)?;
     if members.len() != SPECIALIZE_COLORS.len() + 1 {
-        return Ok(None);
+        return Err(CatalogError::IncompleteSpecializeFamily);
     }
     let base_colors = colors(catalog, base).ok_or(CatalogError::InvalidReference)?;
     let base_name = catalog
@@ -100,7 +97,7 @@ fn family(
     let mut versions = [None; 5];
     for name in members.iter().copied().filter(|name| *name != base_name) {
         let Some(version) = catalog.definition_for_name(name) else {
-            return Ok(None);
+            return Err(CatalogError::IncompleteSpecializeFamily);
         };
         if names(catalog, version).as_ref() != Some(&members) {
             return Err(CatalogError::InvalidReference);
@@ -114,10 +111,10 @@ fn family(
     let [Some(w), Some(u), Some(b), Some(r), Some(g)] = versions else {
         return Err(CatalogError::InvalidReference);
     };
-    Ok(Some(SpecializeFamily {
+    Ok(SpecializeFamily {
         base,
         versions: [w, u, b, r, g],
-    }))
+    })
 }
 
 /// The index of the color that a version adds to the base card. A version

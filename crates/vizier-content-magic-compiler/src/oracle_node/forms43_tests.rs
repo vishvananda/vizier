@@ -54,3 +54,15 @@ fn unread_parts_of_specialize_are_refused() {
         assert!(format!("{audits:?}").contains(gap), "{text}: {audits:?}");
     }
 }
+
+#[test]
+fn a_card_that_can_specialize_needs_its_versions() {
+    let card = compile("Legendary Creature — Goblin", "Specialize {2}").unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let cards = vec![card];
+    let linked = crate::ruleset_for_cards(&rules, &cards).unwrap();
+    assert_eq!(
+        crate::build_catalog(cards, &linked).err(),
+        Some(crate::CatalogError::IncompleteSpecializeFamily)
+    );
+}

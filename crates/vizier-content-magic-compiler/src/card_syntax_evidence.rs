@@ -56,20 +56,22 @@ pub fn draft(
             CardIdentity::Oracle(id) => CardKey::Oracle(id.into()),
             CardIdentity::Local(id) => CardKey::Local(id.clone()),
         };
-        let graph =
-            CompiledCard::with_named_conjure_dependencies(
-                crate::compiler_meld::sources::evidence_graph(card, cards),
-                |name| {
-                    names.get(name).copied().flatten().cloned().ok_or_else(|| {
-                        Error::CardCompilation {
-                            card: key.clone(),
-                            error: CatalogCompilationError::Catalog(
-                                crate::CatalogError::InvalidReference,
-                            ),
-                        }
-                    })
-                },
-            )?;
+        let graph = CompiledCard::with_named_conjure_dependencies(
+            crate::compiler_meld::sources::evidence_graph(card, cards),
+            |name| {
+                names.get(name).copied().flatten().cloned().ok_or_else(|| {
+                    let missing = if card.specialize_version_names().any(|part| part == name) {
+                        crate::CatalogError::IncompleteSpecializeFamily
+                    } else {
+                        crate::CatalogError::InvalidReference
+                    };
+                    Error::CardCompilation {
+                        card: key.clone(),
+                        error: CatalogCompilationError::Catalog(missing),
+                    }
+                })
+            },
+        )?;
         let compiled = compile_catalog(
             base_ruleset,
             graph,

@@ -10,6 +10,7 @@ pub enum CatalogError {
     UnsupportedManaSymbol,
     UnsupportedNumberExpr,
     MissingSemantic,
+    IncompleteSpecializeFamily,
 }
 
 impl fmt::Display for CatalogError {
@@ -23,6 +24,9 @@ impl fmt::Display for CatalogError {
             Self::UnsupportedManaSymbol => "unsupported mana symbol",
             Self::UnsupportedNumberExpr => "unsupported numeric characteristic expression",
             Self::MissingSemantic => "ruleset is missing a required semantic entry",
+            Self::IncompleteSpecializeFamily => {
+                "a card that can specialize needs its five specialized versions in the same catalog"
+            }
         })
     }
 }

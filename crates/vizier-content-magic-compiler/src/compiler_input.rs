@@ -257,6 +257,22 @@ impl CompiledCard {
         self.all_abilities()
             .filter_map(|ability| ability.named_conjure.as_deref())
             .chain(self.named_token_dependencies())
+            .chain(self.specialize_version_names())
+    }
+
+    /// Names of the versions of a card that can specialize. The card does
+    /// nothing without them, so it is supported only when they all are.
+    pub(crate) fn specialize_version_names(&self) -> impl Iterator<Item = &str> {
+        let card = &self.card;
+        let specializes = card.keywords.iter().any(|keyword| keyword == "Specialize");
+        card.components
+            .iter()
+            .filter(move |part| {
+                specializes
+                    && part.kind == crate::ComponentKind::ComboPiece
+                    && part.name != card.name
+            })
+            .map(|part| part.name.as_str())
     }
 
     /// Names of the cards that give a token of this card its characteristics:
