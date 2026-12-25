@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""mktasks.py KIT TREE REVIEW.tsv CARDS [--first N] [--weak old-weak.jsonl [--levels L,L]] -- choose the next cards of this host and cut tasks.
+"""mktasks.py KIT TREE REVIEW.tsv CARDS [--first N] [--weak old-weak.jsonl [--levels L,L]] [--any] -- choose the next cards of this host and cut tasks.
 
 KIT      name of the coming kit, for example K02. Writes KIT-tasks.json for mkkit.py
 TREE     the lowering tree of the batch (support records, verified cards, cases)
@@ -8,6 +8,7 @@ CARDS    how many cards, for example 360. A task has 12 cards of one kind
 --first  number of the first task. The default is the next free number
 --weak   take the weak old cards of this file in place of new cards
 --levels which levels of that file. The default is card,refusal-only; the others are part and refusal-unclear
+--any    take also cards without a support record, for a list that names them on purpose
 
 host.json says which half of the Oracle IDs this host owns and the letter of its tasks. A card that is in a task of this folder is not
 taken again. Order: mechanics without a scenario first, then cards that share a shape, then the rest.
@@ -73,6 +74,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("kit"), a.add_argument("tree", type=Path), a.add_argument("review", type=Path), a.add_argument("cards", type=int)
     a.add_argument("--first", type=int), a.add_argument("--weak", type=Path), a.add_argument("--levels", default="card,refusal-only")
+    a.add_argument("--any", action="store_true")
     a = a.parse_args()
     half, letter = set(HOST["half"]), HOST["task_prefix"]
     sources = {r["oracle_id"]: r for r in map(json.loads, open(SOURCES))}
@@ -90,7 +92,7 @@ def main():
         rows = {o: verified[o] for o in pool if o in verified}
     else:
         rows = {r["oracle_id"]: sources[r["oracle_id"]] for r in csv.DictReader(open(a.review), delimiter="\t") if r["oracle_id"] not in verified}
-    ready = {o: r for o, r in rows.items() if o[0] in half and o not in used and o in records}
+    ready = {o: r for o, r in rows.items() if o[0] in half and o not in used and (a.any or o in records)}
     known = collections.Counter(m for r in verified.values() for m in mechanics(r))
     new = {o: min((known[m] for m in mechanics(r)), default=99) for o, r in ready.items()}
     shapes = collections.Counter(tuple(sorted(shape(p, r["name"]) for p in paragraphs(r))) for r in ready.values())

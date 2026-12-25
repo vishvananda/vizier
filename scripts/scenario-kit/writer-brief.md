@@ -147,6 +147,16 @@ Go through the cards in the order of `./scn status`. Finish one card before you 
    6. "**If you do**": the player declines, and a fact shows that the second part did not come.
    7. A **condition** is false one time, and nothing else stops the effect in this case.
    8. "Once each turn" with a kind ("one artifact spell from your graveyard"): the card of the wrong kind is tried **first**. After the first use each card is refused.
+   9. "**Perpetually**": one case shows that the change is still there later (`turn.number = 3;` in the next turn, or the card in another zone). Without this fact "until end of turn" would pass too.
+   10. "**That many plus one**", "twice that many": the number that is changed is 2 or more, because 1 plus 1 and 2 times 1 are the same.
+   11. An additional limit of an **owner** in a condition ("while you control another creature with ..."): the opponent has the only one that fits, and nothing happens.
+   12. "**Equal to the number of**", "X is the number of": two cases with different numbers, or one number that differs from every number printed on the card. One case with 2 also passes with a fixed 2.
+   13. **Hexproof** needs a case in which the controller targets it with an own spell. Without it shroud would pass too.
+   14. A **condition on the state of an object** ("attacking Ninjas", "tapped creatures", "each player being attacked"): one object of the same kind that is **not** in this state, in the same case if possible (a Ninja that blocks, an opponent who is not attacked).
+   15. "Choose a creature card in your hand", "exile a random creature card from the library": a card of another kind is there at the moment of the choice, also after the draws of the script. For the hand it is `$a0`, and the answer is `choice 0 = 1;`.
+   16. "Exile it, then copy it", "conjure ... then": a fact for each step. State the zone of the exiled card, not only the copy.
+   17. "**Expend 4**" and other thresholds that are counted during a turn: one case stops one below the number (three mana spent, and nothing happens). `scn check` does not report this one.
+   18. "**You may ... If you do**, ... for each card you've discarded this turn": a case in which the player declines although the number is not zero, and one with a card that was discarded in an earlier turn.
 
 4. Find other cards with `./scn helper WORD...` (name, type, text word, `2/2`, `{R}`). Only the wave's cards and these helpers exist.
    Find syntax with `./scn like WORD...`: it prints verified scripts, for example `like flashback`, `like split mode`,
@@ -173,6 +183,9 @@ Go through the cards in the order of `./scn status`. Finish one card before you 
    (`event-kind`, `event-player` or `event-attacker`, `or-second`, `cost-tap`), so change nothing.
    The other half, `or-first` (the spell), is a point of its own. If `./scn show` lists no such point for the card ("attacks **while** you control ..."), delete the skip.
 7. After `CHECK PASSED`, do not touch the card again.
+
+**Before you park**, search this brief for the words of the card ("any number of times", "you may pay", the name of the keyword): most cards that seemed to be engine faults only missed an answer form, such as named
+`payment` lines. A fault is certain if `./scn trace CASE` prints `ENGINE FAULT`, or if the trigger is missing from `stack.objects` after a cast with `hold`.
 
 **Park:** `./scn park CASE --kind engine --rule 603.6c --note "What must happen by this rule, and what happens."`
 
@@ -634,7 +647,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "**As you activate this ability**" and "as you cast this spell" count only at that moment: one case in which the opponent changes the number or the life total in response, and the effect stays as it was (601.2c, 602.2b and the rulings of the card).
 - "For each +1/+1 counter", "for each Aura attached", "for each Zombie": put a thing of another kind there too (a charge counter, an attached Equipment, a Bear), which
   must not count. A list of types ("a Bird, Frog, Otter, or Rat") needs a case for each type.
-- A counter as a cost ("{T}, Remove a counter from another permanent you control", *Xavier Sal*): no `choosing` line. The next lines name the kind and the object: `A payment remove "+1/+1" from $x; A payment commit;`, one `remove` line for each counter. If only one object fits, no line is needed. `sacrifice = $x` works on some cards and is refused on others.
+- A counter as a cost ("{T}, Remove a counter from another permanent you control", *Xavier Sal*): no `choosing` line. The next lines name the kind and the object: `A payment remove "+1/+1" from $x; A payment commit;`, one `remove` line for each counter. If the cost also has mana and you pay from declared mana, `A payment spend colorless;` (one line for each mana) comes first, else the `commit` ends in `cannot_pay` (*Lieutenant Commander Data*: "{1}, Remove three counters from among creatures you control"). If only one object fits, no line is needed. `sacrifice = $x` works on some cards and is refused on others.
 - For a payment that a cast trigger asks for (Underhanded Designs) the payment line stands directly after the `cast` without `hold`, with no passes between them. After passes it says "payment action has no pending payment".
 - A choice of the **kind** of a counter ("move a counter", "for each kind") takes one bare word: `choice 0 = charge;`. A +1/+1 or -1/-1 counter has no such word: use a counter with a name of one word.
 - **A keyword with a condition needs a case for each state**, or the reader returns the card. Evoke: a second copy that is cast for its mana cost and stays. Evolve: a creature that is not greater enters after one that
@@ -919,6 +932,8 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - "When you control no Islands": in the case of the sacrifice the player keeps a land of another type. Without one, "when you control no lands" would pass too.
 - "If no creatures are on the battlefield": one case in which only the opponent has a creature.
 - "The number of lands you control", "tapped creatures you control", "seven or more lands and/or Treefolk": the player also controls a permanent that misses exactly one part (an artifact, a tapped land, a Bear). With lands only, "permanents you control" would pass too.
+- "Has all activated abilities of all lands on the battlefield" and other texts that borrow abilities or characteristics from other cards: only **one** such card stands in the case. Borrowed abilities of several cards
+  have the order of the card pack, so `ability printed N` can mean another ability in the complete pack than in the pack of the kit. Use a number only for an ability that the card itself prints or that this one card lends, and let a fact name the effect of the borrowed ability.
 - A search for a kind of card ("a basic land card", mountaincycling, "a Dragon card"): naming the right card proves nothing about the others, and neither does a number, because in such a search the numbers
   do not always follow the alphabet (for "a Swamp card" the basic Swamps came before a nonbasic one). The sure form is a library in which **no** card fits: the search finds nothing, there is no `choose` line
   for it, and the shuffle still counts (`library.identity_epoch`). Take wrong cards that miss only one part of the text: for "a basic land card" a nonbasic land and a creature card.
@@ -1164,3 +1179,6 @@ line, each parked case with one sentence, each skip, each changed fact, and what
 - "Gains your choice of vigilance, lifelink or haste": the answer is the number in the printed order (`choice 0 = 1` is the first), not the word.
 - An `illegal;` case can be refused for another reason (mana that is gone, a pass too few, the wrong step), and nothing shows it. Run its legal partner at once: if that is refused too, repair both.
 - An illegal target of a **trigger** is refused at its `choose` line, so this is the last line of the case. Passes after it make the finding `C4-refusal`.
+- "Empower Jace N" asks which Jace token gets the counters, also when there is only one and also when this effect has just created it: `A choose for $card choice 0 = $created_token_1;`. Without this line the run stops with "opened an object group with no following choice action".
+- "Beam me up" is cast from the graveyard with `choosing { return = [$x]; }` and without a `mode_group` line. An optional "behold" needs `mode_group 1 = [mode 1]` (not beheld) or `[mode 2]` (beheld).
+- `turn.active` is no fact path. Use `turn.active_player` or `turn.number`.

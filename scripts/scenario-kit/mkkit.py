@@ -158,6 +158,10 @@ def main():
     for text in {text for text in prints.values() if " named " in text}:
         rest = re.findall(r" named ([^.\n]+)", text)
         partners += [o for n, o in by_print.items() if (f" named {n}" in text or any(f"{w}{n}" in part for part in rest for w in (" and ", " or ", ", "))) and (o in listed or o in verified)]
+    # "Create a Black Lotus token": the token is a copy of a card, so the pack needs that card
+    for text in prints.values():
+        for n in re.findall(r"\b[Cc]reates? (?:an?|one|two|three|four|five|X|that many) (?:tapped )?([A-Z][^.\n]*?) tokens?\b", text):
+            partners += [o for o in [by_print.get(n)] if o in listed or o in verified]
     helpers = list(dict.fromkeys([*helpers, *basics, *extra, *sorted(written), *partners]))
     # A keyword that a card of the wave prints ("target creature with horsemanship", "if it has toxic"), or the card type battle, and that no helper has: the two
     # simplest cards with it, verified ones first. The card data name the keywords, so a new keyword needs no list here.
@@ -267,7 +271,7 @@ def main():
     with open(kit / "cards.jsonl", "w") as f:
         for o, task in wanted.items():
             r, row = verified.get(o) or sources[o], listed.get(o) or {"printing_set": None, "catalog_hash": "verified"}
-            code = row["printing_set"] if row["printing_set"] in records[o] else (sorted(records[o]) or [None])[0]
+            code = row["printing_set"] if row["printing_set"] in records[o] or not records[o] else sorted(records[o])[0]    # a card without a record: the set of the list
             for name in plan[o]:
                 shutil.copy2(CANTRIP / name, kit / "cantrip" / name)
             f.write(json.dumps({"oracle_id": o, "task": task, "set": code, "slug": file_name(r["name"].split(" // ")[0]),
