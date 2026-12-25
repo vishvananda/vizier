@@ -50,3 +50,19 @@ fn a_guard_that_reads_the_toughness_of_the_host_stays_refused() {
         "As long as equipped creature's toughness is greater than its power, it assigns combat damage equal to its toughness rather than its power.",
     );
 }
+
+#[test]
+fn a_mandatory_cost_joins_a_modal_spell_and_a_buyback_spell() {
+    accepts(
+        "Sorcery",
+        "As an additional cost to cast this spell, sacrifice a creature.\nChoose one —\n• Draw a card.\n• Destroy target creature.",
+    );
+    accepts(
+        "Sorcery",
+        "Buyback {2}\nAs an additional cost to cast this spell, sacrifice a creature.\nDraw a card.",
+    );
+    refuses(
+        "Sorcery",
+        "As an additional cost to cast this spell, sacrifice a creature.\nDraw a card.\nBuyback {2}",
+    );
+}

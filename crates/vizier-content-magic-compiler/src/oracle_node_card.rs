@@ -810,6 +810,9 @@ fn validate_declarations(
                     !(matches!(
                         group.declaration,
                         Some(oracle_node::NodeDeclaration::Buyback(..))
+                    ) || matches!(
+                        group.declaration,
+                        Some(oracle_node::NodeDeclaration::AdditionalCosts(_))
                     ) || (group.kind == oracle_node::GroupKind::Mechanic
                         && group.keyword == "Storm"))
                 }
@@ -1043,7 +1046,10 @@ fn announces_no_spell(ability: &NodeAbility) -> bool {
         // A group without a declaration holds a timing rule of the spell.
         NodeAbility::Group(group) => matches!(
             group.declaration,
-            None | Some(oracle_node::NodeDeclaration::Restriction(_))
+            None | Some(
+                oracle_node::NodeDeclaration::Restriction(_)
+                    | oracle_node::NodeDeclaration::Buyback(..)
+            )
         ),
         NodeAbility::Prototype
         | NodeAbility::Spell(_)
@@ -1226,14 +1232,15 @@ fn bind_additional_costs(
         let NodeAbility::Spell(body) = &mut spell.ability else {
             return Err(FaceRefusal::Declaration);
         };
-        if body.modes.is_some() {
-            return Err(FaceRefusal::Declaration);
-        }
         let NodeAbility::Group(group) = &cost.ability else {
             return Err(FaceRefusal::Declaration);
         };
+        // A modal spell pays a mandatory cost as it announces its modes
+        // (rule 601.2b). Another declaration would change their total.
         if let Some(oracle_node::NodeDeclaration::AdditionalCosts(costs)) = &group.declaration {
             body.additional_costs.clone_from(costs);
+        } else if body.modes.is_some() {
+            return Err(FaceRefusal::Declaration);
         } else if let Some(oracle_node::NodeDeclaration::TargetCountCost(increase)) =
             &group.declaration
         {
