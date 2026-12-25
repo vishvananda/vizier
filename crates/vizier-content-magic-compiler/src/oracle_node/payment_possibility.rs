@@ -188,6 +188,10 @@ pub(super) fn requirement<'a>(
         }
         return choice(scope, terms, objects, count);
     }
+    // "When you do, ..." follows an action of an option and asks for nothing.
+    if terms.partial && matches!(operation, ir::Operation::ReflexiveTrigger { .. }) {
+        return Some(Requirement::Nothing);
+    }
     None
 }
 
@@ -317,7 +321,12 @@ fn sacrificed<'a>(
         return matches!(objects, ir::ObjectSet::One(ir::ObjectRef::Source))
             .then_some(Requirement::Source(Some(controlled)));
     }
-    let count = super::chosen_count(terms, choose)??;
+    // "Sacrifice a Food": as many as can be of one is one.
+    let count = if matches!(choose, Some(ir::Count::AsManyAsCan(ir::Expr::Constant(1)))) {
+        1
+    } else {
+        super::chosen_count(terms, choose)??
+    };
     let ir::ObjectSet::Zone {
         kind: ir::ObjectKind::Permanent,
         scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),

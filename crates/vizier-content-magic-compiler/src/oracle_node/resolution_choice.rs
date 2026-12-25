@@ -146,8 +146,12 @@ fn tests(
     options: &[&ir::Program],
 ) -> Lowered<Option<Vec<Option<Register>>>> {
     let mut tests = Vec::with_capacity(options.len());
+    // Where one option does nothing, the player may name a payment that they
+    // cannot make: that pays nothing, as taking the empty option does. The
+    // payment itself says whether it was made (rule 118.3).
+    let declinable = declinable(options);
     for (number, option) in options.iter().enumerate() {
-        if always_possible(option) {
+        if always_possible(option) || (declinable && pays_mana(decider.0, option)) {
             tests.push(None);
             continue;
         }
@@ -160,6 +164,40 @@ fn tests(
         tests.push(test);
     }
     Ok(Some(tests))
+}
+
+fn declinable(options: &[&ir::Program]) -> bool {
+    options.iter().any(|option| option.instructions.is_empty())
+}
+
+/// "Pay [mana]. When you do, ...": the decider pays mana, and what follows
+/// waits for the payment in an ability of its own.
+fn pays_mana(decider: &ir::PlayerRef, option: &ir::Program) -> bool {
+    let Some((first, rest)) = option.instructions.split_first() else {
+        return false;
+    };
+    let ir::Instruction::Effect {
+        operation: ir::Operation::PayCost { player, cost, .. },
+        ..
+    } = first
+    else {
+        return false;
+    };
+    let mana = cost
+        .parts
+        .iter()
+        .all(|part| matches!(part, ir::CostPart::Mana(..)));
+    super::players::same_player(player, decider)
+        && mana
+        && rest.iter().all(|instruction| {
+            matches!(
+                instruction,
+                ir::Instruction::Effect {
+                    operation: ir::Operation::ReflexiveTrigger { .. },
+                    ..
+                }
+            )
+        })
 }
 
 /// Emit the choice and each option under the test of its number. `false` means
@@ -195,6 +233,10 @@ fn run_chosen(
         return Ok(false);
     };
     let extent = std::mem::replace(&mut scope.extent, Extent::Branch);
+    // Only one option runs, so each can create the same ability: "when you
+    // do, ..." after either of two actions is one ability.
+    let outer = scope.scheduled.take();
+    let mut created = None;
     let lowered = lowering.field("options", |lowering| {
         options
             .iter()
@@ -213,11 +255,22 @@ fn run_chosen(
                 let operations = lowering.at(PathStep::Index(number), |lowering| {
                     flow::branch(lowering, scope, "option", option)
                 })?;
+                if let Some(part) = scope.scheduled.take() {
+                    if outer.is_some() || created.as_ref().is_some_and(|one| *one != part) {
+                        return Err(lowering.refuse(
+                            "Instruction",
+                            option,
+                            NodeCapability::Engine("second created ability"),
+                        ));
+                    }
+                    created = Some(part);
+                }
                 // A tested option found the objects that it waits for. A
                 // villainous option can be impossible, and a choice of no
                 // object finishes without a wait.
                 let possible = any
                     || tested[number].is_some()
+                    || declinable(options) && pays_mana(decider, option)
                     || operations.iter().all(waits_only_where_possible);
                 scope
                     .emitter
@@ -226,6 +279,7 @@ fn run_chosen(
             })
     });
     scope.extent = extent;
+    scope.scheduled = outer.or(created);
     lowered
 }
 

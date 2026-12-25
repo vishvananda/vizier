@@ -173,18 +173,6 @@ fn event_subject_possibility_and_turn_face_up_lower() {
         staff_room.iter().all(|ability| ability.refusals.is_empty()),
         "{staff_room:?}"
     );
-    let refused = audit(
-        "Creature — Insect",
-        "When this creature enters, you may discard a card or pay {2}. When you do, destroy target Room.",
-    );
-    assert!(
-        refused
-            .iter()
-            .flat_map(|ability| &ability.refusals)
-            .any(|refusal| format!("{refusal:?}")
-                .contains("no offer of only the possible options of a resolution choice")),
-        "{refused:?}"
-    );
 }
 
 /// `PlayersObjectSelection` changes no state and cannot discard a card, so a

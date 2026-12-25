@@ -108,3 +108,15 @@ fn heist_lowers_once_or_twice_in_one_program() {
         compile("Instant", text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
 }
+
+/// "Do A or pay mana. When you do, ..." offers both under one empty option, and
+/// the two options create one ability (CR 603.12, 118.3).
+#[test]
+fn a_declinable_choice_of_an_action_or_mana_lowers() {
+    for text in [
+        "When this creature enters, you may discard a card or pay {2}. When you do, destroy target Room.",
+        "Whenever this creature attacks, you may sacrifice a Food or pay {2}{W}. When you do, tap target creature an opponent controls.",
+    ] {
+        compile("Creature — Insect", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+}
