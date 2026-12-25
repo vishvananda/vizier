@@ -437,3 +437,21 @@ fn a_life_gain_can_be_a_number_of_times_as_large() {
         assert!(compile("Enchantment", text).is_err(), "{text}");
     }
 }
+
+/// Rules 400.7d and 603.4: how the creature was cast is kept by its observer,
+/// and the other half of the condition is a program beside it.
+#[test]
+fn a_cast_record_stands_beside_another_entry_condition() {
+    let card = admitted(
+        "Creature",
+        "When Test Card enters, if you cast it from your hand and there are five or more other creatures on the battlefield, destroy all other creatures.",
+    );
+    assert!(card.abilities[0].condition_program.is_some());
+    assert!(
+        compile(
+            "Creature",
+            "When Test Card enters, if you cast it and you cast it from your hand, draw a card.",
+        )
+        .is_err()
+    );
+}

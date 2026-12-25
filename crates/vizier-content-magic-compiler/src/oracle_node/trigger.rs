@@ -2629,6 +2629,30 @@ pub(super) fn intervening(
     if event_state::bind_damage_history(condition, trigger.as_deref_mut()) {
         return Ok(None);
     }
+    // "If you cast it and ...": the observer keeps how it was cast, and the
+    // other condition is a program beside it (rule 603.4).
+    if let ir::Condition::AllOf(parts) = condition
+        && let [first, second] = parts.as_slice()
+        && super::cast_facts::names_cast(first) != super::cast_facts::names_cast(second)
+        && let Some(trigger) = trigger.as_deref_mut()
+        && trigger.alternatives.is_empty()
+    {
+        let (cast, other) = if super::cast_facts::names_cast(first) {
+            (first, second)
+        } else {
+            (second, first)
+        };
+        let beside = intervening(lowering, cast, Some(trigger))?;
+        if beside.is_some() || trigger.spec.intervening_condition.is_none() {
+            return Err(lowering.refuse(
+                "Condition",
+                condition,
+                NodeCapability::Engine("no record of the cast beside another condition"),
+            ));
+        }
+        let program = object_condition::lower(lowering, other, Some(trigger))?;
+        return Ok(Some(program));
+    }
     if let Some(trigger) = trigger.as_deref_mut()
         && std::iter::once(&trigger.spec)
             .chain(&trigger.alternatives)

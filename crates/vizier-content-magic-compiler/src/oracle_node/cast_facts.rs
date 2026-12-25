@@ -119,6 +119,17 @@ pub(super) fn spell_condition(
 /// The intervening condition of an entry trigger about the entering object.
 /// The observation of the entry holds the predecessor spell's facts, so both
 /// checks of the "if" agree (CR 603.4).
+/// Whether the condition says how an object was cast.
+pub(super) fn names_cast(condition: &ir::Condition) -> bool {
+    matches!(
+        super::flow::polarity(condition).0,
+        ir::Condition::ObjectMatches {
+            filter: ir::ObjectFilter::Cast { .. },
+            ..
+        }
+    )
+}
+
 pub(super) fn entry_condition(
     condition: &ir::Condition,
     trigger: &mut NodeTrigger,
