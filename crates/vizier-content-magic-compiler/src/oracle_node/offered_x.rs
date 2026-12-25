@@ -27,7 +27,9 @@ pub(super) fn lower(
         && sole
         && scope.resolution == Resolution::Triggered
         && scope.payment.is_none()
-        && !scope.final_step;
+        && !scope.final_step
+        // That stage takes no announced target. The payment in place does.
+        && !scope.bindings.announces();
     if !staged {
         return Some(super::join_forces::offered(
             lowering, scope, operation, pair,

@@ -139,6 +139,11 @@ fn the_payer_chooses_an_offered_x_and_the_consequence_reads_it() {
             "Creature — Dragon",
             "Whenever this creature attacks, you may pay {X}{R}. If you do, this creature deals X damage to any target.",
         ),
+        // Beside an announced target the payment stands where it is.
+        (
+            "Creature — Devil",
+            "When this creature enters, you may pay {X}. If you do, target creature gets +X/+0 until end of turn.",
+        ),
     ]);
     // {X}{X} spends twice the value of X.
     refuses(

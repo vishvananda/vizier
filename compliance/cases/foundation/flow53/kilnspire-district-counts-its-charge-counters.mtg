@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.flow53.kilnspire_district_counts_its_charge_counters";
+case = "The plane adds one red mana for each charge counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "planes"];
+covers = ["603.2b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "fc650404-991c-4639-b311-c35df81a254a" as $kiln { owner = A; zone = command; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep;
+  }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

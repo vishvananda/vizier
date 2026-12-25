@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.flow53.squealing_devil_pays_x_for_its_target";
+case = "The paid amount is the X of the pump";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "payments", "persistence:flow53-squealing-devil-pays-x-for-its-target"];
+covers = ["107.3f", "118.12", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 1, red: 1 };
+  card oracle "9a5b404c-b55f-47ad-8f5d-322a1ec6650f" as $devil { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $devil;
+  A choose for $devil choice 0 = ordered [1, 2];
+  A choose for $devil choice 0 = $bear;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  checkpoint;
+  A payment activate $m1;
+  A payment activate $m2;
+  A payment commit;
+}
