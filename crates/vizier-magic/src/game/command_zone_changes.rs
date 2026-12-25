@@ -148,18 +148,8 @@ pub(super) fn stage_zone_changes_with_attachment(
         completed_cast,
     )?;
     for owner in shuffle_owners {
-        let sequence = events
-            .last()
-            .ok_or(EngineFault::EmptyEventTransaction)?
-            .sequence;
         let shuffle = super::super::shuffle::library_event(transaction.state(), owner)?;
-        events.extend(stage_boundary_events(
-            transaction,
-            context,
-            CauseRef::Event(sequence),
-            Some(sequence),
-            vec![shuffle],
-        )?);
+        append_followup_events(transaction, context, &mut events, vec![shuffle])?;
     }
     for request in requests.iter() {
         if let Some(mutation) = super::super::graveyard_spell_permission::use_for_staged_cast(
@@ -167,17 +157,7 @@ pub(super) fn stage_zone_changes_with_attachment(
             request,
             &batch,
         )? {
-            let sequence = events
-                .last()
-                .ok_or(EngineFault::EmptyEventTransaction)?
-                .sequence;
-            events.extend(stage_boundary_events(
-                transaction,
-                context,
-                CauseRef::Event(sequence),
-                Some(sequence),
-                vec![mutation],
-            )?);
+            append_followup_events(transaction, context, &mut events, vec![mutation])?;
         }
     }
     for request in requests.iter() {
@@ -186,34 +166,14 @@ pub(super) fn stage_zone_changes_with_attachment(
             request,
             &batch,
         )? {
-            let sequence = events
-                .last()
-                .ok_or(EngineFault::EmptyEventTransaction)?
-                .sequence;
-            events.extend(stage_boundary_events(
-                transaction,
-                context,
-                CauseRef::Event(sequence),
-                Some(sequence),
-                vec![mutation],
-            )?);
+            append_followup_events(transaction, context, &mut events, vec![mutation])?;
         }
     }
     if let Some(grant) = grant
         && let Some(mutation) =
             grant.after_arrival(context.queries.query(transaction.state()), &events)?
     {
-        let sequence = events
-            .last()
-            .ok_or(EngineFault::EmptyEventTransaction)?
-            .sequence;
-        events.extend(stage_boundary_events(
-            transaction,
-            context,
-            CauseRef::Event(sequence),
-            Some(sequence),
-            vec![mutation],
-        )?);
+        append_followup_events(transaction, context, &mut events, vec![mutation])?;
     }
     let records = super::super::exile_record::arrivals(
         transaction.state(),
@@ -228,17 +188,7 @@ pub(super) fn stage_zone_changes_with_attachment(
         else {
             continue;
         };
-        let sequence = events
-            .last()
-            .ok_or(EngineFault::EmptyEventTransaction)?
-            .sequence;
-        events.extend(stage_boundary_events(
-            transaction,
-            context,
-            CauseRef::Event(sequence),
-            Some(sequence),
-            vec![mutation],
-        )?);
+        append_followup_events(transaction, context, &mut events, vec![mutation])?;
     }
     let rebound = super::super::rebound::exile_events(
         transaction.state(),
@@ -247,17 +197,7 @@ pub(super) fn stage_zone_changes_with_attachment(
         &batch,
     )?;
     if !rebound.is_empty() {
-        let sequence = events
-            .last()
-            .ok_or(EngineFault::EmptyEventTransaction)?
-            .sequence;
-        events.extend(stage_boundary_events(
-            transaction,
-            context,
-            CauseRef::Event(sequence),
-            Some(sequence),
-            rebound,
-        )?);
+        append_followup_events(transaction, context, &mut events, rebound)?;
     }
     let paradigm = super::super::paradigm::exile_events(
         transaction.state(),
@@ -266,17 +206,27 @@ pub(super) fn stage_zone_changes_with_attachment(
         &batch,
     )?;
     if !paradigm.is_empty() {
-        let sequence = events
-            .last()
-            .ok_or(EngineFault::EmptyEventTransaction)?
-            .sequence;
-        events.extend(stage_boundary_events(
-            transaction,
-            context,
-            CauseRef::Event(sequence),
-            Some(sequence),
-            paradigm,
-        )?);
+        append_followup_events(transaction, context, &mut events, paradigm)?;
     }
     Ok(events)
+}
+
+fn append_followup_events(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    events: &mut Vec<CommittedEvent>,
+    mutations: Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    let sequence = events
+        .last()
+        .ok_or(EngineFault::EmptyEventTransaction)?
+        .sequence;
+    events.extend(stage_boundary_events(
+        transaction,
+        context,
+        CauseRef::Event(sequence),
+        Some(sequence),
+        mutations,
+    )?);
+    Ok(())
 }

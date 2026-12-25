@@ -88,8 +88,7 @@ fn word(operations: &[Operation], register: Register) -> Option<&str> {
 /// Whether the source attacked this turn, also if it left the battlefield
 /// since.
 fn attacked(query: RulesQuery<'_>, source: &ObjectReference) -> bool {
-    let mut facts = super::turn_history::this_turn(query);
-    while let Some(fact) = facts.next() {
+    for fact in super::turn_history::this_turn(query) {
         if let HistoryFactKind::Moved { object, change } = fact
             && change.attacked
             && object.as_ref() == Some(source)

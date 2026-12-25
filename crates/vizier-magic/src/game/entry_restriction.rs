@@ -201,7 +201,7 @@ impl RulesQuery<'_> {
                 continue;
             }
             if let StaticRestriction::Prohibition { act, predicate, .. } = &live.restriction
-                && let Some((untapped, opponents_only, controller_only)) = entry_act(act)
+                && let Some((untapped, opponents_only, controller_only)) = entry_act(*act)
             {
                 if opponents_only
                     && !self.opponent_of_rule(live.fixed_player, live.source, controller)?
@@ -347,7 +347,7 @@ impl RulesQuery<'_> {
 }
 
 /// Returns `(untapped, opponents_only, controller_only)` for an entry tap rule.
-const fn entry_act(act: &ProhibitedAct) -> Option<(bool, bool, bool)> {
+const fn entry_act(act: ProhibitedAct) -> Option<(bool, bool, bool)> {
     match act {
         ProhibitedAct::EntersUntapped => Some((false, false, false)),
         ProhibitedAct::EntersUntappedUnderOpponent => Some((false, true, false)),

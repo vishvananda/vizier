@@ -387,26 +387,7 @@ pub(super) fn mutations_with_choices(
     let shuffles = if !shuffle_owners.is_empty()
         && let Some(batch) = departures.as_ref()
     {
-        let mut scratch = state.clone();
-        crate::state::apply_zone_change_batch_in_event(&mut scratch, batch)
-            .map_err(|_| EngineFault::ZoneChange)?;
-        let mut events = Vec::with_capacity(shuffle_owners.len());
-        for owner in shuffle_owners {
-            let event = super::shuffle::library_event(&scratch, owner)?;
-            if let MagicEventKind::RegionShuffled(shuffled) = &event {
-                if let Some(region) = scratch
-                    .instances
-                    .get_mut(shuffled.game)
-                    .and_then(|instance| instance.regions.get_mut(shuffled.region))
-                {
-                    region.loose_objects.clone_from(&shuffled.after);
-                    region.identity_epoch = shuffled.after_identity_epoch;
-                }
-                scratch.rng = shuffled.rng_after;
-            }
-            events.push(event);
-        }
-        events
+        library_shuffle_events(state, batch, &shuffle_owners)?
     } else {
         Vec::new()
     };
@@ -424,6 +405,33 @@ pub(super) fn mutations_with_choices(
         mutations,
         &requests,
     )?)
+}
+
+fn library_shuffle_events(
+    state: &MagicState,
+    batch: &crate::state::ZoneChangeBatch,
+    shuffle_owners: &[PlayerId],
+) -> Result<Vec<MagicEventKind>, ActionError> {
+    let mut scratch = state.clone();
+    crate::state::apply_zone_change_batch_in_event(&mut scratch, batch)
+        .map_err(|_| EngineFault::ZoneChange)?;
+    let mut events = Vec::with_capacity(shuffle_owners.len());
+    for &owner in shuffle_owners {
+        let event = super::shuffle::library_event(&scratch, owner)?;
+        if let MagicEventKind::RegionShuffled(shuffled) = &event {
+            if let Some(region) = scratch
+                .instances
+                .get_mut(shuffled.game)
+                .and_then(|instance| instance.regions.get_mut(shuffled.region))
+            {
+                region.loose_objects.clone_from(&shuffled.after);
+                region.identity_epoch = shuffled.after_identity_epoch;
+            }
+            scratch.rng = shuffled.rng_after;
+        }
+        events.push(event);
+    }
+    Ok(events)
 }
 
 fn joined_departed(event: &MagicEventKind, departed: &BTreeSet<vizier_core::ObjectId>) -> bool {

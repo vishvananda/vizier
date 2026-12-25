@@ -396,8 +396,7 @@ fn battlefield_characteristic_count(
                 let creature_types = rules
                     .pack
                     .as_ref()
-                    .map(|pack| pack.creature_types.as_slice())
-                    .unwrap_or(&[]);
+                    .map_or(&[][..], |pack| pack.creature_types.as_slice());
                 candidate_id != source
                     && creature.is_some_and(|kind| candidate.type_line.card_types.contains(&kind))
                     && source_current.type_line.subtypes.iter().any(|subtype| {
