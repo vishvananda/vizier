@@ -212,8 +212,11 @@ pub(in crate::game) fn observe(
         kind && (watch.recorded != DamageRecorded::Dealer || recorded == Some(dealer))
             && holds(source_filter, dealer)
     };
-    // Each observation keeps the source of its first member.
+    // Each observation keeps the source of its first member, and for an
+    // ability that names them, each source once.
+    let keeps = crate::game::event_members::keeps(ability);
     let mut observations: Vec<(Group<'_>, GameInt, &ObjectReference)> = Vec::new();
+    let mut members: Vec<Vec<ObjectReference>> = Vec::new();
     let mut positions: BTreeMap<Group<'_>, usize> = BTreeMap::new();
     // The excess of one permanent counts once, not once for each source.
     let mut counted = std::collections::BTreeSet::new();
@@ -285,8 +288,13 @@ pub(in crate::game) fn observe(
             };
             let position = *positions.entry(group).or_insert_with(|| {
                 observations.push((group, GameInt::ZERO, &assignment.source));
+                members.push(Vec::new());
                 observations.len() - 1
             });
+            // One assignment holds each recipient of its source.
+            if keeps && members[position].last() != Some(&assignment.source) {
+                members[position].push(assignment.source.clone());
+            }
             let total = &mut observations[position].1;
             *total = total
                 .checked_add(amount)
@@ -296,10 +304,11 @@ pub(in crate::game) fn observe(
     if observations.is_empty() {
         return Ok(());
     }
+    let mut observations: Vec<_> = observations.into_iter().zip(members).collect();
     // Damaged players are observed in turn order from the active player.
     if watch.grouping == DamageWatchGrouping::EachRecipient {
         let ring = &query.active_game().player_ring;
-        observations.sort_by_key(|((_, damaged), _, _)| match damaged {
+        observations.sort_by_key(|(((_, damaged), _, _), _)| match damaged {
             Some(Damaged::Player(player)) => ring
                 .iter()
                 .position(|seat| seat == player)
@@ -312,7 +321,18 @@ pub(in crate::game) fn observe(
     let named = crate::game::damage_triggers::watched_object(query.pack.catalog(), ability);
     let names_dealer_controller = watch.names_dealer_controller()
         && crate::game::trigger_event_values::names_event_player(query.pack.catalog(), ability);
-    for ((dealer, damaged), total, first) in observations {
+    for (((dealer, damaged), total, first), members) in observations {
+        if keeps {
+            output.push(ObservedTrigger {
+                address: query.address(),
+                ability: ability.clone(),
+                source: watcher.clone(),
+                controller,
+                caused_by,
+                captured: crate::game::event_members::capture(members)?,
+            });
+            continue;
+        }
         let mut captured = Vec::new();
         if watch.stores_player() {
             let Some(Damaged::Player(player)) = damaged else {

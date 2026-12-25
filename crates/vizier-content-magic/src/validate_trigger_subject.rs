@@ -613,7 +613,8 @@ fn valid_damage_watch(trigger: &crate::TriggerDefinition, watch: crate::DamageWa
         }
         && trigger.from_zone.is_none()
         && trigger.to_zone.is_none()
-        && trigger.captures.is_empty()
+        && (trigger.captures.is_empty()
+            || crate::event_members::keeps(trigger) && crate::event_members::groups_dealers(watch))
         && match &trigger.observation_condition {
             None => true,
             Some(crate::TriggerObservationCondition::DamagedPermanent(predicate)) => {

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.receipts48.each_damage_step_has_its_own_dealers";
+case = "A double striker gives one counter and one card in each combat damage step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "records", "persistence:receipts48-each-damage-step-has-its-own-dealers"];
+covers = ["510.4","702.4b","603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "c598d97f-fec6-4238-8eed-8051e9541d31" as $vulture { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c07d09e-e127-4573-b827-6c50246f7a31" as $striker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw3;
+  }
+}
+
+actions {
+  A attack [$striker] at B;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

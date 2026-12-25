@@ -7,8 +7,8 @@
 use vizier_rules::{ProgramKind, ValueType};
 
 use crate::{
-    AbilityDefinition, AbilityKind, AbilityZone, DefinitionCatalog, TriggerCapture,
-    TriggerDefinition, TriggerEventKind, TriggerSubject,
+    AbilityDefinition, AbilityKind, AbilityZone, DamageRecorded, DamageWatch, DamageWatchGrouping,
+    DefinitionCatalog, TriggerCapture, TriggerDefinition, TriggerEventKind, TriggerSubject,
 };
 
 /// Whether the trigger stores the members of its event.
@@ -34,6 +34,17 @@ pub fn counts_members(ability: &AbilityDefinition) -> bool {
 
 /// Whether a member can be a card that only its owner knows: one that the
 /// event puts into a hand or a library from a zone that does not show it.
+/// Whether one observation of the watch can have several sources of damage,
+/// which are then its members (rules 120.2 and 603.2c).
+#[must_use]
+pub fn groups_dealers(watch: DamageWatch) -> bool {
+    watch.recorded == DamageRecorded::Nothing
+        && matches!(
+            watch.grouping,
+            DamageWatchGrouping::EachRecipient | DamageWatchGrouping::Batch
+        )
+}
+
 #[must_use]
 pub fn hides_members(from: Option<AbilityZone>, to: Option<AbilityZone>) -> bool {
     matches!(to, Some(AbilityZone::Hand | AbilityZone::Library))
@@ -51,7 +62,8 @@ pub(crate) fn valid_capture(
 ) -> bool {
     keeps(trigger)
         && ability.kind == AbilityKind::Triggered
-        && trigger.subject == TriggerSubject::SimultaneousMatching
+        && (trigger.subject == TriggerSubject::SimultaneousMatching
+            || matches!(trigger.subject, TriggerSubject::MatchingDamage(watch) if groups_dealers(watch)))
         && trigger.intervening_condition.is_none()
         && trigger.condition_program.is_none()
         && !hides_members(trigger.from_zone, trigger.to_zone)

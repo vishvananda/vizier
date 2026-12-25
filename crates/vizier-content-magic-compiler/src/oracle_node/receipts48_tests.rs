@@ -91,3 +91,14 @@ fn a_reflexive_ability_reads_a_value_of_the_discarded_cards() {
          discarded card has.",
     );
 }
+
+/// "Those creatures" are the sources that one observation of a grouped damage
+/// watch holds (rule 603.2c).
+#[test]
+fn a_grouped_damage_trigger_names_its_sources() {
+    assert_node(
+        "Creature",
+        "Whenever one or more creatures you control with flying deal combat damage to a \
+         player, put a +1/+1 counter on each of those creatures and draw a card.",
+    );
+}

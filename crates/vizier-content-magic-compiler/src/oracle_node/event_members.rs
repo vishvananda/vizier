@@ -9,7 +9,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
-use vizier_content_magic::event_members::hides_members;
+use vizier_content_magic::event_members::{groups_dealers, hides_members};
 use vizier_rules::{Capability, Operation, Register, SelectorKind, ValueType};
 
 use super::bindings::Scope;
@@ -26,6 +26,18 @@ pub(super) enum Group {
     Present,
     /// The event removed them from the battlefield or a graveyard.
     Departed,
+    /// The sources of the damage that one observation of a watch holds.
+    Dealers,
+}
+
+impl Group {
+    /// Whether the set names these members.
+    fn names(self, objects: &ir::ObjectSet) -> bool {
+        match self {
+            Self::Present | Self::Departed => matches!(objects, ir::ObjectSet::EventGroup),
+            Self::Dealers => matches!(objects, ir::ObjectSet::Damage(ir::DamageSubject::Source)),
+        }
+    }
 }
 
 /// The members that one program can read.
@@ -46,6 +58,10 @@ impl Members {
 /// attackers is one event also when the subscription does not yet group it.
 pub(super) fn group(trigger: &NodeTrigger) -> Option<Group> {
     let spec = &trigger.spec;
+    if let TriggerSubject::MatchingDamage(watch) = spec.subject {
+        let one = trigger.alternatives.is_empty() && spec.additional_events.is_empty();
+        return (one && groups_dealers(watch)).then_some(Group::Dealers);
+    }
     let grouped = spec.subject == TriggerSubject::SimultaneousMatching
         || spec.event == TriggerEventKind::AttackersDeclared && spec.subject == TriggerSubject::Any;
     if !grouped
@@ -85,7 +101,7 @@ pub(super) fn all(
     scope: &mut Scope,
     objects: &ir::ObjectSet,
 ) -> Option<Register> {
-    if !matches!(objects, ir::ObjectSet::EventGroup) {
+    if !scope.event_members?.group.names(objects) {
         return None;
     }
     input(lowering, scope).map(|(_, register)| register)
@@ -97,7 +113,7 @@ pub(super) fn acted(
     scope: &mut Scope,
     objects: &ir::ObjectSet,
 ) -> Option<Lowered<Objects>> {
-    if !matches!(objects, ir::ObjectSet::EventGroup) {
+    if !scope.event_members?.group.names(objects) {
         return None;
     }
     let (group, all) = input(lowering, scope)?;
@@ -169,7 +185,9 @@ pub(super) fn keep(
     {
         return refuse(lowering, "grouped members beside another resolution input");
     }
-    if trigger.spec.subject != TriggerSubject::SimultaneousMatching {
+    if trigger.spec.subject != TriggerSubject::SimultaneousMatching
+        && group(trigger) != Some(Group::Dealers)
+    {
         group_attackers(lowering, event, trigger)?;
     }
     trigger.captures = Some(vec![TriggerCapture::EventMembers]);
