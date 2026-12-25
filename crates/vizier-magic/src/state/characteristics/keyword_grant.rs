@@ -28,6 +28,18 @@ pub(super) fn apply(
             if catalog
                 .registries
                 .keywords
+                .id_for(GrantedKeyword::Flanking.oracle_name())
+                == Some(keyword)
+            {
+                current.abilities.retain(|id| {
+                    catalog.ability(*id).is_none_or(|ability| {
+                        !vizier_content_magic::flanking::is_flanking(catalog, ability)
+                    })
+                });
+            }
+            if catalog
+                .registries
+                .keywords
                 .id_for(GrantedKeyword::BandsWithOther.oracle_name())
                 == Some(keyword)
                 && let Some(legendary) = catalog

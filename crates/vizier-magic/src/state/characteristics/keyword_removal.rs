@@ -79,11 +79,23 @@ pub(super) fn apply(
         let entry = grants.entry(keyword).or_insert(timestamp);
         *entry = (*entry).max(timestamp);
     }
+    let flanking = catalog
+        .registries
+        .keywords
+        .id_for(GrantedKeyword::Flanking.oracle_name());
+    let had_flanking = flanking.is_some_and(|id| current.keywords.contains(&id));
     current.keywords.retain(|keyword| {
         removals
             .get(keyword)
             .is_none_or(|removal| grants.get(keyword).is_some_and(|grant| *grant > *removal))
     });
+    if had_flanking && flanking.is_some_and(|id| !current.keywords.contains(&id)) {
+        current.abilities.retain(|id| {
+            catalog.ability(*id).is_none_or(|ability| {
+                !vizier_content_magic::flanking::is_flanking(catalog, ability)
+            })
+        });
+    }
 }
 
 /// Reads candidate battlefield sources' keyword grants and removals that

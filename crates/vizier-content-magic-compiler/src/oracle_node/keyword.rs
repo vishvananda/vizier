@@ -1258,6 +1258,7 @@ pub(super) fn removed(lowering: &mut Lowering, operand: &ir::Operand) -> Lowered
         "Horsemanship" => ir::Keyword::Horsemanship,
         "Shadow" => ir::Keyword::Shadow,
         "Skulk" => ir::Keyword::Skulk,
+        "Flanking" => ir::Keyword::Flanking,
         _ => {
             return Err(lowering.refuse(
                 "Operand",

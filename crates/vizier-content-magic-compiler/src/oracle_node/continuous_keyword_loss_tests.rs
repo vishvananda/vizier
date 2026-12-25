@@ -140,6 +140,7 @@ fn removed_keyword_requires_a_known_unparameterized_leaf() {
         ("Defender", crate::GrantedKeyword::Defender),
         ("Trample", crate::GrantedKeyword::Trample),
         ("Banding", crate::GrantedKeyword::Banding),
+        ("Flanking", crate::GrantedKeyword::Flanking),
     ] {
         assert_eq!(
             keyword::removed(
