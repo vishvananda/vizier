@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.flow53.borg_queen_assimilates_a_creature_card";
+case = "Borg Queen puts a creature card onto the battlefield as a Borg artifact creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "targets", "zone"];
+covers = ["608.2c", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 2, colorless: 4 };
+  card oracle "f9b46a1a-474f-4fac-8d71-131c1720e4c0" as $queen { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $queen;
+  A choose for $queen choice 0 = $dead;
+  A pass priority; B pass priority;
+}

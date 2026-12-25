@@ -176,3 +176,14 @@ fn several_announced_spells_are_countered() {
     compile("Instant", "Counter up to two target spells.")
         .unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// Assimilate is a move with a counter and a continuous effect on the card
+/// that arrives.
+#[test]
+fn assimilate_lowers_as_a_move_and_an_effect() {
+    compile(
+        "Sorcery",
+        "Assimilate target creature card from a graveyard.",
+    )
+    .unwrap_or_else(|error| panic!("{error}"));
+}

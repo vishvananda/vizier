@@ -28,6 +28,7 @@ pub(crate) mod arrival;
 mod arrival_tests;
 #[cfg(test)]
 mod arrivals_tests;
+mod assimilate;
 mod attached_damage;
 #[cfg(test)]
 mod attached_vehicle_tests;

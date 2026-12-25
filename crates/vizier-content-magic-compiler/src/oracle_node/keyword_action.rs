@@ -334,6 +334,10 @@ pub fn lower_keyword(
             controller_acts(lowering, operation, actor)?;
             unattach(lowering, scope, action, object)
         }
+        ir::KeywordAction::Assimilate { object } => {
+            controller_acts(lowering, operation, actor)?;
+            super::assimilate::lower(lowering, scope, object)
+        }
         ir::KeywordAction::LoseGame => lose_game(lowering, scope, actor),
         ir::KeywordAction::EndTheTurn => end_the_turn(lowering, scope, operation),
         ir::KeywordAction::RemoveFromCombat { object } => {
@@ -642,7 +646,6 @@ pub fn lower_keyword(
         | ir::KeywordAction::Ungoad { .. }
         | ir::KeywordAction::UnlockDoor { .. }
         | ir::KeywordAction::LockOrUnlockDoor { .. }
-        | ir::KeywordAction::Assimilate { .. }
         | ir::KeywordAction::ReverseTurnOrder
         | ir::KeywordAction::LoseUnspentMana
         | ir::KeywordAction::DoubleUnspentMana
