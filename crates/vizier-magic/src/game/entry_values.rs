@@ -13,7 +13,7 @@ use crate::state::{
     CHOSEN_BASIC_LAND_TYPE_DESIGNATION, CHOSEN_CARD_NAME_DESIGNATION, CHOSEN_CARD_TYPE_DESIGNATION,
     CHOSEN_COLOR_DESIGNATION, CHOSEN_PLAYER_DESIGNATION, Color, CopyState, DecisionValue,
     DesignationOccurrenceId, DesignationState, Duration, MagicState, ModeId, ObjectReference,
-    ObjectRole, RuleTag, RulesSource, TypedValue,
+    ObjectRole, RuleTag, RulesSource, TargetRef, TypedValue,
 };
 
 #[path = "entry_creature_type.rs"]
@@ -64,6 +64,13 @@ pub(super) fn declarations(
     )?;
     let mut choices = engine.pack.entry_value_choices(&abilities);
     super::battle::add_protector_choice(engine, spell.controller, &abilities, &mut choices);
+    if let Some(copy) = copy
+        && super::copy_entry::player_hosts(engine, object, spell.controller, copy)
+            .ok()?
+            .is_some_and(|hosts| !hosts.is_empty())
+    {
+        choices.insert(0, EntryValueChoice::CopyHost);
+    }
     (choices.len() <= 16).then_some((spell.controller, choices))
 }
 
@@ -141,7 +148,8 @@ fn basic_land_type_exclusion(
         EntryValueChoice::Value(EntryValueKind::BasicLandType) => Ok(None),
         EntryValueChoice::Value(_)
         | EntryValueChoice::Payment(_)
-        | EntryValueChoice::CopySource => Err(()),
+        | EntryValueChoice::CopySource
+        | EntryValueChoice::CopyHost => Err(()),
         EntryValueChoice::DifferentBasicLandType => {
             let Some(TypedValue::BasicLandType(land_type)) = previous else {
                 return Err(());
@@ -193,7 +201,7 @@ pub(super) fn start(
                 controller,
                 designations,
                 copy,
-                host,
+                TargetRef::Object(host),
             ),
             None => engine.commit_permanent_entry(meta, object, controller, designations, copy),
         };
@@ -383,18 +391,93 @@ fn copy_candidates(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<V
         .ok()?
 }
 
-/// The group of a land play that asks what the land copies, for the views.
+/// The group of an entry that asks what a land copies or what an Aura copy
+/// enchants, for the views.
 pub(super) fn copy_source_group(
     engine: &MagicEngine,
     in_flight: &InFlightAction,
 ) -> Option<PendingTargetGroup> {
-    matches!(
-        current_choice(engine, in_flight)?,
-        EntryValueChoice::CopySource
+    match current_choice(engine, in_flight)? {
+        EntryValueChoice::CopySource => {
+            copy_candidates(engine, in_flight).map(|candidates| copy_group(&candidates))
+        }
+        EntryValueChoice::CopyHost => host_group(engine, in_flight),
+        EntryValueChoice::Value(_)
+        | EntryValueChoice::DifferentBasicLandType
+        | EntryValueChoice::Payment(_) => None,
+    }
+}
+
+/// One player or permanent, which the Aura does not target (CR 303.4f).
+fn host_group(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<PendingTargetGroup> {
+    let InFlightStage::EntryValues(progress) = &in_flight.stage else {
+        return None;
+    };
+    let hosts = super::copy_entry::player_hosts(
+        engine,
+        in_flight.subject.object(),
+        in_flight.decision_player,
+        progress.copy.as_ref()?,
     )
-    .then(|| copy_candidates(engine, in_flight))
-    .flatten()
-    .map(|candidates| copy_group(&candidates))
+    .ok()??;
+    Some(PendingTargetGroup {
+        id: COPY_SOURCE_GROUP,
+        minimum: 1,
+        maximum: 1,
+        ordered: false,
+        allow_repeated: false,
+        candidate_partitions: Vec::new(),
+        relations: Vec::new(),
+        legal_targets: hosts,
+    })
+}
+
+fn host_answer(
+    engine: &MagicEngine,
+    in_flight: &InFlightAction,
+    command: &MagicCommand,
+) -> Answered {
+    let MagicCommand::ChooseTargets {
+        decision_id,
+        decision_revision,
+        groups,
+    } = command
+    else {
+        return None;
+    };
+    let [selection] = groups.as_slice() else {
+        return None;
+    };
+    let [host] = selection.targets.as_slice() else {
+        return None;
+    };
+    if selection.group_id != COPY_SOURCE_GROUP
+        || !selection.divisions.is_empty()
+        || !host_group(engine, in_flight)?.legal_targets.contains(host)
+    {
+        return None;
+    }
+    let answer = match *host {
+        Target::Object(object) => TypedValue::Object(ObjectReference::Live(object)),
+        Target::Player(player) => TypedValue::Player(player),
+    };
+    Some((*decision_id, *decision_revision, Some(answer)))
+}
+
+/// The host that these answers chose for an Aura copy that can enchant a
+/// player.
+fn answered_host(choices: &[EntryValueChoice], chosen: &[Option<TypedValue>]) -> Option<TargetRef> {
+    let (_, answer) = choices
+        .iter()
+        .zip(chosen)
+        .find(|(choice, _)| matches!(choice, EntryValueChoice::CopyHost))?;
+    if let Some(TypedValue::Object(ObjectReference::Live(object))) = answer {
+        Some(TargetRef::Object(*object))
+    } else if let Some(TypedValue::Player(player)) = answer {
+        Some(TargetRef::Player(*player))
+    } else {
+        None
+    }
 }
 
 /// No object declines the copy.
@@ -470,6 +553,7 @@ pub(super) fn resume(
     let answer = match choice {
         EntryValueChoice::Payment(payment) => payment_answer(engine, in_flight, payment, &command),
         EntryValueChoice::CopySource => copy_answer(engine, in_flight, &command),
+        EntryValueChoice::CopyHost => host_answer(engine, in_flight, &command),
         EntryValueChoice::Value(_) | EntryValueChoice::DifferentBasicLandType => {
             value_answer(engine, in_flight, progress, choice, &command)
         }
@@ -569,6 +653,7 @@ pub(super) fn advance(
         let InFlightStage::EntryValues(progress) = &mut in_flight.stage else {
             unreachable!("entry continuation");
         };
+        let answered = answered_host(choices, &chosen);
         let designations = match stored_values(
             engine,
             choices,
@@ -619,7 +704,11 @@ pub(super) fn advance(
             );
         }
         let object = in_flight.subject.object();
-        if let Some(host) = super::copy_entry::chosen_host(engine, object, &progress.copy_sources) {
+        let host = answered.or_else(|| {
+            super::copy_entry::chosen_host(engine, object, &progress.copy_sources)
+                .map(TargetRef::Object)
+        });
+        if let Some(host) = host {
             return engine.commit_permanent_entry_hosted(
                 meta,
                 object,
@@ -671,6 +760,16 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
             minimum: picks,
             maximum: picks,
             modes,
+        }));
+    }
+    if matches!(choice, EntryValueChoice::CopyHost) {
+        return Some(MagicOutcome::Suspended(PendingTargetDecision {
+            id: in_flight.decision,
+            player: in_flight.decision_player,
+            authority,
+            spell: in_flight.subject.object(),
+            expected_revision: in_flight.decision_revision,
+            groups: vec![host_group(engine, in_flight)?],
         }));
     }
     if matches!(choice, EntryValueChoice::CopySource) {
@@ -860,8 +959,11 @@ pub(super) fn stored_values(
     ) = (0, 0, 0, 0, 0, 0, 0);
     let mut payment_slot = 0;
     for (choice, value) in choices.iter().zip(chosen) {
-        // The commit reads the copy from the answer itself.
-        if matches!(choice, EntryValueChoice::CopySource) {
+        // The commit reads the copy and its host from the answer itself.
+        if matches!(
+            choice,
+            EntryValueChoice::CopySource | EntryValueChoice::CopyHost
+        ) {
             continue;
         }
         if let EntryValueChoice::Payment(payment) = choice {

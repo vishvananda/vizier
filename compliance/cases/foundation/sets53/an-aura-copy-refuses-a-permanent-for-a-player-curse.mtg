@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.sets53.an_aura_copy_refuses_a_permanent_for_a_player_curse";
+case = "Copy Enchantment copying a Curse cannot enchant a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "aura", "copy"];
+covers = ["303.4f"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 3, blue: 4, black: 4, colorless: 8 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bee { owner = B; controller = B; zone = battlefield; }
+  card oracle "7194cf15-69fc-46f0-987a-2cea8b498f50" as $hold { owner = A; zone = hand; }
+  card oracle "87bc0b1f-49ef-4c06-9049-2c148b467882" as $copyench { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+}
+
+actions {
+  A cast $hold targeting B;
+  A cast $copyench;
+  A choose for $copyench choice 0 = $hold;
+  A choose for $copyench choice 0 = $mine;
+}

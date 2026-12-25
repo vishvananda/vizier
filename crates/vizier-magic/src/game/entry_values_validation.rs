@@ -166,6 +166,19 @@ pub(in crate::game) fn validate_answers(
             previous = chosen.as_ref();
             continue;
         }
+        if matches!(choice, EntryValueChoice::CopyHost) {
+            let valid = if let Some(TypedValue::Object(ObjectReference::Live(host))) = chosen {
+                engine.state.objects().get(*host).is_some()
+            } else {
+                matches!(chosen, Some(TypedValue::Player(host))
+                    if engine.participating_players().contains(host))
+            };
+            if !valid {
+                return Err(EngineFault::InvalidInFlightCursor);
+            }
+            previous = chosen.as_ref();
+            continue;
+        }
         let kind = choice.kind().ok_or(EngineFault::InvalidInFlightCursor)?;
         let valid = match (kind, chosen) {
             (

@@ -19,7 +19,7 @@ pub(super) fn restore_entry_values(
         || (values.effect_entry && values.land_play)
         || (values.land_face.is_some() && !values.land_play)
         || (values.land_copy.is_some()
-            && (!values.land_play || values.chosen.first() != Some(&None)))
+            && (values.effect_entry || (values.land_play && values.chosen.first() != Some(&None))))
         || if values.land_play {
             !graph
                 .recipient_hand
@@ -64,6 +64,23 @@ pub(super) fn restore_entry_values(
     {
         return Err(Error::InvalidObservation);
     }
+    // A spell states the object that its Aura copy copies.
+    let spell_copy = if let Some(source) = &values.land_copy
+        && !values.land_play
+    {
+        let source = *bindings.get(source).ok_or(Error::InvalidObservation)?;
+        Some(
+            crate::game::copy_entry::prepared_copy(
+                engine,
+                object,
+                values.decision_player,
+                &[source],
+            )
+            .ok_or(Error::InvalidObservation)?,
+        )
+    } else {
+        None
+    };
     let mut cursor = if values.land_play {
         InFlightAction::for_land_entry_values(
             &engine.state,
@@ -80,7 +97,7 @@ pub(super) fn restore_entry_values(
             values.decision_player,
             crate::game::in_flight::EntryValueProgress {
                 chosen: Vec::new(),
-                copy: None,
+                copy: spell_copy,
                 designations: Vec::new(),
                 copy_sources: Vec::new(),
             },
@@ -138,7 +155,9 @@ pub(super) fn restore_entry_values(
             .iter()
             .map(|value| value.map(SemanticEntryValue::typed))
             .collect();
-        if let (Some(source), Some(first)) = (&values.land_copy, chosen.first_mut()) {
+        if values.land_play
+            && let (Some(source), Some(first)) = (&values.land_copy, chosen.first_mut())
+        {
             let source = *bindings.get(source).ok_or(Error::InvalidObservation)?;
             *first = Some(TypedValue::Object(ObjectReference::Live(source)));
         }

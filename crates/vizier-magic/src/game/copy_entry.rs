@@ -221,15 +221,14 @@ fn changes_a_chain(engine: &MagicEngine, used: &[AbilityDefId], next: &CopyEntry
                 .any(|rule| changes(&rule)))
 }
 
-/// The permanents that an Aura copy can be attached to as its spell resolves
-/// (CR 303.4f), or `None` when the arrival needs no host. A player is not an
-/// object choice, so an Aura that can enchant one is refused.
+/// The players and permanents that an Aura copy can be attached to as its
+/// spell resolves (CR 303.4f), or `None` when the arrival needs no host.
 fn aura_hosts(
     engine: &MagicEngine,
     stack_object: ObjectId,
     controller: PlayerId,
     copy: &CopyState,
-) -> Result<Option<Vec<ObjectId>>, EngineFault> {
+) -> Result<Option<Vec<Target>>, EngineFault> {
     if !is_aura(engine, copy)
         || super::aura_resolution::attachment_target(engine, stack_object)?.is_some()
     {
@@ -243,17 +242,32 @@ fn aura_hosts(
         super::actions::permanent(controller, engine.state.next_timestamp, false),
     )
     .with_copy_state(copy.clone());
-    let Some(hosts) = super::aura_entry::hosts(engine, &request)? else {
-        return Ok(None);
-    };
+    super::aura_entry::hosts(engine, &request)
+}
+
+/// The hosts of an Aura copy that can enchant a player. The entry asks for
+/// one of these; an object choice asks for the host of another Aura copy.
+pub(super) fn player_hosts(
+    engine: &MagicEngine,
+    stack_object: ObjectId,
+    controller: PlayerId,
+    copy: &CopyState,
+) -> Result<Option<Vec<Target>>, EngineFault> {
+    Ok(
+        aura_hosts(engine, stack_object, controller, copy)?
+            .filter(|hosts| objects(hosts).is_none()),
+    )
+}
+
+/// The hosts as permanents, or `None` when one of them is a player.
+fn objects(hosts: &[Target]) -> Option<Vec<ObjectId>> {
     hosts
-        .into_iter()
+        .iter()
         .map(|host| match host {
-            Target::Object(object) => Ok(object),
-            Target::Player(_) => Err(EngineFault::UnsupportedSpellProgram),
+            Target::Object(object) => Some(*object),
+            Target::Player(_) => None,
         })
-        .collect::<Result<Vec<_>, _>>()
-        .map(Some)
+        .collect()
 }
 
 pub(super) fn is_aura(engine: &MagicEngine, copy: &CopyState) -> bool {
@@ -432,6 +446,7 @@ fn prepare(
     if next.is_none()
         && let Some(copy) = &copy
         && let Some(hosts) = aura_hosts(engine, stack_object, spell.controller, copy).ok()?
+        && let Some(hosts) = objects(&hosts)
     {
         match host {
             Some(host) if hosts.contains(&host) => {}

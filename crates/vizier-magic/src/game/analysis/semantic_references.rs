@@ -458,8 +458,9 @@ pub struct SemanticPendingEntryValues {
     pub prior_choices: Vec<Option<SemanticEntryValue>>,
     pub land_play: bool,
     pub land_face: Option<vizier_content_magic::FaceDefId>,
-    /// The object that a played land copies, once chosen. That answer holds
-    /// no value in `chosen`.
+    /// The object that a played land copies, once chosen; that answer holds
+    /// no value in `chosen`. For a spell, the object that its Aura copy
+    /// copies while the entry asks what the copy enchants.
     pub land_copy: Option<AnalysisHandle>,
     pub spell: AnalysisHandle,
     pub command_player: PlayerId,

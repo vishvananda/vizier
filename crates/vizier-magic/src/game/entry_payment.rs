@@ -192,7 +192,7 @@ pub(super) fn skips(
             .iter()
             .all(|card| *card == entrant),
         // The question is listed only while an object can be copied.
-        EntryValueChoice::CopySource => false,
+        EntryValueChoice::CopySource | EntryValueChoice::CopyHost => false,
         EntryValueChoice::Value(_) | EntryValueChoice::DifferentBasicLandType => {
             choice.kind() == Some(vizier_content_magic::EntryValueKind::Opponent)
                 && super::entry_values::opponents(engine, player).is_empty()

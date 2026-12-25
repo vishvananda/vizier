@@ -32,6 +32,9 @@ pub(crate) enum EntryValueChoice {
     Payment(EntryPayment),
     /// The object that a land enters as a copy of, or none (CR 614.12a).
     CopySource,
+    /// The player or permanent that an Aura copy enchants, where a player
+    /// can be chosen (CR 303.4f). An object choice asks for permanents only.
+    CopyHost,
 }
 
 /// What an entry offer asks of the permanent's controller.
@@ -63,7 +66,7 @@ impl EntryValueChoice {
         match self {
             Self::Value(kind) => Some(kind),
             Self::DifferentBasicLandType => Some(EntryValueKind::BasicLandType),
-            Self::Payment(_) | Self::CopySource => None,
+            Self::Payment(_) | Self::CopySource | Self::CopyHost => None,
         }
     }
 }

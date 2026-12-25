@@ -38,7 +38,7 @@ pub(super) struct EntryExileResolution {
 struct PermanentEntryOptions {
     copy: Option<CopyState>,
     /// The chosen host of an Aura copy (CR 303.4f).
-    host: Option<ObjectId>,
+    host: Option<TargetRef>,
     life_payment: Option<i64>,
     entry_exile: EntryExileResolution,
 }
@@ -197,7 +197,7 @@ impl MagicEngine {
         controller: PlayerId,
         designations: Vec<DesignationState>,
         copy: Option<CopyState>,
-        host: ObjectId,
+        host: TargetRef,
     ) -> MagicOutcome {
         self.commit_permanent_entry_with_options(
             meta,
@@ -329,7 +329,7 @@ impl MagicEngine {
             Err(error) => return faulted(error),
         }
         let attachment = match super::aura_resolution::attachment_target(self, object) {
-            Ok(value) => value.or_else(|| host.map(TargetRef::Object)),
+            Ok(value) => value.or(host),
             Err(error) => return faulted(error),
         };
         // An Aura copy that can enchant nothing does not enter (CR 303.4g).
