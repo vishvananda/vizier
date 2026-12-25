@@ -24,6 +24,9 @@ pub(super) fn plan(
         CoreActionEffect::TransferCounters { .. } => {
             super::counter_move::plan(game, action, sink.mutations)?;
         }
+        CoreActionEffect::GiveAnotherOfEachCounter { recipient } => {
+            super::counter_duplicate::plan_another(engine, game.state.active_game_id(), recipient, sink.mutations)?;
+        }
         CoreActionEffect::DuplicateDepartedCounters {
             donor,
             destination,

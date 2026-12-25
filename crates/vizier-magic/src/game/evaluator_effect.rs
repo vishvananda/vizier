@@ -382,6 +382,10 @@ pub(in crate::game) enum CoreActionEffect {
         counter: Option<crate::state::CounterKindId>,
         count: i64,
     },
+    /// Rule 122.1: one more counter of each kind that the recipient has.
+    GiveAnotherOfEachCounter {
+        recipient: TargetRef,
+    },
     DuplicateDepartedCounters {
         donor: ObjectReference,
         destination: TargetRef,

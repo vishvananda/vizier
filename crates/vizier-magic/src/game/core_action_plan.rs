@@ -269,6 +269,7 @@ pub(super) fn plan(
         }
         CoreActionEffect::TransferCounters { .. }
         | CoreActionEffect::DuplicateDepartedCounters { .. }
+        | CoreActionEffect::GiveAnotherOfEachCounter { .. }
         | CoreActionEffect::RemoveAllCountersFromObject { .. }
         | CoreActionEffect::DistributeCounters { .. }
         | CoreActionEffect::TakeInitiative { .. }

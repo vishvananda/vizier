@@ -66,6 +66,58 @@ pub(super) fn plan(
     Ok(())
 }
 
+/// One more counter of each kind that a permanent or a player has (rules
+/// 122.1 and 608.2h). A recipient that has left gets nothing.
+pub(super) fn plan_another(
+    query: RulesQuery<'_>,
+    game: crate::state::GameInstanceId,
+    recipient: &TargetRef,
+    mutations: &mut Vec<MagicEventKind>,
+) -> Result<(), EngineFault> {
+    match recipient {
+        TargetRef::Object(object) => {
+            let Some(held) = query.object(*object).filter(
+                |held| matches!(&held.role, ObjectRole::Permanent(permanent) if !permanent.phased_out),
+            ) else {
+                return Ok(());
+            };
+            for (&kind, &before) in &held.counters {
+                if before.get() > 0 {
+                    mutations.extend(object_counter_change(
+                        *object,
+                        kind,
+                        before,
+                        1.into(),
+                        std::iter::empty(),
+                    )?);
+                }
+            }
+            Ok(())
+        }
+        // No announcement targets a team.
+        TargetRef::Team(_) => Err(EngineFault::ProgramEvaluation),
+        TargetRef::Player(player) => {
+            let Some(held) = query.active_game().players.get(player) else {
+                return Ok(());
+            };
+            for (&kind, &before) in &held.counters {
+                if before.get() > 0 {
+                    mutations.push(MagicEventKind::PlayerCounterChanged {
+                        game,
+                        player: *player,
+                        kind,
+                        before,
+                        after: before
+                            .checked_add(1.into())
+                            .map_err(|_| EngineFault::ProgramEvaluation)?,
+                    });
+                }
+            }
+            Ok(())
+        }
+    }
+}
+
 /// The counters that the donor has, or had when it left the battlefield. A
 /// phased-out donor has none that the game can see.
 fn donor_counters<'a>(

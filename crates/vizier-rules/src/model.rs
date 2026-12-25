@@ -1069,6 +1069,8 @@ tagged_kinds! {
         ChooseInspectedLibraryTopPlacement = 266 => ordered_zone_contract(kind),
         TransferChosenCounters = 267 => super::counter_move_action_contract::chosen_contract(),
         DuplicateDepartedCounters = 268 => super::counter_move_action_contract::duplicate_departed_contract(),
+        // Rule 122.1: one more counter of each kind on a permanent or player.
+        GiveAnotherOfEachCounter = 999 => super::counter_move_action_contract::another_of_each_contract(),
         PublicLibraryPileChoice = 269 => crate::library_pile_action::contract(),
         BoundedPlayerDraws = 275 => crate::bounded_draw_action::contract(),
         EmblemCreation = 270 => ActionContract {

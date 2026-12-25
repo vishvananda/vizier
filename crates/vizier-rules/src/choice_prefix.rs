@@ -1807,6 +1807,7 @@ const fn changes_object_number(operation: &Operation) -> bool {
                 | ActionKind::TransferCounters
                 | ActionKind::TransferChosenCounters
                 | ActionKind::DuplicateDepartedCounters
+                | ActionKind::GiveAnotherOfEachCounter
                 | ActionKind::RemoveAllCountersFromObject,
             ..
         }

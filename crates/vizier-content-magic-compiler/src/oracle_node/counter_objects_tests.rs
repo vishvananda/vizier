@@ -253,3 +253,13 @@ fn a_bounded_choice_of_counters_is_asked_for() {
     let refused = refusals("Instant", text);
     assert!(refused.is_empty(), "{refused:?}");
 }
+
+#[test]
+fn one_more_of_each_kind_reaches_a_target_permanent_or_player() {
+    let text = "{T}: For each kind of counter on target permanent or player, \
+                give that permanent or player another counter of that kind.";
+    assert_eq!(refusals("Creature", text), Vec::<String>::new());
+    let rows = format!("{:?}", audit("Creature", text));
+    assert!(rows.contains("AnyPermanentOrPlayer"), "{rows}");
+    assert!(rows.contains("GiveAnotherOfEachCounter"), "{rows}");
+}

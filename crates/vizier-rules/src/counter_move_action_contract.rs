@@ -54,6 +54,13 @@ pub(super) const fn duplicate_departed_contract() -> ActionContract {
     }
 }
 
+pub(super) const fn another_of_each_contract() -> ActionContract {
+    ActionContract {
+        inputs: &[ValueType::Target],
+        ..duplicate_departed_contract()
+    }
+}
+
 pub(crate) const fn adjust_existing_contract() -> crate::ActionContract {
     use crate::{
         ActionContract, ActionSuspension, ActionVisibility, Capability, ProgramKind, ValueType,

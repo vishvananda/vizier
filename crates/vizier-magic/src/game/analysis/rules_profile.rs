@@ -891,6 +891,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::OpenAttraction,
     vizier_rules::ActionKind::TakeAbilityAction,
     vizier_rules::ActionKind::DuplicateDepartedCounters,
+    vizier_rules::ActionKind::GiveAnotherOfEachCounter,
     vizier_rules::ActionKind::ApplyObjectPowerDamageToSelf,
     vizier_rules::ActionKind::ApplySourceAmountDamageToTarget,
     vizier_rules::ActionKind::PlaceTargetAtLibraryBottom,

@@ -137,3 +137,21 @@ pub(super) fn distribute(
     ));
     Ok(())
 }
+
+pub(super) fn another_of_each(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [recipient] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(
+            ActionKind::GiveAnotherOfEachCounter,
+        ));
+    };
+    effects.push(ProgramEffect::CoreAction(
+        CoreActionEffect::GiveAnotherOfEachCounter {
+            recipient: target_value(registers, recipient.index)?.clone(),
+        },
+    ));
+    Ok(())
+}

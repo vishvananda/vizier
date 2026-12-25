@@ -614,7 +614,9 @@ fn domain_admits_player(
 ) -> bool {
     use vizier_content_magic::TargetObjectDomain;
     match domain {
-        TargetObjectDomain::PermanentOrPlayer => engine.player_is_playing(player),
+        TargetObjectDomain::PermanentOrPlayer | TargetObjectDomain::AnyPermanentOrPlayer => {
+            engine.player_is_playing(player)
+        }
         TargetObjectDomain::PermanentOrOpponent => {
             engine.player_is_playing(player) && engine.players_are_opponents(controller, player)
         }
@@ -650,7 +652,7 @@ fn target_object_matches_for_event(
     // Recheck membership at resolution as well as during announcement
     // (rule 608.2b). A new object in a different zone is not this target.
     let in_domain = match domain {
-        TargetObjectDomain::Permanent => engine
+        TargetObjectDomain::Permanent | TargetObjectDomain::AnyPermanentOrPlayer => engine
             .object(object)
             .is_some_and(|state| matches!(state.role, ObjectRole::Permanent(_))),
         TargetObjectDomain::Graveyard => zone_card_matches_with_subtypes(

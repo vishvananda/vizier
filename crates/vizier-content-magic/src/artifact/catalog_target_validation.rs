@@ -374,9 +374,18 @@ fn validate_target_predicate_order(
                 attached_to_types, ..
             } => (Some(attached_to_types), true),
             TargetPredicate::ObjectMatching {
-                predicate, inputs, ..
+                domain,
+                predicate,
+                inputs,
             } => {
-                validate_matching_predicate(predicate, inputs, subtype_count)?;
+                // "Target permanent or player" has no condition on the
+                // permanent.
+                if *domain != crate::TargetObjectDomain::AnyPermanentOrPlayer
+                    || !inputs.is_empty()
+                    || *predicate != vizier_rules::ObjectPredicate::All(Vec::new())
+                {
+                    validate_matching_predicate(predicate, inputs, subtype_count)?;
+                }
                 (None, false)
             }
             TargetPredicate::KindsMatching { kinds, inputs } => {

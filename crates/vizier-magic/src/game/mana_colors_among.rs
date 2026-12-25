@@ -50,6 +50,7 @@ pub(super) fn narrow(
         | TargetObjectDomain::SpellOrPermanent
         | TargetObjectDomain::PermanentOrPlayer
         | TargetObjectDomain::PermanentOrOpponent
+        | TargetObjectDomain::AnyPermanentOrPlayer
         | TargetObjectDomain::Exile => return Vec::new(),
         TargetObjectDomain::CommanderIdentity => return in_identity(query, controller, offered),
     };

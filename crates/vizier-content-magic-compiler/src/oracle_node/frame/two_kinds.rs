@@ -45,6 +45,9 @@ pub(super) fn lower(
     {
         return None;
     }
+    if let Some(joined) = permanent_or_player(lowering, frame, selection) {
+        return Some(joined);
+    }
     let options = selection
         .options
         .iter()
@@ -54,6 +57,103 @@ pub(super) fn lower(
         })
         .collect::<Option<Vec<_>>>()?;
     Some(join(lowering, frame, selection, &options))
+}
+
+/// "Target permanent or player", for one more counter of each kind: the
+/// same words act on whichever is chosen, so the body of the permanent takes
+/// a target of either (rule 115.1).
+fn permanent_or_player(
+    lowering: &mut Lowering,
+    frame: Frame,
+    selection: &ir::ModeSelection,
+) -> Option<Lowered<NodeBody>> {
+    let [first, second] = selection.options.as_slice() else {
+        return None;
+    };
+    let permanent = slot(&first.announcement)?;
+    let player = second.announcement.targets.as_slice();
+    let [player] = player else {
+        return None;
+    };
+    if kind(permanent) != Some(Kind::Permanent)
+        || !matches!(permanent.filter, ir::ObjectFilter::Any)
+        || !matches!(player.kind, ir::TargetKind::Player)
+        || !matches!(player.players, Some(ir::PlayerSet::All))
+        || !matches!(player.filter, ir::ObjectFilter::Any)
+        || player.slot.0 != permanent.slot.0
+        || !matches!(permanent.count, ir::Count::Exactly(ir::Expr::Constant(1)))
+        || !matches!(player.count, ir::Count::Exactly(ir::Expr::Constant(1)))
+        || player.distribute.is_some()
+        || !player.constraints.is_empty()
+        || player.chooser.is_some()
+        || second.announcement.modes.is_some()
+        || first.requires.is_some()
+        || second.requires.is_some()
+        || !another_of_each_on(first, false)
+        || !another_of_each_on(second, true)
+    {
+        return None;
+    }
+    Some(lower_mode(lowering, frame, first).and_then(|mut body| {
+        let (Some(mut spec), true) = (body.targets.pop(), body.targets.is_empty()) else {
+            return Err(lowering.refuse(
+                "TargetSpec",
+                permanent,
+                NodeCapability::Engine("one target slot over two kinds of object"),
+            ));
+        };
+        spec.predicate = TargetSpecPredicate::ObjectMatching {
+            domain: Domain::AnyPermanentOrPlayer,
+            predicate: ObjectPredicate::All(Vec::new()),
+            inputs: Vec::new(),
+        };
+        body.targets.push(spec);
+        Ok(body)
+    }))
+}
+
+/// The mode gives its one target another counter of each kind on it.
+fn another_of_each_on(mode: &ir::Mode, player: bool) -> bool {
+    let [instruction] = mode.body.instructions.as_slice() else {
+        return false;
+    };
+    let ir::Instruction::Effect {
+        operation:
+            ir::Operation::DuplicateCounters {
+                from: ir::CounterSource::On(from),
+                to,
+                copies: ir::CounterCopies::OneOfEachKind,
+                kind: None,
+            },
+        ..
+    } = instruction
+    else {
+        return false;
+    };
+    let recipient = if player {
+        matches!(
+            to,
+            ir::Recipients::Players(ir::PlayerSet::One(ir::PlayerRef::Target { index: 0, .. }))
+        )
+    } else {
+        matches!(
+            to,
+            ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Target { index: 0, .. }))
+        )
+    };
+    // The words that receive are the words that give.
+    let gives = if player {
+        matches!(
+            from,
+            ir::Recipients::Players(ir::PlayerSet::One(ir::PlayerRef::Target { index: 0, .. }))
+        )
+    } else {
+        matches!(
+            from,
+            ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Target { index: 0, .. }))
+        )
+    };
+    recipient && gives
 }
 
 /// The one target of an option: "target X" or "up to one target X".

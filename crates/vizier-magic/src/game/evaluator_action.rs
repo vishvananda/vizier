@@ -388,6 +388,9 @@ pub(super) fn evaluate(
     if kind == ActionKind::DistributeCountersAtResolution {
         return counter_move::distribute(inputs, registers, item_bound, effects);
     }
+    if kind == ActionKind::GiveAnotherOfEachCounter {
+        return counter_move::another_of_each(inputs, registers, effects);
+    }
     if kind == ActionKind::DuplicateDepartedCounters {
         return counter_move::duplicate_departed(inputs, registers, item_bound, effects);
     }

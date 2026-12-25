@@ -769,6 +769,9 @@ pub enum TargetObjectDomain {
     PermanentOrPlayer,
     /// The same, where the player must be an opponent.
     PermanentOrOpponent,
+    /// A player, or a permanent of any type that the predicate admits:
+    /// "target permanent or player".
+    AnyPermanentOrPlayer,
     /// A card in exile on the record of the source (rule 607.2a).
     ExiledWithSource,
     /// The color identity of the controller's commanders (rule 903.4). It
@@ -793,6 +796,7 @@ impl TargetObjectDomain {
             Self::ExiledWithSource => 106,
             Self::CommanderIdentity => 107,
             Self::Exile => 111,
+            Self::AnyPermanentOrPlayer => 141,
         }
     }
 
@@ -809,6 +813,7 @@ impl TargetObjectDomain {
             106 => Some(Self::ExiledWithSource),
             107 => Some(Self::CommanderIdentity),
             111 => Some(Self::Exile),
+            141 => Some(Self::AnyPermanentOrPlayer),
             _ => None,
         }
     }

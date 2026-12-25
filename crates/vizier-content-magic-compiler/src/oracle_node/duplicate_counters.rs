@@ -41,9 +41,8 @@ pub(in crate::oracle_node) fn lower(
         (Some(kind), ir::CounterCopies::One | ir::CounterCopies::OneOfEachKind) => {
             Ok(Some((kind, Copies::AtMostOne)))
         }
-        // No operation lists the kinds that an object has.
         (None, ir::CounterCopies::OneOfEachKind) => {
-            Err("giving one more counter of each kind that a recipient has")
+            return another_of_each(lowering, scope, operation, from, to);
         }
         (None, ir::CounterCopies::One | ir::CounterCopies::UpToOne) => {
             Err("choosing which kind of counter to copy")
@@ -82,6 +81,69 @@ pub(in crate::oracle_node) fn lower(
 
 fn gap(lowering: &mut Lowering, operation: &ir::Operation, missing: &'static str) -> Refused {
     lowering.refuse("Operation", operation, NodeCapability::Engine(missing))
+}
+
+/// "For each kind of counter on X, give X another counter of that kind": the
+/// one permanent or player that the announcement targets (rule 122.1).
+fn another_of_each(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    from: &ir::CounterSource,
+    to: &ir::Recipients,
+) -> Lowered<()> {
+    let target = same_target(from, to)
+        .and_then(|(slot, index)| scope.bindings.target(slot, index))
+        .ok_or_else(|| {
+            gap(
+                lowering,
+                operation,
+                "giving one more counter of each kind that a recipient has",
+            )
+        })?;
+    // The action reads the recipient as it is when the program runs.
+    if scope.emitter.changes_counters() {
+        scope.counts_after_change = true;
+    }
+    let recipient = objects::as_target(scope, target.register);
+    apply(
+        scope,
+        ActionKind::GiveAnotherOfEachCounter,
+        vec![recipient],
+        MAXIMUM_BOUNDED_ITEMS,
+    );
+    Ok(())
+}
+
+/// The one announced target that both gives and receives, when they are the
+/// same object or the same player.
+fn same_target(from: &ir::CounterSource, to: &ir::Recipients) -> Option<(u16, u16)> {
+    let ir::CounterSource::On(from) = from else {
+        return None;
+    };
+    let same_kind = matches!(
+        (from, to),
+        (ir::Recipients::Objects(_), ir::Recipients::Objects(_))
+            | (ir::Recipients::Players(_), ir::Recipients::Players(_))
+    );
+    named_target(from).filter(|from| same_kind && named_target(to) == Some(*from))
+}
+
+/// The kind and place of one announced target that the words name alone.
+fn named_target(recipients: &ir::Recipients) -> Option<(u16, u16)> {
+    if let ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Target { slot, index })) =
+        recipients
+    {
+        Some((slot.0, *index))
+    } else if let ir::Recipients::Players(ir::PlayerSet::One(ir::PlayerRef::Target {
+        slot,
+        index,
+    })) = recipients
+    {
+        Some((slot.0, *index))
+    } else {
+        None
+    }
 }
 
 /// The donor's count, read once, on each recipient.
