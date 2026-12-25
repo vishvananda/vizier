@@ -492,6 +492,10 @@ fn gift_delivery_precedes_the_selected_body_and_only_follows_a_promise() {
             Operation::ProposeEvent {
                 kind: ProposalKind::Draw,
                 ..
+            },
+            Operation::ApplyAction {
+                kind: ActionKind::RecordGivenGift,
+                ..
             }
         ]
     ));
@@ -881,6 +885,10 @@ fn gift_gives_a_different_paid_target_restriction_its_own_form() {
             Operation::ConstInt { value: 1, .. },
             Operation::ProposeEvent {
                 kind: ProposalKind::Draw,
+                ..
+            },
+            Operation::ApplyAction {
+                kind: ActionKind::RecordGivenGift,
                 ..
             },
             rest @ ..

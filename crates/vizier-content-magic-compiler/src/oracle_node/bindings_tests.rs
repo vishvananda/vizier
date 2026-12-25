@@ -804,6 +804,7 @@ fn a_permanent_gift_binds_the_recipient_only_inside_the_delivery() {
     assert!(matches!(program.operations.as_slice(), [
         Operation::ConstInt {out, value:1},
         Operation::ProposeEvent{kind:ProposalKind::Draw, inputs},
+        Operation::ApplyAction{kind:ActionKind::RecordGivenGift, ..},
         Operation::Return
     ] if inputs == &[program.parameters[0],*out]));
     assert!(

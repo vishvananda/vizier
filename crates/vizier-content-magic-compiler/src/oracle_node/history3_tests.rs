@@ -104,9 +104,14 @@ fn a_resolution_reads_the_zone_of_its_source_and_names_a_zone_it_cannot_count() 
         "Creature — Yeti",
         "When this creature enters, if Node Probe is on the battlefield, draw a card.",
     );
-    refuses(
+    lowers(
         "Creature — Giant",
         "At the beginning of your upkeep, if Node Probe is in the command zone, you gain 2 life.",
+    );
+    // A card in the command zone does not wait for a gain of life.
+    refuses(
+        "Creature — Giant",
+        "Whenever you gain life, if Node Probe is in the command zone, draw a card.",
         "zone",
     );
 }

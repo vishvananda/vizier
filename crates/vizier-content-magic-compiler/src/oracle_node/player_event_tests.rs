@@ -136,8 +136,6 @@ fn an_act_supplies_that_player() {
 #[test]
 fn near_misses_stay_refused() {
     for text in [
-        // No single commit point supplies these.
-        "Whenever you give a gift, you gain 1 life.",
         // The mana observer would give the body the wrong player.
         "Whenever an opponent taps a Mountain for mana, you may gain 1 life.",
         // The observer reads the permanent after its tap, so it cannot test
