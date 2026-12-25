@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.flow53.depthshaker_titan_sacrifices_the_artifacts_that_it_animated";
+case = "Depthshaker Titan sacrifices the artifacts that it animated at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "delayed-trigger"];
+covers = ["608.2c", "611.2c", "603.7c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 6, white: 4, colorless: 8 };
+  card oracle "23bf0648-7097-41df-a539-1d36ac42cf9c" as $titan { owner = A; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = A; controller = A; zone = battlefield; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $other { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al0;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0;
+  }
+}
+
+actions {
+  A cast $titan;
+  A choose for $titan choice 0 = [$stone, $second];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

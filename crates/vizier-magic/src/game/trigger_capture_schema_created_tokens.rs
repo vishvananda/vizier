@@ -1,5 +1,6 @@
-//! The tokens that one resolution created and handed to its delayed trigger
-//! (603.7c). The recipient learns a list of public objects, one per token.
+//! The objects that one resolution created, or took as a set, and handed to
+//! its delayed trigger (603.7c). The recipient learns a list of public
+//! objects, one per member.
 #![forbid(clippy::wildcard_enum_match_arm)]
 use crate::state::TypedValue;
 use vizier_content_magic::{
@@ -101,7 +102,8 @@ fn schedules_created_tokens(program: &Program) -> bool {
                 ..
             } if *out == captured
         )
-    }) || before.iter().any(creates) && new_entries(before, captured))
+    }) || before.iter().any(creates) && new_entries(before, captured)
+        || before.iter().any(|operation| visits(operation, captured)))
         && after.iter().any(|operation| {
             matches!(
                 operation,
@@ -111,6 +113,15 @@ fn schedules_created_tokens(program: &Program) -> bool {
                 }
             )
         })
+}
+
+/// Whether the operation, or one in its blocks, acts on each member of the
+/// set: the program then took that set, and "those" objects are its members.
+fn visits(operation: &Operation, set: Register) -> bool {
+    matches!(operation, Operation::ForEach { collection, .. } if *collection == set)
+        || vizier_rules::register_flow::blocks(operation)
+            .into_iter()
+            .any(|block| block.iter().any(|inner| visits(inner, set)))
 }
 
 /// Whether the operation, or one in its blocks, creates a token.

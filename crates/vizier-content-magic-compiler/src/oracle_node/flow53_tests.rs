@@ -246,3 +246,13 @@ fn epic_in_an_ability_is_refused() {
     )
     .unwrap_err();
 }
+
+/// "Those creatures" of a delayed trigger are the set that an earlier
+/// instruction took as it was applied (rules 608.2c and 603.7c).
+#[test]
+fn a_delayed_sacrifice_takes_the_affected_set() {
+    let text = "Attacking creatures get +1/+0 until end of turn. Sacrifice those creatures at \
+                the beginning of the next end step.";
+    let card = compile("Instant", text).unwrap_or_else(|error| panic!("{error}"));
+    assert!(card.abilities.iter().any(|ability| !ability.intrinsic));
+}

@@ -5,14 +5,15 @@
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     ActionKind, CREATED_OBJECTS_CAPTURE, Capability, CaptureKind, CaptureSpec, Operation, Program,
-    ValueType,
+    Register, ValueType,
 };
 
 use super::super::bindings::{Resolution, Scope};
 use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::objects::Objects;
 
-/// `None` when the body does not read a creation of this program.
+/// `None` when the body reads neither a creation nor an affected set of this
+/// program.
 pub(super) fn register(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -28,23 +29,36 @@ pub(super) fn register(
         return None;
     };
     let (objects, payload) = payload(action)?;
-    let ir::ObjectSet::Created(receipt) = objects else {
+    let held = if let ir::ObjectSet::Created(receipt) = objects
+        // One creation has a result of its own. A copy of each object is read
+        // from what entered during the instruction.
+        && (scope.creations.contains_key(&receipt.0)
+            || super::super::performed::entered(scope, receipt.0, false))
+    {
+        Held::Created(receipt.0)
+    } else if let ir::ObjectSet::Affected(result) = objects {
+        // "Those creatures": the set that an earlier instruction took as it
+        // was applied (rules 608.2c and 611.2c).
+        Held::Set(scope.affected_sets.get(&result.0)?.0)
+    } else {
         return None;
     };
-    // One creation has a result of its own. A copy of each object is read
-    // from what entered during the instruction.
-    if !scope.creations.contains_key(&receipt.0)
-        && !super::super::performed::entered(scope, receipt.0, false)
-    {
-        return None;
-    }
     Some(schedule(
         lowering,
         scope,
         operation,
-        (objects, receipt.0),
+        (objects, held),
         payload,
     ))
+}
+
+/// The set that the trigger captures.
+#[derive(Clone, Copy)]
+enum Held {
+    /// What a creation of this program made.
+    Created(u32),
+    /// A set that this program holds already.
+    Set(Register),
 }
 
 /// The engine program of a printed movement of the whole set.
@@ -92,7 +106,7 @@ fn schedule(
     lowering: &mut Lowering,
     scope: &mut Scope,
     operation: &ir::Operation,
-    (objects, receipt): (&ir::ObjectSet, u32),
+    (objects, held): (&ir::ObjectSet, Held),
     payload: Program,
 ) -> Lowered<()> {
     let Some(boundary) = super::general::boundary(operation) else {
@@ -115,14 +129,20 @@ fn schedule(
             NodeCapability::Engine("delayed trigger of created tokens in this frame"),
         ));
     }
-    let Objects::Set(created, _) =
-        super::super::tokens::created::set(lowering, scope, objects, receipt)?
-    else {
-        return Err(lowering.refuse(
-            "ObjectSet",
-            objects,
-            NodeCapability::Engine("delayed trigger of this created set"),
-        ));
+    let created = match held {
+        Held::Set(set) => set,
+        Held::Created(receipt) => {
+            let Objects::Set(created, _) =
+                super::super::tokens::created::set(lowering, scope, objects, receipt)?
+            else {
+                return Err(lowering.refuse(
+                    "ObjectSet",
+                    objects,
+                    NodeCapability::Engine("delayed trigger of this created set"),
+                ));
+            };
+            created
+        }
     };
     scope.emitter.capture(CaptureSpec {
         tag: CREATED_OBJECTS_CAPTURE,
