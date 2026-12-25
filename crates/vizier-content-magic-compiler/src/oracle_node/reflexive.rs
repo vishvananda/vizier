@@ -199,6 +199,63 @@ pub(super) fn lower(
     scope: &mut Scope,
     operation: &ir::Operation,
 ) -> Lowered<()> {
+    created(lowering, scope, operation, None)
+}
+
+/// "Target opponent gains control of it. When they do, ..." (rule 603.12).
+/// The event is that the player now controls the object. An object or a
+/// player that is no longer a legal target leaves nothing to find.
+pub(super) fn after_control(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    action: &ir::Operation,
+    body: &ir::Program,
+) -> Lowered<()> {
+    let ir::Operation::GiveControl {
+        players,
+        objects: ir::ObjectSet::One(object),
+        until: None,
+    } = action
+    else {
+        return Err(refuse(lowering, operation, "reflexive control change"));
+    };
+    lowering.field("action", |lowering| {
+        super::operation::lower_operation(lowering, scope, action)
+    })?;
+    let controlled = ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: ir::ObjectFilter::AllOf(vec![
+            ir::ObjectFilter::SameObject(object.clone()),
+            ir::ObjectFilter::ControlledBy(players.clone()),
+        ]),
+    };
+    let objects::Objects::Set(set, _) = objects::lower_objects(lowering, scope, &controlled)?
+    else {
+        return Err(refuse(lowering, operation, "reflexive control change"));
+    };
+    let reflexive = ir::Operation::ReflexiveTrigger {
+        performed: None,
+        condition: None,
+        announcement: ir::Announcement {
+            targets: Vec::new(),
+            modes: None,
+        },
+        body: body.clone(),
+    };
+    created(lowering, scope, &reflexive, Some(set))
+}
+
+/// `given` is the set of an event that no instruction result names: it
+/// happened when the set is not empty. Such a creator can have several targets,
+/// because the event cannot happen unless each of them is legal.
+fn created(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    given: Option<Register>,
+) -> Lowered<()> {
     if scope.evidence_receipt.is_some() {
         return payment_reflexive::consume_evidence(lowering, scope, operation);
     }
@@ -233,7 +290,7 @@ pub(super) fn lower(
         }
         Some((condition, None)) => (named.map(|result| (result, None)), Some(condition)),
     };
-    check_creator(lowering, scope, operation)?;
+    check_creator(lowering, scope, operation, given.is_some())?;
     // The reflexive ability can read numbers of what the instruction moved.
     let outer = lowering.lifting.take();
     let paid = scope
@@ -352,7 +409,7 @@ pub(super) fn lower(
             };
             Some(performed?)
         }
-        None => None,
+        None => given.map(|set| receipt::when_not_empty(scope, set)),
     };
     let (happened, object) = performed.map_or((None, None), |performed| {
         (performed.happened, performed.object)
@@ -445,7 +502,12 @@ fn guarded(
 
 /// The ability has one controller and one set of values when it creates the
 /// trigger, and the program creates it once.
-fn check_creator(lowering: &mut Lowering, scope: &Scope, operation: &ir::Operation) -> Lowered<()> {
+fn check_creator(
+    lowering: &mut Lowering,
+    scope: &Scope,
+    operation: &ir::Operation,
+    several: bool,
+) -> Lowered<()> {
     // A mode hands its child to the whole modal ability.
     let mode = scope.spell_mode || scope.triggered_mode;
     let resolves = matches!(
@@ -462,7 +524,7 @@ fn check_creator(lowering: &mut Lowering, scope: &Scope, operation: &ir::Operati
         "second created ability"
     } else if scope.loop_player.is_some() || scope.acting_player.is_some() {
         "reflexive trigger for each player"
-    } else if scope.bindings.announces() && scope.bindings.single_target().is_none() {
+    } else if !several && scope.bindings.announces() && scope.bindings.single_target().is_none() {
         // One illegal target among several stops a delayed creation.
         "reflexive trigger beside several targets"
     } else {

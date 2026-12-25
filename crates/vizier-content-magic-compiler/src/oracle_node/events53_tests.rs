@@ -406,3 +406,77 @@ fn a_delayed_trigger_asks_whether_its_cards_stayed() {
                 perpetually get +1/+1.";
     assert!(!refusals("Sorcery", hand).is_empty(), "{hand}");
 }
+
+#[test]
+fn a_change_of_control_is_tested_beside_other_unnamed_instructions() {
+    use vizier_rules::Operation as O;
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-00000000e532", "name": "Given Away",
+        "layout": "normal", "mana_cost": "{1}", "type_line": "Creature — Human",
+        "power": "1", "toughness": "1", "keywords": [],
+        "oracle_text": "{T}: You gain 1 life. Draw a card. Target opponent gains control of \
+                        this creature. When they do, you draw two cards. You gain 1 life. \
+                        Draw a card.",
+    }))
+    .unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let card = crate::OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile_with_path(&source, &rules)
+        .1
+        .unwrap();
+    let operations = &card.abilities[0].program.operations;
+    let condition = operations
+        .iter()
+        .find_map(|operation| {
+            if let O::If { condition, .. } = operation {
+                Some(*condition)
+            } else {
+                None
+            }
+        })
+        .expect("the trigger is created under a test");
+    let count = operations
+        .iter()
+        .find_map(|operation| {
+            if let O::CompareInt { out, left, .. } = operation
+                && *out == condition
+            {
+                Some(*left)
+            } else {
+                None
+            }
+        })
+        .expect("the test compares a count");
+    let mut set = operations
+        .iter()
+        .find_map(|operation| {
+            if let O::Query { out, inputs, .. } = operation
+                && *out == count
+            {
+                inputs.first().copied()
+            } else {
+                None
+            }
+        })
+        .expect("the count is the size of a set");
+    // The set narrows the battlefield to this creature under its new controller.
+    let mut tests = String::new();
+    for operation in operations.iter().rev() {
+        if let O::SelectMatching {
+            out,
+            objects,
+            predicate,
+            ..
+        } = operation
+            && *out == set
+        {
+            tests.push_str(&format!("{predicate:?}"));
+            set = *objects;
+        }
+    }
+    assert!(
+        tests.contains("SameObject") && tests.contains("ControlledBy"),
+        "{tests}"
+    );
+}

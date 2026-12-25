@@ -607,6 +607,20 @@ fn dispatch_operation(
             destination,
             destination_when.as_ref(),
         ),
+        ir::Operation::WithReflexive {
+            action,
+            when: ir::ReflexiveWhen::YouDo,
+            body,
+        } if matches!(action.as_ref(), ir::Operation::GiveControl { .. }) => {
+            let ir::Operand::Program(body) = body.as_ref() else {
+                return Err(lowering.refuse(
+                    "Operation",
+                    operation,
+                    NodeCapability::Engine("reflexive control change"),
+                ));
+            };
+            super::reflexive::after_control(lowering, scope, operation, action, body)
+        }
         ir::Operation::WithReflexive { .. } => {
             super::delayed::reflexive(lowering, scope, operation)
         }

@@ -925,6 +925,11 @@ pub(super) fn performed(
     elected::performed(scope, result).map(Ok)
 }
 
+/// The test of an event that happened when `set` is not empty.
+pub(super) fn when_not_empty(scope: &mut Scope, set: Register) -> Performed {
+    Performed::test(not_empty(scope, set))
+}
+
 /// What the noted operation of `result` itself reports.
 fn receipted(
     lowering: &mut Lowering,
