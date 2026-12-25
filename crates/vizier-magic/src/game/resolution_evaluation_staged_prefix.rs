@@ -123,9 +123,7 @@ fn evaluated_progress(
             return Some(RecordedValue::Absent);
         }
         // A total with nothing in it says nothing, so it can also be absent.
-        if vizier_rules::performed_total_capture(*tag)
-            && value.is_some_and(is_empty_record)
-        {
+        if vizier_rules::performed_total_capture(*tag) && value.is_some_and(is_empty_record) {
             return Some(RecordedValue::Absent);
         }
         value.map_or(Some(RecordedValue::Absent), RecordedValue::from_evaluation)

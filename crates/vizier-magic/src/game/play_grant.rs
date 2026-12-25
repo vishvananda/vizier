@@ -131,10 +131,10 @@ pub(super) fn create<'a>(
     // A permission for as long as the source stays on the battlefield, or
     // for as long as the player controls it, never starts once that is not
     // so (rule 611.2b).
-    let controlled = super::effect_creation::is_source_control(&requested.duration);
-    if (controlled || requested.duration == vizier_rules::DurationKind::WhileSource)
+    let under_control = super::effect_creation::is_source_control(&requested.duration);
+    if (under_control || requested.duration == vizier_rules::DurationKind::WhileSource)
         && !matches!(source, ObjectReference::Live(source)
-            if (!controlled || engine.controller(*source) == Some(requested.player))
+            if (!under_control || engine.controller(*source) == Some(requested.player))
                 && engine
                     .object(*source)
                     .is_some_and(|row| matches!(row.role, ObjectRole::Permanent(_))))

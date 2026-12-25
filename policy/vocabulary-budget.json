@@ -1021,6 +1021,15 @@
       ]
     },
     {
+      "vocabulary": "ActionKind",
+      "variant": "PlanarAction",
+      "operation": "A player planeswalks (rule 701.31) or chaos ensues (rule 311.7).",
+      "consumers": [
+        "\"Planeswalk\" and \"chaos ensues\" as instructions of planes and phenomena.",
+        "A planar deck turns its top card up and puts the last one on the bottom in one act, which no zone move performs."
+      ]
+    },
+    {
       "vocabulary": "QueryKind",
       "variant": "ObjectInformation",
       "operation": "The object as it is, or its last known information once it left (rule 608.2h).",
@@ -1081,6 +1090,24 @@
       "consumers": [
         "\"Copy it. You may cast the copy. If you do\" (`play_cards.rs`).",
         "The offer of a play gives no receipt, and a copy is not a member of the set that it copies."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "SpellObjectTarget",
+      "operation": "The one object that a spell on the stack targets, however many times, or no object (rules 115.1 and 707.10d).",
+      "consumers": [
+        "\"A spell that targets only a single creature\", then \"that creature\" (`spell_targets.rs`).",
+        "The targets of the observing ability are in its own stack object, and no query reads those of another spell."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "GrantingObject",
+      "operation": "The permanent whose effect grants the activated ability, fixed as it was activated (rules 113.7a and 602.2).",
+      "consumers": [
+        "\"Equipped creature has '..., Sacrifice this Equipment: ...'\" and other granted abilities that name their grantor.",
+        "The source query names the permanent that has the ability and not the one that grants it."
       ]
     },
     {
