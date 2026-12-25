@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.sets53.paid_sacrifice_entry";
+case = "An entry trigger conjures a card when the creature was sacrificed for the permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "cast-facts"];
+covers = ["601.2b", "603.4"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 8 };
+  card oracle "ba3f0051-ccd9-4b45-a1de-76c982935cbd" as $fiend { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib_a0; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib_b0; card oracle "19a2f0a0-9e68-4982-a5f5-b77d805befd7" as $printed_pact; }
+}
+
+actions {
+  A cast $fiend choosing { variable x = 1; sacrifice = $bear; };
+  A pass priority;
+  B pass priority;
+}
