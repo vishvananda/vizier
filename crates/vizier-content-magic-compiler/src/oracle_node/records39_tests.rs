@@ -131,3 +131,13 @@ fn a_condition_tests_the_object_that_a_move_made() {
          an instant or sorcery card, put a +1/+1 counter on this creature.",
     );
 }
+
+#[test]
+fn a_loop_visits_departed_objects_for_their_players() {
+    assert_node(
+        "Sorcery",
+        "For each player, destroy up to one target creature that player controls. For each \
+         creature destroyed this way, its controller creates a 3/3 green Mutant creature token \
+         with deathtouch.",
+    );
+}

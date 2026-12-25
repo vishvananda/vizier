@@ -13,7 +13,7 @@ use std::collections::BTreeSet;
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     Capability, IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind, QueryKind,
-    Register, SelectorKind, ValueType, choice_prefix,
+    RegionKind, Register, SelectorKind, ValueType, choice_prefix,
 };
 
 use super::bindings::{Extent, Scope};
@@ -59,6 +59,69 @@ pub(super) fn lower(
     visits(lowering, scope, instruction, objects, binding.0, body)
 }
 
+/// The objects that the loop visits.
+fn domain(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+    binding: u32,
+    body: &ir::Program,
+) -> Lowered<Objects> {
+    // "For each permanent destroyed this way, its controller draws a card":
+    // the body asks only for players of the objects, so it can visit them as
+    // they last existed (rules 608.2c and 608.2h).
+    if let ir::ObjectSet::Transition {
+        result,
+        phase: ir::ObjectPhase::Before,
+    } = objects
+        && super::receipt::tapped_set(scope, result.0).is_none()
+        && scope.movers.contains(&result.0)
+        && asks_only_players(body, binding)
+        && let Some(set) =
+            super::performed::departed(scope, result.0, Some(RegionKind::Battlefield))
+    {
+        return Ok(Objects::Set(set, MAXIMUM_BOUNDED_ITEMS));
+    }
+    lowering.field("objects", |lowering| {
+        super::objects::lower_objects(lowering, scope, objects)
+    })
+}
+
+/// Whether each mention of the loop object is as "its controller" or "its
+/// owner". One walk of the body.
+fn asks_only_players(body: &ir::Program, binding: u32) -> bool {
+    let Ok(root) = serde_json::to_value(body) else {
+        return false;
+    };
+    let Ok(looped) = serde_json::to_value(ir::ObjectRef::Bound(ir::LoopBinding(binding))) else {
+        return false;
+    };
+    let mut nodes = vec![&root];
+    while let Some(node) = nodes.pop() {
+        if *node == looped {
+            return false;
+        }
+        match node {
+            serde_json::Value::Array(items) => nodes.extend(items),
+            serde_json::Value::Object(fields) => {
+                // "Its controller" and "its owner" hold the object as `args`.
+                let player = fields.get("args") == Some(&looped)
+                    && fields
+                        .get("kind")
+                        .is_some_and(|kind| kind == "ControllerOf" || kind == "OwnerOf");
+                if !player {
+                    nodes.extend(fields.values());
+                }
+            }
+            serde_json::Value::Null
+            | serde_json::Value::Bool(_)
+            | serde_json::Value::Number(_)
+            | serde_json::Value::String(_) => {}
+        }
+    }
+    true
+}
+
 /// Whether the body is one creation of tokens by the controller or the owner
 /// of the object.
 fn creates_for_its_player(body: &ir::Program, binding: u32) -> bool {
@@ -101,9 +164,7 @@ fn visits(
     if role || scope.loop_player.is_some() || scope.loop_object.is_some() {
         return Err(lowering.refuse("Instruction", instruction, steps));
     }
-    let set = lowering.field("objects", |lowering| {
-        super::objects::lower_objects(lowering, scope, objects)
-    })?;
+    let set = domain(lowering, scope, objects, binding, body)?;
     let Objects::Set(set, maximum) = set else {
         return Err(lowering.refuse(
             "ObjectSet",
@@ -319,9 +380,7 @@ fn creations(
         let gap = NodeCapability::Engine("several creations of attacking tokens in one event");
         return Err(lowering.refuse("Instruction", instruction, gap));
     }
-    let set = lowering.field("objects", |lowering| {
-        super::objects::lower_objects(lowering, scope, objects)
-    })?;
+    let set = domain(lowering, scope, objects, binding, body)?;
     let Objects::Set(set, maximum) = set else {
         return Err(lowering.refuse(
             "ObjectSet",
