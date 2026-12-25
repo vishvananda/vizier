@@ -88,6 +88,20 @@ pub(super) fn mode_shape(
     }
 }
 
+/// Whether the mode announces one player and no other player, so that the
+/// players of two modes can be compared.
+fn one_player(mode: &ir::Mode) -> bool {
+    let mut players = mode
+        .announcement
+        .targets
+        .iter()
+        .filter(|target| matches!(target.kind, ir::TargetKind::Player));
+    players
+        .next()
+        .is_some_and(|target| matches!(target.count, ir::Count::Exactly(ir::Expr::Constant(1))))
+        && players.next().is_none()
+}
+
 /// What the announcement of these modes needs that the engine does not have.
 pub(in crate::oracle_node) fn mode_gap(selection: &ir::ModeSelection) -> Option<&'static str> {
     let chooser = match &selection.mechanism {
@@ -111,7 +125,9 @@ pub(in crate::oracle_node) fn mode_gap(selection: &ir::ModeSelection) -> Option<
         Some("modes chosen by another player")
     } else if surcharge.is_some() {
         Some("a cost for each chosen mode")
-    } else if *targets == ir::ModeTargetPolicy::Distinct {
+    } else if *targets == ir::ModeTargetPolicy::Distinct
+        && !selection.options.iter().all(one_player)
+    {
         Some("targets that differ across modes")
     } else if *acceptance == ir::ModeAcceptance::MayDecline {
         Some("a mode choice that can be declined")

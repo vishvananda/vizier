@@ -1527,6 +1527,21 @@ fn trigger_definition(
         .transpose()
 }
 
+/// The traits that change what the announcement of the ability may choose.
+fn announcement_traits(ability: &CompiledAbility) -> impl Iterator<Item = AbilityTrait> {
+    let distinct = ability
+        .spec
+        .mode_choice
+        .as_ref()
+        .is_some_and(|choice| choice.extension.distinct_players);
+    [
+        distinct.then_some(AbilityTrait::ModesTargetDifferentPlayers),
+        divides_a_count(&ability.program).then_some(AbilityTrait::DistributesCountAmongTargets),
+    ]
+    .into_iter()
+    .flatten()
+}
+
 /// Whether a division of the program states that its total was counted as
 /// the ability was announced.
 fn divides_a_count(program: &vizier_rules::Program) -> bool {
@@ -1760,9 +1775,7 @@ fn ability_shape_from_spec(
     }) {
         traits.insert(AbilityTrait::DistributesChosenXAmongTargets);
     }
-    if divides_a_count(&ability.program) {
-        traits.insert(AbilityTrait::DistributesCountAmongTargets);
-    }
+    traits.extend(announcement_traits(ability));
     if spec.effects.as_slice() == [EffectSpec::AttachTargetToTarget] && spec.targets.len() == 2 {
         traits.insert(AbilityTrait::AttachesTargetToTarget);
     }

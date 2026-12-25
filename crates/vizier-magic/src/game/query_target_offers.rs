@@ -9,6 +9,7 @@ use vizier_content_magic::{
     AbilityDefinition, TargetPredicate, TargetPredicateInput, TargetRelation,
 };
 use vizier_core::PlayerId;
+use vizier_engine::target_relation::{TargetGroupRelation, TargetGroupRule};
 
 #[cfg(test)]
 #[path = "query_transaction_tests.rs"]
@@ -45,6 +46,28 @@ pub(super) fn chosen_target_maximum(
         .next()?;
     let candidates = i64::try_from(group.legal_targets.len()).ok()?;
     Some(candidates.min(i64::from(group.maximum)))
+}
+
+/// The player of each group of players is none that an earlier group chose:
+/// each chosen mode targets a different player.
+fn different_players(groups: &mut [PendingTargetGroup]) {
+    let mut earlier = Vec::new();
+    for group in groups {
+        if !group
+            .legal_targets
+            .iter()
+            .all(|target| matches!(target, Target::Player(_)))
+        {
+            continue;
+        }
+        group
+            .relations
+            .extend(earlier.iter().map(|other| TargetGroupRelation {
+                rule: TargetGroupRule::OtherThanGroup(*other),
+                members: Vec::new(),
+            }));
+        earlier.push(group.id);
+    }
 }
 
 impl RulesQuery<'_> {
@@ -191,6 +214,12 @@ impl RulesQuery<'_> {
             .collect::<Vec<_>>();
         if targets.len() > 1 {
             restrict_single_distinct_recipient(&targets, &mut groups);
+        }
+        if ability
+            .traits
+            .contains(&vizier_content_magic::AbilityTrait::ModesTargetDifferentPlayers)
+        {
+            different_players(&mut groups);
         }
         crate::game::opponent_target_groups::expand(*self, &targets, source_controller, groups)
     }

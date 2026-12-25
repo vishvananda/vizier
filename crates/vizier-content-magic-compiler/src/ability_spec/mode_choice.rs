@@ -80,6 +80,8 @@ pub struct ModeChoiceExtension {
     pub unchosen: Option<crate::ModeHistory>,
     /// At casting, controlling a commander permits both of the two modes.
     pub commander_both: bool,
+    /// Each chosen mode targets a different player.
+    pub distinct_players: bool,
     pub chooser: vizier_content_magic::ModeChooser,
     /// The maximum holds only while the condition of this does.
     pub maximum_condition: Option<ModeCountSpec>,

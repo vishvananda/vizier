@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.filters34.one_opponent_mode_in_a_duel";
+case = "One mode that targets an opponent can be chosen in a two-player game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["700.2"];
+
+state {
+  mana A = { red: 2, colorless: 3 };
+  card oracle "6f931c1e-f1d2-4dc7-a653-c29adfc8fb2c" as $s { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$s] at B;
+  A choose for $s choice 0 = ordered [1];
+  A choose for $s choice 0 = B;
+}

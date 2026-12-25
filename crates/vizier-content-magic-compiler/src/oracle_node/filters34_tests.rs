@@ -461,3 +461,11 @@ fn the_largest_group_with_a_shared_value_is_a_number() {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
 }
+
+/// Rule 700.2: where each mode must target a different player, a mode that
+/// announces one player lowers.
+#[test]
+fn chosen_modes_target_different_players() {
+    let text = "When this creature enters, choose one or both. Each mode must target a different player.\n• Target player draws two cards.\n• Target player loses 2 life.";
+    assert_eq!(refusals("Creature — Spirit", text), Vec::<String>::new());
+}

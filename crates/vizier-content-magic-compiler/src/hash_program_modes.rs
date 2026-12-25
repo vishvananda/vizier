@@ -48,6 +48,9 @@ pub(super) fn hash_choice(hash: &mut CanonicalHasher, choice: Option<&crate::Mod
                     hash.bytes(b"mode-chooser-opponent-v1");
                 }
             }
+            if choice.extension.distinct_players {
+                hash.bytes(b"mode-distinct-players-v1");
+            }
             if choice.extension.commander_both {
                 hash.tag(4);
             }

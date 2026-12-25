@@ -1359,6 +1359,7 @@ fn compiled_modes(
             choose_on_resolution: modes.choose_on_resolution,
             unchosen: modes.unchosen,
             commander_both: modes.commander_both,
+            distinct_players: modes.distinct_players,
             chooser: modes.chooser,
             maximum_condition: modes.maximum_condition.map(|count| *count),
             overload,

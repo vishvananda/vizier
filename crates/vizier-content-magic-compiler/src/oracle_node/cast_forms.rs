@@ -92,6 +92,7 @@ pub(super) fn two_forms(
         chooser: vizier_content_magic::ModeChooser::default(),
         unchosen: None,
         commander_both: false,
+        distinct_players: false,
         maximum_condition: None,
         minimum: 1,
         maximum: 1,
