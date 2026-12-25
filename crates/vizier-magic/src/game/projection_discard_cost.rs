@@ -20,6 +20,29 @@ impl MagicEngine {
             || self.public_hand_mana_source_snapshot(id)
             || self.public_hand_token_source_snapshot(id)
             || self.public_linked_hand_exile_snapshot(id)
+            || self.public_copy_source_snapshot(id)
+    }
+
+    /// A permanent on the battlefield whose copy layer names a last-known
+    /// snapshot of a copied card (rules 608.2h and 707.2). The isolated
+    /// capture exposes no hidden ordering or physical successor.
+    fn public_copy_source_snapshot(&self, id: LastKnownId) -> bool {
+        let Some(snapshot) = self.rules_query().last_known(id) else {
+            return false;
+        };
+        self.state.objects().iter().any(|(_, object)| {
+            matches!(&object.role, crate::state::ObjectRole::Permanent(_))
+                && object.game == snapshot.game
+                && object
+                    .representation
+                    .card_like()
+                    .and_then(|card| card.copy.as_ref())
+                    .is_some_and(|copy| {
+                        std::iter::once(&**copy)
+                            .chain(&copy.beneath)
+                            .any(|layer| layer.copied_from == ObjectReference::LastKnown(id))
+                    })
+        })
     }
 
     /// A card that an "until this leaves" effect exiled from a hand went there

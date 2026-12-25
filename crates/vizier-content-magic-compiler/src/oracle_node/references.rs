@@ -78,6 +78,16 @@ pub(super) fn held(
     {
         return Some(Ok(Held::Object(paid)));
     }
+    if matches!(
+        object,
+        ir::ObjectRef::Earlier {
+            what: ir::EarlierObjects::Revealed,
+            by: None,
+        }
+    ) && let Some(revealed) = super::card_sets::only_revealed(scope)
+    {
+        return Some(Ok(Held::Set(revealed)));
+    }
     if let ir::ObjectRef::Result {
         result,
         phase,

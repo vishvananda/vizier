@@ -503,6 +503,21 @@ fn exclude(
     Ok(choose_domain::without(scope, set, excluded))
 }
 
+/// The one card revealed by the only public reveal in this program so far
+/// (rule 608.2h). `None` if zero or several sets were revealed, or if that
+/// reveal can hold more than one card.
+pub(super) fn only_revealed(scope: &Scope) -> Option<Register> {
+    let mut revealed = scope.card_sets.sets.values().filter(|set| !set.private);
+    let only = revealed.next()?;
+    if revealed.next().is_some() || !only.single {
+        return None;
+    }
+    match only.cards {
+        Cards::Held(cards) => Some(cards),
+        Cards::Seen { .. } | Cards::Hand { .. } => None,
+    }
+}
+
 /// The register and the bound of a choice among looked-at or revealed cards.
 fn chosen_cards(scope: &Scope, objects: &ir::ObjectSet) -> Option<(Register, u16)> {
     let ir::ObjectSet::Selected(result) = objects else {

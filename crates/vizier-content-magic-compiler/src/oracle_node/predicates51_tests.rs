@@ -361,3 +361,24 @@ fn static_block_rules_evaluate_counted_comparison_bounds() {
          creature.",
     );
 }
+
+#[test]
+fn earlier_revealed_reads_a_single_public_library_reveal() {
+    for (type_line, text) in [
+        (
+            "Enchantment",
+            "At the beginning of each opponent's upkeep, that player reveals the top card of \
+             their library. If it's a creature card, the player puts the card into their graveyard \
+             and this enchantment becomes a copy of that card.",
+        ),
+        (
+            "Creature — Shapeshifter",
+            "Flying\nYou may look at the top card of your library any time.\nAt the beginning of \
+             each combat, you may reveal the top card of your library. If you reveal a creature \
+             card this way, this creature becomes a copy of that card until end of turn, except \
+             it has flying.",
+        ),
+    ] {
+        assert_node(type_line, text);
+    }
+}
