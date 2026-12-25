@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.perms53.replicate_x_short";
+case = "One mana less than twice the cost with X pays no replicate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["replicate", "spell-copy", "boundary:recipient-root-order"];
+covers = ["601.2b", "601.2f", "702.56a", "707.10", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  card oracle "d7dcf1be-2779-419d-8c90-03800f9e7ea2" as $djinn { owner = A; controller = A; zone = battlefield; }
+  card oracle "0596920f-9946-42f4-a03b-24aab67f9f1b" as $blaze { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+  }
+}
+
+actions {
+  A cast $blaze hold choosing { variable x = 2; choice 0 = 1; target_group 1 = [B]; };
+}
