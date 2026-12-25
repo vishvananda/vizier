@@ -101,7 +101,6 @@ impl ProgramAction for ActionKind {
             // The face-down profile of the cards, and whether they enter
             // tapped. Without them the cards are manifested.
             Self::ManifestCards => &[ValueType::Int, ValueType::Bool],
-            Self::CreateTokensWithEntryCounters => &[ValueType::Object],
             Self::AddResource
             | Self::ProduceColoredMana
             | Self::CombatTargetPaymentChoice
@@ -128,8 +127,9 @@ impl ProgramAction for ActionKind {
             // The player who controls the copy of the target spell, and the
             // exceptions of that copy.
             Self::CopyTargetSpell => &[ValueType::Player, ValueType::Definition],
-            // The one new target that the effect names (rule 115.7b).
-            Self::RetargetStackObject => &[ValueType::Object],
+            // The object whose copy the tokens are. The one new target that
+            // the effect names (rule 115.7b).
+            Self::CreateTokensWithEntryCounters | Self::RetargetStackObject => &[ValueType::Object],
             // The second subtype of a reveal offer.
             Self::ElectEntryCost => &[ValueType::Subtype],
             // For a relocation: the object enters tapped (rule 614.1c). For a

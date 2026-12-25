@@ -346,7 +346,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
             ValueType::ObjectSet,
             Some(Capability::StateQuery),
         ),
-        QueryKind::StackCopiesOfCards => (
+        QueryKind::StackCopiesOfCards | QueryKind::CounterableCount => (
             &[ValueType::ObjectSet],
             ValueType::Int,
             Some(Capability::StateQuery),
@@ -365,11 +365,6 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
             &[ValueType::Player, ValueType::PlayerSet],
             ValueType::Bool,
             None,
-        ),
-        QueryKind::CounterableCount => (
-            &[ValueType::ObjectSet],
-            ValueType::Int,
-            Some(Capability::StateQuery),
         ),
         QueryKind::RegionObjectCount => (
             &[ValueType::Region],
