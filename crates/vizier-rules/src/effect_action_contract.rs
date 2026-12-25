@@ -167,6 +167,7 @@ pub(super) const fn contract(kind: ActionKind) -> ActionContract {
             crate::attached_creation_contract::contract(kind)
         }
         ActionKind::CreateTokenWithAttachmentCounters => attachment_counter_creation(),
+        ActionKind::CreateTokensWithEntryCounters => counted_creation(),
         ActionKind::AuraReturn => crate::attached_aura_return_contract::contract(),
         ActionKind::ExertObject => exert_object(),
         ActionKind::Awaken => crate::awaken_action_contract::contract(),
@@ -857,6 +858,22 @@ const fn artifact_name_group_win() -> ActionContract {
         suspension: ActionSuspension::Never,
         base_work: 5,
         per_item_work: 1,
+    }
+}
+
+/// Tokens that enter with counters of an instruction: the definition, the
+/// controller, the number of tokens, the kind of counter and its number.
+/// The optional object is what each token is a copy of.
+const fn counted_creation() -> ActionContract {
+    ActionContract {
+        inputs: &[
+            ValueType::Definition,
+            ValueType::Player,
+            ValueType::Int,
+            ValueType::Int,
+            ValueType::Int,
+        ],
+        ..attachment_counter_creation()
     }
 }
 

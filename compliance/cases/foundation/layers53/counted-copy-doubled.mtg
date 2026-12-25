@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers53.counted-copy-doubled";
+case = "Doubling Season doubles the copies and the counters that each enters with";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "counter", "boundary:recipient-root-order", "persistence:counted-copy-doubled"];
+covers = ["122.6a", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "3b577179-10d0-43f1-ac17-9dd2d12c965d" as $lake { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; }
+  mana A = { green: 2, blue: 1, colorless: 2 };
+  card oracle "01546b7d-a233-4176-8843-d732074dc5b6" as $season { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $lake ability printed 3 hold choosing { target_group 1 = [$bear]; };
+  checkpoint;
+  A pass priority; B pass priority;
+}

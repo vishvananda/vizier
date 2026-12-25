@@ -22,6 +22,8 @@ use crate::{GrantedKeyword, PermanentType, TokenSpec};
 pub(super) struct Entry {
     pub tapped: bool,
     pub attacking: bool,
+    /// The instruction puts counters on the tokens as they enter.
+    pub counted: bool,
 }
 
 pub(super) fn lower(
@@ -100,6 +102,7 @@ pub(super) fn lower(
     let canonical = match (copied, single_player) {
         (Copied::Target(target), Some(_))
             if single
+                && !entry.counted
                 && first_instruction
                 && exceptions.is_empty()
                 && matches!(

@@ -1374,6 +1374,30 @@ impl Emitter {
         })
     }
 
+    /// Put another operation in the place of the one operation since the
+    /// mark, outside every block, for which `with` gives one. False without
+    /// exactly one such operation.
+    pub(super) fn replace_sole_since(
+        &mut self,
+        mark: Mark,
+        with: impl Fn(&Operation) -> Option<Operation>,
+    ) -> bool {
+        let start = self.prelude_end.saturating_add(mark.body);
+        let mut found = self
+            .operations
+            .iter()
+            .enumerate()
+            .skip(start)
+            .filter_map(|(at, operation)| with(operation).map(|new| (at, new)));
+        let (Some((at, new)), None) = (found.next(), found.next()) else {
+            return false;
+        };
+        self.replaced
+            .push((self.operations[at].clone(), vec![new.clone()]));
+        self.operations[at] = new;
+        true
+    }
+
     /// A nested counter cannot supply a straight-line last-known read.
     pub(super) fn mark_straight_departure(&mut self, object: Register) {
         if self.blocks.is_empty() {

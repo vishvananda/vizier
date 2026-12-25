@@ -39,7 +39,7 @@ pub(super) fn plan(
         controller,
         definition,
         1,
-        pending,
+        (pending, None),
         (copied, copiable),
     )
 }

@@ -10,6 +10,7 @@ mod hooks;
 use vizier_content_magic::{FaceDefId, TokenDefId};
 use vizier_core::{ObjectId, PlayerId};
 
+use super::core_action_plan::{CoreActionSink, CoreActionSource};
 use super::counted_replacement::{Batch, CountRules};
 use super::evaluator::{ProgramEffect, TokenAttack};
 use super::{EngineFault, MagicEngine};
@@ -19,6 +20,7 @@ use crate::state::{
     RegionPlacement, Representation, TargetRef, ZoneKind,
 };
 
+#[derive(Clone)]
 struct CopyEntry {
     copy: CopyState,
     counters: CounterBag,
@@ -44,7 +46,71 @@ pub(super) fn plan_after(
     count: u16,
     pending: &[MagicEventKind],
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    plan_batch(engine, source, controller, definition, count, pending, None)
+    plan_batch(
+        engine,
+        source,
+        controller,
+        definition,
+        count,
+        pending,
+        (None, None),
+    )
+}
+
+/// Tokens that enter with counters of the instruction that creates them
+/// (rule 122.6a), as copies of `copied` when it is given. The work is linear
+/// in the number of tokens.
+pub(super) fn plan_with_entry_counters(
+    engine: &MagicEngine,
+    source: &CoreActionSource<'_>,
+    sink: &mut CoreActionSink<'_>,
+    (definition, controller, count): (TokenDefId, PlayerId, u16),
+    copied: Option<&ObjectReference>,
+    (counter, amount): (i64, i64),
+) -> Result<(), EngineFault> {
+    let kind = super::counter_kind_from_runtime_tag(counter)
+        .ok_or(EngineFault::InvalidResolutionEffect)?;
+    let added = (amount > 0).then(|| (kind, crate::state::GameInt::from(amount)));
+    let mut events = match copied {
+        Some(copied) => plan_copy_count_after(
+            engine,
+            &source.source,
+            controller,
+            definition,
+            (copied, count),
+            (sink.mutations, added),
+        )?,
+        None => plan_batch(
+            engine,
+            &source.source,
+            controller,
+            definition,
+            count,
+            sink.mutations,
+            (None, added),
+        )?,
+    };
+    sink.mutations.append(&mut events);
+    Ok(())
+}
+
+/// Counters that the instruction puts on each token as it enters.
+type Added = Option<(crate::state::CounterKindId, crate::state::GameInt)>;
+
+fn add_counters(
+    counters: &mut CounterBag,
+    kind: crate::state::CounterKindId,
+    amount: crate::state::GameInt,
+) -> Result<(), EngineFault> {
+    let before = counters.get(&kind).cloned();
+    let total = match before {
+        Some(before) => before
+            .checked_add(amount)
+            .map_err(|_| EngineFault::InvalidResolutionEffect)?,
+        None => amount,
+    };
+    counters.insert(kind, total);
+    Ok(())
 }
 
 /// One creation of tokens, as the count rules replace it (rules 111.2 and
@@ -56,7 +122,7 @@ fn plan_batch(
     definition: TokenDefId,
     count: u16,
     pending: &[MagicEventKind],
-    entry: Option<&CopyEntry>,
+    (entry, added): (Option<&CopyEntry>, Added),
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let asked = Batch {
         definition,
@@ -68,13 +134,19 @@ fn plan_batch(
         .filter(|event| matches!(event, MagicEventKind::ObjectCreated { .. }))
         .count();
     let mut planned = Vec::new();
+    // The counters of the instruction are for its own tokens, not for the
+    // other tokens that a replacement adds to the creation.
+    let is_asked = |batch: &Batch| batch.definition == definition && batch.copy == entry.is_some();
     for batch in replaced_batches(engine, source, controller, asked, entry)? {
         let events = create_batch(
             engine,
             source,
             controller,
             batch,
-            entry.filter(|_| batch.copy),
+            (
+                entry.filter(|_| batch.copy),
+                added.filter(|_| is_asked(&batch)),
+            ),
             reserved,
         )?;
         reserved = reserved
@@ -126,7 +198,7 @@ fn create_batch(
     source: &ObjectReference,
     controller: PlayerId,
     batch: Batch,
-    entry: Option<&CopyEntry>,
+    (entry, added): (Option<&CopyEntry>, Added),
     reserved: usize,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let definition = batch.definition;
@@ -164,6 +236,15 @@ fn create_batch(
     {
         own_counters.insert(crate::state::LOYALTY_COUNTER, loyalty);
     }
+    // The counters of the instruction join those of a copy.
+    let mut counted = entry.cloned();
+    if let Some((kind, amount)) = added {
+        match &mut counted {
+            Some(copy) => add_counters(&mut copy.counters, kind, amount)?,
+            None => add_counters(&mut own_counters, kind, amount)?,
+        }
+    }
+    let entry = counted.as_ref();
     let mut batch = vizier_engine::creation_batch::plan(
         &hooks::Hooks {
             engine,
@@ -313,7 +394,7 @@ pub(super) fn plan_effect(
                 *controller,
                 *definition,
                 (copied, *count),
-                pending,
+                (pending, None),
             )?;
             if *tapped {
                 let keep_untapped = if let Some(MagicEventKind::ObjectCreated { object, .. }) =
@@ -394,7 +475,14 @@ pub(super) fn plan_copy_reference_after(
     target: &ObjectReference,
     pending: &[MagicEventKind],
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
-    plan_copy_count_after(engine, source, controller, definition, (target, 1), pending)
+    plan_copy_count_after(
+        engine,
+        source,
+        controller,
+        definition,
+        (target, 1),
+        (pending, None),
+    )
 }
 
 fn plan_copy_count_after(
@@ -403,7 +491,7 @@ fn plan_copy_count_after(
     controller: PlayerId,
     definition: TokenDefId,
     copy: (&ObjectReference, u16),
-    pending: &[MagicEventKind],
+    (pending, added): (&[MagicEventKind], Added),
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let (target, count) = copy;
     if count == 0 {
@@ -431,7 +519,7 @@ fn plan_copy_count_after(
         controller,
         definition,
         count,
-        pending,
+        (pending, added),
         (target, copiable),
     )
 }
@@ -442,7 +530,7 @@ fn plan_with_copiable_values(
     controller: PlayerId,
     definition: TokenDefId,
     count: u16,
-    pending: &[MagicEventKind],
+    (pending, added): (&[MagicEventKind], Added),
     values: (&ObjectReference, CopiableValues),
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let (target, copiable) = values;
@@ -483,7 +571,7 @@ fn plan_with_copiable_values(
         definition,
         count,
         pending,
-        Some(&entry),
+        (Some(&entry), added),
     )?;
     let Some(MagicEventKind::ObjectCreated { object, .. }) = batch.first() else {
         return Ok(batch);

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers53.counted-ooze-three-others";
+case = "The Ooze token enters with one counter for each other creature, the Ooze itself included";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "counter", "boundary:recipient-root-order", "persistence:counted-ooze-three-others"];
+covers = ["122.6a", "702.168"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "3cbed112-9f2b-46b4-a9c3-bfd8a6856f79" as $ooze { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = battlefield; }
+  mana A = { green: 4, colorless: 6 };
+}
+
+actions {
+  A activate $ooze ability printed 3;
+  A activate $ooze ability printed 3;
+  checkpoint;
+  A pass priority; B pass priority;
+}

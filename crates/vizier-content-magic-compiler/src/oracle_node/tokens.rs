@@ -47,6 +47,7 @@ pub fn create(
     if let Some(attached) = super::role::aura(lowering, scope, operation) {
         return attached;
     }
+    let counters = entry.counters.first();
     let entry = lower_entry(lowering, operation, tokens, entry)?;
     // Each recipe is one proposal of the same program, so the tokens of one
     // instruction commit together (rule 608.2f).
@@ -95,9 +96,16 @@ pub fn create(
     } else {
         players::Timing::TurnOrder
     });
+    // The numbers are read before any token is created (rule 608.2h).
+    let counters =
+        counters.map(|(kind, amount)| entry_counters::read(lowering, scope, kind, amount));
+    let first = scope.emitter.mark();
     let result = batches(lowering, scope, players, tokens, entry, several);
     lowering.quotes = outer;
     result?;
+    if let Some(counters) = counters {
+        entry_counters::attach(lowering, scope, operation, first, counters?)?;
+    }
     if scope.granting_object_available
         && matches!(
             players,
@@ -112,6 +120,9 @@ pub fn create(
     }
     Ok(())
 }
+
+#[path = "tokens/entry_counters.rs"]
+mod entry_counters;
 
 /// One creation of a definition that no printed instruction describes: a
 /// number of untapped tokens for one player.
@@ -139,6 +150,8 @@ struct Entry<'a> {
     /// The player that the tokens enter attacking, and whether that player's
     /// planeswalkers serve too. `None` leaves the choice to the controller.
     attacked: Option<(&'a ir::PlayerRef, bool)>,
+    /// The instruction puts counters on the tokens as they enter.
+    counted: bool,
 }
 
 fn lower_entry<'a>(
@@ -156,8 +169,12 @@ fn lower_entry<'a>(
             NodeCapability::Engine("token controlled by a player who does not own it"),
         ));
     }
-    // Counters come from the copied values or the token's own abilities.
-    if !entry.counters.is_empty() {
+    // One kind of counter of the instruction, on the untapped tokens of one
+    // creation. The other counters come from the copied values or the
+    // token's own abilities.
+    if entry.counters.len() > 1
+        || !entry.counters.is_empty() && (entry.tapped || !entry.states.is_empty())
+    {
         return Err(lowering.refuse(
             "Operation",
             operation,
@@ -236,6 +253,7 @@ fn lower_entry<'a>(
         tapped: entry.tapped,
         attacking,
         attacked,
+        counted: !entry.counters.is_empty(),
     })
 }
 
@@ -422,6 +440,7 @@ fn other_recipe(
     let flags = copy::Entry {
         tapped: entry.tapped,
         attacking: entry.attacking,
+        counted: entry.counted,
     };
     match &token.recipe {
         ir::TokenRecipe::Copy { object, exceptions } => {

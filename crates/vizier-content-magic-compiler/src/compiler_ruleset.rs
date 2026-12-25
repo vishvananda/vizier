@@ -275,6 +275,9 @@ fn register_profile_capabilities(builder: &mut RulesetBuilder, profile: RulesetP
         builder.provide_capability(Capability::CoreAction(
             ActionKind::CreateTokenWithAttachmentCounters,
         ));
+        builder.provide_capability(Capability::CoreAction(
+            ActionKind::CreateTokensWithEntryCounters,
+        ));
         builder.provide_capability(Capability::CoreAction(ActionKind::Awaken));
         builder.provide_capability(Capability::CoreAction(ActionKind::Airbend));
         builder.provide_capability(Capability::CoreAction(ActionKind::Earthbend));

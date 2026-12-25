@@ -1289,6 +1289,15 @@
         "Each spell with demonstrate, which one keyword trigger gives (`mechanic_trigger.rs`, `demonstrate_copy.rs`).",
         "CopyStackObject makes copies for one controller, and no program part chooses the opponent and hands them a copy with its own choice of targets."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "CreateTokensWithEntryCounters",
+      "operation": "Create tokens, or token copies of an object, that enter with a number of one kind of counter that the instruction states (rules 122.6a and 701.7a).",
+      "consumers": [
+        "\"The token enters with X +1/+1 counters on it\" and a copy that \"enters with an additional +1/+1 counter on it\" (`tokens/entry_counters.rs`).",
+        "A creation proposal has no operand for counters, and a counter put after the creation misses the replacement effects of the entry and the triggers that read the entering state."
+      ]
     }
   ]
 }

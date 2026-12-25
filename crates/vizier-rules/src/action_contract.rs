@@ -101,6 +101,7 @@ impl ProgramAction for ActionKind {
             // The face-down profile of the cards, and whether they enter
             // tapped. Without them the cards are manifested.
             Self::ManifestCards => &[ValueType::Int, ValueType::Bool],
+            Self::CreateTokensWithEntryCounters => &[ValueType::Object],
             Self::AddResource
             | Self::ProduceColoredMana
             | Self::CombatTargetPaymentChoice

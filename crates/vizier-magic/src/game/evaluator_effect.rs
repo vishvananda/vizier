@@ -224,6 +224,17 @@ pub(in crate::game) enum CoreActionEffect {
         /// The Army that an earlier selection instruction chose.
         chosen: Option<vizier_core::ObjectId>,
     },
+    CreateTokensWithEntryCounters {
+        definition: TokenDefId,
+        controller: PlayerId,
+        count: u16,
+        /// The object that each token is a copy of.
+        copied: Option<ObjectReference>,
+        /// The runtime tag of the kind of counter.
+        counter: i64,
+        /// How many counters each token enters with.
+        amount: i64,
+    },
     CreateTokenWithAttachmentCounters {
         definition: TokenDefId,
         controller: PlayerId,
@@ -1512,6 +1523,7 @@ impl ProgramEffect {
                 | CoreActionEffect::TokenCopyWithKeywordException { .. }
                 | CoreActionEffect::Amass { .. }
                 | CoreActionEffect::CreateTokenWithAttachmentCounters { .. }
+                | CoreActionEffect::CreateTokensWithEntryCounters { .. }
                 | CoreActionEffect::RegenerateObject { .. }
                 | CoreActionEffect::ArmDelayedTriggerAfterTargetDestruction { .. }
                 | CoreActionEffect::BindReanimatedAura { .. }

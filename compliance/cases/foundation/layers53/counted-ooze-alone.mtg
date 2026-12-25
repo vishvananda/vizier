@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers53.counted-ooze-alone";
+case = "With no other creature the Ooze token counts Printlifter Ooze alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "counter", "boundary:recipient-root-order", "persistence:counted-ooze-alone"];
+covers = ["122.6a", "702.168"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "3cbed112-9f2b-46b4-a9c3-bfd8a6856f79" as $ooze { owner = A; zone = hand; }
+  mana A = { green: 4, colorless: 6 };
+}
+
+actions {
+  A activate $ooze ability printed 3;
+  A activate $ooze ability printed 3;
+  checkpoint;
+  A pass priority; B pass priority;
+}

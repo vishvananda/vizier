@@ -844,6 +844,7 @@ const CORE_HASH_EXCLUDED_ACTIONS: &[vizier_rules::ActionKind] = &[
     vizier_rules::ActionKind::WinIfArtifactNameGroupAtLeast,
     vizier_rules::ActionKind::TargetHandOptionalNonlandDiscardByChooser,
     vizier_rules::ActionKind::CreateTokenWithAttachmentCounters,
+    vizier_rules::ActionKind::CreateTokensWithEntryCounters,
     vizier_rules::ActionKind::Airbend,
     vizier_rules::ActionKind::ConductVote,
     vizier_rules::ActionKind::ObjectSelection,
