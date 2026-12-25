@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "3f32f68c701949bb62be923567e76d5f1b7117bc882c9fd0b67dd8eaa936a5ae",
+  "compiler_hash": "5bc1f455779a03cd6512941488a49ba1ff0de9e9cb2c37b87d83b0d1b4dda2d6",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -2606,7 +2606,7 @@
       "name": "Toralf, God of Fury // Toralf's Hammer",
       "oracle_id": "fffcb71f-e802-436e-917d-eaa6607ab74f",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
@@ -2619,15 +2619,6 @@
             "TargetSpec"
           ],
           "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].changes[{number}].grantability [engine:the dealer after the granting permanent is unattached]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -4562,29 +4553,6 @@
     {
       "rank": 65,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].changes[{number}].grantability [engine:the dealer after the granting permanent is unattached]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Toralf, God of Fury // Toralf's Hammer",
-          "oracle_id": "fffcb71f-e802-436e-917d-eaa6607ab74f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 66,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
         "ability:activated",
@@ -4609,7 +4577,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 67,
+      "rank": 66,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4684,15 +4652,14 @@
         "playerrule::playpermission at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation [engine:no timed effect states a rule that is read only from its permanent]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:entry change of a cast that a resolution permits]",
         "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:spending rule for one kind of mana]",
-        "program at abilities[{number}].changes[{number}].grantability [engine:the dealer after the granting permanent is unattached]",
         "rulechange::activationseachturn at abilities[{number}].then[{number}].changes[{number}].rule [engine:per-turn activation limit that a static rule raises]",
         "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 32,
+      "blocked_count": 31,
       "complete_unlock_count": 26,
-      "score": 29248,
+      "score": 29147,
       "blocked_cards": [
         {
           "name": "Aegar, the Freezing Flame",
@@ -4838,11 +4805,6 @@
           "name": "Tibalt's Trickery",
           "oracle_id": "6623cb85-fb1e-4561-8b21-0977c25096c2",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Toralf, God of Fury // Toralf's Hammer",
-          "oracle_id": "fffcb71f-e802-436e-917d-eaa6607ab74f",
-          "remaining_blocker_count": 2
         },
         {
           "name": "Valki, God of Lies // Tibalt, Cosmic Impostor",
@@ -5043,8 +5005,8 @@
       ],
       "provisional_route": "A",
       "blocked_count": 3,
-      "complete_unlock_count": 2,
-      "score": 2306,
+      "complete_unlock_count": 3,
+      "score": 3306,
       "blocked_cards": [
         {
           "name": "Orvar, the All-Form",
@@ -5059,7 +5021,7 @@
         {
           "name": "Toralf, God of Fury // Toralf's Hammer",
           "oracle_id": "fffcb71f-e802-436e-917d-eaa6607ab74f",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -5070,6 +5032,10 @@
         {
           "name": "Reidane, God of the Worthy // Valkmira, Protector's Shield",
           "oracle_id": "35ae7b25-6d0f-49f8-a40d-dd2cf88e6f44"
+        },
+        {
+          "name": "Toralf, God of Fury // Toralf's Hammer",
+          "oracle_id": "fffcb71f-e802-436e-917d-eaa6607ab74f"
         }
       ]
     },

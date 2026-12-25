@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "3f32f68c701949bb62be923567e76d5f1b7117bc882c9fd0b67dd8eaa936a5ae",
+  "compiler_hash": "5bc1f455779a03cd6512941488a49ba1ff0de9e9cb2c37b87d83b0d1b4dda2d6",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -1822,21 +1822,16 @@
       "name": "Noxious Gearhulk",
       "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::destroy at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
+          "ability_clause": "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:destroy",
-            "proposal:zone-move"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "ActionKind::DestroyObject",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -3358,6 +3353,34 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Noxious Gearhulk",
+          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Noxious Gearhulk",
+          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac"
+        }
+      ]
+    },
+    {
+      "rank": 10,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
       "semantic_fragments": [
         "ability:activated"
@@ -3384,7 +3407,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -3412,7 +3435,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:face down entry by a resolving move]",
       "semantic_fragments": [
@@ -3440,7 +3463,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:library position choice for a moved set]",
       "semantic_fragments": [
@@ -3468,7 +3491,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -3496,7 +3519,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
       "semantic_fragments": [
@@ -3524,7 +3547,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice during a resolution]",
       "semantic_fragments": [
@@ -3551,39 +3574,6 @@
         {
           "name": "Boreas Charger",
           "oracle_id": "f6dae324-cc79-4093-8cce-667015c1de6d"
-        }
-      ]
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::destroy at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:destroy",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ActionKind::DestroyObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Noxious Gearhulk",
-          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Noxious Gearhulk",
-          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac"
         }
       ]
     },
@@ -4862,6 +4852,7 @@
         "expr::earlier at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.amount [engine:measure of the cards of an earlier move without an arrival record]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.amount [engine:measure of cards that an earlier instruction or cost revealed]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
+        "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
@@ -4903,9 +4894,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 37,
-      "complete_unlock_count": 30,
-      "score": 33749,
+      "blocked_count": 38,
+      "complete_unlock_count": 31,
+      "score": 34850,
       "blocked_cards": [
         {
           "name": "Aetherspouts",
@@ -5015,6 +5006,11 @@
         {
           "name": "Nils, Discipline Enforcer",
           "oracle_id": "ff6b52b7-ae3c-465b-b10e-901160e5230e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Noxious Gearhulk",
+          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac",
           "remaining_blocker_count": 0
         },
         {
@@ -5173,6 +5169,10 @@
         {
           "name": "Nils, Discipline Enforcer",
           "oracle_id": "ff6b52b7-ae3c-465b-b10e-901160e5230e"
+        },
+        {
+          "name": "Noxious Gearhulk",
+          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac"
         },
         {
           "name": "Opal Palace",
@@ -5398,37 +5398,6 @@
       "rank": 5,
       "semantic_fragments": [
         "ability:activated",
-        "action:destroy"
-      ],
-      "ability_clauses": [
-        "operation::destroy at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]"
-      ],
-      "likely_primitives": [
-        "ActionKind::DestroyObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Noxious Gearhulk",
-          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Noxious Gearhulk",
-          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
         "proposal:tap-state"
       ],
       "ability_clauses": [
@@ -5457,7 +5426,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -5489,7 +5458,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "action:damage",
@@ -5517,7 +5486,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "semantic_fragments": [
         "ability:activated",
         "proposal:zone-move"

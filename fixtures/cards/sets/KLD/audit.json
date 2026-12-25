@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "3f32f68c701949bb62be923567e76d5f1b7117bc882c9fd0b67dd8eaa936a5ae",
+  "compiler_hash": "5bc1f455779a03cd6512941488a49ba1ff0de9e9cb2c37b87d83b0d1b4dda2d6",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -1337,21 +1337,16 @@
       "name": "Noxious Gearhulk",
       "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::destroy at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
+          "ability_clause": "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:destroy",
-            "proposal:zone-move"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "ActionKind::DestroyObject",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -2127,17 +2122,12 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::destroy at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
+      "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
-        "ability:activated",
-        "action:destroy",
-        "proposal:zone-move"
+        "ability:activated"
       ],
-      "likely_primitives": [
-        "ActionKind::DestroyObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
+      "likely_primitives": [],
+      "provisional_route": "B",
       "blocked_count": 1,
       "complete_unlock_count": 1,
       "prerequisite_reuse": 1,
@@ -2550,6 +2540,7 @@
         "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
         "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.amount [engine:measure of the cards of an earlier move without an arrival record]",
+        "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
         "objectfilter::onstack at abilities[{number}].intervening_if.filter [engine:kind of a spell or ability on the stack as a filter]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -2561,9 +2552,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 5,
-      "score": 5911,
+      "blocked_count": 10,
+      "complete_unlock_count": 6,
+      "score": 7012,
       "blocked_cards": [
         {
           "name": "Aetherborn Marauder",
@@ -2606,6 +2597,11 @@
           "remaining_blocker_count": 1
         },
         {
+          "name": "Noxious Gearhulk",
+          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac",
+          "remaining_blocker_count": 0
+        },
+        {
           "name": "Saheeli Rai",
           "oracle_id": "5f3fe679-aff1-41b3-8d75-c78c2c0636f0",
           "remaining_blocker_count": 0
@@ -2629,6 +2625,10 @@
           "oracle_id": "26bfc19c-8122-4e95-9a62-2b5418429db2"
         },
         {
+          "name": "Noxious Gearhulk",
+          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac"
+        },
+        {
           "name": "Saheeli Rai",
           "oracle_id": "5f3fe679-aff1-41b3-8d75-c78c2c0636f0"
         }
@@ -2636,37 +2636,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:destroy"
-      ],
-      "ability_clauses": [
-        "operation::destroy at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]"
-      ],
-      "likely_primitives": [
-        "ActionKind::DestroyObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Noxious Gearhulk",
-          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Noxious Gearhulk",
-          "oracle_id": "a77b5be2-f361-4135-ba25-670a74d268ac"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:return"
@@ -2697,7 +2666,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:untap"
@@ -2728,7 +2697,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -2759,7 +2728,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

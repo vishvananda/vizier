@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "compiler_hash": "3f32f68c701949bb62be923567e76d5f1b7117bc882c9fd0b67dd8eaa936a5ae",
+  "compiler_hash": "5bc1f455779a03cd6512941488a49ba1ff0de9e9cb2c37b87d83b0d1b4dda2d6",
   "format_versions": {
     "audit_report": 3,
     "cardpack_artifact": 108,
@@ -1269,7 +1269,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "change::chosentype at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:chosen type in addition to the other types]",
+          "ability_clause": "change::chosentype at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:continuous effect from a type that no resolution chose]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1706,7 +1706,7 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "change::chosentype at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:chosen type in addition to the other types]",
+      "normalized_template": "change::chosentype at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:continuous effect from a type that no resolution chose]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2224,7 +2224,7 @@
       "ability_clauses": [
         "ability::modified at abilities[{number}] [engine:keyword with an added condition]",
         "announcement at abilities[{number}].announcement [engine:modal trigger with a payment or a captured event value]",
-        "change::chosentype at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:chosen type in addition to the other types]",
+        "change::chosentype at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:continuous effect from a type that no resolution chose]",
         "condition::subsetmeets at abilities[{number}].body.instructions[{number}].condition [engine:no search for a subset within limits]",
         "cost at abilities[{number}].ability [engine:a kicker cost of several components]",
         "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].condition.left [engine:no flip receipt in this program]",
