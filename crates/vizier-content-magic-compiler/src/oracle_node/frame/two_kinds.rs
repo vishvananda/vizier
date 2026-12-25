@@ -113,7 +113,7 @@ fn either_of(
     domain: Domain,
 ) -> Lowered<NodeBody> {
     let (_, predicate, inputs) = predicate(lowering, permanent, Kind::Permanent)?;
-    let mut body = lower_mode(lowering, frame, first)?;
+    let mut body = lower_mode(lowering, frame, first, false)?;
     let (Some(mut spec), true, true) = (
         body.targets.pop(),
         body.targets.is_empty(),

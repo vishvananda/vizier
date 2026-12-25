@@ -8,13 +8,14 @@ use super::{decode_bound, decode_work, encode_bound, encode_work};
 use crate::DamageInterception;
 use crate::state::{
     ChosenSourceFilter, CoordinatedLandSelectionInstruction, CoordinatedLandSelectionPhase,
-    CoordinatedLandSelectionTappedCreature, CounterKindId, DamageEffectRemainder, DamageEvent,
-    DamageInstruction, DamagePreventionProgress, DamageRecipient, DamageSourceAssignment,
-    DiscardInstruction, DrawInstruction, DrawObservation, EffectId, EvaluatedProposal,
-    EvaluatedTokenCreation, EvaluatedZoneMove, EvaluationBlockStep, EvaluationBranch,
-    EvaluationContinuation, EvaluationFrame, EvaluationGroup, EvaluationIteration,
-    EvaluationRequest, EvaluationValue, EvaluationWork, GameInstanceId, ObjectLocation,
-    ObjectReference, ProgramEvaluation, RegionId, SourceChoiceInstruction, TargetRef,
+    CoordinatedLandSelectionTappedCreature, CounterHolder, CounterKindId, DamageEffectRemainder,
+    DamageEvent, DamageInstruction, DamagePreventionProgress, DamageRecipient,
+    DamageSourceAssignment, DiscardInstruction, DrawInstruction, DrawObservation, EffectId,
+    EvaluatedProposal, EvaluatedTokenCreation, EvaluatedZoneMove, EvaluationBlockStep,
+    EvaluationBranch, EvaluationContinuation, EvaluationFrame, EvaluationGroup,
+    EvaluationIteration, EvaluationRequest, EvaluationValue, EvaluationWork, GameInstanceId,
+    ObjectLocation, ObjectReference, ProgramEvaluation, RegionId, SourceChoiceInstruction,
+    TargetRef,
 };
 use crate::wire::variant_coverage::{assert_covered, variant_names};
 
@@ -219,7 +220,7 @@ fn continuation() -> EvaluationContinuation {
     value.registers.values.extend([
         Some(EvaluationValue::CounterKind(CounterKindId(14))),
         Some(EvaluationValue::CounterKindOptions(Some(
-            crate::state::CounterHolder::Object(id(60)),
+            CounterHolder::Object(id(60)),
         ))),
     ]);
     value.state.validated_targets = BTreeSet::from([1, 2]);
@@ -781,9 +782,7 @@ fn requests() -> VecDeque<EvaluationRequest> {
             player: PlayerId(1),
             domain: vizier_rules::ScalarChoiceKind::CounterKind,
             result: 4,
-            counter_source: Some(crate::state::CounterHolder::Object(ObjectId::from_parts(
-                53, 1,
-            ))),
+            counter_source: Some(CounterHolder::Object(ObjectId::from_parts(53, 1))),
         }),
         EvaluationRequest::Draw(DrawInstruction {
             player: PlayerId(2),
