@@ -171,3 +171,13 @@ fn modal_death_trigger_lowers_joint_opponent_discard_mode() {
         "{abilities:?}"
     );
 }
+
+#[test]
+fn resolution_sacrifice_admits_multiple_single_targets() {
+    let text = "Whenever this creature attacks and isn't blocked, you may sacrifice it. If you do, destroy target creature and target land.";
+    let abilities = audit("Creature", text);
+    assert!(
+        abilities.iter().all(|ability| ability.refusals.is_empty()),
+        "{abilities:?}"
+    );
+}

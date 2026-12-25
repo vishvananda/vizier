@@ -674,6 +674,16 @@ pub(super) fn supports_payment_targets(scope: &Scope, targets: &[crate::TargetSp
     let Some(cost) = &scope.controller_sacrifice else {
         return true;
     };
+    if scope.resolution == Resolution::Triggered
+        && cost.source_only
+        && cost.effect_on == crate::ResolutionSacrificeOutcome::Sacrificed
+        && !targets.is_empty()
+        && targets
+            .iter()
+            .all(|target| target.minimum == 1 && target.maximum == 1)
+    {
+        return true;
+    }
     let [target] = targets else {
         return false;
     };
@@ -689,11 +699,8 @@ pub(super) fn supports_payment_targets(scope: &Scope, targets: &[crate::TargetSp
         return true;
     }
     cost.effect_on == crate::ResolutionSacrificeOutcome::Sacrificed
-        && ((scope.source_entry && scope.bindings.division.is_some())
-            || (scope.resolution == Resolution::Triggered
-                && cost.source_only
-                && target.minimum == 1
-                && target.maximum == 1))
+        && scope.source_entry
+        && scope.bindings.division.is_some()
 }
 
 /// Event parameters must identify one object without consuming an
