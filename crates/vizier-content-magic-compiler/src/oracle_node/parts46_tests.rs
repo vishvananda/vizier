@@ -43,3 +43,9 @@ fn a_land_enters_for_a_sacrifice_of_lands_or_goes_to_the_graveyard() {
     let error = compile("Land", &creature).expect_err(&creature);
     assert!(error.contains("compulsory entry payment"), "{error}");
 }
+
+#[test]
+fn a_team_is_its_player_alone_in_a_game_without_teams() {
+    let text = "Whenever this creature attacks, if your team controls another Warrior, this creature gets +1/+1 until end of turn.";
+    compile("Creature — Human Warrior", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+}

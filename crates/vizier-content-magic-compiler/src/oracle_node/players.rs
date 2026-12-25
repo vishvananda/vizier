@@ -1385,6 +1385,18 @@ pub(super) fn is_active(
     Ok(compare(scope, QueryKind::SamePlayer, subject, active))
 }
 
+/// Whether two references name one player.
+pub(super) fn is_same(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    player: &ir::PlayerRef,
+    other: &ir::PlayerRef,
+) -> Lowered<Register> {
+    let player = lower_player(lowering, scope, player)?;
+    let other = lower_player(lowering, scope, other)?;
+    Ok(compare(scope, QueryKind::SamePlayer, player, other))
+}
+
 fn compare(scope: &mut Scope, kind: QueryKind, player: Register, item: Register) -> Register {
     let out = scope.emitter.register(ValueType::Bool);
     scope.emitter.require(Capability::StateQuery);

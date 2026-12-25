@@ -1461,6 +1461,13 @@ pub(super) fn lower_condition(
             super::players::is_active(lowering, scope, player)
         });
     }
+    // The game has no teams, so a player's team is that player alone
+    // (rules 102.1 and 810).
+    if let ir::Condition::SameTeam { player, other } = condition {
+        return lowering.field("SameTeam", |lowering| {
+            super::players::is_same(lowering, scope, player, other)
+        });
+    }
     if let ir::Condition::ObjectMatches {
         object: object @ ir::ObjectRef::Target { .. },
         filter,
