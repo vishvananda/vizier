@@ -191,11 +191,14 @@ fn targeted_discard_ability(definition: &AbilityDefinition, program: &Program) -
     let activated = definition.kind == AbilityKind::Activated
         && definition.activation.is_some()
         && definition.trigger.is_none()
-        && definition.mode_choice.is_none()
-        && definition.resolution_number_choice.is_none()
-        && definition.resolution_objects.is_empty()
         && program.kind == vizier_rules::ProgramKind::Resolution;
-    if !(activated || definition.kind == AbilityKind::Triggered)
+    let triggered = definition.kind == AbilityKind::Triggered
+        && program.kind == vizier_rules::ProgramKind::TriggerResolution;
+    // Such an ability reads no object but its source.
+    let plain = definition.mode_choice.is_none()
+        && definition.resolution_number_choice.is_none()
+        && definition.resolution_objects.is_empty();
+    if !((activated && plain) || definition.kind == AbilityKind::Triggered)
         || player.value_type != ValueType::Player
         || !matches!(
             target.predicate,
@@ -207,12 +210,14 @@ fn targeted_discard_ability(definition: &AbilityDefinition, program: &Program) -
     {
         return false;
     }
-    // With no paid or attached objects, an activation's object parameter
-    // is its source, including the last known object after paying a cost.
+    // With no paid or attached objects, the object parameter of an activation
+    // or a trigger is its source, also as the last known object after it left
+    // (rule 608.2h).
     let source = match extra {
         [] => None,
         [object]
-            if activated
+            if plain
+                && (activated || triggered)
                 && object.value_type == ValueType::Object
                 && definition.additional_costs.is_empty()
                 && definition.link.is_none()
