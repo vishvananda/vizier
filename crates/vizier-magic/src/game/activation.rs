@@ -294,25 +294,115 @@ impl MagicEngine {
             return rejected(CommandRejection::CannotPay);
         }
         let subject = super::in_flight::InFlightSubject::ActivatedAbility(activation);
-        if !self.subject_has_variable_cost(subject)
-            && !self.additional_costs_have_completion(
-                meta.player,
-                subject,
-                &StackChoices::default(),
-            )
-        {
-            return rejected(CommandRejection::CannotPay);
+        // The player elects between the keyword cost and an offer of {0} as
+        // they activate (rules 601.2b and 602.2b).
+        let offered = self.announcement_choices(meta.player, activation);
+        if offered.offered.is_some() {
+            if let Err(code) = self.activation_is_payable(meta.player, activation, &offered) {
+                return rejected(code);
+            }
+            let modes = super::offered_cost::activation_election();
+            return super::offered_cost::begin(self, meta, subject, modes);
         }
-        let modal = ability.announcement_mode_choice().is_some();
-        if modal && !self.modal_ability_has_completion(subject) {
-            return rejected(CommandRejection::NoLegalTargets);
+        let choices = StackChoices::default();
+        if let Err(code) = self.activation_is_payable(meta.player, activation, &choices) {
+            return rejected(code);
+        }
+        if ability.announcement_mode_choice().is_some() {
+            return self.suspend_subject_for_modes(meta, subject);
         }
         if self.subject_has_variable_cost(subject) {
-            return if modal {
-                self.suspend_subject_for_modes(meta, subject)
-            } else {
-                self.suspend_activation_for_variables(meta, activation)
-            };
+            return self.suspend_activation_for_variables(meta, activation);
+        }
+        let target_groups = self.legal_target_groups_for_subject(subject);
+        if !target_groups.is_empty() {
+            return self.suspend_for_target(meta, subject, &target_groups);
+        }
+        if self.subject_cost_is_free(meta.player, subject, &choices)
+            && self
+                .phyrexian_life_payment_plan(meta.player, activation, &choices, &[], &[], &[])
+                .is_none()
+            && !self.subject_requires_cost_choice(subject)
+        {
+            self.finish_activation_with_sources(meta, activation, &choices, &[], None, false)
+        } else {
+            self.suspend_subject_for_payment(meta, subject, &choices)
+        }
+    }
+
+    /// The choices that are the easiest to pay as `player` announces this
+    /// activation: with an offer of {0}, if one is open.
+    pub(super) fn announcement_choices(
+        &self,
+        player: vizier_core::PlayerId,
+        activation: AbilityActivation,
+    ) -> StackChoices {
+        let offered = super::keyword_offer::offer(self, player, activation);
+        self.elected_choices(
+            super::in_flight::InFlightSubject::ActivatedAbility(activation),
+            offered.map(|offer| offer.ability),
+        )
+    }
+
+    /// The choices of an activation after its player elected a way to pay.
+    /// Under an offer of {0} a variable of the keyword cost is zero (rule
+    /// 107.3b).
+    fn elected_choices(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        offered: Option<vizier_content_magic::AbilityDefId>,
+    ) -> StackChoices {
+        let mut choices = StackChoices {
+            offered,
+            ..StackChoices::default()
+        };
+        if offered.is_some() && self.subject_has_variable_cost(subject) {
+            choices
+                .variables
+                .insert(crate::state::VariableId(0), crate::state::GameInt::ZERO);
+        }
+        choices
+    }
+
+    /// Go on with an activation whose player elected to pay its keyword cost,
+    /// or `offered` rather than it.
+    pub(super) fn announce_elected_activation(
+        &mut self,
+        meta: MagicCommandMeta,
+        activation: AbilityActivation,
+        offered: Option<vizier_content_magic::AbilityDefId>,
+    ) -> MagicOutcome {
+        let subject = super::in_flight::InFlightSubject::ActivatedAbility(activation);
+        let choices = self.elected_choices(subject, offered);
+        if let Err(code) = self.activation_is_payable(meta.player, activation, &choices) {
+            return rejected(code);
+        }
+        if offered.is_none() && self.subject_has_variable_cost(subject) {
+            return self.suspend_activation_for_variables(meta, activation);
+        }
+        self.continue_with_choices(meta, subject, choices)
+    }
+
+    /// Whether `player` can complete the activation with `choices`.
+    fn activation_is_payable(
+        &self,
+        player: vizier_core::PlayerId,
+        activation: AbilityActivation,
+        choices: &StackChoices,
+    ) -> Result<(), CommandRejection> {
+        let subject = super::in_flight::InFlightSubject::ActivatedAbility(activation);
+        let variable = choices.offered.is_none() && self.subject_has_variable_cost(subject);
+        if !variable && !self.additional_costs_have_completion(player, subject, choices) {
+            return Err(CommandRejection::CannotPay);
+        }
+        let modal = self
+            .effective_activated_ability_definition(activation.source, activation.ability_ordinal)
+            .is_some_and(|ability| ability.announcement_mode_choice().is_some());
+        if modal && !self.modal_ability_has_completion(subject) {
+            return Err(CommandRejection::NoLegalTargets);
+        }
+        if variable {
+            return Ok(());
         }
         let target_groups = if modal {
             Vec::new()
@@ -320,65 +410,39 @@ impl MagicEngine {
             self.legal_target_groups_for_subject(subject)
         };
         // A generic hybrid cost has a requirement list for each way to pay it.
-        let Some(options) =
-            self.requirements_options_with_static_modifiers(subject, &StackChoices::default())
+        let Some(options) = self.requirements_options_with_static_modifiers(subject, choices)
         else {
-            return faulted(EngineFault::AbilityDefinition);
+            return Err(CommandRejection::CannotPay);
         };
-        let player = self.player(meta.player).expect("validated player");
-        let permissions = self.mana_spend_permissions_for_subject(meta.player, subject);
+        let state = self.player(player).expect("validated player");
+        let permissions = self.mana_spend_permissions_for_subject(player, subject);
         let pool_can_pay = options.iter().any(|(requirements, _)| {
             spend_mana(
-                &player.mana,
+                &state.mana,
                 requirements,
                 &self.mana_spend_kind_for_subject(subject),
                 &permissions,
-                self.unlimited_mana_for(meta.player),
+                self.unlimited_mana_for(player),
             )
             .is_some()
         });
-        let life_payment = self.phyrexian_life_payment_plan(
-            meta.player,
-            activation,
-            &StackChoices::default(),
-            &[],
-            &[],
-            &[],
-        );
+        let life_payment =
+            self.phyrexian_life_payment_plan(player, activation, choices, &[], &[], &[]);
         if !modal
             && !pool_can_pay
             && options.iter().all(|(requirements, _)| {
-                self.auto_pay_plan_for_subject_with_selected(
-                    meta.player,
-                    subject,
-                    requirements,
-                    &[],
-                )
-                .is_none()
+                self.auto_pay_plan_for_subject_with_selected(player, subject, requirements, &[])
+                    .is_none()
             })
             && life_payment.is_none()
             && !self.has_legal_targeted_cost_reduction(subject, &target_groups)
         {
-            return rejected(CommandRejection::CannotPay);
+            return Err(CommandRejection::CannotPay);
         }
-        if modal {
-            return self.suspend_subject_for_modes(meta, subject);
+        if !modal && !super::actions::target_groups_have_completion(&target_groups) {
+            return Err(CommandRejection::NoLegalTargets);
         }
-        if !super::actions::target_groups_have_completion(&target_groups) {
-            return rejected(CommandRejection::NoLegalTargets);
-        }
-        if !target_groups.is_empty() {
-            return self.suspend_for_target(meta, subject, &target_groups);
-        }
-        let choices = StackChoices::default();
-        if self.subject_cost_is_free(meta.player, subject, &choices)
-            && life_payment.is_none()
-            && !self.subject_requires_cost_choice(subject)
-        {
-            self.finish_activation_with_sources(meta, activation, &choices, &[], None, false)
-        } else {
-            self.suspend_subject_for_payment(meta, subject, &choices)
-        }
+        Ok(())
     }
 
     pub(super) fn finish_activation_with_sources(

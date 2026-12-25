@@ -43,3 +43,26 @@ pub(super) fn render(offer: crate::SpellCostOffer<'_>) -> Vec<RulesTextToken> {
         "{limit}you may pay {price} rather than pay the mana cost for {spells} you cast{from}."
     ))]
 }
+
+pub(super) fn keyword(
+    class: crate::ActivationClass,
+    activations: crate::OfferedActivations,
+) -> Vec<RulesTextToken> {
+    let class = match class {
+        crate::ActivationClass::Equip => "equip",
+        crate::ActivationClass::Cycling => "cycling",
+        crate::ActivationClass::PowerUp => "power-up",
+        crate::ActivationClass::Any
+        | crate::ActivationClass::Nonmana
+        | crate::ActivationClass::Exhaust
+        | crate::ActivationClass::Loyalty
+        | crate::ActivationClass::Ninjutsu => "activation",
+    };
+    let which = match activations {
+        crate::OfferedActivations::Each => "costs",
+        crate::OfferedActivations::First => "cost of the first one that you activate each turn",
+    };
+    vec![RulesTextToken::Text(format!(
+        "You may pay {{0}} rather than pay {class} {which}."
+    ))]
+}

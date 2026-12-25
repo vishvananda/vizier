@@ -243,6 +243,11 @@ tagged_kinds! {
         /// exile), whether it applies once each turn and whether only during
         /// that player's turn.
         SpellCostOffer = 224,
+        /// The source's controller may pay {0} rather than a keyword cost of
+        /// an ability that they activate (rules 118.9 and 602.2b). The
+        /// operands are the class of the ability and which activations of
+        /// each turn the offer is for: each one or the first.
+        KeywordCostOffer = 225,
         /// The card that has this ability has a casting ability that a rule
         /// or an effect gives to cards (rule 113.6). The operands are its form
         /// and the count of cards that an escape cost exiles.
@@ -401,6 +406,7 @@ impl RestrictionKind {
                 &[ValueType::Int, ValueType::Int]
             }
             Self::SpellCostOffer => &[ValueType::Int; 10],
+            Self::KeywordCostOffer => &[ValueType::Int, ValueType::Int],
             Self::SpellCostAdjustmentColored | Self::ActivatedAbilityCostModification => &[
                 ValueType::Int,
                 ValueType::Int,
@@ -571,6 +577,7 @@ impl RestrictionKind {
             | Self::SpellCostAdjustmentByCount
             | Self::SpellCostAdjustmentColored
             | Self::SpellCostOffer
+            | Self::KeywordCostOffer
             | Self::ActivationCostAdjustment
             | Self::SelfSpellCostReductionIfBargained
             | Self::SelfSpellCostReductionIfControllerAttacked

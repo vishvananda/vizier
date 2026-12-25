@@ -213,7 +213,8 @@ impl MagicEngine {
                         .ability(ability)
                         .is_some_and(|ability| !ability.additional_costs.is_empty())
                 })
-            || self.ability_for_subject(subject).is_some_and(|ability| {
+            || !super::keyword_offer::taken(self, subject)
+                && self.ability_for_subject(subject).is_some_and(|ability| {
                 ability.additional_costs.iter().any(|cost| {
                     matches!(
                         cost,

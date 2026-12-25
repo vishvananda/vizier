@@ -1246,6 +1246,7 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                                     .iter()
                                     .all(|name| catalog.registries.subtypes.id_for(name).is_some())
                             })
+                            || crate::decode_keyword_cost_offer(program).is_some()
                             || crate::decode_teamwork(program).is_some()
                             || crate::decode_static_library_top_permission(program).is_ok()
                             || crate::decode_static_look_rule(program).is_some()

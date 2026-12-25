@@ -29,6 +29,12 @@ impl MagicEngine {
         choices: &StackChoices,
     ) -> Option<Cow<'_, AbilityDefinition>> {
         let ability = self.ability_for_subject(subject)?;
+        // The parts of a keyword cost that an offer of {0} replaces.
+        if super::keyword_offer::replaces(subject, choices) {
+            let mut ability = ability.clone();
+            ability.additional_costs.clear();
+            return Some(Cow::Owned(ability));
+        }
         let Some(buyback) = choices
             .buyback_paid
             .then(|| self.buyback_cost(subject))

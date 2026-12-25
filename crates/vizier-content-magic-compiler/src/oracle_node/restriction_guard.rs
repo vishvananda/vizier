@@ -197,6 +197,10 @@ fn place(lowering: &Lowering, node: &NodeStatic) -> Option<Result<Place, &'stati
         return (node.contribution.is_none() && node.grant.is_none() && !permissions.is_empty())
             .then(|| on_ability(node.effects.is_empty()));
     }
+    if vizier_content_magic::decode_keyword_cost_offer(&node.program).is_some() {
+        return (node.contribution.is_none() && node.grant.is_none())
+            .then(|| on_ability(node.effects.is_empty()));
+    }
     if decode_static_library_top_permission(&node.program).is_ok() {
         return (node.contribution.is_none() && node.grant.is_none())
             .then(|| on_ability(node.effects.is_empty()));

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.perms53.keyword_offer_seven_cards_no_life";
+case = "With seven cards in hand a cycling cost in life is not paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cost-offer", "boundary:recipient-root-order"];
+covers = ["118.9", "119.4", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "e1b8a89a-b308-4fc5-ada7-61de6e21b7f9" as $np { owner = A; controller = A; zone = battlefield; }
+  card oracle "bd7867f4-4f58-49c2-9c24-a124dfdb506d" as $wraith { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h0 { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h3 { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h4 { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h5 { owner = A; zone = A.hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3;
+  }
+}
+
+actions {
+  A activate $wraith ability printed 2 choosing { mode_group 1 = [mode 701600]; };
+  A pass priority;
+  B pass priority;
+}

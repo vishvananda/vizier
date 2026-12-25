@@ -456,6 +456,18 @@ impl MagicEngine {
             return super::mode_variables::suspend(self, meta, subject, choices);
         }
 
+        self.continue_with_choices(meta, subject, choices)
+    }
+
+    /// Go on with an announcement after a choice of this decision: ask its
+    /// targets, or finish it without them.
+    pub(super) fn continue_with_choices(
+        &mut self,
+        meta: MagicCommandMeta,
+        subject: super::in_flight::InFlightSubject,
+        choices: crate::state::StackChoices,
+    ) -> MagicOutcome {
+        let object = subject.object();
         let groups = if choices.empty_modes_selected {
             Vec::new()
         } else {

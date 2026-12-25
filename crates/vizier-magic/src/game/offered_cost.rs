@@ -3,6 +3,8 @@
 //! one decision lists every way to pay: the mana cost, the collect-evidence
 //! cost and each cost that a static ability offers. At most one is taken. The
 //! printed and keyword alternatives are asked after the mana cost is chosen.
+//! An activation with an offer of {0} for its keyword cost asks the same
+//! decision, with the one offer that `keyword_offer` names.
 //!
 //! Work: one visit of each ability of the player's permanents and one filter
 //! evaluation for each offer, so linear in the size of the game.
@@ -276,10 +278,23 @@ pub(super) fn begin(
     )
 }
 
+/// The election that an activation with an offer of {0} asks.
+pub(super) fn activation_election() -> Vec<ModeId> {
+    vec![PRINTED, ModeId(FIRST_OFFER)]
+}
+
 pub(super) fn mode_contract(
     engine: &MagicEngine,
     cursor: &InFlightAction,
 ) -> Option<(u32, u32, Vec<ModeId>)> {
+    if let InFlightSubject::ActivatedAbility(activation) = cursor.subject {
+        let InFlightStage::Modes { modes, .. } = &cursor.stage else {
+            return None;
+        };
+        return (*modes == activation_election()
+            && super::keyword_offer::offer(engine, cursor.meta.player, activation).is_some())
+        .then(|| (1, 1, activation_election()));
+    }
     if !matches!(
         cursor.subject,
         InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
@@ -305,15 +320,22 @@ pub(super) fn label(engine: &MagicEngine, cursor: &InFlightAction, mode: ModeId)
     if mode == EVIDENCE {
         return "Collect evidence".to_owned();
     }
-    mode.0
-        .checked_sub(FIRST_OFFER)
-        .and_then(|index| usize::try_from(index).ok())
-        .and_then(|index| {
-            offers(engine, cursor.meta.player, cursor.subject)
-                .get(index)
-                .copied()
-        })
-        .and_then(|offer| engine.card_definition(offer.source))
+    let source = if let InFlightSubject::ActivatedAbility(activation) = cursor.subject {
+        super::keyword_offer::offer(engine, cursor.meta.player, activation)
+            .map(|offer| offer.source)
+    } else {
+        mode.0
+            .checked_sub(FIRST_OFFER)
+            .and_then(|index| usize::try_from(index).ok())
+            .and_then(|index| {
+                offers(engine, cursor.meta.player, cursor.subject)
+                    .get(index)
+                    .copied()
+            })
+            .map(|offer| offer.source)
+    };
+    source
+        .and_then(|source| engine.card_definition(source))
         .and_then(|definition| engine.pack.default_face(definition))
         .and_then(|face| engine.pack.catalog().registries.card_names.get(face.name))
         .map_or_else(
@@ -332,6 +354,17 @@ pub(super) fn resume(
     let [selected] = selections else {
         return rejected(CommandRejection::IllegalModeDecision);
     };
+    if let InFlightSubject::ActivatedAbility(activation) = subject {
+        let offered = if *selected == PRINTED {
+            None
+        } else {
+            let Some(offer) = super::keyword_offer::offer(engine, meta.player, activation) else {
+                return rejected(CommandRejection::CannotPay);
+            };
+            Some(offer.ability)
+        };
+        return engine.announce_elected_activation(meta, activation, offered);
+    }
     if *selected == PRINTED {
         return if matches!(subject, InFlightSubject::CastBack(_)) {
             engine.begin_cast_selected_face(meta, object, true, StackChoices::default(), false)

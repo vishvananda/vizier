@@ -75,6 +75,10 @@ pub enum PlayerTally {
     /// The turns that began for the player, without the first turn of the
     /// game (rule 500.1). The one fact of the game holds the number so far.
     TurnsBegunInGame,
+    /// One equip ability that the player activated (rule 702.6).
+    EquipActivated,
+    /// One power-up ability that the player activated (rule 702.193).
+    PowerUpActivated,
 }
 
 impl PlayerTally {
@@ -110,6 +114,8 @@ impl PlayerTally {
             Self::NoncreatureDestroyedByOpponent => 130,
             Self::CreatureSpellCounteredByOpponent => 131,
             Self::TurnsBegunInGame => 138,
+            Self::EquipActivated => 198,
+            Self::PowerUpActivated => 199,
         }
     }
 
@@ -137,6 +143,8 @@ impl PlayerTally {
             | Self::PlusCountersOnYourPermanents
             | Self::PlusCountersOnYourCreatures
             | Self::LoyaltyActivated
+            | Self::EquipActivated
+            | Self::PowerUpActivated
             | Self::LibrarySearched
             | Self::Explored
             | Self::Cycled
@@ -178,6 +186,8 @@ impl PlayerTally {
             130 => Some(Self::NoncreatureDestroyedByOpponent),
             131 => Some(Self::CreatureSpellCounteredByOpponent),
             138 => Some(Self::TurnsBegunInGame),
+            198 => Some(Self::EquipActivated),
+            199 => Some(Self::PowerUpActivated),
             _ => None,
         }
     }

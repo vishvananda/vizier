@@ -258,6 +258,58 @@ pub(super) fn lower(
     emit(lowering, &change, &refuse)
 }
 
+/// "You may pay {0} rather than pay the equip cost of the first equip ability
+/// you activate each turn": the controller's offer of an alternative cost for
+/// activations (rules 118.9 and 602.2b). `None` is another rule.
+pub(super) fn keyword_offer(players: &ir::PlayerSet, rule: &ir::PlayerRule) -> Option<[i64; 2]> {
+    let ir::PlayerRule::KeywordCost {
+        keyword,
+        cards: ir::ObjectFilter::Any,
+        change: ir::KeywordCostChange::Alternate(price),
+        per: None,
+        first_each_turn,
+    } = rule
+    else {
+        return None;
+    };
+    let class = match keyword {
+        ir::CostedKeyword::Equip => ActivationClass::Equip,
+        ir::CostedKeyword::Cycling => ActivationClass::Cycling,
+        ir::CostedKeyword::PowerUp => ActivationClass::PowerUp,
+        ir::CostedKeyword::Adventure
+        | ir::CostedKeyword::Bestow
+        | ir::CostedKeyword::Blitz
+        | ir::CostedKeyword::Boast
+        | ir::CostedKeyword::Buyback
+        | ir::CostedKeyword::Crew
+        | ir::CostedKeyword::Dash
+        | ir::CostedKeyword::Echo
+        | ir::CostedKeyword::Flashback
+        | ir::CostedKeyword::Foretell
+        | ir::CostedKeyword::Morph
+        | ir::CostedKeyword::Mutate
+        | ir::CostedKeyword::Ninjutsu
+        | ir::CostedKeyword::Plot
+        | ir::CostedKeyword::Sneak
+        | ir::CostedKeyword::Suspend
+        | ir::CostedKeyword::TurnFaceUp
+        | ir::CostedKeyword::Unearth
+        | ir::CostedKeyword::Unlock
+        | ir::CostedKeyword::Warp => return None,
+    };
+    let controller = matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+    );
+    let activations = if *first_each_turn {
+        vizier_content_magic::OfferedActivations::First
+    } else {
+        vizier_content_magic::OfferedActivations::Each
+    };
+    (controller && vocabulary::generic_mana_operand(price) == Some(0))
+        .then(|| [class.operand(), activations.operand()])
+}
+
 /// "Equip costs you pay cost {N} less" and "Cycling abilities you activate
 /// cost {N} less to activate": the cost of a keyword whose cost is that of an
 /// activated ability (rules 702.6a and 702.29a). `None` is another keyword or

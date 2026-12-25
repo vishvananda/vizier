@@ -1111,6 +1111,7 @@ impl MagicEngine {
         | super::in_flight::InFlightSubject::CastBack(object)) = subject
         else {
             if let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject
+                && choices.offered.is_none()
                 && self.activation_has_generic_hybrid(activation)
             {
                 return Some(
@@ -1235,6 +1236,8 @@ impl MagicEngine {
             ));
         }
         let mut requirements = match subject {
+            // An offer of {0} replaces the keyword cost (rule 118.9).
+            subject if super::keyword_offer::replaces(subject, choices) => Some(Vec::new()),
             super::in_flight::InFlightSubject::Cast(object) => {
                 self.spell_requirements(object, choices)
             }

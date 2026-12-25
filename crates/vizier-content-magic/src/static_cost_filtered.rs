@@ -525,7 +525,7 @@ impl ActivationClass {
         }
     }
 
-    fn from_operand(operand: i64) -> Option<Self> {
+    pub(crate) fn from_operand(operand: i64) -> Option<Self> {
         [
             Self::Any,
             Self::Nonmana,

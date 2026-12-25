@@ -510,6 +510,7 @@ mod incubate;
 mod intimidate;
 mod jump_start;
 mod keyword_action_blight;
+mod keyword_offer;
 mod kicked_entry;
 mod kicker_components;
 mod kicker_record;

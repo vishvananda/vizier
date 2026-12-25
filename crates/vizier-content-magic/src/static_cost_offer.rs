@@ -336,3 +336,64 @@ pub fn decode_permission_price(program: &Program) -> Option<[u8; 7]> {
     };
     split_permission_price(body).map(|(_, mana)| mana)
 }
+
+/// Which activations of each turn a keyword cost offer is for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OfferedActivations {
+    Each,
+    /// The first of its class that the player activates each turn.
+    First,
+}
+
+impl OfferedActivations {
+    #[must_use]
+    pub const fn operand(self) -> i64 {
+        match self {
+            Self::Each => 0,
+            Self::First => 1,
+        }
+    }
+
+    fn from_operand(operand: i64) -> Option<Self> {
+        [Self::Each, Self::First]
+            .into_iter()
+            .find(|activations| activations.operand() == operand)
+    }
+}
+
+/// The class of ability and the activations that `program` offers {0} for, or
+/// `None` for any other program.
+#[must_use]
+pub fn decode_keyword_cost_offer(
+    program: &Program,
+) -> Option<(crate::ActivationClass, OfferedActivations)> {
+    if program.kind != ProgramKind::ContinuousContribution
+        || !program.parameters.is_empty()
+        || !program.captures.is_empty()
+    {
+        return None;
+    }
+    let [
+        Operation::ConstInt {
+            out: class_register,
+            value: class,
+        },
+        Operation::ConstInt {
+            out: turn_register,
+            value: activations,
+        },
+        Operation::EmitRestriction {
+            kind: RestrictionKind::KeywordCostOffer,
+            inputs,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    else {
+        return None;
+    };
+    if inputs.as_slice() != [*class_register, *turn_register] {
+        return None;
+    }
+    let class = crate::ActivationClass::from_operand(*class)?;
+    Some((class, OfferedActivations::from_operand(*activations)?))
+}

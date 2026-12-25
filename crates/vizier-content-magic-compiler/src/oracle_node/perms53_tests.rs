@@ -47,3 +47,22 @@ fn a_player_who_saw_a_face_down_card_is_permitted_to_play_it() {
         NodeCapability::Engine("permission for a face down card that its player may not see"),
     );
 }
+
+#[test]
+fn an_offer_of_nothing_replaces_an_equip_cycling_or_power_up_cost() {
+    for text in [
+        "You may pay {0} rather than pay the cycling cost of the first card you cycle each turn.",
+        "You may pay {0} rather than pay the equip cost of the first equip ability you activate \
+         during each of your turns.",
+        "As long as you have seven or more cards in hand, you may pay {0} rather than pay \
+         cycling costs.",
+    ] {
+        lowers("Enchantment", text);
+    }
+    // No offer of a price is read.
+    refuses(
+        "Enchantment",
+        "You may pay {1} rather than pay the cycling cost of the first card you cycle each turn.",
+        NodeCapability::Engine("no static offers an alternative to a keyword cost"),
+    );
+}

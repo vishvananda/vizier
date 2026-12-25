@@ -315,8 +315,8 @@ pub(super) fn counters(
     Ok(())
 }
 
-/// The activation of a loyalty ability, which puts the ability on the stack
-/// (rules 602.2 and 606.1).
+/// The activation of an ability that a fact counts, which puts the ability
+/// on the stack (rules 602.2, 606.1, 702.6 and 702.193).
 pub(super) fn activation(
     state: &MagicState,
     pack: &crate::CardPack,
@@ -333,17 +333,29 @@ pub(super) fn activation(
         .catalog()
         .ability(stack.definition)
         .ok_or(EngineFault::AbilityDefinition)?;
-    if definition
-        .activation
-        .as_ref()
-        .is_some_and(|activation| activation.loyalty_cost.is_some())
-    {
-        let one = (
-            stack.controller,
+    let Some(activation) = definition.activation.as_ref() else {
+        return Ok(());
+    };
+    for (counted, tally) in [
+        (
+            activation.loyalty_cost.is_some(),
             PlayerTally::LoyaltyActivated,
-            GameInt::new(1),
-        );
-        push(state, object.game, one, facts);
+        ),
+        (
+            definition
+                .traits
+                .contains(&vizier_content_magic::AbilityTrait::Equip),
+            PlayerTally::EquipActivated,
+        ),
+        (
+            activation.tracking == vizier_content_magic::ActivationTracking::PowerUp,
+            PlayerTally::PowerUpActivated,
+        ),
+    ] {
+        if counted {
+            let one = (stack.controller, tally, GameInt::new(1));
+            push(state, object.game, one, facts);
+        }
     }
     Ok(())
 }

@@ -1948,7 +1948,8 @@ impl crate::CompiledAbility {
                             | vizier_rules::Operation::EmitGraveyardExile { .. }
                             | vizier_rules::Operation::EmitDamageRule { .. }
                             | vizier_rules::Operation::EmitRestriction {
-                                kind: vizier_rules::RestrictionKind::SpellCostOffer,
+                                kind: vizier_rules::RestrictionKind::SpellCostOffer
+                                    | vizier_rules::RestrictionKind::KeywordCostOffer,
                                 ..
                             }
                             | vizier_rules::Operation::ApplyAction {

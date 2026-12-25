@@ -2838,6 +2838,13 @@ pub(super) fn player_static(
         && everyone
     {
         restrict(RestrictionKind::PlayersCantGainLife, &[]);
+    } else if let Some([class, activations]) = super::activation_scope::keyword_offer(players, rule)
+        && battlefield
+    {
+        restrict(
+            RestrictionKind::KeywordCostOffer,
+            &[Operand::Int(class), Operand::Int(activations)],
+        );
     } else {
         let gap = if let ir::PlayerRule::KeywordCost {
             keyword, change, ..

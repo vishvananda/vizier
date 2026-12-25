@@ -448,13 +448,12 @@ impl MagicEngine {
                 }
                 drop(span_source);
                 let span_costs = crate::state::profile::span("offers_abilities_costs");
-                let variable_cost = self.subject_has_variable_cost(subject);
+                // An offer of {0} is never harder to pay than the keyword cost.
+                let choices = self.announcement_choices(viewer, activation);
+                let variable_cost =
+                    choices.offered.is_none() && self.subject_has_variable_cost(subject);
                 if !variable_cost
-                    && !self.additional_costs_have_completion(
-                        viewer,
-                        subject,
-                        &crate::state::StackChoices::default(),
-                    )
+                    && !self.additional_costs_have_completion(viewer, subject, &choices)
                 {
                     continue;
                 }
@@ -472,10 +471,9 @@ impl MagicEngine {
                         .is_ok_and(|range| range.is_some())
                         .then(Vec::new)
                 } else {
-                    let Some(options) = self.requirements_options_with_static_modifiers(
-                        subject,
-                        &crate::state::StackChoices::default(),
-                    ) else {
+                    let Some(options) =
+                        self.requirements_options_with_static_modifiers(subject, &choices)
+                    else {
                         continue;
                     };
                     options
@@ -499,7 +497,7 @@ impl MagicEngine {
                             self.phyrexian_life_payment_plan(
                                 viewer,
                                 activation,
-                                &crate::state::StackChoices::default(),
+                                &choices,
                                 &[],
                                 &[],
                                 &[],

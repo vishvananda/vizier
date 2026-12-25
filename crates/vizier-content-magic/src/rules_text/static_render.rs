@@ -662,6 +662,9 @@ pub(super) fn render_static_auxiliary(
     if let Ok(modifier) = decode_static_cost_modifier(program) {
         return render_cost_modifier(catalog, modifier);
     }
+    if let Some((class, activations)) = crate::decode_keyword_cost_offer(program) {
+        return Ok(super::spell_cost_offer_render::keyword(class, activations));
+    }
     if let Some(offer) = crate::decode_spell_cost_offer(program) {
         return Ok(super::spell_cost_offer_render::render(offer));
     }

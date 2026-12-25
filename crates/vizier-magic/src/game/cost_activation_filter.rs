@@ -275,7 +275,11 @@ fn opponents(engine: &MagicEngine, one: PlayerId, other: PlayerId) -> bool {
     engine.rules_query().players_are_opponents(one, other)
 }
 
-fn class_holds(engine: &MagicEngine, action: AbilityActivation, class: ActivationClass) -> bool {
+pub(super) fn class_holds(
+    engine: &MagicEngine,
+    action: AbilityActivation,
+    class: ActivationClass,
+) -> bool {
     let Some(ability) =
         engine.effective_activated_ability_definition(action.source, action.ability_ordinal)
     else {
