@@ -338,6 +338,11 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         QueryKind::ObjectSetSize => (&[ValueType::ObjectSet], ValueType::Int, None),
         QueryKind::CounterKindTag => (&[ValueType::CounterKind], ValueType::Int, None),
         QueryKind::PlayerSetSize => (&[ValueType::PlayerSet], ValueType::Int, None),
+        QueryKind::SpellObjectTarget => (
+            &[ValueType::Object],
+            ValueType::ObjectSet,
+            Some(Capability::StateQuery),
+        ),
         QueryKind::StackCopiesOfCards => (
             &[ValueType::ObjectSet],
             ValueType::Int,

@@ -497,3 +497,17 @@ fn a_perpetual_change_reads_the_zone_that_its_filter_names() {
     let text = "Creature cards in your graveyard perpetually get +1/+1.";
     assert_eq!(refusals("Sorcery", text), Vec::<String>::new());
 }
+
+/// The one object that a cast spell targets is read from the spell (rule
+/// 115.1).
+#[test]
+fn the_sole_target_of_a_cast_spell_is_read_from_the_spell() {
+    let copies = "Whenever a player casts an instant or sorcery spell that targets only \
+        this creature, that player copies that spell for each other creature they \
+        control that the spell could target. Each copy targets a different one of \
+        those creatures.";
+    assert_eq!(refusals("Creature", copies), Vec::<String>::new());
+    let control = "Whenever you cast a spell that targets only a single creature, gain \
+        control of that creature until end of turn.";
+    assert_eq!(refusals("Creature", control), Vec::<String>::new());
+}

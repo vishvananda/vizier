@@ -298,6 +298,19 @@ pub fn lower_object(
                 .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object));
             Ok(as_target(scope, observed))
         }
+        ir::ObjectRef::SoleTargetOf(spell)
+            if super::stack_target::names_cast_spell(scope.subject_role, spell) =>
+        {
+            let targets = super::references::sole_target(scope, spell).ok_or_else(|| {
+                lowering.refuse(
+                    "ObjectRef",
+                    object,
+                    NodeCapability::Engine("sole target of another spell"),
+                )
+            })?;
+            let target = sole(scope, targets);
+            Ok(as_target(scope, target))
+        }
         ir::ObjectRef::Primitive { .. }
         | ir::ObjectRef::AbilityHolder
         | ir::ObjectRef::Discarded

@@ -1120,6 +1120,16 @@ fn evaluate_runtime_query(
             registers.insert(out.index, RuntimeValue::Int(count));
             Ok(())
         }
+        (QueryKind::SpellObjectTarget, [spell]) => {
+            let mut targets = queries
+                .spell_object_targets(object_value(registers, spell.index)?)
+                .ok_or(EvaluationError::MissingStateQuery(kind))?;
+            if targets.len() != 1 {
+                targets.clear();
+            }
+            registers.insert(out.index, RuntimeValue::ObjectSet(targets));
+            Ok(())
+        }
         (QueryKind::CounterKindTag, [kind]) => {
             let RuntimeValue::CounterKind(id) = require(registers, kind.index, kind.value_type)?
             else {

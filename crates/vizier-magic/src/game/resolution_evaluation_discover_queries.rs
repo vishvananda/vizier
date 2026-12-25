@@ -527,6 +527,9 @@ impl RuntimeQueries for Queries<'_> {
         self.query
             .object_reference_counter_count(object, counter_kind)
     }
+    fn spell_object_targets(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        self.query.spell_object_targets(object)
+    }
     fn spell_announced_x(&self, object: &ObjectReference) -> Option<i64> {
         self.query.spell_announced_x(object)
     }

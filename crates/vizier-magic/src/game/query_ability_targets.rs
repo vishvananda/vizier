@@ -1121,6 +1121,9 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         self.query.object_counter_kind_count(object)
     }
 
+    fn spell_object_targets(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        RuntimeQueries::spell_object_targets(&self.query, object)
+    }
     fn spell_announced_x(&self, object: &ObjectReference) -> Option<i64> {
         RuntimeQueries::spell_announced_x(&self.query, object)
     }

@@ -451,6 +451,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::PlayersAreOpponents
         | QueryKind::SamePlayer
         | QueryKind::StackCopiesOfCards
+        | QueryKind::SpellObjectTarget
         | QueryKind::TargetIsSnow => Some(CapabilityIr::StateQuery),
         QueryKind::ProposalAffectedIsSource | QueryKind::ProposalDamageAmount => {
             Some(CapabilityIr::DamagePrevention)

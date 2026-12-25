@@ -737,6 +737,11 @@ pub(in crate::game) trait RuntimeQueries {
 
     fn object_mana_value(&self, object: &ObjectReference) -> Option<i64>;
     /// The X announced for the spell, and 0 for another object.
+    /// The objects that a spell or ability on the stack targets, each once.
+    /// `None` is an object that has no announced choices.
+    fn spell_object_targets(&self, _: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        None
+    }
     fn spell_announced_x(&self, _: &ObjectReference) -> Option<i64> {
         None
     }

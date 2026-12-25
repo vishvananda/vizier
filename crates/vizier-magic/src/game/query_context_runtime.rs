@@ -1582,6 +1582,32 @@ impl RuntimeQueries for RulesQuery<'_> {
         self.object_reference_mana_value(self.as_it_last_was(object)?.as_ref())
             .map(crate::state::GameInt::get)
     }
+    fn spell_object_targets(&self, object: &ObjectReference) -> Option<Vec<ObjectReference>> {
+        let state = self.reference_object(self.as_it_last_was(object)?.as_ref())?;
+        let choices = match &state.role {
+            ObjectRole::Spell(spell) => &spell.choices,
+            ObjectRole::StackAbility(ability) => &ability.choices,
+            ObjectRole::Permanent(_)
+            | ObjectRole::ZoneCard
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Emblem { .. } => return None,
+        };
+        let mut objects = Vec::new();
+        for target in choices.targets() {
+            match target {
+                crate::state::TargetRef::Object(object) => {
+                    let object = ObjectReference::Live(*object);
+                    if !objects.contains(&object) {
+                        objects.push(object);
+                    }
+                }
+                crate::state::TargetRef::Player(_) | crate::state::TargetRef::Team(_) => {
+                    return Some(Vec::new());
+                }
+            }
+        }
+        Some(objects)
+    }
     fn spell_announced_x(&self, object: &ObjectReference) -> Option<i64> {
         self.reference_object(object)
             .map(crate::game::kicker_record::cast_x)

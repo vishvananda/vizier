@@ -1701,7 +1701,9 @@ fn same_object(
     if inputs.reads.computed
         && matches!(
             object,
-            ir::ObjectRef::Result { .. } | ir::ObjectRef::Query { .. }
+            ir::ObjectRef::Result { .. }
+                | ir::ObjectRef::Query { .. }
+                | ir::ObjectRef::SoleTargetOf(..)
         )
         && let Some(held) = super::references::held(lowering, scope, object)
     {

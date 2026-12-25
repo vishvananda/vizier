@@ -80,10 +80,31 @@ pub(super) fn held(
         };
         return set.map(|set| Ok(Held::Set(set)));
     }
+    if let ir::ObjectRef::SoleTargetOf(spell) = object {
+        return sole_target(scope, spell).map(|set| Ok(Held::Set(set)));
+    }
     if let ir::ObjectRef::Query { objects, index: 0 } = object {
         return queried(lowering, scope, object, objects);
     }
     super::object_refs::event_object(scope, object).map(|object| Ok(Held::Object(object)))
+}
+
+/// The one object that the spell of this cast trigger targets, as a set that
+/// is empty when a new choice of targets named a player (rule 115.7). `None`
+/// is another spell.
+pub(super) fn sole_target(scope: &mut Scope, spell: &ir::ObjectRef) -> Option<Register> {
+    if !super::stack_target::names_cast_spell(scope.subject_role, spell) {
+        return None;
+    }
+    let spell = super::stack_target::observed_spell(scope);
+    scope.emitter.require(Capability::StateQuery);
+    let out = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::SpellObjectTarget,
+        inputs: vec![spell],
+    });
+    Some(out)
 }
 
 /// "That card": the only member of a set that holds at most one.
