@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.choices51.payment_targets_sacrifice_return_declined";
+case = "Declining Daretti, Rocketeer Engineer's optional artifact sacrifice leaves the targeted card in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cost", "targets", "persistence:choices51-payment-targets-sacrifice-return-declined"];
+covers = ["118.12", "603.3d", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, colorless: 4 };
+  card oracle "0eb1d539-6301-46b0-903e-487eda34253f" as $daretti { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sac_art { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $gy_art { owner = A; zone = graveyard; }
+  card oracle "5963e0ef-e0bc-4611-ad4f-813a4c0eacfb" as $gy_art2 { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b;
+  }
+}
+
+actions {
+  A cast $daretti;
+  A choose for $daretti choice 0 = $gy_art;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cancel decision;
+}

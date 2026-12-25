@@ -111,6 +111,27 @@ fn payment_targets_admit_only_costs_without_a_later_selection() {
     assert!(!admits_targets(&payment));
     payment.cost = crate::ResolutionPaymentCostSpec::AnyAmount;
     assert!(!admits_targets(&payment));
+    payment.cost = crate::ResolutionPaymentCostSpec::AnyLife { optional: false };
+    assert!(!admits_targets(&payment));
+    payment.cost = crate::ResolutionPaymentCostSpec::MoveSelectedPermanents {
+        mandatory: false,
+        destination: crate::AbilityZone::Graveyard,
+        selection: crate::ability_spec::ResolutionPermanentSelectionSpec {
+            permanent_types: vec![crate::PermanentType::Artifact],
+            required_subtypes: vec![],
+            color: None,
+            tapped: None,
+            excluded_keywords: vec![],
+            controller: Some(crate::TriggerPlayer::AbilityController),
+            creator: None,
+            object: None,
+        },
+        quantity_variable: 0,
+        minimum: 1,
+        maximum: 1,
+        exact_source_counter: None,
+    };
+    assert!(admits_targets(&payment));
     payment.cost = crate::ResolutionPaymentCostSpec::DiscardCards { count: 1 };
     assert!(!admits_targets(&payment));
 }

@@ -61,7 +61,10 @@ pub(in crate::oracle_node) fn admits_targets(payment: &crate::ResolutionPaymentS
     use crate::ResolutionPaymentCostSpec as Cost;
     let cost = match &payment.cost {
         Cost::Fixed(cost) => !cost.symbols.is_empty(),
-        Cost::FixedPlayerCounters { .. } | Cost::Life { .. } | Cost::MillCards { .. } => true,
+        Cost::FixedPlayerCounters { .. }
+        | Cost::Life { .. }
+        | Cost::MillCards { .. }
+        | Cost::MoveSelectedPermanents { .. } => true,
         Cost::CostList { .. }
         | Cost::FixedReflexive { .. }
         | Cost::PlayerCounters { .. }
@@ -70,7 +73,6 @@ pub(in crate::oracle_node) fn admits_targets(payment: &crate::ResolutionPaymentS
         | Cost::AnyLife { .. }
         | Cost::DynamicGeneric(_)
         | Cost::SourceCounters { .. }
-        | Cost::MoveSelectedPermanents { .. }
         | Cost::PerSelectedPermanent { .. }
         | Cost::MoveSelectedCards { .. }
         | Cost::PerSourceCounter { .. }
