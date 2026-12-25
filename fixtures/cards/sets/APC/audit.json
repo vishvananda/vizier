@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 125,
-    "unsupported": 18
+    "parsed": 129,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -36,19 +36,9 @@
     {
       "name": "Anavolver",
       "oracle_id": "03a4cbe2-cf35-4c2c-b035-666f994ffd09",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Angelfire Crusader",
@@ -249,19 +239,9 @@
     {
       "name": "Degavolver",
       "oracle_id": "9431c81f-7b71-4c5d-a63c-1b5aba03601b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Desolation Angel",
@@ -803,19 +783,9 @@
     {
       "name": "Necravolver",
       "oracle_id": "639d16ed-daa4-4c8d-8550-5c9a29f4d9fe",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Night // Day",
@@ -953,19 +923,9 @@
     {
       "name": "Rakavolver",
       "oracle_id": "c00adb98-81dc-490f-9e0f-7f8546ef22ce",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Razorfin Hunter",
@@ -1321,62 +1281,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 4,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 4480,
-      "blocked_cards": [
-        {
-          "name": "Anavolver",
-          "oracle_id": "03a4cbe2-cf35-4c2c-b035-666f994ffd09"
-        },
-        {
-          "name": "Degavolver",
-          "oracle_id": "9431c81f-7b71-4c5d-a63c-1b5aba03601b"
-        },
-        {
-          "name": "Emblazoned Golem",
-          "oracle_id": "fbeafc81-1ddb-4b54-8f86-e6afd5f81db8"
-        },
-        {
-          "name": "Necravolver",
-          "oracle_id": "639d16ed-daa4-4c8d-8550-5c9a29f4d9fe"
-        },
-        {
-          "name": "Rakavolver",
-          "oracle_id": "c00adb98-81dc-490f-9e0f-7f8546ef22ce"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Anavolver",
-          "oracle_id": "03a4cbe2-cf35-4c2c-b035-666f994ffd09"
-        },
-        {
-          "name": "Degavolver",
-          "oracle_id": "9431c81f-7b71-4c5d-a63c-1b5aba03601b"
-        },
-        {
-          "name": "Necravolver",
-          "oracle_id": "639d16ed-daa4-4c8d-8550-5c9a29f4d9fe"
-        },
-        {
-          "name": "Rakavolver",
-          "oracle_id": "c00adb98-81dc-490f-9e0f-7f8546ef22ce"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].ability.body.instructions[{number}].operation [engine:mana cost of a target]",
       "semantic_fragments": [
         "ability:activated",
@@ -1406,7 +1310,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::subsetmeets at abilities[{number}].body.instructions[{number}].condition [engine:no search for a subset within limits]",
       "semantic_fragments": [
@@ -1434,7 +1338,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability [engine:a kicker cost of several components]",
       "semantic_fragments": [
@@ -1462,7 +1366,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
       "semantic_fragments": [
@@ -1493,7 +1397,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:library order chosen by another player]",
       "semantic_fragments": [
@@ -1521,7 +1425,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: declaration",
       "semantic_fragments": [
@@ -1549,7 +1453,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::modified at abilities[{number}] [engine:keyword with an added condition]",
       "semantic_fragments": [
@@ -1572,7 +1476,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosentype at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:continuous effect from a type that no resolution chose]",
       "semantic_fragments": [
@@ -1595,7 +1499,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].condition.left [engine:no flip receipt in this program]",
       "semantic_fragments": [
@@ -1618,7 +1522,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.amount.multiply[{number}] [engine:no flip receipt in this program]",
       "semantic_fragments": [
@@ -1641,7 +1545,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.event.others [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -1664,7 +1568,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:no record of the opposite creature of a block pair in this frame]",
       "semantic_fragments": [
@@ -1687,7 +1591,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -1713,7 +1617,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1736,7 +1640,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:land type choice from this list]",
       "semantic_fragments": [
@@ -1762,7 +1666,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
       "semantic_fragments": [
@@ -1788,7 +1692,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]",
       "semantic_fragments": [
@@ -1814,7 +1718,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
@@ -1837,7 +1741,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::flipcoinseries at abilities[{number}].body.instructions[{number}].operation [engine:no series of these coins]",
       "semantic_fragments": [
@@ -1860,7 +1764,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -1883,7 +1787,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spendcoloras at abilities[{number}].body.instructions[{number}].operation [engine:no payment reads this mana spending permission]",
       "semantic_fragments": [
@@ -1906,7 +1810,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::target at abilities[{number}].body.instructions[{number}].operation [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1932,7 +1836,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::producemana at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this mana event]",
       "semantic_fragments": [
@@ -1955,7 +1859,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -1976,6 +1880,29 @@
         {
           "name": "Captain's Maneuver",
           "oracle_id": "a8b93d4d-bb67-4063-ac6d-7775be1b1f10"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 25,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 2,
+      "exceptional_interactions": 0,
+      "score": 80,
+      "blocked_cards": [
+        {
+          "name": "Emblazoned Golem",
+          "oracle_id": "fbeafc81-1ddb-4b54-8f86-e6afd5f81db8"
         }
       ],
       "unlocked_cards": []
@@ -2008,23 +1935,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 11,
-      "score": 12517,
+      "blocked_count": 11,
+      "complete_unlock_count": 7,
+      "score": 8117,
       "blocked_cards": [
-        {
-          "name": "Anavolver",
-          "oracle_id": "03a4cbe2-cf35-4c2c-b035-666f994ffd09",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Dead Ringers",
           "oracle_id": "fb34e487-f7a9-48ad-8f42-00295a80a160",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Degavolver",
-          "oracle_id": "9431c81f-7b71-4c5d-a63c-1b5aba03601b",
           "remaining_blocker_count": 0
         },
         {
@@ -2058,16 +1975,6 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Necravolver",
-          "oracle_id": "639d16ed-daa4-4c8d-8550-5c9a29f4d9fe",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rakavolver",
-          "oracle_id": "c00adb98-81dc-490f-9e0f-7f8546ef22ce",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Squee's Revenge",
           "oracle_id": "3c9f3f26-339e-459e-9847-4e33aafb6f9b",
           "remaining_blocker_count": 1
@@ -2090,16 +1997,8 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Anavolver",
-          "oracle_id": "03a4cbe2-cf35-4c2c-b035-666f994ffd09"
-        },
-        {
           "name": "Dead Ringers",
           "oracle_id": "fb34e487-f7a9-48ad-8f42-00295a80a160"
-        },
-        {
-          "name": "Degavolver",
-          "oracle_id": "9431c81f-7b71-4c5d-a63c-1b5aba03601b"
         },
         {
           "name": "Dwarven Landslide",
@@ -2116,14 +2015,6 @@
         {
           "name": "Illuminate",
           "oracle_id": "f944c245-08ff-41a8-bdfc-7d21a6a63eae"
-        },
-        {
-          "name": "Necravolver",
-          "oracle_id": "639d16ed-daa4-4c8d-8550-5c9a29f4d9fe"
-        },
-        {
-          "name": "Rakavolver",
-          "oracle_id": "c00adb98-81dc-490f-9e0f-7f8546ef22ce"
         },
         {
           "name": "Tahngarth's Glare",

@@ -8,8 +8,8 @@
   },
   "card_count": 180,
   "status_counts": {
-    "parsed": 163,
-    "unsupported": 17
+    "parsed": 164,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -845,28 +845,9 @@
     {
       "name": "Pride of the Clouds",
       "oracle_id": "7d595158-73a8-4ebf-aac5-0b5193cef9b7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Proclamation of Rebirth",
@@ -1961,52 +1942,6 @@
     {
       "rank": 14,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Pride of the Clouds",
-          "oracle_id": "7d595158-73a8-4ebf-aac5-0b5193cef9b7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Pride of the Clouds",
-          "oracle_id": "7d595158-73a8-4ebf-aac5-0b5193cef9b7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::attachedto at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:object that any permanent is attached to]",
       "semantic_fragments": [
         "ability:activated",
@@ -2031,7 +1966,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:kind of the activated abilities of an object]",
       "semantic_fragments": [
@@ -2057,7 +1992,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:whether an object has an activated ability]",
       "semantic_fragments": [
@@ -2083,7 +2018,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby.controllerof [engine:attached permanent of one of several targets or after a step]",
       "semantic_fragments": [
@@ -2109,7 +2044,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:attached permanent as an operand of this test]",
       "semantic_fragments": [
@@ -2132,7 +2067,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2155,7 +2090,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.attachments.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2181,7 +2116,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2207,7 +2142,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2230,7 +2165,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
       "semantic_fragments": [
@@ -2253,7 +2188,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2285,8 +2220,6 @@
       "ability_clauses": [
         "cost at abilities[{number}].ability.ability [engine:a forecast cost beyond mana and the reveal]",
         "eventspec::statewithplayer at abilities[{number}].event [engine:state trigger that captures a player]",
-        "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
-        "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
         "manaproduction::manacostof at abilities[{number}].ability.body.instructions[{number}].operation.mana [engine:mana production of this kind]",
         "objectref::attachedto at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:attached permanent as an operand of this test]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.host [engine:object of an instruction that records no receipt]",
@@ -2300,9 +2233,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 10,
-      "complete_unlock_count": 9,
-      "score": 10014,
+      "blocked_count": 9,
+      "complete_unlock_count": 8,
+      "score": 8912,
       "blocked_cards": [
         {
           "name": "Bronze Bombshell",
@@ -2317,11 +2250,6 @@
         {
           "name": "Odds // Ends",
           "oracle_id": "82922f3a-a444-49cf-b136-f30a3c85f791",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Pride of the Clouds",
-          "oracle_id": "7d595158-73a8-4ebf-aac5-0b5193cef9b7",
           "remaining_blocker_count": 0
         },
         {
@@ -2367,10 +2295,6 @@
         {
           "name": "Odds // Ends",
           "oracle_id": "82922f3a-a444-49cf-b136-f30a3c85f791"
-        },
-        {
-          "name": "Pride of the Clouds",
-          "oracle_id": "7d595158-73a8-4ebf-aac5-0b5193cef9b7"
         },
         {
           "name": "Rain of Gore",

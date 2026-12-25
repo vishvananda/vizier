@@ -8,8 +8,8 @@
   },
   "card_count": 195,
   "status_counts": {
-    "parsed": 185,
-    "unsupported": 10
+    "parsed": 186,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -851,19 +851,9 @@
     {
       "name": "Novel Nunchaku",
       "oracle_id": "6d819742-3d02-4d60-9b10-82caa49a9d49",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:reflexive performed result]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Null Group Biological Assets",
@@ -1629,34 +1619,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:reflexive performed result]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Novel Nunchaku",
-          "oracle_id": "6d819742-3d02-4d60-9b10-82caa49a9d49"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Novel Nunchaku",
-          "oracle_id": "6d819742-3d02-4d60-9b10-82caa49a9d49"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
         "ability:activated"
@@ -1683,7 +1645,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
       "semantic_fragments": [
@@ -1711,7 +1673,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::objects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]",
       "semantic_fragments": [
@@ -1739,7 +1701,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability.levels[{number}].abilities[{number}].changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
       "semantic_fragments": [
@@ -1762,7 +1724,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].intervening_if.filter [engine:mana cost or mana spent]",
       "semantic_fragments": [
@@ -1785,7 +1747,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -1808,7 +1770,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -1834,7 +1796,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1857,7 +1819,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -1880,7 +1842,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search outside the game]",
       "semantic_fragments": [
@@ -1903,7 +1865,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -1926,7 +1888,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.levels[{number}].abilities[{number}].changes[{number}] [engine:keyword cost that a permission gives to other cards]",
       "semantic_fragments": [
@@ -1962,7 +1924,6 @@
         "objectfilter::state at abilities[{number}].intervening_if.filter [engine:mana cost or mana spent]",
         "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::reflexivetrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:reflexive performed result]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::search at abilities[{number}].body.instructions[{number}].operation [engine:search outside the game]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
@@ -1973,9 +1934,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 9,
-      "complete_unlock_count": 8,
-      "score": 8914,
+      "blocked_count": 8,
+      "complete_unlock_count": 7,
+      "score": 7813,
       "blocked_cards": [
         {
           "name": "Koya, Death from Above",
@@ -1990,11 +1951,6 @@
         {
           "name": "Ninja Teen",
           "oracle_id": "2c5044ff-a303-4276-8e23-7caac30a275b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Novel Nunchaku",
-          "oracle_id": "6d819742-3d02-4d60-9b10-82caa49a9d49",
           "remaining_blocker_count": 0
         },
         {
@@ -2035,10 +1991,6 @@
         {
           "name": "Ninja Teen",
           "oracle_id": "2c5044ff-a303-4276-8e23-7caac30a275b"
-        },
-        {
-          "name": "Novel Nunchaku",
-          "oracle_id": "6d819742-3d02-4d60-9b10-82caa49a9d49"
         },
         {
           "name": "Party Dude",

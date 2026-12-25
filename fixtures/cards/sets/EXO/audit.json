@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 131,
-    "unsupported": 12
+    "parsed": 133,
+    "unsupported": 10
   },
   "cards": [
     {
@@ -182,19 +182,9 @@
     {
       "name": "Dauthi Warlord",
       "oracle_id": "42bb6537-fa54-43b7-84f2-dea41adc35fd",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::countobjects at abilities[{number}].changes.characteristic [engine:a static value cannot read this while layers apply]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Death's Duet",
@@ -470,19 +460,9 @@
     {
       "name": "Manabond",
       "oracle_id": "482006a0-bb2a-4533-891b-2195da5e0f01",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Maniacal Rage",
@@ -1289,34 +1269,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::countobjects at abilities[{number}].changes.characteristic [engine:a static value cannot read this while layers apply]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Dauthi Warlord",
-          "oracle_id": "42bb6537-fa54-43b7-84f2-dea41adc35fd"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Dauthi Warlord",
-          "oracle_id": "42bb6537-fa54-43b7-84f2-dea41adc35fd"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:a decision inside a loop over objects]",
       "semantic_fragments": [
         "ability:activated"
@@ -1343,7 +1295,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
       "semantic_fragments": [
@@ -1374,35 +1326,7 @@
       ]
     },
     {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Manabond",
-          "oracle_id": "482006a0-bb2a-4533-891b-2195da5e0f01"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Manabond",
-          "oracle_id": "482006a0-bb2a-4533-891b-2195da5e0f01"
-        }
-      ]
-    },
-    {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
       "semantic_fragments": [
@@ -1430,7 +1354,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change reads which keyword cost a spell is cast with]",
       "semantic_fragments": [
@@ -1458,7 +1382,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::repeatedcostsunpaid at abilities[{number}].body.instructions[{number}].amount [engine:unpaid repetitions of a cost]",
       "semantic_fragments": [
@@ -1481,7 +1405,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1507,7 +1431,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playerspayrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
       "semantic_fragments": [
@@ -1530,7 +1454,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
       "semantic_fragments": [
@@ -1568,25 +1492,18 @@
         "ability::conditional at abilities[{number}] [engine:guarded land prohibition]",
         "costpart::playeraction at abilities[{number}].cost.parts[{number}] [engine:a cost part that a player performs]",
         "duration::untilpaid at abilities[{number}].body.instructions[{number}].operation [engine:end payment other than one colored mana]",
-        "expr::countobjects at abilities[{number}].changes.characteristic [engine:a static value cannot read this while layers apply]",
         "expr::repeatedcostsunpaid at abilities[{number}].body.instructions[{number}].amount [engine:unpaid repetitions of a cost]",
         "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:a decision inside a loop over objects]",
-        "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
         "operation::playerspayrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
         "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change reads which keyword cost a spell is cast with]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 9,
-      "score": 9910,
+      "blocked_count": 7,
+      "complete_unlock_count": 7,
+      "score": 7708,
       "blocked_cards": [
-        {
-          "name": "Dauthi Warlord",
-          "oracle_id": "42bb6537-fa54-43b7-84f2-dea41adc35fd",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Fade Away",
           "oracle_id": "f92c2d47-f2f7-43d9-acf3-0145bad1977d",
@@ -1600,11 +1517,6 @@
         {
           "name": "Limited Resources",
           "oracle_id": "5b287dcc-f853-4df1-8ddf-5b8b2adc2873",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Manabond",
-          "oracle_id": "482006a0-bb2a-4533-891b-2195da5e0f01",
           "remaining_blocker_count": 0
         },
         {
@@ -1630,10 +1542,6 @@
       ],
       "unlocked_cards": [
         {
-          "name": "Dauthi Warlord",
-          "oracle_id": "42bb6537-fa54-43b7-84f2-dea41adc35fd"
-        },
-        {
           "name": "Fade Away",
           "oracle_id": "f92c2d47-f2f7-43d9-acf3-0145bad1977d"
         },
@@ -1644,10 +1552,6 @@
         {
           "name": "Limited Resources",
           "oracle_id": "5b287dcc-f853-4df1-8ddf-5b8b2adc2873"
-        },
-        {
-          "name": "Manabond",
-          "oracle_id": "482006a0-bb2a-4533-891b-2195da5e0f01"
         },
         {
           "name": "Memory Crystal",

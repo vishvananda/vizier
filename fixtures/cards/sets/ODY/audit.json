@@ -2487,15 +2487,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::move at abilities[{number}].body.instructions[{number}].instructions[{number}].then.instructions[{number}].operation [engine:payment possibility of this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -2879,6 +2870,34 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].instructions[{number}].condition [engine:facts of a tested object that no register holds]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Tainted Pact",
+          "oracle_id": "1a85ba2b-ae10-4917-954a-7709b75a9740"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Tainted Pact",
+          "oracle_id": "1a85ba2b-ae10-4917-954a-7709b75a9740"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if.anyof[{number}] [engine:last known control]",
       "semantic_fragments": [
         "ability:activated"
@@ -2905,7 +2924,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::symbolsof at abilities[{number}].ability.body.instructions[{number}].operation.mana [engine:mana production of this kind]",
       "semantic_fragments": [
@@ -2933,7 +2952,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].condition.filter [engine:card of a cost, a move or a linked exile as a filter operand]",
       "semantic_fragments": [
@@ -2966,7 +2985,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no created replacement of damage with this change]",
       "semantic_fragments": [
@@ -3001,7 +3020,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::discardallbut at abilities[{number}].body.instructions[{number}] [engine:second joint choice]",
       "semantic_fragments": [
@@ -3034,7 +3053,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change reads which keyword cost a spell is cast with]",
       "semantic_fragments": [
@@ -3062,7 +3081,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:no body run as damage is replaced]",
       "semantic_fragments": [
@@ -3095,7 +3114,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:counter payment within a sequence]",
       "semantic_fragments": [
@@ -3123,7 +3142,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:new targets within a sequence]",
       "semantic_fragments": [
@@ -3154,7 +3173,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger of two captured objects]",
       "semantic_fragments": [
@@ -3182,7 +3201,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::objects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantkeyword.protection.each[{number}] [engine:protection from one kind of source object]",
       "semantic_fragments": [
@@ -3210,7 +3229,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:a value that the caster chooses as a casting cost]",
       "semantic_fragments": [
@@ -3231,29 +3250,6 @@
         {
           "name": "Liquid Fire",
           "oracle_id": "867d603d-3aa4-4160-9112-a18f795f3d53"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].instructions[{number}].condition [engine:facts of a tested object that no register holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tainted Pact",
-          "oracle_id": "1a85ba2b-ae10-4917-954a-7709b75a9740"
         }
       ],
       "unlocked_cards": []
@@ -3744,29 +3740,6 @@
     {
       "rank": 37,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::move at abilities[{number}].body.instructions[{number}].instructions[{number}].then.instructions[{number}].operation [engine:payment possibility of this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tainted Pact",
-          "oracle_id": "1a85ba2b-ae10-4917-954a-7709b75a9740"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 38,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
       "semantic_fragments": [
         "ability:activated"
@@ -3814,7 +3787,6 @@
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.countobjects [engine:record of the objects that this instruction changed]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}].countobjects [engine:record of the objects that this instruction changed]",
         "operation::exchange at abilities[{number}].ability.body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
-        "operation::move at abilities[{number}].body.instructions[{number}].instructions[{number}].then.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::payrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
         "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change reads which keyword cost a spell is cast with]",
         "program at abilities[{number}].body [engine:counter payment within a sequence]",
@@ -3825,7 +3797,7 @@
       "provisional_route": "B",
       "blocked_count": 18,
       "complete_unlock_count": 13,
-      "score": 14825,
+      "score": 14824,
       "blocked_cards": [
         {
           "name": "Aura Graft",

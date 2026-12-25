@@ -8,31 +8,16 @@
   },
   "card_count": 140,
   "status_counts": {
-    "parsed": 130,
-    "unsupported": 10
+    "parsed": 131,
+    "unsupported": 9
   },
   "cards": [
     {
       "name": "Abundance",
       "oracle_id": "eccc9a54-2b56-4a02-9926-258d5b2e25fb",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:draw",
-            "proposal:draw"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::Draw",
-            "ProposalKind::Draw"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Abzan Falconer",
@@ -1303,39 +1288,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:draw",
-        "proposal:draw"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Abundance",
-          "oracle_id": "eccc9a54-2b56-4a02-9926-258d5b2e25fb"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Abundance",
-          "oracle_id": "eccc9a54-2b56-4a02-9926-258d5b2e25fb"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
       "semantic_fragments": [
         "ability:activated"
@@ -1357,7 +1309,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -1380,7 +1332,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1406,7 +1358,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1429,7 +1381,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -1452,7 +1404,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -1606,37 +1558,6 @@
         {
           "name": "Elite Scaleguard",
           "oracle_id": "b90af42d-edb6-4654-b7dc-10f0f272c883"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:draw"
-      ],
-      "ability_clauses": [
-        "instruction::effect at abilities[{number}] [engine:no program in place of a draw but draws, life loss, source counters and a win]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::Draw",
-        "ProposalKind::Draw"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Abundance",
-          "oracle_id": "eccc9a54-2b56-4a02-9926-258d5b2e25fb",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Abundance",
-          "oracle_id": "eccc9a54-2b56-4a02-9926-258d5b2e25fb"
         }
       ]
     }

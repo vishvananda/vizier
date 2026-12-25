@@ -8,8 +8,8 @@
   },
   "card_count": 819,
   "status_counts": {
-    "parsed": 796,
-    "unsupported": 23
+    "parsed": 798,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -219,19 +219,9 @@
     {
       "name": "Anointer of Valor",
       "oracle_id": "e4f880f5-0639-4acb-a099-e48f5707f0db",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:the permanent of the event beside the other inputs of a program]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Apothecary Geist",
@@ -4577,19 +4567,9 @@
     {
       "name": "Scrounging Bandar",
       "oracle_id": "8e1eff5a-77e8-4ea2-96b8-547504f83b45",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Seafloor Oracle",
@@ -6342,34 +6322,6 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Scrounging Bandar",
-          "oracle_id": "8e1eff5a-77e8-4ea2-96b8-547504f83b45"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Scrounging Bandar",
-          "oracle_id": "8e1eff5a-77e8-4ea2-96b8-547504f83b45"
-        }
-      ]
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no procedure that restarts the game]",
       "semantic_fragments": [
         "ability:activated"
@@ -6396,7 +6348,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
       "semantic_fragments": [
@@ -6424,7 +6376,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",
       "semantic_fragments": [
@@ -6452,7 +6404,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -6480,35 +6432,7 @@
       ]
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:the permanent of the event beside the other inputs of a program]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Anointer of Valor",
-          "oracle_id": "e4f880f5-0639-4acb-a099-e48f5707f0db"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Anointer of Valor",
-          "oracle_id": "e4f880f5-0639-4acb-a099-e48f5707f0db"
-        }
-      ]
-    },
-    {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::target at abilities[{number}].body.instructions[{number}].operation.recipients [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -6539,7 +6463,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of scrying]",
       "semantic_fragments": [
@@ -6567,7 +6491,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].ability.ability.body.instructions[{number}].condition [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -6590,7 +6514,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::asmanyascan at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
       "semantic_fragments": [
@@ -6613,7 +6537,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::becomestarget at abilities[{number}].ability.event.by [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
@@ -6639,7 +6563,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power [engine:object named by a query that no capture keeps]",
       "semantic_fragments": [
@@ -6662,7 +6586,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -6685,7 +6609,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -6708,7 +6632,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -6731,7 +6655,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyonstack at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -6754,7 +6678,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamage at abilities[{number}].body.instructions[{number}].operation [engine:a damage rider other than excess to a player]",
       "semantic_fragments": [
@@ -6782,7 +6706,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation [engine:damage from sources that can have left the battlefield]",
       "semantic_fragments": [
@@ -6810,7 +6734,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -6855,30 +6779,23 @@
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "operation::copyonstack at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
-        "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
         "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no procedure that restarts the game]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
         "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",
         "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
-        "program at abilities[{number}] [engine:the permanent of the event beside the other inputs of a program]",
         "replacementevent::player at abilities[{number}] [engine:no replacement of scrying]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 19,
-      "complete_unlock_count": 18,
-      "score": 19923,
+      "blocked_count": 17,
+      "complete_unlock_count": 16,
+      "score": 17721,
       "blocked_cards": [
         {
           "name": "Agrus Kos, Eternal Soldier",
           "oracle_id": "3d19823a-dbb8-4384-81f4-5c6818b7f46d",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Anointer of Valor",
-          "oracle_id": "e4f880f5-0639-4acb-a099-e48f5707f0db",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Crawling Sensation",
@@ -6936,11 +6853,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Scrounging Bandar",
-          "oracle_id": "8e1eff5a-77e8-4ea2-96b8-547504f83b45",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Trove of Temptation",
           "oracle_id": "f624c0f1-1c09-4b7a-b140-11329f27e3c7",
           "remaining_blocker_count": 0
@@ -6967,10 +6879,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Anointer of Valor",
-          "oracle_id": "e4f880f5-0639-4acb-a099-e48f5707f0db"
-        },
         {
           "name": "Crawling Sensation",
           "oracle_id": "98441834-7da0-4d9f-88a4-a342a9b2a4c3"
@@ -7014,10 +6922,6 @@
         {
           "name": "Runadi, Behemoth Caller",
           "oracle_id": "95dc1f55-9dad-4a35-ac5e-abc53d442ffb"
-        },
-        {
-          "name": "Scrounging Bandar",
-          "oracle_id": "8e1eff5a-77e8-4ea2-96b8-547504f83b45"
         },
         {
           "name": "Trove of Temptation",

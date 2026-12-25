@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 133,
-    "unsupported": 10
+    "parsed": 134,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -742,28 +742,9 @@
     {
       "name": "Radiant, Archangel",
       "oracle_id": "859cbe11-e1e6-4309-94da-8725db1b3fc2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rancor",
@@ -1366,52 +1347,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Radiant, Archangel",
-          "oracle_id": "859cbe11-e1e6-4309-94da-8725db1b3fc2"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Radiant, Archangel",
-          "oracle_id": "859cbe11-e1e6-4309-94da-8725db1b3fc2"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
         "ability:activated"
@@ -1433,7 +1368,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:every player's hidden cards in one selection]",
       "semantic_fragments": [
@@ -1464,8 +1399,6 @@
       ],
       "ability_clauses": [
         "ability::players at abilities[{number}] [engine:ignoring a restriction that is not on the attached permanent]",
-        "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
-        "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.amount [engine:no record of the activation cost object after its payment]",
         "objectfilter::cast at abilities[{number}].event.object.objects [engine:counter spell event observer]",
         "objectref::blockpair at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
@@ -1477,9 +1410,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 9,
-      "score": 9911,
+      "blocked_count": 8,
+      "complete_unlock_count": 8,
+      "score": 8809,
       "blocked_cards": [
         {
           "name": "Damping Engine",
@@ -1509,11 +1442,6 @@
         {
           "name": "Pyromancy",
           "oracle_id": "71a176ce-cbe7-4cec-a2ca-58abf59ad964",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Radiant, Archangel",
-          "oracle_id": "859cbe11-e1e6-4309-94da-8725db1b3fc2",
           "remaining_blocker_count": 0
         },
         {
@@ -1551,10 +1479,6 @@
         {
           "name": "Pyromancy",
           "oracle_id": "71a176ce-cbe7-4cec-a2ca-58abf59ad964"
-        },
-        {
-          "name": "Radiant, Archangel",
-          "oracle_id": "859cbe11-e1e6-4309-94da-8725db1b3fc2"
         },
         {
           "name": "Slow Motion",

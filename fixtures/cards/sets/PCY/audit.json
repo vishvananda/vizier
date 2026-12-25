@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 127,
-    "unsupported": 16
+    "parsed": 128,
+    "unsupported": 15
   },
   "cards": [
     {
@@ -163,7 +163,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].otherwise.instructions[{number}].operation.actor [engine:game win after an effect]",
+          "ability_clause": "playerref::extreme at abilities[{number}].body.instructions[{number}].then.instructions[{number}].otherwise.instructions[{number}].operation.actor.one [engine:selector of the one player with the most of a number]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -656,24 +656,9 @@
     {
       "name": "Mungha Wurm",
       "oracle_id": "fe6ff20b-5e4d-44d5-b011-c6e512169294",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::untaplimit at abilities[{number}].changes[{number}] [engine:untap limit of these permanents]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:untap",
-            "proposal:tap-state"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Nakaya Shade",
@@ -1439,39 +1424,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::untaplimit at abilities[{number}].changes[{number}] [engine:untap limit of these permanents]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:untap",
-        "proposal:tap-state"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mungha Wurm",
-          "oracle_id": "fe6ff20b-5e4d-44d5-b011-c6e512169294"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mungha Wurm",
-          "oracle_id": "fe6ff20b-5e4d-44d5-b011-c6e512169294"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].ability.affected.objects.zone.filter.controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
         "ability:activated"
@@ -1498,7 +1450,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
       "semantic_fragments": [
@@ -1526,7 +1478,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatcost at abilities[{number}].ability.changes[{number}].rule [engine:counted, nonmana or described combat cost]",
       "semantic_fragments": [
@@ -1554,7 +1506,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
       "semantic_fragments": [
@@ -1588,7 +1540,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:a mana ability that a payment cannot activate]",
       "semantic_fragments": [
@@ -1611,7 +1563,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::amount at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.mana [engine:a mana color choice beside another effect]",
       "semantic_fragments": [
@@ -1634,7 +1586,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::chooseobjects at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation [engine:no damage source choice with these operands]",
       "semantic_fragments": [
@@ -1664,7 +1616,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:protection from the source's chosen color in this position]",
       "semantic_fragments": [
@@ -1690,7 +1642,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no choice of a protection quality]",
       "semantic_fragments": [
@@ -1713,7 +1665,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].then.instructions[{number}].then.instructions[{number}].operation [engine:no action that ends the game as a draw]",
       "semantic_fragments": [
@@ -1741,9 +1693,9 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].otherwise.instructions[{number}].operation.actor [engine:game win after an effect]",
+      "normalized_template": "playerref::extreme at abilities[{number}].body.instructions[{number}].then.instructions[{number}].otherwise.instructions[{number}].operation.actor.one [engine:selector of the one player with the most of a number]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1764,7 +1716,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::damage at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.event [engine:no stored prevention for these sources and recipients]",
       "semantic_fragments": [
@@ -1808,8 +1760,8 @@
         "operand::ability at abilities[{number}].body.instructions[{number}].operation.changes[{number}].losesability [engine:removal of an ability that no keyword names]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no choice of a protection quality]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no reorder of a graveyard]",
+        "playerref::extreme at abilities[{number}].body.instructions[{number}].then.instructions[{number}].otherwise.instructions[{number}].operation.actor.one [engine:selector of the one player with the most of a number]",
         "playerset::matching at abilities[{number}].ability.affected.objects.zone.filter.controlledby [engine:object predicate for this set of controllers]",
-        "playerset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].otherwise.instructions[{number}].operation.actor [engine:game win after an effect]",
         "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
         "rulechange::combatcost at abilities[{number}].ability.changes[{number}].rule [engine:counted, nonmana or described combat cost]"
       ],
@@ -1992,37 +1944,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "action:untap"
-      ],
-      "ability_clauses": [
-        "playerrule::untaplimit at abilities[{number}].changes[{number}] [engine:untap limit of these permanents]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Mungha Wurm",
-          "oracle_id": "fe6ff20b-5e4d-44d5-b011-c6e512169294",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mungha Wurm",
-          "oracle_id": "fe6ff20b-5e4d-44d5-b011-c6e512169294"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "proposal:tap-state",
         "proposal:zone-move"
       ],
@@ -2053,7 +1974,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:damage",
@@ -2081,7 +2002,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:draw"

@@ -157,10 +157,10 @@
       "provisional_route": "B",
       "blockers": [
         {
-          "gap_kind": "unsupported_keyword",
-          "ability_clause": "offering",
+          "gap_kind": "unsupported_syntax",
+          "ability_clause": "playerset::opponentsof at abilities[{number}].affected.objects.zone.filter [engine:a filter atom for an attack on one of several players]",
           "semantic_fragments": [
-            "keyword:offering"
+            "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -1421,34 +1421,6 @@
   "ranked_gaps": [
     {
       "rank": 1,
-      "gap_kind": "unsupported_keyword",
-      "normalized_template": "offering",
-      "semantic_fragments": [
-        "keyword:offering"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 3,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1115,
-      "blocked_cards": [
-        {
-          "name": "Blast-Furnace Hellkite",
-          "oracle_id": "c13079d5-6749-43e5-a8ee-ef3af31ff679"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Blast-Furnace Hellkite",
-          "oracle_id": "c13079d5-6749-43e5-a8ee-ef3af31ff679"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::manacostof at abilities[{number}].ability.changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
       "semantic_fragments": [
@@ -1476,7 +1448,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -1504,7 +1476,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::anyof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -1532,7 +1504,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1560,7 +1532,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].one [engine:new object that a cost payment made]",
       "semantic_fragments": [
@@ -1588,7 +1560,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects.union[{number}] [engine:action on objects as they last existed]",
       "semantic_fragments": [
@@ -1616,7 +1588,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -1644,7 +1616,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
       "semantic_fragments": [
@@ -1672,7 +1644,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:no play permission reads this filter]",
       "semantic_fragments": [
@@ -1700,7 +1672,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -1733,7 +1705,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -1757,6 +1729,34 @@
         {
           "name": "Steel Hellkite",
           "oracle_id": "6e64f1e0-ddd6-4ee7-8797-086e234b02e8"
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerset::opponentsof at abilities[{number}].affected.objects.zone.filter [engine:a filter atom for an attack on one of several players]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Blast-Furnace Hellkite",
+          "oracle_id": "c13079d5-6749-43e5-a8ee-ef3af31ff679"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Blast-Furnace Hellkite",
+          "oracle_id": "c13079d5-6749-43e5-a8ee-ef3af31ff679"
         }
       ]
     },
@@ -1901,18 +1901,24 @@
         "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:no play permission reads this filter]",
         "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
+        "playerset::opponentsof at abilities[{number}].affected.objects.zone.filter [engine:a filter atom for an attack on one of several players]",
         "rulechange::requirecombat at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.changes [engine:attack requirement with these defenders for a duration]",
         "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 13,
-      "complete_unlock_count": 13,
-      "score": 14315,
+      "blocked_count": 14,
+      "complete_unlock_count": 14,
+      "score": 15416,
       "blocked_cards": [
         {
           "name": "Ashnod the Uncaring",
           "oracle_id": "dcd5ab1b-adc5-486e-a1e0-636af6ee9470",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Blast-Furnace Hellkite",
+          "oracle_id": "c13079d5-6749-43e5-a8ee-ef3af31ff679",
           "remaining_blocker_count": 0
         },
         {
@@ -1980,6 +1986,10 @@
         {
           "name": "Ashnod the Uncaring",
           "oracle_id": "dcd5ab1b-adc5-486e-a1e0-636af6ee9470"
+        },
+        {
+          "name": "Blast-Furnace Hellkite",
+          "oracle_id": "c13079d5-6749-43e5-a8ee-ef3af31ff679"
         },
         {
           "name": "Chaos Warp",
@@ -2059,33 +2069,6 @@
         {
           "name": "Expressive Iteration",
           "oracle_id": "c7aecca5-2f67-4245-ab2d-e723d8b23a67"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "keyword:offering"
-      ],
-      "ability_clauses": [
-        "offering"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Blast-Furnace Hellkite",
-          "oracle_id": "c13079d5-6749-43e5-a8ee-ef3af31ff679",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Blast-Furnace Hellkite",
-          "oracle_id": "c13079d5-6749-43e5-a8ee-ef3af31ff679"
         }
       ]
     }

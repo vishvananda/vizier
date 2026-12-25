@@ -2204,7 +2204,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].intervening_if.left.countobjects [engine:objects of a grouped event]",
+          "ability_clause": "ability::triggered at abilities[{number}] [engine:objects of a grouped event]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2430,6 +2430,34 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::triggered at abilities[{number}] [engine:objects of a grouped event]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Twilight Diviner",
+          "oracle_id": "05d7222b-cc08-4f1f-8e35-6058599572ba"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Twilight Diviner",
+          "oracle_id": "05d7222b-cc08-4f1f-8e35-6058599572ba"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "change::colorofmana at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:color of the mana that an ability produced]",
       "semantic_fragments": [
         "ability:activated"
@@ -2456,7 +2484,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].condition [engine:a static guard cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2484,7 +2512,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability [engine:a behold cost of more than one object]",
       "semantic_fragments": [
@@ -2512,7 +2540,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::playeraction at abilities[{number}] [engine:a choice made as a part of an optional additional cost]",
       "semantic_fragments": [
@@ -2541,7 +2569,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].body.instructions[{number}][{number}].operation [engine:a counter removal of a kind the payer chooses]",
       "semantic_fragments": [
@@ -2572,7 +2600,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.cost [engine:fact that a graveyard card does not hold]",
       "semantic_fragments": [
@@ -2600,7 +2628,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].affected.objects.zone.filter [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -2628,7 +2656,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -2652,34 +2680,6 @@
         {
           "name": "Winnowing",
           "oracle_id": "8b834f83-951b-4b5c-b9f1-3d860baa3c0e"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].intervening_if.left.countobjects [engine:objects of a grouped event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Twilight Diviner",
-          "oracle_id": "05d7222b-cc08-4f1f-8e35-6058599572ba"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Twilight Diviner",
-          "oracle_id": "05d7222b-cc08-4f1f-8e35-6058599572ba"
         }
       ]
     },
@@ -3414,6 +3414,7 @@
       ],
       "ability_clauses": [
         "ability::activated at abilities[{number}] [engine:mana ability body]",
+        "ability::triggered at abilities[{number}] [engine:objects of a grouped event]",
         "change::colorofmana at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:color of the mana that an ability produced]",
         "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
         "condition::objectmatches at abilities[{number}].condition [engine:a static guard cannot read this while layers apply]",
@@ -3428,7 +3429,6 @@
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].affected.objects.zone.filter [engine:choice that no single entry choice of the face makes]",
         "objectfilter::condition at abilities[{number}].ability.body.instructions[{number}].operation.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:record of an earlier object]",
-        "objectset::matching at abilities[{number}].intervening_if.left.countobjects [engine:objects of a grouped event]",
         "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
