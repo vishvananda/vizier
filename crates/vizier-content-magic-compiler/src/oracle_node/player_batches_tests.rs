@@ -84,16 +84,20 @@ fn a_lone_creation_for_all_players_needs_no_batch() {
     assert!(!batched(&program, ProposalKind::CreateToken), "{program:?}");
 }
 
-/// The copy owner creates for one player only.
+/// A multi-player token copy beside other effects lowers through `ForEach`.
 #[test]
-fn a_token_copy_for_all_players_among_effects_is_refused() {
-    let found = super::tests::audit(
+fn a_token_copy_for_all_players_among_effects_lowers() {
+    let program = operations(
         "Sorcery",
         "Each player creates a token that's a copy of target creature. Draw a card.",
     );
     assert!(
-        found.iter().any(|ability| !ability.refusals.is_empty()),
-        "{found:?}"
+        proposes(&program, ProposalKind::CreateTokenCopy),
+        "{program:?}"
+    );
+    assert!(
+        !batched(&program, ProposalKind::CreateTokenCopy),
+        "{program:?}"
     );
 }
 

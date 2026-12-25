@@ -108,7 +108,7 @@ fn battlefield_entry_predicates_and_changes_refuse_unrepresentable_operands() {
             refused.push(edit);
         }
     }
-    assert_eq!(refused, [1, 3, 5]);
+    assert_eq!(refused, [1, 5]);
 }
 
 /// The closed restrictions hold only permanent types. Any other card type is

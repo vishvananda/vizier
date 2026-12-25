@@ -149,7 +149,7 @@ fn bounded_number_choice_lowers_for_filters_and_sacrifice() {
     }
     let refused = audit(
         "Sorcery",
-        "Choose a number. Destroy all artifacts and creatures with mana value equal to that number.",
+        "Choose a number. Destroy all artifacts and creatures with mana value equal to that number. Then target player reveals their hand and discards all nonland cards with mana value equal to the number.",
     );
     assert!(
         refused

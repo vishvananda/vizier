@@ -394,10 +394,17 @@ fn a_union_of_optional_targets_moves_each_of_them() {
         "All Sliver creatures get +1/+1 for each other Sliver on the battlefield.",
     )
     .unwrap();
-    // A static amount has no operand for the object that it changes.
-    let refused = operations(
+    // Shared creature types per affected creature now lower through
+    // CharacteristicCount::OtherCreaturesSharingCreatureType.
+    operations(
         "Artifact",
         "Each creature gets +1/+1 for each other creature on the battlefield that shares at least one creature type with it.",
+    )
+    .unwrap();
+    // An unrepresented per-affected-creature count still refuses.
+    let refused = operations(
+        "Legendary Creature — Minotaur Warrior",
+        "Each creature you control gets +1/+0 for each time it has attacked this turn.",
     )
     .unwrap_err();
     assert!(

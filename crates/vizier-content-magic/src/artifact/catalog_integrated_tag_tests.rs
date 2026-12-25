@@ -410,7 +410,19 @@ fn integrated_squad_and_vivid_tags_preserve_existing_meanings() {
         CharacteristicCount::from_runtime_tag(53),
         Some(CharacteristicCount::AllGraveyardCardTypes)
     );
-    assert_eq!(CharacteristicCount::from_runtime_tag(58), None);
+    assert_eq!(
+        CharacteristicCount::from_runtime_tag(58),
+        Some(CharacteristicCount::OtherCreaturesSharingCreatureType)
+    );
+    assert_eq!(
+        CharacteristicCount::from_runtime_tag(59),
+        Some(CharacteristicCount::OtherControlledCreaturesSharingName)
+    );
+    assert_eq!(
+        CharacteristicCount::from_runtime_tag(60),
+        Some(CharacteristicCount::AttachedEquipment)
+    );
+    assert_eq!(CharacteristicCount::from_runtime_tag(61), None);
 }
 
 #[test]
@@ -482,11 +494,17 @@ fn merged_attachment_tags_preserve_count_subtype_and_capture_meanings() {
             54,
         ),
         (CharacteristicCount::SourceControllerHandSize, 55),
+        (CharacteristicCount::OtherCreaturesSharingCreatureType, 58),
+        (
+            CharacteristicCount::OtherControlledCreaturesSharingName,
+            59,
+        ),
+        (CharacteristicCount::AttachedEquipment, 60),
     ] {
         assert_eq!(count.runtime_tag(), tag);
         assert_eq!(CharacteristicCount::from_runtime_tag(tag), Some(count));
     }
-    assert_eq!(CharacteristicCount::from_runtime_tag(58), None);
+    assert_eq!(CharacteristicCount::from_runtime_tag(61), None);
     for (name, tag) in [
         ("Spirit", 16),
         ("Dragon", 17),

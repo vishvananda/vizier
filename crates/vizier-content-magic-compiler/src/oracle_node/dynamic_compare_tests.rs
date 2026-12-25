@@ -200,6 +200,15 @@ fn other_frames_refuse_a_computed_bound() {
         "{:?}",
         target.predicate
     );
+    // Static attack restrictions now lower counted bounds.
+    assert!(
+        compiled(
+            "Enchantment",
+            "{2}{W}",
+            "Creatures with power greater than the number of cards in your hand can't attack.",
+        )
+        .is_some()
+    );
     for (type_line, cost, text) in [
         // Such a program has no candidate, so it cannot read the graveyard of
         // the candidate's controller.
@@ -207,12 +216,6 @@ fn other_frames_refuse_a_computed_bound() {
             "Instant",
             "{1}{B}",
             "Destroy target creature with mana value less than or equal to the number of cards in its controller's graveyard.",
-        ),
-        // A static selector computes nothing.
-        (
-            "Enchantment",
-            "{2}{W}",
-            "Creatures with power greater than the number of cards in your hand can't attack.",
         ),
         // A trigger subject is tested as the event happens.
         (

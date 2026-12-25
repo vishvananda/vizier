@@ -34,20 +34,24 @@ fn copy(type_line: &str, text: &str) -> (usize, Vec<CopyChange>) {
             } = operation
             {
                 Some(inputs.len())
+            } else if let Operation::ForEach { operations, .. } = operation {
+                operations.iter().find_map(|inner| {
+                    if let Operation::ProposeEvent {
+                        kind: ProposalKind::CreateTokenCopy,
+                        inputs,
+                    } = inner
+                    {
+                        Some(inputs.len())
+                    } else {
+                        None
+                    }
+                })
             } else {
                 None
             }
         })
         .unwrap_or_else(|| panic!("{text}: no copy proposal"));
     (inputs, body.tokens[0].copy_changes.clone())
-}
-
-fn refused(type_line: &str, text: &str) {
-    let audits = audit(type_line, text);
-    assert!(
-        audits.iter().any(|ability| !ability.refusals.is_empty()),
-        "{text}: {audits:?}"
-    );
 }
 
 #[test]
@@ -74,9 +78,12 @@ fn count_player_and_entry_use_the_object_form() {
         ),
         (4, Vec::new())
     );
-    refused(
-        "Sorcery",
-        "Each player creates a token that's a copy of target permanent.",
+    assert_eq!(
+        copy(
+            "Sorcery",
+            "Each player creates a token that's a copy of target permanent."
+        ),
+        (4, Vec::new())
     );
 }
 

@@ -108,7 +108,7 @@ fn a_grouped_damage_trigger_names_its_sources() {
 #[test]
 fn a_permanent_takes_objects_as_it_enters() {
     for text in [
-        "As this creature enters, sacrifice any number of permanents. This creature enters with \
+        "As Node Probe enters, sacrifice any number of permanents. Node Probe enters with \
          that many +1/+1 counters on it.",
         "As this creature enters, you may sacrifice any number of creatures and/or \
          planeswalkers. If you do, it enters with twice that many +1/+1 counters on it.",
@@ -123,10 +123,10 @@ fn a_permanent_takes_objects_as_it_enters() {
 #[test]
 fn an_unknown_choice_of_an_entry_is_refused() {
     for text in [
-        "As this creature enters, sacrifice any number of artifacts. This creature enters with \
+        "As Node Probe enters, sacrifice any number of artifacts. Node Probe enters with \
          that many +1/+1 counters on it.",
         "As this creature enters, exile any number of land cards from your graveyard.",
-        "As this creature enters, exile two creature cards from your graveyard.",
+        "As this creature enters, exile an artifact card from your graveyard.",
     ] {
         assert_refused(
             "Creature",

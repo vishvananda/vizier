@@ -227,13 +227,20 @@ fn only_a_count_reads_the_attachments_of_a_departed_host() {
     assert!(refused(&destroyed), "{:?}", destroyed.oracle_text);
 }
 
-/// A count for each affected permanent is not one value of the source.
+/// Equipment attached to each affected creature lowers through
+/// `CharacteristicCount::AttachedEquipment`; filtered attachment counts on
+/// each affected creature still refuse.
 #[test]
 fn attachments_of_each_affected_creature_are_refused() {
-    assert!(refused(&printed(
+    assert!(!refused(&printed(
         "Legendary Creature — Dwarf Warrior",
         &[],
         "Each creature you control gets +2/+0 for each Equipment attached to it.",
+    )));
+    assert!(refused(&printed(
+        "Legendary Creature — Dwarf Warrior",
+        &[],
+        "Each creature you control gets +2/+0 for each white Equipment attached to it.",
     )));
 }
 

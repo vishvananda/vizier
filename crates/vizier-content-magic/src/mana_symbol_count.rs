@@ -81,6 +81,18 @@ pub(crate) mod tag_tests {
             CharacteristicCount::from_runtime_tag(53),
             Some(CharacteristicCount::AllGraveyardCardTypes)
         );
-        assert_eq!(CharacteristicCount::from_runtime_tag(58), None);
+        assert_eq!(
+            CharacteristicCount::from_runtime_tag(58),
+            Some(CharacteristicCount::OtherCreaturesSharingCreatureType)
+        );
+        assert_eq!(
+            CharacteristicCount::from_runtime_tag(59),
+            Some(CharacteristicCount::OtherControlledCreaturesSharingName)
+        );
+        assert_eq!(
+            CharacteristicCount::from_runtime_tag(60),
+            Some(CharacteristicCount::AttachedEquipment)
+        );
+        assert_eq!(CharacteristicCount::from_runtime_tag(61), None);
     }
 }
