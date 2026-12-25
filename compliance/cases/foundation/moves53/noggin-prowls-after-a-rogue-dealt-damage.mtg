@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.moves53.noggin_prowls_after_a_rogue_dealt_damage";
+case = "Noggin Whack is cast for its prowl cost after a Rogue dealt combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["702.76a", "601.2f"];
+
+state {
+  mana A = {};
+  card oracle "c637fedc-b7b9-4da8-bab4-0488e7c1fac1" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rogue { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$rogue] at B;
+  A cast $spell choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  B choose for $spell choice 0 = [$bears, $forest, $shock];
+  A choose for $spell choice 0 = [$bears, $shock];
+}
