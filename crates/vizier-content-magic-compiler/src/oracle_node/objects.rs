@@ -1377,21 +1377,34 @@ fn legal_target_identity_union(
                 NodeCapability::Slot("singleton target identity"),
             )));
         }
-        let Some(group) = scope.bindings.group(slot.0) else {
+        if let Some(group) = scope.bindings.group(slot.0) {
+            if !group.permanent || group.maximum != 1 {
+                return Some(Err(lowering.refuse(
+                    "ObjectRef",
+                    part,
+                    NodeCapability::Slot("singleton permanent target"),
+                )));
+            }
+            groups.push(group.objects);
+            continue;
+        }
+        // A target that is bound on its own is the one member of the group
+        // that its slot announces.
+        let position = scope.bindings.announced_group(slot.0).filter(|_| {
+            scope
+                .bindings
+                .sole_target(slot.0)
+                .is_some_and(|target| target.permanent)
+        });
+        let Some(position) = position else {
             return Some(Err(lowering.refuse(
                 "ObjectRef",
                 part,
                 NodeCapability::Engine("a union of targets that are bound one at a time"),
             )));
         };
-        if !group.permanent || group.maximum != 1 {
-            return Some(Err(lowering.refuse(
-                "ObjectRef",
-                part,
-                NodeCapability::Slot("singleton permanent target"),
-            )));
-        }
-        groups.push(group.objects);
+        let position = Some(u32::from(position));
+        groups.push(super::targets::group_objects(scope, position, 1).1);
     }
     // Each input is a singleton, hence ordered with respect to the domain.
     // Intersect again at the point of use so an earlier instruction may

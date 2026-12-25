@@ -377,10 +377,10 @@ fn a_target_group_is_read_as_the_set_of_its_legal_targets() {
     }
 }
 
-/// A single target after a group is bound on its own, and the union of both
-/// asks for groups. "Up to one" of each kind binds two groups (rule 601.2c).
+/// A union of targets takes the group of each slot, whether the slot is bound
+/// as a group or on its own (rules 601.2c and 608.2b).
 #[test]
-fn a_union_of_targets_takes_groups_only() {
+fn a_union_of_targets_takes_each_slot() {
     let text = "Destroy up to one target artifact and up to one target creature.";
     let audits = audit("Sorcery", text);
     assert!(
@@ -391,12 +391,7 @@ fn a_union_of_targets_takes_groups_only() {
     let text = "Destroy up to one target artifact and target creature.";
     let audits = audit("Sorcery", text);
     assert!(
-        audits[0].refusals.iter().any(|refusal| {
-            refusal.capability
-                == crate::oracle_node::NodeCapability::Engine(
-                    "a union of targets that are bound one at a time",
-                )
-        }),
+        audits[0].lowered.is_some(),
         "{text}: {:?}",
         audits[0].refusals
     );

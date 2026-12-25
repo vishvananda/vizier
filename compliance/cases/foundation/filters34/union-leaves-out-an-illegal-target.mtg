@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.filters34.union_leaves_out_an_illegal_target";
+case = "The other targets are affected when one leaves before resolution";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["608.2b"];
+
+state {
+  mana A = { white: 2, colorless: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "c6a1a91f-46b9-4e41-a3d3-3423b02c42a5" as $arm { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $z { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $arm hold choosing {
+    target_group 1 = [$x];
+    target_group 2 = [$y];
+    target_group 3 = [$z];
+  };
+  A pass priority;
+  B cast $murder targeting $x;
+}
