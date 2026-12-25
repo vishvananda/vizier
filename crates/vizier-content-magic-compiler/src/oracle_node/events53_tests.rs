@@ -228,3 +228,21 @@ fn when_you_do_reads_an_attach_a_transform_and_a_removal() {
         "{discarded:?}"
     );
 }
+
+#[test]
+fn a_group_tests_where_one_of_its_members_came_from() {
+    let condition = "Whenever one or more other creatures you control enter, if one or more of \
+                     them entered from a graveyard or was cast from a graveyard,";
+    assert_eq!(
+        refusals("Creature — Human", &format!("{condition} draw a card.")),
+        Vec::<String>::new()
+    );
+    // The trigger counts only those members, so a body cannot read them all.
+    let reads = refusals("Creature — Human", &format!("{condition} exile them."));
+    assert!(
+        reads
+            .iter()
+            .any(|refusal| refusal.contains("objects of a grouped event")),
+        "{reads:?}"
+    );
+}

@@ -180,6 +180,10 @@ pub(super) fn lower(
     condition: &ir::Condition,
     trigger: &mut NodeTrigger,
 ) -> bool {
+    // A grouped trigger has its own captures, which this condition keeps.
+    if super::super::cast_facts::group_entry_condition(condition, trigger) {
+        return true;
+    }
     if !trigger.alternatives.is_empty()
         || trigger.captures.is_some()
         || !trigger.spec.additional_events.is_empty()

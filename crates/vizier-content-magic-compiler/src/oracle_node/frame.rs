@@ -1092,6 +1092,9 @@ fn lower_triggered(
     let reads_members = std::mem::replace(&mut lowering.event_members_read, outer_read);
     let (mut trigger, condition, (), (), mut body) =
         (trigger?, condition?, unlimited?, modes?, body?);
+    // The trigger tests an "if one or more of them" condition member by
+    // member, so a body that reads the members would get only those.
+    super::event_members::check_filtered(lowering, ability, &trigger, reads_members)?;
     modal_trigger::bind(lowering, ability, frame, &trigger, &mut body)?;
     mana_frame::check_mana_trigger(lowering, ability, &trigger, &body)?;
     // A condition of the event constrains the bindings as an "if" does.

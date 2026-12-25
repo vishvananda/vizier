@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events53.a_group_with_members_from_a_graveyard_triggers_once";
+case = "Two creatures that enter from a graveyard trigger the grouped ability once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-a-group-with-members-from-a-graveyard-triggers-once"];
+covers = ["603.2c", "603.4", "603.6a"];
+
+state {
+  mana A = { colorless: 4, white: 4 };
+  card oracle "0177b410-b559-491f-b393-ac3ed774653c" as $kotis { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = graveyard; }
+  card oracle "a69a24d0-ca58-4a44-8af1-a3bd1608d2f9" as $past { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $past hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+}

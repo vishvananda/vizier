@@ -130,6 +130,31 @@ pub(super) fn names_cast(condition: &ir::Condition) -> bool {
     )
 }
 
+/// "If one or more of them entered from a graveyard or was cast from a
+/// graveyard" on a grouped entry: the observer tests each member (rule 603.4),
+/// so the group holds the members that came from there.
+pub(super) fn group_entry_condition(condition: &ir::Condition, trigger: &mut NodeTrigger) -> bool {
+    let spec = &trigger.spec;
+    if spec.event != TriggerEventKind::ZoneChange
+        || spec.subject != TriggerSubject::SimultaneousMatching
+        || spec.from_zone.is_some()
+        || spec.to_zone != Some(AbilityZone::Battlefield)
+        || spec.intervening_condition.is_some()
+        || !spec.additional_events.is_empty()
+        || !trigger.alternatives.is_empty()
+    {
+        return false;
+    }
+    let Some(test) = any_member(condition)
+        .and_then(|filter| cast_test(filter, None))
+        .filter(|test| matches!(test.fact, CastFact::Arrived { .. }) && !test.negated)
+    else {
+        return false;
+    };
+    trigger.spec.intervening_condition = Some(TriggerConditionSpec::CastFact(test));
+    true
+}
+
 pub(super) fn entry_condition(
     condition: &ir::Condition,
     trigger: &mut NodeTrigger,
@@ -189,6 +214,26 @@ pub(super) fn entry_condition(
     }
     trigger.spec.intervening_condition = Some(TriggerConditionSpec::CastFact(test));
     true
+}
+
+/// "If one or more of them ...": the description of a member, when one member
+/// that matches it makes the condition true.
+fn any_member(condition: &ir::Condition) -> Option<&ir::ObjectFilter> {
+    let ir::Condition::Compare {
+        left: ir::Expr::CountObjects(objects),
+        test:
+            ir::NumberTest::Compare {
+                comparison: ir::Comparison::GreaterOrEqual,
+                value: ir::Expr::Constant(1),
+            },
+    } = condition
+    else {
+        return None;
+    };
+    let ir::ObjectSet::Matching { objects, filter } = objects.as_ref() else {
+        return None;
+    };
+    matches!(objects.as_ref(), ir::ObjectSet::EventGroup).then_some(filter)
 }
 
 fn cast_test(mut filter: &ir::ObjectFilter, optional: Option<OptionalCost>) -> Option<CastTest> {

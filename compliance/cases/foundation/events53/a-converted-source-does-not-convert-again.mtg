@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.events53.a_converted_source_does_not_convert_again";
+case = "A second trigger of a converted creature converts nothing and returns nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "reflexive", "persistence:events53-a-converted-source-does-not-convert-again"];
+covers = ["701.27f", "603.12"];
+
+state {
+  mana A = { colorless: 4, white: 4 };
+  card oracle "4f95664f-6113-41e6-a99e-12bfc9d1710a" as $ratchet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $second { owner = A; zone = graveyard; }
+  card oracle "6b232bb7-d372-4174-a049-5f8d620810e6" as $mercy { owner = A; zone = hand; }
+  card oracle "6b232bb7-d372-4174-a049-5f8d620810e6" as $other { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mercy hold;
+  A pass priority; B pass priority;
+  A cast $other hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A pass priority; B pass priority;
+  A choose for $ratchet choice 0 = $ratchet;
+  A choose for $ratchet choice 0 = $thopter;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $ratchet choice 0 = $ratchet;
+}

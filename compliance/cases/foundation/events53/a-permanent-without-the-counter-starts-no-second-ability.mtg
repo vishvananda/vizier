@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events53.a_permanent_without_the_counter_starts_no_second_ability";
+case = "Without the counter only the put is possible and no second ability follows";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "reflexive", "persistence:events53-a-permanent-without-the-counter-starts-no-second-ability"];
+covers = ["603.12", "122.1", "608.2d"];
+
+state {
+  card oracle "104f65d3-bedb-4dc5-a5dd-8ab9fe796af4" as $immard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$immard] at B hold;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $immard choice 0 = 1;
+  B block [];
+  A pass priority; B pass priority;
+}
