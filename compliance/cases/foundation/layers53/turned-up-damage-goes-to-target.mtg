@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.layers53.turned_up_damage_goes_to_target";
+case = "Damage to a creature that was turned face up goes to the target creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement", "redirection", "face-down", "persistence:layers53-turned-up-damage-goes-to-target"];
+covers = ["614.9", "702.37e"];
+
+state {
+  card oracle "dff66bcf-e126-49d2-b67e-ea3b0a38d390" as $zealot { owner = A; zone = hand; }
+  mana A = { white: 3, colorless: 6 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ally { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  mana B = { red: 1 };
+}
+
+actions {
+  A activate $zealot ability printed 1;
+  A activate $zealot ability printed 1 hold;
+  checkpoint;
+  A choose for $zealot choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $shock targeting $zealot;
+}

@@ -551,6 +551,7 @@ fn object_recipients(filter: &ir::ObjectFilter) -> Option<Recipients<'_>> {
             object,
             ir::ObjectRef::Source
                 | ir::ObjectRef::Target { .. }
+                | ir::ObjectRef::EventSubject
                 | ir::ObjectRef::AttachedToCurrentOrLastKnown(_)
         ) {
             return None;

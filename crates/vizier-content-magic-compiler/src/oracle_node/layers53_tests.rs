@@ -68,3 +68,13 @@ fn a_class_level_gates_its_grant_and_not_the_granted_ability() {
             .any(|ability| ability.intrinsic && ability.class_level == Some(2))
     );
 }
+
+#[test]
+fn a_created_redirection_protects_the_object_of_its_trigger() {
+    let entered = "When this creature enters, all damage that would be dealt to it \
+                   this turn is dealt to target creature instead.";
+    compiles("Creature — Cleric", entered).unwrap();
+    let destroyed = "When this creature enters, the next time damage would be dealt \
+                     to target creature this turn, destroy that creature instead.";
+    assert!(compiles("Creature — Cleric", destroyed).is_err());
+}
