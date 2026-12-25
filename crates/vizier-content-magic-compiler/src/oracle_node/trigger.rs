@@ -701,11 +701,7 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             event: object_event,
             objects,
         } => lowering.field("Object", |lowering| {
-            if is_source(objects) {
-                source_event(lowering, *object_event)
-            } else {
-                other_object_event(lowering, *object_event, objects)
-            }
+            object_act::object_event(lowering, event, *object_event, objects)
         }),
         ir::EventSpec::Turn { point, players } => {
             lowering.field("Turn", |lowering| turn(lowering, point, players))

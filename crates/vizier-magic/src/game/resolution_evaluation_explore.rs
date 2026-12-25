@@ -8,8 +8,8 @@ use crate::game::evaluator::RuntimeQueries;
 use crate::game::in_flight::{InFlightAction, InFlightStage, ObjectGroupChoiceSpec};
 use crate::game::{EngineFault, MagicEngine, ObjectGroupChoiceKind};
 use crate::state::{
-    CauseRef, EvaluationRequest, ObjectReference, ProgramEvaluation, RulesSource, ScryInstruction,
-    TargetRef, ZoneKind,
+    CauseRef, EvaluationRequest, MagicEventKind, ObjectReference, PerformedKeywordAction,
+    ProgramEvaluation, RulesSource, ScryInstruction, TargetRef, ZoneKind,
 };
 
 use super::{Step, stage_prepared};
@@ -203,6 +203,16 @@ pub(super) fn step(
         return Err(EngineFault::InvalidResolutionEffect);
     }
     let mut plan = super::resolution_prefix(view, object);
+    // Abilities wait until the resolution ends, so the fact can go with the
+    // first boundary of the process (rule 701.44b).
+    plan.after.push(MagicEventKind::KeywordActionPerformed {
+        game: view.state.active_game_id(),
+        player,
+        action: PerformedKeywordAction::Explore,
+        amount: 0,
+        object: Some(*explorer),
+        other: None,
+    });
     let card = top(view, player);
     if card.is_none() {
         add_counter(view, *explorer, &mut plan)?;

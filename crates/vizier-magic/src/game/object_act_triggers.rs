@@ -28,9 +28,9 @@ use super::query_environment::RulesEnvironment;
 use super::triggers::ObservedTrigger;
 use crate::CardPack;
 use crate::state::{
-    CommittedEvent, LastKnownState, MagicEventKind, MagicState, ObjectReference, ObjectRole,
-    PerformedKeywordAction, RelationEndpoint, RelationKind, RelationState, RulesSource, TypedValue,
-    ZoneChangeBatch, ZoneKind,
+    CommittedEvent, DesignationState, LastKnownState, MagicEventKind, MagicState, ObjectReference,
+    ObjectRole, PerformedKeywordAction, RENOWNED_DESIGNATION, RelationEndpoint, RelationKind,
+    RelationState, RulesSource, TypedValue, ZoneChangeBatch, ZoneKind,
 };
 
 /// One act that the committed event completes.
@@ -167,9 +167,9 @@ fn push(
     });
     let captured = if reads_object(query.pack, ability) {
         vec![TypedValue::Object(if second_is_source {
-            ObjectReference::Live(act.first)
+            last_known(query, ObjectReference::Live(act.first))
         } else {
-            act.second_reference.clone()
+            last_known(query, act.second_reference.clone())
         })]
     } else {
         Vec::new()
@@ -185,6 +185,14 @@ fn push(
         });
     }
     Ok(())
+}
+
+/// The object as it is, or as it last existed if it has left its zone, as a
+/// permanent can before it explores (rule 701.44c).
+fn last_known(query: RulesQuery<'_>, mut reference: ObjectReference) -> ObjectReference {
+    let found = query.resume_information_reference(&mut reference);
+    debug_assert!(found.is_some() || matches!(reference, ObjectReference::Live(_)));
+    reference
 }
 
 /// Whether the resolution takes an object. The capture contract of the stored
@@ -266,7 +274,7 @@ fn matches(
         )
     };
     if let Some(filter) = trigger.object_filter.as_ref()
-        && !holds(filter, &ObjectReference::Live(act.first))?
+        && !holds(filter, &last_known(query, ObjectReference::Live(act.first)))?
     {
         return Ok(false);
     }
@@ -297,6 +305,25 @@ fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
         }
         MagicEventKind::ZoneChanged(batch) => moved(batch, &mut acts),
         MagicEventKind::KeywordActionPerformed {
+            action: PerformedKeywordAction::Explore,
+            object: Some(explorer),
+            ..
+        } => acts.push(Act::new(ObjectAct::Explores, *explorer, *explorer)),
+        MagicEventKind::ObjectDesignationsChanged {
+            object,
+            before,
+            after,
+        } => {
+            let renowned = |designations: &[DesignationState]| {
+                designations
+                    .iter()
+                    .any(|designation| designation.kind == RENOWNED_DESIGNATION)
+            };
+            if renowned(after) && !renowned(before) {
+                acts.push(Act::new(ObjectAct::BecomesRenowned, *object, *object));
+            }
+        }
+        MagicEventKind::KeywordActionPerformed {
             action,
             object: Some(first),
             other: Some(second),
@@ -317,7 +344,8 @@ fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
                 | PerformedKeywordAction::WinClash
                 | PerformedKeywordAction::PayCumulativeUpkeep
                 | PerformedKeywordAction::DeclineCumulativeUpkeep
-                | PerformedKeywordAction::BottomWhileScry => None,
+                | PerformedKeywordAction::BottomWhileScry
+                | PerformedKeywordAction::Explore => None,
             };
             acts.extend(act.map(|act| Act::new(act, *first, *second)));
         }

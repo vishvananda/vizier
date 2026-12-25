@@ -237,7 +237,8 @@ fn performed(
                 // An act of one object on another has its own observer.
                 PerformedKeywordAction::Crew
                 | PerformedKeywordAction::Saddle
-                | PerformedKeywordAction::Enlist => return performed,
+                | PerformedKeywordAction::Enlist
+                | PerformedKeywordAction::Explore => return performed,
             };
             performed.push(Performed {
                 object: *object,

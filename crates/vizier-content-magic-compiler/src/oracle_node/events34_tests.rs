@@ -351,3 +351,22 @@ fn an_omen_card_is_admitted_with_its_two_faces() {
     assert!(crate::compile_oracle_fixture(&card("Sorcery — Omen"), &ruleset).is_ok());
     assert!(crate::compile_oracle_fixture(&card("Creature — Omen"), &ruleset).is_err());
 }
+
+/// Rules 701.44b and 702.112b: the act of one permanent has an observer on the
+/// battlefield. An act that the engine commits no fact for still refuses.
+#[test]
+fn an_observer_of_one_permanent_act_lowers() {
+    for text in [
+        "Whenever a creature you control explores, you gain 3 life.",
+        "Whenever a creature you control becomes renowned, draw a card.",
+    ] {
+        admitted("Enchantment", text);
+    }
+    assert!(
+        compile(
+            "Enchantment",
+            "Whenever a creature you control connives, draw a card."
+        )
+        .is_err()
+    );
+}

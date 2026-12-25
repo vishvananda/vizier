@@ -9,8 +9,60 @@ use vizier_content_magic::ObjectAct;
 use super::super::bindings::Scope;
 use super::super::context::{Lowered, Lowering, NodeCapability};
 use super::super::{filter, targets};
-use super::{NodeTrigger, TYPE, object_gap, spec};
+use super::{NodeTrigger, TYPE, object_gap, other_object_event, source_event, spec};
 use crate::{TargetSpecPredicate, TriggerEventKind, TriggerObservationCondition, TriggerSubject};
+
+/// Lower an event of one object: an act of a permanent that the engine
+/// commits, or an event of the source or of a described object.
+pub(super) fn object_event(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    object_event: ir::ObjectEvent,
+    objects: &ir::ObjectFilter,
+) -> Lowered<NodeTrigger> {
+    if let Some(act) = single_act(object_event) {
+        lower_single(lowering, event, (object_event, act), objects)
+    } else if is_source(objects) {
+        source_event(lowering, object_event)
+    } else {
+        other_object_event(lowering, object_event, objects)
+    }
+}
+
+/// The act of one permanent that the engine commits for this event, if it
+/// commits one.
+fn single_act(event: ir::ObjectEvent) -> Option<ObjectAct> {
+    match event {
+        ir::ObjectEvent::Explores => Some(ObjectAct::Explores),
+        ir::ObjectEvent::BecomesRenowned => Some(ObjectAct::BecomesRenowned),
+        _ => None,
+    }
+}
+
+fn lower_single(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    (object_event, act): (ir::ObjectEvent, ObjectAct),
+    objects: &ir::ObjectFilter,
+) -> Lowered<NodeTrigger> {
+    // The collector walks permanents only.
+    if !lowering.battlefield_only() {
+        return Err(lowering.refuse(
+            TYPE,
+            event,
+            NodeCapability::Engine(object_gap::object_event_gap(object_event)),
+        ));
+    }
+    let (subject, predicate) = if is_source(objects) {
+        (TriggerSubject::Source, None)
+    } else {
+        let predicate = lowering.field("objects", |lowering| described(lowering, objects))?;
+        (TriggerSubject::Any, Some(predicate))
+    };
+    let mut trigger = spec(TriggerEventKind::ObjectAct(act), subject);
+    trigger.object_filter = predicate;
+    Ok(NodeTrigger::single(trigger, true))
+}
 
 /// The act that the engine commits for this relation, if it commits one.
 pub(super) fn act(relation: ir::PairEvent) -> Option<ObjectAct> {

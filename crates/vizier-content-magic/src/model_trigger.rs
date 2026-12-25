@@ -109,15 +109,22 @@ pub enum ObjectAct {
     /// An object stops being attached to another one (CR 701.3d). The
     /// observer looks back (CR 603.10c).
     BecomesUnattached,
+    /// A permanent explores (CR 701.44b). The act has one object, which is
+    /// both the first and the second one.
+    Explores,
+    /// A permanent becomes renowned (CR 702.112b). The act has one object.
+    BecomesRenowned,
 }
 
 impl ObjectAct {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 7] = [
         Self::Crews,
         Self::Saddles,
         Self::Enlists,
         Self::BecomesAttached,
         Self::BecomesUnattached,
+        Self::Explores,
+        Self::BecomesRenowned,
     ];
 
     #[must_use]
@@ -128,6 +135,8 @@ impl ObjectAct {
             Self::Enlists => 3,
             Self::BecomesAttached => 4,
             Self::BecomesUnattached => 5,
+            Self::Explores => 6,
+            Self::BecomesRenowned => 7,
         }
     }
 

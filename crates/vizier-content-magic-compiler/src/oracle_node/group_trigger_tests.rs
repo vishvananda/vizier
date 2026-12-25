@@ -74,7 +74,6 @@ fn events_without_a_collector_and_unsafe_bindings_are_refused() {
     let rules = crate::default_ruleset().unwrap();
     let grammar = crate::OracleGrammarCompiler::shared().unwrap();
     for text in [
-        "Whenever a creature you control explores, you gain 1 life.",
         "Whenever a creature you control attacks and isn't blocked, you gain 1 life.",
     ] {
         let (_, result) = grammar.compile_with_path(&probe_source("Enchantment", text), &rules);

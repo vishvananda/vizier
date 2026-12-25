@@ -121,11 +121,6 @@ fn untap_and_face_up_events_test_the_filter_on_each_permanent() {
         assert_eq!(trigger.event, event, "{text}");
         assert!(trigger.described_subject().is_some(), "{text}");
     }
-    // No collector of an exploring creature tests a filter.
-    assert!(refused(
-        "Enchantment",
-        "Whenever a creature you control explores, you gain 1 life.",
-    ));
 }
 
 #[test]

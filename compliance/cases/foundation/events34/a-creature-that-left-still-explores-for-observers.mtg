@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.events34.a_creature_that_left_still_explores_for_observers";
+case = "A creature that is destroyed before it explores still explores";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34", "keyword-action-observer"];
+covers = ["701.44c", "608.2h"];
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  mana B = { black: 2 };
+  card oracle "d80562c2-cf90-43a4-9721-28da40fdfeed" as $walker { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "24b5dbe3-578a-4897-8215-e723f00a8f1a" as $scout { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = library; }
+  card oracle "59e7f2ae-4535-4191-98be-3e65b6b2befa" as $removal { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $scout hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $removal targeting $scout;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

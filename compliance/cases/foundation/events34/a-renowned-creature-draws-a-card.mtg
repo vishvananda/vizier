@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.events34.a_renowned_creature_draws_a_card";
+case = "A creature that becomes renowned is seen by its observer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events34", "keyword-action-observer"];
+covers = ["702.112a", "702.112b"];
+
+state {
+  card oracle "d1202573-2105-4d4d-ae7d-7164974b6d89" as $warden { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "9e2cd0d5-1537-412b-9ecd-989ab4ac2700" as $blade { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; zone = library; }
+}
+
+actions {
+  A attack [$blade] at B;
+}

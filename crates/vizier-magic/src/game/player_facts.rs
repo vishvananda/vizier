@@ -380,7 +380,8 @@ pub(super) fn looks(state: &MagicState, event: &MagicEventKind, facts: &mut Obse
             | PerformedKeywordAction::BottomWhileScry
             | PerformedKeywordAction::Crew
             | PerformedKeywordAction::Saddle
-            | PerformedKeywordAction::Enlist => {}
+            | PerformedKeywordAction::Enlist
+            | PerformedKeywordAction::Explore => {}
         }
     } else if let MagicEventKind::Surveilled {
         game,
