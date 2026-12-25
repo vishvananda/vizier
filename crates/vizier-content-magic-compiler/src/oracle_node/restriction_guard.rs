@@ -401,6 +401,7 @@ fn restriction_place(
         | R::PermanentTypesEnterTapped { .. } => Err("guarded zone change rule"),
         R::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }
         | R::SpellLimitPerTurn { .. }
+        | R::DrawLimitPerTurn { .. }
         | R::SplitSecond
         | R::FlashWithCleanupSacrifice
         | R::ControllerCreatureSpellsCantBeCountered

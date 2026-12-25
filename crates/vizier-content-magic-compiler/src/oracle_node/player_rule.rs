@@ -39,6 +39,43 @@ pub(super) fn prohibited_expansion(changes: &[ir::Change]) -> Option<Program> {
     ))
 }
 
+/// "Each opponent can't draw more than one card each turn." and "Each player
+/// can't draw more than N cards each turn." (rules 101.2 and 121.1).
+pub(super) fn draw_limit(players: &ir::PlayerSet, changes: &[ir::Change]) -> Option<Program> {
+    use vizier_content_magic::StaticPlayerReference;
+    let [
+        ir::Change::PlayerRule(ir::PlayerRule::LimitPerTurn {
+            action: ir::PlayerAction::Draw,
+            amount: ir::Expr::Constant(maximum),
+        }),
+    ] = changes
+    else {
+        return None;
+    };
+    let subject = if matches!(players, ir::PlayerSet::All) {
+        StaticPlayerReference::EachPlayer
+    } else if matches!(
+        players,
+        ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+    ) {
+        StaticPlayerReference::Opponents
+    } else if matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+    ) {
+        StaticPlayerReference::SourceController
+    } else {
+        return None;
+    };
+    Some(crate::compiler_effects::constant_restriction_program(
+        vec![
+            subject.runtime_tag(),
+            i64::from(u16::try_from(*maximum).ok()?),
+        ],
+        RestrictionKind::DrawLimitPerTurn,
+    ))
+}
+
 /// Only the unfiltered action can use the player's total committed casts.
 /// A noncreature or zone-specific action needs its own history.
 pub(super) fn spell_limit(players: &ir::PlayerSet, changes: &[ir::Change]) -> Option<Program> {

@@ -532,6 +532,12 @@ pub enum StaticRestriction {
     DyingSourceToLibrary {
         bottom: bool,
     },
+    /// The named players can't draw more than `maximum` cards each turn
+    /// (rules 101.2 and 121.1).
+    DrawLimitPerTurn {
+        subject: StaticPlayerReference,
+        maximum: u16,
+    },
     /// This card is revealed and shuffled into its owner's library instead of
     /// being put into a graveyard from anywhere.
     SourceToLibraryShuffled,
@@ -984,6 +990,37 @@ fn decode_scalar_static_restriction(
                 SpellLimitSubject::from_runtime_tag(*subject).ok_or(StaticRestrictionError)?;
             let maximum = u16::try_from(*maximum).map_err(|_| StaticRestrictionError)?;
             Ok(Some(StaticRestriction::SpellLimitPerTurn {
+                subject,
+                maximum,
+            }))
+        }
+        [
+            Operation::ConstInt {
+                out: players,
+                value: subject,
+            },
+            Operation::ConstInt {
+                out: amount,
+                value: maximum,
+            },
+            Operation::EmitRestriction {
+                kind: RestrictionKind::DrawLimitPerTurn,
+                inputs,
+            },
+            Operation::Return,
+        ] if inputs.as_slice() == [*players, *amount] => {
+            let subject =
+                StaticPlayerReference::from_runtime_tag(*subject).ok_or(StaticRestrictionError)?;
+            if !matches!(
+                subject,
+                StaticPlayerReference::EachPlayer
+                    | StaticPlayerReference::Opponents
+                    | StaticPlayerReference::SourceController
+            ) {
+                return Err(StaticRestrictionError);
+            }
+            let maximum = u16::try_from(*maximum).map_err(|_| StaticRestrictionError)?;
+            Ok(Some(StaticRestriction::DrawLimitPerTurn {
                 subject,
                 maximum,
             }))

@@ -1221,6 +1221,24 @@ fn render_restriction(
             });
             Ok(output.finish())
         }
+        StaticRestriction::DrawLimitPerTurn { subject, maximum } => {
+            use crate::StaticPlayerReference;
+            let mut output = TokenBuilder::default();
+            output.text(match subject {
+                StaticPlayerReference::EachPlayer => "Each player",
+                StaticPlayerReference::Opponents => "Each opponent",
+                StaticPlayerReference::SourceController => "You",
+                StaticPlayerReference::ChosenPlayer => "The chosen player",
+            });
+            output.text(" can't draw more than ");
+            output.token(number(i64::from(maximum), NumberStyle::Word));
+            output.text(if maximum == 1 {
+                " card each turn."
+            } else {
+                " cards each turn."
+            });
+            Ok(output.finish())
+        }
         StaticRestriction::TapPowerBonus { crew, saddle } => {
             let mut output = TokenBuilder::default();
             output.extend(object_subject(catalog, face, true));
@@ -1552,6 +1570,7 @@ fn render_evasion_restriction(
         aura @ (StaticRestriction::AuraSacrificeForIndestructible
         | StaticRestriction::EnchantedCreatureWouldDieReturnToHand) => aura_death_replacement::render(&aura),
         StaticRestriction::SpellLimitPerTurn { .. }
+        | StaticRestriction::DrawLimitPerTurn { .. }
         | StaticRestriction::TapPowerBonus { .. }
         | StaticRestriction::AdditionalBlockCapacity { .. }
         | StaticRestriction::CanBlockAnyNumber

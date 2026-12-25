@@ -13,6 +13,8 @@ struct Storage {
     plans: OnceLock<crate::CatalogTable<OnceLock<Plan>>>,
     /// Whether a row replaces a move into a graveyard.
     graveyard_exile: OnceLock<bool>,
+    /// Whether a row limits the cards a player can draw each turn.
+    draw_limits: OnceLock<bool>,
 }
 
 /// Shared program definitions. Appending preserves prepared prefix rows;
@@ -50,6 +52,7 @@ impl From<crate::CatalogTable<Program>> for ProgramTable {
                 rows,
                 plans: OnceLock::new(),
                 graveyard_exile: OnceLock::new(),
+                draw_limits: OnceLock::new(),
             }),
             prefix: None,
         }
@@ -67,6 +70,7 @@ impl DerefMut for ProgramTable {
         let storage = Arc::make_mut(&mut self.storage);
         storage.plans.take();
         storage.graveyard_exile.take();
+        storage.draw_limits.take();
         &mut storage.rows
     }
 }
@@ -118,6 +122,7 @@ impl ProgramTable {
         let storage = Arc::make_mut(&mut self.storage);
         storage.rows.push(program);
         storage.graveyard_exile.take();
+        storage.draw_limits.take();
         if let Some(plans) = storage.plans.get_mut() {
             plans.push(OnceLock::new());
         }
@@ -132,11 +137,31 @@ impl ProgramTable {
         let storage = Arc::make_mut(&mut self.storage);
         storage.rows.append(programs);
         storage.graveyard_exile.take();
+        storage.draw_limits.take();
         if let Some(plans) = storage.plans.get_mut() {
             while plans.len() < storage.rows.len() {
                 plans.push(OnceLock::new());
             }
         }
+    }
+
+    /// Whether a program of this table limits how many cards a player can draw
+    /// each turn.
+    #[must_use]
+    pub fn has_draw_limits(&self) -> bool {
+        *self.storage.draw_limits.get_or_init(|| {
+            self.storage.rows.iter().any(|program| {
+                program.operations.iter().any(|operation| {
+                    matches!(
+                        operation,
+                        vizier_rules::Operation::EmitRestriction {
+                            kind: vizier_rules::RestrictionKind::DrawLimitPerTurn,
+                            ..
+                        }
+                    )
+                })
+            })
+        })
     }
 
     /// Whether a program of this table can exile an object that would go to a

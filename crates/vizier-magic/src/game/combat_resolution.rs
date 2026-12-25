@@ -1130,6 +1130,7 @@ impl MagicEngine {
                 | StaticRestriction::LandwalkDoesNotApply
                 | StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }
                 | StaticRestriction::SpellLimitPerTurn { .. }
+                | StaticRestriction::DrawLimitPerTurn { .. }
                 | StaticRestriction::PlayersCantPlayLands
                 | StaticRestriction::LandsCantEnterBattlefield
                 | StaticRestriction::SplitSecond

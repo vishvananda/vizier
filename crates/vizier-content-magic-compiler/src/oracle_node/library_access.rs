@@ -220,6 +220,9 @@ pub(super) fn player_rules(
     if let Some(program) = super::player_rule::spell_limit(players, changes) {
         return Ok(restriction(program));
     }
+    if let Some(program) = super::player_rule::draw_limit(players, changes) {
+        return Ok(restriction(program));
+    }
     if let Some(program) = super::attack_cap::demand(players, changes) {
         return Ok(restriction(program));
     }

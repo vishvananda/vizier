@@ -342,6 +342,8 @@ pub(super) fn plan_draw_replacements(
     let mut progress = DenialProgress::default();
     let mut progress_player = None;
     let mut win = Vec::new();
+    let has_draw_limits = engine.pack.catalog().programs.has_draw_limits();
+    let mut drawn_counts = std::collections::BTreeMap::<vizier_core::PlayerId, i64>::new();
     let bodies = engine.pack.has_draw_bodies();
     // The condition of a body can turn true after an earlier draw of the plan,
     // as "while your library has no cards" does.
@@ -374,10 +376,32 @@ pub(super) fn plan_draw_replacements(
             drew: turn_draw_step_player.is_none() && drew_in_draw_step(engine, instruction.player),
         };
         let mut kept = 0_i64;
+        let draw_limit = if has_draw_limits {
+            draw_limit_for(engine, instruction.player)?
+        } else {
+            None
+        };
+        let drawn = if draw_limit.is_some() {
+            Some(drawn_counts.entry(instruction.player).or_insert_with(|| {
+                engine
+                    .player(instruction.player)
+                    .map_or(0, |player| player.turn_usage.cards_drawn.get())
+            }))
+        } else {
+            None
+        };
+        let mut drawn_so_far = drawn.map(|count| *count).unwrap_or(0);
         for done in 1..=instruction.count {
             // The game has ended, so no later draw happens.
             if !win.is_empty() {
                 break;
+            }
+            // Rule 101.2: a "can't draw" limit stops the draw before any
+            // replacement or empty-library loss applies.
+            if let Some(limit) = draw_limit
+                && drawn_so_far >= limit
+            {
+                continue;
             }
             progress.start_original();
             let planned = draw_steps.len();
@@ -498,6 +522,16 @@ pub(super) fn plan_draw_replacements(
                     DrawOutcome::Replaced => {}
                     DrawOutcome::Drawn => {
                         progress.keep();
+                        drawn_so_far = drawn_so_far.saturating_add(1);
+                        if has_draw_limits {
+                            let entry =
+                                drawn_counts.entry(instruction.player).or_insert_with(|| {
+                                    engine
+                                        .player(instruction.player)
+                                        .map_or(0, |player| player.turn_usage.cards_drawn.get())
+                                });
+                            *entry = entry.saturating_add(1);
+                        }
                         if original {
                             kept = kept.checked_add(1).ok_or(EngineFault::DrawCountOverflow)?;
                         }
@@ -547,6 +581,62 @@ pub(super) fn plan_draw_replacements(
     }
     restrict_skipping_attackers(engine, &selected_sources, &mut plan)?;
     Ok(DrawReplacementPlan::Complete(Box::new(plan)))
+}
+
+fn draw_limit_for(
+    engine: &MagicEngine,
+    player: vizier_core::PlayerId,
+) -> Result<Option<i64>, EngineFault> {
+    let battlefield = engine.location(crate::state::ZoneKind::Battlefield, None);
+    let mut limit: Option<i64> = None;
+    for source in engine.objects_in(battlefield).iter().copied() {
+        let Some(object) = engine.state.objects().get(source) else {
+            continue;
+        };
+        if !matches!(&object.role, crate::state::ObjectRole::Permanent(permanent) if !permanent.phased_out)
+        {
+            continue;
+        }
+        let Ok(current) = engine.current_characteristics_shared(source) else {
+            continue;
+        };
+        let Some(controller) = current.controller else {
+            continue;
+        };
+        for ability in current
+            .abilities
+            .iter()
+            .filter_map(|id| engine.pack.catalog().ability(*id))
+        {
+            for program in ability
+                .programs
+                .continuous
+                .iter()
+                .filter_map(|id| engine.pack.catalog().program(*id))
+            {
+                let Ok(StaticRestriction::DrawLimitPerTurn { subject, maximum }) =
+                    vizier_content_magic::decode_static_restriction(program)
+                else {
+                    continue;
+                };
+                let applies = match subject {
+                    vizier_content_magic::StaticPlayerReference::EachPlayer => true,
+                    vizier_content_magic::StaticPlayerReference::Opponents => engine
+                        .rules_query()
+                        .players_are_opponents(controller, player),
+                    vizier_content_magic::StaticPlayerReference::SourceController => {
+                        controller == player
+                    }
+                    vizier_content_magic::StaticPlayerReference::ChosenPlayer => false,
+                };
+                if applies {
+                    let cap = i64::from(maximum);
+                    limit = Some(limit.map_or(cap, |prior| prior.min(cap)));
+                }
+            }
+        }
+    }
+    Ok(limit)
 }
 
 pub(super) fn suspend_draw_choice(

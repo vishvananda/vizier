@@ -287,6 +287,9 @@ tagged_kinds! {
         /// This permanent is exiled instead of leaving the battlefield to any
         /// other zone (rules 614.1a and 614.6).
         SourceLeavesBattlefieldExile = 245,
+        /// The named players can't draw more than this many cards each turn
+        /// (rules 101.2 and 121.1).
+        DrawLimitPerTurn = 246,
     }
 }
 
@@ -352,7 +355,8 @@ impl RestrictionKind {
             Self::ReplaceLifeGain | Self::KeepsUnspentMana | Self::UnspentManaBecomes | Self::Companion
             | Self::PlayLibraryTopTypes
             | Self::TapPowerBonus
-            | Self::SpellLimitPerTurn => &[ValueType::Int, ValueType::Int],
+            | Self::SpellLimitPerTurn
+            | Self::DrawLimitPerTurn => &[ValueType::Int, ValueType::Int],
             Self::CantBlockAttackerPowerAtLeastUnlessPaid
             | Self::CantBlockAttackerColorPowerAtLeast
             | Self::MaximumHandSize

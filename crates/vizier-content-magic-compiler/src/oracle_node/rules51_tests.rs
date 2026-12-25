@@ -253,3 +253,19 @@ fn targeted_activation_cost_modifiers_lower() {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
 }
+
+#[test]
+fn draw_limit_per_turn_lowers() {
+    for (type_line, text) in [
+        (
+            "Legendary Planeswalker — Narset",
+            "Each opponent can't draw more than one card each turn.",
+        ),
+        (
+            "Enchantment Creature — Spirit",
+            "Each player can't draw more than one card each turn.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}

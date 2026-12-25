@@ -100,6 +100,7 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | StaticRestriction::MaximumHandSize { .. }
             | StaticRestriction::SpellRule { .. }
             | StaticRestriction::SpellLimitPerTurn { .. }
+            | StaticRestriction::DrawLimitPerTurn { .. }
             | StaticRestriction::PermanentsEnterTapped
             | StaticRestriction::PermanentTypesEnterTapped { .. }
             | StaticRestriction::OpponentsPermanentTypesEnterTapped { .. }
