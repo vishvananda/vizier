@@ -258,9 +258,7 @@ pub fn lower_object(
             Ok(as_target(scope, recipient))
         }
         ir::ObjectRef::Damage(ir::DamageSubject::Source) if lowering.replaced_source => {
-            let source = *scope
-                .dealer
-                .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object));
+            let source = super::receipt_value::dealer(lowering, scope);
             Ok(as_target(scope, source))
         }
         ir::ObjectRef::EventSubject | ir::ObjectRef::Damage(..) if is_source(scope, object) => {

@@ -142,10 +142,14 @@ pub(super) fn after_created_prevention(
         result: prevented,
         read: None,
     };
-    let lowered = lowering.trial(|lowering| lower(lowering, rest, amount));
+    let lowered = lowering.trial(|lowering| lower_with_reflexive(lowering, rest, amount));
     lowering.replaced_source = false;
     let named = std::mem::take(&mut lowering.rider_target);
+    let lowered = lowered.filter(|body| body.scheduled.is_none() || scope.scheduled.is_none());
     scope.effect_body = lowered.map(|mut body| {
+        if let Some(watch) = body.scheduled.take() {
+            scope.scheduled = Some(watch);
+        }
         if let RiderTarget::Named(slot) = named {
             body.rider_target = Some(slot);
         }
@@ -400,7 +404,8 @@ pub(super) fn lower(
 }
 
 /// A body that can also create a reflexive trigger (rule 603.12). The
-/// compiled rule then holds the trigger as its companion.
+/// compiled rule then holds the trigger as its companion, or the ability that
+/// created a prevention holds it as a linked ability.
 pub(super) fn lower_with_reflexive(
     lowering: &mut Lowering,
     instructions: &[ir::Instruction],

@@ -486,7 +486,7 @@ pub(super) fn prevention_receipt(expr: &ir::Expr) -> Option<u32> {
 }
 
 /// The one parameter of the prevented amount.
-fn prevented_amount(scope: &mut Scope, result: u32) -> Register {
+pub(super) fn prevented_amount(scope: &mut Scope, result: u32) -> Register {
     if let EventAmount::Prevented {
         read: Some(amount), ..
     } = scope.damage_amount

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.entries53.samite_gains_only_for_the_chosen_source";
+case = "Samite Ministration prevents only the chosen source and gains only its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "prevention", "persistence:entries53-samite-gains-only-for-the-chosen-source"];
+covers = ["603.12", "609.7b", "615.1", "615.5"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B, A]; }
+  mana A = { white: 8, red: 3, colorless: 9 };
+  mana B = { red: 3 };
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $source { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "af669df1-3526-46ca-b90c-19b112b7ba44" as $samite { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  B pass priority;
+  A cast $samite;
+  A choose for $samite choice 0 = $source;
+  B attack [$source, $other] at A;
+  B pass priority; A pass priority;
+  checkpoint;
+  B pass priority; A pass priority;
+}

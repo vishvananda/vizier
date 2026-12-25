@@ -438,7 +438,7 @@ pub fn lower_player(
         ir::PlayerRef::ControllerOf(object)
             if lowering.replaced_source && is_damage_source(object) =>
         {
-            Ok(dealer_controller(scope))
+            Ok(dealer_controller(lowering, scope))
         }
         ir::PlayerRef::ControllerOf(object)
             if matches!(object.as_ref(), ir::ObjectRef::Affected)
@@ -1596,10 +1596,8 @@ fn is_damage_source(object: &ir::ObjectRef) -> bool {
 }
 
 /// The controller of the source of prevented damage, as the body receives it.
-fn dealer_controller(scope: &mut Scope) -> Register {
-    let source = *scope
-        .dealer
-        .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object));
+fn dealer_controller(lowering: &mut Lowering, scope: &mut Scope) -> Register {
+    let source = super::receipt_value::dealer(lowering, scope);
     query_player(
         scope,
         QueryKind::Controller,

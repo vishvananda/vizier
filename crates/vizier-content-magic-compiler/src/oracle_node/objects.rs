@@ -1473,9 +1473,7 @@ fn replaced_dealer(
     {
         return None;
     }
-    let dealer = *scope
-        .dealer
-        .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object));
+    let dealer = super::receipt_value::dealer(lowering, scope);
     let set = scope.emitter.register(ValueType::ObjectSet);
     scope.emitter.push(Operation::AsObjectSet {
         out: set,

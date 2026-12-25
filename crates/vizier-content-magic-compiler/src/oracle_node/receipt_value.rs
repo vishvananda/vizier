@@ -44,6 +44,8 @@ pub(super) struct Lifting {
     object: Option<Register>,
     pub(super) numbers: Vec<Lifted>,
     pub(super) counts: Vec<ir::Expr>,
+    /// The object is the source of the prevented damage.
+    pub(super) dealer: bool,
 }
 
 impl Lifting {
@@ -59,6 +61,7 @@ impl Lifting {
             object: None,
             numbers: Vec::new(),
             counts: Vec::new(),
+            dealer: false,
         }
     }
 
@@ -91,6 +94,21 @@ pub(super) fn object(
             .object
             .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object)),
     )
+}
+
+/// The parameter for the one source of the prevented damage. A reflexive
+/// ability gets it as a capture of the body that creates the ability (rule
+/// 603.12).
+pub(super) fn dealer(lowering: &mut Lowering, scope: &mut Scope) -> Register {
+    let Some(lifting) = lowering.lifting.as_mut() else {
+        return *scope
+            .dealer
+            .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object));
+    };
+    lifting.dealer = true;
+    *lifting
+        .object
+        .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object))
 }
 
 /// The parameter for `expr`, if it is a number of the receipt's object.

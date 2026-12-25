@@ -20,6 +20,7 @@ use vizier_rules::{
     ActionKind, Capability, CaptureKind, CaptureSpec, DurationKind, Operation, Register, ValueType,
 };
 
+use super::bindings::EventAmount;
 use super::bindings::{EventPlayer, Resolution, Scope};
 use super::context::{AbilityOrigin, Lowered, Lowering, NodeCapability};
 use super::event_subject::{self, ObservedPermanent};
@@ -273,7 +274,29 @@ fn created(
     // "if": tested as the trigger is created and again as it resolves
     // (rule 603.4).
     let named = performed.as_ref().map(|result| result.0);
-    let (test, intervening) = match condition.as_ref().map(|condition| {
+    // "When damage is prevented this way" in the body of a prevention: the
+    // body runs only for a prevention, which is the event (rules 603.12 and
+    // 615.5). What the text says of that damage is tested once, here.
+    let prevented = match scope.damage_amount {
+        EventAmount::Prevented { result, .. } if named == Some(result) => Some(result),
+        EventAmount::Prevented { .. }
+        | EventAmount::Unavailable
+        | EventAmount::Available
+        | EventAmount::Counted
+        | EventAmount::SeveralPlayers
+        | EventAmount::Unstored(_)
+        | EventAmount::Read(_) => None,
+    };
+    if let Some(result) = prevented {
+        let amount = super::values::prevented_amount(scope, result);
+        scope.paid_amounts.insert(result, amount);
+    }
+    let (of_event, condition, named) = if prevented.is_some() {
+        (condition.as_ref(), None, None)
+    } else {
+        (None, condition.as_ref(), named)
+    };
+    let (test, intervening) = match condition.map(|condition| {
         let read = receipt::tested(condition);
         (condition, read)
     }) {
@@ -319,6 +342,14 @@ fn created(
     if child.payment.is_some() || child.scheduled.is_some() {
         return Err(refuse(lowering, operation, "staged reflexive trigger"));
     }
+    // No run has shown a target that such a trigger asks for.
+    if prevented.is_some() && !(child.targets.is_empty() && child.modes.is_none()) {
+        return Err(refuse(
+            lowering,
+            operation,
+            "target of a reflexive trigger of a prevention",
+        ));
+    }
     if child.cast_spell.is_some() {
         return Err(refuse(lowering, operation, "cast in a reflexive trigger"));
     }
@@ -326,10 +357,15 @@ fn created(
     if !child.continuous_grants.is_empty() && !scope.continuous_grants.is_empty() {
         return Err(refuse(lowering, operation, "grants of both abilities"));
     }
-    let (mut numbers, counts, reads_object) = lifted
+    let (mut numbers, counts, reads_object, dealer) = lifted
         .map(|lifting| {
             let reads_object = lifting.reads_object();
-            (lifting.numbers, lifting.counts, reads_object)
+            (
+                lifting.numbers,
+                lifting.counts,
+                reads_object,
+                lifting.dealer,
+            )
         })
         .unwrap_or_default();
     for number in &mut numbers {
@@ -414,11 +450,17 @@ fn created(
     let (happened, object) = performed.map_or((None, None), |performed| {
         (performed.happened, performed.object)
     });
-    if reads && object.is_none() {
+    if reads && object.is_none() && !dealer {
         return Err(refuse(lowering, operation, "value of the first ability"));
     }
     // The creator captures the object of its event or receipt that the child read.
-    let event = if reads_object {
+    let event = if dealer {
+        Some(
+            *scope
+                .dealer
+                .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object)),
+        )
+    } else if reads_object {
         let set =
             object.ok_or_else(|| refuse(lowering, operation, "value of the first ability"))?;
         Some(object_refs::sole(scope, set))
@@ -460,13 +502,36 @@ fn created(
             .push(flow::conditional(happened, false, operations, Vec::new()));
         return Ok(());
     }
+    // What the text says of the damage is tested as it is prevented, and no
+    // more as the ability resolves.
+    let parts = of_event.map_or(&[][..], |condition| {
+        if let ir::Condition::AllOf(parts) = condition {
+            parts.as_slice()
+        } else {
+            std::slice::from_ref(condition)
+        }
+    });
+    let tests = parts
+        .iter()
+        .map(|part| flow::lower_condition(lowering, scope, part))
+        .gather::<Lowered<Vec<_>>>()?;
+    for _ in &tests {
+        scope.emitter.open_block();
+    }
     guarded(
         lowering,
         scope,
         intervening,
         (object, x, event, player),
         &numbers,
-    )
+    )?;
+    for holds in tests.into_iter().rev() {
+        let operations = scope.emitter.close_block();
+        scope
+            .emitter
+            .push(flow::conditional(holds, false, operations, Vec::new()));
+    }
+    Ok(())
 }
 
 /// What the first ability acted on, its X, and the object and the player of
