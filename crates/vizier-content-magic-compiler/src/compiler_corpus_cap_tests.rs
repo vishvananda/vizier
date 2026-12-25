@@ -48,7 +48,7 @@ fn assert_archery_training_abilities(card: &crate::CompiledCard) {
         .abilities
         .iter()
         .find(|ability| {
-            vizier_content_magic::granting_object_counter::parameter(&ability.program).is_some()
+            vizier_content_magic::granting_object::parameter(&ability.program).is_some()
         })
         .expect("granted counter-scaled damage program");
     assert!(!ability.intrinsic);

@@ -939,6 +939,13 @@ fn dealing_object(
     if let Some(subject) = super::super::object_refs::event_object(scope, object) {
         return Ok(subject);
     }
+    // The granting permanent can be a cost of this ability, so it too stays a
+    // reference.
+    if matches!(object, ir::ObjectRef::GrantingObject)
+        && let Some(origin) = super::super::object_refs::granting_object(scope)
+    {
+        return Ok(origin);
+    }
     if let ir::ObjectRef::Target { slot, index } = object
         && !scope
             .bindings

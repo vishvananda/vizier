@@ -409,6 +409,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::ImmediateSuccessor
         | QueryKind::AttachedObject
         | QueryKind::ImmediateSuccessorInRegion
+        | QueryKind::GrantingObject
         | QueryKind::TargetObject
         | QueryKind::ObjectIsTapped
         | QueryKind::ObjectIsSuspended

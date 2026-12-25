@@ -512,7 +512,7 @@ pub(super) fn finish_bindings(
     }
     if scope.granting_object.is_some()
         && !((scope.resolution == Resolution::Activated
-            && vizier_content_magic::granting_object_counter::parameter(resolution).is_some())
+            && vizier_content_magic::granting_object::parameter(resolution).is_some())
             || (scope.resolution == Resolution::Triggered
                 && vizier_content_magic::attachment_counter_token::parameters(resolution)
                     .is_some()))
@@ -520,7 +520,19 @@ pub(super) fn finish_bindings(
         return Err(lowering.refuse(
             "Program",
             program,
-            NodeCapability::Binding("granting object counter program"),
+            NodeCapability::Binding("granting object program"),
+        ));
+    }
+    // "Unattach this: It deals 1 damage. Return this": "it" is the grantor
+    // (rule 201.5a), and the grammar states the object with the ability.
+    if lowering.unattaches_grantor
+        && scope.granting_object.is_some()
+        && scope.damage_source == super::super::bindings::DamageSource::Implicit
+    {
+        return Err(lowering.refuse(
+            "Program",
+            program,
+            NodeCapability::Engine("the dealer after the granting permanent is unattached"),
         ));
     }
     check_event_parameters(lowering, program, scope, resolution, !targets.is_empty())

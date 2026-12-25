@@ -312,6 +312,8 @@ pub struct Lowering<'a> {
     /// The activation cost discards at random. The stack object keeps no
     /// card of such a discard (rule 701.9b).
     pub(super) random_discard_cost: bool,
+    /// The activation cost unattaches the permanent that grants the ability.
+    pub(super) unattaches_grantor: bool,
     /// The part of the activation cost that removes the announced number of
     /// counters from the source.
     pub(super) counter_x_part: Option<u32>,

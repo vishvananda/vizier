@@ -17,7 +17,7 @@
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{Capability, Operation, QueryKind, Register, ValueType};
 
-use super::bindings::{EventBinding, Extent, Scope};
+use super::bindings::{EventBinding, Extent, Resolution, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::objects::{as_target, is_source};
 
@@ -42,6 +42,11 @@ pub fn lower_object(
         && let Some(item) = scope.affected_item
     {
         return Ok(item);
+    }
+    if matches!(object, ir::ObjectRef::GrantingObject)
+        && let Some(origin) = granting_object(scope)
+    {
+        return Ok(as_target(scope, origin));
     }
     match object {
         ir::ObjectRef::BlockPair(role) => {
@@ -386,6 +391,11 @@ pub(super) fn known(
     if let Some(subject) = super::references::object(lowering, scope, object) {
         return subject;
     }
+    if matches!(object, ir::ObjectRef::GrantingObject)
+        && let Some(origin) = granting_object(scope)
+    {
+        return Ok(origin);
+    }
     if is_source(scope, object) {
         // A resolving spell reads the object of itself on the stack.
         return scope
@@ -512,6 +522,27 @@ pub(super) fn event_object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<
         );
     }
     None
+}
+
+/// The permanent that grants an activated ability, as a reference that keeps
+/// last known information (rules 113.7a and 608.2h): its own cost can take it
+/// off the battlefield. Each use queries the one parameter, which tells the
+/// engine which parameter to bind.
+pub(super) fn granting_object(scope: &mut Scope) -> Option<Register> {
+    if !scope.granting_object_available || scope.resolution != Resolution::Activated {
+        return None;
+    }
+    let parameter = *scope
+        .granting_object
+        .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object));
+    let out = scope.emitter.register(ValueType::Object);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::GrantingObject,
+        inputs: vec![parameter],
+    });
+    Some(out)
 }
 
 /// The other creature of a block pair. The collector captures it when the

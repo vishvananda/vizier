@@ -292,6 +292,8 @@ pub(crate) mod entry_counts;
 #[cfg(test)]
 mod events34_tests;
 #[cfg(test)]
+mod events39_tests;
+#[cfg(test)]
 mod flicker_tests;
 mod frame;
 mod game_action;

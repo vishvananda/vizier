@@ -170,9 +170,8 @@ fn bind(
     let missing =
         |lowering: &mut Lowering, name| lowering.refuse("Expr", expr, NodeCapability::Engine(name));
     match object {
-        O::GrantingObject if scope.granting_object_available => Ok(*scope
-            .granting_object
-            .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object))),
+        O::GrantingObject => super::super::object_refs::granting_object(scope)
+            .ok_or_else(|| missing(lowering, "counters of the object that granted the ability")),
         O::Source => scope
             .bindings
             .source_characteristics(&mut scope.emitter)
@@ -236,7 +235,6 @@ fn bind(
         | O::EventOther
         | O::MadeHere
         | O::ChosenBy { .. }
-        | O::GrantingObject
         | O::PairedWith(_)
         | O::SoleTargetOf(_)
         | O::Recorded { .. }

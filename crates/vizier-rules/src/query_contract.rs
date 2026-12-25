@@ -277,6 +277,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         ),
         QueryKind::ImmediateSuccessorInRegion => object_region_signature(ValueType::Object),
         QueryKind::CurrentObject
+        | QueryKind::GrantingObject
         | QueryKind::ObjectInformation
         | QueryKind::ImmediateSuccessor
         | QueryKind::AttachedObject => (

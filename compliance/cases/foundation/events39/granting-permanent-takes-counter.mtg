@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.events39.granting_permanent_takes_the_counter";
+case = "The blood counter goes on the Riteknife that granted the activated ability, not on another one or on the creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "granting-object", "persistence:events39-knife"];
+covers = ["201.5a", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  card oracle "43a2bd01-3fce-4191-a08a-1e379c7770b0" as $knife { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "43a2bd01-3fce-4191-a08a-1e379c7770b0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $knife ability printed 3 targeting $bearer;
+  A activate $other ability printed 3 targeting $second;
+  A activate $bearer ability printed 1 hold choosing { sacrifice = $food; };
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

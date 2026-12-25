@@ -15,7 +15,7 @@ pub(in crate::game) fn needs_origin(engine: &MagicEngine, ability: &AbilityDefin
         .resolution
         .and_then(|id| engine.pack.catalog().program(id))
         .is_some_and(|program| {
-            vizier_content_magic::granting_object_counter::parameter(program).is_some()
+            vizier_content_magic::granting_object::parameter(program).is_some()
                 || vizier_content_magic::granting_object_controller::parameter(program).is_some()
         })
 }

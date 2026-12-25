@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.events39.granting_permanent_returns";
+case = "Trusty Boomerang taps the target and returns itself, not the equipped creature, to its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "granting-object", "persistence:events39-boomerang"];
+covers = ["201.5a", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  card oracle "3c032e74-69c6-48ca-95d4-51aa3d894c14" as $boomerang { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $boomerang ability printed 2 targeting $bearer;
+  A activate $bearer ability printed 1 targeting $giant hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

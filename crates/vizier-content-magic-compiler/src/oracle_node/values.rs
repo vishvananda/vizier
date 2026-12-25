@@ -2059,16 +2059,21 @@ mod attached_counter_tests {
         assert!(lower_int(&mut Lowering::default(), &mut Scope::default(), &expr).is_err());
         let mut scope = Scope {
             granting_object_available: true,
+            resolution: super::super::bindings::Resolution::Activated,
             ..Scope::default()
         };
         let amount = lower_int(&mut Lowering::default(), &mut scope, &expr).unwrap();
-        let object = scope.granting_object.unwrap();
+        let parameter = scope.granting_object.unwrap();
         let program = scope.emitter.finish(ProgramKind::Resolution);
         assert!(program.operations.iter().any(|op| matches!(op,
             Operation::ConstInt { value, .. } if *value == crate::CounterKind::Arrow.runtime_tag())));
+        assert_eq!(
+            vizier_content_magic::granting_object::parameter(&program),
+            Some(parameter)
+        );
         assert!(program.operations.iter().any(|op| matches!(op,
-            Operation::Query { out, kind: QueryKind::ObjectReferenceCounterCount, inputs }
-                if *out == amount && inputs[0] == object)));
+            Operation::Query { out, kind: QueryKind::ObjectReferenceCounterCount, .. }
+                if *out == amount)));
     }
 
     #[test]
@@ -2123,7 +2128,7 @@ mod attached_counter_tests {
             .abilities
             .iter()
             .find(|ability| {
-                vizier_content_magic::granting_object_counter::parameter(&ability.program).is_some()
+                vizier_content_magic::granting_object::parameter(&ability.program).is_some()
             })
             .unwrap();
         assert!(!ability.intrinsic);

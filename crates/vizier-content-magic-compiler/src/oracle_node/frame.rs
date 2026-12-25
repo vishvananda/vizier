@@ -1332,6 +1332,10 @@ fn lower_activated(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<No
         .parts
         .iter()
         .any(|part| matches!(part, ir::CostPart::Discard { random: true, .. }));
+    lowering.unattaches_grantor = cost
+        .parts
+        .iter()
+        .any(|part| matches!(part, ir::CostPart::Unattach(ir::ObjectRef::GrantingObject)));
     let frame = Frame::Activated {
         variable_x: activation.as_ref().is_ok_and(announces_x),
         cost_object: activation

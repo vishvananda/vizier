@@ -541,6 +541,10 @@ tagged_kinds! {
         /// the left and minus one is the player to the right. A player who
         /// left the game has no seat (rule 800.4).
         PlayerSeatedAfter = 160,
+        /// The permanent whose effect grants the activated ability, fixed as
+        /// it was activated (rules 113.7a and 602.2). The operand is the
+        /// parameter that the engine binds to it; the query returns it.
+        GrantingObject = 230,
     }
 }
 

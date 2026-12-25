@@ -524,6 +524,12 @@ fn evaluate_query(
             out.index,
             RuntimeValue::Object(queries.target_object_reference(*object)),
         );
+    } else if kind == QueryKind::GrantingObject {
+        let [object] = inputs else {
+            return Err(EvaluationError::UnsupportedOperation("Query"));
+        };
+        let origin = object_value(registers, object.index)?.clone();
+        registers.insert(out.index, RuntimeValue::Object(origin));
     } else if kind == QueryKind::ImmediateSuccessorInRegion {
         let [object, region] = inputs else {
             return Err(EvaluationError::UnsupportedOperation("Query"));

@@ -739,21 +739,29 @@ fn activated_parameters(
         .chain(ability.choices.variables.values());
     let mut definitions = definition.token_definitions.iter().copied();
     let paid = unread_cost_objects(definition, &ability.choices);
-    let mut objects = ability
+    // The granting permanent is the last object that the activation captured.
+    // Only the parameter that the program states reads it.
+    let granting = vizier_content_magic::granting_object::parameter(program);
+    let mut captured_objects = ability
         .captured
         .iter()
         .filter_map(|value| match value {
             TypedValue::Object(object) => Some(object),
             _ => None,
         })
-        .chain(
-            ability
-                .choices
-                .ordered_objects
-                .iter()
-                .skip(paid)
-                .chain(resolution_choices.ordered_objects.iter()),
-        );
+        .collect::<Vec<_>>();
+    let grantor = match granting {
+        Some(_) => Some(captured_objects.pop()?),
+        None => None,
+    };
+    let mut objects = captured_objects.into_iter().chain(
+        ability
+            .choices
+            .ordered_objects
+            .iter()
+            .skip(paid)
+            .chain(resolution_choices.ordered_objects.iter()),
+    );
     let uses_attached = definition
         .traits
         .contains(&vizier_content_magic::AbilityTrait::UsesAttachedObject);
@@ -805,7 +813,9 @@ fn activated_parameters(
                 }
             }),
             ValueType::Object => {
-                let object = if source_object_parameter == Some(*parameter) {
+                let object = if granting == Some(*parameter) {
+                    grantor?.clone()
+                } else if source_object_parameter == Some(*parameter) {
                     ability.source.clone()
                 } else {
                     objects

@@ -1,0 +1,53 @@
+//! The permanent that grants an ability, as an object of that ability, and the
+//! near misses that stay refused.
+use super::CompilePath;
+
+fn compile(type_line: &str, text: &str) -> Result<crate::CompiledCard, String> {
+    let mut source = super::tests::probe_source(type_line, text);
+    source.name = "Test Torch".into();
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (path, result) = compiler.compile_with_path(&source, &rules);
+    if path == CompilePath::Node {
+        result.map_err(|error| format!("{error:?}"))
+    } else {
+        Err(format!("{path:?}: {result:?}"))
+    }
+}
+
+/// Rule 201.5a: the name in a granted ability is the granting permanent.
+#[test]
+fn an_activated_ability_acts_with_the_permanent_that_grants_it() {
+    for text in [
+        "Equipped creature has \"{T}, Sacrifice Test Torch: Test Torch deals 2 \
+         damage to any target.\"\nEquip {1}",
+        "Equipped creature has \"{T}: Put an aim counter on Test Torch.\"\nEquip {1}",
+    ] {
+        let card =
+            compile("Artifact — Equipment", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+        assert!(card.abilities.iter().any(|ability| {
+            vizier_content_magic::granting_object::parameter(&ability.program).is_some()
+        }));
+        let rules = crate::default_ruleset().unwrap();
+        let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+        let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+        vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
+    }
+}
+
+/// A trigger keeps no record of the permanent that granted it.
+#[test]
+fn a_granted_trigger_does_not_name_its_grantor() {
+    let text = "Equipped creature has \"Whenever this creature attacks, put a charge \
+                counter on Test Torch.\"\nEquip {1}";
+    assert!(compile("Artifact — Equipment", text).is_err());
+}
+
+/// Rule 201.5a: after the cost unattaches its grantor, "it" is the grantor,
+/// and the grammar states the creature. That reading stays refused.
+#[test]
+fn it_after_the_grantor_is_unattached_is_no_dealer() {
+    let text = "Equipped creature has \"{T}, Unattach Test Torch: It deals 1 damage \
+                to any target. Return Test Torch to its owner's hand.\"\nEquip {2}";
+    assert!(compile("Artifact — Equipment", text).is_err());
+}

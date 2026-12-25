@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events39.granting_permanent_deals_the_damage";
+case = "Blazing Torch, sacrificed as a cost, deals the damage, so the lifelink of the equipped creature gains nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "granting-object", "persistence:events39-torch"];
+covers = ["201.5a", "608.2h", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  card oracle "cd3d1e5d-db12-4878-92a2-23eb8d23eaf3" as $torch { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c650a7bc-e350-44a0-a698-d4a233d66156" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $torch ability printed 3 targeting $bearer;
+  A activate $bearer ability printed 1 targeting B hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -133,6 +133,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::ImmediateSuccessor
             | QueryKind::AttachedObject
             | QueryKind::ImmediateSuccessorInRegion
+            | QueryKind::GrantingObject
             | QueryKind::TargetObject
             | QueryKind::OpponentOfPlayer
             | QueryKind::PlayerSeatedAfter
