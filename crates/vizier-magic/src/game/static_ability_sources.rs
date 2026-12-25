@@ -1,4 +1,4 @@
-use vizier_content_magic::{AbilityDefinition, StaticOperation, decode_static_operation};
+use vizier_content_magic::{AbilityDefinition, StaticOperation};
 use vizier_core::ObjectId;
 
 use super::MagicEngine;
@@ -74,19 +74,15 @@ impl MagicEngine {
     }
 
     fn ability_grants_ability(&self, ability: &AbilityDefinition) -> bool {
-        ability
-            .static_contributions
-            .iter()
-            .filter_map(|contribution| self.pack.catalog().program(contribution.program))
-            .any(|program| {
-                matches!(
-                    decode_static_operation(program),
-                    Ok(StaticOperation::GrantAbility { .. }
-                        | StaticOperation::GrantActivatedAbilitiesFromAllGraveyards
-                        | StaticOperation::GrantActivatedAbilitiesFromSet { .. }
-                        | StaticOperation::GrantKeywordsFromSet { .. }
-                        | StaticOperation::SetCreatureTypesFromSet { .. })
-                )
-            })
+        ability.static_contributions.iter().any(|contribution| {
+            matches!(
+                self.pack.catalog().static_operations(contribution.program),
+                Ok([StaticOperation::GrantAbility { .. }
+                    | StaticOperation::GrantActivatedAbilitiesFromAllGraveyards
+                    | StaticOperation::GrantActivatedAbilitiesFromSet { .. }
+                    | StaticOperation::GrantKeywordsFromSet { .. }
+                    | StaticOperation::SetCreatureTypesFromSet { .. }])
+            )
+        })
     }
 }

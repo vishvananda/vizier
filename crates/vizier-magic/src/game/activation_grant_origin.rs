@@ -45,14 +45,10 @@ pub(in crate::game) fn token_text_uses_grant(
                         .filter_map(|id| catalog.ability(*id))
                         .any(|grant| {
                             grant.static_contributions.iter().any(|contribution| {
-                                catalog
-                                    .program(contribution.program)
-                                    .is_some_and(|program| {
-                                        matches!(vizier_content_magic::decode_static_operation(program),
-                                Ok(vizier_content_magic::StaticOperation::GrantAbility {
-                                    ordinal, independent: false, ..
-                                }) if ordinal == ability.ordinal)
-                                    })
+                                matches!(catalog.static_operations(contribution.program),
+                                    Ok([vizier_content_magic::StaticOperation::GrantAbility {
+                                        ordinal, independent: false, ..
+                                    }]) if *ordinal == ability.ordinal)
                             })
                         })
             })
