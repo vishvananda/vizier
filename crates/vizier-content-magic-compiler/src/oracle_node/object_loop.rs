@@ -29,6 +29,9 @@ pub(super) fn lower(
     binding: &ir::LoopBinding,
     body: &ir::Program,
 ) -> Lowered<()> {
+    if let Some(lowered) = super::play_grant::to_owners(lowering, scope, instruction) {
+        return lowered;
+    }
     if role::for_each_target(scope, objects, binding, body).is_some() {
         return Ok(());
     }

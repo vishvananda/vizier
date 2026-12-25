@@ -222,15 +222,15 @@ pub(super) fn lower(
     })
 }
 
-/// A loop over players at the start of `rest` in which each player has cards
-/// of their own: the part of an exile that the player owns, or a card of the
-/// player's library that a later instruction names. `None` is another loop.
-pub(super) fn own_cards(
+/// The player loops of a permission for exiled cards: the exile whose cards a
+/// later permission names, and the permission of each player's own part.
+/// `later` is what follows the loop. `None` is another loop.
+pub(super) fn permitted_exile(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    rest: &[ir::Instruction],
+    instruction: &ir::Instruction,
+    later: &[ir::Instruction],
 ) -> Option<Lowered<()>> {
-    let (instruction, later) = rest.split_first()?;
     if scope.loop_player.is_some() {
         return None;
     }

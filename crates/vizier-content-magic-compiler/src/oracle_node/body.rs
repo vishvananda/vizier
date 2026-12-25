@@ -1699,17 +1699,16 @@ pub(super) fn lower_instruction(
             objects,
             binding,
             body,
-        } => super::play_grant::to_owners(lowering, scope, instruction)
-            .unwrap_or_else(|| {
-                super::object_loop::lower(lowering, scope, instruction, objects, binding, body)
-            })
+        } => super::object_loop::lower(lowering, scope, instruction, objects, binding, body)
             .map(|()| 1),
         ir::Instruction::ForEachPlayer { .. } => {
             if partition_defenders_applies(scope, instruction) {
                 partition_defenders(lowering, scope, instruction).map(|()| 1)
             } else if scope.coin_process.is_some() {
                 super::coin::each_player(lowering, scope, instruction).map(|()| 1)
-            } else if let Some(lowered) = super::player_loop::own_cards(lowering, scope, rest) {
+            } else if let Some(lowered) =
+                super::player_loop::permitted_exile(lowering, scope, instruction, &rest[1..])
+            {
                 lowered.map(|()| 1)
             } else {
                 for_each_player(lowering, scope, instruction).map(|()| 1)
