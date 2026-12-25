@@ -306,11 +306,9 @@ fn resume_draw(
     engine.record_resumed_outcome(key, meta, command, outcome)
 }
 
-pub(super) fn plan_draw_replacements(
-    engine: &MagicEngine,
-    mut plan: BoundaryPlan,
-) -> Result<DrawReplacementPlan, EngineFault> {
-    let selections = engine
+/// The answers that the players have given for the draws in progress.
+fn draw_selections(engine: &MagicEngine) -> &[RuleReplacementSelection] {
+    engine
         .in_flight
         .as_ref()
         .and_then(|in_flight| match &in_flight.stage {
@@ -327,7 +325,14 @@ pub(super) fn plan_draw_replacements(
             }
             _ => None,
         })
-        .unwrap_or_default();
+        .unwrap_or_default()
+}
+
+pub(super) fn plan_draw_replacements(
+    engine: &MagicEngine,
+    mut plan: BoundaryPlan,
+) -> Result<DrawReplacementPlan, EngineFault> {
+    let selections = draw_selections(engine);
     let mut selection_index = 0_usize;
     let mut selected_sources = Vec::new();
     let mut skipped_life_gains = Vec::new();

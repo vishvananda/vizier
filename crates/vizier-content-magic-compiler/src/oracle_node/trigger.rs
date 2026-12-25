@@ -879,60 +879,7 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             count: None,
             including: None,
         } if matches!(inner.as_ref(), ir::EventSpec::Pair { .. }) => {
-            if !lowering.battlefield_only() {
-                return Err(lowering.refuse(
-                    TYPE,
-                    event,
-                    NodeCapability::Slot("combat observer zone"),
-                ));
-            }
-            let ir::EventSpec::Pair {
-                event: relation,
-                objects,
-                others,
-            } = inner.as_ref()
-            else {
-                unreachable!();
-            };
-            if !is_source(objects) {
-                return Err(lowering.field("objects", |lowering| refuse_subject(lowering, objects)));
-            }
-            let kind = match relation {
-                ir::PairEvent::Blocks => TriggerEventKind::BecomesBlocking,
-                ir::PairEvent::BecomesBlockedBy => TriggerEventKind::BecomesBlocked,
-                ir::PairEvent::Crews
-                | ir::PairEvent::Saddles
-                | ir::PairEvent::BecomesAttachedTo
-                | ir::PairEvent::Exploits
-                | ir::PairEvent::Enlists
-                | ir::PairEvent::Mentors
-                | ir::PairEvent::BecomesUnattachedFrom
-                | ir::PairEvent::ChampionedWith
-                | ir::PairEvent::Stations
-                | ir::PairEvent::EntersAttachedTo
-                | ir::PairEvent::TransformsInto => {
-                    return Err(lowering.refuse(
-                        TYPE,
-                        event,
-                        NodeCapability::Slot("grouped combat pair"),
-                    ));
-                }
-            };
-            let predicate = super::event_pair::described_counterpart(lowering, others);
-            let mut predicate = predicate.ok_or_else(|| {
-                lowering.field("others", |lowering| refuse_subject(lowering, others))
-            })?;
-            if let TargetSpecPredicate::PermanentColors(colors) = &mut predicate {
-                colors.sort_unstable();
-                if colors.windows(2).any(|pair| pair[0] == pair[1]) {
-                    return Err(
-                        lowering.field("others", |lowering| refuse_subject(lowering, others))
-                    );
-                }
-            }
-            let mut grouped = spec(kind, TriggerSubject::Source);
-            grouped.object_filter = Some(predicate);
-            Ok(NodeTrigger::single(grouped, true))
+            grouped_combat_pair(lowering, event, inner)
         }
         ir::EventSpec::Attack { .. } | ir::EventSpec::Batch { .. } => batch::lower(lowering, event),
         ir::EventSpec::ObjectBecomes(filter) => event_state::object_state(lowering, event, filter),
@@ -1012,6 +959,58 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             Err(lowering.refuse(TYPE, event, NodeCapability::Engine(unobserved_event(event))))
         }
     }
+}
+
+/// One trigger for a declaration that pairs the source with several creatures
+/// (rules 509.3c and 509.3d).
+fn grouped_combat_pair(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+    inner: &ir::EventSpec,
+) -> Lowered<NodeTrigger> {
+    let ir::EventSpec::Pair {
+        event: relation,
+        objects,
+        others,
+    } = inner
+    else {
+        return Err(lowering.refuse(TYPE, event, NodeCapability::Slot("grouped combat pair")));
+    };
+    if !lowering.battlefield_only() {
+        return Err(lowering.refuse(TYPE, event, NodeCapability::Slot("combat observer zone")));
+    }
+    if !is_source(objects) {
+        return Err(lowering.field("objects", |lowering| refuse_subject(lowering, objects)));
+    }
+    let kind = match relation {
+        ir::PairEvent::Blocks => TriggerEventKind::BecomesBlocking,
+        ir::PairEvent::BecomesBlockedBy => TriggerEventKind::BecomesBlocked,
+        ir::PairEvent::Crews
+        | ir::PairEvent::Saddles
+        | ir::PairEvent::BecomesAttachedTo
+        | ir::PairEvent::Exploits
+        | ir::PairEvent::Enlists
+        | ir::PairEvent::Mentors
+        | ir::PairEvent::BecomesUnattachedFrom
+        | ir::PairEvent::ChampionedWith
+        | ir::PairEvent::Stations
+        | ir::PairEvent::EntersAttachedTo
+        | ir::PairEvent::TransformsInto => {
+            return Err(lowering.refuse(TYPE, event, NodeCapability::Slot("grouped combat pair")));
+        }
+    };
+    let predicate = super::event_pair::described_counterpart(lowering, others);
+    let mut predicate = predicate
+        .ok_or_else(|| lowering.field("others", |lowering| refuse_subject(lowering, others)))?;
+    if let TargetSpecPredicate::PermanentColors(colors) = &mut predicate {
+        colors.sort_unstable();
+        if colors.windows(2).any(|pair| pair[0] == pair[1]) {
+            return Err(lowering.field("others", |lowering| refuse_subject(lowering, others)));
+        }
+    }
+    let mut grouped = spec(kind, TriggerSubject::Source);
+    grouped.object_filter = Some(predicate);
+    Ok(NodeTrigger::single(grouped, true))
 }
 
 /// "A permanent you control transforms into a creature". The source would need
