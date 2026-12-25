@@ -42,6 +42,29 @@ fn except_first_draw(
     Ok(observed)
 }
 
+/// "While this card is in your graveyard" of a death that an ability
+/// watches from that graveyard. The ability functions nowhere else (rule
+/// 113.6), and a death looks back (rule 603.10a), so a card that arrives
+/// with the dying creature does not see it. The condition adds no test.
+fn stated_by_function_zone(condition: &ir::Condition, observed: &NodeTrigger) -> bool {
+    matches!(
+        condition,
+        ir::Condition::ObjectMatches {
+            object: ir::ObjectRef::Source,
+            filter: ir::ObjectFilter::InZone(ir::ZoneScope::Players {
+                zone: ir::EventZone::Graveyard,
+                players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            }),
+        }
+    ) && std::iter::once(&observed.spec)
+        .chain(&observed.alternatives)
+        .all(|spec| {
+            spec.event == TriggerEventKind::ZoneChange
+                && spec.from_zone == Some(AbilityZone::Battlefield)
+                && spec.subject != TriggerSubject::Source
+        })
+}
+
 pub(super) fn filtered(
     lowering: &mut Lowering,
     event: &ir::EventSpec,
@@ -56,6 +79,9 @@ pub(super) fn filtered(
         )
     {
         return except_first_draw(lowering, condition, observed);
+    }
+    if lowering.graveyard_only() && stated_by_function_zone(condition, &observed) {
+        return Ok(observed);
     }
     let mut attacking_source = true;
     let mut any_time = true;

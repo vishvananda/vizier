@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events53.a_death_beside_the_observer_is_not_seen";
+case = "A card that dies with another creature does not see that death from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "persistence:events53-a-death-beside-the-observer-is-not-seen"];
+covers = ["603.10a", "113.6k"];
+
+state {
+  mana A = { white: 3, colorless: 3 };
+  card oracle "4fb1d33f-a87d-46cf-a73e-882c3dbcb26f" as $forebear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d057289d-5e28-43d5-8ff3-4a1bc723477d" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell hold;
+  checkpoint;
+  A pass priority; B pass priority;
+}
