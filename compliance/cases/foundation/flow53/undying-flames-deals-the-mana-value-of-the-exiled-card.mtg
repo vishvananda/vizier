@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.flow53.undying_flames_deals_the_mana_value_of_the_exiled_card";
+case = "Undying Flames deals damage equal to the mana value of the card at which the scan stops";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "order-sensitive"];
+covers = ["608.2c", "608.2h", "406.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 3, colorless: 6 };
+  card oracle "5db128ed-69c0-41f3-b8b4-fb7cefdb236c" as $flames { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0;
+  }
+}
+
+actions {
+  A cast $flames targeting B;
+  A pass priority;
+  B pass priority;
+}

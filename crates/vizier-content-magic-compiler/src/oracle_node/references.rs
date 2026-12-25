@@ -194,7 +194,9 @@ fn queried(
         return (maximum == 1 && scope.chosen_results.contains(&result.0))
             .then_some(Ok(Held::Set(set)));
     }
-    if let Some(card) = super::card_sets::stopped_at(scope, objects) {
+    if let Some(card) =
+        super::card_sets::stopped_at(scope, objects).or_else(|| super::scan::one(scope, objects))
+    {
         return Some(Ok(Held::Set(card)));
     }
     if let ir::ObjectSet::Observed(result) = objects

@@ -256,3 +256,17 @@ fn a_delayed_sacrifice_takes_the_affected_set() {
     let card = compile("Instant", text).unwrap_or_else(|error| panic!("{error}"));
     assert!(card.abilities.iter().any(|ability| !ability.intrinsic));
 }
+
+/// "That card" of a scan that stops at one card is an object, for a number of
+/// it and for a move of it (rule 608.2c).
+#[test]
+fn that_card_of_a_scan_is_one_object() {
+    for text in [
+        "Exile cards from the top of your library until you exile a nonland card. Flow Probe \
+         deals damage to any target equal to that card's mana value.",
+        "Exile cards from the top of your library until you exile a nonland card. Put that card \
+         into your hand.",
+    ] {
+        compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+}

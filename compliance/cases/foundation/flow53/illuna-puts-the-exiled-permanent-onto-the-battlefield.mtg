@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.flow53.illuna_puts_the_exiled_permanent_onto_the_battlefield";
+case = "Illuna puts the nonland permanent card that the scan stops at onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "mutate"];
+covers = ["702.140a", "702.140d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 2, blue: 3, red: 2, colorless: 6 };
+  card oracle "08daa30f-7ce0-4a72-b539-fbb0c585fd73" as $illuna { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0;
+  }
+}
+
+actions {
+  A cast $illuna choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $illuna choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A choose for $created_ability_1 choice 0 = 2;
+}

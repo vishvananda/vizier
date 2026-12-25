@@ -25,6 +25,18 @@ pub(super) fn matches(scope: &Scope, set: &ir::ObjectSet) -> Option<Register> {
     scope.scan_matches.get(&result.0).copied()
 }
 
+/// "That card" of a scan that stops at one card: the set of that card, which
+/// is empty when the library held none.
+pub(super) fn one(scope: &Scope, set: &ir::ObjectSet) -> Option<Register> {
+    let ir::ObjectSet::ExileUntilMatches(result) = set else {
+        return None;
+    };
+    scope
+        .scan_single
+        .contains(&result.0)
+        .then(|| matches(scope, set))?
+}
+
 /// The cards that the description of an earlier scan holds, named as a set
 /// or as "that card". "That card" needs a scan that stops at one card. The
 /// result is the scan and the set of those cards.
