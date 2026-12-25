@@ -238,12 +238,14 @@ pub(super) fn on_a_card(atom: &ObjectPredicate) -> bool {
             | ObjectNumber::PowerPlusToughness => false,
         },
         // A card shows its Adventure in every zone (rule 715.2), a commander
-        // stays one (rule 903.3) and a card in exile can be suspended (rule
-        // 702.62b).
+        // stays one (rule 903.3), and an exiled card can be face down,
+        // foretold or suspended (rules 406.3, 702.143c and 702.62b).
         ObjectPredicate::State(fact) => matches!(
             fact,
             ObjectStateFact::HasAdventure
                 | ObjectStateFact::Commander
+                | ObjectStateFact::FaceDown
+                | ObjectStateFact::Foretold
                 | ObjectStateFact::Suspended
         ),
         // A card shows its faces and its printed cost in every zone. Only a

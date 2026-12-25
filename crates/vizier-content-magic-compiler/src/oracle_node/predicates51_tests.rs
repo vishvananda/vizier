@@ -105,3 +105,33 @@ fn departed_source_is_read_as_a_predicate_input() {
          to it this turn become 0/2.",
     );
 }
+
+#[test]
+fn off_battlefield_card_filters_read_chosen_and_exile_states() {
+    for (type_line, text) in [
+        (
+            "Sorcery",
+            "Choose a nonland card name. Target player reveals their hand and discards all cards \
+             with that name.",
+        ),
+        (
+            "Artifact",
+            "{T}, Sacrifice this artifact: Choose up to seven face-up exiled cards you own. Exile \
+             all the cards from your library, then put the chosen cards on top of your library.",
+        ),
+        (
+            "Artifact Creature",
+            "As this creature enters, choose a creature type.\n\
+             This creature is the chosen type in addition to its other types.\n\
+             When this creature enters, other creatures you control of the chosen type and \
+             creature cards of that type in your hand perpetually get +1/+1.",
+        ),
+        (
+            "Legendary Creature",
+            "Whenever this creature attacks, put a time counter on it for each suspended card you \
+             own and each other permanent you control with a time counter on it.",
+        ),
+    ] {
+        assert_node(type_line, text);
+    }
+}

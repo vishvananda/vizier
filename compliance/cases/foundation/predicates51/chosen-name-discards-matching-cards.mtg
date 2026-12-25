@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.predicates51.chosen_name_discards_matching_cards";
+case = "Cabal Therapy discards every card in target player's hand with the chosen name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "predicates"];
+covers = ["201.2", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "018107d1-ebf7-4657-bc91-c8374af55cc5" as $therapy { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = B; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; zone = hand; }
+  mana A = { black: 1 };
+}
+
+actions {
+  A cast $therapy targeting B;
+  A choose for $therapy choice 0 = "Grizzly Bears";
+}

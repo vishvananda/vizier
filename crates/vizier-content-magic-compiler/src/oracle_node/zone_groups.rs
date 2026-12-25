@@ -591,6 +591,8 @@ fn card_atom(atom: &ObjectPredicate) -> bool {
             | ObjectPredicate::Colorless
             | ObjectPredicate::HasColorInput(_)
             | ObjectPredicate::HasCardTypeInput(_)
+            | ObjectPredicate::HasCardNameInput(_)
+            | ObjectPredicate::ChosenBySource { .. }
             | ObjectPredicate::CardName(_)
             | ObjectPredicate::KeywordFamily(_)
             | ObjectPredicate::Shares { .. }
@@ -610,10 +612,15 @@ fn card_atom(atom: &ObjectPredicate) -> bool {
             | ObjectPredicate::HasCounter
             | ObjectPredicate::CounterCount { .. }
             | ObjectPredicate::State(
-                // A card shows its Adventure in every zone (rule 715.2), and
-                // a commander stays one (rule 903.3).
+                // A card shows its Adventure in every zone (rule 715.2), a
+                // commander stays one (rule 903.3), and an exiled card can be
+                // face down, foretold or suspended (rules 406.3, 702.143c and
+                // 702.62b).
                 ObjectStateFact::HasAdventure
                     | ObjectStateFact::Commander
+                    | ObjectStateFact::FaceDown
+                    | ObjectStateFact::Foretold
+                    | ObjectStateFact::Suspended
                     | ObjectStateFact::PutIntoGraveyardThisTurn
                     | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
             )
