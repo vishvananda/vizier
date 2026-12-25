@@ -129,6 +129,9 @@ impl CanonicalEncode for ZoneChangeRequest {
         if self.completed_cast {
             hash.bytes(b"vizier.zone-mutation.completed-cast.v1");
         }
+        if self.resolved_epic {
+            hash.bytes(b"vizier.zone-mutation.resolved-epic.v1");
+        }
         if let Some(grant) = self.graveyard_cast_grant {
             hash.bytes(b"vizier.zone-mutation.graveyard-cast-grant.v1");
             hash.value(&grant.source);

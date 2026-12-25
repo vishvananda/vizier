@@ -157,7 +157,9 @@ pub(super) fn decode(value: private::PendingZoneChange) -> Result<ZoneChangeRequ
             .entry_host
             .map(super::super::decode_target)
             .transpose()?,
-        // A pending request is an entry. Only an exile carries a record mark.
+        // A pending request is an entry. Only an exile carries a record mark,
+        // and only the move of a resolved spell arms epic.
+        resolved_epic: false,
         exiled_with: None,
         exile_body: None,
     };

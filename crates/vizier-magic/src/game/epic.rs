@@ -27,8 +27,6 @@ use crate::state::{
 
 /// The event kind of the trigger at each upkeep of its controller.
 pub(super) const EPIC_SCHEDULE: RuleTag = RuleTag(702_501);
-/// Marks the move of a resolved epic spell.
-const EPIC_RESOLVED: RuleTag = RuleTag(702_502);
 /// Marks a copy that the epic trigger made, and each copy of that copy.
 pub(super) const EPIC_COPY: RuleTag = RuleTag(702_503);
 
@@ -56,23 +54,20 @@ pub(super) fn mark_copy(object: &mut ObjectState) {
     }
 }
 
-/// The move of a resolving spell, marked if the spell has epic.
+/// The move of a resolving spell, marked if the spell has epic. The mark is
+/// its own fact: rebound, flashback or an instruction of the spell can send
+/// the card anywhere and mark the move for themselves.
 pub(super) fn resolved_move(
     query: RulesQuery<'_>,
     object: ObjectId,
-    request: ZoneChangeRequest,
+    mut request: ZoneChangeRequest,
 ) -> ZoneChangeRequest {
-    let epic = request.cast_method.is_none()
-        && query.object(object).is_some_and(|row| {
-            matches!(row.role, ObjectRole::Spell(_))
-                && !is_epic_copy(row)
-                && face_ability(query.pack, row).is_some()
-        });
-    if epic {
-        request.with_cast_method(Some(EPIC_RESOLVED))
-    } else {
-        request
-    }
+    request.resolved_epic = query.object(object).is_some_and(|row| {
+        matches!(row.role, ObjectRole::Spell(_))
+            && !is_epic_copy(row)
+            && face_ability(query.pack, row).is_some()
+    });
+    request
 }
 
 /// Arm one trigger for each resolved epic spell of this batch.
@@ -86,7 +81,7 @@ pub(super) fn resolved_events(
     let query = RulesQuery::new(state, pack, rules);
     let mut events = Vec::new();
     for request in requests {
-        if request.cast_method != Some(Some(EPIC_RESOLVED)) {
+        if !request.resolved_epic {
             continue;
         }
         let Some(transition) = batch

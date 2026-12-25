@@ -96,6 +96,9 @@ pub struct ZoneChangeRequest {
     pub chosen_split_face: Option<vizier_content_magic::FaceDefId>,
     /// A rules action paid and completed the casting announcement.
     pub completed_cast: bool,
+    /// This move takes a resolved epic spell off the stack, wherever it goes
+    /// (rule 702.50a). The commit arms the trigger.
+    pub resolved_epic: bool,
     /// A native zone-move operand, never inferred from the zone or card name.
     pub graveyard_cast_grant: Option<GraveyardCastGrant>,
     /// The object or player that an Aura enters attached to when no spell
@@ -140,6 +143,7 @@ impl ZoneChangeRequest {
             cast_method: None,
             chosen_split_face: None,
             completed_cast: false,
+            resolved_epic: false,
             graveyard_cast_grant: None,
             entry_host: None,
             exiled_with: None,
@@ -255,6 +259,7 @@ impl ZoneChangeRequest {
             cast_method: None,
             chosen_split_face: None,
             completed_cast: false,
+            resolved_epic: false,
             graveyard_cast_grant: None,
             entry_host: None,
         }
