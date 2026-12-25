@@ -93,7 +93,7 @@ Go through the cards in the order of `./scn status`. Finish one card before you 
      | not in `./scn show`: "creatures **attacking you**" | your own creature attacks the opponent and stays without the effect, in a script that also shows the effect |
      | not in `./scn show`: "your **devotion to black**" | you control a permanent of another color too, at the number where one more symbol would change the result |
      | not in `./scn show`: encore, "attacks that opponent this turn if able" | an attack without the token (`A attack [] at B hold;`) is refused, with a legal partner in which the token attacks |
-     | not in `./scn show`: "each opponent **sacrifices a creature**", "you may sacrifice a creature" on resolution | the player also controls a permanent of another kind whose variable name comes first, and the answer is a number (`choice 0 = [1];`) |
+     | not in `./scn show`: "each opponent **sacrifices a creature**", "you may sacrifice a creature" on resolution | a refused case that names a permanent of another kind (`choice 0 = [$land];`), with the legal choice in the same state as its partner |
      | `your-next` ("at the beginning of **your** next upkeep") | the upkeep of the other player passes first and nothing happens there: stop in that turn after its upkeep, or change something (a land leaves) so that the later result differs |
      | `effect-if` ("You may pay {W}. **If you do**, create a token") | the player declines, and the end shows it: there is no token, the card is still in the graveyard. A token that appears after the last fact proves nothing |
      | the same after a cost ("{1}{R}: **If this creature is a Scout**, it becomes ...") | the ability is activated when the condition is false, for **each** of the abilities that has one; nothing changes |
@@ -135,8 +135,10 @@ Go through the cards in the order of `./scn status`. Finish one card before you 
 
    1. The **kind** of a card or permanent that a search, a choice or a sacrifice on resolution may take ("basic land", "creature card", "nonland", "with the same name"). For a **search of a library**: a short
       case with a library in which **no** card fits, and each wrong card misses one part of the text. There is no `choose` line for the search, and `A.library.identity_epoch = 1;` shows the shuffle. For a
-      **choice** among permanents or among cards that were looked at: an object that does not fit has the variable name that is first in the alphabet (`$a0`), and the answer is a number (`choice 0 = 1;`,
-      or `[1]` for a list). Without the word the number takes `$a0`.
+      **choice** among permanents, cards in a hand or cards that were looked at: a refused case that names an object that does not fit (`choice 0 = $land;`, or `[$land]` for a list), and the legal choice in
+      the same state as its partner. `scn run` must say `refused: object-group answer is outside the pending choice` or `chosen target is not eligible`. **Name the object, never a number,** when the language allows
+      it: the numbers can change with the complete pack or with a new engine, and nine cases of older waves failed for this reason. Only if the named answer is an error of the script, use the older form: the wrong
+      object has the first variable name in the alphabet (`$a0`), and the answer is `choice 0 = 1;`. Numbers stay right for modes, amounts, colors and keywords.
    2. The same for a **cost** ("sacrifice another creature"): one refused case with an object of another kind, one with `$card` itself.
    3. A **count** of permanents, cards or devotion needs a counted object that is no creature; "instant or sorcery" needs one of each. A count of one kind needs objects outside each word
       of the text, in a case that is one too few without them.
@@ -153,7 +155,7 @@ Go through the cards in the order of `./scn status`. Finish one card before you 
    12. "**Equal to the number of**", "X is the number of": two cases with different numbers, or one number that differs from every number printed on the card. One case with 2 also passes with a fixed 2.
    13. **Hexproof** needs a case in which the controller targets it with an own spell. Without it shroud would pass too.
    14. A **condition on the state of an object** ("attacking Ninjas", "tapped creatures", "each player being attacked"): one object of the same kind that is **not** in this state, in the same case if possible (a Ninja that blocks, an opponent who is not attacked).
-   15. "Choose a creature card in your hand", "exile a random creature card from the library": a card of another kind is there at the moment of the choice, also after the draws of the script. For the hand it is `$a0`, and the answer is `choice 0 = 1;`.
+   15. "Choose a creature card in your hand", "exile a random creature card from the library": a card of another kind is there at the moment of the choice, also after the draws of the script. For a choice from the hand write a refused case that names it.
    16. "Exile it, then copy it", "conjure ... then": a fact for each step. State the zone of the exiled card, not only the copy.
    17. "**Expend 4**" and other thresholds that are counted during a turn: one case stops one below the number (three mana spent, and nothing happens). `scn check` does not report this one.
    18. "**You may ... If you do**, ... for each card you've discarded this turn": a case in which the player declines although the number is not zero, and one with a card that was discarded in an earlier turn.
@@ -313,8 +315,8 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "Look at the top N cards, then put them back in any order" (Spire Owl): one line for each card from the top down, without a line for the last card.
 - **The kind of card that a search may find** ("a basic land card", "up to X creature cards"): a card of another kind that merely stays in the library proves nothing, the reader returns it. Write a second case with a
   library in which no card fits (the end of this section says how). A number as the answer is not safe in a search.
-- "You may put one of those cards ... if it has the same name as a permanent", "a black card from among them" (cards that were looked at, no search): give the wrong card the first name in the alphabet (`$a0`) and answer
-  with a number (`choice 0 = 1;`, or `[1]` for a list). Cards from a hand that were drawn during the script do not follow the alphabet: let only one card of the hand fit.
+- "You may put one of those cards ... if it has the same name as a permanent", "a black card from among them" (cards that were looked at, no search): a refused case names the wrong card, and the legal
+  choice is its partner. If the named answer is an error of the script, give the wrong card the first name in the alphabet (`$a0`) and answer `choice 0 = 1;`.
 - Several searched cards "on top" ("then shuffle and put those cards on top in any order"): two lines, first `= [$a, $b, $c];` for the search, then
   `= ordered [$a, $b, $c];` for the order; the first one named is the top card. Several cards that go to the **graveyard** by one choice ("search for any number ... and put them into
   your graveyard") take one line with `ordered [$x, $y]`; a plain list is refused ("object-group ordering does not match the request").
@@ -516,8 +518,8 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "Look at the top card of your library. If it is a land card, you may put it onto the battlefield": one line, `choice 0 = $top;` for yes and `choice 0 = [];` for no.
 - An empty last attack or a "nothing happens" end step draws `C3-action`: let the script go on to the next draw step and state the drawn card.
 - "You may tap two untapped creatures. If you do", "unless that player sacrifices it": first `choice 0 = true` or `false`. If only one object fits, no second line follows.
-- An upper limit of a choice ("a spell with mana value X or less from your hand", "a card with power 2 or less"): declining proves nothing. **The numbers of the offer follow the alphabet of the
-  names**, on the battlefield and in a look at the top cards; the order in the state or in the library has no effect. In a search for a kind of card this is not certain. In a choice of several cards with a limit on their **total** mana value (*Smelting Vat*) the numbers start with the top card of the library. Give each object **outside** the limit a name that comes
+- An upper limit of a choice ("a spell with mana value X or less from your hand", "a card with power 2 or less"): declining proves nothing. Write a refused case that names the object **outside** the limit, with the legal choice as its partner.
+  Only if this is an error of the script, use the number. **The numbers of the offer follow the alphabet of the names**, on the battlefield and in a look at the top cards; the order in the state or in the library has no effect. In a search for a kind of card this is not certain. In a choice of several cards with a limit on their **total** mana value (*Smelting Vat*) the numbers start with the top card of the library. Give each object **outside** the limit a name that comes
   first (`$a_big`), the right one a later name (`$b_small`), and answer `choice 0 = 1;`. The fact that `$b_small` moved proves the limit. This does not work for the target of a trigger: write an illegal case that names the bad target, with a short legal partner.
 - "+X/+0, where X is this creature's power": give the creature another power than printed (a +1/+1 counter), else a fixed number passes too.
 - "You may tap any number of untapped creatures you control. If you do": `choice 0 = true;` and then `choice 0 = [$x, $y];`.
@@ -634,7 +636,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - `A.mana[0].amount = absent;` proves a payment only in the same step. After an `attack` or a pass into the next step the mana is gone anyway. Pay with lands and state
   that they are tapped, or end the script in that step.
 - "You may cast a spell from your hand" (also "without paying its mana cost") during a resolution: `choice 0 = $spell;` names the card, without `true` before it. `choice 0 = [];` declines, also if no card fits; `false` is wrong.
-  "with mana value less than or equal to that damage" (Glamdring): a card named by `$x` proves no limit. Give a card with a too high mana value the first name (`$a_wurm`), the right one a later name (`$b_angel`), and answer `choice 0 = 1;`.
+  "with mana value less than or equal to that damage" (Glamdring): a legal choice of `$x` proves no limit. Write a refused case that names a card with a mana value that is one too high.
 - "Search your library and/or graveyard for a card named X": after the `true` for "you may" comes a second question. `true` searches the library too (it is shuffled), `false` only the graveyard (no shuffle). Then the card.
 - "You may cast target card ... without paying its mana cost" on resolution: `choice 0 = $spell;`, or `[]` to decline, not `true` or `false`.
 - A generic cost can take the colored mana that a later spell needs. Declare mana for one spell only, or give one untapped land for each later spell.
