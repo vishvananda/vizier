@@ -1194,17 +1194,6 @@ pub(super) fn event_successor_zone(
 ) -> Option<crate::AbilityZone> {
     use crate::{AbilityZone, TriggerEventKind};
     let spec = &trigger.spec;
-    // "Dies or is put into exile": every alternative moves the card to a
-    // graveyard or to exile. Each read then tests its own zone.
-    let moves_card = |other: &crate::TriggerSpec| {
-        other.event == TriggerEventKind::ZoneChange
-            && matches!(
-                other.to_zone,
-                Some(AbilityZone::Graveyard | AbilityZone::Exile)
-            )
-            && other.subject == spec.subject
-            && other.additional_events.is_empty()
-    };
     if !card_readable || trigger.captures.is_some() || announcement.modes.is_some() {
         return None;
     }
@@ -1216,21 +1205,25 @@ pub(super) fn event_successor_zone(
     }
     // A sacrifice names no destination either: the permanent goes to a
     // graveyard unless an effect sends it elsewhere (rule 701.21a).
-    let sacrificed = |other: &crate::TriggerSpec| {
-        other.event == TriggerEventKind::ZoneChange
-            && other.zone_change_reason == crate::ZoneChangeReasonFilter::Sacrifice
-            && other.additional_events.is_empty()
+    let destination = |other: &crate::TriggerSpec| {
+        if other.event != TriggerEventKind::ZoneChange || !other.additional_events.is_empty() {
+            None
+        } else if other.zone_change_reason == crate::ZoneChangeReasonFilter::Sacrifice {
+            Some(AbilityZone::Graveyard)
+        } else {
+            other
+                .to_zone
+                .filter(|zone| matches!(zone, AbilityZone::Graveyard | AbilityZone::Exile))
+        }
     };
-    if std::iter::once(spec)
-        .chain(&trigger.alternatives)
-        .all(sacrificed)
-    {
-        return Some(AbilityZone::Graveyard);
-    }
-    std::iter::once(spec)
-        .chain(&trigger.alternatives)
-        .all(moves_card)
-        .then_some(spec.to_zone)
+    // Every alternative moves a card to a graveyard or to exile, and the
+    // card of the one that happened is captured, whatever its subject. Each
+    // read then tests its own zone.
+    trigger
+        .alternatives
+        .iter()
+        .all(|other| destination(other).is_some())
+        .then(|| destination(spec))
         .flatten()
 }
 
@@ -1457,11 +1450,13 @@ pub(super) fn trigger_inputs(
     }
     check_coin_source(lowering, ability, trigger, body)?;
     // The abilities of the alternatives share one schedule, which can read an
-    // input of the event only where every alternative supplies it. With no
-    // capture, none reads any.
+    // input of the event only where every alternative supplies it. The card
+    // that the event moved is one that each supplies. With no capture, none
+    // reads any.
     if body.scheduled.is_some()
         && !trigger.alternatives.is_empty()
-        && (trigger.captures.is_some() || body.event_player.is_some())
+        && ((trigger.captures.is_some() && !body.event_successor_read)
+            || body.event_player.is_some())
     {
         return Err(lowering.refuse(
             TYPE,

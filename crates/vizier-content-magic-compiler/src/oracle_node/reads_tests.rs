@@ -339,16 +339,12 @@ fn a_trigger_reads_the_card_that_came_from_anywhere() {
         "Whenever another card is put into a graveyard from anywhere, exile that card.",
     )
     .unwrap();
-    // A trigger with two events captures no card.
-    let refused = operations(
+    // Both events move a card to a graveyard, so each captures its own.
+    operations(
         "Enchantment",
         "Whenever you sacrifice a Desert and whenever a Desert card is put into your graveyard from your hand or library, put that card onto the battlefield under your control at the beginning of your next end step.",
     )
-    .unwrap_err();
-    assert!(
-        refused.contains("capture of the card that this trigger's event made"),
-        "{refused}"
-    );
+    .unwrap();
 }
 
 /// Rules 601.2h and 608.2h. A casting cost supplies the creature that it
