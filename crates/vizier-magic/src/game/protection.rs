@@ -22,7 +22,7 @@ use crate::state::{
 pub(super) enum ProtectionSource<'a> {
     Object(&'a ObjectReference),
     /// An Aura token that is not created yet.
-    Token(&'a TokenDefinition),
+    Token(&'a TokenDefinition, vizier_core::PlayerId),
 }
 
 /// Answers whether the source of one test has an object quality.
@@ -74,7 +74,7 @@ pub(super) fn protected_from_qualities(
     }
     let source_types = match source {
         ProtectionSource::Object(source) => reference_protection_types(state, pack, rules, source)?,
-        ProtectionSource::Token(token) => ProtectionSourceTypes {
+        ProtectionSource::Token(token, _) => ProtectionSourceTypes {
             artifact: pack
                 .catalog()
                 .registries
@@ -97,9 +97,9 @@ pub(super) fn protected_from_qualities(
                 grant_source,
                 colors,
             ),
-            ProtectionSource::Token(token) => token_quality_holds(
+            ProtectionSource::Token(token, creator) => token_quality_holds(
                 RulesQuery::new(state, pack, rules),
-                token,
+                (token, creator),
                 quality,
                 grant_source,
             ),
@@ -314,9 +314,13 @@ pub(super) fn object_quality_holds(
     colors: ColorSet,
 ) -> Result<bool, EngineFault> {
     let (source, role) = query.damage_source_reference(source)?;
+    let you = quality_player(query, quality, grant_source);
     if matches!(role, ObjectRole::Emblem { .. }) {
         // No type, supertype, subtype or token status, and mana value 0.
         return quality_holds(&quality.predicate, colors, &|atom| {
+            if matches!(atom, ObjectPredicate::ControlledByOpponentOf(_)) {
+                return opposed(query, you, query.object_controller(&source));
+            }
             Ok(matches!(
                 atom,
                 ObjectPredicate::Compare {
@@ -337,8 +341,10 @@ pub(super) fn object_quality_holds(
                 .as_ref()
                 .map(PredicateInput::Object)
                 .ok_or(EngineFault::AbilityDefinition),
-            RuleOperand::You
-            | RuleOperand::SourcePower
+            RuleOperand::You => you
+                .map(PredicateInput::Player)
+                .ok_or(EngineFault::AbilityDefinition),
+            RuleOperand::SourcePower
             | RuleOperand::SourceToughness
             | RuleOperand::HostPower
             | RuleOperand::HostToughness
@@ -347,16 +353,47 @@ pub(super) fn object_quality_holds(
         })
         .collect::<Result<Vec<_>, _>>()?;
     quality_holds(&quality.predicate, colors, &|atom| {
+        // A source that no player controls counts for its owner (rule
+        // 702.16k).
+        if matches!(atom, ObjectPredicate::ControlledByOpponentOf(_)) {
+            let player = query
+                .object_controller(&source)
+                .or_else(|| query.object_owner(&source));
+            return opposed(query, you, player);
+        }
         predicate_holds(&query, &source, atom, &inputs, &[])
             .map_err(|_| EngineFault::Characteristics)
     })
+}
+
+/// "You" in a quality (rule 109.5): the player a resolving effect fixed, or
+/// the controller of the object with the ability.
+fn quality_player(
+    query: RulesQuery<'_>,
+    quality: &ObjectQuality,
+    bearer: Option<ObjectId>,
+) -> Option<vizier_core::PlayerId> {
+    quality
+        .you
+        .or_else(|| bearer.and_then(|bearer| query.controller(bearer)))
+}
+
+/// Whether `other` is an opponent of the player of a protection.
+fn opposed(
+    query: RulesQuery<'_>,
+    you: Option<vizier_core::PlayerId>,
+    other: Option<vizier_core::PlayerId>,
+) -> Result<bool, EngineFault> {
+    you.zip(other)
+        .map(|(you, other)| query.players_are_opponents(you, other))
+        .ok_or(EngineFault::AbilityDefinition)
 }
 
 /// A token definition's answer, for an Aura token that attaches as it is
 /// created and so has no object yet.
 fn token_quality_holds(
     query: RulesQuery<'_>,
-    token: &TokenDefinition,
+    (token, creator): (&TokenDefinition, vizier_core::PlayerId),
     quality: &ObjectQuality,
     grant_source: Option<ObjectId>,
 ) -> Result<bool, EngineFault> {
@@ -411,6 +448,11 @@ fn token_quality_holds(
             token_shares_with_exiled(query, token, *shared, &bearer)
         }
         ObjectPredicate::Token => Ok(true),
+        ObjectPredicate::ControlledByOpponentOf(_) => opposed(
+            query,
+            quality_player(query, quality, grant_source),
+            Some(creator),
+        ),
         // A token that is not created yet has no designation and no counter.
         ObjectPredicate::State(vizier_rules::ObjectStateFact::RingBearer)
         | ObjectPredicate::CounterCount { kind: Some(_), .. } => Ok(false),
@@ -432,7 +474,6 @@ fn token_quality_holds(
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
-        | ObjectPredicate::ControlledByOpponentOf(_)
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
@@ -522,12 +563,12 @@ fn quality_holds(
         | ObjectPredicate::Token
         | ObjectPredicate::State(vizier_rules::ObjectStateFact::RingBearer)
         | ObjectPredicate::CounterCount { kind: Some(_), .. }
-        | ObjectPredicate::SharesWithExiled { .. } => atom(predicate)?,
+        | ObjectPredicate::SharesWithExiled { .. }
+        | ObjectPredicate::ControlledByOpponentOf(_) => atom(predicate)?,
         ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
-        | ObjectPredicate::ControlledByOpponentOf(_)
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)

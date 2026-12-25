@@ -139,6 +139,7 @@ pub(crate) use static_restrictions::{
 };
 #[path = "characteristics/ability_instances.rs"]
 mod ability_instances;
+use ability_instances::granting_players;
 #[path = "characteristics/aura_form.rs"]
 mod aura_form;
 #[path = "characteristics/captures.rs"]

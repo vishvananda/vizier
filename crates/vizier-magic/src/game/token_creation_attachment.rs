@@ -33,7 +33,7 @@ pub(super) fn plan(
         .count();
     let created = events.len();
     for id in tokens {
-        if !super::token_role::can_attach_created(engine, definition, id, *target)? {
+        if !super::token_role::can_attach_created(engine, definition, id, *target, controller)? {
             continue;
         }
         reserved = reserved.checked_add(1).ok_or(EngineFault::Arena)?;

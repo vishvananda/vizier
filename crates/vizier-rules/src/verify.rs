@@ -1774,11 +1774,14 @@ fn verify_protection<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributio
                 format!("r{} is not initialized", input.index),
             ));
         };
-        if !matches!(actual, ValueType::Subtype | ValueType::Object) || input.value_type != *actual
+        if !matches!(
+            actual,
+            ValueType::Subtype | ValueType::Object | ValueType::Player
+        ) || input.value_type != *actual
         {
             return Err(VerificationError::new(
                 VerificationErrorKind::RegisterTypeMismatch,
-                format!("r{} is {actual:?}, expected Subtype or Object", input.index),
+                format!("r{} is {actual:?}, expected no other input", input.index),
             ));
         }
     }

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.layers53.cliffside-rescuer-protects-from-the-new-controller";
+case = "A granted protection keeps its players when an opponent gets control of the permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "layers", "boundary:recipient-root-order"];
+covers = ["109.5", "611.2c", "702.16b", "702.16k"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 8, white: 8, blue: 8, red: 1 };
+  mana B = { red: 1 };
+  card oracle "c53f2d1c-5a53-4020-aace-a1d9f75e47c7" as $rescuer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "049d1fb2-cce7-40e7-a633-e84cf9782d89" as $donate { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $rescuer ability printed 2 targeting $goblin;
+  A cast $donate choosing { target_group 1 = [B]; target_group 2 = [$goblin]; };
+  A pass priority;
+  B cast $bolt targeting $goblin;
+}

@@ -14,6 +14,7 @@ pub(super) fn can_attach_created(
     definition: TokenDefId,
     aura: ObjectId,
     target: ObjectId,
+    creator: vizier_core::PlayerId,
 ) -> Result<bool, EngineFault> {
     let token = engine
         .pack
@@ -48,7 +49,7 @@ pub(super) fn can_attach_created(
             &engine.characteristic_rules,
             target,
             token.colors,
-            super::protection::ProtectionSource::Token(token),
+            super::protection::ProtectionSource::Token(token, creator),
         )?
         && !crate::state::aura_attachment_prohibited(
             &engine.state,

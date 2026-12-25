@@ -386,6 +386,9 @@ pub(super) fn protection(
             quality,
             NodeCapability::Engine("protection from one kind of source object"),
         )),
+        ir::Protection::Players(ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)) => {
+            Ok(vec![quality_part(recipient, opponent_protection())])
+        }
         ir::Protection::Players(..) => Err(lowering.refuse(
             "Protection",
             quality,
@@ -500,6 +503,19 @@ fn object_protection(
         .emitter
         .push(Operation::EmitProtection { quality, inputs });
     Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
+}
+
+/// Protection from each opponent (rules 702.16i and 702.16k): the sources
+/// that a player controls, or owns where no player controls them. "Your" is
+/// the controller of the object that has the ability (rule 109.5).
+fn opponent_protection() -> Program {
+    let mut scope = Scope::default();
+    let controller = scope.controller();
+    scope.emitter.push(Operation::EmitProtection {
+        quality: vizier_rules::ObjectPredicate::ControlledByOpponentOf(0),
+        inputs: vec![controller],
+    });
+    scope.emitter.finish(ProgramKind::ContinuousContribution)
 }
 
 /// Whether only a permanent can satisfy the quality: it has the Ring-bearer

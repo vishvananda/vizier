@@ -27,6 +27,9 @@ pub fn protection_quality_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::Colors(_)
         | ObjectPredicate::Colorless
         | ObjectPredicate::Token
+        // The sources of the players that the bearer's controller opposes
+        // (rule 702.16k).
+        | ObjectPredicate::ControlledByOpponentOf(_)
         // Only a permanent has the designation (rule 701.54a).
         | ObjectPredicate::State(vizier_rules::ObjectStateFact::RingBearer)
         | ObjectPredicate::CounterCount { kind: Some(_), .. } => true,
@@ -43,7 +46,6 @@ pub fn protection_quality_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
-        | ObjectPredicate::ControlledByOpponentOf(_)
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
@@ -107,13 +109,13 @@ pub fn protection_quality_is_supported_with_source(predicate: &ObjectPredicate) 
         | ObjectPredicate::Colors(_)
         | ObjectPredicate::Colorless
         | ObjectPredicate::Token
+        | ObjectPredicate::ControlledByOpponentOf(_)
         | ObjectPredicate::Supertype(_)
         | ObjectPredicate::Compare { .. }
         | ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
-        | ObjectPredicate::ControlledByOpponentOf(_)
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
@@ -164,9 +166,10 @@ pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, Stati
     else {
         return Ok(None);
     };
-    let source = match program.parameters.as_slice() {
-        [] => None,
-        [only] if only.value_type == ValueType::Object => Some(*only),
+    let (source, you) = match program.parameters.as_slice() {
+        [] => (None, None),
+        [only] if only.value_type == ValueType::Object => (Some(*only), None),
+        [only] if only.value_type == ValueType::Player => (None, Some(*only)),
         _ => return Err(StaticProgramError),
     };
     if program.kind != ProgramKind::ContinuousContribution
@@ -195,6 +198,8 @@ pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, Stati
         .map(|input| {
             if Some(*input) == source {
                 Ok(crate::RuleOperand::Source)
+            } else if Some(*input) == you {
+                Ok(crate::RuleOperand::You)
             } else if let Some((_, value)) = words.iter().find(|(out, _)| out == input) {
                 Ok(crate::RuleOperand::Word(value.clone()))
             } else {
@@ -228,6 +233,10 @@ fn shares_input_matches_source(
             operands.get(usize::from(*input)),
             Some(crate::RuleOperand::Word(_))
         ),
+        ObjectPredicate::ControlledByOpponentOf(input) => matches!(
+            operands.get(usize::from(*input)),
+            Some(crate::RuleOperand::You)
+        ),
         ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Supertype(_)
         | ObjectPredicate::Colors(_)
@@ -238,7 +247,6 @@ fn shares_input_matches_source(
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
         | ObjectPredicate::ControlledBy(_)
-        | ObjectPredicate::ControlledByOpponentOf(_)
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)

@@ -134,6 +134,7 @@ fn an_object_quality_runs_once_for_each_grant_and_honors_the_exemption() {
         quality: ProtectionQuality::Objects(Box::new(ObjectQuality {
             predicate: ObjectPredicate::Token,
             operands: Vec::new(),
+            you: None,
         })),
         source: Some(source),
         source_attachment_exempt: true,

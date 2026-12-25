@@ -360,3 +360,14 @@ fn lands_that_lose_their_types_and_abilities_gain_others() {
                  \"{T}: Add one mana of any color.\"";
     compiles("Enchantment", group).unwrap();
 }
+
+#[test]
+fn protection_from_each_opponent_reads_the_controller() {
+    let grant = "{T}, Sacrifice this creature: Target permanent you control gains protection \
+                 from each of your opponents until end of turn.";
+    compiles("Creature", grant).unwrap();
+    // A player that an entry chose is not a set of opponents.
+    let chosen = "As this creature enters, choose a player.\nThis creature has protection from \
+                  the chosen player.";
+    assert!(compiles("Creature", chosen).is_err());
+}

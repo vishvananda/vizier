@@ -35,6 +35,10 @@ pub(crate) enum ProtectionQuality {
 pub(crate) struct ObjectQuality {
     pub predicate: ObjectPredicate,
     pub operands: Vec<RuleOperand>,
+    /// The player who is "you" in the quality where a resolving spell or
+    /// ability fixed that player (rules 109.5 and 611.2c). `None` reads the
+    /// controller of the object that has the ability.
+    pub you: Option<vizier_core::PlayerId>,
 }
 
 fn object_grant(
@@ -46,6 +50,7 @@ fn object_grant(
         quality: ProtectionQuality::Objects(Box::new(ObjectQuality {
             predicate: predicate.clone(),
             operands: operands.to_vec(),
+            you: None,
         })),
         source,
         source_attachment_exempt: false,
@@ -152,6 +157,27 @@ fn shared_colors(
     }
 }
 
+/// One grant for each player that a resolving effect fixed, or `grant` as
+/// it is where no effect gave the ability.
+fn for_each_player(
+    grant: ProtectionGrant,
+    players: &[vizier_core::PlayerId],
+) -> Vec<ProtectionGrant> {
+    if players.is_empty() {
+        return vec![grant];
+    }
+    players
+        .iter()
+        .map(|player| {
+            let mut fixed = grant.clone();
+            if let ProtectionQuality::Objects(quality) = &mut fixed.quality {
+                quality.you = Some(*player);
+            }
+            fixed
+        })
+        .collect()
+}
+
 fn color_grants(
     colors: ColorSet,
     source: Option<ObjectId>,
@@ -219,7 +245,13 @@ pub(crate) fn protection_grants(
                 substitute_static_operation(operation, &current.text_substitutions)
             }) {
                 if let StaticOperation::ProtectionFromObjects { quality, operands } = &operation {
-                    grants.push(object_grant(quality, operands, Some(object)));
+                    let grant = object_grant(quality, operands, Some(object));
+                    let players = if operands.contains(&RuleOperand::You) {
+                        super::granting_players(state, rules, object, *ability_id)?
+                    } else {
+                        Vec::new()
+                    };
+                    grants.extend(for_each_player(grant, &players));
                 }
                 let (color, source_attachment_exempt) = match operation {
                     StaticOperation::ProtectionFromColor {

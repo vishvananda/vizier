@@ -49,3 +49,48 @@ pub(crate) fn independent_grant_instances(
     }
     Ok(instances)
 }
+
+/// The controllers of the effects that gave `ability` to `object`. Work: one
+/// pass over the effects that apply to the object.
+pub(super) fn granting_players(
+    state: &MagicState,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+    ability: AbilityDefId,
+) -> Result<Vec<vizier_core::PlayerId>, CharacteristicError> {
+    let mut players = Vec::new();
+    for part in layer_order::ordered_applicable_effects(state, object)? {
+        let operation = rules.effect_operation(part.operation);
+        if matches!(
+            operation,
+            Some(CharacteristicEffectOperation::RemoveAllAbilities)
+        ) {
+            players.clear();
+        }
+        let Some(
+            CharacteristicEffectOperation::GrantAbility {
+                target_capture,
+                ability_capture,
+            }
+            | CharacteristicEffectOperation::GrantAbilityInstance {
+                target_capture,
+                ability_capture,
+            },
+        ) = operation
+        else {
+            continue;
+        };
+        if part.captures.get(target_capture)
+            == Some(&TypedValue::Object(ObjectReference::Live(object)))
+            && part.captures.get(ability_capture) == Some(&TypedValue::AbilityDefinition(ability))
+            && let Some(player) = state
+                .effects()
+                .get(part.effect)
+                .and_then(|effect| effect.controller)
+            && !players.contains(&player)
+        {
+            players.push(player);
+        }
+    }
+    Ok(players)
+}
