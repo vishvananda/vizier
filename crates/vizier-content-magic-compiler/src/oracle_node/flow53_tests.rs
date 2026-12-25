@@ -97,3 +97,14 @@ fn an_ability_that_adds_no_mana_asks_while_it_resolves() {
     let text = "{1}, {T}: Add {G}. An opponent gains control of this artifact.";
     assert!(compile("Artifact", text).is_err());
 }
+
+/// Heist draws, chooses, exiles face down and grants the cast in one program.
+#[test]
+fn heist_lowers_once_or_twice_in_one_program() {
+    for text in [
+        "Heist target opponent's library.",
+        "Heist target opponent's library twice.",
+    ] {
+        compile("Instant", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+}

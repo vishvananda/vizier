@@ -36,7 +36,7 @@ pub(super) fn toward_player(
             Ok(())
         }
         ir::PlayerPairAction::Heist => {
-            Err(lowering.refuse("Operation", operation, NodeCapability::Engine("heist")))
+            super::heist::lower(lowering, scope, operation, actor, player)
         }
         // No decision authority lasts for a turn or a combat of another
         // player (rules 723.1 and 723.2).

@@ -117,6 +117,23 @@ fn draw(lowering: &mut Lowering, scope: &mut Scope, step: &ir::SelectionStep) ->
     Ok(())
 }
 
+/// Draw one step that the compiler states for itself, and give its set.
+pub(super) fn drawn_step(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    step: &ir::SelectionStep,
+) -> Lowered<Register> {
+    draw(lowering, scope, step)?;
+    match scope.random_picks.remove(&step.binding.0) {
+        Some(pick) => Ok(pick.objects),
+        None => Err(lowering.refuse(
+            "SelectionStep",
+            step,
+            NodeCapability::Engine("random selection without a drawn set"),
+        )),
+    }
+}
+
 /// The set that one step draws from.
 pub(super) fn candidates(
     lowering: &mut Lowering,

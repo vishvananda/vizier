@@ -329,6 +329,8 @@ mod haste_combat_packet_tests;
 #[cfg(test)]
 mod haste_hexproof_packet_tests;
 #[cfg(test)]
+mod heist_view_tests;
+#[cfg(test)]
 mod hellbent_activation_packet_tests;
 #[cfg(test)]
 mod heroic_foundation_tests;

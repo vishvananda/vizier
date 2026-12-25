@@ -72,6 +72,7 @@ mod casting_grant;
 #[cfg(test)]
 mod casts_tests;
 mod chance;
+mod heist;
 #[cfg(test)]
 mod changes_tests;
 mod characteristic_changes;

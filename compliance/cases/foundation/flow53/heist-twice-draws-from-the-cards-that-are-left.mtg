@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.flow53.heist-twice-draws-from-the-cards-that-are-left";
+case = "A second heist draws only from the nonland cards that stay in the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["406.3", "406.3a", "609.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 2, red: 1, colorless: 1 };
+  card oracle "c822665a-b577-4e20-802a-18dbcd29cce8" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $bear;
+  A choose for $card choice 0 = $shock;
+  A cast $shock targeting B;
+}
