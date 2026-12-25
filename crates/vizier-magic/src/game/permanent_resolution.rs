@@ -462,33 +462,11 @@ impl MagicEngine {
             Ok(request) => request,
             Err(error) => return faulted(error),
         };
-        let mut requests = vec![request.clone()];
-        requests.extend(entry_exile_moves(
-            entry_view,
-            object,
-            entry_exile.exiled.iter().copied(),
-        ));
-        let Ok(batch) = entry_view.zone_batch(&requests) else {
+        let Some((batch, successor_id)) =
+            entry_batch(entry_view, object, &entry_exile, &mut request)
+        else {
             return faulted(EngineFault::ZoneChange);
         };
-        let batch = record_entry_exiles(entry_view, object, &mut request, &mut requests, batch);
-        let Ok(mut batch) = batch else {
-            return faulted(EngineFault::ZoneChange);
-        };
-        let Some(transition) = batch.transitions.first_mut() else {
-            return faulted(EngineFault::ZoneChange);
-        };
-        let self_last_known = transition.last_known.id;
-        let Some(successor) = transition.successors.first_mut() else {
-            return faulted(EngineFault::ZoneChange);
-        };
-        if let crate::state::Representation::CardLike(card) = &mut successor.object.representation
-            && let Some(copy) = card.copy.as_mut()
-            && copy.copied_from == ObjectReference::Live(object)
-        {
-            copy.copied_from = ObjectReference::LastKnown(self_last_known);
-        }
-        let successor_id = successor.object.id;
         let mut mutations = (!self.rules_query().is_resolving_object(object))
             .then(|| start_resolving(self, object))
             .into_iter()
@@ -678,6 +656,36 @@ impl MagicEngine {
             self.priority_starter(),
         )
     }
+}
+
+/// The zone change of the entering permanent with the cards that its entry
+/// exiles, and the object that it becomes. A copy of the permanent itself
+/// reads the object that left.
+fn entry_batch(
+    view: &MagicEngine,
+    object: ObjectId,
+    entry: &EntryExileResolution,
+    request: &mut ZoneChangeRequest,
+) -> Option<(crate::state::ZoneChangeBatch, ObjectId)> {
+    let mut requests = vec![request.clone()];
+    requests.extend(entry_exile_moves(
+        view,
+        object,
+        entry.exiled.iter().copied(),
+    ));
+    let batch = view.zone_batch(&requests).ok()?;
+    let mut batch = record_entry_exiles(view, object, request, &mut requests, batch).ok()?;
+    let transition = batch.transitions.first_mut()?;
+    let self_last_known = transition.last_known.id;
+    let successor = transition.successors.first_mut()?;
+    if let crate::state::Representation::CardLike(card) = &mut successor.object.representation
+        && let Some(copy) = card.copy.as_mut()
+        && copy.copied_from == ObjectReference::Live(object)
+    {
+        copy.copied_from = ObjectReference::LastKnown(self_last_known);
+    }
+    let successor_id = successor.object.id;
+    Some((batch, successor_id))
 }
 
 /// The exiles that the entry of `entering` instructs.

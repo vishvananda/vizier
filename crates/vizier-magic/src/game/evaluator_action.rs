@@ -238,13 +238,7 @@ pub(super) fn evaluate(
         return evaluate_player_mark(kind, inputs, registers, effects);
     }
     if kind == ActionKind::Airbend {
-        let [target] = inputs else {
-            return Err(EvaluationError::UnsupportedAction(kind));
-        };
-        effects.push(ProgramEffect::CoreAction(CoreActionEffect::Airbend {
-            target: target_value(registers, target.index)?.clone(),
-        }));
-        return Ok(());
+        return airbend(inputs, registers, effects);
     }
     if kind == ActionKind::CreateTokensWithEntryCounters {
         return entry_counter_tokens::evaluate(inputs, registers, effects);
@@ -430,6 +424,20 @@ pub(super) fn evaluate(
         return evaluate_resource_action(kind, inputs, registers, effects);
     }
     evaluate_basic_action(kind, inputs, registers, item_bound, effects)
+}
+
+fn airbend(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [target] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(ActionKind::Airbend));
+    };
+    effects.push(ProgramEffect::CoreAction(CoreActionEffect::Airbend {
+        target: target_value(registers, target.index)?.clone(),
+    }));
+    Ok(())
 }
 
 /// The conjure actions make new cards outside the game's deck lists.

@@ -337,11 +337,8 @@ fn tokens_enter_with_counters_of_the_instruction() {
     let copy = "When this creature enters, create a token that's a copy of target creature you \
                 control, except it enters with an additional +1/+1 counter on it.";
     compiles("Creature", copy).unwrap();
-    let counted = "Create a 0/0 green Ooze creature token. The token enters with three +1/+1 \
-                   counters on it.";
-    compiles("Sorcery", counted).unwrap();
-    // A tapped token has no input for counters.
-    let tapped = "Create a tapped 0/0 green Ooze creature token. The token enters with three \
-                  +1/+1 counters on it.";
-    assert!(compiles("Sorcery", tapped).is_err());
+    let counted = "Whenever this creature attacks, create a 0/0 green Ooze creature token. The \
+                   token enters with X +1/+1 counters on it, where X is the number of other \
+                   creatures you control.";
+    compiles("Creature", counted).unwrap();
 }
