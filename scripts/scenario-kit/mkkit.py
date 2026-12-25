@@ -141,7 +141,7 @@ def main():
     named = [set(re.findall(r'"([0-9a-f-]{36})"', p.read_text())) for p in (HERE.parent / "task").rglob("*.mtg")]
     written = {o for ids in named if ids & wanted.keys() for o in ids} & verified.keys()    # what the older scripts of the kit's cards name
     # "Partner with NAME" searches for that card, so the kit needs it, verified or not (rule 702.124j)
-    by_print = {names[o]: o for o in sources}
+    by_print = {names[o]: o for o in sorted(sources, key=lambda o: o in listed or o in verified)}    # a token can have the name of a card and an ID of its own
     named = {n for o in wanted for n in re.findall(r"(?m)^Partner with ([^\n(]+?)(?: \(|$)", sources[o].get("oracle_text") or "")}
     partners = [by_print[n] for n in sorted(named) if by_print.get(n) in listed or by_print.get(n) in verified]
     # A subtype that a card prints ("if you control a Teferi planeswalker") and that no verified card has: the two simplest admitted cards with it.
@@ -160,7 +160,7 @@ def main():
         partners += [o for n, o in by_print.items() if (f" named {n}" in text or any(f"{w}{n}" in part for part in rest for w in (" and ", " or ", ", "))) and (o in listed or o in verified)]
     # "Create a Black Lotus token": the token is a copy of a card, so the pack needs that card
     for text in prints.values():
-        for n in re.findall(r"\b[Cc]reates? (?:an?|one|two|three|four|five|X|that many) (?:tapped )?([A-Z][^.\n]*?) tokens?\b", text):
+        for n in re.findall(r"\b[Cc]reates? (?:(?:[a-z]+|X) ){1,3}([A-Z][^.\n]*?) tokens?\b", text):    # any count: "ten", "that many tapped"
             partners += [o for o in [by_print.get(n)] if o in listed or o in verified]
     helpers = list(dict.fromkeys([*helpers, *basics, *extra, *sorted(written), *partners]))
     # A keyword that a card of the wave prints ("target creature with horsemanship", "if it has toxic"), or the card type battle, and that no helper has: the two
