@@ -716,10 +716,6 @@ fn add_target_grant(role: PartRole, ability: &mut NodeAbility, ordinal: usize) {
     }
 }
 
-/// The compiled abilities of a group. The first printed part
-/// links the ability it schedules, which is a definition of the card but
-/// not an intrinsic one (rule 603.7). An internal ability has no text of
-/// its own.
 /// A trigger that waits for any of several events is one ability for each
 /// event. When it arms further abilities, each of those abilities links its
 /// own copy of them, because the engine finds an armed ability by the link
@@ -758,6 +754,10 @@ fn per_event(group: &NodeGroup) -> Option<Vec<NodeGroup>> {
     )
 }
 
+/// The compiled abilities of a group. The first printed part
+/// links the ability it schedules, which is a definition of the card but
+/// not an intrinsic one (rule 603.7). An internal ability has no text of
+/// its own.
 fn group_abilities(
     printed: &Printed,
     group: NodeGroup,
