@@ -234,7 +234,12 @@ pub(in crate::oracle_node) fn departed(scope: &mut Scope, result: u32) -> Option
             let (Members::LastKnown(set) | Members::Cards(set)) = bound(scope, result)?.members?;
             Some(set)
         }
-        Did::Always | Did::Counters | Did::Damage | Did::Destroy => None,
+        Did::Always
+        | Did::Counters { .. }
+        | Did::Transform
+        | Did::Attach
+        | Did::Damage
+        | Did::Destroy => None,
     }
 }
 
@@ -839,7 +844,7 @@ fn bind(scope: &mut Scope, result: u32) -> Option<Counted> {
     match receipt.did {
         // "Exiled this way" is what reached exile. A move to another zone has
         // no one region that holds its arrivals.
-        Did::Always | Did::Counters | Did::Damage => None,
+        Did::Always | Did::Counters { .. } | Did::Transform | Did::Attach | Did::Damage => None,
         Did::Move { zone, .. } => {
             let zone = zone?;
             let (proposal, arrived) = scope.emitter.made_move(&receipt.made)?;

@@ -194,3 +194,37 @@ fn each_event_of_a_trigger_links_its_own_follow_up() {
     assert_eq!(parents.len(), 2, "{parents:?}");
     assert_eq!(parents, groups(vizier_content_magic::REFLEXIVE_LINK_ROLE));
 }
+
+#[test]
+fn when_you_do_reads_an_attach_a_transform_and_a_removal() {
+    for (type_line, text) in [
+        (
+            "Artifact — Equipment",
+            "When this Equipment enters, attach it to target creature you control. When you do, \
+             draw a card.\nEquip {3}",
+        ),
+        (
+            "Creature — Robot",
+            "Whenever you gain life, you may transform this creature. When you do, draw a card.",
+        ),
+        (
+            "Creature — Human",
+            "Whenever this creature attacks, choose one —\n• Put a charge counter on it.\n• \
+             Remove a charge counter from it. When you do, draw a card.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+    // Nothing reports the values of the cards that a discard moved.
+    let discarded = refusals(
+        "Sorcery",
+        "Draw two cards. Then you may discard two cards. When you do, this spell deals X damage \
+         to each creature, where X is the greatest mana value among cards discarded this way.",
+    );
+    assert!(
+        discarded
+            .iter()
+            .any(|refusal| refusal.contains("reflexive performed result")),
+        "{discarded:?}"
+    );
+}

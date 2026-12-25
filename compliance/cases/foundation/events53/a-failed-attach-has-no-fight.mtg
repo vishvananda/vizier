@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events53.a_failed_attach_has_no_fight";
+case = "An Equipment that left the battlefield is not attached and no fight follows";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "reflexive"];
+covers = ["603.12", "701.3b", "400.7"];
+
+state {
+  mana A = { colorless: 3, green: 4 };
+  card oracle "6d819742-3d02-4d60-9b10-82caa49a9d49" as $nunchaku { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  card oracle "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728" as $naturalize { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $nunchaku hold;
+  A pass priority; B pass priority;
+  A choose for $nunchaku choice 0 = $mine;
+  A cast $naturalize targeting $nunchaku hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events53.a_conversion_when_you_do_returns";
+case = "A converted creature then returns an artifact card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "reflexive"];
+covers = ["603.12", "701.28a"];
+
+state {
+  card oracle "4f95664f-6113-41e6-a99e-12bfc9d1710a" as $ratchet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$ratchet] at B hold;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $ratchet choice 0 = $ratchet;
+  A choose for $ratchet choice 0 = $thopter;
+  A pass priority; B pass priority;
+}

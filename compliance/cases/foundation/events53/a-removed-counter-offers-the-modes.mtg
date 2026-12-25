@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events53.a_removed_counter_offers_the_modes";
+case = "A counter removed in one choice of the trigger starts the second ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "reflexive"];
+covers = ["603.12", "122.1", "608.2d"];
+
+state {
+  card oracle "104f65d3-bedb-4dc5-a5dd-8ab9fe796af4" as $immard { counters = {"charge": 1}; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$immard] at B hold;
+  A pass priority; B pass priority;
+  A choose for $immard choice 0 = 2;
+  A choose for $immard choice 0 = [1];
+  A choose for $immard choice 0 = B;
+  A pass priority; B pass priority;
+}

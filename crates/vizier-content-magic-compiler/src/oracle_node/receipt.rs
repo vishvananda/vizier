@@ -61,10 +61,18 @@ enum Did {
         one: bool,
         chosen: bool,
     },
-    Counters,
+    /// `removal` is the removal of one counter of one kind.
+    Counters {
+        removal: bool,
+    },
     Tap {
         tapped: bool,
     },
+    /// The source turns over if it can, which is read just before (rules
+    /// 701.27a and 701.28a).
+    Transform,
+    /// The source becomes attached to another object than before.
+    Attach,
     /// Only a later read of its recipients takes this.
     Damage,
     /// Only a count reads this.
@@ -106,9 +114,9 @@ pub(super) fn unread(scope: &Scope, result: u32) -> &'static str {
             "new object of a destroyed or sacrificed permanent"
         }
         Some(Did::Always) => "one object of a creation that a reference cannot name",
-        Some(Did::Counters | Did::Tap { .. } | Did::Damage) => {
-            "object of an instruction that moves nothing"
-        }
+        Some(
+            Did::Counters { .. } | Did::Tap { .. } | Did::Transform | Did::Attach | Did::Damage,
+        ) => "object of an instruction that moves nothing",
         None => "object of an instruction that records no receipt",
     }
 }
@@ -350,6 +358,16 @@ fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
     // A player amassed, and a permanent connived, also when a step was not
     // possible (rules 701.47b and 701.50f). Connive 0 is no event.
     if let ir::Operation::Keyword { actor, action } = operation {
+        if matches!(
+            action,
+            ir::KeywordAction::Transform {
+                object: ir::ObjectRef::Source
+            } | ir::KeywordAction::Convert {
+                object: ir::ObjectRef::Source
+            }
+        ) {
+            return you(actor).then_some(Did::Transform);
+        }
         if matches!(action, ir::KeywordAction::Amass { .. }) {
             return you(actor).then_some(Did::Always);
         }
@@ -455,7 +473,7 @@ fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
     if let ir::Operation::PutCounters { placements } = operation {
         // A choice can find no permanent, and no receipt says whether it did.
         return matches!(placements.as_slice(), [placement] if placement.selection.is_none())
-            .then_some(Did::Counters);
+            .then_some(Did::Counters { removal: false });
     }
     if let ir::Operation::RemoveCounters { removals } = operation {
         // The engine's "may" does not refuse a removal that is only partly
@@ -467,7 +485,14 @@ fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
                 ir::CounterAmount::Count(ir::Count::Exactly(amount)) if one(amount)
             )
         );
-        return single.then_some(Did::Counters);
+        return single.then_some(Did::Counters { removal: true });
+    }
+    if let ir::Operation::Attach {
+        attachments: ir::ObjectSet::One(ir::ObjectRef::Source),
+        ..
+    } = operation
+    {
+        return Some(Did::Attach);
     }
     if let ir::Operation::SetTapped { tapped, .. } = operation {
         return Some(Did::Tap { tapped: *tapped });
@@ -485,8 +510,10 @@ pub(super) fn destination(scope: &Scope, result: u32) -> Option<RegionKind> {
         Did::Move { zone, .. } => zone,
         Did::Always
         | Did::Discard { .. }
-        | Did::Counters
+        | Did::Counters { .. }
         | Did::Tap { .. }
+        | Did::Transform
+        | Did::Attach
         | Did::Damage
         | Did::Destroy
         | Did::Sacrifice { .. } => None,
@@ -773,8 +800,9 @@ fn makes(did: Did, made: &Operation) -> bool {
     {
         return match did {
             Did::Move { .. } => *kind == ProposalKind::ZoneMove,
-            Did::Counters => *kind == ProposalKind::CounterChange,
+            Did::Counters { .. } => *kind == ProposalKind::CounterChange,
             Did::Tap { .. } => *kind == ProposalKind::TapState,
+            Did::Transform | Did::Attach => false,
             Did::Destroy => *kind == ProposalKind::DestroyObjects,
             Did::Damage => *kind == ProposalKind::Damage,
             Did::Always | Did::Discard { .. } | Did::Sacrifice { .. } => false,
@@ -795,12 +823,14 @@ fn makes(did: Did, made: &Operation) -> bool {
                     | ActionKind::TargetHandDiscardByChooser
             ),
             Did::Tap { .. } => *kind == ActionKind::SetObjectTapped,
+            Did::Transform => *kind == ActionKind::TransformObject,
+            Did::Attach => *kind == ActionKind::AttachSourceToTarget,
             Did::Destroy => matches!(kind, ActionKind::DestroyObject | ActionKind::DestroyObjects),
             Did::Sacrifice { .. } => matches!(
                 kind,
                 ActionKind::BatchSacrifice | ActionKind::SimultaneousSacrifice
             ),
-            Did::Always | Did::Move { .. } | Did::Counters | Did::Damage => false,
+            Did::Always | Did::Move { .. } | Did::Counters { .. } | Did::Damage => false,
         };
     }
     false
@@ -934,16 +964,36 @@ fn receipted(
             }
             discarded(lowering, scope, one, filter, reads)
         }
-        Did::Counters => {
+        Did::Counters { removal } => {
             // The engine publishes a counter change only for an instruction of
             // the program itself. An accepted optional body becomes that.
             let root = scope.emitter.depth() == 0
                 || (scope.emitter.depth() == 1 && scope.optional_payment_context);
-            if filter.is_some() || !root {
+            if filter.is_some() {
                 return None;
+            }
+            // Inside an option, a removal of one counter is done when the
+            // object has that counter just before (rule 608.2d).
+            if !root {
+                let held = holds_counter(scope, &receipt.made).filter(|_| removal)?;
+                return Some(Ok(Performed::test(at_least_one(scope, held))));
             }
             let changed = scope.emitter.made_count(&receipt.made)?;
             Some(Ok(Performed::test(at_least_one(scope, changed))))
+        }
+        Did::Transform => {
+            if filter.is_some() {
+                return None;
+            }
+            let happened = can_transform(scope, &receipt.made)?;
+            Some(Ok(Performed::test(happened)))
+        }
+        Did::Attach => {
+            if filter.is_some() {
+                return None;
+            }
+            let happened = becomes_attached(scope, &receipt.made)?;
+            Some(Ok(Performed::test(happened)))
         }
         Did::Tap { tapped } => {
             if filter.is_some() {
@@ -1106,6 +1156,137 @@ fn filtered(
     };
     let selected = move_results::card_filter(lowering, scope, filter, None)?;
     objects::select_matching(lowering, scope, set, MAXIMUM_BOUNDED_ITEMS, selected)
+}
+
+/// Whether the noted transformation turns its permanent over, read just
+/// before it.
+fn can_transform(scope: &mut Scope, made: &Operation) -> Option<Register> {
+    let Operation::ApplyAction { inputs, .. } = made else {
+        return None;
+    };
+    let [object] = inputs.as_slice() else {
+        return None;
+    };
+    let object = *object;
+    let mut reads = Vec::new();
+    let target = if object.value_type == ValueType::Target {
+        object
+    } else if object.value_type == ValueType::Object {
+        let target = scope.emitter.register(ValueType::Target);
+        reads.push(Operation::AsTarget {
+            out: target,
+            input: object,
+        });
+        target
+    } else {
+        return None;
+    };
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.require(Capability::StateQuery);
+    reads.push(Operation::Query {
+        out,
+        kind: QueryKind::SourceCanTransform,
+        inputs: vec![target],
+    });
+    scope.emitter.insert_before(made, reads).then_some(out)
+}
+
+/// How many counters of the removed kind the object has, read just before
+/// the noted removal.
+fn holds_counter(scope: &mut Scope, made: &Operation) -> Option<Register> {
+    let Operation::ProposeEvent { inputs, .. } = made else {
+        return None;
+    };
+    let [recipient, kind, _] = inputs.as_slice() else {
+        return None;
+    };
+    if recipient.value_type != ValueType::Target {
+        return None;
+    }
+    let inputs = vec![*recipient, *kind];
+    let held = scope.emitter.register(ValueType::Int);
+    scope.emitter.require(Capability::StateQuery);
+    let read = Operation::Query {
+        out: held,
+        kind: QueryKind::ObjectCounterCount,
+        inputs,
+    };
+    scope
+        .emitter
+        .insert_before(made, vec![read])
+        .then_some(held)
+}
+
+/// Whether the noted attachment changes the host of the source: it is not
+/// attached to that object just before, and it is just after.
+fn becomes_attached(scope: &mut Scope, made: &Operation) -> Option<Register> {
+    let Operation::ApplyAction { inputs, .. } = made else {
+        return None;
+    };
+    let [host] = inputs.as_slice() else {
+        return None;
+    };
+    let host = *host;
+    if host.value_type != ValueType::Target {
+        return None;
+    }
+    let source = scope.source_object()?;
+    let object = scope.emitter.register(ValueType::Object);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.require(Capability::CandidateSelection);
+    let set = scope.emitter.register(ValueType::ObjectSet);
+    let mut reads = vec![
+        Operation::Query {
+            out: object,
+            kind: QueryKind::TargetObject,
+            inputs: vec![host],
+        },
+        Operation::AsObjectSet {
+            out: set,
+            input: source,
+        },
+    ];
+    let before = attached_count(scope, &mut reads, set, object);
+    if !scope.emitter.insert_before(made, reads) {
+        return None;
+    }
+    let mut reads = Vec::new();
+    let after = attached_count(scope, &mut reads, set, object);
+    for read in reads {
+        scope.emitter.push(read);
+    }
+    let happened = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out: happened,
+        comparison: IntegerComparison::GreaterThan,
+        left: after,
+        right: before,
+    });
+    Some(happened)
+}
+
+/// How many members of `set` are attached to `host`.
+fn attached_count(
+    scope: &mut Scope,
+    reads: &mut Vec<Operation>,
+    set: Register,
+    host: Register,
+) -> Register {
+    let attached = scope.emitter.register(ValueType::ObjectSet);
+    reads.push(Operation::SelectMatching {
+        out: attached,
+        objects: set,
+        predicate: ObjectPredicate::AttachedTo(Box::new(ObjectPredicate::SameObject(0))),
+        inputs: vec![host],
+        maximum: 1,
+    });
+    let count = scope.emitter.register(ValueType::Int);
+    reads.push(Operation::Query {
+        out: count,
+        kind: QueryKind::ObjectSetSize,
+        inputs: vec![attached],
+    });
+    count
 }
 
 /// How many objects the noted tap or untap changes, read just before it. No
