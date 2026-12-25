@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.layers53.counter_rule_of_this_turn_adds_one_to_your_creature";
+case = "A created replacement adds a counter to your creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["122.6", "611.2a", "614.1a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  card oracle "70987216-f84d-43b9-8d75-bb21ff37747b" as $dog { owner = A; zone = battlefield; }
+  card oracle "650bf82e-7f83-470c-bf4a-34281bfe9341" as $grow { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = battlefield; }
+  card oracle "c6a3a882-a127-4590-93d7-679ef4313efe" as $elf { owner = B; zone = battlefield; }
+  card oracle "650bf82e-7f83-470c-bf4a-34281bfe9341" as $more { owner = A; zone = hand; }
+  mana A = { white: 1, green: 2, colorless: 4 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A activate $dog ability printed 3;
+  A cast $grow targeting $bear;
+  A cast $more targeting $elf;
+}

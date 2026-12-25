@@ -1019,7 +1019,6 @@ mod trigger_rule;
 mod trigger_tapped;
 mod triggers;
 mod turn;
-mod uncast_entry;
 mod turn_cleanup;
 mod turn_end;
 mod turn_face_down;
@@ -1029,6 +1028,7 @@ mod turn_queries;
 mod turn_query_attack_history;
 mod turn_window;
 mod types;
+mod uncast_entry;
 mod unspent_mana;
 #[cfg(test)]
 mod upkeep_transform_tests;

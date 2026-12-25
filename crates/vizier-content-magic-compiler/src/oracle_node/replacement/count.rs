@@ -18,7 +18,9 @@ use crate::TokenSpec;
 use crate::gather::Gather as _;
 use crate::oracle_node::bindings::{Scope, SourceBinding};
 use crate::oracle_node::filter::{self, Input, Reads};
-use crate::oracle_node::{NodeStatic, frame::NodeBody, target_bound, tokens, vocabulary};
+use crate::oracle_node::{
+    NodeStatic, continuous, frame::NodeBody, target_bound, tokens, vocabulary,
+};
 
 pub(super) fn lower(
     lowering: &mut Lowering,
@@ -36,6 +38,36 @@ pub(super) fn lower(
     };
     let rule = lowering.field("event", |lowering| stated(lowering, event, change))?;
     Ok(program(rule))
+}
+
+/// The same rule as a spell or ability creates it for this turn (rules
+/// 611.2a and 614.1a).
+pub(super) fn this_turn(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    (event, body): (&ir::ReplacementEvent, &ir::Program),
+) -> Lowered<()> {
+    let ir::Operation::CreateReplacement {
+        limit: ir::ReplacementLimit::UntilExpired,
+        duration: ir::Duration::EndOfTurn,
+        ..
+    } = operation
+    else {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("no count rule but one for this turn"),
+        ));
+    };
+    let NodeAbility::Static(rule) = lower(lowering, event, body)? else {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("no count rule but a restriction"),
+        ));
+    };
+    continuous::entry_rule_this_turn(lowering, scope, operation, &rule.program)
 }
 
 /// "Each other creature you control enters with an additional +1/+1 counter

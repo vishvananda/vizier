@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.layers53.entry_counter_rule_of_this_turn_adds_to_your_creature";
+case = "A created entry rule adds a counter only to a creature of its player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["611.2a", "614.1c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = { green: 3, blue: 2, colorless: 3 };
+  mana B = { white: 2 };
+  card oracle "98250fad-7fd0-431e-a87e-551185d26ec1" as $mage { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "c6a3a882-a127-4590-93d7-679ef4313efe" as $elf { owner = B; zone = battlefield; }
+  card oracle "6879f5ce-7a1b-4606-bad1-885779b0d456" as $shift { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A activate $mage ability printed 1;
+  A cast $bear;
+  A pass priority;
+  B cast $shift targeting $elf;
+}

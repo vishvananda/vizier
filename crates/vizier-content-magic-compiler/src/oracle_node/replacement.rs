@@ -1989,6 +1989,9 @@ pub fn create(
     {
         return Ok(());
     }
+    if let ir::ReplacementEvent::Counters { .. } | ir::ReplacementEvent::Tokens { .. } = event {
+        return count::this_turn(lowering, scope, operation, (event, body));
+    }
     if let ir::ReplacementEvent::Enter { objects } = event {
         return battlefield_entry::this_turn(lowering, scope, operation, (objects, body));
     }

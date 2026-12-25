@@ -216,3 +216,20 @@ fn an_uncast_creature_that_would_enter_is_exiled_instead() {
     let tokens = "If a creature would enter and it wasn't cast, exile it instead.";
     assert!(compiles("Creature", tokens).is_err());
 }
+
+#[test]
+fn a_count_rule_can_be_created_for_this_turn() {
+    for text in [
+        "Until end of turn, if one or more tokens would be created under your control, twice \
+         that many of those tokens are created instead.",
+        "Until end of turn, if you would put one or more +1/+1 counters on a creature you \
+         control, put that many plus one +1/+1 counters on it instead.",
+    ] {
+        compiles("Sorcery", text).unwrap();
+    }
+
+    // A rule that names tokens reads them from a permanent.
+    let named = "Until end of turn, if one or more tokens would be created under your control, \
+                 those tokens plus a Food token are created instead.";
+    assert!(compiles("Sorcery", named).is_err());
+}

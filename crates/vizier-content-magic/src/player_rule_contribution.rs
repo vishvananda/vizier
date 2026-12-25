@@ -10,7 +10,8 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_rules::{
-    CaptureKind, CaptureSpec, Operation, Program, ProgramKind, ProhibitedAct, Register, ValueType,
+    CaptureKind, CaptureSpec, CountChange, Operation, Program, ProgramKind, ProhibitedAct,
+    Register, ValueType,
 };
 
 use crate::static_play_permission::lasts_without_a_source;
@@ -90,6 +91,11 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | ProhibitedAct::EnterBattlefieldFrom(_) => false,
         };
     }
+    // A change of a count that reads its permanent has no reader without it.
+    if let StaticRestriction::CountRule(body) = restriction {
+        return !body.rule.names_tokens()
+            && !matches!(body.rule.change, CountChange::Computed { .. });
+    }
     matches!(
         restriction,
         StaticRestriction::PlayersCantGainLife
@@ -132,6 +138,15 @@ fn rule(program: &Program) -> Option<PlayerRuleContribution> {
         .map(PlayerRuleContribution::Restriction)
 }
 
+/// Whether the rule reads nothing of its permanent: its only parameters are
+/// players, and a rule names "you" alone, which the effect fixes.
+fn names_only_you(program: &Program) -> bool {
+    program
+        .parameters
+        .iter()
+        .all(|parameter| parameter.value_type == ValueType::Player)
+}
+
 fn player_capture(tag: u16) -> CaptureSpec {
     CaptureSpec {
         tag,
@@ -145,15 +160,16 @@ fn player_capture(tag: u16) -> CaptureSpec {
 /// a fixed player, or one that reads its source.
 #[must_use]
 pub fn player_rule_contribution(program: &Program, tag: u16) -> Option<Program> {
-    if !program.parameters.is_empty() || !program.captures.is_empty() {
+    if !names_only_you(program) || !program.captures.is_empty() {
         return None;
     }
     rule(program)?;
     let mut contribution = program.clone();
     let end = contribution.operations.pop()?;
-    // Each operation defines at most one register, so this index is free.
+    // Each parameter and operation defines at most one register, so this
+    // index is free.
     let out = Register::new(
-        u16::try_from(program.operations.len()).ok()?,
+        u16::try_from(program.parameters.len() + program.operations.len()).ok()?,
         ValueType::Target,
     );
     contribution.operations.push(Operation::LoadCapture {
@@ -172,7 +188,7 @@ pub fn decode_player_rule_contribution(program: &Program) -> Option<(u16, Player
         return None;
     };
     if program.kind != ProgramKind::ContinuousContribution
-        || !program.parameters.is_empty()
+        || !names_only_you(program)
         || *capture != player_capture(capture.tag)
     {
         return None;

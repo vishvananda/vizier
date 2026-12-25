@@ -313,6 +313,7 @@ impl RulesQuery<'_> {
         })
     }
 
+    /// Whether the permanents that one entry rule names hold the entrant.
     fn entrant_is_described(
         &self,
         live: &LiveStaticRestriction,

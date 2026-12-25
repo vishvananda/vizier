@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.layers53.uncast_rule_keeps_a_linked_exile_return_in_exile";
+case = "A card that returns as its exiler leaves was not cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement", "persistence:layers53-uncast-linked-exile"];
+covers = ["610.3", "614.1a", "614.12"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  card oracle "8a76a9b9-3127-45fe-b20f-a8f643276281" as $priest { owner = B; zone = battlefield; }
+  card oracle "f28b21a6-f7ce-437a-8c5b-0423cb55cefb" as $light { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $disenchant { owner = A; zone = hand; }
+  card oracle "c6a3a882-a127-4590-93d7-679ef4313efe" as $elf { owner = B; zone = battlefield; }
+  mana A = { white: 3, colorless: 4 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $light;
+  A choose for $light choice 0 = $elf;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A cast $disenchant targeting $light;
+}
