@@ -49,6 +49,7 @@ mod player_gap;
 mod player_keeps;
 mod resolved;
 mod spell_cost;
+pub(super) use spell_cost::rule_inputs;
 mod spell_timing;
 mod spend_any;
 pub(super) mod timed;

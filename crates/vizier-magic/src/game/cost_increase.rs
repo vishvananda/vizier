@@ -177,6 +177,14 @@ impl MagicEngine {
                         let targeted_reduction = match (subject, modifier) {
                             (
                                 InFlightSubject::ActivatedAbility(_),
+                                StaticCostModifier::ActivationAdjustment {
+                                    predicate,
+                                    modification: StaticGenericCostModification::Reduce { .. },
+                                    ..
+                                },
+                            ) => predicate.is_some_and(vizier_content_magic::reads_targets),
+                            (
+                                InFlightSubject::ActivatedAbility(_),
                                 StaticCostModifier::ActivatedAbility {
                                     selector:
                                         vizier_content_magic::StaticActivatedAbilitySelector {
@@ -1048,6 +1056,7 @@ impl MagicEngine {
                     payer,
                     predicate,
                     words,
+                    bound,
                     control,
                     class,
                     ..
@@ -1056,11 +1065,13 @@ impl MagicEngine {
                 self,
                 subject,
                 activation,
+                choices.targeting,
                 &super::cost_activation_filter::Filter {
                     source: modifier_source,
                     payer,
                     predicate,
                     words,
+                    bound,
                     control,
                     class,
                 },

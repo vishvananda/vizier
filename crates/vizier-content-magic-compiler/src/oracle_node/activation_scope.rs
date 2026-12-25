@@ -14,7 +14,7 @@ use vizier_rules::{Capability, Operation, Program, ProgramKind, RestrictionKind}
 
 use super::bindings::{Scope, SourceBinding};
 use super::context::{Lowered, Lowering, NodeCapability, Refused};
-use super::{chosen_filter, filter, player_rule, rule_change, vocabulary};
+use super::{filter, player_rule, rule_change, vocabulary};
 
 /// The abilities that a filter names: their class and a description of their
 /// objects, as the atoms that must all hold.
@@ -90,6 +90,8 @@ fn named(abilities: &ir::ObjectFilter) -> Option<Named<'_>> {
         {
             described = true;
             named.objects.extend(all_of(objects));
+        } else if matches!(atom, ir::ObjectFilter::TargetsAny(_)) {
+            named.objects.push(atom);
         } else {
             return None;
         }
@@ -168,12 +170,14 @@ fn emit(
         let reads = filter::Reads {
             source: true,
             card_subtypes: true,
+            stack: true,
+            caster_is_controller: change.payer == SpellCostPayer::SourceController,
             ..filter::Reads::default()
         };
         let lowered = lowering.field("abilities", |lowering| {
             filter::lower_reading(lowering, &mut scope, reads, described)
         })?;
-        let readable = chosen_filter::static_inputs(&lowered.inputs)
+        let readable = rule_change::rule_inputs(&lowered.inputs)
             && lowered
                 .predicate
                 .as_ref()

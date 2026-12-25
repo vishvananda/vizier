@@ -235,3 +235,21 @@ fn spell_cost_reduction_for_toughness_greater_than_power_lowers() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn targeted_activation_cost_modifiers_lower() {
+    for (type_line, text) in [
+        (
+            "Creature — Phyrexian Warrior",
+            "Menace\nEquipment spells you cast cost {1} less to cast.\n\
+             Activated abilities of Equipment you control that target this creature cost {1} less to activate.",
+        ),
+        (
+            "Legendary Creature — Merfolk Wizard",
+            "Spells your opponents cast that target a Merfolk you control cost {2} more to cast.\n\
+             Abilities your opponents activate that target a Merfolk you control cost {2} more to activate.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+}

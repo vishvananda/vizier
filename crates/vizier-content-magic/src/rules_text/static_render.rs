@@ -859,6 +859,7 @@ fn render_cost_modifier(
             payer,
             predicate,
             words,
+            bound: _,
             control,
             class,
             modification,

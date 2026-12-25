@@ -403,7 +403,7 @@ pub(crate) fn decode(
     }
     if let Some(activation) = activation {
         let readable = count.is_none()
-            && source_bound(program, words.len(), inputs)
+            && rule_bound(program, words.len(), inputs)
             && (!*increase || activation.minimum == 0)
             && predicate
                 .as_ref()
@@ -418,6 +418,7 @@ pub(crate) fn decode(
             payer: *payer,
             predicate: predicate.as_ref(),
             words: SpellFilterWords(words),
+            bound: &inputs[words.len()..],
             control: activation.control,
             class: activation.class,
             modification: if *increase {
@@ -530,10 +531,65 @@ impl ActivationClass {
 }
 
 /// Whether every atom of `predicate` reads a fact that the object whose
-/// ability is activated has, wherever it is.
+/// ability is activated has, or its announced permanent targets (rules 602.2b
+/// and 601.2f).
 #[must_use]
 pub fn activation_source_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
-    target_supported(predicate, false, true)
+    match predicate {
+        ObjectPredicate::All(members) | ObjectPredicate::Any(members) => {
+            members.iter().all(activation_source_predicate_is_supported)
+        }
+        ObjectPredicate::Not(member) => activation_source_predicate_is_supported(member),
+        ObjectPredicate::TargetsPermanent(test) => target_supported(test, true, true),
+        ObjectPredicate::SameObject(_)
+        | ObjectPredicate::CardTypes(_)
+        | ObjectPredicate::Subtype(_)
+        | ObjectPredicate::Supertype(_)
+        | ObjectPredicate::Colors(_)
+        | ObjectPredicate::Colorless
+        | ObjectPredicate::Token
+        | ObjectPredicate::Tapped
+        | ObjectPredicate::Keyword(_)
+        | ObjectPredicate::ChosenBySource { .. }
+        | ObjectPredicate::State(_)
+        | ObjectPredicate::ControlledBy(_)
+        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::OwnedBy(_)
+        | ObjectPredicate::OwnedByOpponentOf(_)
+        | ObjectPredicate::Compare { .. }
+        | ObjectPredicate::CompareInput { .. }
+        | ObjectPredicate::ParityInput { .. }
+        | ObjectPredicate::Modified
+        | ObjectPredicate::HasCounter
+        | ObjectPredicate::CounterCount { .. }
+        | ObjectPredicate::Attacking
+        | ObjectPredicate::Blocking
+        | ObjectPredicate::CardName(_)
+        | ObjectPredicate::HasColorInput(_)
+        | ObjectPredicate::CardProperty(_)
+        | ObjectPredicate::HasCardNameInput(_)
+        | ObjectPredicate::AttachedTo(_)
+        | ObjectPredicate::Shares { .. }
+        | ObjectPredicate::KeywordFamily(_)
+        | ObjectPredicate::AttackingPlayer { .. }
+        | ObjectPredicate::BlockRelation { .. }
+        | ObjectPredicate::InSet { .. }
+        | ObjectPredicate::AttachedToPlayer { .. }
+        | ObjectPredicate::HasAttached(_)
+        | ObjectPredicate::InBlockWith { .. }
+        | ObjectPredicate::ActedWith { .. }
+        | ObjectPredicate::SharesWithExiled { .. }
+        | ObjectPredicate::PairedWith(_)
+        | ObjectPredicate::ManaSpentFrom { .. }
+        | ObjectPredicate::TargetsPlayer(_)
+        | ObjectPredicate::OnStack(_)
+        | ObjectPredicate::AbilityOf(_)
+        | ObjectPredicate::CastFrom { .. }
+        | ObjectPredicate::DamagedThisTurnBy(_)
+        | ObjectPredicate::DamagedPlayerThisTurn(_)
+        | ObjectPredicate::NonManaActivatedAbility
+        | ObjectPredicate::HasBasicLandType => target_supported(predicate, false, true),
+    }
 }
 
 /// The operands of a marker that prices activated abilities.

@@ -9,15 +9,19 @@
 
 use vizier_content_magic::{
     AbilityTrait, ActivationClass, ActivationSourceControl, ActivationSourceDisposition,
-    ActivationTracking, SpellCostPayer, SpellFilterWords,
+    ActivationTracking, BasicLandType, ColorSet, GrantedKeyword, RegionCardType, SpellCostPayer,
+    SpellFilterWords, SubtypeId, Supertype,
 };
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::ObjectPredicate;
+use vizier_rules::{ObjectPredicate, RegionKind, Register, ValueType};
 
-use super::evaluator::{PredicateInput, predicate_holds};
+use super::evaluator::{
+    ChosenQuality, EvaluationError, PredicateInput, RuntimeQueries, StackTargets, predicate_holds,
+};
 use super::in_flight::InFlightSubject;
+use super::query::RulesQuery;
 use super::{AbilityActivation, MagicEngine};
-use crate::state::{ObjectReference, ObjectRole};
+use crate::state::{ObjectLocation, ObjectReference, ObjectRole, StackChoices, TargetRef};
 
 /// The operands of one modifier and the permanent it comes from.
 pub(super) struct Filter<'a> {
@@ -25,6 +29,8 @@ pub(super) struct Filter<'a> {
     pub payer: SpellCostPayer,
     pub predicate: Option<&'a ObjectPredicate>,
     pub words: SpellFilterWords<'a>,
+    /// The inputs after the words: the source of the rule and its controller.
+    pub bound: &'a [Register],
     pub control: ActivationSourceControl,
     pub class: ActivationClass,
 }
@@ -33,6 +39,7 @@ pub(super) fn matches(
     engine: &MagicEngine,
     subject: InFlightSubject,
     activation: AbilityActivation,
+    targeting: Option<&StackChoices>,
     filter: &Filter<'_>,
 ) -> bool {
     // Before announcement only the priority holder can begin an activation.
@@ -83,22 +90,181 @@ pub(super) fn matches(
     let Ok(source) = engine.current_characteristics_shared(filter.source) else {
         return false;
     };
-    // The input after the words is the source, which an atom can name.
+    // The inputs after the words are the source and the controller, as the
+    // filter reads them.
     let source_object = ObjectReference::Live(filter.source);
     let mut inputs = filter
         .words
         .iter()
         .map(PredicateInput::SubtypeName)
         .collect::<Vec<_>>();
-    inputs.push(PredicateInput::Object(&source_object));
+    for bound in filter.bound {
+        if bound.value_type == ValueType::Player {
+            inputs.push(PredicateInput::Player(controller));
+        } else {
+            inputs.push(PredicateInput::Object(&source_object));
+        }
+    }
+    let query = engine.rules_query();
+    let targets = targeting.map(|choices| super::cast_record::stack_targets(query, choices));
+    let view = ActivationQuery { query, targets };
     predicate_holds(
-        &engine.rules_query(),
+        &view,
         &ObjectReference::Live(activation.source),
         predicate,
         &inputs,
         &source.text_substitutions,
     )
     .unwrap_or(false)
+}
+
+/// Reads the activated source's permanent facts and the activation's announced
+/// permanent targets (rules 602.2b and 601.2f).
+struct ActivationQuery<'a> {
+    query: RulesQuery<'a>,
+    targets: Option<StackTargets>,
+}
+
+impl RuntimeQueries for ActivationQuery<'_> {
+    fn object_stack_targets(&self, _: &ObjectReference) -> Option<StackTargets> {
+        self.targets.clone()
+    }
+
+    fn related_queries(&self) -> Option<&dyn RuntimeQueries> {
+        Some(&self.query)
+    }
+
+    fn object_has_any_region_card_type(
+        &self,
+        object: &ObjectReference,
+        types: &[RegionCardType],
+    ) -> Option<bool> {
+        self.query.object_has_any_region_card_type(object, types)
+    }
+
+    fn object_has_subtype_id(&self, object: &ObjectReference, subtype: SubtypeId) -> Option<bool> {
+        self.query.object_has_subtype_id(object, subtype)
+    }
+
+    fn object_has_subtype(&self, object: &ObjectReference, subtype: &str) -> Option<bool> {
+        RuntimeQueries::object_has_subtype(&self.query, object, subtype)
+    }
+
+    fn object_has_supertype(&self, object: &ObjectReference, supertype: Supertype) -> Option<bool> {
+        self.query.object_has_supertype(object, supertype)
+    }
+
+    fn object_has_any_colors(&self, object: &ObjectReference, colors: ColorSet) -> Option<bool> {
+        self.query.object_has_any_colors(object, colors)
+    }
+
+    fn object_is_token(&self, object: &ObjectReference) -> Option<bool> {
+        self.query.object_is_token(object)
+    }
+
+    fn object_is_tapped(&self, object: &ObjectReference) -> Option<bool> {
+        self.query.object_is_tapped(object)
+    }
+
+    fn object_has_keyword(
+        &self,
+        object: &ObjectReference,
+        keyword: GrantedKeyword,
+    ) -> Option<bool> {
+        RuntimeQueries::object_has_keyword(&self.query, object, keyword)
+    }
+
+    fn chosen_quality(
+        &self,
+        source: &ObjectReference,
+        kind: vizier_content_magic::EntryValueKind,
+    ) -> Result<Option<ChosenQuality>, EvaluationError> {
+        self.query.chosen_quality(source, kind)
+    }
+
+    fn object_has_card_name(
+        &self,
+        object: &ObjectReference,
+        name: vizier_content_magic::CardNameId,
+    ) -> Option<bool> {
+        RuntimeQueries::object_has_card_name(&self.query, object, name)
+    }
+
+    fn object_has_basic_land_type(
+        &self,
+        object: &ObjectReference,
+        land: BasicLandType,
+    ) -> Option<bool> {
+        RuntimeQueries::object_has_basic_land_type(&self.query, object, land)
+    }
+
+    fn object_controller(&self, object: &ObjectReference) -> Option<PlayerId> {
+        RuntimeQueries::object_controller(&self.query, object)
+    }
+
+    fn object_owner(&self, object: &ObjectReference) -> Option<PlayerId> {
+        RuntimeQueries::object_owner(&self.query, object)
+    }
+
+    fn target_is_legal(&self, group: u32, target: &TargetRef) -> bool {
+        RuntimeQueries::target_is_legal(&self.query, group, target)
+    }
+
+    fn target_owner(&self, target: &TargetRef) -> Option<PlayerId> {
+        RuntimeQueries::target_owner(&self.query, target)
+    }
+
+    fn region(&self, kind: RegionKind, owner: Option<PlayerId>) -> Option<ObjectLocation> {
+        RuntimeQueries::region(&self.query, kind, owner)
+    }
+
+    fn players_in_turn_order(&self) -> Vec<PlayerId> {
+        RuntimeQueries::players_in_turn_order(&self.query)
+    }
+
+    fn object_mana_value(&self, object: &ObjectReference) -> Option<i64> {
+        RuntimeQueries::object_mana_value(&self.query, object)
+    }
+
+    fn object_toughness(&self, object: &ObjectReference) -> Option<i64> {
+        RuntimeQueries::object_toughness(&self.query, object)
+    }
+
+    fn object_chosen_basic_land_type(&self, object: &ObjectReference) -> Option<i64> {
+        RuntimeQueries::object_chosen_basic_land_type(&self.query, object)
+    }
+
+    fn object_characteristic_count(&self, object: &ObjectReference, kind: i64) -> Option<i64> {
+        RuntimeQueries::object_characteristic_count(&self.query, object, kind)
+    }
+
+    fn player_life_total(&self, player: PlayerId) -> Option<i64> {
+        RuntimeQueries::player_life_total(&self.query, player)
+    }
+
+    fn controlled_basic_land_count(&self, player: PlayerId, kind: BasicLandType) -> Option<i64> {
+        RuntimeQueries::controlled_basic_land_count(&self.query, player, kind)
+    }
+
+    fn player_damage_this_turn(&self, player: PlayerId) -> Option<i64> {
+        RuntimeQueries::player_damage_this_turn(&self.query, player)
+    }
+
+    fn object_counter_count(&self, target: &TargetRef, kind: i64) -> Option<i64> {
+        RuntimeQueries::object_counter_count(&self.query, target, kind)
+    }
+
+    fn creatures_died_this_turn(&self) -> Option<i64> {
+        RuntimeQueries::creatures_died_this_turn(&self.query)
+    }
+
+    fn target_controller(&self, target: &TargetRef) -> Option<PlayerId> {
+        RuntimeQueries::target_controller(&self.query, target)
+    }
+
+    fn target_power(&self, target: &TargetRef) -> Option<i64> {
+        RuntimeQueries::target_power(&self.query, target)
+    }
 }
 
 fn opponents(engine: &MagicEngine, one: PlayerId, other: PlayerId) -> bool {

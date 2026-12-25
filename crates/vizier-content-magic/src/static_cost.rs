@@ -204,6 +204,9 @@ pub enum StaticCostModifier<'a> {
         payer: SpellCostPayer,
         predicate: Option<&'a vizier_rules::ObjectPredicate>,
         words: crate::SpellFilterWords<'a>,
+        /// The inputs after the words: the source of the rule and its
+        /// controller, as the filter reads them.
+        bound: &'a [vizier_rules::Register],
         control: crate::ActivationSourceControl,
         class: crate::ActivationClass,
         modification: StaticGenericCostModification,

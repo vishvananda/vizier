@@ -288,7 +288,7 @@ pub(in crate::oracle_node) fn reduction_units(
 /// lowers the filter; only atoms that read the spell are admitted.
 /// The inputs of a rule's filter: the subtype words, then what the rule's
 /// permanent binds, its source and its controller.
-fn rule_inputs(inputs: &[filter::Input]) -> bool {
+pub(in crate::oracle_node) fn rule_inputs(inputs: &[filter::Input]) -> bool {
     let words = inputs
         .iter()
         .take_while(|input| matches!(input, filter::Input::Subtype(_)))
