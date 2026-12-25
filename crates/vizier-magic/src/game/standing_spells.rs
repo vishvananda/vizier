@@ -327,7 +327,7 @@ impl MagicEngine {
         !rules.is_empty() && self.face_described(&rules, caster, face)
     }
 
-    fn face_described(
+    pub(super) fn face_described(
         &self,
         rules: &[LiveStaticRestriction],
         caster: PlayerId,
@@ -372,7 +372,11 @@ impl MagicEngine {
 
     /// The faces that the card can be cast with at this point of its
     /// announcement.
-    fn announced_faces(&self, object: ObjectId, chosen: Option<FaceDefId>) -> Vec<FaceDefId> {
+    pub(super) fn announced_faces(
+        &self,
+        object: ObjectId,
+        chosen: Option<FaceDefId>,
+    ) -> Vec<FaceDefId> {
         if let Some(face) =
             chosen.or_else(|| super::prepared::cast_face(self.rules_query(), object))
         {

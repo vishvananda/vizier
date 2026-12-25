@@ -95,6 +95,8 @@ pub enum SpellAbility {
     Delve,
     /// Rule 702.56. The linked trigger states the cost.
     Replicate,
+    /// Rule 702.119, with the mana cost of the spell as the emerge cost.
+    Emerge,
 }
 
 /// The permanents that an affinity counts.
@@ -119,6 +121,7 @@ impl SpellAbility {
             Self::Storm => 6,
             Self::Delve => 7,
             Self::Replicate => 8,
+            Self::Emerge => 9,
         }
     }
 
@@ -128,9 +131,12 @@ impl SpellAbility {
     pub const fn triggers(&self) -> bool {
         match self {
             Self::Cascade | Self::Storm | Self::Replicate => true,
-            Self::Convoke | Self::Improvise | Self::Undaunted | Self::Affinity(_) | Self::Delve => {
-                false
-            }
+            Self::Convoke
+            | Self::Improvise
+            | Self::Undaunted
+            | Self::Affinity(_)
+            | Self::Delve
+            | Self::Emerge => false,
         }
     }
 }
@@ -212,8 +218,9 @@ impl SpellChange {
                 // The static ability links the trigger that the spell gains.
                 | SpellAbility::Cascade
                 | SpellAbility::Storm
-                // The casting election reads the rule.
-                | SpellAbility::Replicate => true,
+                // The casting elections read the rule.
+                | SpellAbility::Replicate
+                | SpellAbility::Emerge => true,
             },
             Self::ReduceGeneric(_)
             | Self::IncreaseGeneric(_)
@@ -245,7 +252,8 @@ impl SpellChange {
                 | SpellAbility::Cascade
                 | SpellAbility::Storm
                 | SpellAbility::Delve
-                | SpellAbility::Replicate => true,
+                | SpellAbility::Replicate
+                | SpellAbility::Emerge => true,
             },
         }
     }

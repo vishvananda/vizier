@@ -229,8 +229,21 @@ fn granted(lowering: &mut Lowering, changes: &[ir::Change]) -> Option<Lowered<Ve
         else {
             return None;
         };
-        // Only a replicate states a cost, which its linked trigger reads.
-        if cost.is_some() != matches!(mechanic, ir::Mechanic::Replicate) {
+        // A replicate states a cost, which its linked trigger reads. The
+        // engine reads an emerge cost that is the mana cost of the spell.
+        let states_cost = if matches!(mechanic, ir::Mechanic::Replicate) {
+            cost.is_some()
+        } else if matches!(mechanic, ir::Mechanic::Emerge) {
+            cost.as_ref().is_some_and(|cost| {
+                matches!(
+                    cost.parts.as_slice(),
+                    [ir::CostPart::ManaCostOf(ir::ObjectRef::Source)]
+                )
+            })
+        } else {
+            cost.is_none()
+        };
+        if !states_cost {
             return None;
         }
         let ability = if matches!(mechanic, ir::Mechanic::Affinity) {
@@ -259,6 +272,8 @@ fn granted(lowering: &mut Lowering, changes: &[ir::Change]) -> Option<Lowered<Ve
             SpellAbility::Storm
         } else if matches!(mechanic, ir::Mechanic::Replicate) {
             SpellAbility::Replicate
+        } else if matches!(mechanic, ir::Mechanic::Emerge) {
+            SpellAbility::Emerge
         } else {
             return None;
         };

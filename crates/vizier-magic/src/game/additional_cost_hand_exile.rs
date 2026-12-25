@@ -96,9 +96,10 @@ impl MagicEngine {
             costs.push(cost.additional(self, choices)?);
         }
         if choices.emerged.is_paid() {
-            costs.extend_from_slice(
-                &super::super::emerge::ability(self, subject.object())?.additional_costs,
-            );
+            costs.extend_from_slice(&super::super::emerge::additional_costs(
+                self,
+                subject.object(),
+            )?);
         }
         let squad_exile = super::super::replicate::subject_exile_count(self, subject, choices)?;
         if squad_exile > 0 {

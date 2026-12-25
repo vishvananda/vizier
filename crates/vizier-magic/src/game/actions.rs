@@ -225,6 +225,8 @@ impl MagicEngine {
         if super::surge::can_elect(self, object, meta.player) {
             return super::surge::begin(self, meta, object);
         }
+        // A granted emerge also reaches this election. It applies only to a
+        // card without another one.
         if super::emerge::can_elect(self, object, meta.player) {
             return super::emerge::begin(self, meta, object);
         }

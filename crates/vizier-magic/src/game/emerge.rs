@@ -3,11 +3,16 @@ use super::command::{faulted, rejected};
 use super::in_flight::{InFlightAction, InFlightSubject};
 use super::{CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{CostAdjustment, ModeId, ObjectReference, RuleTag, RulesSource, StackChoices};
+use std::borrow::Cow;
+use vizier_content_magic::AdditionalCostDefinition;
 use vizier_content_magic::{AbilityDefinition, CostExprId};
 use vizier_core::{ObjectId, PlayerId};
 
 #[path = "emerge_offering.rs"]
 pub(in crate::game) mod offering;
+
+#[path = "emerge_granted.rs"]
+mod granted;
 
 pub(super) const EMERGE_CAST: RuleTag = RuleTag(70_119);
 pub(super) const CAST_OPTIONS: [ModeId; 2] = [ModeId(1), ModeId(2)];
@@ -34,7 +39,22 @@ pub(super) fn cost_id(engine: &MagicEngine, object: ObjectId) -> Option<CostExpr
             .rules_query()
             .payable_reference_face_mana_cost(&ObjectReference::Live(object));
     }
-    ability(engine, object)?.activation.as_ref()?.mana_cost
+    let Some(declared) = ability(engine, object) else {
+        return granted::cost_id(engine, object);
+    };
+    declared.activation.as_ref()?.mana_cost
+}
+
+/// The costs that the elected cast pays beside the mana (rule 702.119a).
+pub(super) fn additional_costs(
+    engine: &MagicEngine,
+    object: ObjectId,
+) -> Option<Cow<'_, [AdditionalCostDefinition]>> {
+    if let Some(declared) = ability(engine, object) {
+        return Some(Cow::Borrowed(&declared.additional_costs));
+    }
+    granted::cost_id(engine, object)?;
+    Some(Cow::Owned(vec![granted::sacrifice(engine)?]))
 }
 
 /// Quote the elected alternative through the ordinary typed mana-cost owner.
@@ -51,6 +71,7 @@ pub(super) fn payment_options(
 
 pub(super) fn can_elect(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> bool {
     cost_id(engine, object).is_some()
+        && (ability(engine, object).is_some() || granted::applies(engine, object, player))
         && super::delayed_free_cast::cast_context(engine, object, player).is_none()
         && super::cascade::cast_context(engine, object, player).is_none()
         && !super::plot::can_cast(engine, player, object)
@@ -133,7 +154,7 @@ pub(super) fn reduction(
     if !choices.emerged.is_paid() {
         return Some(Vec::new());
     }
-    ability(engine, subject.object())?;
+    additional_costs(engine, subject.object())?;
     let Some(reference) = choices.ordered_objects.first() else {
         return Some(Vec::new());
     };

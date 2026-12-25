@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.perms53.emerge_granted_sea_monster";
+case = "A rule for sea monster spells gives an Octopus spell emerge";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["emerge", "boundary:recipient-root-order"];
+covers = ["601.2b", "601.2f", "601.2h", "702.119a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "b08dc5e4-04fc-48ae-a5f8-7d6cbad00a74" as $xeketh { owner = A; controller = A; zone = battlefield; }
+  card oracle "08e6c786-d553-4c23-9137-cfad84146739" as $crab { owner = A; controller = A; zone = battlefield; }
+  card oracle "c181d2a4-5959-4409-9bd3-ecedf8ec9516" as $octopus { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+  }
+}
+
+actions {
+  A cast $octopus choosing { mode_group 1 = [mode 2]; sacrifice = $crab; };
+}

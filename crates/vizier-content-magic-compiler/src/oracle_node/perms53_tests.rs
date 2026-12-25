@@ -149,3 +149,11 @@ fn a_static_rule_gives_spells_replicate() {
         NodeCapability::Engine("ability given to spells other than conspire"),
     );
 }
+
+#[test]
+fn a_static_rule_gives_spells_emerge() {
+    lowers(
+        "Creature",
+        "Each creature spell you cast has emerge. The emerge cost is equal to its mana cost.",
+    );
+}

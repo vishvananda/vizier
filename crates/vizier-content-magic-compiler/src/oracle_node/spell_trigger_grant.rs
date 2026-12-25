@@ -31,7 +31,8 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
                     | SpellAbility::Improvise
                     | SpellAbility::Undaunted
                     | SpellAbility::Affinity(_)
-                    | SpellAbility::Delve,
+                    | SpellAbility::Delve
+                    | SpellAbility::Emerge,
                 )
                 | SpellChange::CantBeCountered
                 | SpellChange::ReduceGeneric(_)
