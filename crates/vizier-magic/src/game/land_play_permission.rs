@@ -38,6 +38,24 @@ pub(super) fn entry_events(
     };
     let offers =
         super::entry_payment::settle(engine, player, object, &abilities, &mut designations)?;
+    // The sacrifices are over before the land moves: what follows reads the
+    // game after them.
+    let sacrificed = if offers.sacrifices.is_empty() {
+        None
+    } else {
+        let requests = super::entry_payment::sacrifice_requests(engine, &offers.sacrifices)?;
+        let batch = engine
+            .zone_batch(&requests)
+            .map_err(|_| EngineFault::ZoneChange)?;
+        let mut after = engine.clone();
+        crate::state::apply_zone_change_batch_in_event(&mut after.state, &batch)
+            .map_err(|_| EngineFault::ZoneChange)?;
+        Some((batch, after))
+    };
+    let (sacrificed, engine) = match &sacrificed {
+        Some((batch, after)) => (Some(batch), after),
+        None => (None, engine),
+    };
     let timestamp = Timestamp(engine.state.next_timestamp.0.saturating_add(1));
     let Some(mut request) = super::zone_move::plan_land_entry(
         engine.rules_query(),
@@ -66,20 +84,17 @@ pub(super) fn entry_events(
         )?;
     }
     super::entry_payment::apply_to_request(engine, &offers, &mut request)?;
-    // The sacrifices of the entry move with it, ahead of the land.
-    let mut requests = super::entry_payment::sacrifice_requests(engine, &offers.sacrifices)?;
-    let entry = requests.len();
-    requests.push(if offers.to_graveyard {
+    let request = if offers.to_graveyard {
         request
     } else {
         request.with_battlefield_actor(player)
-    });
+    };
     let mut batch = engine
-        .zone_batch(&requests)
+        .zone_batch(&[request])
         .map_err(|_| EngineFault::ZoneChange)?;
     let successor = batch
         .transitions
-        .get_mut(entry)
+        .first_mut()
         .and_then(|transition| transition.successors.first_mut())
         .ok_or(EngineFault::ZoneChange)?;
     let successor_id = successor.object.id;
@@ -99,7 +114,14 @@ pub(super) fn entry_events(
         .iter()
         .map(|card| (player, *card))
         .collect::<Vec<_>>();
-    let mut events = super::entry_payment::reveal_events(engine, object, &reveals)?;
+    let mut events: Vec<_> = sacrificed
+        .cloned()
+        .map(MagicEventKind::ZoneChanged)
+        .into_iter()
+        .collect();
+    events.extend(super::entry_payment::reveal_events(
+        engine, object, &reveals,
+    )?);
     if offers.life > 0 {
         super::trigger_effect::push_life_change(engine, &mut events, player, -offers.life)?;
     }

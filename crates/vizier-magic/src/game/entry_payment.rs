@@ -593,10 +593,6 @@ pub(super) fn apply(
     role: &mut ObjectRole,
     counters: &mut crate::state::CounterBag,
 ) -> Result<(), EngineFault> {
-    if settlement.to_graveyard {
-        // A token that would go to a graveyard instead has no path here.
-        return Err(EngineFault::UnsupportedSpellProgram);
-    }
     if settlement.tapped
         && let ObjectRole::Permanent(permanent) = role
     {

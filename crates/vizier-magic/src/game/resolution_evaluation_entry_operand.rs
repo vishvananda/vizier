@@ -229,6 +229,19 @@ impl EntryOperand<'_> {
             Self::Move(request) => {
                 crate::game::entry_payment::apply_to_request(engine, settlement, request)
             }
+            // A token that would go to a graveyard instead of entering is
+            // made there, where it ceases to exist (rules 111.7 and 704.5d).
+            Self::Created(object) if settlement.to_graveyard => {
+                // The player who creates a token owns it, and it was to
+                // enter under that player's control (rule 111.2).
+                let ObjectRole::Permanent(permanent) = &object.role else {
+                    return Err(EngineFault::CreatureOwner);
+                };
+                let owner = permanent.base_controller;
+                object.role = ObjectRole::ZoneCard;
+                object.location = engine.location(ZoneKind::Graveyard, Some(owner));
+                Ok(())
+            }
             Self::Created(object) => crate::game::entry_payment::apply(
                 settlement,
                 &mut object.role,

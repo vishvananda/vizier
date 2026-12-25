@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.parts46.entry_sacrifice_token_paid";
+case = "A token copy enters after its controller sacrifices the named land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "replacement", "persistence:parts46-sacrifice-token-paid"];
+covers = ["111.2", "614.1a", "614.12a"];
+
+state {
+  mana A = { blue: 2, colorless: 2 };
+  card oracle "42b10f0f-19cd-45d2-a2db-d5463ddc5e5b" as $mythos { owner = A; zone = hand; }
+  card oracle "6c9a854c-0509-4ed4-9d94-c45b823b65e5" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $mythos targeting $land hold;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  A choose for $mythos choice 0 = 1;
+}
