@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.chosen_set.opponent_choice_of_found_only";
+case = "The opponent chooses only among the found cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:2", "library-search", "boundary:recipient-root-order"];
+covers = ["701.23a", "608.2d"];
+
+state {
+  card oracle "58aec411-167d-4709-8560-793eaaed62c5" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $second;
+    card oracle "b81f041d-98db-4408-9472-c483e4a502bc" as $third;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fourth;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $extra;
+  }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [B]; };
+  A choose for $spell choice 0 = [$first, $second, $third, $fourth];
+  B choose for $spell choice 0 = [$second, $extra];
+}
