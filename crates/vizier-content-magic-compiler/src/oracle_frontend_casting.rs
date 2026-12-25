@@ -521,12 +521,19 @@ mod mana_tests {
             "Awaken 3—",
             &cost
         ));
+        assert_eq!(
+            parsed_mana_symbols(&[SourceSymbol::Phyrexian(vec![Blue, Red])])
+                .unwrap()
+                .symbols,
+            [ManaSymbol::PhyrexianHybrid(ManaKind::Blue, ManaKind::Red)]
+        );
         for symbol in [
             SourceSymbol::Color(Chosen),
             SourceSymbol::Hybrid(Blue, Blue),
             SourceSymbol::Hybrid(Colorless, Blue),
             SourceSymbol::MonocoloredHybrid(Colorless),
-            SourceSymbol::Phyrexian(vec![Blue, Red]),
+            SourceSymbol::Phyrexian(vec![Blue, Blue]),
+            SourceSymbol::Phyrexian(vec![Colorless, Red]),
             SourceSymbol::Rainbow,
         ] {
             assert!(parsed_mana_symbols(&[symbol]).is_none());

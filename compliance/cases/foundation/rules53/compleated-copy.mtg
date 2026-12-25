@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.rules53.compleated_copy";
+case = "A copy of the spell keeps the life paid for its symbol";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["planeswalker", "phyrexian", "copy", "boundary:recipient-root-order", "persistence:copy"];
+covers = ["601.2b", "608.3f", "702.150a", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 6 };
+  player A { life = 20; }
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $engine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "03dafab4-841f-41cb-8f2e-8188f5177837" as $walker { owner = A; zone = A.hand; }
+}
+
+actions {
+  A cast $walker hold;
+  A activate $engine ability printed 3 targeting $walker hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}

@@ -333,10 +333,12 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
             let (choices, cost, payment) =
                 announcement_parts(engine, references, binder, intrinsic)?;
             let cost = cost.ok_or(SimulationError::InvalidObservation)?;
-            if references.spell_is_copy
-                && (cost != crate::game::copy_spell_object::spell_copy_cost(&choices)
-                    || !payment.payments.is_empty())
-            {
+            let copy_cost = || {
+                let mut expected = crate::game::copy_spell_object::spell_copy_cost(&choices);
+                crate::game::compleated::copy(&cost, &mut expected);
+                expected
+            };
+            if references.spell_is_copy && (cost != copy_cost() || !payment.payments.is_empty()) {
                 return Err(SimulationError::InvalidObservation);
             }
             let known = row.representation.known();

@@ -1,5 +1,12 @@
 //! CR 702.150: life paid for a Phyrexian symbol of a planeswalker spell takes
 //! two loyalty counters from the number with which the permanent enters.
+//!
+//! A copy of the spell keeps the number. To pay life for a symbol is a choice
+//! that the player announces as the spell is cast (rule 601.2b), and a copy
+//! copies all decisions made for the spell, its costs among them (rule
+//! 707.10). Rule 702.150a names the player who cast it: for the copy that is
+//! the decision it copied, as with a kicked spell. No ruling on a card says
+//! otherwise in the sources of this repository.
 use vizier_content_magic::{AbilityDefId, StaticOperation};
 use vizier_core::ObjectId;
 
@@ -14,6 +21,14 @@ pub(super) fn record(cost: &mut LockedCost, symbols: u32) {
     if symbols > 0 {
         cost.chosen_variables
             .insert(SYMBOLS_PAID_WITH_LIFE, i64::from(symbols).into());
+    }
+}
+
+/// A copy of the spell takes the decision with the other costs (rule 707.10).
+pub(in crate::game) fn copy(original: &LockedCost, copy: &mut LockedCost) {
+    if let Some(symbols) = original.chosen_variables.get(&SYMBOLS_PAID_WITH_LIFE) {
+        copy.chosen_variables
+            .insert(SYMBOLS_PAID_WITH_LIFE, *symbols);
     }
 }
 

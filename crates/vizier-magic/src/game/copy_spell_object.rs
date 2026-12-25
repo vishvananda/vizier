@@ -54,7 +54,8 @@ pub(super) fn create(
     choices.main_phase_caster = None;
     choices.cast_outside_sorcery_timing = crate::state::CastTiming::Sorcery;
     let stack = engine.location(ZoneKind::Stack, None);
-    let cost = spell_copy_cost(&choices);
+    let mut cost = spell_copy_cost(&choices);
+    super::compleated::copy(&target_spell.cost, &mut cost);
     object.location = stack;
     object.role = ObjectRole::Spell(Box::new(SpellState {
         controller,
