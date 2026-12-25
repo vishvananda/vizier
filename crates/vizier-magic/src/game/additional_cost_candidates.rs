@@ -216,7 +216,8 @@ impl MagicEngine {
             | AdditionalCostDefinition::TapPermanent(_)
             | AdditionalCostDefinition::TapPermanentCount { .. }
             | AdditionalCostDefinition::UntapPermanentCount { .. }
-            | AdditionalCostDefinition::DiscardChosenCard => {
+            | AdditionalCostDefinition::DiscardChosenCard
+            | AdditionalCostDefinition::PutHandCardOnLibraryTop => {
                 self.pending_sacrifice_objects(player, subject, choices)
             }
         }

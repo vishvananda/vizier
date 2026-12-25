@@ -102,6 +102,7 @@ pub(in crate::game) fn additional_cost_object_choice_count(
             | AdditionalCostDefinition::SacrificeTokenSubtype(_)
             | AdditionalCostDefinition::Blight(_)
             | AdditionalCostDefinition::DiscardChosenCard
+            | AdditionalCostDefinition::PutHandCardOnLibraryTop
             | AdditionalCostDefinition::Alternatives {
                 otherwise: None, ..
             }

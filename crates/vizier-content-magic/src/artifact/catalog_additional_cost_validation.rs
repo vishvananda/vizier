@@ -250,6 +250,7 @@ pub(super) fn validate_additional_costs(
             | AdditionalCostDefinition::RevealSourceReturnUnblockedAttacker
             | AdditionalCostDefinition::TapAttachedPermanent
             | AdditionalCostDefinition::DiscardChosenCard
+            | AdditionalCostDefinition::PutHandCardOnLibraryTop
             | AdditionalCostDefinition::DiscardLastCardDrawnThisTurn
             | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
             | AdditionalCostDefinition::SacrificeGrantingObject

@@ -313,7 +313,8 @@ impl MagicEngine {
             }
             [
                 AdditionalCostDefinition::DiscardCard { .. }
-                | AdditionalCostDefinition::ExileCardFromHand { .. },
+                | AdditionalCostDefinition::ExileCardFromHand { .. }
+                | AdditionalCostDefinition::PutHandCardOnLibraryTop,
             ] => {
                 self.plan_card_capture(
                     player,

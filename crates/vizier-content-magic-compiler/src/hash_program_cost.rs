@@ -232,6 +232,7 @@ pub(in crate::hash) fn hash(hash: &mut CanonicalHasher, costs: &[Cost]) {
             Cost::Extension(Extension::ExertSource) => hash.tag(21),
             Cost::Extension(Extension::TapAttachedPermanent) => hash.tag(7),
             Cost::Extension(Extension::DiscardChosenCard) => hash.tag(4),
+            Cost::Extension(Extension::PutHandCardOnLibraryTop) => hash.tag(75),
             Cost::Extension(Extension::DiscardPermanentsOfType {
                 count,
                 permanent_type,

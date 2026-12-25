@@ -140,6 +140,7 @@ impl MagicEngine {
             | AdditionalCostDefinition::PayPlayerCounters { .. }
             | AdditionalCostDefinition::PayLife(_)
             | AdditionalCostDefinition::DiscardChosenCard
+            | AdditionalCostDefinition::PutHandCardOnLibraryTop
             | AdditionalCostDefinition::BlightX
             | AdditionalCostDefinition::DiscardXCards(_)
             | AdditionalCostDefinition::Counted { .. }

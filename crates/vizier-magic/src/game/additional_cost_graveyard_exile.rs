@@ -70,6 +70,7 @@ impl MagicEngine {
             | Cost::SacrificeAnyNumber(_)
             | Cost::ReturnPermanentsToHand { .. }
             | Cost::DiscardChosenCard
+            | Cost::PutHandCardOnLibraryTop
             | Cost::SacrificeTokenSubtype(_)
             | Cost::TapAttachedPermanent
             | Cost::Blight(_)

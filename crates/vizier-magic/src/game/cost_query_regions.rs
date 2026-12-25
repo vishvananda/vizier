@@ -395,10 +395,12 @@ impl CostQueryRegions {
         let Some(partial) = self.regions.get(&location) else {
             return u32::try_from(objects.len()).ok();
         };
+        // A cost can put a card on top of the library. The order below it
+        // is unchanged, so the unobserved count still holds.
         if partial
             .library
             .as_ref()
-            .is_some_and(|original| original != objects)
+            .is_some_and(|original| !objects.starts_with(original))
         {
             return None;
         }
@@ -420,10 +422,18 @@ impl CostQueryRegions {
                 objects.iter().copied().map(ObjectReference::Live).collect(),
             ));
         };
+        // Each card put on top moves the known positions one card down.
+        let added = partial.library.as_ref().map_or(Some(0), |original| {
+            u32::try_from(objects.len().checked_sub(original.len())?).ok()
+        })?;
         RegionObjectKnowledge::partial(
             count,
             objects.iter().copied().map(ObjectReference::Live).collect(),
-            partial.positions.clone(),
+            partial
+                .positions
+                .iter()
+                .map(|(depth, reference)| Some((depth.checked_add(added)?, reference.clone())))
+                .collect::<Option<_>>()?,
         )
     }
 

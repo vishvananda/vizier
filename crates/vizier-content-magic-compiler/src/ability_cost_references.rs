@@ -94,6 +94,7 @@ pub(super) fn permanent_types(cost: &AdditionalCostSpec) -> Vec<PermanentType> {
             | Extension::ForecastReveal { .. }
             | Extension::RevealSourceReturnUnblockedAttacker
             | Extension::DiscardChosenCard
+            | Extension::PutHandCardOnLibraryTop
             | Extension::DiscardCard { .. }
             | Extension::ExileCardFromHand { .. }
             | Extension::RevealCardsFromHand { .. }
@@ -151,6 +152,7 @@ pub(super) fn token_subtype(cost: &AdditionalCostSpec) -> Option<&str> {
             | Extension::ForecastReveal { .. }
             | Extension::RevealSourceReturnUnblockedAttacker
             | Extension::DiscardChosenCard
+            | Extension::PutHandCardOnLibraryTop
             | Extension::DiscardPermanentsOfType { .. }
             | Extension::DiscardCard { .. }
             | Extension::ExileCardFromHand { .. }
@@ -227,6 +229,7 @@ pub(super) fn subtypes(cost: &AdditionalCostSpec) -> Vec<&str> {
             | Extension::ForecastReveal { .. }
             | Extension::RevealSourceReturnUnblockedAttacker
             | Extension::DiscardChosenCard
+            | Extension::PutHandCardOnLibraryTop
             | Extension::DiscardPermanentsOfType { .. }
             | Extension::DiscardCard { .. }
             | Extension::ExileCardFromHand { .. }
@@ -292,6 +295,7 @@ pub(super) fn supertypes(cost: &AdditionalCostSpec) -> Vec<&str> {
             | Extension::ForecastReveal { .. }
             | Extension::RevealSourceReturnUnblockedAttacker
             | Extension::DiscardChosenCard
+            | Extension::PutHandCardOnLibraryTop
             | Extension::DiscardPermanentsOfType { .. }
             | Extension::DiscardCard { .. }
             | Extension::ExileCardFromHand { .. }
@@ -383,6 +387,7 @@ pub(super) fn keywords(cost: &AdditionalCostSpec) -> Vec<GrantedKeyword> {
             | Extension::ForecastReveal { .. }
             | Extension::RevealSourceReturnUnblockedAttacker
             | Extension::DiscardChosenCard
+            | Extension::PutHandCardOnLibraryTop
             | Extension::DiscardLastCardDrawnThisTurn
             | Extension::DiscardRandomCards(_)
             | Extension::DiscardMatching { .. }

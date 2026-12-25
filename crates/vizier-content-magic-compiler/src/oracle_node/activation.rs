@@ -895,7 +895,9 @@ fn lower_part(
         {
             dispose(activation, ActivationSourceDisposition::Exile)
         }
-        ir::CostPart::Mill { .. } | ir::CostPart::Move { .. }
+        ir::CostPart::Mill { .. }
+        | ir::CostPart::Move { .. }
+        | ir::CostPart::PlayerAction { .. }
             if ordinary && let Some(payment) = cost_parts_library::part(part) =>
         {
             activation.additional_costs.push(payment);

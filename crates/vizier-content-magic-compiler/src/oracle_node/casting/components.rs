@@ -444,7 +444,8 @@ fn list_part(cost: &AdditionalCostSpec) -> Option<CostListPart> {
             | Extension::TapAttachedPermanent
             | Extension::UntapPermanentCount { .. }
             | Extension::TapCreaturesTotalPower { .. }
-            | Extension::DiscardLastCardDrawnThisTurn => None,
+            | Extension::DiscardLastCardDrawnThisTurn
+            | Extension::PutHandCardOnLibraryTop => None,
         },
     }
 }

@@ -474,6 +474,8 @@ impl MagicEngine {
             | AdditionalCostDefinition::GainLife { .. }
             | AdditionalCostDefinition::DiscardHand
             | AdditionalCostDefinition::MoveLibraryTop { .. }
+            // The library hides the card that was put there (rule 401.2).
+            | AdditionalCostDefinition::PutHandCardOnLibraryTop
             | AdditionalCostDefinition::PayPlayerCounters { .. }
             | AdditionalCostDefinition::PayLife(_) => false,
         }
@@ -539,6 +541,7 @@ fn hand_slots(costs: &[AdditionalCostDefinition]) -> Option<Vec<bool>> {
             | AdditionalCostDefinition::ExertSource
             | AdditionalCostDefinition::PutSourceCounters { .. }
             | AdditionalCostDefinition::ForecastReveal { .. }
+            | AdditionalCostDefinition::PutHandCardOnLibraryTop
             | AdditionalCostDefinition::MoveLibraryTop { .. }
             | AdditionalCostDefinition::SacrificeGrantingObject
             | AdditionalCostDefinition::UnattachGrantingObject => (0, false),

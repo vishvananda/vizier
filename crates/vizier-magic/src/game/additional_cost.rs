@@ -242,6 +242,7 @@ impl MagicEngine {
                             | AdditionalCostDefinition::SacrificeAnyNumber(_)
                             | AdditionalCostDefinition::ReturnPermanentsToHand { .. }
                             | AdditionalCostDefinition::DiscardChosenCard
+                            | AdditionalCostDefinition::PutHandCardOnLibraryTop
                             | AdditionalCostDefinition::DiscardPermanentsOfType { .. }
                             | AdditionalCostDefinition::SacrificeTokenSubtype(_)
                             | AdditionalCostDefinition::ExileXCardsFromYourGraveyard
@@ -727,6 +728,10 @@ impl MagicEngine {
                 [ObjectReference::Live(object)],
             ) => self.colored_discard_cost_object_matches(player, *color, *nonmatching, *object),
             (
+                [AdditionalCostDefinition::PutHandCardOnLibraryTop],
+                [ObjectReference::Live(object)],
+            ) => chosen_discard::eligible(self, player, subject, *object),
+            (
                 [
                     AdditionalCostDefinition::ExileCardFromHand {
                         color,
@@ -881,7 +886,8 @@ impl MagicEngine {
                 AdditionalCostDefinition::UntapPermanentCount { predicate, .. } => {
                     untap::candidates(self, player, subject, predicate, choices)
                 }
-                AdditionalCostDefinition::DiscardChosenCard => {
+                AdditionalCostDefinition::DiscardChosenCard
+                | AdditionalCostDefinition::PutHandCardOnLibraryTop => {
                     chosen_discard::candidates(self, player, subject, choices)
                 }
                 AdditionalCostDefinition::ReturnPermanentsToHand { .. } => self
@@ -1608,6 +1614,20 @@ impl MagicEngine {
             object,
             self.state.active_game_id(),
             self.location(ZoneKind::Hand, Some(owner)),
+            RegionPlacement::Top,
+            ObjectRole::ZoneCard,
+        )
+    }
+
+    fn additional_cost_library_top_move(
+        &self,
+        object: ObjectId,
+        owner: PlayerId,
+    ) -> ZoneChangeRequest {
+        ZoneChangeRequest::move_to(
+            object,
+            self.state.active_game_id(),
+            self.location(ZoneKind::Library, Some(owner)),
             RegionPlacement::Top,
             ObjectRole::ZoneCard,
         )

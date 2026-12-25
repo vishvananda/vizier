@@ -73,6 +73,13 @@ impl HiddenFence {
         self.libraries.iter().all(|(player, cards)| {
             let after = engine.objects_in(engine.location(ZoneKind::Library, Some(*player)));
             after == cards
+                // A cost can put a card from the hand on top of its owner's
+                // library. The payer knew the card before the payment.
+                || (self.visible_hands.contains(player)
+                    && after.starts_with(cards)
+                    && after[cards.len()..]
+                        .iter()
+                        .all(|card| self.known_return(engine, *card)))
                 || self
                     .paid_library
                     .as_ref()

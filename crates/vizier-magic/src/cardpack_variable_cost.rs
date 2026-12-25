@@ -42,6 +42,7 @@ pub(super) fn has_variable(cost: &Cost) -> bool {
         | Cost::SacrificeAnyNumber(_)
         | Cost::Blight(_)
         | Cost::DiscardChosenCard
+        | Cost::PutHandCardOnLibraryTop
         | Cost::DiscardPermanentsOfType { .. }
         | Cost::SacrificeTokenSubtype(_)
         | Cost::TapAttachedPermanent

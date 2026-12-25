@@ -1,6 +1,7 @@
-//! Cost parts that move cards from the top of the payer's library: milling
-//! (rule 701.17) and "exile the top N cards of your library". The payer
-//! chooses nothing (rule 118.3).
+//! Cost parts that move cards from or to the top of the payer's library:
+//! milling (rule 701.17), "exile the top N cards of your library" and "put a
+//! card from your hand on top of your library". Only the last lets the payer
+//! choose (rule 118.3).
 
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::LibraryTopDestination;
@@ -18,9 +19,69 @@ pub(super) fn part(part: &ir::CostPart) -> Option<AdditionalCostSpec> {
     } = part
     {
         exile(selections, destination)
+    } else if let ir::CostPart::PlayerAction { player, body } = part {
+        hand_card_on_top(player, body)
     } else {
         None
     }
+}
+
+/// "Put a card from your hand on top of your library" as a cost: the payer
+/// chooses one card of their hand and puts it there. `None` is another
+/// action.
+fn hand_card_on_top(player: &ir::PlayerRef, body: &ir::Program) -> Option<AdditionalCostSpec> {
+    let [choice, movement] = body.instructions.as_slice() else {
+        return None;
+    };
+    let ir::Instruction::Effect {
+        result: chosen,
+        operation:
+            ir::Operation::ChooseObjects {
+                player: chooser,
+                objects:
+                    ir::ObjectSet::Zone {
+                        scope:
+                            ir::ZoneScope::Players {
+                                zone: ir::EventZone::Hand,
+                                players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                            },
+                        kind: ir::ObjectKind::Card,
+                        filter: ir::ObjectFilter::Any,
+                    },
+                count: ir::Count::AsManyAsCan(ir::Expr::Constant(1)),
+                constraints,
+            },
+    } = choice
+    else {
+        return None;
+    };
+    let ir::Instruction::Effect {
+        result: _,
+        operation:
+            ir::Operation::Move {
+                objects: ir::ObjectSet::Selected(moved),
+                destination:
+                    ir::MovementDestination::Library {
+                        position: ir::LibraryPosition::Top,
+                        order: ir::MovementOrder::DestinationDefault,
+                        arrival,
+                    },
+                qualifiers,
+            },
+    } = movement
+    else {
+        return None;
+    };
+    (matches!(player, ir::PlayerRef::AbilityController)
+        && matches!(chooser, ir::PlayerRef::AbilityController)
+        && constraints.is_empty()
+        && moved.0 == chosen.0
+        && arrival.counters.is_empty()
+        && arrival.states.is_empty()
+        && qualifiers.is_empty())
+    .then_some(AdditionalCostSpec::Extension(
+        AdditionalCostExtension::PutHandCardOnLibraryTop,
+    ))
 }
 
 /// "Mill N cards" as a cost.

@@ -185,6 +185,9 @@ pub enum AdditionalCostDefinition {
     /// Discard the entire hand as one cost, including an empty hand.
     DiscardHand,
     DiscardChosenCard,
+    /// Put one card from the hand on top of the library of its owner
+    /// (rules 118.3 and 401.4).
+    PutHandCardOnLibraryTop,
     DiscardPermanentsOfType {
         count: u16,
         permanent_type: PermanentType,
@@ -292,6 +295,7 @@ impl AdditionalCostDefinition {
             }
             Self::PayLife(held) => *held = NumberExpr::Constant(i64::from(count)),
             Self::Counted { .. }
+            | Self::PutHandCardOnLibraryTop
             | Self::MoveLibraryTop { .. }
             | Self::CollectEvidence(_)
             | Self::Waterbend(_)

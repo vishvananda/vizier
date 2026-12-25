@@ -91,6 +91,7 @@ pub enum AdditionalCostExtension {
     /// Discard the entire hand as one cost, including an empty hand.
     DiscardHand,
     DiscardChosenCard,
+    PutHandCardOnLibraryTop,
     DiscardPermanentsOfType {
         count: u16,
         permanent_type: crate::PermanentType,

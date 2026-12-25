@@ -215,6 +215,7 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
             crate::AdditionalCostDefinition::ExertSource => hash.tag(21),
             crate::AdditionalCostDefinition::TapAttachedPermanent => hash.tag(7),
             crate::AdditionalCostDefinition::DiscardChosenCard => hash.tag(4),
+            crate::AdditionalCostDefinition::PutHandCardOnLibraryTop => hash.tag(75),
             crate::AdditionalCostDefinition::DiscardPermanentsOfType {
                 count,
                 permanent_type,

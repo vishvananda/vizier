@@ -88,7 +88,9 @@ pub fn cost_list_part(cost: &AdditionalCostDefinition) -> Option<CostListPart> {
         }
         Cost::TapPermanent(_) | Cost::Blight(_) => objects(1, CostListAct::Stay),
         Cost::TapPermanentCount { count, .. } => objects(usize::from(*count), CostListAct::Stay),
-        Cost::DiscardChosenCard | Cost::DiscardCard { .. } | Cost::ExileCardFromHand { .. } => {
+        Cost::DiscardChosenCard
+        | Cost::DiscardCard { .. }
+        | Cost::ExileCardFromHand { .. } => {
             objects(1, CostListAct::Hand)
         }
         Cost::DiscardPermanentsOfType { count, .. } | Cost::DiscardMatching { count, .. } => {
@@ -129,6 +131,8 @@ pub fn cost_list_part(cost: &AdditionalCostDefinition) -> Option<CostListPart> {
         | Cost::UntapPermanentCount { .. }
         | Cost::TapCreaturesTotalPower { .. }
         | Cost::DiscardLastCardDrawnThisTurn
+        // The part pays only as a whole cost: its card stays hidden.
+        | Cost::PutHandCardOnLibraryTop
         | Cost::GainLife { .. } => None,
     }
 }

@@ -201,6 +201,9 @@ pub(crate) fn lower_costs(
                 Ok(AdditionalCostDefinition::DiscardChosenCard)
             }
             AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::PutHandCardOnLibraryTop,
+            ) => Ok(AdditionalCostDefinition::PutHandCardOnLibraryTop),
+            AdditionalCostSpec::Extension(
                 crate::AdditionalCostExtension::DiscardPermanentsOfType {
                     count,
                     permanent_type,

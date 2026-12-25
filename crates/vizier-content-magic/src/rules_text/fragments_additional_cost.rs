@@ -203,6 +203,9 @@ pub(super) fn append(
         crate::AdditionalCostDefinition::TapAttachedPermanent => output.text("Tap enchanted land"),
         crate::AdditionalCostDefinition::DiscardHand => output.text("Discard your hand"),
         crate::AdditionalCostDefinition::DiscardChosenCard => output.text("Discard a card"),
+        crate::AdditionalCostDefinition::PutHandCardOnLibraryTop => {
+            output.text("Put a card from your hand on top of your library");
+        }
         crate::AdditionalCostDefinition::DiscardPermanentsOfType {
             count,
             permanent_type,

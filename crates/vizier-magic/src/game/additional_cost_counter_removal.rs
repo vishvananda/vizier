@@ -121,6 +121,7 @@ fn removal(cost: &AdditionalCostDefinition) -> Option<(&TargetPredicate, Counter
         | AdditionalCostDefinition::UntapPermanentCount { .. }
         | AdditionalCostDefinition::TapCreaturesTotalPower { .. }
         | AdditionalCostDefinition::DiscardChosenCard
+        | AdditionalCostDefinition::PutHandCardOnLibraryTop
         | AdditionalCostDefinition::DiscardPermanentsOfType { .. }
         | AdditionalCostDefinition::DiscardMatching { .. }
         | AdditionalCostDefinition::Alternatives { .. }

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.rules53.hand_to_library_top_penance";
+case = "The paid ability prevents the next damage of the chosen red source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cost", "boundary:recipient-root-order"];
+covers = ["118.3", "602.2b", "615.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "7818d6e0-74d8-46ae-94f6-d2a349c9507b" as $penance { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $put { owner = A; zone = A.hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = B.hand; }
+  mana B = { red: 1 };
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $under; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A activate $penance ability printed 1 hold choosing { discard = $put; };
+  A pass priority;
+  B pass priority;
+  A choose for $penance choice 0 = $shock;
+  B pass priority;
+  A pass priority;
+}

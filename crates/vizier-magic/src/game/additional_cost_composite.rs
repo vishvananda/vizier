@@ -541,6 +541,7 @@ fn resource_mutations(
         | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
         | AdditionalCostDefinition::SacrificeGrantingObject
         | AdditionalCostDefinition::UnattachGrantingObject
+        | AdditionalCostDefinition::PutHandCardOnLibraryTop
         | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
         | AdditionalCostDefinition::CollectEvidence(_)
         | AdditionalCostDefinition::RemoveCounters { .. }
@@ -717,6 +718,7 @@ fn departure(
         AdditionalCostDefinition::RevealCardsFromHand { .. }
         | AdditionalCostDefinition::SacrificeGrantingObject
         | AdditionalCostDefinition::UnattachGrantingObject
+        | AdditionalCostDefinition::PutHandCardOnLibraryTop
         | AdditionalCostDefinition::PayLife(_)
         | AdditionalCostDefinition::PayPlayerCounters { .. }
         | AdditionalCostDefinition::DiscardRandomCards(_)
@@ -839,6 +841,7 @@ fn stay(
         | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
         | AdditionalCostDefinition::SacrificeGrantingObject
         | AdditionalCostDefinition::UnattachGrantingObject
+        | AdditionalCostDefinition::PutHandCardOnLibraryTop
         | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => None,
     }
 }

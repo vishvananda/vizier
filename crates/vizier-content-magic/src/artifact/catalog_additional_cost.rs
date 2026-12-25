@@ -170,6 +170,10 @@ pub(super) fn encode(
             encoder.u8(4);
             Ok(())
         }
+        AdditionalCostDefinition::PutHandCardOnLibraryTop => {
+            encoder.u8(75);
+            Ok(())
+        }
         AdditionalCostDefinition::DiscardPermanentsOfType {
             count,
             permanent_type,
@@ -475,6 +479,7 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<AdditionalCostDefiniti
         7 => AdditionalCostDefinition::TapAttachedPermanent,
         48 => AdditionalCostDefinition::DiscardHand,
         4 => AdditionalCostDefinition::DiscardChosenCard,
+        75 => AdditionalCostDefinition::PutHandCardOnLibraryTop,
         25 => {
             let count = decoder.u16()?;
             let type_tag = decoder.u8()?;
