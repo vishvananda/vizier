@@ -274,13 +274,13 @@ fn manifest_dread_beside_another_instruction_takes_a_private_selection() {
     let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
     let catalog = crate::build_catalog(vec![card], &linked).unwrap();
     vizier_content_magic::validate_catalog(&catalog, &linked).unwrap();
-    // Another player's private choice keeps the refusal.
+    // The controller of the destroyed creature makes its own private choice.
     let audits = super::tests::audit(
         "Sorcery",
         "Destroy target creature. Its controller manifests dread.",
     );
     assert!(
-        audits.iter().any(|ability| !ability.admitted()),
+        audits.iter().all(super::AbilityAudit::admitted),
         "{audits:?}"
     );
 }

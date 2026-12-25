@@ -76,36 +76,38 @@ fn a_draw_after_a_discard_keeps_its_number() {
 }
 
 /// Manifest dread after an effect is a private look and one selection, which
-/// the instruction cursor rebuilds (rule 701.62a).
+/// the instruction cursor rebuilds (rule 701.62a). Another player can make the
+/// choice, and several of them each look and choose for themselves.
 #[test]
 fn manifest_dread_after_a_return_is_staged() {
-    let program = program(
-        "Instant",
-        "Return up to one target nonland permanent to its owner's hand. Manifest dread.",
-    );
-    assert!(choice_prefix::staged_sequence(&program), "{program:?}");
-    let applied: Vec<ActionKind> = program
-        .operations
-        .iter()
-        .filter_map(|operation| {
-            if let Operation::ApplyAction { kind, .. } = operation {
-                Some(*kind)
-            } else {
-                None
-            }
-        })
-        .gather();
-    for kind in [ActionKind::BindLibrarySelection, ActionKind::ManifestCards] {
-        assert!(applied.contains(&kind), "{applied:?}");
+    for (text, times) in [
+        (
+            "Return up to one target nonland permanent to its owner's hand. Manifest dread.",
+            1,
+        ),
+        (
+            "Return target creature to its owner's hand. Its controller manifests dread.",
+            1,
+        ),
+        ("Manifest dread twice.", 2),
+    ] {
+        let program = program("Instant", text);
+        assert!(choice_prefix::staged_sequence(&program), "{program:?}");
+        let applied: Vec<ActionKind> = program
+            .operations
+            .iter()
+            .filter_map(|operation| {
+                if let Operation::ApplyAction { kind, .. } = operation {
+                    Some(*kind)
+                } else {
+                    None
+                }
+            })
+            .gather();
+        for expected in [ActionKind::BindLibrarySelection, ActionKind::ManifestCards] {
+            let found = applied.iter().filter(|kind| **kind == expected).count();
+            assert_eq!(found, times, "{text}: {applied:?}");
+        }
+        assert!(!applied.contains(&ActionKind::ManifestFromInspectedLibraryTop));
     }
-    assert!(!applied.contains(&ActionKind::ManifestFromInspectedLibraryTop));
-    // The private choice of another player has no rebuild.
-    let rules = default_ruleset().unwrap();
-    let text = "Return target creature to its owner's hand. Its controller manifests dread.";
-    assert!(
-        OracleGrammarCompiler::shared()
-            .unwrap()
-            .compile(&source("Instant", text), &rules)
-            .is_err()
-    );
 }

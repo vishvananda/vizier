@@ -58,11 +58,7 @@ pub(crate) fn manifest_dread_forms_lower_render_and_round_trip_without_identity_
 #[test]
 pub(crate) fn manifest_dread_refuses_nearby_unsupported_meanings() {
     let base = default_ruleset().unwrap();
-    for text in [
-        "Manifest dreadful.",
-        "Manifest dread from your hand.",
-        "Manifest dread twice.",
-    ] {
+    for text in ["Manifest dreadful.", "Manifest dread from your hand."] {
         let source = serde_json::json!({"oracle_id":"00000000-0000-4000-8000-00000000d002", "name":"Generic Dread Near Miss", "layout":"normal", "type_line":"Creature — Beast", "power":"2", "toughness":"2", "oracle_text":text}).to_string();
         assert!(compile_oracle_fixture(&source, &base).is_err(), "{text}");
     }

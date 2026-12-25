@@ -217,7 +217,8 @@ mod tests {
         let trigger = super::super::event_attack::lower(&mut lowering, &event).unwrap();
         assert_eq!(trigger.spec.subject, TriggerSubject::SimultaneousMatching);
         assert_eq!(trigger.spec.observation_condition, group(2));
-        // Only the collector of the player Aura names the enchanted player.
+        // Without the collector of the player Aura, the enchanted player is
+        // the defender of a general group.
         let enchanted: ir::EventSpec = serde_json::from_value(serde_json::json!({
             "Batch":{"count":null,"including":null,"per":"Defender", "event":{"Attack":{
                 "attackers":{"kind":"Any"}, "by":{"kind":"One","args":{"kind":"AbilityController"}},
@@ -225,7 +226,16 @@ mod tests {
             }}}
         }))
         .unwrap();
-        assert!(super::super::event_attack::lower(&mut Lowering::default(), &enchanted).is_err());
+        let trigger =
+            super::super::event_attack::lower(&mut Lowering::default(), &enchanted).unwrap();
+        assert_eq!(
+            trigger.spec.observation_condition,
+            Some(TriggerObservationCondition::AttackGroup {
+                minimum: 1,
+                planeswalkers: false,
+                defenders: AttackGroupDefenders::Enchanted,
+            })
+        );
         assert_eq!(
             super::super::event_attack::lower(&mut lowering, &enchanted)
                 .unwrap()

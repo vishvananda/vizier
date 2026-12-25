@@ -22,6 +22,7 @@ fn previous(
                     selected.requirements.push(requirement);
                 }
                 selected.life = selected.life.checked_add(choice.life)?;
+                selected.phyrexian += u32::from(choice.phyrexian);
                 next.push(selected);
             }
         }
