@@ -174,3 +174,16 @@ fn granted_source_departure_and_death_exile_replacements_lower() {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
 }
+
+#[test]
+fn activation_cost_rule_with_chosen_name_lowers() {
+    assert_eq!(
+        refusals(
+            "Artifact — Vehicle",
+            "Flying\nAs this Vehicle enters, choose a nonland card name.\n\
+             Activated abilities of sources with the chosen name cost {2} more to activate.\n\
+             Crew 2",
+        ),
+        Vec::<String>::new()
+    );
+}

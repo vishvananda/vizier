@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.rules51.skyseers_chariot_taxes_named_activation";
+case = "Skyseer's Chariot stops an activation of the named permanent without the extra {2}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:7", "cost-increase", "chosen-name"];
+covers = ["601.2f", "602.2b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 2, black: 2, colorless: 2 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "92d28545-4403-4c24-8547-efab4dde6a53" as $chariot { owner = A; zone = hand; }
+  card oracle "b868de48-3271-4f33-94a4-3dd9b67dd72c" as $geth { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a0; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b0; }
+}
+
+actions {
+  A cast $chariot hold;
+  A pass priority;
+  B pass priority;
+  A choose for $chariot choice 0 = "Geth, Thane of Contracts";
+  A activate $geth ability printed 2 targeting $bears;
+}

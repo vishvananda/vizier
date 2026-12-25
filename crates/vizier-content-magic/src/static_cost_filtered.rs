@@ -107,15 +107,38 @@ pub fn reduction_predicate_is_offerable(predicate: &ObjectPredicate) -> bool {
 /// Whether a permanent that the spell targets answers the test. The engine
 /// reads it as any other permanent. `controllers` is whether the inputs of
 /// the adjustment can name the controller of its rule.
-fn target_supported(predicate: &ObjectPredicate, controllers: bool) -> bool {
+fn chosen_quality_supported(kind: EntryValueKind) -> bool {
+    match kind {
+        EntryValueKind::Color
+        | EntryValueKind::CreatureType
+        | EntryValueKind::CardType
+        | EntryValueKind::CardName(_) => true,
+        EntryValueKind::Opponent
+        | EntryValueKind::Player
+        | EntryValueKind::AnchorWords { .. }
+        | EntryValueKind::Listed(_)
+        | EntryValueKind::BasicLandType
+        | EntryValueKind::ColorExceptWhite
+        | EntryValueKind::ColorExceptBlue
+        | EntryValueKind::ColorExceptBlack
+        | EntryValueKind::ColorExceptRed
+        | EntryValueKind::ColorExceptGreen => false,
+    }
+}
+
+/// Whether `predicate` reads only facts that a permanent has, with its
+/// controller when `controllers` is set, and with values chosen by the source
+/// when `chosen` is set.
+fn target_supported(predicate: &ObjectPredicate, controllers: bool, chosen: bool) -> bool {
     match predicate {
         ObjectPredicate::All(members) | ObjectPredicate::Any(members) => members
             .iter()
-            .all(|member| target_supported(member, controllers)),
-        ObjectPredicate::Not(member) => target_supported(member, controllers),
+            .all(|member| target_supported(member, controllers, chosen)),
+        ObjectPredicate::Not(member) => target_supported(member, controllers, chosen),
         ObjectPredicate::ControlledBy(_) | ObjectPredicate::ControlledByOpponentOf(_) => {
             controllers
         }
+        ObjectPredicate::ChosenBySource { kind, .. } => chosen && chosen_quality_supported(*kind),
         ObjectPredicate::SameObject(_)
         | ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Subtype(_)
@@ -137,7 +160,6 @@ fn target_supported(predicate: &ObjectPredicate, controllers: bool) -> bool {
         | ObjectPredicate::Attacking
         | ObjectPredicate::Blocking
         | ObjectPredicate::CardName(_)
-        | ObjectPredicate::ChosenBySource { .. }
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)
@@ -199,8 +221,8 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         },
         ObjectPredicate::TargetsPermanent(test) => match reading {
             Reading::Characteristics | Reading::FaceDownSpell => false,
-            Reading::Announcement => target_supported(test, false),
-            Reading::RuleAnnouncement => target_supported(test, true),
+            Reading::Announcement => target_supported(test, false, false),
+            Reading::RuleAnnouncement => target_supported(test, true, false),
         },
         // Only a rule of a permanent has a player input.
         ObjectPredicate::TargetsPlayer(players) => match reading {
@@ -222,22 +244,7 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         // the exiled cards. An effect that waits for a spell has no source.
         ObjectPredicate::SharesWithExiled { .. } => reading != Reading::FaceDownSpell,
         // A spell has no basic land type.
-        ObjectPredicate::ChosenBySource { kind, .. } => match kind {
-            EntryValueKind::Color
-            | EntryValueKind::CreatureType
-            | EntryValueKind::CardType
-            | EntryValueKind::CardName(_) => true,
-            EntryValueKind::Opponent
-            | EntryValueKind::Player
-            | EntryValueKind::AnchorWords { .. }
-            | EntryValueKind::Listed(_)
-            | EntryValueKind::BasicLandType
-            | EntryValueKind::ColorExceptWhite
-            | EntryValueKind::ColorExceptBlue
-            | EntryValueKind::ColorExceptBlack
-            | EntryValueKind::ColorExceptRed
-            | EntryValueKind::ColorExceptGreen => false,
-        },
+        ObjectPredicate::ChosenBySource { kind, .. } => chosen_quality_supported(*kind),
         ObjectPredicate::Supertype(tag) => Supertype::from_runtime_tag(*tag).is_some(),
         ObjectPredicate::Keyword(tag) => GrantedKeyword::from_runtime_tag(*tag).is_some(),
         ObjectPredicate::Compare { number, .. } => match number {
@@ -393,7 +400,10 @@ pub(crate) fn decode(
             && (!*increase || activation.minimum == 0)
             && predicate
                 .as_ref()
-                .map_or(words.is_empty(), activation_source_predicate_is_supported);
+                .map_or(words.is_empty(), activation_source_predicate_is_supported)
+            && predicate
+                .as_ref()
+                .is_none_or(|predicate| inputs_typed(predicate, inputs));
         if !readable {
             return Err(StaticCostModifierError);
         }
@@ -516,7 +526,7 @@ impl ActivationClass {
 /// ability is activated has, wherever it is.
 #[must_use]
 pub fn activation_source_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
-    target_supported(predicate, false)
+    target_supported(predicate, false, true)
 }
 
 /// The operands of a marker that prices activated abilities.
