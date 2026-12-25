@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.moves53.tidebinder_gone_before_its_ability_resolves";
+case = "Tishana's Tidebinder that left before its ability resolved counters but takes no abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["701.6a", "613.1f", "611.2b"];
+
+state {
+  mana A = { white: 6, blue: 6, black: 6, red: 6, green: 6, colorless: 9 };
+  mana B = { white: 6, blue: 6, black: 6, red: 6, green: 6, colorless: 9 };
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "2993dc7d-723d-4a9b-94bd-4bb02a9f7243" as $tide { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B activate $dragon ability printed 2 hold;
+  B pass priority;
+  A cast $tide;
+  A choose for $created_ability_2 choice 0 = [$created_ability_1];
+  A pass priority;
+  B cast $shock targeting $tide;
+  A pass priority;
+  B activate $dragon ability printed 2;
+}

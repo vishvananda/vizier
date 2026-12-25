@@ -276,10 +276,21 @@ impl RuntimeQueries for RulesQuery<'_> {
     }
 
     fn object_ability_source(&self, object: &ObjectReference) -> Option<Option<ObjectReference>> {
-        let ObjectReference::Live(object) = object else {
-            return None;
+        // A countered ability is read as it last was on the stack. A later
+        // slice of the program names the record itself.
+        let role = match object {
+            ObjectReference::Live(object) => match self.object(*object) {
+                Some(value) => &value.role,
+                None => {
+                    &self
+                        .last_known(self.latest_last_known(*object)?)?
+                        .object
+                        .role
+                }
+            },
+            ObjectReference::LastKnown(known) => &self.last_known(*known)?.object.role,
         };
-        Some(match &self.object(*object)?.role {
+        Some(match role {
             ObjectRole::StackAbility(ability) => Some(ability.source.clone()),
             ObjectRole::Spell(_)
             | ObjectRole::Permanent(_)

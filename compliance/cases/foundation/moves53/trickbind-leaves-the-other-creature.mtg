@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.moves53.trickbind_leaves_the_other_creature";
+case = "Another creature keeps its activated abilities after Trickbind";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["701.6a", "602.5"];
+
+state {
+  mana A = { white: 6, blue: 6, black: 6, red: 6, green: 6, colorless: 9 };
+  mana B = { white: 6, blue: 6, black: 6, red: 6, green: 6, colorless: 9 };
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $other { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "0c2abd2a-ca98-45d2-8dd1-984d2c0c266a" as $trickbind { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B activate $dragon ability printed 2 hold;
+  B pass priority;
+  A cast $trickbind targeting $created_ability_1;
+  A pass priority;
+  B activate $other ability printed 2;
+}

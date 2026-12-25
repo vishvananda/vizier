@@ -85,6 +85,7 @@ pub(super) fn evaluate(
             | SelectorKind::ObjectsInSetInRegion
             | SelectorKind::ObjectsInSetCanMoveToRegion
             | SelectorKind::PresentObjects
+            | SelectorKind::SourcesOfAbilities
             | SelectorKind::ObjectsInSetInGraveyards
             | SelectorKind::TopObjectsInRegion
             | SelectorKind::BottomObjectsInRegion
@@ -722,6 +723,20 @@ fn evaluate_region_selection(
                     .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?
                 {
                     members.push(object.clone());
+                }
+            }
+            Ok(RuntimeValue::ObjectSet(bounded(members, maximum)?))
+        }
+        (SelectorKind::SourcesOfAbilities, [objects]) => {
+            let mut members = Vec::new();
+            for object in object_set_value(registers, objects.index)? {
+                let source = queries
+                    .object_ability_source(object)
+                    .ok_or(EvaluationError::UnavailableSelectorQuery(selector))?;
+                if let Some(source) = source
+                    && !members.contains(&source)
+                {
+                    members.push(source);
                 }
             }
             Ok(RuntimeValue::ObjectSet(bounded(members, maximum)?))

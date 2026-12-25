@@ -117,3 +117,23 @@ fn a_sweep_of_the_stack_counters_or_exiles_what_a_description_names() {
             .is_none()
     );
 }
+
+#[test]
+fn an_instruction_reads_the_permanent_of_a_countered_ability() {
+    for text in [
+        "Counter target activated or triggered ability. If a permanent's ability is countered \
+         this way, activated abilities of that permanent can't be activated this turn.",
+        "Counter target activated or triggered ability from an artifact source. If a permanent's \
+         ability is countered this way, destroy that permanent.",
+    ] {
+        verified(text);
+    }
+    // A countered spell has no permanent behind it.
+    assert!(
+        compile(
+            "Counter target spell. If a permanent's ability is countered this way, destroy that \
+             permanent."
+        )
+        .is_none()
+    );
+}

@@ -19,7 +19,7 @@ use super::{
     visible_recipient_hand, zones,
 };
 use crate::recipient::history::HistoryPosition;
-use crate::state::{ObjectReference, ObjectRole, ObjectState};
+use crate::state::{ObjectReference, ObjectRole, ObjectState, TargetRef};
 use crate::{RecipientHistoryBindings, RecipientHistoryRebind};
 
 /// Build the recipient graph from the presentation view's existing object
@@ -499,7 +499,10 @@ fn retained_rows(
                 .ok_or(SimulationError::IncompleteKnowledge)?;
             abilities.push(SemanticAbilitySnapshot {
                 handle: closure.abilities[&id],
-                references: closure.references(&snapshot.object, namespaces)?,
+                references: closure.references(
+                    &without_ability_targets(engine, Cow::Borrowed(&snapshot.object)),
+                    namespaces,
+                )?,
             });
             continue;
         }
@@ -511,6 +514,7 @@ fn retained_rows(
         let handle = closure.past[&id];
         let incarnation = incarnations.bind(engine, context, id)?;
         let object = without_spell_strikers(engine, &snapshot.object);
+        let object = without_ability_targets(engine, object);
         past.push(closure.object_state(
             &object,
             &snapshot.characteristics,
@@ -559,6 +563,51 @@ fn without_spell_strikers<'a>(
             .damage
             .deathtouch_sources
             .retain(|source| !is_spell(source));
+    }
+    Cow::Owned(object)
+}
+
+/// A spell or ability that countered an ability leaves a record when an effect
+/// of it lasts. An ability that ceased to exist has no record as an object
+/// (rule 113.7a), and no rule reads the targets of a departed spell or ability
+/// that were abilities. The record omits them. Work is linear in the targets.
+fn without_ability_targets<'a>(
+    engine: &MagicEngine,
+    object: Cow<'a, ObjectState>,
+) -> Cow<'a, ObjectState> {
+    let query = engine.rules_query();
+    let is_ability = |target: &TargetRef| {
+        matches!(target, TargetRef::Object(id)
+            if query.object(*id).is_none()
+                && query
+                    .latest_last_known(*id)
+                    .and_then(|known| query.last_known(known))
+                    .is_some_and(|known| matches!(known.object.role, ObjectRole::StackAbility(_))))
+    };
+    let departed = match &object.role {
+        ObjectRole::Spell(spell) => spell.choices.targets().any(is_ability),
+        ObjectRole::StackAbility(ability) => ability.choices.targets().any(is_ability),
+        ObjectRole::ZoneCard
+        | ObjectRole::Permanent(_)
+        | ObjectRole::InherentAbility(_)
+        | ObjectRole::Emblem { .. } => false,
+    };
+    if !departed {
+        return object;
+    }
+    let mut object = object.into_owned();
+    let choices = match &mut object.role {
+        ObjectRole::Spell(spell) => Some(&mut spell.choices),
+        ObjectRole::StackAbility(ability) => Some(&mut ability.choices),
+        ObjectRole::ZoneCard
+        | ObjectRole::Permanent(_)
+        | ObjectRole::InherentAbility(_)
+        | ObjectRole::Emblem { .. } => None,
+    };
+    if let Some(choices) = choices {
+        for group in &mut choices.target_groups {
+            group.targets.retain(|target| !is_ability(target));
+        }
     }
     Cow::Owned(object)
 }

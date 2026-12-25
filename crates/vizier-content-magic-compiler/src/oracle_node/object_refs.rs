@@ -32,6 +32,9 @@ pub fn lower_object(
     scope: &mut Scope,
     object: &ir::ObjectRef,
 ) -> Lowered<Register> {
+    if let Some(source) = super::ability_source::object(scope, object) {
+        return Ok(source);
+    }
     if let Some(captured) = scheduled(scope, object) {
         return Ok(captured);
     }

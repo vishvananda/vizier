@@ -197,6 +197,9 @@ pub enum SelectorKind {
     BranchOptions,
     /// Keep the members that still name their object (rule 400.7).
     PresentObjects,
+    /// The sources of the abilities in a set on the stack, or that just left
+    /// it (rule 113.7a). A spell adds nothing.
+    SourcesOfAbilities,
     /// The cards in exile that are on the record of this object: those that
     /// its linked abilities exiled (rule 607.2a) and those that crafted it.
     /// The work is the length of that record, not the size of exile.
@@ -334,6 +337,7 @@ impl SelectorKind {
             Self::ObjectsInHandsOfPlayers => 66,
             Self::BranchOptions => 67,
             Self::PresentObjects => 116,
+            Self::SourcesOfAbilities => 231,
             Self::ObjectsExiledWithObject => 178,
             Self::PlayersInTurnOrderFrom => 162,
             Self::ObjectsByControllerInTurnOrder => 163,
@@ -429,6 +433,7 @@ impl SelectorKind {
             66 => Some(Self::ObjectsInHandsOfPlayers),
             67 => Some(Self::BranchOptions),
             116 => Some(Self::PresentObjects),
+            231 => Some(Self::SourcesOfAbilities),
             178 => Some(Self::ObjectsExiledWithObject),
             162 => Some(Self::PlayersInTurnOrderFrom),
             163 => Some(Self::ObjectsByControllerInTurnOrder),

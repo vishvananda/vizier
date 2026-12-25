@@ -1325,6 +1325,15 @@
         "\"If that player attacked you during their last turn\" as a condition of a cost or of a trigger (`condition_leaf.rs`, `player_facts.rs`).",
         "PlayerAttackedPlayerThisTurn reads the current turn and its record ends with that turn, and a player fact names no second player."
       ]
+    },
+    {
+      "vocabulary": "SelectorKind",
+      "variant": "SourcesOfAbilities",
+      "operation": "Give the source of each ability in a set that is on the stack or just left it (rule 113.7a).",
+      "consumers": [
+        "\"If a permanent's ability is countered this way, destroy that permanent\" and \"counter target ability from an artifact source and destroy that artifact\" (`ability_source.rs`).",
+        "The source predicate on a stack object tests the source and cannot name it, and no register of the program holds it."
+      ]
     }
   ]
 }

@@ -61,6 +61,11 @@ pub(super) enum CardOwners {
 /// its libraries also when the group holds no card (CR 701.24d), and a
 /// duplicate is made only of a card.
 pub(super) fn note_group(scope: &mut Scope, target: &ir::TargetSpec) {
+    if matches!(&target.kind, ir::TargetKind::Object(domain)
+        if domain.kind == ir::ObjectKind::Ability)
+    {
+        scope.bindings.ability_slots.insert(target.slot.0);
+    }
     if card_target(target) {
         scope.bindings.card_groups.insert(target.slot.0);
     }

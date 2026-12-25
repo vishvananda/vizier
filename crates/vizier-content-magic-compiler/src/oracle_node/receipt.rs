@@ -223,6 +223,7 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
         operation
     };
     move_results::remember(scope, result, operation);
+    super::ability_source::note(scope, result, operation);
     if let Some(count) = scope.swept_now.take() {
         scope.swept.insert(result, count);
     }

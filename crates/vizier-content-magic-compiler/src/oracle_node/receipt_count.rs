@@ -267,6 +267,9 @@ pub(in crate::oracle_node) fn count(
     if let Some(count) = super::super::stack_sweep::countered(scope, set) {
         return Some(Ok(count));
     }
+    if let Some(count) = super::super::ability_source::count(lowering, scope, set) {
+        return Some(count);
+    }
     let named = receipt_set(scope, set)?;
     if let Some(zone) = named.zone {
         return count_reached(lowering, scope, &named, zone);

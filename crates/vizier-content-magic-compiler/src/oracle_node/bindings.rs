@@ -982,6 +982,9 @@ pub struct Scope {
     pub(super) swept_now: Option<Register>,
     /// Those numbers by their result.
     pub(super) swept: BTreeMap<u32, Register>,
+    /// The target slot of the ability that an instruction countered, by its
+    /// result.
+    pub(super) countered_abilities: BTreeMap<u32, u16>,
     /// The sacrificed permanent that later instructions read, by result.
     pub(super) sacrificed: BTreeMap<u32, Register>,
     /// A resolution payment's actual amount and its player, retained for a
@@ -1439,6 +1442,8 @@ pub struct Bindings {
     pub(super) slot_base: u16,
     /// Target slots whose objects are surely cards, not tokens or copies.
     pub(super) card_groups: BTreeSet<u16>,
+    /// Target slots that name abilities on the stack.
+    pub(super) ability_slots: BTreeSet<u16>,
     /// A group proved empty at announcement. Only a set consumer can use it.
     pub empty_creature_group: Option<u16>,
     /// X distinct creatures controlled by the caster, in the only target slot.
