@@ -769,7 +769,10 @@ pub(super) fn paid_split(
     };
     if scope.resolution != Resolution::Spell
         || scope.extent != Extent::Whole
-        || scope.payment_input != Some(PaidObject::Casting)
+        || !matches!(
+            scope.payment_input,
+            Some(PaidObject::Casting | PaidObject::CastingSacrifice)
+        )
         || scope.number_choice.is_some()
         || scope.variable_x
         || scope.mana_restriction.is_some()

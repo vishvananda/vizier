@@ -2188,7 +2188,13 @@ fn check_cost_bindings(
     }
     let casting_mana = frame == Frame::Spell
         && targets.is_empty()
-        && scope.payment_input == Some(super::payment_input::PaidObject::Casting)
+        && matches!(
+            scope.payment_input,
+            Some(
+                super::payment_input::PaidObject::Casting
+                    | super::payment_input::PaidObject::CastingSacrifice
+            )
+        )
         && scope.mana_productions == 1
         && scope.number_choice.as_ref().is_none_or(|choice| {
             matches!(

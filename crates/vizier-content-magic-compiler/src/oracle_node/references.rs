@@ -68,6 +68,16 @@ pub(super) fn held(
     if let Some(chosen) = only_choice(scope, object) {
         return Some(Ok(Held::Set(chosen)));
     }
+    if matches!(
+        object,
+        ir::ObjectRef::Earlier {
+            what: ir::EarlierObjects::Sacrificed,
+            by: None,
+        }
+    ) && let Some(paid) = super::payment_input::sacrificed(scope)
+    {
+        return Some(Ok(Held::Object(paid)));
+    }
     if let ir::ObjectRef::Result {
         result,
         phase,

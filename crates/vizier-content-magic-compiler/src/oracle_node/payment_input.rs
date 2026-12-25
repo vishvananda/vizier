@@ -21,6 +21,8 @@ pub(super) enum PaidObject {
     },
     AttachedTap(u32),
     Casting,
+    /// One permanent sacrificed as the face's first additional casting cost.
+    CastingSacrifice,
     /// One controlled creature exiled as the named casting cost.
     CastingExileCreature(u32),
     ExiledCard,
@@ -37,6 +39,9 @@ pub(super) enum PaidObject {
     /// The one object of a casting cost whose declaration is not the first
     /// ability of the face.
     CastingAt(u32),
+    /// One permanent sacrificed as a casting cost whose declaration is not
+    /// the first ability of the face.
+    CastingSacrificeAt(u32),
     /// Every object that one part of a cost took. The stack object records
     /// them all, and a body reads the whole set.
     Set {
@@ -225,7 +230,7 @@ impl PaidObject {
         {
             return Some(Self::CastingRevealed);
         }
-        let chosen = match cost.parts.as_slice() {
+        let (chosen, sacrifice) = match cost.parts.as_slice() {
             [
                 ir::CostPart::Sacrifice {
                     objects:
@@ -235,13 +240,15 @@ impl PaidObject {
                             ..
                         },
                     choose: Some(ir::Count::Exactly(count)),
-                }
-                | ir::CostPart::Discard {
+                },
+            ] => (one(count), true),
+            [
+                ir::CostPart::Discard {
                     count,
                     random: false,
                     ..
                 },
-            ] => one(count),
+            ] => (one(count), false),
             // The tapped creature stays on the battlefield.
             [
                 ir::CostPart::ChangeTapState {
@@ -249,19 +256,23 @@ impl PaidObject {
                     tapped: true,
                     symbol: false,
                 },
-            ] => matches!(
-                selections.as_slice(),
-                [ir::CostObjectSelection {
-                    choose: Some(ir::Count::Exactly(count)),
-                    ..
-                }] if one(count)
+            ] => (
+                matches!(
+                    selections.as_slice(),
+                    [ir::CostObjectSelection {
+                        choose: Some(ir::Count::Exactly(count)),
+                        ..
+                    }] if one(count)
+                ),
+                false,
             ),
-            _ => false,
+            _ => (false, false),
         };
-        let paid = if declaration == 0 {
-            Self::Casting
-        } else {
-            Self::CastingAt(declaration)
+        let paid = match (declaration, sacrifice) {
+            (0, true) => Self::CastingSacrifice,
+            (0, false) => Self::Casting,
+            (_, true) => Self::CastingSacrificeAt(declaration),
+            (_, false) => Self::CastingAt(declaration),
         };
         chosen.then_some(paid)
     }
@@ -517,7 +528,9 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
         | PaidObject::ValueOnly(_)
         | PaidObject::Activation(_)
         | PaidObject::Casting
+        | PaidObject::CastingSacrifice
         | PaidObject::CastingAt(_)
+        | PaidObject::CastingSacrificeAt(_)
         | PaidObject::CastingExileCreature(_) => {
             matches!(
                 (view, phase),
@@ -537,14 +550,16 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
         ) => index,
         (PaidObject::ExiledCard, ir::PaymentRef::Activation)
         | (
-            PaidObject::Casting | PaidObject::CastingExiledCard | PaidObject::CastingRevealed,
+            PaidObject::Casting
+            | PaidObject::CastingSacrifice
+            | PaidObject::CastingExiledCard
+            | PaidObject::CastingRevealed,
             ir::PaymentRef::Casting { ability: 0 },
         ) => 0,
-        (PaidObject::CastingAt(declaration), ir::PaymentRef::Casting { ability })
-            if declaration == *ability =>
-        {
-            0
-        }
+        (
+            PaidObject::CastingAt(declaration) | PaidObject::CastingSacrificeAt(declaration),
+            ir::PaymentRef::Casting { ability },
+        ) if declaration == *ability => 0,
         (
             PaidObject::AttachedTap(_) | PaidObject::SacrificeSet { .. } | PaidObject::Set { .. },
             _,
@@ -558,7 +573,9 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
         )
         | (
             PaidObject::Casting
+            | PaidObject::CastingSacrifice
             | PaidObject::CastingAt(_)
+            | PaidObject::CastingSacrificeAt(_)
             | PaidObject::CastingExileCreature(_)
             | PaidObject::CastingExiledCard
             | PaidObject::CastingRevealed,
@@ -654,6 +671,25 @@ pub(super) fn set_with_source(scope: &mut Scope, objects: &ir::ObjectSet) -> Opt
 /// "The revealed card": the card that the casting cost showed.
 pub(super) fn revealed(scope: &mut Scope) -> Option<Register> {
     (scope.payment_input == Some(PaidObject::CastingRevealed)).then(|| {
+        *scope
+            .paid_object
+            .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object))
+    })
+}
+
+/// "The sacrificed permanent": the one permanent sacrificed as this spell's
+/// additional cost or this ability's activation cost (rules 601.2h, 602.2b
+/// and 608.2h).
+pub(super) fn sacrificed(scope: &mut Scope) -> Option<Register> {
+    matches!(
+        scope.payment_input,
+        Some(
+            PaidObject::CastingSacrifice
+                | PaidObject::CastingSacrificeAt(_)
+                | PaidObject::Activation(_)
+        )
+    )
+    .then(|| {
         *scope
             .paid_object
             .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object))

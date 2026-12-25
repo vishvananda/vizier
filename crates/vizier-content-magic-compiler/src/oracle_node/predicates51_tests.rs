@@ -328,3 +328,27 @@ fn protection_reads_shared_card_types_from_linked_exile() {
          This creature has protection from each of the exiled card's card types.",
     );
 }
+
+#[test]
+fn earlier_sacrificed_reads_a_mandatory_sacrifice_cost_only() {
+    assert_node(
+        "Sorcery",
+        "As an additional cost to cast this spell, sacrifice a nonland permanent.\n\
+         Each opponent chooses a permanent they control that shares a card type with the \
+         sacrificed permanent and sacrifices it.\n\
+         Draw a card.",
+    );
+    let refused = format!(
+        "{:?}",
+        audit(
+            "Sorcery",
+            "As an additional cost to cast this spell, discard a card.\n\
+             Each opponent chooses a permanent they control that shares a card type with the \
+             sacrificed permanent and sacrifices it.",
+        )
+    );
+    assert!(
+        refused.contains("record of an earlier object"),
+        "unexpected refusal: {refused}"
+    );
+}
