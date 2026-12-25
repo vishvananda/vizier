@@ -810,6 +810,10 @@ fn group_abilities(
         part.mechanic_id
             .is_some_and(|id| id.rsplit('.').next() == Some("read"))
     });
+    let entry_grant = group
+        .parts
+        .iter()
+        .any(|part| part.role == PartRole::EntryGrant);
     for mut part in group.parts {
         let granted_before = grants_compiled;
         if part.role == PartRole::ContinuousGrantCompanion {
@@ -1037,6 +1041,10 @@ fn group_abilities(
                 PartRole::SourceCompanion => {
                     ability.ordinal = super::attachment::companion_ordinal(printed.ordinal);
                     ability.intrinsic = false;
+                    // An entry grant quotes the ability that it gives.
+                    if entry_grant {
+                        ability.display = super::attachment::granted_display(&printed.display);
+                    }
                     if matches!(group.kind, GroupKind::StationSymbol { .. }) {
                         super::station::bind_companion_renderer(&mut ability);
                         if let Some(body) = crate::compiler_station::symbol(&ability.source)

@@ -145,3 +145,39 @@ fn a_kicked_entry_gives_a_quoted_ability_beside_counters() {
     // The grant goes beside a counter that gives no keyword of its own.
     assert!(entry("a trample counter on it and with haste.").is_err());
 }
+
+#[test]
+fn a_kicked_entry_renders_the_ability_that_it_quotes() {
+    let text = "Kicker {2}\nIf this creature was kicked, it enters with a +1/+1 counter on it \
+                and with \"Pay 3 life: Regenerate this creature.\"";
+    let mut card = compiles("Creature", text).unwrap();
+    let entry = card
+        .abilities
+        .iter_mut()
+        .find(|ability| {
+            matches!(
+                vizier_content_magic::decode_static_operation(&ability.program),
+                Ok(
+                    vizier_content_magic::StaticOperation::EntersWithCountersIfKicked {
+                        ability: Some(_),
+                        ..
+                    }
+                )
+            )
+        })
+        .unwrap();
+    // Without its printed line the sentence comes from the typed program.
+    entry.display = None;
+    "replacement.kicked_entry".clone_into(&mut entry.mechanic_id);
+    let rules = crate::default_ruleset().unwrap();
+    let linked = crate::ruleset_for_cards(&rules, std::slice::from_ref(&card)).unwrap();
+    let catalog = crate::build_catalog(vec![card], &linked).unwrap();
+    let report = crate::RulesTextRenderer::new(&catalog, crate::ReminderPolicy::None)
+        .render_card(catalog.cards[0].id);
+    assert!(report.is_complete(), "{:?}", report.errors);
+    let rendered = report.plain_text(&catalog).unwrap();
+    assert!(
+        rendered.ends_with("and with \"Pay 3 life: Regenerate this creature.\""),
+        "{rendered}"
+    );
+}
