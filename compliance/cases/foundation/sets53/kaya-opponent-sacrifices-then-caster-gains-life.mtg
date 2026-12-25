@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.sets53.kaya_opponent_sacrifices_then_caster_gains_life";
+case = "Kaya's Guile makes the opponent choose a creature and then gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["700.2a", "608.2c", "701.21a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, black: 1, colorless: 2 };
+  card oracle "a6becd5f-d279-4df8-81d9-deeb1b513c95" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $spell choosing { mode_group 1 = [mode 1, mode 4]; };
+  B choose for $spell choice 0 = [$goblin];
+}

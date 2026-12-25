@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.sets53.lich_triggered_mode_makes_target_opponent_sacrifice";
+case = "a dying Lich makes the target opponent choose a creature to sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["603.3c", "700.2b", "701.21a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1 };
+  card oracle "6dc7f837-158f-4ccf-86a5-a07a20891ec5" as $lich { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $shock targeting $lich;
+  A choose for $lich choice 0 = 1;
+  A choose for $lich choice 0 = B;
+  A pass priority;
+  B pass priority;
+  B choose for $lich choice 0 = [$goblin];
+}
