@@ -208,6 +208,16 @@ pub(super) fn plan_land_entry<'a>(
     timestamp: crate::state::Timestamp,
     face: Option<vizier_content_magic::FaceDefId>,
 ) -> Result<Option<ZoneChangeRequest>, EngineFault> {
+    let engine = engine.into();
+    // A card exiled face down is read and played by its face.
+    let hidden = match target {
+        TargetRef::Object(object) => engine
+            .object(*object)
+            .and_then(|state| state.representation.card_like())
+            .filter(|card| card.face.face_down.is_some())
+            .map(|card| card.face.face),
+        TargetRef::Player(_) | TargetRef::Team(_) => None,
+    };
     Ok(plan_with_overrides(
         engine,
         target,
@@ -215,8 +225,10 @@ pub(super) fn plan_land_entry<'a>(
         controller,
         false,
         Some(timestamp),
-        face,
+        face.or(hidden),
     )?
+    // A card exiled face down is played face up (rule 406.3).
+    .map(|request| request.with_face_down(None))
     .map(|request| match face {
         Some(face) => request.with_modal_face(face),
         None => request,

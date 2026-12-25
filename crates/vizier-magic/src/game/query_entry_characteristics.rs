@@ -19,9 +19,13 @@ impl RulesQuery<'_> {
         controller: PlayerId,
         face: Option<FaceDefId>,
     ) -> Result<Vec<AbilityDefId>, EngineFault> {
-        if let Some(abilities) = self.hidden_entrant_abilities(object, face)? {
-            return Ok(abilities);
-        }
+        // A card exiled face down is played face up (rule 406.3).
+        let entrant = self.object(object).ok_or(EngineFault::Characteristics)?;
+        let hidden = entrant
+            .representation
+            .card_like()
+            .filter(|card| card.face.face_down.is_some())
+            .map(|card| card.face.face);
         // A plain entry can use its copiable abilities directly. Stage the
         // proposed entrant when an existing effect could change them.
         if self.effects().next().is_some()
@@ -34,12 +38,18 @@ impl RulesQuery<'_> {
                 )
                 .map_err(|_| EngineFault::Characteristics)?
         {
-            return self
-                .prospective_permanent(object, controller, None, face)
-                .map(|characteristics| characteristics.abilities.into_vec());
+            let mut request = self.entry_request(object, controller, None, face);
+            if hidden.is_some() {
+                request = request.with_face_down(None);
+            }
+            return self.with_prospective_entry(&request, |preview, id| {
+                preview
+                    .current_characteristics(id)
+                    .map(|characteristics| characteristics.abilities.into_vec())
+                    .map_err(|_| EngineFault::Characteristics)
+            });
         }
-        let entrant = self.object(object).ok_or(EngineFault::Characteristics)?;
-        let mut abilities = if let Some(face) = face {
+        let mut abilities = if let Some(face) = face.or(hidden) {
             self.pack
                 .catalog()
                 .face(face)
@@ -59,33 +69,6 @@ impl RulesQuery<'_> {
             &entrant.designations,
         ));
         Ok(abilities)
-    }
-
-    /// A card exiled face down is played face up (rule 406.3), so the land
-    /// has what its card prints. `None` for any other entrant.
-    fn hidden_entrant_abilities(
-        &self,
-        object: ObjectId,
-        face: Option<FaceDefId>,
-    ) -> Result<Option<Vec<AbilityDefId>>, EngineFault> {
-        let entrant = self.object(object).ok_or(EngineFault::Characteristics)?;
-        let Some(card) = entrant
-            .representation
-            .card_like()
-            .filter(|card| card.face.face_down.is_some())
-        else {
-            return Ok(None);
-        };
-        let printed = self.pack.abilities_of_face(face.unwrap_or(card.face.face));
-        Ok(Some(
-            printed
-                .into_iter()
-                .map(|ability| ability.id)
-                .chain(crate::state::perpetual::granted_abilities(
-                    &entrant.designations,
-                ))
-                .collect(),
-        ))
     }
 
     pub(in crate::game) fn prospective_permanent_types(

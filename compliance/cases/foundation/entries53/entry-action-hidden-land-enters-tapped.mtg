@@ -81,4 +81,5 @@ actions {
   A activate $card ability printed 4;
   A choose for $card choice 0 = $new;
   A pass priority; B pass priority;
+  A choose for $new choice 0 = $below;
 }
