@@ -894,6 +894,9 @@ pub struct Scope {
     /// The result of the payments of any amount of life that the players of a
     /// loop made. The tally holds the amount of each.
     pub(super) tallied_payment: Option<u32>,
+    /// The greatest number of cards that one player discards in a discard of
+    /// every hand, read before the discards.
+    pub(super) most_discarded: Option<Register>,
     /// The set of the players who paid life in this pass of a repeat.
     pub(super) paid_this_pass: Option<u16>,
     /// The piles that earlier instructions made.

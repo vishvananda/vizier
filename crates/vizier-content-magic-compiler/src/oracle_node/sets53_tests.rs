@@ -316,3 +316,28 @@ fn an_attack_filter_names_the_opponents_of_one_player() {
          +1/+0 until end of turn for each creature that player controls.",
     );
 }
+
+#[test]
+fn the_greatest_discard_is_read_before_every_hand_is_discarded() {
+    let draws = "draws cards equal to the greatest number of cards a player discarded this way.";
+    accepts(
+        "Sorcery",
+        &format!("Each player discards their hand, then {draws}"),
+    );
+    // Only the discard of every player is read before the loop.
+    refuses(
+        "Sorcery",
+        &format!("Each opponent discards their hand, then {draws}"),
+    );
+}
+
+/// `hands::read_greatest_hand` reads hand sizes before the discards and relies
+/// on every one of them happening. When this sentence lowers, that reader must
+/// read the cards that were really discarded.
+#[test]
+fn no_effect_stops_a_discard_yet() {
+    refuses(
+        "Enchantment",
+        "Spells and abilities your opponents control can't cause you to discard cards.",
+    );
+}

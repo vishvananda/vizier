@@ -604,6 +604,11 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         {
             entry_life_paid(lowering, scope, expr)
         }
+        ir::Expr::Game(ir::GameValue::MostDiscardedThisWay)
+            if let Some(most) = scope.most_discarded =>
+        {
+            Ok(most)
+        }
         ir::Expr::Game(ir::GameValue::LifePaid) if let Some(paid) = scope.life_paid => {
             Ok(paid.amount)
         }

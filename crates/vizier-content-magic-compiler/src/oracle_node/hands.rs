@@ -310,6 +310,14 @@ pub(super) fn lower(
     body: &ir::Program,
 ) -> Option<Lowered<()>> {
     use crate::compiler_hand_reset as reset;
+    // The player loop owner moves every hand. The number that the draw reads
+    // afterwards is read here, before the first discard.
+    if let [movement, draw, ..] = body.instructions.as_slice()
+        && matches!(transfer(movement), Some(Transfer::DiscardAll))
+        && let Some(amount) = most_discarded(draw)
+    {
+        return read_greatest_hand(lowering, scope, amount).err().map(Err);
+    }
     if scope.extent != Extent::Whole
         || scope.bindings.announces()
         || !scope.emitter.body_is_empty()
@@ -363,6 +371,35 @@ pub(super) fn lower(
     } else {
         Err(lowering.refuse("Program", body, NodeCapability::Slot("whole-hand transfer")))
     })
+}
+
+/// "Draws cards equal to the greatest number of cards a player discarded this
+/// way", after each player discards their hand.
+fn most_discarded(draw: &Instruction) -> Option<&Expr> {
+    let Instruction::Effect {
+        operation: Operation::Draw { amount, .. },
+        ..
+    } = draw
+    else {
+        return None;
+    };
+    matches!(amount, Expr::Game(ir::GameValue::MostDiscardedThisWay)).then_some(amount)
+}
+
+/// Each player discards every card of their hand, so the greatest number that
+/// one player discards is the greatest hand size before the first discard.
+/// This holds only while no effect can stop a discard (see `sets53_tests`).
+fn read_greatest_hand(lowering: &mut Lowering, scope: &mut Scope, amount: &Expr) -> Lowered<()> {
+    let greatest = super::player_extreme::among(
+        lowering,
+        scope,
+        amount,
+        &PlayerSet::All,
+        &ir::PlayerNumber::CardsInHand,
+        &ir::Aggregation::Maximum,
+    )?;
+    scope.most_discarded = Some(greatest);
+    Ok(())
 }
 
 #[test]
