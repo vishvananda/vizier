@@ -96,6 +96,18 @@ class OracleLoweringBatch(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing witnesses"):
             batch.batch_source(base, full, {"unknown"}, temp)
 
+    def test_only_a_card_that_can_specialize_brings_its_versions(self):
+        with tempfile.TemporaryDirectory() as directory:
+            sources = Path(directory) / "sources.jsonl"
+            names = ("base", "white", "blue")
+            parts = [{"component": "combo_piece", "name": name} for name in names]
+            sources.write_text("".join(json.dumps({
+                "oracle_id": f"id-{name}", "name": name, "all_parts": parts,
+                "keywords": ["Specialize"] if name == "base" else []}) + "\n" for name in names))
+            self.assertEqual(batch.specialize_families(sources, {"id-base"}),
+                             {"id-base", "id-white", "id-blue"})
+            self.assertEqual(batch.specialize_families(sources, {"id-white"}), set())
+
     def test_attractions_take_the_lit_numbers_of_every_printing(self):
         with tempfile.TemporaryDirectory() as directory:
             printings = Path(directory) / "printings.jsonl.gz"

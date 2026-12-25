@@ -350,7 +350,7 @@ fn parse_lights(values: &[Token], field: &Statement) -> Result<Vec<u32>, Complia
     list_items(values, field)?
         .iter()
         .map(|item| {
-            u32::try_from(single_integer(&item, field)?)
+            u32::try_from(single_integer(item, field)?)
                 .ok()
                 .filter(|number| (1..=6).contains(number))
                 .ok_or_else(|| invalid_at(&field.span, "a lit number is from 1 to 6"))

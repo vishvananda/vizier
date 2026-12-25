@@ -117,7 +117,11 @@ def build(jobs):
 
 
 def specialize_families(sources, selected):
-    """The cards of each specialize family that has a member in `selected`."""
+    """The five versions of each selected card that can specialize.
+
+    The catalog refuses a card that can specialize without all its versions.
+    A version on its own needs neither the base card nor the other versions.
+    """
     families, found = [], {}
     with sources.open() as corpus:
         for line in corpus:
@@ -126,16 +130,10 @@ def specialize_families(sources, selected):
                 continue
             row = json.loads(line)
             found[row["name"]] = row["oracle_id"]
-            if "Specialize" in (row.get("keywords") or ()):
-                families.append({row["name"]} | {part["name"]
-                                 for part in row.get("all_parts") or ()
+            if row["oracle_id"] in selected and "Specialize" in (row.get("keywords") or ()):
+                families.append({part["name"] for part in row.get("all_parts") or ()
                                  if part["component"] == "combo_piece"})
-    members = set()
-    for names in families:
-        ids = {found[name] for name in names if name in found}
-        if ids & selected:
-            members |= ids
-    return members
+    return {found[name] for names in families for name in names if name in found}
 
 
 def with_light_sets(lines, printings=PRINTINGS):
