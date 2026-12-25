@@ -50,9 +50,10 @@ pub(super) fn works(zones: &[AbilityZone], ability: &NodeAbility) -> bool {
 /// The zones that "if this is in the command zone or on the battlefield"
 /// names, when the command zone is one of them.
 fn named_zones(filter: &ir::ObjectFilter) -> Option<Vec<RegionKind>> {
-    let alternatives = match filter {
-        ir::ObjectFilter::AnyOf(filters) => filters.iter().collect::<Vec<_>>(),
-        filter => vec![filter],
+    let alternatives = if let ir::ObjectFilter::AnyOf(filters) = filter {
+        filters.iter().collect::<Vec<_>>()
+    } else {
+        vec![filter]
     };
     let mut zones = Vec::new();
     for alternative in alternatives {
