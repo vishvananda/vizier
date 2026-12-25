@@ -1316,6 +1316,15 @@
         "\"For each spell and ability countered this way\" after a sweep of the stack (`stack_sweep.rs`).",
         "No set predicate asks whether a spell or ability can be countered, and the action reports no result."
       ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "PlayerAttackedPlayerLastTurn",
+      "operation": "Whether a player attacked another player during their own last turn that ended (rule 508.1).",
+      "consumers": [
+        "\"If that player attacked you during their last turn\" as a condition of a cost or of a trigger (`condition_leaf.rs`, `player_facts.rs`).",
+        "PlayerAttackedPlayerThisTurn reads the current turn and its record ends with that turn, and a player fact names no second player."
+      ]
     }
   ]
 }

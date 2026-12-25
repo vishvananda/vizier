@@ -182,12 +182,12 @@ pub(in crate::game) trait RuntimeQueries {
     fn object_stack_targets(&self, _object: &ObjectReference) -> Option<StackTargets> {
         None
     }
-    /// A fact about a spell or ability on the stack (rule 113.1). A
-    /// permanent or a card has none.
     /// Whether countering this object of the stack moves it (rule 701.6a).
     fn object_counterable(&self, _object: &ObjectReference) -> Option<bool> {
         None
     }
+    /// A fact about a spell or ability on the stack (rule 113.1). A
+    /// permanent or a card has none.
     fn object_stack_fact(
         &self,
         _object: &ObjectReference,
