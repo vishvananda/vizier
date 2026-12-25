@@ -700,6 +700,9 @@ fn evaluate_resolve_region(
     let Operation::ResolveRegion { out, kind, owner } = operation else {
         unreachable!("region dispatcher only accepts ResolveRegion")
     };
+    // As for a query: a skipped item of an earlier iteration must not
+    // suppress the next one (rule 608.2c).
+    state.invalid_registers.remove(&out.index);
     if owner
         .as_ref()
         .is_some_and(|owner| state.invalid_registers.contains(&owner.index))

@@ -329,7 +329,13 @@ pub(super) fn wrap(
         }
         let inner = Box::new(predicate);
         predicate = match stated {
-            Stated::SameController => TargetSpecPredicate::SameController(inner),
+            Stated::SameController => {
+                scope
+                    .bindings
+                    .shared_controller_groups
+                    .insert(target.slot.0);
+                TargetSpecPredicate::SameController(inner)
+            }
             Stated::SameOwner => TargetSpecPredicate::SameOwner(inner),
             Stated::Relation(relation) => TargetSpecPredicate::Related { relation, inner },
             Stated::Total(property, amount) => {

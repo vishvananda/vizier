@@ -827,7 +827,10 @@ fn chosen_sacrifice(
     may_choose_jointly(lowering, scope, operation, players)?;
     // One player is asked alone: only that player's permanents are candidates.
     // The players of any other set are asked in turn order.
-    let (chooser, group) = if let ir::PlayerSet::One(player) = players {
+    let (chooser, group) = if of_shared_targets(scope, players, objects) {
+        // Only the player who controls the targets has a candidate.
+        (scope.controller(), Some(ChoosingPlayers::All))
+    } else if let ir::PlayerSet::One(player) = players {
         let chooser = lowering.field("players", |lowering| {
             players::lower_player(lowering, scope, player)
         })?;
@@ -861,6 +864,21 @@ fn chosen_sacrifice(
         MAXIMUM_BOUNDED_ITEMS,
     );
     Ok(())
+}
+
+/// "Their controller chooses and sacrifices one of them": the player is the
+/// controller of targets that must share one (rule 608.2b).
+fn of_shared_targets(scope: &Scope, players: &ir::PlayerSet, objects: &ir::ObjectSet) -> bool {
+    matches!(
+        (players, objects),
+        (
+            ir::PlayerSet::One(ir::PlayerRef::ControllerOf(object)),
+            ir::ObjectSet::Targets(slot),
+        ) if matches!(
+            object.as_ref(),
+            ir::ObjectRef::Target { slot: named, .. } if named.0 == slot.0
+        ) && scope.bindings.shared_controller_groups.contains(&slot.0)
+    )
 }
 
 /// The members of the matching set that one player controls.

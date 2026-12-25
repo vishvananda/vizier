@@ -574,3 +574,15 @@ fn another_card_after_a_death_excludes_the_card_that_the_dead_creature_became() 
         "Whenever a creature you control dies, return up to one other target creature card with lesser toughness from your graveyard to your hand.",
     );
 }
+
+#[test]
+fn the_controller_of_targets_that_share_one_sacrifices_one_of_them() {
+    accepts(
+        "Sorcery",
+        "Choose two target creatures controlled by the same player. That player sacrifices one of them of their choice.",
+    );
+    accepts(
+        "Sorcery",
+        "Choose two target creatures controlled by the same player. Their controller chooses and sacrifices one of them. Return the other to its owner's hand.",
+    );
+}

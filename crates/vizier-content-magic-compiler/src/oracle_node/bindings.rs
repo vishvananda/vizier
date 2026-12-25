@@ -1432,6 +1432,8 @@ pub struct Bindings {
     pub(super) graveyard_groups: BTreeMap<u16, super::zone_groups::CardOwners>,
     /// Target slots that can be announced with no object.
     pub(super) optional_groups: BTreeSet<u16>,
+    /// Target slots whose objects must share one controller.
+    pub(super) shared_controller_groups: BTreeSet<u16>,
     /// The first slot of the announcement that this frame lowers. A frame
     /// inside another one numbers its slots after those of the outer one.
     pub(super) slot_base: u16,
