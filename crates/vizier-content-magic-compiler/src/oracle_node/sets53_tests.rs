@@ -200,3 +200,22 @@ fn a_joined_rule_keeps_its_own_lines_in_the_display() {
          battlefield. Activate only during your turn.",
     );
 }
+
+#[test]
+fn an_offering_with_reminder_text_owns_its_keyword() {
+    let rules = crate::default_ruleset().unwrap();
+    let source = serde_json::json!({
+        "oracle_id": "00000000-0000-4000-8000-000000009401",
+        "name": "Generic Patron", "layout": "normal",
+        "mana_cost": "{4}{W}{W}", "type_line": "Creature — Spirit",
+        "oracle_text": "Fox offering (You may cast this spell any time you could cast an instant by sacrificing a Fox and paying the difference in mana costs between this and the sacrificed Fox. Mana cost includes color.)",
+        "power": "5", "toughness": "5", "keywords": ["Offering"]
+    })
+    .to_string();
+    let compiled = crate::compile_json_line(&source, &rules).unwrap();
+    assert!(
+        compiled.coverage.diagnostics.is_empty(),
+        "{:?}",
+        compiled.coverage.diagnostics
+    );
+}

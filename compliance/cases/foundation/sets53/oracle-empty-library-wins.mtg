@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.sets53.oracle_empty_library_wins";
+case = "Thassa's Oracle wins with an empty library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "game-win"];
+covers = ["104.2b", "608.2c", "700.5"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 2 };
+  card oracle "1de1b591-a73f-4974-b507-8c63e07a0868" as $oracle { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $oracle;
+}

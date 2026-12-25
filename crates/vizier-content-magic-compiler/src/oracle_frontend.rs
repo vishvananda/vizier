@@ -364,13 +364,7 @@ fn compile_with_reading<'e>(
         }))
         .chain(tier_names.iter().map(String::as_str))
         // An offering ability owns the card's "Offering" keyword (702.48a).
-        .chain(
-            abilities()
-                .any(|ability| {
-                    matches!(ability, oracle_ir_grammar::model::ir::Ability::Offering(..))
-                })
-                .then_some("Offering"),
-        );
+        .chain(abilities().any(is_offering).then_some("Offering"));
     let hints = card.keywords.len();
     prepare::check_keywords(&mut card, &mut coverage, true, labels);
     // Normalization preserves source order when it sees an unplaced
@@ -638,4 +632,14 @@ fn refuse(
         detail: detail.into(),
     });
     Box::new(coverage)
+}
+
+/// True for an offering ability, also with its reminder text.
+fn is_offering(ability: &oracle_ir_grammar::model::ir::Ability) -> bool {
+    use oracle_ir_grammar::model::ir::Ability;
+    let mut inner = ability;
+    while let Ability::WithPresentation { ability, .. } = inner {
+        inner = ability;
+    }
+    matches!(inner, Ability::Offering(..))
 }
