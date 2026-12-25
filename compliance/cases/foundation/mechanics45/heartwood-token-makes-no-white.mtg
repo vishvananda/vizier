@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.mechanics45.heartwood_token_not_white";
+case = "A created Heartwood token does not tap for white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:6", "token", "mana", "persistence:heartwood-token-not-white"];
+covers = ["111.3", "605.1a", "601.2h"];
+
+state {
+  mana A = { colorless: 7 };
+  card oracle "172a8f58-c420-4497-b962-c5853f923667" as $sphinx { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $sphinx ability printed 3;
+  checkpoint;
+  A cast $lions;
+}

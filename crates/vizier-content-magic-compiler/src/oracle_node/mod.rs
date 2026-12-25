@@ -514,6 +514,8 @@ mod recorded_moves;
 #[cfg(test)]
 mod recorded_selection_tests;
 #[cfg(test)]
+mod mechanics45_tests;
+#[cfg(test)]
 mod records39_tests;
 #[cfg(test)]
 mod records_tests;

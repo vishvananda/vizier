@@ -706,6 +706,7 @@ pub(super) fn permanent_subtype_name(kind: &SubType) -> Option<&'static str> {
         Food,
         Fortification,
         Gold,
+        Heartwood,
         Incubator,
         Infinity,
         Junk,
@@ -1152,6 +1153,7 @@ mod vocabulary_tests {
         for (kind, expected) in [
             (SubType::Bobblehead, "Bobblehead"),
             (SubType::Blood, "Blood"),
+            (SubType::Heartwood, "Heartwood"),
             (SubType::Case, "Case"),
             (SubType::Chandra, "Chandra"),
             (SubType::Planet, "Planet"),
@@ -1162,6 +1164,5 @@ mod vocabulary_tests {
         assert_eq!(spell_subtype_name(&SubType::Lesson), Some("Lesson"));
         assert_eq!(permanent_subtype_name(&SubType::Lesson), None);
         assert_eq!(creature_type_name(&SubType::Lesson), None);
-        assert_eq!(permanent_subtype_name(&SubType::Heartwood), None);
     }
 }

@@ -30,6 +30,7 @@ enum Recipe {
     Mutagen,
     Shard,
     Junk,
+    Heartwood,
 }
 
 /// The activation cost that rule 111.10 gives each recipe: its generic mana,
@@ -42,7 +43,7 @@ fn activation_shape(recipe: Recipe) -> (Option<u32>, bool, bool, usize) {
         Recipe::Blood => (Some(1), true, true, 4),
         Recipe::Gold => (None, false, true, 1),
         Recipe::Treasure | Recipe::Junk => (None, true, true, 2),
-        Recipe::Powerstone | Recipe::Vibranium => (None, true, false, 1),
+        Recipe::Powerstone | Recipe::Vibranium | Recipe::Heartwood => (None, true, false, 1),
     }
 }
 
@@ -141,6 +142,7 @@ pub(super) fn predefined_text(
         Recipe::Powerstone | Recipe::Vibranium => {
             "This mana can't be spent to cast a nonartifact spell."
         }
+        Recipe::Heartwood => "Add {R} or {G}.",
     };
     Some(rules_text(recipe, effect))
 }
@@ -208,7 +210,8 @@ fn body_is(
         | Recipe::Gold
         | Recipe::Treasure
         | Recipe::Powerstone
-        | Recipe::Vibranium => matches!(
+        | Recipe::Vibranium
+        | Recipe::Heartwood => matches!(
             instructions,
             [ir::Instruction::Effect { operation, .. }]
                 if resolution(recipe, announcement, operation)
@@ -268,6 +271,7 @@ fn recipe_of(subtypes: &[SubType]) -> Option<Recipe> {
         [SubType::Powerstone] => Some(Recipe::Powerstone),
         [SubType::Shard] => Some(Recipe::Shard),
         [SubType::Junk] => Some(Recipe::Junk),
+        [SubType::Heartwood] => Some(Recipe::Heartwood),
         _ => None,
     }
 }
@@ -296,7 +300,8 @@ fn characteristic(definition: &ir::TokenDefinition) -> Option<Recipe> {
     }
     // Junk and Shard have no shared catalog definition: the general token
     // owner lowers their ability with the text of rule 111.10.
-    recipe_of(subtypes).filter(|recipe| !matches!(recipe, Recipe::Shard | Recipe::Junk))
+    recipe_of(subtypes)
+        .filter(|recipe| !matches!(recipe, Recipe::Shard | Recipe::Junk | Recipe::Heartwood))
 }
 
 pub(super) fn lower(parent: &mut Lowering, definition: &ir::TokenDefinition) -> Option<TokenSpec> {
@@ -350,6 +355,7 @@ pub(super) fn lower(parent: &mut Lowering, definition: &ir::TokenDefinition) -> 
             | Recipe::Powerstone
             | Recipe::Shard
             | Recipe::Junk
+            | Recipe::Heartwood
             | Recipe::Lander
             | Recipe::Mutagen => return None,
         };
@@ -373,7 +379,9 @@ pub(super) fn lower(parent: &mut Lowering, definition: &ir::TokenDefinition) -> 
         return None;
     }
     Some(match recipe {
-        Recipe::Mutagen | Recipe::Lander | Recipe::Shard | Recipe::Junk => return None,
+        Recipe::Mutagen | Recipe::Lander | Recipe::Shard | Recipe::Junk | Recipe::Heartwood => {
+            return None;
+        }
         Recipe::Map => {
             let mut activation = crate::ability_spec::ordinary_activation(
                 ManaCostExpr {
@@ -474,21 +482,31 @@ fn resolution(recipe: Recipe, announcement: &ir::Announcement, operation: &ir::O
         Recipe::Treasure | Recipe::Gold => matches!(operation, ir::Operation::AddMana {
             players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
             mana: ir::ManaProduction::ChooseOne(choices), restriction: None,
-        } if colors(choices)),
+        } if adds_one_of(choices, &ANY_COLOR)),
         Recipe::Powerstone | Recipe::Vibranium => matches!(operation, ir::Operation::AddMana {
             players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
             mana: ir::ManaProduction::Amount { color: ir::ManaColor::Colorless, amount: ir::Expr::Constant(1) },
             restriction: Some(restriction),
         } if mana::spend_restriction(restriction) == Some(crate::ManaSpendRestrictionSpec::cast_card_type_or_non_spell_costs(crate::RegionCardType::Permanent(PermanentType::Artifact)))),
+        Recipe::Heartwood => matches!(operation, ir::Operation::AddMana {
+            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            mana: ir::ManaProduction::ChooseOne(choices), restriction: None,
+        } if adds_one_of(choices, &[ir::ManaColor::Red, ir::ManaColor::Green])),
         Recipe::Map | Recipe::Mutagen | Recipe::Lander | Recipe::Shard | Recipe::Junk => false,
     }
 }
 
-fn colors(choices: &[ir::ManaProduction]) -> bool {
-    use ir::ManaColor::{Black, Blue, Green, Red, White};
-    let colors = [White, Blue, Black, Red, Green];
+const ANY_COLOR: [ir::ManaColor; 5] = [
+    ir::ManaColor::White,
+    ir::ManaColor::Blue,
+    ir::ManaColor::Black,
+    ir::ManaColor::Red,
+    ir::ManaColor::Green,
+];
+
+fn adds_one_of(choices: &[ir::ManaProduction], colors: &[ir::ManaColor]) -> bool {
     choices.len() == colors.len() && choices.iter().zip(colors).all(|(choice, expected)| {
-        matches!(choice, ir::ManaProduction::Amount { color, amount: ir::Expr::Constant(1) } if *color == expected)
+        matches!(choice, ir::ManaProduction::Amount { color, amount: ir::Expr::Constant(1) } if color == expected)
     })
 }
 
