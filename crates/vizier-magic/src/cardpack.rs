@@ -732,6 +732,10 @@ impl CardPack {
         self.flags.has_prowl()
     }
 
+    pub(crate) const fn has_epic_spells(&self) -> bool {
+        self.flags.has_epic_spells()
+    }
+
     pub(crate) const fn has_riot(&self) -> bool {
         self.flags.has_riot()
     }

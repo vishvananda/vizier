@@ -7,12 +7,13 @@
 //! public, and nothing removes it.
 //!
 //! Work: one indexed lookup for each resolving spell, one pass over the moves
-//! of a batch, and one pass over the effects for each test of a cast. There is
-//! one effect for each epic spell that resolved.
+//! of a batch, and, in a pack with an epic spell, one pass over the effects
+//! for each test of a cast. There is one effect for each epic spell that
+//! resolved.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::cipher_program::EPIC_ORDINAL;
-use vizier_content_magic::{AbilityDefinition, DefinitionCatalog, TriggerEventKind, TriggerStep};
+use vizier_content_magic::AbilityDefinition;
+use vizier_content_magic::cipher_program::{EPIC_ORDINAL, is_epic_trigger};
 use vizier_core::{ObjectId, PlayerId};
 
 use super::EngineFault;
@@ -31,20 +32,6 @@ const EPIC_RESOLVED: RuleTag = RuleTag(702_502);
 /// Marks a copy that the epic trigger made, and each copy of that copy.
 pub(super) const EPIC_COPY: RuleTag = RuleTag(702_503);
 
-pub(super) fn is_ability_for_catalog(
-    catalog: &DefinitionCatalog,
-    ability: &AbilityDefinition,
-) -> bool {
-    ability.trigger.as_ref().is_some_and(|trigger| {
-        trigger.event == TriggerEventKind::StepOrPhase && trigger.step == Some(TriggerStep::Upkeep)
-    }) && ability.active_zones.zones == [vizier_content_magic::AbilityZone::Stack]
-        && ability
-            .programs
-            .resolution
-            .and_then(|id| catalog.program(id))
-            .is_some_and(|program| *program == vizier_content_magic::casualty::copy_program())
-}
-
 /// The epic trigger that the face of this spell card holds.
 fn face_ability<'a>(pack: &'a CardPack, object: &ObjectState) -> Option<&'a AbilityDefinition> {
     let face = object.representation.card_like()?.face.face;
@@ -52,7 +39,7 @@ fn face_ability<'a>(pack: &'a CardPack, object: &ObjectState) -> Option<&'a Abil
     catalog
         .ability_on_face(face, EPIC_ORDINAL)
         .and_then(|id| catalog.ability(id))
-        .filter(|ability| is_ability_for_catalog(catalog, ability))
+        .filter(|ability| is_epic_trigger(catalog, ability))
 }
 
 fn is_epic_copy(object: &ObjectState) -> bool {
@@ -141,9 +128,10 @@ pub(super) fn resolved_events(
 
 /// Whether epic stops this player from casting spells.
 pub(super) fn cannot_cast(query: RulesQuery<'_>, player: PlayerId) -> bool {
-    query.effects().any(|(_, effect)| {
-        effect.controller == Some(player)
-            && matches!(&effect.kind, EffectKind::DelayedTrigger(delayed)
-                if delayed.event_kind == EPIC_SCHEDULE)
-    })
+    query.pack.has_epic_spells()
+        && query.effects().any(|(_, effect)| {
+            effect.controller == Some(player)
+                && matches!(&effect.kind, EffectKind::DelayedTrigger(delayed)
+                    if delayed.event_kind == EPIC_SCHEDULE)
+        })
 }

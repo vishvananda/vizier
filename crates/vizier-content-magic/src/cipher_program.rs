@@ -39,6 +39,23 @@ pub const PARADIGM_ORDINAL: u32 = u32::MAX / 4;
 /// The ordinal of the epic trigger of a face. A face has at most one.
 pub const EPIC_ORDINAL: u32 = u32::MAX / 8;
 
+/// Whether the ability is the trigger that the face of an epic spell holds.
+#[must_use]
+pub fn is_epic_trigger(
+    catalog: &crate::DefinitionCatalog,
+    ability: &crate::AbilityDefinition,
+) -> bool {
+    ability.trigger.as_ref().is_some_and(|trigger| {
+        trigger.event == crate::TriggerEventKind::StepOrPhase
+            && trigger.step == Some(crate::TriggerStep::Upkeep)
+    }) && ability.active_zones.zones == [crate::AbilityZone::Stack]
+        && ability
+            .programs
+            .resolution
+            .and_then(|id| catalog.program(id))
+            .is_some_and(|program| *program == crate::casualty::copy_program())
+}
+
 /// A damage trigger casts a copy of the encoded card. It does not copy the
 /// original spell's targets, choices, or payments.
 #[must_use]

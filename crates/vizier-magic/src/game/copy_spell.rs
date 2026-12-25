@@ -477,9 +477,9 @@ fn resolving_context(
 
 fn is_epic(engine: &MagicEngine, ability: AbilityDefId) -> bool {
     let catalog = engine.pack.catalog();
-    catalog
-        .ability(ability)
-        .is_some_and(|ability| super::epic::is_ability_for_catalog(catalog, ability))
+    catalog.ability(ability).is_some_and(|ability| {
+        vizier_content_magic::cipher_program::is_epic_trigger(catalog, ability)
+    })
 }
 
 fn each_request(

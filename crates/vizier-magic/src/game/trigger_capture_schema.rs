@@ -173,7 +173,7 @@ pub(super) fn valid(
     {
         return matches!(values, [TypedValue::Object(_)]);
     }
-    if super::epic::is_ability_for_catalog(catalog, ability) {
+    if vizier_content_magic::cipher_program::is_epic_trigger(catalog, ability) {
         return matches!(values, [TypedValue::Object(_)]);
     }
     if super::paradigm::is_ability_for_catalog(catalog, ability) {

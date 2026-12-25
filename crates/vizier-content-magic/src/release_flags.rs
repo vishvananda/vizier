@@ -167,6 +167,8 @@ pub struct ReleaseFlags {
     minimum_spell_limit: Option<u16>,
     /// A static rule says that damage can't be prevented.
     prevention_prohibitions: bool,
+    /// A face holds the trigger of epic (rule 702.50a).
+    epic_spells: bool,
 }
 
 impl ReleaseFlags {
@@ -433,6 +435,7 @@ impl ReleaseFlags {
                 trigger.observes(TriggerEventKind::StateTrigger),
             );
         }
+        self.epic_spells |= crate::cipher_program::is_epic_trigger(catalog, ability);
         self.set(MOVES, targets_read_arrival(ability));
         self.set(DEPARTURE_OBSERVERS, observes_departure(ability));
         self.set(TRIGGER_RULES, ability.trigger_rule.is_some());
@@ -466,18 +469,20 @@ impl ReleaseFlags {
     pub fn includes(self, other: Self) -> bool {
         self.bits & other.bits == other.bits
             && (self.prevention_prohibitions || !other.prevention_prohibitions)
+            && (self.epic_spells || !other.epic_spells)
             && self.player_actions & other.player_actions == other.player_actions
             && other
                 .minimum_spell_limit
                 .is_none_or(|limit| self.minimum_spell_limit.is_some_and(|own| own <= limit))
     }
 
-    pub(crate) const fn parts(self) -> (u32, u32, Option<u16>, bool) {
+    pub(crate) const fn parts(self) -> (u32, u32, Option<u16>, bool, bool) {
         (
             self.bits,
             self.player_actions,
             self.minimum_spell_limit,
             self.prevention_prohibitions,
+            self.epic_spells,
         )
     }
 
@@ -488,6 +493,7 @@ impl ReleaseFlags {
         player_actions: u32,
         minimum_spell_limit: Option<u16>,
         prevention_prohibitions: bool,
+        epic_spells: bool,
     ) -> Option<Self> {
         let known_actions = (0..=u8::MAX)
             .filter_map(PlayerAction::from_tag)
@@ -501,7 +507,14 @@ impl ReleaseFlags {
             player_actions,
             minimum_spell_limit,
             prevention_prohibitions,
+            epic_spells,
         })
+    }
+
+    /// Whether a spell of this pack can stop its caster from casting.
+    #[must_use]
+    pub const fn has_epic_spells(self) -> bool {
+        self.epic_spells
     }
 
     #[must_use]
@@ -902,7 +915,7 @@ mod tests {
                 let bit = 1 << action.tag();
                 assert_eq!(taken & bit, 0, "{action:?}");
                 taken |= bit;
-                let flags = ReleaseFlags::from_parts(0, bit, None, false).unwrap();
+                let flags = ReleaseFlags::from_parts(0, bit, None, false, false).unwrap();
                 assert!(flags.watches_player_action(action));
             } else {
                 let every = ReleaseFlags {
@@ -912,6 +925,6 @@ mod tests {
                 assert!(!every.watches_player_action(action), "{action:?}");
             }
         }
-        assert!(ReleaseFlags::from_parts(0, taken, None, false).is_some());
+        assert!(ReleaseFlags::from_parts(0, taken, None, false, false).is_some());
     }
 }
