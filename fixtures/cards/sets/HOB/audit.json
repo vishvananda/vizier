@@ -8,8 +8,8 @@
   },
   "card_count": 193,
   "status_counts": {
-    "parsed": 172,
-    "unsupported": 21
+    "parsed": 173,
+    "unsupported": 20
   },
   "cards": [
     {
@@ -746,19 +746,9 @@
     {
       "name": "Inside Information",
       "oracle_id": "66961bcb-f588-47a7-b3f3-12f4ac674477",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Iron Hills",
@@ -2025,34 +2015,6 @@
     {
       "rank": 13,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Inside Information",
-          "oracle_id": "66961bcb-f588-47a7-b3f3-12f4ac674477"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Inside Information",
-          "oracle_id": "66961bcb-f588-47a7-b3f3-12f4ac674477"
-        }
-      ]
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
       "semantic_fragments": [
         "ability:activated"
@@ -2079,7 +2041,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -2107,7 +2069,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "comparison::sameparity at abilities[{number}].event.spells.test [engine:object predicate for odd or even]",
       "semantic_fragments": [
@@ -2130,7 +2092,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
       "semantic_fragments": [
@@ -2153,7 +2115,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation.tokens[{number}].amount [engine:a number that no event or instruction of this program supplies]",
       "semantic_fragments": [
@@ -2176,7 +2138,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countplayers at abilities[{number}].changes[{number}].power [engine:count that a static value cannot read]",
       "semantic_fragments": [
@@ -2199,7 +2161,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countplayers at abilities[{number}].changes[{number}].toughness [engine:count that a static value cannot read]",
       "semantic_fragments": [
@@ -2222,7 +2184,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.body.instructions[{number}].operation.value.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -2245,7 +2207,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2268,7 +2230,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2291,7 +2253,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2314,7 +2276,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2340,7 +2302,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:a destination that depends on the countered spell]",
       "semantic_fragments": [
@@ -2363,7 +2325,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -2416,15 +2378,14 @@
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:a destination that depends on the countered spell]",
         "playerrule::keywordcost at abilities[{number}].then[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
         "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 17,
-      "complete_unlock_count": 15,
-      "score": 16721,
+      "blocked_count": 16,
+      "complete_unlock_count": 14,
+      "score": 15620,
       "blocked_cards": [
         {
           "name": "Azog, Moria's Ruin",
@@ -2464,11 +2425,6 @@
         {
           "name": "Head of the Hunt",
           "oracle_id": "0523e271-5e0b-4e4b-9eac-86f915d18952",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Inside Information",
-          "oracle_id": "66961bcb-f588-47a7-b3f3-12f4ac674477",
           "remaining_blocker_count": 0
         },
         {
@@ -2540,10 +2496,6 @@
         {
           "name": "Head of the Hunt",
           "oracle_id": "0523e271-5e0b-4e4b-9eac-86f915d18952"
-        },
-        {
-          "name": "Inside Information",
-          "oracle_id": "66961bcb-f588-47a7-b3f3-12f4ac674477"
         },
         {
           "name": "Key to the Side-Door",

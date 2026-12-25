@@ -634,15 +634,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "playerset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.actor [engine:game win after an effect]",
           "semantic_fragments": [
             "ability:activated"
@@ -1477,6 +1468,34 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.actor [engine:game win after an effect]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Maze's End",
+          "oracle_id": "49479778-c4c0-43ba-a7b7-45f00d067462"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Maze's End",
+          "oracle_id": "49479778-c4c0-43ba-a7b7-45f00d067462"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
         "ability:activated"
@@ -1503,7 +1522,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:random target choice]",
       "semantic_fragments": [
@@ -1533,7 +1552,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::replaceword at abilities[{number}].ability.body.instructions[{number}].options[{number}].option.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
       "semantic_fragments": [
@@ -1556,7 +1575,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::exactly at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
       "semantic_fragments": [
@@ -1579,7 +1598,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
       "semantic_fragments": [
@@ -1602,7 +1621,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -1625,7 +1644,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.second [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1651,7 +1670,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -1674,7 +1693,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -1692,29 +1711,6 @@
         {
           "name": "Possibility Storm",
           "oracle_id": "8586169f-cb8c-4424-ba64-a7c1cc00680e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Maze's End",
-          "oracle_id": "49479778-c4c0-43ba-a7b7-45f00d067462"
         }
       ],
       "unlocked_cards": []
@@ -1771,29 +1767,6 @@
     {
       "rank": 18,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.actor [engine:game win after an effect]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Maze's End",
-          "oracle_id": "49479778-c4c0-43ba-a7b7-45f00d067462"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
         "ability:activated",
@@ -1834,7 +1807,6 @@
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:action on move arrivals that no receipt holds]",
-        "objectset::zone at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playerset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.actor [engine:game win after an effect]",
         "spellcostmodifier::reduce at abilities[{number}] [engine:no cost program states this reduction of a spell cost]"
@@ -1843,7 +1815,7 @@
       "provisional_route": "B",
       "blocked_count": 9,
       "complete_unlock_count": 8,
-      "score": 8913,
+      "score": 8912,
       "blocked_cards": [
         {
           "name": "Council of the Absolute",

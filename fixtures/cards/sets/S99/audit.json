@@ -8,8 +8,8 @@
   },
   "card_count": 158,
   "status_counts": {
-    "parsed": 156,
-    "unsupported": 2
+    "parsed": 157,
+    "unsupported": 1
   },
   "cards": [
     {
@@ -526,22 +526,9 @@
     {
       "name": "Last Chance",
       "oracle_id": "360039a5-1cbd-4ee3-8f94-21b5348e106a",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Lava Axe",
@@ -1150,37 +1137,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Last Chance",
-          "oracle_id": "360039a5-1cbd-4ee3-8f94-21b5348e106a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Last Chance",
-          "oracle_id": "360039a5-1cbd-4ee3-8f94-21b5348e106a"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::tapothersformana at abilities[{number}].body.instructions[{number}].operation [engine:no mana ability of another player's permanent]",
       "semantic_fragments": [
         "ability:activated",
@@ -1214,36 +1170,6 @@
   "semantic_clusters": [
     {
       "rank": 1,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Last Chance",
-          "oracle_id": "360039a5-1cbd-4ee3-8f94-21b5348e106a",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Last Chance",
-          "oracle_id": "360039a5-1cbd-4ee3-8f94-21b5348e106a"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"

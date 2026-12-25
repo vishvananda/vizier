@@ -8,8 +8,8 @@
   },
   "card_count": 299,
   "status_counts": {
-    "parsed": 286,
-    "unsupported": 13
+    "parsed": 287,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -130,34 +130,9 @@
     {
       "name": "Amulet of Safekeeping",
       "oracle_id": "98709d61-4da4-4d3a-a654-bb2a7a0edb6b",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].event [engine:player targeting event observer]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.controllerof [engine:stack object of a targeting event]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Angel of the Dawn",
@@ -2557,32 +2532,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].event [engine:player targeting event observer]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Amulet of Safekeeping",
-          "oracle_id": "98709d61-4da4-4d3a-a654-bb2a7a0edb6b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from an earlier instruction]",
       "semantic_fragments": [
         "ability:activated",
@@ -2607,7 +2556,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].body.instructions[{number}].operation.event.objects.allof[{number}].not [engine:cast record of a permanent or a card]",
       "semantic_fragments": [
@@ -2630,33 +2579,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.controllerof [engine:stack object of a targeting event]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Amulet of Safekeeping",
-          "oracle_id": "98709d61-4da4-4d3a-a654-bb2a7a0edb6b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.source [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2679,7 +2602,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2705,7 +2628,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
       "semantic_fragments": [
@@ -2728,7 +2651,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:removing all counters from a player]",
       "semantic_fragments": [
@@ -2752,7 +2675,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::targetabledespite at abilities[{number}].body.instructions[{number}].operation [engine:targeting despite a keyword]",
       "semantic_fragments": [
@@ -2778,7 +2701,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -2805,7 +2728,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.event [engine:no replacement of leaving the battlefield]",
       "semantic_fragments": [
@@ -2828,7 +2751,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::targetabledespite at abilities[{number}].body.instructions[{number}].operation.changes [engine:targeting permission despite hexproof or shroud]",
       "semantic_fragments": [
@@ -2854,7 +2777,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no object chosen and linked as a permanent enters]",
       "semantic_fragments": [
@@ -2880,7 +2803,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::everywhere at abilities[{number}].active [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -2903,7 +2826,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -3027,9 +2950,7 @@
         "selection:target"
       ],
       "ability_clauses": [
-        "eventspec::player at abilities[{number}].event [engine:player targeting event observer]",
         "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from an earlier instruction]",
-        "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation.controllerof [engine:stack object of a targeting event]",
         "objectref::target at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
         "playerrule::targetabledespite at abilities[{number}].body.instructions[{number}].operation [engine:targeting despite a keyword]",
         "rulechange::targetabledespite at abilities[{number}].body.instructions[{number}].operation.changes [engine:targeting permission despite hexproof or shroud]"
@@ -3038,15 +2959,10 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 2,
-      "score": 2306,
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
+      "score": 1204,
       "blocked_cards": [
-        {
-          "name": "Amulet of Safekeeping",
-          "oracle_id": "98709d61-4da4-4d3a-a654-bb2a7a0edb6b",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Detection Tower",
           "oracle_id": "93695c16-c441-492d-af12-b57df9739846",
@@ -3059,10 +2975,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Amulet of Safekeeping",
-          "oracle_id": "98709d61-4da4-4d3a-a654-bb2a7a0edb6b"
-        },
         {
           "name": "Detection Tower",
           "oracle_id": "93695c16-c441-492d-af12-b57df9739846"

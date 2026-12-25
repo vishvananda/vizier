@@ -227,7 +227,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:this action on a union of sets]",
+          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects.union[{number}] [engine:action on objects as they last existed]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1628,7 +1628,7 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:this action on a union of sets]",
+      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects.union[{number}] [engine:action on objects as they last existed]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1934,7 +1934,7 @@
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::eventstackobject at abilities[{number}].ability.body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].one [engine:new object that a cost payment made]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:this action on a union of sets]",
+        "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects.union[{number}] [engine:action on objects as they last existed]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",

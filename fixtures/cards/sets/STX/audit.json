@@ -8,8 +8,8 @@
   },
   "card_count": 280,
   "status_counts": {
-    "parsed": 240,
-    "unsupported": 40
+    "parsed": 241,
+    "unsupported": 39
   },
   "cards": [
     {
@@ -605,46 +605,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1543,19 +1504,9 @@
     {
       "name": "Oriq Loremage",
       "oracle_id": "7d1dbe80-9ad0-41ad-8ba6-e1094f596eaf",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Overgrown Arch",
@@ -2790,34 +2741,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Oriq Loremage",
-          "oracle_id": "7d1dbe80-9ad0-41ad-8ba6-e1094f596eaf"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Oriq Loremage",
-          "oracle_id": "7d1dbe80-9ad0-41ad-8ba6-e1094f596eaf"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no zone change replacement but a new destination]",
       "semantic_fragments": [
         "ability:activated"
@@ -2844,7 +2767,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
       "semantic_fragments": [
@@ -2872,7 +2795,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:a mode choice that can be declined]",
       "semantic_fragments": [
@@ -2900,7 +2823,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -2928,7 +2851,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:controller or origin of an entry this turn]",
       "semantic_fragments": [
@@ -2956,7 +2879,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetsany at abilities[{number}].ability.body.instructions[{number}].operation.filter [engine:targets of an object that is not on the stack]",
       "semantic_fragments": [
@@ -2987,7 +2910,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetsany at abilities[{number}].changes[{number}] [engine:offer of a spell that its targets make cheaper]",
       "semantic_fragments": [
@@ -3018,7 +2941,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -3046,7 +2969,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
       "semantic_fragments": [
@@ -3074,7 +2997,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:exiled cards that a creation links to its token]",
       "semantic_fragments": [
@@ -3111,7 +3034,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger creation value]",
       "semantic_fragments": [
@@ -3142,7 +3065,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger in a mana ability]",
       "semantic_fragments": [
@@ -3173,7 +3096,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -3201,7 +3124,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
       "semantic_fragments": [
@@ -3229,7 +3152,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::sacrifice at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:sacrifice within a sequence]",
       "semantic_fragments": [
@@ -3258,6 +3181,34 @@
         {
           "name": "Lorehold Command",
           "oracle_id": "107becb1-f8a3-4777-b39f-a0456c2d580e"
+        }
+      ]
+    },
+    {
+      "rank": 23,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Ecological Appreciation",
+          "oracle_id": "0635ab65-fc1a-4e43-9e11-3a1ad3093830"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Ecological Appreciation",
+          "oracle_id": "0635ab65-fc1a-4e43-9e11-3a1ad3093830"
         }
       ]
     },
@@ -3607,32 +3558,6 @@
     {
       "rank": 37,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ecological Appreciation",
-          "oracle_id": "0635ab65-fc1a-4e43-9e11-3a1ad3093830"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 38,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
         "ability:activated",
@@ -3657,30 +3582,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ecological Appreciation",
-          "oracle_id": "0635ab65-fc1a-4e43-9e11-3a1ad3093830"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 40,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
       "semantic_fragments": [
@@ -3706,7 +3608,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:created trigger before a later instruction]",
       "semantic_fragments": [
@@ -3732,7 +3634,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playersdo at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:an action of several players beside its operands]",
       "semantic_fragments": [
@@ -3755,53 +3657,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ecological Appreciation",
-          "oracle_id": "0635ab65-fc1a-4e43-9e11-3a1ad3093830"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 44,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ecological Appreciation",
-          "oracle_id": "0635ab65-fc1a-4e43-9e11-3a1ad3093830"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 45,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:several chosen sets for one operation]",
       "semantic_fragments": [
@@ -3824,7 +3680,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
       "semantic_fragments": [
@@ -3847,7 +3703,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3870,7 +3726,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body [engine:alternative cost of a cast that a permission allows]",
       "semantic_fragments": [
@@ -3893,7 +3749,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:another effect beside a copy of an observed spell]",
       "semantic_fragments": [
@@ -3916,30 +3772,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ecological Appreciation",
-          "oracle_id": "0635ab65-fc1a-4e43-9e11-3a1ad3093830"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 51,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target after a divided amount]",
       "semantic_fragments": [
@@ -3977,7 +3810,6 @@
         "ability::scoped at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
         "attackdefenders::objects at abilities[{number}].event [engine:counted group of attackers toward described defenders]",
         "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keywords that another object decides]",
-        "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
         "eventspec::causestrigger at abilities[{number}].event [engine:observer of the abilities that an event makes trigger]",
         "eventspec::spell at abilities[{number}].event.events[{number}] [engine:observer of a copied spell alone]",
         "instruction::effect at abilities[{number}] [engine:no zone change replacement but a new destination]",
@@ -3990,27 +3822,24 @@
         "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.cost [engine:this action on a filtered set]",
         "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
-        "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.objects [engine:unchosen objects of this choice]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:learn after a decision or a branch of its resolution]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:learn decision]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
         "operation::playersdo at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:an action of several players beside its operands]",
-        "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
         "operation::withselections at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:several chosen sets for one operation]",
         "operation::withselections at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:several chosen sets for one operation]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
         "playterms at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].body [engine:alternative cost of a cast that a permission allows]",
         "program at abilities[{number}] [engine:another effect beside a copy of an observed spell]",
-        "replacementevent::player at abilities[{number}].ability [engine:no replacement from outside the battlefield]",
-        "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]"
+        "replacementevent::player at abilities[{number}].ability [engine:no replacement from outside the battlefield]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 28,
+      "blocked_count": 27,
       "complete_unlock_count": 24,
-      "score": 26833,
+      "score": 26729,
       "blocked_cards": [
         {
           "name": "Academic Dispute",
@@ -4050,7 +3879,7 @@
         {
           "name": "Ecological Appreciation",
           "oracle_id": "0635ab65-fc1a-4e43-9e11-3a1ad3093830",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Elemental Expressionist",
@@ -4095,11 +3924,6 @@
         {
           "name": "Mila, Crafty Companion // Lukka, Wayward Bonder",
           "oracle_id": "ee524e82-35c4-4cae-b65e-3e147eac2927",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Oriq Loremage",
-          "oracle_id": "7d1dbe80-9ad0-41ad-8ba6-e1094f596eaf",
           "remaining_blocker_count": 0
         },
         {
@@ -4179,6 +4003,10 @@
           "oracle_id": "47e191f7-6314-4875-b5ee-57e5daf089c4"
         },
         {
+          "name": "Ecological Appreciation",
+          "oracle_id": "0635ab65-fc1a-4e43-9e11-3a1ad3093830"
+        },
+        {
           "name": "Elemental Expressionist",
           "oracle_id": "dfc45c58-821c-42f3-ab48-05b912748bdf"
         },
@@ -4209,10 +4037,6 @@
         {
           "name": "Mila, Crafty Companion // Lukka, Wayward Bonder",
           "oracle_id": "ee524e82-35c4-4cae-b65e-3e147eac2927"
-        },
-        {
-          "name": "Oriq Loremage",
-          "oracle_id": "7d1dbe80-9ad0-41ad-8ba6-e1094f596eaf"
         },
         {
           "name": "Overgrown Arch",
@@ -4415,26 +4239,20 @@
       ],
       "ability_clauses": [
         "ability::casting at abilities[{number}] [engine:a value that the caster chooses as a casting cost]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
         "operation::choosevalue at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]"
       ],
       "likely_primitives": [
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 1,
-      "score": 1303,
+      "score": 1202,
       "blocked_cards": [
         {
           "name": "Academic Probation",
           "oracle_id": "400b2e17-ee48-4e22-a8a6-a607c215d1a2",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Ecological Appreciation",
-          "oracle_id": "0635ab65-fc1a-4e43-9e11-3a1ad3093830",
-          "remaining_blocker_count": 4
         },
         {
           "name": "Plumb the Forbidden",

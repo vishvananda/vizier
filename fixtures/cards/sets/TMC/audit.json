@@ -8,8 +8,8 @@
   },
   "card_count": 117,
   "status_counts": {
-    "parsed": 106,
-    "unsupported": 11
+    "parsed": 108,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -410,24 +410,9 @@
     {
       "name": "Heroes in a Half Shell",
       "oracle_id": "9f2f12cc-0adb-482d-bbce-05e4ce8850c4",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::damage at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:damage participants that no receipt holds]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Hidden Hideout",
@@ -926,19 +911,9 @@
     {
       "name": "Vigor",
       "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Voracious Hydra",
@@ -1151,67 +1126,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Vigor",
-          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Vigor",
-          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::damage at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:damage participants that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Heroes in a Half Shell",
-          "oracle_id": "9f2f12cc-0adb-482d-bbce-05e4ce8850c4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Heroes in a Half Shell",
-          "oracle_id": "9f2f12cc-0adb-482d-bbce-05e4ce8850c4"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
         "ability:activated"
@@ -1238,7 +1152,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:decision inside a loop or a group]",
       "semantic_fragments": [
@@ -1266,7 +1180,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -1289,7 +1203,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a step with a stated duration]",
       "semantic_fragments": [
@@ -1327,15 +1241,14 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
         "objectfilter::coloroutsidecommanderidentity at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:commander color identity]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
-        "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
         "objectset::matching at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
         "program at abilities[{number}].body [engine:decision inside a loop or a group]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 7,
-      "score": 7808,
+      "blocked_count": 7,
+      "complete_unlock_count": 6,
+      "score": 6707,
       "blocked_cards": [
         {
           "name": "Coin of Mastery",
@@ -1371,11 +1284,6 @@
           "name": "Turtle Tracks",
           "oracle_id": "4921dac2-4adf-4ac4-b1f4-d53385afd802",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Vigor",
-          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -1402,10 +1310,6 @@
         {
           "name": "Turtle Tracks",
           "oracle_id": "4921dac2-4adf-4ac4-b1f4-d53385afd802"
-        },
-        {
-          "name": "Vigor",
-          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
         }
       ]
     },
@@ -1416,23 +1320,17 @@
         "action:damage"
       ],
       "ability_clauses": [
-        "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of a damage event]",
-        "objectset::damage at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:damage participants that no receipt holds]"
+        "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of a damage event]"
       ],
       "likely_primitives": [
         "EffectPrimitive::DealDamage",
         "ProposalKind::Damage"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
-        {
-          "name": "Heroes in a Half Shell",
-          "oracle_id": "9f2f12cc-0adb-482d-bbce-05e4ce8850c4",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Raphael, Tag Team Tough",
           "oracle_id": "5a7f09d3-e4a8-4987-a731-a68fc748277d",
@@ -1440,10 +1338,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Heroes in a Half Shell",
-          "oracle_id": "9f2f12cc-0adb-482d-bbce-05e4ce8850c4"
-        },
         {
           "name": "Raphael, Tag Team Tough",
           "oracle_id": "5a7f09d3-e4a8-4987-a731-a68fc748277d"

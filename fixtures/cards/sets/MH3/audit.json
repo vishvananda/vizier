@@ -8,8 +8,8 @@
   },
   "card_count": 309,
   "status_counts": {
-    "parsed": 256,
-    "unsupported": 53
+    "parsed": 257,
+    "unsupported": 52
   },
   "cards": [
     {
@@ -1812,15 +1812,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectref::source at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the source as an object in this frame]",
           "semantic_fragments": [
             "ability:activated"
@@ -2487,24 +2478,9 @@
     {
       "name": "The Creation of Avacyn",
       "oracle_id": "7f32344f-06d8-4862-bfeb-f90a3e1d7fc2",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::one at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "The Hunger Tide Rises",
@@ -3434,6 +3410,34 @@
     {
       "rank": 18,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the source as an object in this frame]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Phelia, Exuberant Shepherd",
+          "oracle_id": "5d86a59a-ba1f-45f7-b829-dca6f9f3e624"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Phelia, Exuberant Shepherd",
+          "oracle_id": "5d86a59a-ba1f-45f7-b829-dca6f9f3e624"
+        }
+      ]
+    },
+    {
+      "rank": 19,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].ability.unpaid.body.instructions[{number}].operation.objects.zone [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
         "ability:activated"
@@ -3460,7 +3464,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects [engine:cards that one branch moved]",
       "semantic_fragments": [
@@ -3488,7 +3492,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:transformed return apart from the exile of its source]",
       "semantic_fragments": [
@@ -3519,39 +3523,6 @@
         {
           "name": "Ral, Monsoon Mage // Ral, Leyline Prodigy",
           "oracle_id": "16d40f56-691b-42a7-a5ab-157568921e03"
-        }
-      ]
-    },
-    {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::one at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "The Creation of Avacyn",
-          "oracle_id": "7f32344f-06d8-4862-bfeb-f90a3e1d7fc2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "The Creation of Avacyn",
-          "oracle_id": "7f32344f-06d8-4862-bfeb-f90a3e1d7fc2"
         }
       ]
     },
@@ -4206,29 +4177,6 @@
     {
       "rank": 45,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Phelia, Exuberant Shepherd",
-          "oracle_id": "5d86a59a-ba1f-45f7-b829-dca6f9f3e624"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 46,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].limits.condition [engine:no record of this act of a player]",
       "semantic_fragments": [
         "ability:activated"
@@ -4250,7 +4198,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}] [engine:a keyword cost with parts that its payment does not hold]",
       "semantic_fragments": [
@@ -4273,7 +4221,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability [engine:a keyword cost with parts that its payment does not hold]",
       "semantic_fragments": [
@@ -4296,7 +4244,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::energy at abilities[{number}].cost.parts[{number}] [engine:an energy amount that x or the game fixes]",
       "semantic_fragments": [
@@ -4319,7 +4267,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::manacostof at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
       "semantic_fragments": [
@@ -4342,7 +4290,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
@@ -4368,7 +4316,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].ability.ability.body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
       "semantic_fragments": [
@@ -4391,7 +4339,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -4414,7 +4362,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].body.instructions[{number}].operation.announcement.modes [engine:one target slot over two kinds of object]",
       "semantic_fragments": [
@@ -4440,30 +4388,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the source as an object in this frame]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Phelia, Exuberant Shepherd",
-          "oracle_id": "5d86a59a-ba1f-45f7-b829-dca6f9f3e624"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 56,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -4489,7 +4414,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4512,7 +4437,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:zone order after an earlier instruction of the program]",
       "semantic_fragments": [
@@ -4535,7 +4460,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -4558,7 +4483,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 60,
+      "rank": 58,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -4581,7 +4506,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 61,
+      "rank": 59,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:cards of a move read after another card moved]",
       "semantic_fragments": [
@@ -4604,7 +4529,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 62,
+      "rank": 60,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].affected.objects [engine:contribution to a set of spells]",
       "semantic_fragments": [
@@ -4627,7 +4552,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 63,
+      "rank": 61,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
       "semantic_fragments": [
@@ -4650,7 +4575,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 64,
+      "rank": 62,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:removing counters from a target that may not be a permanent]",
       "semantic_fragments": [
@@ -4676,7 +4601,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 65,
+      "rank": 63,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].ability.ability.body.instructions[{number}].body.instructions[{number}].operation [engine:choice by each player of a loop]",
       "semantic_fragments": [
@@ -4702,7 +4627,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 66,
+      "rank": 64,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:keyword cost that a permission gives to other cards]",
       "semantic_fragments": [
@@ -4725,7 +4650,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 67,
+      "rank": 65,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -4753,7 +4678,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 68,
+      "rank": 66,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::objects at abilities[{number}].keyword.protection [engine:protection from one kind of source object]",
       "semantic_fragments": [
@@ -4776,7 +4701,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 69,
+      "rank": 67,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of getting energy]",
       "semantic_fragments": [
@@ -4817,7 +4742,6 @@
         "condition::compare at abilities[{number}].body.instructions[{number}].operation [engine:intervening condition of this observed event]",
         "condition::not at abilities[{number}].ability.intervening_if.filter [slot:negated condition]",
         "condition::objectmatches at abilities[{number}].ability.body.instructions[{number}].condition [engine:last known attachment]",
-        "condition::objectmatches at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
         "condition::playerdid at abilities[{number}].limits.condition [engine:no record of this act of a player]",
         "cost at abilities[{number}] [engine:a keyword cost with parts that its payment does not hold]",
         "cost at abilities[{number}].ability [engine:a keyword cost with parts that its payment does not hold]",
@@ -4864,7 +4788,7 @@
       "provisional_route": "B",
       "blocked_count": 43,
       "complete_unlock_count": 39,
-      "score": 43353,
+      "score": 43352,
       "blocked_cards": [
         {
           "name": "Abstruse Appropriation",
@@ -5326,43 +5250,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "objectset::one at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission cards outside exile]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
-      "blocked_cards": [
-        {
-          "name": "The Creation of Avacyn",
-          "oracle_id": "7f32344f-06d8-4862-bfeb-f90a3e1d7fc2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wheel of Potential",
-          "oracle_id": "95a7db5d-26f6-4192-9dc7-4342f7e0e9c5",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "The Creation of Avacyn",
-          "oracle_id": "7f32344f-06d8-4862-bfeb-f90a3e1d7fc2"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "action:draw"
       ],
       "ability_clauses": [
@@ -5391,7 +5278,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:exile",
@@ -5424,7 +5311,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:untap"
@@ -5455,7 +5342,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "proposal:life-change"
@@ -5485,7 +5372,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "semantic_fragments": [
         "ability:activated",
         "timing:upkeep"
@@ -5513,7 +5400,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -5546,7 +5433,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -5568,6 +5455,32 @@
           "name": "Etched Slith",
           "oracle_id": "f1bd0d32-7513-4d1d-94aa-d06101a940c0",
           "remaining_blocker_count": 3
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 11,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile"
+      ],
+      "ability_clauses": [
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission cards outside exile]"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Wheel of Potential",
+          "oracle_id": "95a7db5d-26f6-4192-9dc7-4342f7e0e9c5",
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

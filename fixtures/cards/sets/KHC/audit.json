@@ -8,8 +8,8 @@
   },
   "card_count": 119,
   "status_counts": {
-    "parsed": 104,
-    "unsupported": 15
+    "parsed": 105,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -235,24 +235,9 @@
     {
       "name": "Day of the Dragons",
       "oracle_id": "c4df259a-cdd4-420a-8e3d-7b69da5c9f6f",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Dwynen, Gilt-Leaf Daen",
@@ -1170,39 +1155,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Day of the Dragons",
-          "oracle_id": "c4df259a-cdd4-420a-8e3d-7b69da5c9f6f"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Day of the Dragons",
-          "oracle_id": "c4df259a-cdd4-420a-8e3d-7b69da5c9f6f"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell effect from spent mana]",
       "semantic_fragments": [
         "ability:activated"
@@ -1229,7 +1181,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability or a permission for an exiled card]",
       "semantic_fragments": [
@@ -1262,7 +1214,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}][{number}].operation [engine:offered x that is paid more than once]",
       "semantic_fragments": [
@@ -1290,7 +1242,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -1318,7 +1270,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this zone change and destination]",
       "semantic_fragments": [
@@ -1346,7 +1298,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::anyof at abilities[{number}].event.event [engine:group of simultaneous events of this kind]",
       "semantic_fragments": [
@@ -1373,7 +1325,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
       "semantic_fragments": [
@@ -1399,7 +1351,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -1422,7 +1374,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -1445,7 +1397,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1468,7 +1420,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -1494,7 +1446,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -1520,7 +1472,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -1543,7 +1495,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
       "semantic_fragments": [
@@ -1566,7 +1518,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -1589,7 +1541,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a count limit that two target slots share]",
       "semantic_fragments": [
@@ -1782,47 +1734,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
-        "operation::effecton at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability or a permission for an exiled card]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
-      "blocked_cards": [
-        {
-          "name": "Day of the Dragons",
-          "oracle_id": "c4df259a-cdd4-420a-8e3d-7b69da5c9f6f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ethereal Valkyrie",
-          "oracle_id": "f0f7c3df-52f8-4835-a18f-69e56ffa3432",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Day of the Dragons",
-          "oracle_id": "c4df259a-cdd4-420a-8e3d-7b69da5c9f6f"
-        },
-        {
-          "name": "Ethereal Valkyrie",
-          "oracle_id": "f0f7c3df-52f8-4835-a18f-69e56ffa3432"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:discard"
       ],
       "ability_clauses": [
@@ -1847,6 +1758,37 @@
         {
           "name": "Windfall",
           "oracle_id": "08becc07-28bc-4a2f-a6b0-28a2998d2f50"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile"
+      ],
+      "ability_clauses": [
+        "operation::effecton at abilities[{number}].ability.body.instructions[{number}].operation [engine:an ability or a permission for an exiled card]"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Ethereal Valkyrie",
+          "oracle_id": "f0f7c3df-52f8-4835-a18f-69e56ffa3432",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Ethereal Valkyrie",
+          "oracle_id": "f0f7c3df-52f8-4835-a18f-69e56ffa3432"
         }
       ]
     }

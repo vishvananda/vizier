@@ -8,8 +8,8 @@
   },
   "card_count": 170,
   "status_counts": {
-    "parsed": 166,
-    "unsupported": 4
+    "parsed": 167,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -915,22 +915,9 @@
     {
       "name": "Warrior's Oath",
       "oracle_id": "574044cf-2e2f-4b5c-b4d1-cf05ba814ab2",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Warrior's Stand",
@@ -1302,37 +1289,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Warrior's Oath",
-          "oracle_id": "574044cf-2e2f-4b5c-b4d1-cf05ba814ab2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Warrior's Oath",
-          "oracle_id": "574044cf-2e2f-4b5c-b4d1-cf05ba814ab2"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
       "semantic_fragments": [
         "ability:activated"
@@ -1358,7 +1314,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -1430,25 +1386,19 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]",
-        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:schedule at that step or turn]"
+        "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation.affected [engine:timed rule over a set that no predicate describes]"
       ],
       "likely_primitives": [
         "EffectSpec::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Eunuchs' Intrigues",
           "oracle_id": "e34f8aae-bf55-4bba-9524-c841591bb14b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Warrior's Oath",
-          "oracle_id": "574044cf-2e2f-4b5c-b4d1-cf05ba814ab2",
           "remaining_blocker_count": 0
         }
       ],
@@ -1456,10 +1406,6 @@
         {
           "name": "Eunuchs' Intrigues",
           "oracle_id": "e34f8aae-bf55-4bba-9524-c841591bb14b"
-        },
-        {
-          "name": "Warrior's Oath",
-          "oracle_id": "574044cf-2e2f-4b5c-b4d1-cf05ba814ab2"
         }
       ]
     }

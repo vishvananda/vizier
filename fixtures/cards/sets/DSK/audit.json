@@ -8,8 +8,8 @@
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 238,
-    "unsupported": 38
+    "parsed": 239,
+    "unsupported": 37
   },
   "cards": [
     {
@@ -351,28 +351,9 @@
     {
       "name": "Cynical Loner",
       "oracle_id": "9d5ff568-1c55-4757-94d0-5743ca674bab",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::search at abilities[{number}].ability.body.instructions[{number}].instructions[{number}].operation [engine:optional triggered search for this number]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Daggermaw Megalodon",
@@ -3449,29 +3430,6 @@
     {
       "rank": 35,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Cynical Loner",
-          "oracle_id": "9d5ff568-1c55-4757-94d0-5743ca674bab"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 36,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
         "ability:activated"
@@ -3493,7 +3451,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -3516,7 +3474,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:unchosen objects of this choice]",
       "semantic_fragments": [
@@ -3539,7 +3497,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:repeated exploration]",
       "semantic_fragments": [
@@ -3562,7 +3520,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -3585,30 +3543,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::search at abilities[{number}].ability.body.instructions[{number}].instructions[{number}].operation [engine:optional triggered search for this number]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Cynical Loner",
-          "oracle_id": "9d5ff568-1c55-4757-94d0-5743ca674bab"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 42,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:alternative cost of a cast that a permission allows]",
       "semantic_fragments": [
@@ -3631,7 +3566,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
       "semantic_fragments": [
@@ -3654,7 +3589,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::damagedby at abilities[{number}].body.instructions[{number}].condition.left.countplayers.intersection[{number}] [engine:players that an object damaged, for this instruction]",
       "semantic_fragments": [
@@ -3682,7 +3617,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.actor [engine:game win after an effect]",
       "semantic_fragments": [
@@ -3705,7 +3640,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::zonechange at abilities[{number}] [engine:no stored zone change replacement for this move]",
       "semantic_fragments": [
@@ -3728,7 +3663,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::targetabledespite at abilities[{number}].changes[{number}].rule [engine:targeting permission despite hexproof or shroud]",
       "semantic_fragments": [
@@ -3782,7 +3717,6 @@
         "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:object that no operand of this test names]",
         "objectset::eventgroup at abilities[{number}].body.instructions[{number}].operation.objects [engine:objects of a grouped event]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:looked-at cards that no register holds here]",
-        "objectset::selected at abilities[{number}].ability.body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::transition at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:move arrivals of an instruction that states no receipt]",
         "objectset::unselected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:unchosen objects of this choice]",
@@ -3790,7 +3724,6 @@
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no action that locks a door]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no instruction that unlocks a door]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-        "operation::search at abilities[{number}].ability.body.instructions[{number}].instructions[{number}].operation [engine:optional triggered search for this number]",
         "playerrule::handsize at abilities[{number}].ability.then[{number}].changes[{number}] [engine:no maximum hand size for this player or value]",
         "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change of this keyword action]",
         "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:alternative cost of a cast that a permission allows]",
@@ -3801,9 +3734,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 31,
-      "complete_unlock_count": 27,
-      "score": 30137,
+      "blocked_count": 30,
+      "complete_unlock_count": 26,
+      "score": 29035,
       "blocked_cards": [
         {
           "name": "Central Elevator // Promising Stairs",
@@ -3814,11 +3747,6 @@
           "name": "Come Back Wrong",
           "oracle_id": "2a9783c5-084b-4cd3-b7fa-ae9d7fed51d1",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Cynical Loner",
-          "oracle_id": "9d5ff568-1c55-4757-94d0-5743ca674bab",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Doomsday Excruciator",
@@ -3965,10 +3893,6 @@
         {
           "name": "Central Elevator // Promising Stairs",
           "oracle_id": "927fa223-69a3-4563-80b1-b578f3d031f1"
-        },
-        {
-          "name": "Cynical Loner",
-          "oracle_id": "9d5ff568-1c55-4757-94d0-5743ca674bab"
         },
         {
           "name": "Doomsday Excruciator",

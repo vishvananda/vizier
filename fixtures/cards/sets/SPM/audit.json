@@ -348,7 +348,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1480,21 +1480,16 @@
       "name": "The Spot, Living Portal",
       "oracle_id": "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
+          "ability_clause": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -1945,39 +1940,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "The Spot, Living Portal",
-          "oracle_id": "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "The Spot, Living Portal",
-          "oracle_id": "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a created set that waits for an event]",
       "semantic_fragments": [
         "ability:activated",
@@ -2007,7 +1969,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamage at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:damage from the resolving source after damage from another source]",
       "semantic_fragments": [
@@ -2040,7 +2002,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:counters that another player puts as a payment]",
       "semantic_fragments": [
@@ -2068,7 +2030,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
       "semantic_fragments": [
@@ -2096,7 +2058,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
       "semantic_fragments": [
@@ -2124,9 +2086,9 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2148,6 +2110,34 @@
         {
           "name": "Gwenom, Remorseless",
           "oracle_id": "c48cf135-b280-4e9f-a9d9-225104870741"
+        }
+      ]
+    },
+    {
+      "rank": 16,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "The Spot, Living Portal",
+          "oracle_id": "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "The Spot, Living Portal",
+          "oracle_id": "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a"
         }
       ]
     },
@@ -2515,15 +2505,16 @@
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this duration of a permission]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:alternative cost of a cast that a permission allows]",
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
+        "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
         "program at abilities[{number}] [engine:nested decision]",
         "program at abilities[{number}].ability [engine:another effect beside a copy of an observed spell]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 18,
-      "complete_unlock_count": 17,
-      "score": 18824,
+      "blocked_count": 19,
+      "complete_unlock_count": 18,
+      "score": 19925,
       "blocked_cards": [
         {
           "name": "Arachne, Psionic Weaver",
@@ -2614,6 +2605,11 @@
           "name": "The Soul Stone",
           "oracle_id": "92cfba68-12f6-4f97-9187-0f6a39656a0f",
           "remaining_blocker_count": 0
+        },
+        {
+          "name": "The Spot, Living Portal",
+          "oracle_id": "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a",
+          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2684,6 +2680,10 @@
         {
           "name": "The Soul Stone",
           "oracle_id": "92cfba68-12f6-4f97-9187-0f6a39656a0f"
+        },
+        {
+          "name": "The Spot, Living Portal",
+          "oracle_id": "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a"
         }
       ]
     },
@@ -2752,37 +2752,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "objectset::zone at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "The Spot, Living Portal",
-          "oracle_id": "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "The Spot, Living Portal",
-          "oracle_id": "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "action:tap"
       ],
       "ability_clauses": [
@@ -2811,7 +2780,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -2841,7 +2810,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 228,
-    "unsupported": 26
+    "parsed": 233,
+    "unsupported": 21
   },
   "cards": [
     {
@@ -109,19 +109,9 @@
     {
       "name": "Aurora Champion",
       "oracle_id": "a4499cf9-04a0-45c5-9c73-19f8e7e95da6",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::sameteam at abilities[{number}].intervening_if.players.matching [engine:no teams]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Azra Bladeseeker",
@@ -326,19 +316,9 @@
     {
       "name": "Bull-Rush Bruiser",
       "oracle_id": "d5a7412a-2258-4d3e-9e0f-a150cc69081e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::sameteam at abilities[{number}].intervening_if.players.matching [engine:no teams]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Call to Heel",
@@ -1527,19 +1507,9 @@
     {
       "name": "Regna, the Redeemer",
       "oracle_id": "0e14f59f-021a-4ad3-a26b-8f79e680c426",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::sameteam at abilities[{number}].intervening_if.players.matching [engine:no teams]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Relentless Hunter",
@@ -1697,19 +1667,9 @@
     {
       "name": "Sickle Dancer",
       "oracle_id": "836bfcad-014a-40cc-ab79-906fcab723a0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::sameteam at abilities[{number}].intervening_if.players.matching [engine:no teams]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Silverchase Fox",
@@ -2075,19 +2035,9 @@
     {
       "name": "Vigor",
       "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Virtus the Veiled",
@@ -2245,58 +2195,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::sameteam at abilities[{number}].intervening_if.players.matching [engine:no teams]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 4,
-      "complete_unlock_count": 4,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 4395,
-      "blocked_cards": [
-        {
-          "name": "Aurora Champion",
-          "oracle_id": "a4499cf9-04a0-45c5-9c73-19f8e7e95da6"
-        },
-        {
-          "name": "Bull-Rush Bruiser",
-          "oracle_id": "d5a7412a-2258-4d3e-9e0f-a150cc69081e"
-        },
-        {
-          "name": "Regna, the Redeemer",
-          "oracle_id": "0e14f59f-021a-4ad3-a26b-8f79e680c426"
-        },
-        {
-          "name": "Sickle Dancer",
-          "oracle_id": "836bfcad-014a-40cc-ab79-906fcab723a0"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Aurora Champion",
-          "oracle_id": "a4499cf9-04a0-45c5-9c73-19f8e7e95da6"
-        },
-        {
-          "name": "Bull-Rush Bruiser",
-          "oracle_id": "d5a7412a-2258-4d3e-9e0f-a150cc69081e"
-        },
-        {
-          "name": "Regna, the Redeemer",
-          "oracle_id": "0e14f59f-021a-4ad3-a26b-8f79e680c426"
-        },
-        {
-          "name": "Sickle Dancer",
-          "oracle_id": "836bfcad-014a-40cc-ab79-906fcab723a0"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice outside the resolution of a stack object]",
       "semantic_fragments": [
         "ability:activated",
@@ -2334,7 +2232,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem ability activation trigger]",
       "semantic_fragments": [
@@ -2362,7 +2260,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::asof at abilities[{number}].body.instructions[{number}].operation.amount.add[{number}] [engine:number at an earlier moment]",
       "semantic_fragments": [
@@ -2390,7 +2288,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countplayers at abilities[{number}].body.instructions[{number}].operation [engine:search limit the pending search cannot replay]",
       "semantic_fragments": [
@@ -2418,7 +2316,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.spells [engine:no waiting change reads this description of a spell]",
       "semantic_fragments": [
@@ -2446,35 +2344,7 @@
       ]
     },
     {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Vigor",
-          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Vigor",
-          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
-        }
-      ]
-    },
-    {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.event.sources [engine:object that no operand of this test names]",
       "semantic_fragments": [
@@ -2502,7 +2372,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the creation source of this token]",
       "semantic_fragments": [
@@ -2530,7 +2400,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].intervening_if.left.countobjects [engine:damage participants that no receipt holds]",
       "semantic_fragments": [
@@ -2563,7 +2433,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::players at abilities[{number}].changes[{number}].grantkeyword.protection [engine:protection from a player]",
       "semantic_fragments": [
@@ -2591,7 +2461,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of losing the game]",
       "semantic_fragments": [
@@ -2619,7 +2489,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::attackdrags at abilities[{number}].changes[{number}].rule [engine:attack requirement that another attacker creates]",
       "semantic_fragments": [
@@ -2650,7 +2520,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -2692,7 +2562,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].players.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -2730,7 +2600,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.players.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -2760,7 +2630,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
       "semantic_fragments": [
@@ -2787,7 +2657,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:history total inside a player loop]",
       "semantic_fragments": [
@@ -2810,7 +2680,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:discard of the hands of a selected set of players]",
       "semantic_fragments": [
@@ -2838,7 +2708,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::wasattachedto at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:attachments that a departed object had]",
       "semantic_fragments": [
@@ -2861,7 +2731,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.second [engine:object that granted the ability]",
       "semantic_fragments": [
@@ -2884,7 +2754,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].body.instructions[{number}].operation.players.matching.left.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2907,7 +2777,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attacheach at abilities[{number}].body.instructions[{number}].operation.action [engine:choice of the attachment host]",
       "semantic_fragments": [
@@ -2930,7 +2800,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:an offer to a selected set of players]",
       "semantic_fragments": [
@@ -2953,7 +2823,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -2976,7 +2846,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2999,7 +2869,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -3022,7 +2892,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
       "semantic_fragments": [
@@ -3056,7 +2926,6 @@
       ],
       "ability_clauses": [
         "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem ability activation trigger]",
-        "condition::sameteam at abilities[{number}].intervening_if.players.matching [engine:no teams]",
         "expr::asof at abilities[{number}].body.instructions[{number}].operation.amount.add[{number}] [engine:number at an earlier moment]",
         "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
         "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
@@ -3064,7 +2933,6 @@
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:history total inside a player loop]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.spells [engine:no waiting change reads this description of a spell]",
         "objectfilter::wasattachedto at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:attachments that a departed object had]",
-        "objectref::eventsubject at abilities[{number}].body.body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event at its observer]",
         "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.second [engine:object that granted the ability]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.event.sources [engine:object that no operand of this test names]",
         "objectref::source at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the creation source of this token]",
@@ -3078,18 +2946,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 20,
-      "complete_unlock_count": 16,
-      "score": 18020,
+      "blocked_count": 15,
+      "complete_unlock_count": 11,
+      "score": 12518,
       "blocked_cards": [
         {
           "name": "Arcane Artisan",
           "oracle_id": "7dbf5f59-1246-4156-bb21-090cfddd9111",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Aurora Champion",
-          "oracle_id": "a4499cf9-04a0-45c5-9c73-19f8e7e95da6",
           "remaining_blocker_count": 0
         },
         {
@@ -3106,11 +2969,6 @@
           "name": "Brightling",
           "oracle_id": "909ff4a8-8bdd-4478-bd43-ce5175a02d68",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Bull-Rush Bruiser",
-          "oracle_id": "d5a7412a-2258-4d3e-9e0f-a150cc69081e",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Cheering Fanatic",
@@ -3138,11 +2996,6 @@
           "remaining_blocker_count": 2
         },
         {
-          "name": "Regna, the Redeemer",
-          "oracle_id": "0e14f59f-021a-4ad3-a26b-8f79e680c426",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Rowan Kenrith",
           "oracle_id": "e191976c-6ab1-4a23-aeb8-8a88bd4bd203",
           "remaining_blocker_count": 0
@@ -3153,11 +3006,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Sickle Dancer",
-          "oracle_id": "836bfcad-014a-40cc-ab79-906fcab723a0",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Stunning Reversal",
           "oracle_id": "3db00947-d568-45d7-82cd-b54b4fcb1312",
           "remaining_blocker_count": 0
@@ -3165,11 +3013,6 @@
         {
           "name": "True-Name Nemesis",
           "oracle_id": "112322ad-8f66-4cd4-98a1-f425d61a69ce",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Vigor",
-          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5",
           "remaining_blocker_count": 0
         },
         {
@@ -3189,20 +3032,12 @@
           "oracle_id": "7dbf5f59-1246-4156-bb21-090cfddd9111"
         },
         {
-          "name": "Aurora Champion",
-          "oracle_id": "a4499cf9-04a0-45c5-9c73-19f8e7e95da6"
-        },
-        {
           "name": "Azra Bladeseeker",
           "oracle_id": "ac4d065e-7eb6-4224-8a7c-e57f2c1a2733"
         },
         {
           "name": "Azra Oddsmaker",
           "oracle_id": "457470db-e664-4ca3-84ec-6cec2d4ae906"
-        },
-        {
-          "name": "Bull-Rush Bruiser",
-          "oracle_id": "d5a7412a-2258-4d3e-9e0f-a150cc69081e"
         },
         {
           "name": "Cheering Fanatic",
@@ -3221,10 +3056,6 @@
           "oracle_id": "a3055ae8-990d-495a-9cb5-971407990cfa"
         },
         {
-          "name": "Regna, the Redeemer",
-          "oracle_id": "0e14f59f-021a-4ad3-a26b-8f79e680c426"
-        },
-        {
           "name": "Rowan Kenrith",
           "oracle_id": "e191976c-6ab1-4a23-aeb8-8a88bd4bd203"
         },
@@ -3233,20 +3064,12 @@
           "oracle_id": "49b86b51-e1ef-4e27-84d2-66166481e0a5"
         },
         {
-          "name": "Sickle Dancer",
-          "oracle_id": "836bfcad-014a-40cc-ab79-906fcab723a0"
-        },
-        {
           "name": "Stunning Reversal",
           "oracle_id": "3db00947-d568-45d7-82cd-b54b4fcb1312"
         },
         {
           "name": "True-Name Nemesis",
           "oracle_id": "112322ad-8f66-4cd4-98a1-f425d61a69ce"
-        },
-        {
-          "name": "Vigor",
-          "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5"
         }
       ]
     },

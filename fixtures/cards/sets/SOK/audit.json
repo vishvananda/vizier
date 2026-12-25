@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 151,
-    "unsupported": 14
+    "parsed": 152,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -509,19 +509,9 @@
     {
       "name": "Ideas Unbound",
       "oracle_id": "6b4d34bc-fa64-4c42-90e0-190671a5b988",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Iizuka the Ruthless",
@@ -1035,7 +1025,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:this action on a union of sets]",
+          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects.union[{number}].objects [engine:cards of a move read after another card moved]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1484,7 +1474,7 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:this action on a union of sets]",
+      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects.union[{number}].objects [engine:cards of a move read after another card moved]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1540,34 +1530,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ideas Unbound",
-          "oracle_id": "6b4d34bc-fa64-4c42-90e0-190671a5b988"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ideas Unbound",
-          "oracle_id": "6b4d34bc-fa64-4c42-90e0-190671a5b988"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::attachonlyto at abilities[{number}].changes[{number}].rule [engine:attach restriction over described permanents]",
       "semantic_fragments": [
         "ability:activated"
@@ -1594,7 +1556,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::playeraction at abilities[{number}].cost.parts[{number}] [engine:a cost part that a player performs]",
       "semantic_fragments": [
@@ -1617,7 +1579,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.amount [engine:number that a player chose]",
       "semantic_fragments": [
@@ -1640,7 +1602,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.keep.choose [engine:number that a player chose]",
       "semantic_fragments": [
@@ -1666,7 +1628,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:bidding game]",
       "semantic_fragments": [
@@ -1689,7 +1651,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:color distribution of a computed amount]",
       "semantic_fragments": [
@@ -1712,7 +1674,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.objects [engine:mana tap observer that tests its land with a predicate]",
       "semantic_fragments": [
@@ -1740,7 +1702,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:no round of bids]",
       "semantic_fragments": [
@@ -1763,7 +1725,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -1789,7 +1751,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:return of the source card at a step with these operands]",
       "semantic_fragments": [
@@ -1819,7 +1781,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger watched object]",
       "semantic_fragments": [
@@ -1845,7 +1807,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -1880,18 +1842,17 @@
         "expr::game at abilities[{number}].body.instructions[{number}].operation.amount [engine:bidding game]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:color distribution of a computed amount]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:entry face by a resolving move]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:this action on a union of sets]",
+        "objectset::transition at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects.union[{number}].objects [engine:cards of a move read after another card moved]",
         "operation::bid at abilities[{number}].body.instructions[{number}].operation [engine:no round of bids]",
         "playerref::extreme at abilities[{number}].body.instructions[{number}].operation.changes [engine:selector of the one player with the most of a number]",
         "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
         "rulechange::attachonlyto at abilities[{number}].changes[{number}].rule [engine:attach restriction over described permanents]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 6,
-      "score": 6811,
+      "blocked_count": 7,
+      "complete_unlock_count": 5,
+      "score": 5710,
       "blocked_cards": [
         {
           "name": "Choice of Damnations",
@@ -1901,11 +1862,6 @@
         {
           "name": "Homura, Human Ascendant // Homura's Essence",
           "oracle_id": "fa023c32-2cec-416c-90b7-07b7a19c82d4",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ideas Unbound",
-          "oracle_id": "6b4d34bc-fa64-4c42-90e0-190671a5b988",
           "remaining_blocker_count": 0
         },
         {
@@ -1938,10 +1894,6 @@
         {
           "name": "Homura, Human Ascendant // Homura's Essence",
           "oracle_id": "fa023c32-2cec-416c-90b7-07b7a19c82d4"
-        },
-        {
-          "name": "Ideas Unbound",
-          "oracle_id": "6b4d34bc-fa64-4c42-90e0-190671a5b988"
         },
         {
           "name": "O-Naginata",

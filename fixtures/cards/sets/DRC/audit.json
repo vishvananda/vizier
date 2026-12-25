@@ -110,16 +110,19 @@
       "name": "Arcane Denial",
       "oracle_id": "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
+          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:second linked payload]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "action:create-token"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "EffectSpec::CreateToken"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -1426,6 +1429,37 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:second linked payload]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Arcane Denial",
+          "oracle_id": "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Arcane Denial",
+          "oracle_id": "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:copying the counters of other than one object]",
       "semantic_fragments": [
         "ability:activated"
@@ -1452,7 +1486,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -1480,7 +1514,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment inside another payment decision]",
       "semantic_fragments": [
@@ -1508,7 +1542,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation [engine:staged reflexive trigger]",
       "semantic_fragments": [
@@ -1532,34 +1566,6 @@
         {
           "name": "Saheeli, Radiant Creator",
           "oracle_id": "20f602b3-814f-406c-b7eb-2d1fc98f8cf1"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Arcane Denial",
-          "oracle_id": "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Arcane Denial",
-          "oracle_id": "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37"
         }
       ]
     },
@@ -1606,23 +1612,17 @@
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment inside another payment decision]",
         "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation [engine:staged reflexive trigger]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
         "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:component of an offered cost other than mana]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 9,
-      "score": 9909,
+      "blocked_count": 8,
+      "complete_unlock_count": 8,
+      "score": 8808,
       "blocked_cards": [
         {
           "name": "Aetheric Amplifier",
           "oracle_id": "295cd8e1-0830-46c1-9957-556afd4bcee6",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Arcane Denial",
-          "oracle_id": "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37",
           "remaining_blocker_count": 0
         },
         {
@@ -1667,10 +1667,6 @@
           "oracle_id": "295cd8e1-0830-46c1-9957-556afd4bcee6"
         },
         {
-          "name": "Arcane Denial",
-          "oracle_id": "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37"
-        },
-        {
           "name": "Chaos Warp",
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8"
         },
@@ -1704,6 +1700,36 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:second linked payload]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Arcane Denial",
+          "oracle_id": "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Arcane Denial",
+          "oracle_id": "ab1cc360-b9de-48d9-9983-4dfe4a7d2a37"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
         "action:discard"
       ],
       "ability_clauses": [
@@ -1732,7 +1758,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "proposal:tap-state"

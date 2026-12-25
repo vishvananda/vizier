@@ -602,17 +602,8 @@
       "name": "Daredevil, Man Without Fear",
       "oracle_id": "88aadf60-91f9-4932-a2bc-63365a139d36",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
@@ -1282,7 +1273,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::player at abilities[{number}].event.events[{number}] [engine:player targeting event observer]",
+          "ability_clause": "objectfilter::allof at abilities[{number}].event.events[{number}] [engine:kind or source of the targeting ability]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -3126,6 +3117,39 @@
     {
       "rank": 21,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile",
+        "proposal:zone-move"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Daredevil, Man Without Fear",
+          "oracle_id": "88aadf60-91f9-4932-a2bc-63365a139d36"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Daredevil, Man Without Fear",
+          "oracle_id": "88aadf60-91f9-4932-a2bc-63365a139d36"
+        }
+      ]
+    },
+    {
+      "rank": 22,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
       "semantic_fragments": [
         "ability:activated"
@@ -3152,7 +3176,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:another effect beside a copy of an observed spell]",
       "semantic_fragments": [
@@ -3180,7 +3204,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}] [engine:no replacement of conniving]",
       "semantic_fragments": [
@@ -3208,7 +3232,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].ability.ability.body.instructions[{number}].condition.filter.inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
@@ -3236,7 +3260,7 @@
       ]
     },
     {
-      "rank": 25,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "announcement at abilities[{number}] [engine:a program or target shared by the modes]",
       "semantic_fragments": [
@@ -3257,29 +3281,6 @@
         {
           "name": "Call Damage Control",
           "oracle_id": "49a32f34-01a9-4f25-bf38-b4d46ca67b2d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Daredevil, Man Without Fear",
-          "oracle_id": "88aadf60-91f9-4932-a2bc-63365a139d36"
         }
       ],
       "unlocked_cards": []
@@ -3359,32 +3360,6 @@
     {
       "rank": 30,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::player at abilities[{number}].event.events[{number}] [engine:player targeting event observer]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Loki, God of Mischief",
-          "oracle_id": "c112852f-61d5-4b94-b864-c7d0b5333b29"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelltargeting at abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
       "semantic_fragments": [
         "ability:activated",
@@ -3409,7 +3384,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::performed at abilities[{number}].ability.body.instructions[{number}].operation.maximum [engine:no record of the performed amount of this instruction]",
       "semantic_fragments": [
@@ -3432,7 +3407,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:modes that share one program]",
       "semantic_fragments": [
@@ -3455,7 +3430,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
       "semantic_fragments": [
@@ -3476,6 +3451,32 @@
         {
           "name": "Powerful Broker",
           "oracle_id": "2b3d76e7-faaa-4e6f-9e21-a88dd719247e"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 34,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::allof at abilities[{number}].event.events[{number}] [engine:kind or source of the targeting ability]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Loki, God of Mischief",
+          "oracle_id": "c112852f-61d5-4b94-b864-c7d0b5333b29"
         }
       ],
       "unlocked_cards": []
@@ -3843,34 +3844,6 @@
     {
       "rank": 50,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Daredevil, Man Without Fear",
-          "oracle_id": "88aadf60-91f9-4932-a2bc-63365a139d36"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 51,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].ability.announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
         "ability:activated",
@@ -3904,7 +3877,6 @@
       "ability_clauses": [
         "change::spellcost at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.changes[{number}] [engine:alternative cost of the next spell]",
         "condition::compare at abilities[{number}].condition [engine:no live count of counters put this turn]",
-        "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
         "condition::objectmatches at abilities[{number}].limits.modifiers.condition [engine:object that a condition of an event does not supply]",
         "cost at abilities[{number}].keyword.keyword.ward [engine:a choice between cost parts in one payment]",
         "cost at abilities[{number}].keyword.keyword.ward [engine:a cost part that gives the payer counters]",
@@ -3940,9 +3912,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 28,
+      "blocked_count": 27,
       "complete_unlock_count": 24,
-      "score": 26835,
+      "score": 26734,
       "blocked_cards": [
         {
           "name": "Avengers Disassembled",
@@ -3983,11 +3955,6 @@
           "name": "Cosmic Cube",
           "oracle_id": "0866a630-d962-4aa9-a15f-08b2947540ef",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Daredevil, Man Without Fear",
-          "oracle_id": "88aadf60-91f9-4932-a2bc-63365a139d36",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Death to Our Enemies",
@@ -4193,9 +4160,9 @@
       "ability_clauses": [
         "announcement at abilities[{number}] [engine:a program or target shared by the modes]",
         "eventspec::becomestarget at abilities[{number}].event.events[{number}].by [engine:kind or source of the targeting ability]",
-        "eventspec::player at abilities[{number}].event.events[{number}] [engine:player targeting event observer]",
         "eventspec::spelltargeting at abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
         "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
+        "objectfilter::allof at abilities[{number}].event.events[{number}] [engine:kind or source of the targeting ability]",
         "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation [engine:connive of an optional target or of each target of a group]",
         "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
         "operation::retarget at abilities[{number}].body.instructions[{number}] [engine:new targets for this stack object]",
@@ -4362,8 +4329,8 @@
       ],
       "provisional_route": "A",
       "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 202,
+      "complete_unlock_count": 1,
+      "score": 1202,
       "blocked_cards": [
         {
           "name": "Cloak and Dagger, Entwined",
@@ -4373,10 +4340,15 @@
         {
           "name": "Daredevil, Man Without Fear",
           "oracle_id": "88aadf60-91f9-4932-a2bc-63365a139d36",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         }
       ],
-      "unlocked_cards": []
+      "unlocked_cards": [
+        {
+          "name": "Daredevil, Man Without Fear",
+          "oracle_id": "88aadf60-91f9-4932-a2bc-63365a139d36"
+        }
+      ]
     },
     {
       "rank": 6,

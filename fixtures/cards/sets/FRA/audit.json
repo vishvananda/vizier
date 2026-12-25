@@ -8,8 +8,8 @@
   },
   "card_count": 285,
   "status_counts": {
-    "parsed": 247,
-    "unsupported": 38
+    "parsed": 254,
+    "unsupported": 31
   },
   "cards": [
     {
@@ -22,46 +22,9 @@
     {
       "name": "Aerid Konstrari",
       "oracle_id": "172a8f58-c420-4497-b962-c5853f923667",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::activated at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "subtype::heartwood at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Afterthought Sentry",
@@ -681,37 +644,9 @@
     {
       "name": "Fblthp, Knows the Way",
       "oracle_id": "48b891b6-3175-4864-bb98-af131098c557",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Ferocity of the Hunt",
@@ -990,28 +925,9 @@
     {
       "name": "Heartwood Crafter // Soul Tether",
       "oracle_id": "c8b3a070-408e-4a8f-8597-6476eeec0a5f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hexhaven Battalion",
@@ -1037,28 +953,9 @@
     {
       "name": "Hungering Puppetbeast",
       "oracle_id": "690ae865-87bd-46b2-8e65-c53bd80c1a18",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hunter's Axe",
@@ -1241,28 +1138,9 @@
     {
       "name": "Konstrari Improviser // Soul Tether",
       "oracle_id": "bad2e3b2-ad47-4e17-b35e-0fcc13e82937",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Koth of the Homestead",
@@ -2037,28 +1915,9 @@
     {
       "name": "Tenured Tethermage",
       "oracle_id": "571cb06d-55b5-46e4-9678-1f74aca73068",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Terminal Criticism",
@@ -2524,28 +2383,9 @@
     {
       "name": "Woodwork Prodigy // Soul Tether",
       "oracle_id": "f3ed157f-a09b-405f-aec4-0e7a81d80fc8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wrath of the Bloodmane",
@@ -3211,84 +3051,6 @@
     {
       "rank": 21,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 495,
-      "blocked_cards": [
-        {
-          "name": "Aerid Konstrari",
-          "oracle_id": "172a8f58-c420-4497-b962-c5853f923667"
-        },
-        {
-          "name": "Heartwood Crafter // Soul Tether",
-          "oracle_id": "c8b3a070-408e-4a8f-8597-6476eeec0a5f"
-        },
-        {
-          "name": "Hungering Puppetbeast",
-          "oracle_id": "690ae865-87bd-46b2-8e65-c53bd80c1a18"
-        },
-        {
-          "name": "Konstrari Improviser // Soul Tether",
-          "oracle_id": "bad2e3b2-ad47-4e17-b35e-0fcc13e82937"
-        },
-        {
-          "name": "Woodwork Prodigy // Soul Tether",
-          "oracle_id": "f3ed157f-a09b-405f-aec4-0e7a81d80fc8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 495,
-      "blocked_cards": [
-        {
-          "name": "Aerid Konstrari",
-          "oracle_id": "172a8f58-c420-4497-b962-c5853f923667"
-        },
-        {
-          "name": "Heartwood Crafter // Soul Tether",
-          "oracle_id": "c8b3a070-408e-4a8f-8597-6476eeec0a5f"
-        },
-        {
-          "name": "Hungering Puppetbeast",
-          "oracle_id": "690ae865-87bd-46b2-8e65-c53bd80c1a18"
-        },
-        {
-          "name": "Konstrari Improviser // Soul Tether",
-          "oracle_id": "bad2e3b2-ad47-4e17-b35e-0fcc13e82937"
-        },
-        {
-          "name": "Woodwork Prodigy // Soul Tether",
-          "oracle_id": "f3ed157f-a09b-405f-aec4-0e7a81d80fc8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].event.defenders [engine:operand that a condition program does not take]",
       "semantic_fragments": [
         "ability:activated"
@@ -3314,80 +3076,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Enlightened Confidant",
-          "oracle_id": "a139eb7f-3853-490c-a839-35d0e5aed7b5"
-        },
-        {
-          "name": "Fblthp, Knows the Way",
-          "oracle_id": "48b891b6-3175-4864-bb98-af131098c557"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tenured Tethermage",
-          "oracle_id": "571cb06d-55b5-46e4-9678-1f74aca73068"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::activated at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Aerid Konstrari",
-          "oracle_id": "172a8f58-c420-4497-b962-c5853f923667"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}] [engine:limit on loyalty abilities]",
       "semantic_fragments": [
@@ -3410,7 +3099,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].ability.ability.limits [engine:activation condition of this form]",
       "semantic_fragments": [
@@ -3433,7 +3122,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::movedtoownerslibrary at abilities[{number}].body.instructions[{number}].condition [engine:record of the cards put into a library]",
       "semantic_fragments": [
@@ -3456,7 +3145,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::untilcast at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
       "semantic_fragments": [
@@ -3479,7 +3168,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::anyof at abilities[{number}].event [engine:the activating player beside other events]",
       "semantic_fragments": [
@@ -3502,7 +3191,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].ability.intervening_if.left [engine:history of a window other than this turn]",
       "semantic_fragments": [
@@ -3525,7 +3214,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].body.instructions[{number}].operation.objects.filter.test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -3548,7 +3237,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].event.spells [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -3571,7 +3260,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -3594,7 +3283,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -3617,7 +3306,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.one [engine:the object of this event in this frame]",
       "semantic_fragments": [
@@ -3640,7 +3329,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone [engine:the source as an object in this frame]",
       "semantic_fragments": [
@@ -3663,7 +3352,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -3686,7 +3375,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::observed at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
       "semantic_fragments": [
@@ -3712,7 +3401,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::outsidethegame at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:cards outside the game]",
       "semantic_fragments": [
@@ -3735,7 +3424,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3758,7 +3447,30 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 38,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Enlightened Confidant",
+          "oracle_id": "a139eb7f-3853-490c-a839-35d0e5aed7b5"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
       "semantic_fragments": [
@@ -3784,7 +3496,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
       "semantic_fragments": [
@@ -3810,7 +3522,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -3833,30 +3545,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fblthp, Knows the Way",
-          "oracle_id": "48b891b6-3175-4864-bb98-af131098c557"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 47,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3879,7 +3568,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3902,7 +3591,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].ability.ability.limits.condition.left.event [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -3923,75 +3612,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 50,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Fblthp, Knows the Way",
-          "oracle_id": "48b891b6-3175-4864-bb98-af131098c557"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 51,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tenured Tethermage",
-          "oracle_id": "571cb06d-55b5-46e4-9678-1f74aca73068"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 52,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "subtype::heartwood at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Aerid Konstrari",
-          "oracle_id": "172a8f58-c420-4497-b962-c5853f923667"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -4001,9 +3621,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
-        "ability::activated at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
-        "ability::activated at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.abilities[{number}] [engine:token ability text that no quotation, keyword or rule of the token gives]",
         "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
         "activationlimits at abilities[{number}] [engine:limit on loyalty abilities]",
         "activationlimits at abilities[{number}].ability.ability.limits [engine:activation condition of this form]",
@@ -4033,30 +3650,20 @@
         "operand::term at abilities[{number}].ability.body.instructions[{number}].body [engine:offer of a card group with its own limit]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-        "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
         "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
         "playerrule::playpermission at abilities[{number}].ability.then[{number}].changes[{number}] [engine:permission for this set of cards]",
         "playerset::opponentsof at abilities[{number}].ability.ability.limits.condition.left.event [engine:several players for this instruction]",
         "playerset::opponentsof at abilities[{number}].condition.left.event [engine:several players for this instruction]",
         "rulechange::legendruleexempt at abilities[{number}].body.instructions[{number}].operation.changes [engine:legend rule exemption]",
-        "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:planeswalker that stays with zero loyalty]",
-        "selectionconstraint::differentnames at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
-        "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
-        "subtype::heartwood at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]",
-        "subtype::heartwood at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.subtypes[{number}] [engine:subtype name that the rules snapshot does not list]"
+        "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:planeswalker that stays with zero loyalty]"
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 33,
-      "complete_unlock_count": 31,
-      "score": 34344,
+      "blocked_count": 26,
+      "complete_unlock_count": 24,
+      "score": 26636,
       "blocked_cards": [
-        {
-          "name": "Aerid Konstrari",
-          "oracle_id": "172a8f58-c420-4497-b962-c5853f923667",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Clash of Elements",
           "oracle_id": "78304a06-4c9a-4cdf-b67f-067d88762381",
@@ -4093,11 +3700,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Fblthp, Knows the Way",
-          "oracle_id": "48b891b6-3175-4864-bb98-af131098c557",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Garruk, Veiled Butcher",
           "oracle_id": "4a6972fe-348a-4a19-a1d0-bdf8f1f9c792",
           "remaining_blocker_count": 0
@@ -4118,16 +3720,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Heartwood Crafter // Soul Tether",
-          "oracle_id": "c8b3a070-408e-4a8f-8597-6476eeec0a5f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Hungering Puppetbeast",
-          "oracle_id": "690ae865-87bd-46b2-8e65-c53bd80c1a18",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Jace, Reality Sculptor",
           "oracle_id": "bf0e9e00-fba5-448a-9052-ae730aea4bf8",
           "remaining_blocker_count": 0
@@ -4135,11 +3727,6 @@
         {
           "name": "Jiang Yanggu, Alone",
           "oracle_id": "fa8b3557-b35a-4a68-ab85-cf09683f3bc5",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Konstrari Improviser // Soul Tether",
-          "oracle_id": "bad2e3b2-ad47-4e17-b35e-0fcc13e82937",
           "remaining_blocker_count": 0
         },
         {
@@ -4178,11 +3765,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Tenured Tethermage",
-          "oracle_id": "571cb06d-55b5-46e4-9678-1f74aca73068",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Theorist's Sanctum",
           "oracle_id": "37513bd8-7303-4ac6-a7a7-224184faf758",
           "remaining_blocker_count": 0
@@ -4208,21 +3790,12 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Woodwork Prodigy // Soul Tether",
-          "oracle_id": "f3ed157f-a09b-405f-aec4-0e7a81d80fc8",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Yuriko, Blade of the Mighty",
           "oracle_id": "f89b0143-4b19-4ab1-a96b-356b21e435ef",
           "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Aerid Konstrari",
-          "oracle_id": "172a8f58-c420-4497-b962-c5853f923667"
-        },
         {
           "name": "Codie, Ravenous Codex",
           "oracle_id": "a17e414c-8de0-47fd-bcbc-540c7fec7642"
@@ -4244,10 +3817,6 @@
           "oracle_id": "17e7212e-69d8-4014-af98-447baed2cae7"
         },
         {
-          "name": "Fblthp, Knows the Way",
-          "oracle_id": "48b891b6-3175-4864-bb98-af131098c557"
-        },
-        {
           "name": "Garruk, Veiled Butcher",
           "oracle_id": "4a6972fe-348a-4a19-a1d0-bdf8f1f9c792"
         },
@@ -4264,24 +3833,12 @@
           "oracle_id": "dc0a51d4-5b7e-4987-b1fe-349fd118a625"
         },
         {
-          "name": "Heartwood Crafter // Soul Tether",
-          "oracle_id": "c8b3a070-408e-4a8f-8597-6476eeec0a5f"
-        },
-        {
-          "name": "Hungering Puppetbeast",
-          "oracle_id": "690ae865-87bd-46b2-8e65-c53bd80c1a18"
-        },
-        {
           "name": "Jace, Reality Sculptor",
           "oracle_id": "bf0e9e00-fba5-448a-9052-ae730aea4bf8"
         },
         {
           "name": "Jiang Yanggu, Alone",
           "oracle_id": "fa8b3557-b35a-4a68-ab85-cf09683f3bc5"
-        },
-        {
-          "name": "Konstrari Improviser // Soul Tether",
-          "oracle_id": "bad2e3b2-ad47-4e17-b35e-0fcc13e82937"
         },
         {
           "name": "Null Summoner",
@@ -4312,10 +3869,6 @@
           "oracle_id": "c92c7744-0c92-4a36-9ada-4ffca812009e"
         },
         {
-          "name": "Tenured Tethermage",
-          "oracle_id": "571cb06d-55b5-46e4-9678-1f74aca73068"
-        },
-        {
           "name": "Theorist's Sanctum",
           "oracle_id": "37513bd8-7303-4ac6-a7a7-224184faf758"
         },
@@ -4334,10 +3887,6 @@
         {
           "name": "Whiplash Wordsmith // Vicious Verse",
           "oracle_id": "e1ffb884-a89e-4e2a-9beb-8bd5838b6a94"
-        },
-        {
-          "name": "Woodwork Prodigy // Soul Tether",
-          "oracle_id": "f3ed157f-a09b-405f-aec4-0e7a81d80fc8"
         },
         {
           "name": "Yuriko, Blade of the Mighty",

@@ -8,8 +8,8 @@
   },
   "card_count": 266,
   "status_counts": {
-    "parsed": 235,
-    "unsupported": 31
+    "parsed": 237,
+    "unsupported": 29
   },
   "cards": [
     {
@@ -64,33 +64,9 @@
     {
       "name": "Arcane Bombardment",
       "oracle_id": "1e36a42f-58e2-49bc-8c14-7f75e1d8ef98",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::copies at abilities[{number}].body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:exile record read after an instruction of the same resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Attended Socialite",
@@ -326,24 +302,9 @@
     {
       "name": "Cemetery Tampering",
       "oracle_id": "9babcd0a-531f-417d-905e-b916a87112bb",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:exile record read after an instruction of the same resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Ceremonial Groundbreaker",
@@ -2664,39 +2625,6 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:exile record read after an instruction of the same resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Cemetery Tampering",
-          "oracle_id": "9babcd0a-531f-417d-905e-b916a87112bb"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Cemetery Tampering",
-          "oracle_id": "9babcd0a-531f-417d-905e-b916a87112bb"
-        }
-      ]
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
       "semantic_fragments": [
         "ability:activated"
@@ -2723,7 +2651,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:distributing copied counters of each kind]",
       "semantic_fragments": [
@@ -2751,7 +2679,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:a permanent rule for a counted window]",
       "semantic_fragments": [
@@ -2779,7 +2707,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a choice between these payments]",
       "semantic_fragments": [
@@ -2807,7 +2735,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withreflexive at abilities[{number}].body.instructions[{number}].operation [engine:regeneration trigger with these operands]",
       "semantic_fragments": [
@@ -2835,7 +2763,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of a draw with this body or these players]",
       "semantic_fragments": [
@@ -2868,7 +2796,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::tokens at abilities[{number}].event [engine:no replacement of token creation]",
       "semantic_fragments": [
@@ -2896,7 +2824,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].condition.filter.inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
@@ -2924,7 +2852,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::untilcast at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that a later event ends]",
       "semantic_fragments": [
@@ -2963,7 +2891,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3002,7 +2930,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::conditional at abilities[{number}] [engine:conditional attached blocking restriction]",
       "semantic_fragments": [
@@ -3025,7 +2953,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::gainabilitiesof at abilities[{number}].changes[{number}] [engine:keywords that another object decides]",
       "semantic_fragments": [
@@ -3048,7 +2976,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from the triggering event]",
       "semantic_fragments": [
@@ -3074,7 +3002,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::optional at abilities[{number}].body.instructions[{number}] [engine:no optional entry change but a plain copy]",
       "semantic_fragments": [
@@ -3097,7 +3025,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:counters on a moved set in exile]",
       "semantic_fragments": [
@@ -3129,7 +3057,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:connive of a permanent without a last known controller here]",
       "semantic_fragments": [
@@ -3152,30 +3080,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::copies at abilities[{number}].body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Arcane Bombardment",
-          "oracle_id": "1e36a42f-58e2-49bc-8c14-7f75e1d8ef98"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].affected.objects [engine:contribution to a referenced object]",
       "semantic_fragments": [
@@ -3198,7 +3103,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
       "semantic_fragments": [
@@ -3224,35 +3129,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:exile record read after an instruction of the same resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Arcane Bombardment",
-          "oracle_id": "1e36a42f-58e2-49bc-8c14-7f75e1d8ef98"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 33,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
       "semantic_fragments": [
@@ -3275,7 +3152,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].changes[{number}] [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3298,7 +3175,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:one target of each class]",
       "semantic_fragments": [
@@ -3344,7 +3221,6 @@
         "instruction::optional at abilities[{number}].body.instructions[{number}] [engine:no optional entry change but a plain copy]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:record of an earlier object]",
         "objectref::source at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:connive of a permanent without a last known controller here]",
-        "objectset::copies at abilities[{number}].body.instructions[{number}].operation.cards [engine:copies of cards outside the offer that casts them]",
         "objectset::one at abilities[{number}].affected.objects [engine:contribution to a referenced object]",
         "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
         "operation::duplicatecounters at abilities[{number}].body.instructions[{number}].operation [engine:distributing copied counters of each kind]",
@@ -3359,15 +3235,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 25,
+      "blocked_count": 24,
       "complete_unlock_count": 22,
-      "score": 24525,
+      "score": 24424,
       "blocked_cards": [
-        {
-          "name": "Arcane Bombardment",
-          "oracle_id": "1e36a42f-58e2-49bc-8c14-7f75e1d8ef98",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Corpse Appraiser",
           "oracle_id": "bd3cdd9b-aa67-4bf5-80c8-53574d2c221e",
@@ -3584,63 +3455,6 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.destination [engine:exile until a duration]",
-        "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:exile until a duration]",
-        "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:exile record read after an instruction of the same resolution]",
-        "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:exile record read after an instruction of the same resolution]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 4,
-      "complete_unlock_count": 3,
-      "score": 3404,
-      "blocked_cards": [
-        {
-          "name": "Arcane Bombardment",
-          "oracle_id": "1e36a42f-58e2-49bc-8c14-7f75e1d8ef98",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Cemetery Tampering",
-          "oracle_id": "9babcd0a-531f-417d-905e-b916a87112bb",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Lagrella, the Magpie",
-          "oracle_id": "6a98b586-5187-48a1-bde3-f6141f3e9cb1",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mysterious Limousine",
-          "oracle_id": "864a9276-2fec-49b3-bc53-008608de5ab6",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Cemetery Tampering",
-          "oracle_id": "9babcd0a-531f-417d-905e-b916a87112bb"
-        },
-        {
-          "name": "Lagrella, the Magpie",
-          "oracle_id": "6a98b586-5187-48a1-bde3-f6141f3e9cb1"
-        },
-        {
-          "name": "Mysterious Limousine",
-          "oracle_id": "864a9276-2fec-49b3-bc53-008608de5ab6"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
         "selection:target"
       ],
       "ability_clauses": [
@@ -3681,6 +3495,47 @@
         {
           "name": "Rogues' Gallery",
           "oracle_id": "7ea1b0e8-a577-47e2-b4cb-a6ca973742d0"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile"
+      ],
+      "ability_clauses": [
+        "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.destination [engine:exile until a duration]",
+        "movementdestination::exile at abilities[{number}].body.instructions[{number}].operation.destination [engine:exile until a duration]"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
+      "blocked_cards": [
+        {
+          "name": "Lagrella, the Magpie",
+          "oracle_id": "6a98b586-5187-48a1-bde3-f6141f3e9cb1",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Mysterious Limousine",
+          "oracle_id": "864a9276-2fec-49b3-bc53-008608de5ab6",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Lagrella, the Magpie",
+          "oracle_id": "6a98b586-5187-48a1-bde3-f6141f3e9cb1"
+        },
+        {
+          "name": "Mysterious Limousine",
+          "oracle_id": "864a9276-2fec-49b3-bc53-008608de5ab6"
         }
       ]
     },

@@ -8,8 +8,8 @@
   },
   "card_count": 285,
   "status_counts": {
-    "parsed": 270,
-    "unsupported": 15
+    "parsed": 272,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -326,42 +326,9 @@
     {
       "name": "Covetous Urge",
       "oracle_id": "6f52008f-3365-4cf9-9cae-8e761d657902",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a union of sets]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Crashing Drawbridge",
@@ -1764,19 +1731,9 @@
     {
       "name": "Specter's Shriek",
       "oracle_id": "8c9164b5-10ed-4cad-af33-7d4b5d3d6bf2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Spinning Wheel",
@@ -2233,34 +2190,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Specter's Shriek",
-          "oracle_id": "8c9164b5-10ed-4cad-af33-7d4b5d3d6bf2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Specter's Shriek",
-          "oracle_id": "8c9164b5-10ed-4cad-af33-7d4b5d3d6bf2"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "node lowering emitted ir the ruleset refuses: arity_mismatch: expected {number} inputs, got {number}",
       "semantic_fragments": [
         "ability:activated"
@@ -2287,7 +2216,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].ability.event.allof[{number}] [engine:adventure of a permanent that can be a copy]",
       "semantic_fragments": [
@@ -2315,7 +2244,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].condition.left.countobjects.scope.one.controllerof [engine:attached permanent of the source in a mode or a static value]",
       "semantic_fragments": [
@@ -2343,7 +2272,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2371,7 +2300,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}] [engine:copy host]",
       "semantic_fragments": [
@@ -2399,7 +2328,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
       "semantic_fragments": [
@@ -2427,7 +2356,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:choice of one player from a set on resolution]",
       "semantic_fragments": [
@@ -2455,7 +2384,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:condition of a permission]",
       "semantic_fragments": [
@@ -2483,7 +2412,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -2514,7 +2443,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -2542,7 +2471,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
@@ -2568,7 +2497,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].announcement.modes.options[{number}].announcement.targets[{number}].filter.test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
@@ -2594,7 +2523,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].spells.test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -2617,7 +2546,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2643,30 +2572,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a union of sets]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Covetous Urge",
-          "oracle_id": "6f52008f-3365-4cf9-9cae-8e761d657902"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -2689,7 +2595,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -2712,30 +2618,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Covetous Urge",
-          "oracle_id": "6f52008f-3365-4cf9-9cae-8e761d657902"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::limitperturn at abilities[{number}].changes[{number}] [engine:per-turn limit of this act]",
       "semantic_fragments": [
@@ -2756,34 +2639,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Covetous Urge",
-          "oracle_id": "6f52008f-3365-4cf9-9cae-8e761d657902"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2793,17 +2648,14 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "node lowering emitted ir the ruleset refuses: arity_mismatch: expected {number} inputs, got {number}",
         "numbertest::compare at abilities[{number}].changes[{number}].spells.test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::state at abilities[{number}].ability.event.allof[{number}] [engine:adventure of a permanent that can be a copy]",
         "objectref::attachedto at abilities[{number}].condition.left.countobjects.scope.one.controllerof [engine:attached permanent of the source in a mode or a static value]",
         "objectref::source at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:this copy of an observed stack object]",
-        "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a union of sets]",
         "objectset::one at abilities[{number}].ability.body.instructions[{number}].otherwise.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
         "objectset::one at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::zone at abilities[{number}].body.instructions[{number}] [engine:copy host]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:an effect on a spell that is cast later]",
         "playerref::oneof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].setcontroller [engine:choice of one player from a set on resolution]",
@@ -2812,19 +2664,14 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 13,
-      "complete_unlock_count": 12,
-      "score": 13316,
+      "blocked_count": 11,
+      "complete_unlock_count": 11,
+      "score": 12113,
       "blocked_cards": [
         {
           "name": "Banish into Fable",
           "oracle_id": "1f18e63d-ab1f-426c-afd5-ce89433394ca",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Covetous Urge",
-          "oracle_id": "6f52008f-3365-4cf9-9cae-8e761d657902",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Fires of Invention",
@@ -2869,11 +2716,6 @@
         {
           "name": "Sorcerous Spyglass",
           "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Specter's Shriek",
-          "oracle_id": "8c9164b5-10ed-4cad-af33-7d4b5d3d6bf2",
           "remaining_blocker_count": 0
         },
         {
@@ -2924,10 +2766,6 @@
           "oracle_id": "b2187f45-80ae-4ac4-9f83-5eb7a00978e2"
         },
         {
-          "name": "Specter's Shriek",
-          "oracle_id": "8c9164b5-10ed-4cad-af33-7d4b5d3d6bf2"
-        },
-        {
           "name": "Wishclaw Talisman",
           "oracle_id": "81c70ae7-3c18-4c9b-8505-e4db9e0e6518"
         }
@@ -2974,32 +2812,6 @@
           "oracle_id": "9c348bc7-e6e1-40a2-9798-6d2c4a2d8e72"
         }
       ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Covetous Urge",
-          "oracle_id": "6f52008f-3365-4cf9-9cae-8e761d657902",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

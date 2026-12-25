@@ -303,15 +303,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::affected at abilities[{number}].ability.body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
           "semantic_fragments": [
             "ability:activated"
@@ -472,6 +463,34 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Ultra Magnus, Tactician // Ultra Magnus, Armored Carrier",
+          "oracle_id": "48e913c0-efeb-47f5-9dcb-b795751e6b6d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Ultra Magnus, Tactician // Ultra Magnus, Armored Carrier",
+          "oracle_id": "48e913c0-efeb-47f5-9dcb-b795751e6b6d"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosenability at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:ability that no choice of this resolution names]",
       "semantic_fragments": [
         "ability:activated"
@@ -493,7 +512,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal with a least number the payer may exceed]",
       "semantic_fragments": [
@@ -516,7 +535,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:land that a play observation does not name]",
       "semantic_fragments": [
@@ -539,7 +558,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelltargeting at abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
       "semantic_fragments": [
@@ -565,7 +584,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -588,7 +607,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::paidcountersremoved at abilities[{number}].body.instructions[{number}].operation.amount [engine:number of counters that this payment removed]",
       "semantic_fragments": [
@@ -611,7 +630,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::damage at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.object [engine:an object of this damage event at its observer]",
       "semantic_fragments": [
@@ -639,7 +658,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -662,7 +681,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.cards.one [engine:new object of a move where this instruction reads it]",
       "semantic_fragments": [
@@ -685,7 +704,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:object that no operand of this test names]",
       "semantic_fragments": [
@@ -708,7 +727,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:no operand for this permanent target]",
       "semantic_fragments": [
@@ -729,29 +748,6 @@
         {
           "name": "Slicer, Hired Muscle // Slicer, High-Speed Antagonist",
           "oracle_id": "fa716557-8e75-4617-8310-ab23a9ca1af1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::affected at abilities[{number}].ability.body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ultra Magnus, Tactician // Ultra Magnus, Armored Carrier",
-          "oracle_id": "48e913c0-efeb-47f5-9dcb-b795751e6b6d"
         }
       ],
       "unlocked_cards": []
@@ -783,29 +779,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ultra Magnus, Tactician // Ultra Magnus, Armored Carrier",
-          "oracle_id": "48e913c0-efeb-47f5-9dcb-b795751e6b6d"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -825,7 +798,6 @@
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:object of an instruction that records no receipt]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.cards.one [engine:new object of a move where this instruction reads it]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:object that no operand of this test names]",
-        "objectset::affected at abilities[{number}].ability.body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
         "operation::reflexivetrigger at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:reflexive performed result]",
         "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]"
       ],
@@ -833,7 +805,7 @@
       "provisional_route": "B",
       "blocked_count": 8,
       "complete_unlock_count": 6,
-      "score": 6813,
+      "score": 6812,
       "blocked_cards": [
         {
           "name": "Arcee, Sharpshooter // Arcee, Acrobatic Coupe",

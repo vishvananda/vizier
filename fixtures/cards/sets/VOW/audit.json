@@ -50,18 +50,6 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::createdelayedtrigger at abilities[{number}].unpaid.body.instructions[{number}].operation [engine:schedule at that step or turn]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::gameeffect at abilities[{number}].unpaid.body.instructions[{number}].operation [engine:unpreventable damage for another time than this turn]",
           "semantic_fragments": [
             "ability:activated",
@@ -3380,32 +3368,6 @@
     {
       "rank": 38,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createdelayedtrigger at abilities[{number}].unpaid.body.instructions[{number}].operation [engine:schedule at that step or turn]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Alchemist's Gambit",
-          "oracle_id": "271d8db6-8606-46d7-9812-75aa22fcfd8e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 39,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::gameeffect at abilities[{number}].unpaid.body.instructions[{number}].operation [engine:unpreventable damage for another time than this turn]",
       "semantic_fragments": [
         "ability:activated",
@@ -3434,7 +3396,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
       "semantic_fragments": [
@@ -3457,7 +3419,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -3480,7 +3442,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -3506,7 +3468,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -3582,7 +3544,7 @@
         {
           "name": "Alchemist's Gambit",
           "oracle_id": "271d8db6-8606-46d7-9812-75aa22fcfd8e",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         },
         {
           "name": "Alluring Suitor // Deadly Dancer",
@@ -3923,38 +3885,6 @@
       "rank": 5,
       "semantic_fragments": [
         "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "objectset::created at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:no record of the created tokens of this instruction]",
-        "operation::createdelayedtrigger at abilities[{number}].unpaid.body.instructions[{number}].operation [engine:schedule at that step or turn]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 202,
-      "blocked_cards": [
-        {
-          "name": "Alchemist's Gambit",
-          "oracle_id": "271d8db6-8606-46d7-9812-75aa22fcfd8e",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Dollhouse of Horrors",
-          "oracle_id": "73970475-f899-4e93-8498-286240181295",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
         "selection:target"
       ],
       "ability_clauses": [
@@ -3972,6 +3902,32 @@
         {
           "name": "Chandra, Dressed to Kill",
           "oracle_id": "4686f776-2055-470c-bd99-7c4bb32902c0",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 6,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "objectset::created at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:no record of the created tokens of this instruction]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken",
+        "ProposalKind::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Dollhouse of Horrors",
+          "oracle_id": "73970475-f899-4e93-8498-286240181295",
           "remaining_blocker_count": 1
         }
       ],
@@ -4000,7 +3956,7 @@
         {
           "name": "Alchemist's Gambit",
           "oracle_id": "271d8db6-8606-46d7-9812-75aa22fcfd8e",
-          "remaining_blocker_count": 2
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

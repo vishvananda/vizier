@@ -683,6 +683,15 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
+          "ability_clause": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
+          "semantic_fragments": [
+            "ability:activated"
+          ],
+          "likely_primitives": [],
+          "provisional_route": "B"
+        },
+        {
+          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::movedby at abilities[{number}].body.instructions[{number}].players.matching.left.countobjects [engine:share of one player in this action]",
           "semantic_fragments": [
             "ability:activated"
@@ -692,7 +701,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transition at abilities[{number}].body.instructions[{number}].objects [engine:action on objects as they last existed]",
+          "ability_clause": "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1732,7 +1741,7 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::movedby at abilities[{number}].body.instructions[{number}].players.matching.left.countobjects [engine:share of one player in this action]",
+      "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1755,7 +1764,7 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].objects [engine:action on objects as they last existed]",
+      "normalized_template": "objectset::movedby at abilities[{number}].body.instructions[{number}].players.matching.left.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1777,6 +1786,29 @@
     },
     {
       "rank": 11,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Indomitable Creativity",
+          "oracle_id": "e2161ae2-e5d2-4a56-85d4-d2214c5b3e2e"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -1809,10 +1841,11 @@
         "eventspec::caused at abilities[{number}].event [engine:cause of an event at observation]",
         "objectfilter::allof at abilities[{number}].event [engine:a count rule whose filter the rule cannot test]",
         "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation [engine:identity of the source in a predicate of this reader]",
+        "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::movedby at abilities[{number}].body.instructions[{number}].players.matching.left.countobjects [engine:share of one player in this action]",
-        "objectset::transition at abilities[{number}].body.instructions[{number}].objects [engine:action on objects as they last existed]",
         "operation::duplicatecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:giving one more counter of each kind that a recipient has]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
+        "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
         "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no static offers an alternative to a keyword cost]",
         "playerset::matching at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
         "playerset::opponentsof at abilities[{number}].body.instructions[{number}].operation.players [engine:second joint choice]"
@@ -1821,7 +1854,7 @@
       "provisional_route": "B",
       "blocked_count": 9,
       "complete_unlock_count": 7,
-      "score": 7910,
+      "score": 7911,
       "blocked_cards": [
         {
           "name": "Ajani's Aid",

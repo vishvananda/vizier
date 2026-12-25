@@ -114,17 +114,8 @@
       "name": "Currency Converter",
       "oracle_id": "981298e6-ddee-49c0-9377-f47f019b4138",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "movementdestination::exile at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:move of a discarded card to this destination]",
@@ -728,35 +719,16 @@
       "name": "Tamiyo, Upriser Crowned",
       "oracle_id": "8e0f2e26-1e14-422a-aafe-e1da38ab10a3",
       "status": "unsupported",
-      "provisional_route": "A",
+      "provisional_route": "B",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::damage at abilities[{number}].body.instructions[{number}].operation.objects [engine:damage participants that no receipt holds]",
+          "ability_clause": "ability::triggered at abilities[{number}] [engine:grouped members under a trigger condition]",
           "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
+            "ability:activated"
           ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::damage at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:damage participants that no receipt holds]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
+          "likely_primitives": [],
+          "provisional_route": "B"
         }
       ]
     },
@@ -895,6 +867,34 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::triggered at abilities[{number}] [engine:grouped members under a trigger condition]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Tamiyo, Upriser Crowned",
+          "oracle_id": "8e0f2e26-1e14-422a-aafe-e1da38ab10a3"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Tamiyo, Upriser Crowned",
+          "oracle_id": "8e0f2e26-1e14-422a-aafe-e1da38ab10a3"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::untilnextturn at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that ends on another player's turn]",
       "semantic_fragments": [
         "ability:activated"
@@ -921,7 +921,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
       "semantic_fragments": [
@@ -949,7 +949,44 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:move of a discarded card to this destination]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:discard",
+        "action:exile",
+        "proposal:discard",
+        "proposal:zone-move"
+      ],
+      "likely_primitives": [
+        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
+        "ProposalKind::Discard",
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Currency Converter",
+          "oracle_id": "981298e6-ddee-49c0-9377-f47f019b4138"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Currency Converter",
+          "oracle_id": "981298e6-ddee-49c0-9377-f47f019b4138"
+        }
+      ]
+    },
+    {
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
       "semantic_fragments": [
@@ -977,7 +1014,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1005,7 +1042,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -1033,7 +1070,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:controller read before a control change]",
       "semantic_fragments": [
@@ -1061,7 +1098,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]",
       "semantic_fragments": [
@@ -1089,30 +1126,7 @@
       ]
     },
     {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Currency Converter",
-          "oracle_id": "981298e6-ddee-49c0-9377-f47f019b4138"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::perplayer at abilities[{number}].body.instructions[{number}].operation [engine:casts for each player during a resolution]",
       "semantic_fragments": [
@@ -1138,7 +1152,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
       "semantic_fragments": [
@@ -1161,7 +1175,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::playernumber at abilities[{number}].changes[{number}].power [engine:unspent mana of a player]",
       "semantic_fragments": [
@@ -1184,7 +1198,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::playernumber at abilities[{number}].changes[{number}].toughness [engine:unspent mana of a player]",
       "semantic_fragments": [
@@ -1207,7 +1221,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -1225,38 +1239,6 @@
         {
           "name": "Shark Typhoon",
           "oracle_id": "8c0520fa-276b-4d21-b4a9-dce1fce59f6b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "movementdestination::exile at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:move of a discarded card to this destination]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:discard",
-        "action:exile",
-        "proposal:discard",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "EffectSpec::Primitive(crate::EffectPrimitive::ChosenDiscard)",
-        "ProposalKind::Discard",
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Currency Converter",
-          "oracle_id": "981298e6-ddee-49c0-9377-f47f019b4138"
         }
       ],
       "unlocked_cards": []
@@ -1287,62 +1269,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::damage at abilities[{number}].body.instructions[{number}].operation.objects [engine:damage participants that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tamiyo, Upriser Crowned",
-          "oracle_id": "8e0f2e26-1e14-422a-aafe-e1da38ab10a3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::damage at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:damage participants that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Tamiyo, Upriser Crowned",
-          "oracle_id": "8e0f2e26-1e14-422a-aafe-e1da38ab10a3"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
         "ability:activated"
@@ -1364,7 +1290,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -1387,7 +1313,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::grantkeyword at abilities[{number}].changes[{number}] [engine:player protection of this form]",
       "semantic_fragments": [
@@ -1410,7 +1336,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].ability.ability.changes[{number}] [engine:no cost program states this reduction of a spell cost]",
       "semantic_fragments": [
@@ -1441,7 +1367,7 @@
       ],
       "ability_clauses": [
         "ability::conditional at abilities[{number}].body.instructions[{number}].operation.changes[{number}].grantability [engine:keyword that a temporary effect cannot grant]",
-        "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of the new object of an earlier instruction]",
+        "ability::triggered at abilities[{number}] [engine:grouped members under a trigger condition]",
         "duration::untilnextturn at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that ends on another player's turn]",
         "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
         "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
@@ -1462,14 +1388,9 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 14,
-      "complete_unlock_count": 12,
-      "score": 13418,
+      "complete_unlock_count": 13,
+      "score": 14418,
       "blocked_cards": [
-        {
-          "name": "Currency Converter",
-          "oracle_id": "981298e6-ddee-49c0-9377-f47f019b4138",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Dack Fayden, Helping Hand",
           "oracle_id": "3b21abb0-9a58-4e62-9650-4b04ce2bfb12",
@@ -1523,6 +1444,11 @@
         {
           "name": "Synthetic Destiny",
           "oracle_id": "640a7d2c-42c4-4ea7-bd5b-72f12a65785e",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Tamiyo, Upriser Crowned",
+          "oracle_id": "8e0f2e26-1e14-422a-aafe-e1da38ab10a3",
           "remaining_blocker_count": 0
         },
         {
@@ -1582,6 +1508,10 @@
           "oracle_id": "640a7d2c-42c4-4ea7-bd5b-72f12a65785e"
         },
         {
+          "name": "Tamiyo, Upriser Crowned",
+          "oracle_id": "8e0f2e26-1e14-422a-aafe-e1da38ab10a3"
+        },
+        {
           "name": "Teferi's Reproach",
           "oracle_id": "9381b4a5-a8e0-412d-bc7f-ae15afa0f135"
         }
@@ -1589,38 +1519,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "objectset::damage at abilities[{number}].body.instructions[{number}].operation.objects [engine:damage participants that no receipt holds]",
-        "objectset::damage at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:damage participants that no receipt holds]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1102,
-      "blocked_cards": [
-        {
-          "name": "Tamiyo, Upriser Crowned",
-          "oracle_id": "8e0f2e26-1e14-422a-aafe-e1da38ab10a3",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tamiyo, Upriser Crowned",
-          "oracle_id": "8e0f2e26-1e14-422a-aafe-e1da38ab10a3"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "action:discard",
@@ -1637,19 +1535,24 @@
       ],
       "provisional_route": "A",
       "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
+      "complete_unlock_count": 1,
+      "score": 1101,
       "blocked_cards": [
         {
           "name": "Currency Converter",
           "oracle_id": "981298e6-ddee-49c0-9377-f47f019b4138",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         }
       ],
-      "unlocked_cards": []
+      "unlocked_cards": [
+        {
+          "name": "Currency Converter",
+          "oracle_id": "981298e6-ddee-49c0-9377-f47f019b4138"
+        }
+      ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "scope:each-player"

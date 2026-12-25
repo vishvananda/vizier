@@ -8,8 +8,8 @@
   },
   "card_count": 266,
   "status_counts": {
-    "parsed": 245,
-    "unsupported": 21
+    "parsed": 246,
+    "unsupported": 20
   },
   "cards": [
     {
@@ -1547,33 +1547,9 @@
     {
       "name": "Sothera, the Supervoid",
       "oracle_id": "760ede92-a826-4144-9de8-84ba9b8743d1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Space-Time Anomaly",
@@ -2738,57 +2714,6 @@
     {
       "rank": 21,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sothera, the Supervoid",
-          "oracle_id": "760ede92-a826-4144-9de8-84ba9b8743d1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sothera, the Supervoid",
-          "oracle_id": "760ede92-a826-4144-9de8-84ba9b8743d1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
         "ability:activated"
@@ -2810,7 +2735,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -2833,7 +2758,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::firsteachturn at abilities[{number}].event [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -2856,7 +2781,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaspent at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -2898,7 +2823,6 @@
         "expr::manaspent at abilities[{number}].body.instructions[{number}].condition.filter.left [binding:spell payment of another object]",
         "expr::performed at abilities[{number}].body.instructions[{number}].then.instructions[{number}].condition.left [engine:no record of the performed amount of this instruction]",
         "objectref::attachedtocurrentorlastknown at abilities[{number}].body.instructions[{number}].operation [engine:record of the attachment as the source entered]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a counter chosen from a permanent as a payment]",
         "operation::towardplayer at abilities[{number}].ability.changes[{number}].grantability.body.instructions[{number}].operation [engine:control of a player during their turn]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
@@ -2909,9 +2833,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
+      "blocked_count": 14,
       "complete_unlock_count": 13,
-      "score": 14517,
+      "score": 14416,
       "blocked_cards": [
         {
           "name": "Broodguard Elite",
@@ -2947,11 +2871,6 @@
           "name": "Possibility Technician",
           "oracle_id": "ebbf84f7-d142-4de5-bfc1-ea86f082d733",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sothera, the Supervoid",
-          "oracle_id": "760ede92-a826-4144-9de8-84ba9b8743d1",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Systems Override",
@@ -3229,32 +3148,6 @@
         {
           "name": "Pain for All",
           "oracle_id": "4eedf21c-0ad1-48da-a9fe-2ffdbf8371e9",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:exile record read after an instruction of the same resolution]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Sothera, the Supervoid",
-          "oracle_id": "760ede92-a826-4144-9de8-84ba9b8743d1",
           "remaining_blocker_count": 1
         }
       ],

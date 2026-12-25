@@ -2101,17 +2101,8 @@
       "name": "Valakut Exploration",
       "oracle_id": "d6861319-ae16-4e6c-af87-a264f667d694",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on move arrivals that no receipt holds]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "property::exiledcount at abilities[{number}].intervening_if.filter.property [engine:a predicate that reads this number of an object]",
@@ -2532,6 +2523,39 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "property::exiledcount at abilities[{number}].intervening_if.filter.property [engine:a predicate that reads this number of an object]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile",
+        "proposal:zone-move"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Valakut Exploration",
+          "oracle_id": "d6861319-ae16-4e6c-af87-a264f667d694"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Valakut Exploration",
+          "oracle_id": "d6861319-ae16-4e6c-af87-a264f667d694"
+        }
+      ]
+    },
+    {
+      "rank": 12,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "subtypeedit::clear at abilities[{number}].changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]",
       "semantic_fragments": [
         "ability:activated"
@@ -2558,7 +2582,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].ability.intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -2581,7 +2605,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "copyexception::setloyalty at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].exceptions [engine:copy with a set loyalty]",
       "semantic_fragments": [
@@ -2604,7 +2628,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::upto at abilities[{number}].announcement.targets[{number}].count [binding:distribution total]",
       "semantic_fragments": [
@@ -2630,7 +2654,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::batch at abilities[{number}].ability.event [engine:counter placement observer outside the battlefield]",
       "semantic_fragments": [
@@ -2653,7 +2677,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
       "semantic_fragments": [
@@ -2681,7 +2705,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.amount [engine:arrival of a destroyed or library card]",
       "semantic_fragments": [
@@ -2709,7 +2733,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:no record of the event subject value in this frame]",
       "semantic_fragments": [
@@ -2732,7 +2756,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:blocked this turn read as becomes blocked]",
       "semantic_fragments": [
@@ -2758,7 +2782,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].power.event [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -2781,7 +2805,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].toughness.event [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -2804,7 +2828,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].intervening_if.left.event.allof[{number}].not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -2827,7 +2851,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2853,7 +2877,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2871,29 +2895,6 @@
         {
           "name": "Confounding Conundrum",
           "oracle_id": "f86b9a01-62fc-4120-8914-5054ed48d37e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on move arrivals that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Valakut Exploration",
-          "oracle_id": "d6861319-ae16-4e6c-af87-a264f667d694"
         }
       ],
       "unlocked_cards": []
@@ -3021,34 +3022,6 @@
     {
       "rank": 31,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "property::exiledcount at abilities[{number}].intervening_if.filter.property [engine:a predicate that reads this number of an object]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Valakut Exploration",
-          "oracle_id": "d6861319-ae16-4e6c-af87-a264f667d694"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
       "semantic_fragments": [
         "ability:activated"
@@ -3089,7 +3062,6 @@
         "objectref::affected at abilities[{number}].changes[{number}].toughness.event [engine:each affected object as an operand]",
         "objectref::eventsubject at abilities[{number}].intervening_if.left.event.allof[{number}].not [engine:the event's object as an operand of this test]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on move arrivals that no receipt holds]",
         "operation::addphases at abilities[{number}].ability.body.instructions[{number}].operation [engine:effect at the start of an added phase]",
         "operation::attachchosen at abilities[{number}].body.instructions[{number}] [engine:choice of the attachment host]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:an unattach paid as an ability resolves]",
@@ -3104,9 +3076,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 17,
+      "blocked_count": 16,
       "complete_unlock_count": 14,
-      "score": 15724,
+      "score": 15623,
       "blocked_cards": [
         {
           "name": "Akiri, Fearless Voyager",
@@ -3182,11 +3154,6 @@
           "name": "Thieving Skydiver",
           "oracle_id": "f509ac02-f22e-4d1a-9fe1-afa96dd7806d",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Valakut Exploration",
-          "oracle_id": "d6861319-ae16-4e6c-af87-a264f667d694",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Yasharn, Implacable Earth",
@@ -3294,6 +3261,37 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
+        "action:exile"
+      ],
+      "ability_clauses": [
+        "property::exiledcount at abilities[{number}].intervening_if.filter.property [engine:a predicate that reads this number of an object]"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "score": 1101,
+      "blocked_cards": [
+        {
+          "name": "Valakut Exploration",
+          "oracle_id": "d6861319-ae16-4e6c-af87-a264f667d694",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Valakut Exploration",
+          "oracle_id": "d6861319-ae16-4e6c-af87-a264f667d694"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
         "proposal:tap-state"
       ],
       "ability_clauses": [
@@ -3322,7 +3320,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -3348,7 +3346,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:destroy"
@@ -3369,32 +3367,6 @@
           "name": "Jace, Mirror Mage",
           "oracle_id": "7ca99e2f-faf2-4301-a0ae-7cb880ba965b",
           "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "property::exiledcount at abilities[{number}].intervening_if.filter.property [engine:a predicate that reads this number of an object]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Valakut Exploration",
-          "oracle_id": "d6861319-ae16-4e6c-af87-a264f667d694",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

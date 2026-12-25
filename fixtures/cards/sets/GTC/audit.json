@@ -8,8 +8,8 @@
   },
   "card_count": 249,
   "status_counts": {
-    "parsed": 226,
-    "unsupported": 23
+    "parsed": 227,
+    "unsupported": 22
   },
   "cards": [
     {
@@ -1055,7 +1055,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::targetsfor at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:set read after an instruction of the same resolution]",
+          "ability_clause": "objectset::targetsfor at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [binding:one participant's targets]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -1586,19 +1586,9 @@
     {
       "name": "Signal the Clans",
       "oracle_id": "fd68ae3c-52cd-4b20-b015-bd31378d972e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::selected at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Simic Charm",
@@ -2275,35 +2265,7 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Signal the Clans",
-          "oracle_id": "fd68ae3c-52cd-4b20-b015-bd31378d972e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Signal the Clans",
-          "oracle_id": "fd68ae3c-52cd-4b20-b015-bd31378d972e"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::targetsfor at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:set read after an instruction of the same resolution]",
+      "normalized_template": "objectset::targetsfor at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [binding:one participant's targets]",
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -2332,7 +2294,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule read without its permanent]",
       "semantic_fragments": [
@@ -2363,7 +2325,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing how many counters to move]",
       "semantic_fragments": [
@@ -2391,7 +2353,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation.affected [engine:no timed player rule for this set of players]",
       "semantic_fragments": [
@@ -2419,7 +2381,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
       "semantic_fragments": [
@@ -2450,7 +2412,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
       "semantic_fragments": [
@@ -2478,7 +2440,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -2510,7 +2472,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:delayed trigger of two captured objects]",
       "semantic_fragments": [
@@ -2538,7 +2500,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::targetabledespite at abilities[{number}].changes[{number}].rule [engine:targeting permission despite hexproof or shroud]",
       "semantic_fragments": [
@@ -2569,7 +2531,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -2592,7 +2554,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].cost [engine:a distributed counter removal beside another cost part]",
       "semantic_fragments": [
@@ -2615,7 +2577,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal with a least number the payer may exceed]",
       "semantic_fragments": [
@@ -2638,7 +2600,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::paidcountersremoved at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:number of counters that this payment removed]",
       "semantic_fragments": [
@@ -2661,7 +2623,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::abilityof at abilities[{number}].event.abilities [engine:test of the source of an observed activation]",
       "semantic_fragments": [
@@ -2684,7 +2646,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::blockedbyobject at abilities[{number}].affected.objects.zone.filter.anyof[{number}] [engine:side of a block that a departed creature had]",
       "semantic_fragments": [
@@ -2707,7 +2669,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::blockingobject at abilities[{number}].affected.objects.zone.filter.anyof[{number}] [engine:side of a block that a departed creature had]",
       "semantic_fragments": [
@@ -2730,7 +2692,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2753,7 +2715,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2779,7 +2741,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2802,7 +2764,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -2825,7 +2787,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:library move sequence across steps]",
       "semantic_fragments": [
@@ -2848,7 +2810,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:zone order after an earlier instruction of the program]",
       "semantic_fragments": [
@@ -2871,7 +2833,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::limitx at abilities[{number}].body.instructions[{number}].operation [engine:no limit on an announced x that the body states]",
       "semantic_fragments": [
@@ -2894,7 +2856,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::paidcountersremoved at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -2942,7 +2904,6 @@
         "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
         "objectset::one at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:resolving spell as a member of a set]",
         "objectset::one at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
-        "objectset::selected at abilities[{number}].body.instructions[{number}].condition.left.objects [engine:set read after an instruction of the same resolution]",
         "objectset::take at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:library move sequence across steps]",
         "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.cards [engine:zone order after an earlier instruction of the program]",
         "operation::limitx at abilities[{number}].body.instructions[{number}].operation [engine:no limit on an announced x that the body states]",
@@ -2953,9 +2914,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 17,
-      "complete_unlock_count": 16,
-      "score": 17723,
+      "blocked_count": 16,
+      "complete_unlock_count": 15,
+      "score": 16622,
       "blocked_cards": [
         {
           "name": "Alms Beast",
@@ -3028,11 +2989,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Signal the Clans",
-          "oracle_id": "fd68ae3c-52cd-4b20-b015-bd31378d972e",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Simic Manipulator",
           "oracle_id": "8f06fcc9-9018-4c55-af63-c44350a6cfeb",
           "remaining_blocker_count": 2
@@ -3101,10 +3057,6 @@
           "oracle_id": "f980c8b4-4cd7-42d2-82d5-96e3275b2647"
         },
         {
-          "name": "Signal the Clans",
-          "oracle_id": "fd68ae3c-52cd-4b20-b015-bd31378d972e"
-        },
-        {
           "name": "Unexpected Results",
           "oracle_id": "048bdc4a-4d26-420c-88ed-23a073c30fff"
         }
@@ -3119,7 +3071,7 @@
       "ability_clauses": [
         "expr::paidcountersremoved at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
         "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
-        "objectset::targetsfor at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [engine:set read after an instruction of the same resolution]",
+        "objectset::targetsfor at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount.objects [binding:one participant's targets]",
         "program at abilities[{number}] [engine:a payment during resolution beside these targets]",
         "rulechange::targetabledespite at abilities[{number}].changes[{number}].rule [engine:targeting permission despite hexproof or shroud]"
       ],

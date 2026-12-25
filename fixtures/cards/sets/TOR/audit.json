@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 131,
-    "unsupported": 12
+    "parsed": 132,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -396,19 +396,9 @@
     {
       "name": "False Memories",
       "oracle_id": "d95dd8cc-ce7d-4d43-afbd-efaa2d3c7a35",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Far Wanderings",
@@ -1348,34 +1338,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "False Memories",
-          "oracle_id": "d95dd8cc-ce7d-4d43-afbd-efaa2d3c7a35"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "False Memories",
-          "oracle_id": "d95dd8cc-ce7d-4d43-afbd-efaa2d3c7a35"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
         "ability:activated"
@@ -1402,7 +1364,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of a draw with this body or these players]",
       "semantic_fragments": [
@@ -1435,7 +1397,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatdamage at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes [engine:mandatory combat damage assignment as though unblocked]",
       "semantic_fragments": [
@@ -1468,7 +1430,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::note at abilities[{number}].body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
       "semantic_fragments": [
@@ -1495,7 +1457,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -1522,7 +1484,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::discard at abilities[{number}] [engine:a discard cost of a computed number of cards]",
       "semantic_fragments": [
@@ -1550,7 +1512,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.amount [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -1573,7 +1535,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.choose [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -1612,14 +1574,13 @@
         "operand::term at abilities[{number}].body.instructions[{number}].operation.changes[{number}].losesability [engine:removal of one quality or of a chosen ability]",
         "operation::note at abilities[{number}].body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
         "playerref::prior at abilities[{number}].body.instructions[{number}].operation.players.one [engine:memory of a player that an earlier part named]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a decision or payment]",
         "replacementevent::measured at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement that reads the pending amount]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 7,
-      "score": 7808,
+      "blocked_count": 7,
+      "complete_unlock_count": 6,
+      "score": 6707,
       "blocked_cards": [
         {
           "name": "Cephalid Snitch",
@@ -1639,11 +1600,6 @@
         {
           "name": "Equal Treatment",
           "oracle_id": "beef71f4-f607-4718-9fde-98e8d7871ce9",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "False Memories",
-          "oracle_id": "d95dd8cc-ce7d-4d43-afbd-efaa2d3c7a35",
           "remaining_blocker_count": 0
         },
         {
@@ -1674,10 +1630,6 @@
         {
           "name": "Equal Treatment",
           "oracle_id": "beef71f4-f607-4718-9fde-98e8d7871ce9"
-        },
-        {
-          "name": "False Memories",
-          "oracle_id": "d95dd8cc-ce7d-4d43-afbd-efaa2d3c7a35"
         },
         {
           "name": "Laquatus's Champion",
