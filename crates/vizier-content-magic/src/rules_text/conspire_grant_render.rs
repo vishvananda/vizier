@@ -59,9 +59,26 @@ pub(super) fn render(
     // Rendering the companion validates its entire typed cast/copy contract.
     renderer.render_ability(granted)?;
     let subject = match filter {
-        SpellGrantFilter::All => "Each spell you cast",
-        SpellGrantFilter::Noncreature => "Each noncreature spell you cast",
-        SpellGrantFilter::InstantOrSorcery => "Each instant and sorcery spell you cast",
+        SpellGrantFilter::All => "Each spell you cast".to_owned(),
+        SpellGrantFilter::Noncreature => "Each noncreature spell you cast".to_owned(),
+        SpellGrantFilter::InstantOrSorcery => "Each instant and sorcery spell you cast".to_owned(),
+        SpellGrantFilter::InstantOrSorceryOfColors(mask) => {
+            let colors = crate::ManaColor::ALL
+                .into_iter()
+                .filter(|color| *color != crate::ManaColor::Colorless)
+                .filter(|color| mask & color.runtime_bit() != 0)
+                .map(|color| match color {
+                    crate::ManaColor::White => "white",
+                    crate::ManaColor::Blue => "blue",
+                    crate::ManaColor::Black => "black",
+                    crate::ManaColor::Red => "red",
+                    crate::ManaColor::Green => "green",
+                    crate::ManaColor::Colorless => "",
+                })
+                .collect::<Vec<_>>()
+                .join(" or ");
+            format!("Each {colors} instant or sorcery spell you cast")
+        }
     };
     Ok(Some(vec![RulesTextToken::Text(format!(
         "{subject} has conspire."

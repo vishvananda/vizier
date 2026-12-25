@@ -85,3 +85,14 @@ fn spell_cost_reductions_for_non_owned_and_shared_subtype_lower() {
         assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
     }
 }
+
+#[test]
+fn colored_instant_or_sorcery_conspire_grant_lowers() {
+    assert_eq!(
+        refusals(
+            "Legendary Creature — Goblin Shaman",
+            "Each red or green instant or sorcery spell you cast has conspire.",
+        ),
+        Vec::<String>::new()
+    );
+}

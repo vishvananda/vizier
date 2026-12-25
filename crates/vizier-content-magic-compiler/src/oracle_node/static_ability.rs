@@ -1045,42 +1045,74 @@ fn cast_spell_filter(filter: &ir::ObjectFilter) -> Option<vizier_content_magic::
             }
         )
     };
+    let is_instant_or_sorcery = |part: &F| {
+        matches!(
+            part,
+            F::AnyOf(types) if matches!(
+                types.as_slice(),
+                [
+                    F::CardType(CardType::Instant),
+                    F::CardType(CardType::Sorcery)
+                ] | [
+                    F::CardType(CardType::Sorcery),
+                    F::CardType(CardType::Instant)
+                ]
+            )
+        )
+    };
     if is_cast(filter) {
         return Some(SpellGrantFilter::All);
     }
-    let F::AllOf(parts) = filter else {
-        return None;
-    };
-    let [first, second] = parts.as_slice() else {
-        return None;
-    };
-    let qualifier = if is_cast(first) {
-        second
-    } else if is_cast(second) {
-        first
-    } else {
-        return None;
-    };
-    if let F::Not(inner) = qualifier
-        && matches!(inner.as_ref(), F::CardType(CardType::Creature))
-    {
-        return Some(SpellGrantFilter::Noncreature);
+    let mut parts = Vec::new();
+    let mut stack = vec![filter];
+    while let Some(next) = stack.pop() {
+        if let F::AllOf(members) = next {
+            stack.extend(members.iter().rev());
+        } else {
+            parts.push(next);
+        }
     }
-    if let F::AnyOf(types) = qualifier
-        && matches!(
-            types.as_slice(),
-            [
-                F::CardType(CardType::Instant),
-                F::CardType(CardType::Sorcery)
-            ] | [
-                F::CardType(CardType::Sorcery),
-                F::CardType(CardType::Instant)
-            ]
-        )
-    {
-        return Some(SpellGrantFilter::InstantOrSorcery);
+    let mut saw_cast = false;
+    let mut noncreature = false;
+    let mut instant_or_sorcery = false;
+    let mut colors = 0_u8;
+    for part in parts {
+        if is_cast(part) && !saw_cast {
+            saw_cast = true;
+        } else if let F::Not(inner) = part
+            && matches!(inner.as_ref(), F::CardType(CardType::Creature))
+            && !noncreature
+        {
+            noncreature = true;
+        } else if is_instant_or_sorcery(part) && !instant_or_sorcery {
+            instant_or_sorcery = true;
+        } else if let F::Color(_) | F::AnyOf(_) = part
+            && colors == 0
+        {
+            let alternatives = if let F::AnyOf(members) = part {
+                members.as_slice()
+            } else {
+                std::slice::from_ref(part)
+            };
+            let list = super::vocabulary::color_alternatives(alternatives)?;
+            for color in list {
+                colors |= color.runtime_bit();
+            }
+        } else {
+            return None;
+        }
     }
-    None
+    if !saw_cast {
+        return None;
+    }
+    match (noncreature, instant_or_sorcery, colors) {
+        (true, false, 0) => Some(SpellGrantFilter::Noncreature),
+        (false, true, 0) => Some(SpellGrantFilter::InstantOrSorcery),
+        (false, true, mask) if mask != 0 && (mask & !0b1_1111) == 0 => {
+            Some(SpellGrantFilter::InstantOrSorceryOfColors(mask))
+        }
+        _ => None,
+    }
 }
 
 fn lower_affected(

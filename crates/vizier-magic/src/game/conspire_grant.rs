@@ -55,7 +55,9 @@ pub(super) fn grants(engine: &MagicEngine, subject: InFlightSubject) -> Vec<Abil
                 let Some(filter) = contribution.selector.spell_grant_filter() else {
                     continue;
                 };
-                if contribution.condition.is_some() || !filter.matches(catalog, &face.type_line) {
+                if contribution.condition.is_some()
+                    || !filter.matches_spell(catalog, &face.type_line, face.colors)
+                {
                     continue;
                 }
                 let Ok(

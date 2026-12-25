@@ -133,6 +133,9 @@ pub(crate) fn hash_activated_cost_modifier(
         hash.tag(domain.zones.bits());
         hash.tag(domain.subject.tag());
     }
+    if let Some(colors) = selector.object_relation.spell_grant_colors() {
+        hash.tag(colors);
+    }
     if selector.target_relation == crate::StaticActivatedAbilityTargetRelation::TargetsSource {
         hash.tag(1);
     }

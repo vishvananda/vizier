@@ -593,6 +593,9 @@ fn hash_static_contributions(
             hash.tag(domain.zones.bits());
             hash.tag(domain.subject.tag());
         }
+        if let Some(colors) = contribution.selector.object_relation.spell_grant_colors() {
+            hash.tag(colors);
+        }
         if let Some(predicate) = &contribution.selector.predicate {
             hash.bytes(b"selector-shared-predicate-v1");
             hash_selection_predicate(hash, predicate);

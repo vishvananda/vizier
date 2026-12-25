@@ -66,6 +66,7 @@ pub(crate) fn spell_grants_parse_lower_render_and_roundtrip() {
                 SpellGrantFilter::All => true,
                 SpellGrantFilter::Noncreature => !creature,
                 SpellGrantFilter::InstantOrSorcery => instant_or_sorcery,
+                SpellGrantFilter::InstantOrSorceryOfColors(_) => false,
             };
             assert_eq!(filter.matches(catalog, &types), expected, "{type_names:?}");
         }
@@ -78,6 +79,9 @@ pub(crate) fn spell_grants_parse_lower_render_and_roundtrip() {
             SpellGrantFilter::Noncreature => "Each noncreature spell you cast has conspire.",
             SpellGrantFilter::InstantOrSorcery => {
                 "Each instant and sorcery spell you cast has conspire."
+            }
+            SpellGrantFilter::InstantOrSorceryOfColors(_) => {
+                "Each colored instant or sorcery spell you cast has conspire."
             }
         };
         assert_eq!(

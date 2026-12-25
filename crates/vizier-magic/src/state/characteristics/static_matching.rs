@@ -274,7 +274,7 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
                 let zones = selector.object_relation.zone_domain().is_some();
                 let spell_grant = selector.spell_grant_filter().is_some_and(|filter| {
                     matches!(target.role, ObjectRole::Spell(_))
-                        && filter.matches(catalog, &current.type_line)
+                        && filter.matches_spell(catalog, &current.type_line, current.colors)
                 });
                 let graveyard_grant = selector.object_relation
                     == vizier_content_magic::StaticObjectRelation::CardsInSourceControllerGraveyard

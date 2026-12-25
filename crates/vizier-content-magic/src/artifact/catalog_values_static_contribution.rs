@@ -96,6 +96,9 @@ fn encode_zone_domain(encoder: &mut Encoder, relation: crate::StaticObjectRelati
         encoder.u8(domain.zones.bits());
         encoder.u8(domain.subject.tag());
     }
+    if let Some(colors) = relation.spell_grant_colors() {
+        encoder.u8(colors);
+    }
 }
 
 fn decode_zone_domain(decoder: &mut Decoder<'_>) -> Result<crate::StaticZoneDomain, ArtifactError> {
@@ -180,6 +183,15 @@ pub(crate) fn decode_static_contribution(
         9 => crate::StaticObjectRelation::SpellsCastBySourceController(
             crate::SpellGrantFilter::InstantOrSorcery,
         ),
+        19 => {
+            let mask = decoder.u8()?;
+            if mask == 0 || (mask & !0b1_1111) != 0 {
+                return Err(unknown("spell_grant_colors", mask));
+            }
+            crate::StaticObjectRelation::SpellsCastBySourceController(
+                crate::SpellGrantFilter::InstantOrSorceryOfColors(mask),
+            )
+        }
         10 => crate::StaticObjectRelation::EnchantedByAnyAura,
         16 => crate::StaticObjectRelation::EquippedByAnyEquipment,
         14 => crate::StaticObjectRelation::Token,

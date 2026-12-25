@@ -82,6 +82,9 @@ pub(crate) fn hash_static_selector(
         hash.tag(domain.zones.bits());
         hash.tag(domain.subject.tag());
     }
+    if let Some(colors) = selector.object_relation.spell_grant_colors() {
+        hash.tag(colors);
+    }
     if let Some(predicate) = &selector.predicate {
         hash.bytes(b"selector-shared-predicate-v1");
         vizier_rules::program_hash::hash_predicate(hash, &predicate.predicate);

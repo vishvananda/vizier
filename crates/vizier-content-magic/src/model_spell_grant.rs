@@ -2,8 +2,8 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 use super::{
-    DefinitionCatalog, StaticControllerScope, StaticObjectRelation, StaticSelectorDefinition,
-    TypeLine,
+    ColorSet, DefinitionCatalog, StaticControllerScope, StaticObjectRelation,
+    StaticSelectorDefinition, TypeLine,
 };
 
 impl StaticObjectRelation {
@@ -23,6 +23,7 @@ impl StaticObjectRelation {
             Self::SpellsCastBySourceController(SpellGrantFilter::All) => 7,
             Self::SpellsCastBySourceController(SpellGrantFilter::Noncreature) => 8,
             Self::SpellsCastBySourceController(SpellGrantFilter::InstantOrSorcery) => 9,
+            Self::SpellsCastBySourceController(SpellGrantFilter::InstantOrSorceryOfColors(_)) => 19,
             Self::EnchantedByAnyAura => 10,
             Self::EquippedByAnyEquipment => 16,
             // Provisional; coordinate a new catalog version before admission.
@@ -30,6 +31,16 @@ impl StaticObjectRelation {
             Self::ChosenColor => 17,
             // The domain follows the tag wherever the relation is written.
             Self::InZones(_) => 18,
+        }
+    }
+
+    /// The color mask that follows tag 19 wherever the relation is written.
+    #[must_use]
+    pub const fn spell_grant_colors(self) -> Option<u8> {
+        if let Self::SpellsCastBySourceController(filter) = self {
+            filter.colors()
+        } else {
+            None
         }
     }
 }
@@ -40,9 +51,21 @@ pub enum SpellGrantFilter {
     All,
     Noncreature,
     InstantOrSorcery,
+    /// Instant or sorcery spells that have at least one color in this bitmask
+    /// (`ManaColor::runtime_bit()`). Non-empty subsets of WUBRG only (`1..=31`).
+    InstantOrSorceryOfColors(u8),
 }
 
 impl SpellGrantFilter {
+    /// Non-empty WUBRG color mask for color-qualified spell grants.
+    #[must_use]
+    pub const fn colors(self) -> Option<u8> {
+        match self {
+            Self::InstantOrSorceryOfColors(mask) => Some(mask),
+            Self::All | Self::Noncreature | Self::InstantOrSorcery => None,
+        }
+    }
+
     #[must_use]
     pub fn matches(self, catalog: &DefinitionCatalog, types: &TypeLine) -> bool {
         let has = |name| {
@@ -56,6 +79,29 @@ impl SpellGrantFilter {
             Self::All => true,
             Self::Noncreature => !has("Creature"),
             Self::InstantOrSorcery => has("Instant") || has("Sorcery"),
+            Self::InstantOrSorceryOfColors(_) => false,
+        }
+    }
+
+    #[must_use]
+    pub fn matches_spell(
+        self,
+        catalog: &DefinitionCatalog,
+        types: &TypeLine,
+        colors: ColorSet,
+    ) -> bool {
+        match self {
+            Self::All | Self::Noncreature | Self::InstantOrSorcery => self.matches(catalog, types),
+            Self::InstantOrSorceryOfColors(mask) => {
+                let has = |name| {
+                    catalog
+                        .registries
+                        .card_types
+                        .id_for(name)
+                        .is_some_and(|id| types.card_types.contains(&id))
+                };
+                (has("Instant") || has("Sorcery")) && (colors.bits() & mask != 0)
+            }
         }
     }
 }
