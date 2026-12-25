@@ -291,9 +291,10 @@ fn enter_attacking(
         return refuse(lowering, "attacking entry after another decision");
     }
     let controller = entry_controller(lowering, scope, controller, object)?;
-    let counters = match destination {
-        ir::MovementDestination::Battlefield { arrival, .. } => arrival.counters.as_slice(),
-        _ => &[],
+    let counters = if let ir::MovementDestination::Battlefield { arrival, .. } = destination {
+        arrival.counters.as_slice()
+    } else {
+        &[]
     };
     let counters = counter_entry(lowering, scope, counters).transpose()?;
     let target = if object.value_type == ValueType::Target {
