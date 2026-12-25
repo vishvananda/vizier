@@ -1,6 +1,6 @@
 compliance = 5;
 id = "set.M11.haunting-echoes-name";
-case = "Haunting Echoes finds only cards with the name of an exiled card: the first card that is offered is the Bears and not the Memnite";
+case = "Haunting Echoes finds a card with the name of an exiled card, the Bears";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
@@ -23,5 +23,5 @@ state {
 
 actions {
   A cast $card targeting B;
-  A choose for $card choice 0 = [1];
+  A choose for $card choice 0 = [$lbear];
 }

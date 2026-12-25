@@ -1,6 +1,6 @@
 compliance = 5;
 id = "set.C14.gift-of-estates-kind";
-case = "Gift of Estates finds only Plains cards: the first card that is offered is a Plains and not the Swamp";
+case = "Gift of Estates finds a Plains card";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
@@ -26,5 +26,5 @@ state {
 
 actions {
   A cast $card;
-  A choose for $card choice 0 = [1];
+  A choose for $card choice 0 = [$p1];
 }

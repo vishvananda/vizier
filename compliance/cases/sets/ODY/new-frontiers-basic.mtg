@@ -1,6 +1,6 @@
 compliance = 5;
 id = "set.ODY.new-frontiers-basic";
-case = "New Frontiers finds only a basic land card: the first card that is offered is the Forest and not the Boreal Shelf";
+case = "New Frontiers finds a basic land card, the Forest";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
@@ -27,6 +27,6 @@ state {
 actions {
   A cast $card choosing { variable x = 1; };
   A choose for $card choice 0 = true;
-  A choose for $card choice 0 = [1];
+  A choose for $card choice 0 = [$f];
   B choose for $card choice 0 = false;
 }

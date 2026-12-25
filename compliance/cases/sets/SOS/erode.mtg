@@ -21,7 +21,7 @@ state {
 actions {
   A cast $first targeting $bear;
   B choose for $first choice 0 = true;
-  B choose for $first choice 0 = 1;
+  B choose for $first choice 0 = $b1;
   A cast $second targeting $walker;
   B choose for $second choice 0 = false;
 }

@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.offered-library-cards.wave-of-vitriol-does-not-offer-a-nonbasic-land";
+case = "Wave of Vitriol does not offer the Boreal Shelf, which is not basic";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:offered-library-cards", "choice"];
+covers = ["701.23a", "205.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $ar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "20b549e9-26db-40a5-8bcc-e8de6c559d32" as $an1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $abas { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $be { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "20b549e9-26db-40a5-8bcc-e8de6c559d32" as $bn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bbas { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "20b549e9-26db-40a5-8bcc-e8de6c559d32" as $a0;
+    card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f;
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bk;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bi;
+  }
+  card oracle "5b8b1f03-9e2e-40f2-97e0-c9fb8d780d56" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$a0];
+}

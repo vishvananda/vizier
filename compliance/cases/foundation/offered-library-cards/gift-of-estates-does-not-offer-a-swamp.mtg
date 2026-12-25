@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.offered-library-cards.gift-of-estates-does-not-offer-a-swamp";
+case = "Gift of Estates does not offer the Swamp";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:offered-library-cards", "choice"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "1bd70be6-752c-4ecb-a3e8-2bacec4b94fc" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a0;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p4;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1;
+    card oracle "02418479-9455-417f-a6a1-004356faff37" as $p2;
+    card oracle "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45" as $p3;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$a0];
+}

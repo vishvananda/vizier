@@ -25,7 +25,7 @@ state {
 actions {
   A cast $card;
   A choose for $card choice 0 = true;
-  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $forest;
   A cast $second;
   A choose for $second choice 0 = true;
   A choose for $second choice 0 = $island;
