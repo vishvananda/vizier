@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.rules51.archetype_of_endurance_strips_hexproof_from";
+case = "Archetype of Endurance removes hexproof from black from an opponent's Knight of Grace so Murder can target and destroy it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:7", "hexproof", "keyword-loss"];
+covers = ["613.1f", "702.11e"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 2, colorless: 1 };
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "79254223-3fa6-4b7c-8163-1e48bf5cb708" as $archetype { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7b51a979-47e0-4b98-8ec5-8064c83422e1" as $knight { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lib_a0; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lib_b0; }
+}
+
+actions {
+  A cast $murder hold targeting $knight;
+  A pass priority;
+  B pass priority;
+}

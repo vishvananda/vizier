@@ -1292,6 +1292,27 @@ pub(super) fn removed_set(
     removed(lowering, operand).map(|keyword| vec![keyword])
 }
 
+/// The representative keyword of a prohibition on having or gaining an
+/// ability. The engine expands `Hexproof` to every "hexproof from" variant
+/// (rule 702.11e).
+pub(super) fn removed_family(
+    lowering: &mut Lowering,
+    operand: &ir::Operand,
+) -> Lowered<GrantedKeyword> {
+    if let ir::Operand::Term {
+        family,
+        form,
+        operands,
+    } = operand
+        && family == "CheckHasable"
+        && operands.is_empty()
+        && form == "AnyHexproof"
+    {
+        return Ok(GrantedKeyword::Hexproof);
+    }
+    removed(lowering, operand)
+}
+
 /// The runtime has a dedicated protection-from-multicolored contribution.
 pub(super) fn multicolored_protection(quality: &ir::Protection) -> bool {
     matches!(

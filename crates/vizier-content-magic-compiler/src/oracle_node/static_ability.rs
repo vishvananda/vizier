@@ -767,27 +767,36 @@ fn lower_contributions(
             && let Some(program) =
                 lowering.field("Rule", |lowering| selection::group_block(lowering, rule))?
         {
-            return Ok(Change::BlockedBy(Box::new(program)));
+            return Ok(vec![Change::BlockedBy(Box::new(program))]);
         }
         if let Some(rule) = super::untap_share::rule(written, change) {
-            Ok(Change::Rule(rule))
+            Ok(vec![Change::Rule(rule)])
         } else if matches!(&affected, Ok(Affected::Source))
             && let ir::Change::GrantAbility(granted) = change
             && vocabulary::same_name_bands(lowering, granted)
         {
-            Ok(Change::Keyword(GrantedKeyword::BandsWithOther))
+            Ok(vec![Change::Keyword(GrantedKeyword::BandsWithOther)])
         } else if let Some(creature) = grant_source
             && matches!(change, ir::Change::GrantAbility(..))
         {
-            lower_recipient_change(lowering, change, creature)
+            lower_recipient_change(lowering, change, creature).map(|change| vec![change])
+        } else if let ir::Change::LosesAbility(operand) = change {
+            lowering.field("LosesAbility", |lowering| {
+                keyword::removed_set(lowering, operand).map(|keywords| {
+                    keywords
+                        .into_iter()
+                        .map(Change::RemoveKeyword)
+                        .gather::<Vec<_>>()
+                })
+            })
         } else if let Some(change) = super::other_members::rewrite(written, change) {
-            lower_change(lowering, &change)
+            lower_change(lowering, &change).map(|change| vec![change])
         } else {
-            lower_change(lowering, change)
+            lower_change(lowering, change).map(|change| vec![change])
         }
     });
     kind?;
-    let (affected, changes) = (affected?, changes?);
+    let (affected, changes) = (affected?, changes?.into_iter().flatten().gather::<Vec<_>>());
     composition::finish(lowering, ability, affected, changes)
 }
 

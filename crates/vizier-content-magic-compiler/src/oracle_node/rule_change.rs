@@ -522,7 +522,7 @@ pub(super) fn lower(lowering: &mut Lowering, rule: &ir::RuleChange) -> Lowered<R
         // The object that receives the rule is left out of the check.
         // "Can't have or gain flying" (rule 613.1f).
         ir::RuleChange::CantGainAbility(ability) => lowering.field("CantGainAbility", |lowering| {
-            let keyword = keyword::removed(lowering, ability)?;
+            let keyword = keyword::removed_family(lowering, ability)?;
             let tag = u8::try_from(keyword.runtime_tag()).map_err(|_| {
                 lowering.refuse(
                     "RuleChange",

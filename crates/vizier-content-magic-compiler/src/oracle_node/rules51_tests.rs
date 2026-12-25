@@ -187,3 +187,15 @@ fn activation_cost_rule_with_chosen_name_lowers() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn hexproof_family_loss_and_prohibition_lower() {
+    assert_eq!(
+        refusals(
+            "Enchantment Creature — Boar",
+            "Creatures you control have hexproof.\n\
+             Creatures your opponents control lose hexproof and can't have or gain hexproof.",
+        ),
+        Vec::<String>::new()
+    );
+}

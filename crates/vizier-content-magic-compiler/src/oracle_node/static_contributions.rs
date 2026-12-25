@@ -204,6 +204,8 @@ pub(super) fn finish(
 
 /// "Loses flying and can't have or gain flying": the rule removes the
 /// keyword itself (rule 613.1f), so the loss beside it changes nothing more.
+/// A prohibition on hexproof covers every "hexproof from" variant (rule
+/// 702.11e).
 fn drop_implied_losses(changes: &mut Vec<Change>) {
     let banned: Vec<i64> = changes
         .iter()
@@ -217,8 +219,15 @@ fn drop_implied_losses(changes: &mut Vec<Change>) {
             }
         })
         .collect();
+    let bans_hexproof = banned.contains(&GrantedKeyword::Hexproof.runtime_tag());
     changes.retain(|change| {
-        !matches!(change, Change::RemoveKeyword(keyword) if banned.contains(&keyword.runtime_tag()))
+        !matches!(change, Change::RemoveKeyword(keyword)
+        if banned.contains(&keyword.runtime_tag())
+            || (bans_hexproof
+                && matches!(
+                    keyword,
+                    GrantedKeyword::HexproofFrom(_) | GrantedKeyword::HexproofFromDescribed
+                )))
     });
 }
 
