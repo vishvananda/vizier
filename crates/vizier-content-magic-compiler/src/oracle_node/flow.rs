@@ -1318,6 +1318,39 @@ fn void_test(scope: &mut Scope, condition: &ir::Condition) -> Option<Register> {
     Some(out)
 }
 
+/// Whether this source is suspected. Resolution validates the source
+/// incarnation before it reads its state, and the deployed cursor can evaluate
+/// this live query at program entry.
+fn suspected_source(scope: &mut Scope, condition: &ir::Condition) -> Option<Register> {
+    if !matches!(
+        condition,
+        ir::Condition::ObjectMatches {
+            object: ir::ObjectRef::Source,
+            filter: ir::ObjectFilter::State(ir::ObjectState::Suspected),
+        }
+    ) || !scope.emitter.body_is_empty()
+    {
+        return None;
+    }
+    let target = scope
+        .source()
+        .filter(|target| target.value_type == ValueType::Target)?;
+    let object = scope.emitter.register(ValueType::Object);
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out: object,
+        kind: QueryKind::TargetObject,
+        inputs: vec![target],
+    });
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::ObjectIsSuspected,
+        inputs: vec![object],
+    });
+    Some(out)
+}
+
 pub(super) fn lower_condition(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -1339,32 +1372,8 @@ pub(super) fn lower_condition(
     if let Some(result) = counter_threshold(lowering, scope, condition)? {
         return Ok(result);
     }
-    // Resolution validates the source incarnation before reading its state.
-    // The deployed cursor can evaluate this live query at program entry.
-    if matches!(
-        condition,
-        ir::Condition::ObjectMatches {
-            object: ir::ObjectRef::Source,
-            filter: ir::ObjectFilter::State(ir::ObjectState::Suspected),
-        }
-    ) && scope.emitter.body_is_empty()
-        && let Some(target) = scope.source()
-        && target.value_type == ValueType::Target
-    {
-        let object = scope.emitter.register(ValueType::Object);
-        let out = scope.emitter.register(ValueType::Bool);
-        scope.emitter.require(Capability::StateQuery);
-        scope.emitter.push(Operation::Query {
-            out: object,
-            kind: QueryKind::TargetObject,
-            inputs: vec![target],
-        });
-        scope.emitter.push(Operation::Query {
-            out,
-            kind: QueryKind::ObjectIsSuspected,
-            inputs: vec![object],
-        });
-        return Ok(out);
+    if let Some(suspected) = suspected_source(scope, condition) {
+        return Ok(suspected);
     }
     if source_acquired_history(condition)
         && scope.source_event

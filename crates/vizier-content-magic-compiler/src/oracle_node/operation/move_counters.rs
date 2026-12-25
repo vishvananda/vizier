@@ -96,7 +96,7 @@ pub(super) fn move_counters(
         let every = vizier_rules::EVERY_COUNTER_KIND;
         let tag = scope
             .emitter
-            .constant(counter.map_or(every, |counter| counter.runtime_tag()));
+            .constant(counter.map_or(every, vizier_rules::CounterKind::runtime_tag));
         let count = match number {
             Number::One => scope.emitter.constant(1),
             // The action counts each kind of an every-kind move itself.

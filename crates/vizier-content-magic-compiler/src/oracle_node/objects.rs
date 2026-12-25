@@ -1211,11 +1211,8 @@ pub fn lower_objects(
     {
         return Ok(Objects::Set(set, 1));
     }
-    if let ir::ObjectSet::Union(parts) = objects {
-        return super::union_sets::lower(lowering, scope, objects, parts);
-    }
-    if let Some(parts) = super::union_sets::distributed(objects) {
-        return super::union_sets::lower(lowering, scope, objects, &parts);
+    if let Some(united) = super::union_sets::united(lowering, scope, objects) {
+        return united;
     }
     lower_single_object(lowering, scope, objects).map(Objects::One)
 }

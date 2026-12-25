@@ -13,6 +13,19 @@ use super::zone_groups;
 use crate::MAXIMUM_BOUNDED_ITEMS;
 use crate::gather::Gather as _;
 
+/// The objects of a union, or of a filter over a union.
+pub(super) fn united(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Option<Lowered<Objects>> {
+    if let ir::ObjectSet::Union(parts) = objects {
+        return Some(lower(lowering, scope, objects, parts));
+    }
+    let parts = distributed(objects)?;
+    Some(lower(lowering, scope, objects, &parts))
+}
+
 pub(super) fn lower(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -38,7 +51,7 @@ pub(super) fn lower(
 
 /// A filter over a union keeps the matching members of each part, so each
 /// part takes the filter by itself.
-pub(super) fn distributed(objects: &ir::ObjectSet) -> Option<Vec<ir::ObjectSet>> {
+fn distributed(objects: &ir::ObjectSet) -> Option<Vec<ir::ObjectSet>> {
     let ir::ObjectSet::Matching { objects, filter } = objects else {
         return None;
     };

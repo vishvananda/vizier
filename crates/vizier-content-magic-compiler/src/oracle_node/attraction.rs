@@ -85,7 +85,7 @@ pub(super) fn open(
 ) -> Lowered<()> {
     let times = match times {
         None => 1_i64,
-        Some(ir::Expr::Constant(times)) if (1..=8).contains(times) => i64::from(*times),
+        Some(ir::Expr::Constant(times)) if (1..=8).contains(times) => *times,
         Some(_) => {
             return Err(lowering.refuse(
                 "KeywordAction",

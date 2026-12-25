@@ -3,6 +3,18 @@
 mod attached_damage_subject;
 use super::{AbilityDefinition, AbilityLinkRole, AbilityTrait, AbilityZone};
 
+/// Events of one permanent that no other field describes.
+const SOURCE_EVENTS: [crate::TriggerEventKind; 8] = [
+    crate::TriggerEventKind::RoomDoorUnlocked,
+    crate::TriggerEventKind::TurnsFaceUp,
+    crate::TriggerEventKind::Transforms,
+    crate::TriggerEventKind::PhasesIn,
+    crate::TriggerEventKind::PhasesOut,
+    crate::TriggerEventKind::Mutates,
+    crate::TriggerEventKind::Specializes,
+    crate::TriggerEventKind::AttractionVisited,
+];
+
 /// "When this creature becomes monstrous", with no other test.
 fn becomes_monstrous(ability: &AbilityDefinition, trigger: &crate::TriggerDefinition) -> bool {
     trigger.event == crate::TriggerEventKind::BecomesMonstrous
@@ -19,22 +31,29 @@ fn becomes_monstrous(ability: &AbilityDefinition, trigger: &crate::TriggerDefini
         && trigger.captures.is_empty()
 }
 
+/// A player who becomes a target: the controller scope names the player.
+fn targeted_player(trigger: &crate::TriggerDefinition) -> bool {
+    trigger.event == crate::TriggerEventKind::BecomesTarget
+        && trigger.additional_events.is_empty()
+        && matches!(
+            trigger.controller_scope,
+            crate::TriggerControllerScope::Any
+                | crate::TriggerControllerScope::SourceController
+                | crate::TriggerControllerScope::OpponentOfSourceController
+        )
+        && trigger.object_filter.is_none()
+        && !trigger.exclude_source
+        && (trigger.captures.is_empty()
+            || trigger.captures == [crate::TriggerCapture::ActivatedStackAbility])
+}
+
 pub(super) fn valid_trigger_subject(
     ability: &AbilityDefinition,
     trigger: &crate::TriggerDefinition,
 ) -> bool {
-    if [
-        crate::TriggerEventKind::RoomDoorUnlocked,
-        crate::TriggerEventKind::TurnsFaceUp,
-        crate::TriggerEventKind::Transforms,
-        crate::TriggerEventKind::PhasesIn,
-        crate::TriggerEventKind::PhasesOut,
-        crate::TriggerEventKind::Mutates,
-        crate::TriggerEventKind::Specializes,
-        crate::TriggerEventKind::AttractionVisited,
-    ]
-    .into_iter()
-    .any(|event| trigger.observes(event))
+    if SOURCE_EVENTS
+        .into_iter()
+        .any(|event| trigger.observes(event))
     {
         return plain_source_event(trigger) || trigger.described_subject().is_some();
     }
@@ -47,20 +66,8 @@ pub(super) fn valid_trigger_subject(
     if let Some(valid) = grouping_subject(ability, trigger) {
         return valid;
     }
-    // A player who becomes a target: the controller scope names the player.
     if trigger.subject == crate::TriggerSubject::TargetedPlayer {
-        return trigger.event == crate::TriggerEventKind::BecomesTarget
-            && trigger.additional_events.is_empty()
-            && matches!(
-                trigger.controller_scope,
-                crate::TriggerControllerScope::Any
-                    | crate::TriggerControllerScope::SourceController
-                    | crate::TriggerControllerScope::OpponentOfSourceController
-            )
-            && trigger.object_filter.is_none()
-            && !trigger.exclude_source
-            && (trigger.captures.is_empty()
-                || trigger.captures == [crate::TriggerCapture::ActivatedStackAbility]);
+        return targeted_player(trigger);
     }
     if trigger.subject == crate::TriggerSubject::EnchantedCreatureCombatDamage {
         return trigger.event == crate::TriggerEventKind::Damage

@@ -133,7 +133,6 @@ impl MagicEngine {
             events.push(outcome);
         }
         let result = highest + 1;
-        let result = u64::try_from(result).map_err(|_| EngineFault::ProgramEvaluation)?;
         let performed = |action, object| MagicEventKind::KeywordActionPerformed {
             game,
             player,

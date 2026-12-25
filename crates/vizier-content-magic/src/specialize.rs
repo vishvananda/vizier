@@ -108,12 +108,12 @@ fn family(catalog: &DefinitionCatalog, base: CardDefId) -> Result<SpecializeFami
             return Err(CatalogError::InvalidReference);
         }
     }
-    let [Some(w), Some(u), Some(b), Some(r), Some(g)] = versions else {
+    let [Some(white), Some(blue), Some(black), Some(red), Some(green)] = versions else {
         return Err(CatalogError::InvalidReference);
     };
     Ok(SpecializeFamily {
         base,
-        versions: [w, u, b, r, g],
+        versions: [white, blue, black, red, green],
     })
 }
 

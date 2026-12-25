@@ -181,9 +181,9 @@ pub(super) fn counted(
         return Some(Ok(arrived));
     };
     Some(
-        matching(lowering, scope, arrived, predicate, false).and_then(|set| match set {
-            Objects::Set(set, _) => Ok(set),
-            Objects::One(object) => Ok(object),
+        matching(lowering, scope, arrived, predicate, false).map(|set| match set {
+            Objects::Set(set, _) => set,
+            Objects::One(object) => object,
         }),
     )
 }

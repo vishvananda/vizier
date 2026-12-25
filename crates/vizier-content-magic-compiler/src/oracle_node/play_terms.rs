@@ -178,8 +178,8 @@ fn life_for_mana_value(cost: &ir::Operand) -> bool {
     };
     matches!(
         cost.parts.as_slice(),
-        [ir::CostPart::LifeEqualToOwnManaValue]
-            | [ir::CostPart::Life(ir::Expr::Earlier {
+        [ir::CostPart::LifeEqualToOwnManaValue
+            | ir::CostPart::Life(ir::Expr::Earlier {
                 what: ir::EarlierObjects::It,
                 measure: ir::ObjectMeasure::Of(ir::Property::ManaValue),
                 result: None,
