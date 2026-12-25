@@ -185,6 +185,13 @@ pub fn lower_optional(
         && scope.step_event
         && scope.subject_role == super::event_subject::Role::None
     {
+        // The retained choice only reveals its card and takes it to a hand.
+        // Another move asks first and searches in the accepted branch.
+        if let ir::Instruction::Optional { decider, .. } = instruction
+            && retained_choice_cannot_move(body)
+        {
+            return super::flow::offered(lowering, scope, decider, body);
+        }
         scope.optional_resolution = true;
         super::body::lower_program(lowering, scope, body)?;
         if !scope.single_library_search {
@@ -270,6 +277,21 @@ pub fn lower_optional(
     }
     scope.optional_resolution = true;
     Ok(())
+}
+
+/// Whether the search moves what it found somewhere else than a hand.
+fn retained_choice_cannot_move(body: &ir::Program) -> bool {
+    let [
+        ir::Instruction::Effect {
+            result,
+            operation: ir::Operation::Search { .. },
+        },
+        rest @ ..,
+    ] = body.instructions.as_slice()
+    else {
+        return false;
+    };
+    tail(result, rest).is_some_and(|(_, destination, _)| destination != Destination::OwnersHand)
 }
 
 /// A search of the targeted player's library, by that player or by the

@@ -65,3 +65,17 @@ fn a_mana_ability_does_not_read_a_set_after_an_effect() {
         "object test after an effect of a mana ability",
     );
 }
+
+/// The retained choice of a step trigger takes a card only to a hand, so
+/// another move asks first and searches in the accepted branch.
+#[test]
+fn a_step_trigger_may_search_and_put_the_card_onto_the_battlefield() {
+    for text in [
+        "At the beginning of your end step, you may search your library for a basic land card, \
+         put that card onto the battlefield tapped, then shuffle.",
+        "At the beginning of your end step, you may search your library for a basic land card, \
+         reveal it, put it into your hand, then shuffle.",
+    ] {
+        assert_node("Creature", text);
+    }
+}
