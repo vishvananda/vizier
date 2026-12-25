@@ -6,11 +6,6 @@ pub(super) fn validate(card: &NormalizedCard) -> Result<(), &'static str> {
     let [main, adventure] = card.faces.as_slice() else {
         return Err("adventure layout requires a main face and one Adventure face");
     };
-    if main.type_line.card_types.iter().any(|kind| kind == "Land") {
-        return Err(
-            "the engine offers an adventurer card as two casts and does not play a land main face (rule 715.3)",
-        );
-    }
     if main
         .type_line
         .card_types
@@ -19,11 +14,11 @@ pub(super) fn validate(card: &NormalizedCard) -> Result<(), &'static str> {
         || !main.type_line.card_types.iter().any(|kind| {
             matches!(
                 kind.as_str(),
-                "Artifact" | "Battle" | "Creature" | "Enchantment" | "Planeswalker"
+                "Artifact" | "Battle" | "Creature" | "Enchantment" | "Land" | "Planeswalker"
             )
         })
     {
-        return Err("adventure main face must be a permanent spell");
+        return Err("adventure main face must be a permanent card");
     }
     if !adventure
         .type_line

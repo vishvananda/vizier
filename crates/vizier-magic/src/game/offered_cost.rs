@@ -346,7 +346,7 @@ pub(super) fn proceed(
         InFlightSubject::Cast(object),
         1,
         1,
-        vec![ModeId(1), ModeId(2)],
+        super::adventure_layout::hand_cast_modes(&engine.pack, engine.card_definition(object)),
     ) {
         Ok(cursor) => cursor,
         Err(error) => return faulted(error),

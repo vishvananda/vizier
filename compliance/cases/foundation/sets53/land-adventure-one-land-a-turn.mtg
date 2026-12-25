@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.sets53.land_adventure_one_land_a_turn";
+case = "The land of a resolved Adventure uses the land play of the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "adventure", "land"];
+covers = ["305.2", "715.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { red: 1, colorless: 2 };
+  card oracle "4cc014f3-05e0-442e-9dee-03eab1aa65a3" as $town { owner = A; zone = hand; }
+  card oracle "4e34a49d-f031-48ac-a458-97b79124b76c" as $other { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $town choosing { mode_group 1 = [mode 2]; };
+  A play $other;
+  A play $town;
+}

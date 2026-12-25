@@ -355,9 +355,14 @@ impl MagicEngine {
                 .unwrap_or_else(|| faulted(EngineFault::DecisionRouting));
         }
         if let super::in_flight::InFlightSubject::Cast(object) = subject
-            && modes.as_slice() == [ModeId(1), ModeId(2)]
-            && (super::bestow::cost_id(self, object).is_some()
-                || super::adventure_layout::is_hand_cast_choice(self, object, meta.player))
+            && ((modes.as_slice() == [ModeId(1), ModeId(2)]
+                && super::bestow::cost_id(self, object).is_some())
+                || (super::adventure_layout::is_hand_cast_choice(self, object, meta.player)
+                    && modes
+                        == super::adventure_layout::hand_cast_modes(
+                            &self.pack,
+                            self.card_definition(object),
+                        )))
         {
             let mut choices = self.in_flight.as_ref().map_or_else(
                 || super::gift::choices(gift),

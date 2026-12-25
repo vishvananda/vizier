@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.sets53.land_adventure_sorcery_off_turn";
+case = "The sorcery Adventure of a land card is not cast on an opposing turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "adventure", "land"];
+covers = ["117.1a", "715.3"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { black: 1, colorless: 2 };
+  card oracle "4e34a49d-f031-48ac-a458-97b79124b76c" as $town { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $town choosing { mode_group 1 = [mode 2]; };
+}

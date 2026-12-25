@@ -51,6 +51,23 @@ pub(super) fn is_hand_cast_choice(
             .is_some()
 }
 
+/// The faces that a cast from the hand chooses between. A land main face is
+/// played as a land and is never cast (rule 305.9), so only the spell face
+/// remains.
+pub(super) fn hand_cast_modes(pack: &CardPack, card: Option<CardDefId>) -> Vec<ModeId> {
+    if card.is_some_and(|card| pack.is_land(card)) {
+        vec![ModeId(2)]
+    } else {
+        vec![ModeId(1), ModeId(2)]
+    }
+}
+
+/// Whether the card has a spell face that its land main face leaves as the
+/// only spell (rule 715.3).
+pub(super) fn is_land_with_spell_face(pack: &CardPack, card: CardDefId) -> bool {
+    pack.is_land(card) && spell_face(pack, card).is_some()
+}
+
 /// A static rule can give flash to one face of the card only. The player
 /// cannot then choose the other face at a time that this rule alone allows
 /// (rule 601.3e).
@@ -95,8 +112,13 @@ pub(super) fn mode_contract(
     let InFlightSubject::Cast(object) = cursor.subject else {
         return None;
     };
-    is_hand_cast_choice(engine, object, cursor.decision_player)
-        .then(|| (1, 1, vec![ModeId(1), ModeId(2)]))
+    is_hand_cast_choice(engine, object, cursor.decision_player).then(|| {
+        (
+            1,
+            1,
+            hand_cast_modes(&engine.pack, engine.card_definition(object)),
+        )
+    })
 }
 
 pub(super) fn is_instant_face(pack: &CardPack, card: CardDefId) -> bool {
@@ -136,7 +158,7 @@ pub(super) fn can_offer_adventure_spell(
         subject,
         1,
         1,
-        vec![ModeId(1), ModeId(2)],
+        hand_cast_modes(&engine.pack, engine.card_definition(object)),
     ) else {
         return false;
     };

@@ -193,11 +193,18 @@ impl MagicEngine {
                     Some(projection.handle(object)),
                     "Play land",
                 );
-            } else if !is_land
-                && prohibited_expansions
-                    .as_deref()
-                    .is_some_and(|prohibited| self.can_offer_cast_with(viewer, object, prohibited))
-            {
+            }
+            // A land card with a spell face is played or cast.
+            if prohibited_expansions.as_deref().is_some_and(|prohibited| {
+                if is_land {
+                    super::super::adventure_layout::is_land_with_spell_face(&self.pack, definition)
+                        && super::super::adventure_layout::can_offer_adventure_spell(
+                            self, viewer, object, prohibited,
+                        )
+                } else {
+                    self.can_offer_cast_with(viewer, object, prohibited)
+                }
+            }) {
                 // Search and the recipient client plan their own payments;
                 // production validates the commit.
                 let subject = crate::game::in_flight::InFlightSubject::Cast(object);

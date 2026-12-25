@@ -159,3 +159,25 @@ fn an_ability_of_a_commander_works_from_the_command_zone() {
          battlefield, draw a card.",
     );
 }
+
+#[test]
+fn a_land_card_can_have_an_adventure_face() {
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = OracleGrammarCompiler::shared().unwrap();
+    for (main, accepted) in [("Land — Town", true), ("Sorcery", false)] {
+        let source = serde_json::from_value(serde_json::json!({
+            "oracle_id": "00000000-0000-4000-8000-00000000f715",
+            "name": "Node Probe // Node Errand",
+            "layout": "adventure",
+            "card_faces": [
+                {"name": "Node Probe", "mana_cost": "", "type_line": main,
+                 "oracle_text": "{T}: Add {R}."},
+                {"name": "Node Errand", "mana_cost": "{R}",
+                 "type_line": "Instant — Adventure", "oracle_text": "Draw a card."},
+            ],
+        }))
+        .expect("card source");
+        let (_, result) = compiler.compile_with_path(&source, &rules);
+        assert_eq!(result.is_ok(), accepted, "{main}");
+    }
+}

@@ -233,7 +233,8 @@ impl MagicEngine {
             if self.priority_holder() != Some(meta.player) {
                 return rejected(CommandRejection::NoPriority);
             }
-            let modes = vec![crate::state::ModeId(1), crate::state::ModeId(2)];
+            let modes =
+                super::adventure_layout::hand_cast_modes(&self.pack, self.card_definition(object));
             let subject = super::in_flight::InFlightSubject::Cast(object);
             let cursor = match super::in_flight::InFlightAction::for_subject_modes(
                 &self.state,
@@ -358,7 +359,12 @@ impl MagicEngine {
             return rejected(CommandRejection::NotCard);
         }
         if selected_back_face.map_or_else(
-            || self.pack.is_land(definition),
+            || {
+                // The elected spell face of a land card is cast.
+                self.pack.is_land(definition)
+                    && !(choices.modes.first() == Some(&crate::state::ModeId(2))
+                        && super::adventure_layout::spell_face(&self.pack, definition).is_some())
+            },
             |face| self.pack.is_land_face(face),
         ) {
             return rejected(CommandRejection::CannotCastLand);
