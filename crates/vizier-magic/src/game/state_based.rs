@@ -10,8 +10,8 @@ use super::variant_deck::state_based_requests as scheme_requests;
 use crate::CardPack;
 use crate::state::{
     AffectedSetPolicy, CharacteristicQuery, CharacteristicRules, EffectKind, EndReason,
-    LOYALTY_COUNTER, MagicEventKind, MagicState, MatchStatus, ObjectReference, ObjectRole,
-    PlayerOutcome, PlayerParticipation, RegionPlacement, RegionScope, RelationEndpoint,
+    LOYALTY_COUNTER, MagicEventKind, MagicState, MatchStatus, ObjectLocation, ObjectReference,
+    ObjectRole, PlayerOutcome, PlayerParticipation, RegionPlacement, RegionScope, RelationEndpoint,
     RelationKind, RuleTag, TeamId, TeamParticipation, TypedValue, WinLossDraw, ZoneChangeContext,
     ZoneChangeRequest, ZoneKind, derive_characteristics_shared, derive_controller, duration_active,
     propose_zone_changes,
@@ -156,6 +156,34 @@ fn to_graveyard(
     ))
 }
 
+/// A token that is not on the battlefield ceases to exist (rule 704.5d).
+fn token_retirements(
+    state: &MagicState,
+    battlefield: ObjectLocation,
+    checked: bool,
+) -> Vec<ZoneChangeRequest> {
+    let tokens = state.token_objects_in(state.active_game_id());
+    if checked {
+        assert_eq!(
+            tokens,
+            state
+                .active_objects()
+                .filter_map(|(id, object)| object.is_token().then_some(id))
+                .collect::<Vec<_>>(),
+            "token index must match the complete state-based scan"
+        );
+    }
+    tokens
+        .into_iter()
+        .filter_map(|object| {
+            state
+                .active_object(object)
+                .filter(|value| value.location != battlefield)
+                .map(|_| ZoneChangeRequest::retire(object))
+        })
+        .collect()
+}
+
 pub(super) fn mutations_with_choices(
     state: &MagicState,
     queries: RulesEnvironment<'_>,
@@ -186,26 +214,7 @@ pub(super) fn mutations_with_choices(
     let saga_type = pack.catalog().registries.subtypes.id_for("Saga");
     let mut cancellations = Vec::new();
     let mut worlds = Vec::new();
-    let tokens = state.token_objects_in(state.active_game_id());
-    if checked {
-        assert_eq!(
-            tokens,
-            state
-                .active_objects()
-                .filter_map(|(id, object)| object.is_token().then_some(id))
-                .collect::<Vec<_>>(),
-            "token index must match the complete state-based scan"
-        );
-    }
-    let mut requests = tokens
-        .into_iter()
-        .filter_map(|object| {
-            state
-                .active_object(object)
-                .filter(|value| value.location != battlefield)
-                .map(|_| ZoneChangeRequest::retire(object))
-        })
-        .collect::<Vec<_>>();
+    let mut requests = token_retirements(state, battlefield, checked);
     requests.extend(super::prepared::unlinked_copies(state));
     requests.extend(scheme_requests(state, queries, waiting)?);
     requests.extend(super::token_role::state_based_requests(

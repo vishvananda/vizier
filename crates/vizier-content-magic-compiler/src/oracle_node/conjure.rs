@@ -82,13 +82,13 @@ fn cards_only(lowering: &Lowering, scope: &Scope, objects: &ir::ObjectSet) -> bo
 pub(in crate::oracle_node) fn note_result(
     lowering: &Lowering,
     scope: &mut Scope,
-    operation: &ir::Operation,
-    result: u32,
+    instruction: &ir::Instruction,
 ) {
-    if let ir::Operation::Sacrifice { objects, .. } = operation
+    if let ir::Instruction::Effect { operation, result } = instruction
+        && let ir::Operation::Sacrifice { objects, .. } = operation
         && cards_only(lowering, scope, objects)
     {
-        scope.card_results.insert(result);
+        scope.card_results.insert(result.0);
     }
 }
 

@@ -200,18 +200,13 @@ fn a_body_runs_as_a_death_becomes_an_exile() {
     );
     let rules = crate::default_ruleset().unwrap();
     let compiler = crate::OracleGrammarCompiler::shared().unwrap();
-    for text in [
-        "If a creature an opponent controls would die, instead exile it and put a number of +1/+1 counters equal to that creature's power on this creature.",
-    ] {
-        let result = compiler.compile(&probe_source("Creature", text), &rules);
-        assert!(
-            !result.is_ok_and(|card| card
-                .abilities
-                .iter()
-                .any(|ability| ability.event_body.is_some())),
-            "{text}"
-        );
-    }
+    let text = "If a creature an opponent controls would die, instead exile it and put a number of +1/+1 counters equal to that creature's power on this creature.";
+    let result = compiler.compile(&probe_source("Creature", text), &rules);
+    assert!(!result.is_ok_and(|card| {
+        card.abilities
+            .iter()
+            .any(|ability| ability.event_body.is_some())
+    }));
 }
 
 /// A body has no ability that could choose before its program, so a look in it

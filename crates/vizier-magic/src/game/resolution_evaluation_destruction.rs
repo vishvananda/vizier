@@ -151,7 +151,7 @@ fn plan_bound(
 /// The next question of a destruction: a protection of a permanent (rule
 /// 616.1) or the destination of a permanent that would die.
 pub(in crate::game) enum Question {
-    Protection(PlayerId, InFlightStage),
+    Protection(PlayerId, Box<InFlightStage>),
     Death(DeathChoice),
 }
 
@@ -178,7 +178,7 @@ fn settled(
                 &options,
                 Vec::new(),
             )?;
-            Ok(Settled::Ask(Question::Protection(chooser, stage)))
+            Ok(Settled::Ask(Question::Protection(chooser, Box::new(stage))))
         }
         Err(PlanError::Choice { .. }) => Err(EngineFault::InvalidInFlightChoices),
         Err(PlanError::Fault(fault)) => Err(fault),
@@ -220,7 +220,7 @@ fn death_destinations(
 impl Question {
     fn stage(self, engine: &MagicEngine) -> Result<(PlayerId, InFlightStage), EngineFault> {
         match self {
-            Self::Protection(chooser, stage) => Ok((chooser, stage)),
+            Self::Protection(chooser, stage) => Ok((chooser, *stage)),
             Self::Death(choice) => Ok((
                 engine
                     .rules_query()

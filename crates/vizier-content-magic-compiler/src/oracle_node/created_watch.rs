@@ -275,8 +275,15 @@ fn create(
     {
         return Err(refuse(lowering, operation, "created trigger event"));
     }
-    let watches = fixed.is_some() || dealers.is_some();
-    check_timing(lowering, scope, operation, &watcher, watches, unchanged)?;
+    let named_objects = fixed.is_some() || dealers.is_some();
+    check_timing(
+        lowering,
+        scope,
+        operation,
+        &watcher,
+        named_objects,
+        unchanged,
+    )?;
     if departed.is_some_and(|departed| departed.alone) {
         // The record names the object, whatever it is when it leaves.
         watcher.trigger.spec.object_filter = None;

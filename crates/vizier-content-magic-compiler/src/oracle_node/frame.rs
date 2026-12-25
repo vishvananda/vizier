@@ -925,6 +925,32 @@ fn deals_card_damage(event: &ir::EventSpec) -> bool {
     }
 }
 
+/// Lower the body of a trigger with the facts that its event gives: whether it
+/// is an attack, moves a card, or has only cards as the sources of its damage.
+fn lower_event_body(
+    lowering: &mut Lowering,
+    frame: Frame,
+    event: &ir::EventSpec,
+    trigger: Option<&NodeTrigger>,
+    announcement: &ir::Announcement,
+    body: &ir::Program,
+) -> Lowered<NodeBody> {
+    let attacks = trigger.is_some_and(|trigger| {
+        std::iter::once(&trigger.spec)
+            .chain(&trigger.alternatives)
+            .all(|spec| spec.event == crate::TriggerEventKind::AttackersDeclared)
+    });
+    let outer_attack = std::mem::replace(&mut lowering.attack_trigger, attacks);
+    let outer_cards = std::mem::replace(&mut lowering.card_event, moves_a_card(event));
+    let damage = deals_card_damage(event);
+    let outer_damage = std::mem::replace(&mut lowering.card_damage_sources, damage);
+    let body = lower_spell(lowering, frame, announcement, body);
+    lowering.card_damage_sources = outer_damage;
+    lowering.attack_trigger = outer_attack;
+    lowering.card_event = outer_cards;
+    body
+}
+
 fn lower_triggered(
     lowering: &mut Lowering,
     ability: &ir::Ability,
@@ -952,6 +978,7 @@ fn lower_triggered(
     // The frame binds an event's inputs alike with or without its condition.
     let held = super::event_condition::detach(trigger.as_mut().ok());
     let unconditional = intervening_if.is_none() && held.is_none();
+    let limited = limits.total.is_some() || limits.per_turn.is_some();
     if held.is_none()
         && let Some(grant) = grouped_trigger(lowering, &trigger, ability)
     {
@@ -982,8 +1009,7 @@ fn lower_triggered(
     }
     let modes = trigger::check_modes(lowering, trigger.as_ref().ok(), announcement);
     if unconditional
-        && limits.total.is_none()
-        && limits.per_turn.is_none()
+        && !limited
         && let Ok(cast) = &trigger
         && cast.source_cast()
         && let Some(grant) = super::cast_grant::lower(lowering, cast, announcement, body)
@@ -1043,8 +1069,7 @@ fn lower_triggered(
         super::event_combat_cost::lower(lowering, combat, announcement, body)
     } else if let Ok(subject) = &mut trigger
         && unconditional
-        && limits.total.is_none()
-        && limits.per_turn.is_none()
+        && !limited
         && announcement.targets.is_empty()
         && announcement.modes.is_none()
         && let Some(effect) = super::attachment::reincarnation_trigger(lowering, subject, body)
@@ -1080,8 +1105,7 @@ fn lower_triggered(
         && attack.alternatives.is_empty()
         && attack.captures.is_none()
         && unconditional
-        && limits.total.is_none()
-        && limits.per_turn.is_none()
+        && !limited
         && announcement.targets.is_empty()
         && announcement.modes.is_none()
         && super::craft_vocabulary::after_sacrifices(body)
@@ -1097,21 +1121,14 @@ fn lower_triggered(
     {
         payment
     } else {
-        let attacks = trigger.as_ref().is_ok_and(|trigger| {
-            std::iter::once(&trigger.spec)
-                .chain(&trigger.alternatives)
-                .all(|spec| spec.event == crate::TriggerEventKind::AttackersDeclared)
-        });
-        let outer_attack = std::mem::replace(&mut lowering.attack_trigger, attacks);
-        let cards = moves_a_card(event);
-        let outer_cards = std::mem::replace(&mut lowering.card_event, cards);
-        let damage = deals_card_damage(event);
-        let outer_damage = std::mem::replace(&mut lowering.card_damage_sources, damage);
-        let body = lower_spell(lowering, frame, announcement, body);
-        lowering.card_damage_sources = outer_damage;
-        lowering.attack_trigger = outer_attack;
-        lowering.card_event = outer_cards;
-        body
+        lower_event_body(
+            lowering,
+            frame,
+            event,
+            trigger.as_ref().ok(),
+            announcement,
+            body,
+        )
     };
     lowering.event_group = outer_group;
     let reads_members = std::mem::replace(&mut lowering.event_members_read, outer_read);
@@ -1130,8 +1147,8 @@ fn lower_triggered(
         ability,
         &mut trigger,
         &body,
-        conditional || limits.total.is_some() || limits.per_turn.is_some(),
-        tested_at_event && limits.total.is_none() && limits.per_turn.is_none(),
+        conditional || limited,
+        tested_at_event && !limited,
     )?;
     // An attack group keeps its player for a body that reads it, and also
     // for a condition that names it (rule 603.4).
@@ -1165,7 +1182,6 @@ fn lower_triggered(
     captures::bind_sacrifice(lowering, ability, &mut trigger, &mut body, conditional)?;
     staged::finish_trigger(lowering, ability, &mut trigger, &mut body)?;
     trigger_player::bind_you(lowering, &trigger, &mut body)?;
-    let limited = limits.total.is_some() || limits.per_turn.is_some();
     if reads_members {
         super::event_members::keep(lowering, ability, &mut trigger, &body, conditional, limited)?;
     }

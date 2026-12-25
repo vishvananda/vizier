@@ -1250,7 +1250,8 @@ pub(crate) fn lasts_past_this_turn(duration: &Duration) -> bool {
 
 pub(crate) fn duration_active(state: &MagicState, duration: &Duration) -> bool {
     match duration {
-        Duration::Permanent => true,
+        // The event that an occurrence waits for removes the effect.
+        Duration::Permanent | Duration::UntilOccurrence { .. } => true,
         Duration::ForecastReveal { source, scope } => {
             super::forecast_reveal::active(state, source, scope)
         }
@@ -1325,8 +1326,6 @@ pub(crate) fn duration_active(state: &MagicState, duration: &Duration) -> bool {
                 if permanent.tapped && permanent.tap_state_epoch == *tap_state_epoch)
         }),
         Duration::UntilEvent(event) => state.next_event.0 <= event.0,
-        // The event that makes it happen removes the effect.
-        Duration::UntilOccurrence { .. } => true,
         Duration::Uses(remaining) => remaining.get() > 0,
     }
 }

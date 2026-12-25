@@ -242,10 +242,7 @@ fn validate_keyword(
             has_program(),
             "Sunburst has no admitted AST entry replacement",
         ),
-        "Compleated" => (
-            has_program(),
-            "Compleated has no admitted AST declaration",
-        ),
+        "Compleated" => (has_program(), "Compleated has no admitted AST declaration"),
         _ => (
             declared(keyword)
                 // The finalizer strips imported grantable hints without an
