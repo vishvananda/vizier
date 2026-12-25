@@ -24,6 +24,7 @@ pub(super) fn pending(
 ) -> MagicOutcome {
     MagicOutcome::SuspendedModes(PendingModeDecision {
         allow_repetition: false,
+        budget: None,
         id: cursor.decision,
         player: cursor.decision_player,
         authority,

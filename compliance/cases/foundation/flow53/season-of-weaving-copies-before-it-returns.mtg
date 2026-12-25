@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.flow53.season_of_weaving_copies_before_it_returns";
+case = "The copy is made before the nontoken permanents return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "modal"];
+covers = ["700.2i", "608.2c"];
+
+state {
+  card oracle "4b473a42-a0c5-43d5-93f9-c599e963a06b" as $season { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $foe { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4;
+  }
+}
+
+actions {
+  A cast $season choosing { mode_group 1 = [mode 3, mode 2]; };
+  A choose for $season choice 0 = [$bear];
+}

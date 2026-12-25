@@ -752,6 +752,7 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
         let (picks, modes) = super::entry_payment::modes(payment, options);
         return Some(MagicOutcome::SuspendedModes(PendingModeDecision {
             allow_repetition: false,
+            budget: None,
             id: in_flight.decision,
             player: in_flight.decision_player,
             authority,
@@ -802,6 +803,7 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
         | EntryValueKind::ColorExceptRed
         | EntryValueKind::ColorExceptGreen => MagicOutcome::SuspendedModes(PendingModeDecision {
             allow_repetition: false,
+            budget: None,
             id: in_flight.decision,
             player: in_flight.decision_player,
             authority,
@@ -823,6 +825,7 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
         }),
         EntryValueKind::AnchorWords { .. } => MagicOutcome::SuspendedModes(PendingModeDecision {
             allow_repetition: false,
+            budget: None,
             id: in_flight.decision,
             player: in_flight.decision_player,
             authority,

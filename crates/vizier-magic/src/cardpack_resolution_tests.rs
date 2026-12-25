@@ -70,6 +70,7 @@ fn live_mode_rejects_separate_number_staging_at_admission() {
         allow_repetition: false,
         commander_both: false,
         maximum_condition: None,
+        weights: Vec::new(),
         spree_costs: Vec::new(),
         awaken: None,
         cleave: None,

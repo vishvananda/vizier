@@ -15,6 +15,11 @@ pub(super) fn encode_mode_decision(value: &VisibleModeDecision) -> wire::TypedDe
         request: Some(wire::typed_decision::Request::Modes(
             wire::ModeSelectionRequest {
                 allow_repetition: value.allow_repetition,
+                budget: value.budget.as_ref().map(|budget| budget.total),
+                weights: value
+                    .budget
+                    .as_ref()
+                    .map_or_else(Vec::new, |budget| budget.weights.clone()),
                 minimum: value.minimum,
                 maximum: value.maximum,
                 modes: value.modes.iter().map(|mode| mode.0).collect(),
@@ -49,6 +54,7 @@ pub(super) fn decode_mode_decision(
         .iter()
         .map(|value| (value.mode, value.label.clone()))
         .collect::<std::collections::BTreeMap<_, _>>();
+    let budget = super::decode_mode_budget(modes.budget, modes.weights, modes.modes.len())?;
     if modes.minimum > modes.maximum
         || modes.maximum == 0
         || !modes.allow_repetition
@@ -78,6 +84,7 @@ pub(super) fn decode_mode_decision(
     }
     Ok(VisibleModeDecision {
         allow_repetition: modes.allow_repetition,
+        budget,
         id: DecisionId(required(value.decision, "typed_decision.decision")?.value),
         revision: StateRevision(value.decision_revision),
         subject: decode_player(required(value.subject, "typed_decision.subject")?),
@@ -99,6 +106,7 @@ mod tests {
     fn modes() -> VisibleModeDecision {
         VisibleModeDecision {
             allow_repetition: false,
+            budget: None,
             id: DecisionId(7),
             revision: StateRevision(9),
             subject: vizier_core::PlayerId(1),

@@ -89,6 +89,8 @@ pub struct ModeChoiceExtension {
     pub maximum_condition: Option<ModeCountSpec>,
     /// Spree additional mana costs, in printed mode order; empty otherwise.
     pub spree_costs: Vec<crate::ManaCostExpr>,
+    /// The weight of each mode under a budget; empty otherwise.
+    pub weights: Vec<u16>,
     pub awaken: Option<AwakenSpec>,
     pub cleave: Option<CleaveCostSpec>,
     pub overload: Option<crate::ManaCostExpr>,

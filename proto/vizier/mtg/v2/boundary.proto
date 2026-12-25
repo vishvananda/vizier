@@ -709,6 +709,11 @@ message ModeSelectionRequest {
   // Optional display text. When present, labels cover every mode exactly once.
   repeated ModeOptionLabel labels = 4;
   bool allow_repetition = 5;
+  // Set only under a budget (rule 700.2i): the chosen modes weigh at most
+  // this, counted once for each time that a mode is chosen.
+  optional uint32 budget = 125;
+  // The weight of each mode, parallel to modes. Empty without a budget.
+  repeated uint32 weights = 126;
 }
 
 message ModeOptionLabel {

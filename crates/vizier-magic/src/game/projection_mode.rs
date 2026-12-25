@@ -307,6 +307,7 @@ impl MagicEngine {
         let authority = self.decision_authority(in_flight.decision_player)?;
         (authority == viewer).then(|| VisibleModeDecision {
             allow_repetition: self.mode_subject_allows_repetition(in_flight.subject),
+            budget: self.mode_subject_budget(in_flight.subject, &modes),
             id: in_flight.decision,
             revision: in_flight.decision_revision,
             subject: in_flight.decision_player,

@@ -287,6 +287,7 @@ fn legacy_resource_modes_keep_isolated_modal_spell_invocations() {
             allow_repetition: false,
             commander_both: false,
             maximum_condition: None,
+            weights: Vec::new(),
             spree_costs: Vec::new(),
             awaken: None,
             cleave: None,

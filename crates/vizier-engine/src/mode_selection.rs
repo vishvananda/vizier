@@ -36,7 +36,21 @@ impl SelectionPolicy {
         domain: &[T],
         limit: usize,
     ) -> Result<(Vec<Vec<T>>, bool), InvalidSelectionDomain> {
-        if self.minimum > self.maximum
+        self.enumerate_within(domain, None, limit)
+    }
+
+    /// As `enumerate`, retaining only the answers within `budget`.
+    ///
+    /// # Errors
+    /// Also rejects a budget whose weights do not match the domain.
+    pub fn enumerate_within<T: Eq + Clone>(
+        self,
+        domain: &[T],
+        budget: Option<&WeightBudget>,
+        limit: usize,
+    ) -> Result<(Vec<Vec<T>>, bool), InvalidSelectionDomain> {
+        if budget.is_some_and(|budget| budget.weights.len() != domain.len())
+            || self.minimum > self.maximum
             || domain
                 .iter()
                 .enumerate()
@@ -57,16 +71,46 @@ impl SelectionPolicy {
                 (0..size).collect()
             };
             loop {
-                if answers.len() == limit {
-                    return Ok((answers, false));
+                if budget.is_none_or(|budget| budget.holds(indices.iter().copied())) {
+                    if answers.len() == limit {
+                        return Ok((answers, false));
+                    }
+                    answers.push(indices.iter().map(|index| domain[*index].clone()).collect());
                 }
-                answers.push(indices.iter().map(|index| domain[*index].clone()).collect());
                 if !advance(&mut indices, domain.len(), self.allow_repetition) {
                     break;
                 }
             }
         }
         Ok((answers, true))
+    }
+}
+
+/// A weight for each option and the most that the chosen options may weigh.
+/// An option that is chosen again counts again.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WeightBudget {
+    pub total: u32,
+    /// Parallel to the domain.
+    pub weights: Vec<u32>,
+}
+
+impl WeightBudget {
+    /// Whether the chosen options of `domain` are within the total.
+    #[must_use]
+    pub fn accepts<T: Eq>(&self, domain: &[T], answer: &[T]) -> bool {
+        self.weights.len() == domain.len()
+            && answer
+                .iter()
+                .map(|value| domain.iter().position(|option| option == value))
+                .collect::<Option<Vec<_>>>()
+                .is_some_and(|indices| self.holds(indices.into_iter()))
+    }
+
+    fn holds(&self, mut chosen: impl Iterator<Item = usize>) -> bool {
+        chosen
+            .try_fold(0_u32, |sum, index| sum.checked_add(self.weights[index]))
+            .is_some_and(|sum| sum <= self.total)
     }
 }
 

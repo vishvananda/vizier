@@ -45,6 +45,7 @@ pub(super) fn resolve_spell(
     };
     let pending = PendingModeDecision {
         allow_repetition: false,
+        budget: None,
         id: in_flight.decision,
         player: controller,
         authority: engine

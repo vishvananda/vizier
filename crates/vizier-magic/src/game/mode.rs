@@ -29,7 +29,13 @@ impl PendingModeDecision {
             allow_repetition: self.allow_repetition,
         }
         .accepts(&self.modes, &modes)
-        .then_some(MagicCommand::ChooseModes {
+        .then_some(())
+        .filter(|()| {
+            self.budget
+                .as_ref()
+                .is_none_or(|budget| budget.accepts(&self.modes, &modes))
+        })
+        .map(|()| MagicCommand::ChooseModes {
             decision_id: self.id,
             decision_revision: self.expected_revision,
             modes,
@@ -45,6 +51,18 @@ impl MagicEngine {
         self.ability_for_subject(subject)
             .and_then(|ability| ability.mode_choice.as_ref())
             .is_some_and(|choice| choice.allow_repetition)
+    }
+
+    /// The budget of the modes of `subject`, with a weight for each of
+    /// `offered`.
+    pub(in crate::game) fn mode_subject_budget(
+        &self,
+        subject: super::in_flight::InFlightSubject,
+        offered: &[ModeId],
+    ) -> Option<vizier_engine::mode_selection::WeightBudget> {
+        self.ability_for_subject(subject)
+            .and_then(|ability| ability.mode_choice.as_ref())
+            .and_then(|choice| super::decision_modes::budget(choice, offered))
     }
 
     pub(super) fn mode_decision_cancelable(
@@ -89,6 +107,7 @@ impl MagicEngine {
         };
         Some(PendingModeDecision {
             allow_repetition: self.mode_subject_allows_repetition(in_flight.subject),
+            budget: self.mode_subject_budget(in_flight.subject, modes),
             id: in_flight.decision,
             player: in_flight.decision_player,
             authority: self.decision_authority(in_flight.decision_player)?,
@@ -188,6 +207,7 @@ impl MagicEngine {
         self.in_flight = Some(in_flight);
         let pending = PendingModeDecision {
             allow_repetition: self.mode_subject_allows_repetition(subject),
+            budget: self.mode_subject_budget(subject, &modes),
             id: decision,
             player: decision_player,
             authority: self
@@ -313,6 +333,9 @@ impl MagicEngine {
             allow_repetition: self.mode_subject_allows_repetition(subject),
         })
         .accepts(modes, selections)
+            || self
+                .mode_subject_budget(subject, modes)
+                .is_some_and(|budget| !budget.accepts(modes, selections))
         {
             return rejected(CommandRejection::IllegalModeDecision);
         }

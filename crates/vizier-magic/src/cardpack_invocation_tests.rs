@@ -34,6 +34,7 @@ fn stage(
                 allow_repetition: false,
                 commander_both: false,
                 maximum_condition: None,
+                weights: Vec::new(),
                 spree_costs: Vec::new(),
                 awaken: None,
                 cleave: None,

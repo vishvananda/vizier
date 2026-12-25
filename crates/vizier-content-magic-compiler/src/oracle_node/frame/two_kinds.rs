@@ -334,7 +334,7 @@ fn join<N: serde::Serialize>(
 ) -> Lowered<NodeBody> {
     let mut bodies = Vec::with_capacity(options.len());
     for (mode, _, _) in options {
-        bodies.push(lower_mode(lowering, frame, mode)?);
+        bodies.push(lower_mode(lowering, frame, mode, false)?);
     }
     let mut kinds = Vec::with_capacity(options.len());
     let mut inputs = Vec::new();

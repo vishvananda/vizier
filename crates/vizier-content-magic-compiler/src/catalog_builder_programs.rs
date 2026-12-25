@@ -583,6 +583,7 @@ pub(super) fn push_mode_choice(
                     })
                     .transpose()?,
                 allow_repetition: choice.allow_repetition,
+                weights: choice.extension.weights.clone(),
                 spree_costs: choice
                     .extension
                     .spree_costs

@@ -7,6 +7,8 @@ use super::{
 use super::values::{decode_resolution_object_choice, encode_resolution_object_choice};
 
 const RESOLUTION_OBJECT_CHOICE: u32 = 1 << 29;
+/// Set in the ordinal of a mode that has a weight.
+const WEIGHTED: u32 = 1 << 28;
 /// The high bits of the maximum hold the mode history.
 const HISTORY_SHIFT: u16 = 14;
 /// The bits below the history hold the casting branch.
@@ -124,7 +126,9 @@ pub(super) fn encode(
         encoder.u16(count.minimum);
         encoder.u16(count.otherwise);
     }
+    let mut weights = choice.weights.iter();
     encode_vec(encoder, &choice.modes, |encoder, mode| {
+        let weight = weights.next();
         encoder.u32(
             mode.ordinal
                 | if mode.resolution_object_choice.is_some() {
@@ -132,6 +136,7 @@ pub(super) fn encode(
                 } else {
                     0
                 }
+                | if weight.is_some() { WEIGHTED } else { 0 }
                 | if mode.continuous_programs.is_empty() {
                     0
                 } else {
@@ -143,6 +148,9 @@ pub(super) fn encode(
                     1 << 31
                 },
         );
+        if let Some(weight) = weight {
+            encoder.u16(*weight);
+        }
         encode_vec(encoder, &mode.targets, encode_target)?;
         encode_id(encoder, mode.program);
         if !mode.continuous_programs.is_empty() {
@@ -204,6 +212,7 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<ModeChoiceDefinition, 
         } else {
             None
         },
+        weights: Vec::new(),
         spree_costs: if minimum & (1 << 13) != 0 {
             decode_ids(decoder)?
         } else {
@@ -276,8 +285,12 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<ModeChoiceDefinition, 
         _ => return Err(ArtifactError::InvalidReference),
     };
     definition.maximum &= OPPONENT_CHOICE - 1;
+    let mut weights = Vec::new();
     definition.modes = decoder.vec(|decoder| {
         let ordinal = decoder.u32()?;
+        if ordinal & WEIGHTED != 0 {
+            weights.push(decoder.u16()?);
+        }
         let targets = decoder.vec(decode_target)?;
         let program = decode_id(decoder)?;
         let continuous_programs = if ordinal & (1 << 30) != 0 {
@@ -300,12 +313,16 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<ModeChoiceDefinition, 
         Ok(ModeDefinition {
             continuous_programs,
             token_definitions,
-            ordinal: ordinal & !((1 << 31) | (1 << 30) | RESOLUTION_OBJECT_CHOICE),
+            ordinal: ordinal & !((1 << 31) | (1 << 30) | RESOLUTION_OBJECT_CHOICE | WEIGHTED),
             targets,
             resolution_object_choice,
             program,
         })
     })?;
+    if !weights.is_empty() && weights.len() != definition.modes.len() {
+        return Err(ArtifactError::InvalidReference);
+    }
+    definition.weights = weights;
     Ok(definition)
 }
 

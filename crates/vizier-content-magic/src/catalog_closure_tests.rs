@@ -195,6 +195,7 @@ fn modal_and_resolution_dependencies_include_needed_rows_and_exclude_unrelated_r
         commander_both: false,
         maximum_condition: None,
         allow_repetition: false,
+        weights: Vec::new(),
         spree_costs: vec![costs[0]],
         cleave: None,
         awaken: None,

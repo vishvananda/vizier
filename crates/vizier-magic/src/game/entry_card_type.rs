@@ -43,6 +43,7 @@ pub(super) fn pending(
     let modes = options(engine).into_iter().map(|(mode, _)| mode).collect();
     MagicOutcome::SuspendedModes(PendingModeDecision {
         allow_repetition: false,
+        budget: None,
         id: cursor.decision,
         player: cursor.decision_player,
         authority,

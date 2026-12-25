@@ -49,6 +49,7 @@ fn appended_invocations_check_old_programs_in_every_resolution_branch() {
                     commander_both: false,
                     maximum_condition: None,
                     awaken: None,
+                    weights: Vec::new(),
                     spree_costs: Vec::new(),
                     cleave: None,
                     overload: None,

@@ -102,6 +102,7 @@ pub(super) fn two_forms(
         escalate: None,
         casting_form: Some(form),
         spree_costs: Vec::new(),
+        weights: Vec::new(),
         modes: vec![ordinary, changed],
     });
     Some(normal)

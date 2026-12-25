@@ -127,6 +127,9 @@ pub struct ModeChoiceDefinition {
     pub allow_repetition: bool,
     /// Spree additional mana costs, in printed mode order; empty otherwise.
     pub spree_costs: Vec<CostExprId>,
+    /// The weight of each mode under a budget, in printed mode order; empty
+    /// otherwise. `maximum` is the budget (rule 700.2i).
+    pub weights: Vec<u16>,
     /// Cleave casting forms: mode 2 removes all bracketed words and pays this cost.
     pub cleave: Option<CleaveDefinition>,
     /// Overload casting forms: mode 1 uses the printed cost and targets; mode 2

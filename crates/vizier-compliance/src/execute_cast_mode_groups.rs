@@ -64,6 +64,7 @@ pub(crate) fn assert_sequential_cast_modes_consume_distinct_groups() {
 
     fn decision(minimum: u32, maximum: u32) -> PendingModeDecision {
         PendingModeDecision {
+            budget: None,
             allow_repetition: false,
             id: DecisionId(1),
             player: PlayerId(1),

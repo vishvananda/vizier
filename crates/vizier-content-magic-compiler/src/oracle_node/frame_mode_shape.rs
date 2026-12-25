@@ -2,7 +2,7 @@
 use super::{Frame, Lowered, Lowering, NodeCapability, ir};
 use crate::oracle_node::condition_frame;
 /// The bounds, the history and the rules of a mode choice the controller
-/// announces. A choice by another player or at random, a budget, a cost per
+/// announces. A choice by another player or at random, a cost per
 /// mode or targets distinct across modes is refused with the engine gap.
 pub(super) fn mode_shape(
     lowering: &mut Lowering,
@@ -17,6 +17,21 @@ pub(super) fn mode_shape(
         return Err(lowering.refuse("ModeSelection", selection, NodeCapability::Engine(gap)));
     }
     let options = selection.options.len();
+    if let Some(budget) = &selection.budget {
+        return match budget_total(frame, selection, budget) {
+            Some(total) => Ok((
+                0,
+                total,
+                selection.rules.repetition == ir::ModeRepetition::MayRepeat,
+                history,
+            )),
+            None => Err(lowering.refuse(
+                "ModeSelection",
+                selection,
+                NodeCapability::Engine("this budget of mode weights"),
+            )),
+        };
+    }
     if let Some(count) = conditional_count(frame, selection) {
         return Ok((count.minimum, count.maximum, false, history));
     }
@@ -88,6 +103,33 @@ pub(super) fn mode_shape(
     }
 }
 
+/// The total of a budget of a spell: a constant that every printed weight is
+/// within, over modes of which none need be chosen (rule 700.2i).
+fn budget_total(frame: Frame, selection: &ir::ModeSelection, budget: &ir::Expr) -> Option<u16> {
+    let ir::Expr::Constant(total) = budget else {
+        return None;
+    };
+    let total = u16::try_from(*total).ok()?;
+    let weights_fit = selection
+        .options
+        .iter()
+        .all(|mode| u16::try_from(mode.weight).is_ok_and(|weight| 1 <= weight && weight <= total));
+    (matches!(frame, Frame::Spell) && weights_fit && bound(&selection.count.minimum) == Some(0))
+        .then_some(total)
+}
+
+/// The weight of each mode, in printed order; empty without a budget.
+pub(super) fn weights(selection: &ir::ModeSelection) -> Vec<u16> {
+    if selection.budget.is_none() {
+        return Vec::new();
+    }
+    selection
+        .options
+        .iter()
+        .filter_map(|mode| u16::try_from(mode.weight).ok())
+        .collect()
+}
+
 /// Whether the mode announces one player and no other player, so that the
 /// players of two modes can be compared.
 fn one_player(mode: &ir::Mode) -> bool {
@@ -119,9 +161,7 @@ pub(in crate::oracle_node) fn mode_gap(selection: &ir::ModeSelection) -> Option<
         targets,
         acceptance,
     } = &selection.rules;
-    if selection.budget.is_some() {
-        Some("mode weights under a budget")
-    } else if matches!(chooser, ir::ModeChooser::OneOf(set) if !opponents(set)) {
+    if matches!(chooser, ir::ModeChooser::OneOf(set) if !opponents(set)) {
         Some("modes chosen by another player")
     } else if surcharge.is_some() {
         Some("a cost for each chosen mode")

@@ -1,6 +1,7 @@
 //! Native and recipient target group offers.
 
 use super::{Target, VisibleTarget};
+pub use vizier_engine::mode_selection::WeightBudget;
 pub use vizier_engine::target_relation::{TargetGroupRelation, TargetGroupRule};
 
 #[derive(Debug, Clone, PartialEq, Eq)]

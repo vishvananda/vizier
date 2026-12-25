@@ -1624,6 +1624,7 @@ fn restore_modes(
     cursor.refresh_hash();
     let pending = PendingModeDecision {
         allow_repetition: engine.mode_subject_allows_repetition(cursor.subject),
+        budget: engine.mode_subject_budget(cursor.subject, &modes.modes),
         id: cursor.decision,
         player: modes.decision_player,
         authority: authority.ok_or(Error::InvalidObservation)?,

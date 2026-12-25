@@ -1516,6 +1516,7 @@ fn compiled_modes(
             cleave,
             awaken,
             spree_costs: modes.spree_costs,
+            weights: modes.weights,
             entwine: modes.entwine,
             escalate: modes.escalate,
         },

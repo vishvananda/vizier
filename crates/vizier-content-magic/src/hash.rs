@@ -909,6 +909,13 @@ fn hash_mode_choice(hash: &mut CanonicalHasher, choice: Option<&crate::ModeChoic
     if choice.allow_repetition {
         hash.bytes(b"mode-repetition-v1");
     }
+    if !choice.weights.is_empty() {
+        hash.bytes(b"mode-weights-v1");
+        hash_len(hash, choice.weights.len());
+        for weight in &choice.weights {
+            hash.u32(u32::from(*weight));
+        }
+    }
     if !choice.spree_costs.is_empty() {
         hash.tag(3);
         hash_len(hash, choice.spree_costs.len());

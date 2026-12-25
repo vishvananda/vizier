@@ -480,6 +480,8 @@ pub struct NodeModes {
     pub casting_form: Option<CastingForm>,
     /// Additional costs in printed order, one per Spree mode (rule 702.172a).
     pub spree_costs: Vec<crate::ManaCostExpr>,
+    /// The weight of each mode under a budget; empty otherwise.
+    pub weights: Vec<u16>,
     pub modes: Vec<NodeMode>,
 }
 
@@ -1631,8 +1633,9 @@ fn lower_modal(
     let lowered = lowering.field("announcement", |lowering| {
         lowering.field("modes", |lowering| {
             let shape = mode_shape(lowering, frame, selection);
+            let weighted = selection.budget.is_some();
             let modes = lowering.each("options", &selection.options, |lowering, mode| {
-                lower_mode(lowering, frame, mode)
+                lower_mode(lowering, frame, mode, weighted)
             });
             Ok((shape?, modes?))
         })
@@ -1727,6 +1730,7 @@ fn lower_modal(
     if let Some(modes) = &mut result.modes {
         modes.commander_both = commander_both;
         modes.distinct_players = selection.rules.targets == ir::ModeTargetPolicy::Distinct;
+        modes.weights = mode_shape::weights(selection);
         modes.decision.chooser = chooser;
         modes.maximum_condition = maximum_condition;
         modes.unchosen = unchosen;
@@ -1861,6 +1865,7 @@ pub(super) fn modal_body(
             escalate: None,
             casting_form: None,
             spree_costs,
+            weights: Vec::new(),
             modes: lowered,
         }),
         continuous_grants,
@@ -1901,8 +1906,13 @@ pub(super) fn spell_form(
 }
 
 /// One mode as a spell frame with its own targets and definitions.
-fn lower_mode(lowering: &mut Lowering, frame: Frame, mode: &ir::Mode) -> Lowered<NodeBody> {
-    if mode.weight != 1 {
+fn lower_mode(
+    lowering: &mut Lowering,
+    frame: Frame,
+    mode: &ir::Mode,
+    weighted: bool,
+) -> Lowered<NodeBody> {
+    if mode.weight != 1 && !weighted {
         return Err(lowering.refuse(
             "Mode",
             mode,

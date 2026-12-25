@@ -601,6 +601,14 @@ fn valid_ability_shape(ability: &AbilityDefinition) -> bool {
                     || choice.overload.is_some()
                     || choice.entwine.is_some()
                     || !choice.spree_costs.is_empty()))
+            || (!choice.weights.is_empty()
+                && (ability.kind != AbilityKind::Spell
+                    || choice.minimum != 0
+                    || choice.weights.len() != choice.modes.len()
+                    || choice
+                        .weights
+                        .iter()
+                        .any(|weight| *weight == 0 || *weight > choice.maximum)))
             || choice.maximum < choice.minimum
             || (!choice.allow_repetition && usize::from(choice.maximum) > choice.modes.len())
             || choice.modes.iter().enumerate().any(|(index, mode)| {

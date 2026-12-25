@@ -119,6 +119,7 @@ fn modes(value: &ModeChoiceDefinition, add: &mut impl FnMut(DefinitionRow)) {
         maximum_condition,
         allow_repetition: _,
         spree_costs,
+        weights: _,
         cleave,
         awaken,
         overload,

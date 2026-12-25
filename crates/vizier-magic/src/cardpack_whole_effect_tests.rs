@@ -276,6 +276,7 @@ fn legacy_actions_cannot_hide_in_modal_or_payment_programs() {
                     allow_repetition: false,
                     commander_both: false,
                     maximum_condition: None,
+                    weights: Vec::new(),
                     spree_costs: Vec::new(),
                     awaken: None,
                     cleave: None,

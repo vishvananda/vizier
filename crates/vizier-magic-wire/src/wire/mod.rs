@@ -370,6 +370,22 @@ pub(crate) fn required<T>(value: Option<T>, field: &'static str) -> Result<T, Wi
     value.ok_or_else(|| WireError::new(WireErrorKind::MissingField, field))
 }
 
+/// The budget of a mode choice and the weight of each of its `modes` modes.
+/// Both are absent for every other choice.
+fn decode_mode_budget(
+    total: Option<u32>,
+    weights: Vec<u32>,
+    modes: usize,
+) -> Result<Option<crate::WeightBudget>, WireError> {
+    match total {
+        None if weights.is_empty() => Ok(None),
+        Some(total) if weights.len() == modes && !weights.contains(&0) => {
+            Ok(Some(crate::WeightBudget { total, weights }))
+        }
+        None | Some(_) => Err(WireError::new(WireErrorKind::OutOfRange, "mode_budget")),
+    }
+}
+
 pub(crate) fn bounded(len: usize, field: &'static str) -> Result<(), WireError> {
     if len > MAXIMUM_COLLECTION_ITEMS {
         Err(WireError::new(WireErrorKind::CollectionTooLarge, field))

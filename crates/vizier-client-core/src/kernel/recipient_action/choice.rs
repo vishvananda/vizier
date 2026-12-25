@@ -364,6 +364,7 @@ impl Choice<'_> {
                 if count < r.minimum
                     || count > r.maximum
                     || values.modes.iter().any(|v| !r.modes.contains(v))
+                    || !within_budget(r, &values.modes)
                     || (!r.allow_repetition
                         && values
                             .modes
@@ -620,4 +621,17 @@ fn target_matches(target: &mtg::ViewerTarget, key: (u8, u64)) -> bool {
         Some(mtg::viewer_target::Kind::Player(p)) => key == (2, u64::from(p.value)),
         _ => false,
     }
+}
+
+/// Whether the chosen modes are within the budget of the request.
+fn within_budget(request: &mtg::ModeSelectionRequest, chosen: &[u32]) -> bool {
+    request.budget.is_none_or(|budget| {
+        chosen
+            .iter()
+            .try_fold(0_u32, |sum, mode| {
+                let index = request.modes.iter().position(|value| value == mode)?;
+                sum.checked_add(*request.weights.get(index)?)
+            })
+            .is_some_and(|sum| sum <= budget)
+    })
 }

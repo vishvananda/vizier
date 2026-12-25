@@ -1386,6 +1386,7 @@ fn imported_choice_must_belong_to_this_recipient_and_be_unique() {
 
     wrong.variable.as_mut().unwrap().authority = PlayerId(1);
     wrong.mode = Some(crate::VisibleModeDecision {
+        budget: None,
         allow_repetition: false,
         id: DecisionId(2),
         revision: wrong.revision,

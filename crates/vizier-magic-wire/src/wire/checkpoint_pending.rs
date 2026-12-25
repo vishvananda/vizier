@@ -376,6 +376,7 @@ pub(super) fn decode_pending_mana_ability(
 pub(super) fn encode_pending_modes(value: &PendingModeDecision) -> private::PendingModeDecision {
     let PendingModeDecision {
         allow_repetition,
+        budget,
         id,
         player,
         authority,
@@ -387,6 +388,10 @@ pub(super) fn encode_pending_modes(value: &PendingModeDecision) -> private::Pend
     } = value;
     private::PendingModeDecision {
         allow_repetition: *allow_repetition,
+        budget: budget.as_ref().map(|budget| budget.total),
+        weights: budget
+            .as_ref()
+            .map_or_else(Vec::new, |budget| budget.weights.clone()),
         decision: Some(core::DecisionId { value: id.0 }),
         player: Some(encode_player(*player)),
         authority: Some(encode_player(*authority)),
@@ -616,6 +621,7 @@ pub(super) fn decode_pending_modes(
 ) -> Result<PendingModeDecision, WireError> {
     Ok(PendingModeDecision {
         allow_repetition: value.allow_repetition,
+        budget: crate::wire::decode_mode_budget(value.budget, value.weights, value.modes.len())?,
         id: DecisionId(required(value.decision, "pending_modes.decision")?.value),
         player: decode_player(required(value.player, "pending_modes.player")?),
         authority: decode_player(required(value.authority, "pending_modes.authority")?),

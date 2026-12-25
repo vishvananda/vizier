@@ -800,7 +800,11 @@ fn validate_mode_request(value: &mtg::ModeSelectionRequest) -> Result<(), FrameE
         .iter()
         .map(|label| label.mode)
         .collect::<BTreeSet<_>>();
-    if value.minimum == 0
+    // Under a budget no mode may be chosen (rule 700.2i).
+    if (value.minimum == 0 && value.budget.is_none())
+        || (value.budget.is_none() && !value.weights.is_empty())
+        || (value.budget.is_some() && value.weights.len() != value.modes.len())
+        || value.weights.contains(&0)
         || value.minimum > value.maximum
         || value.maximum > 64
         || (!value.allow_repetition && value.maximum as usize > value.modes.len())

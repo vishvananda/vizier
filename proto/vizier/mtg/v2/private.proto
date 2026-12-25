@@ -308,6 +308,8 @@ message PendingModeDecision {
   repeated uint32 modes = 7;
   vizier.core.v1.PlayerId authority = 8;
   bool allow_repetition = 9;
+  optional uint32 budget = 127;
+  repeated uint32 weights = 128;
 }
 
 message PendingObjectChoiceDecision {

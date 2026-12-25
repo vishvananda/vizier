@@ -77,6 +77,13 @@ pub(super) fn hash_choice(hash: &mut CanonicalHasher, choice: Option<&crate::Mod
             if choice.allow_repetition {
                 hash.bytes(b"mode-repetition-v1");
             }
+            if !choice.extension.weights.is_empty() {
+                hash.bytes(b"mode-weights-v1");
+                hash_len(hash, choice.extension.weights.len());
+                for weight in &choice.extension.weights {
+                    hash.u32(u32::from(*weight));
+                }
+            }
             if !choice.extension.spree_costs.is_empty() {
                 hash.tag(3);
                 hash_len(hash, choice.extension.spree_costs.len());

@@ -324,6 +324,8 @@ pub struct PendingTargetDecision {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PendingModeDecision {
     pub allow_repetition: bool,
+    /// The weights of the modes and their total (rule 700.2i).
+    pub budget: Option<vizier_engine::mode_selection::WeightBudget>,
     pub id: DecisionId,
     pub player: PlayerId,
     pub authority: PlayerId,
@@ -1014,7 +1016,7 @@ impl PendingTargetDecision {
 #[path = "target_request_types.rs"]
 mod target_request_types;
 pub use target_request_types::{
-    PendingTargetGroup, TargetGroupRelation, TargetGroupRequest, TargetGroupRule,
+    PendingTargetGroup, TargetGroupRelation, TargetGroupRequest, TargetGroupRule, WeightBudget,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1383,6 +1385,8 @@ pub struct VisibleVariableDecision {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VisibleModeDecision {
     pub allow_repetition: bool,
+    /// The weights of the modes and their total (rule 700.2i).
+    pub budget: Option<vizier_engine::mode_selection::WeightBudget>,
     pub id: DecisionId,
     pub revision: StateRevision,
     pub subject: PlayerId,

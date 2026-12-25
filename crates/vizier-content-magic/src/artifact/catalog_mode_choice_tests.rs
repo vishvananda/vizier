@@ -14,6 +14,7 @@ fn choice() -> ModeChoiceDefinition {
         commander_both: false,
         maximum_condition: None,
         allow_repetition: false,
+        weights: Vec::new(),
         spree_costs: Vec::new(),
         cleave: None,
         awaken: None,
