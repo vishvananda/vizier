@@ -146,6 +146,56 @@ impl PlayTerms {
     }
 }
 
+/// What a grant changes about the cost of a spell that is cast by it (rule
+/// 601.2f).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GrantCostChange {
+    /// So much more generic mana.
+    Increase(u16),
+    /// So much less generic mana.
+    Reduce(u16),
+    /// The spell has undaunted (rule 702.125).
+    Undaunted,
+}
+
+/// A cost change of a grant, and whether only an opponent of the player who
+/// gave the grant pays it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct GrantCost {
+    pub change: GrantCostChange,
+    pub opponents_only: bool,
+}
+
+impl GrantCost {
+    /// The value in programs and effects.
+    #[must_use]
+    pub fn code(self) -> i64 {
+        let (kind, amount) = match self.change {
+            GrantCostChange::Increase(amount) => (0, amount),
+            GrantCostChange::Reduce(amount) => (1, amount),
+            GrantCostChange::Undaunted => (2, 0),
+        };
+        i64::from(amount) * 8 + kind * 2 + i64::from(self.opponents_only)
+    }
+
+    /// Refuses every unknown code.
+    #[must_use]
+    pub fn from_code(code: i64) -> Option<Self> {
+        let amount = u16::try_from(code.checked_div_euclid(8)?).ok()?;
+        let low = code.rem_euclid(8);
+        let change = match low / 2 {
+            0 if amount > 0 => GrantCostChange::Increase(amount),
+            1 if amount > 0 => GrantCostChange::Reduce(amount),
+            2 if amount == 0 => GrantCostChange::Undaunted,
+            _ => return None,
+        };
+        Some(Self {
+            change,
+            opponents_only: low % 2 == 1,
+        })
+    }
+}
+
 /// Whether the permission is to play lands, to cast spells, or both.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum PlayActions {

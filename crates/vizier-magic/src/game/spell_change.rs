@@ -532,7 +532,7 @@ fn affinity_quality(affinity: &SpellAffinity) -> Option<AffinityQuality> {
     clippy::option_option,
     reason = "the outer option refuses the cost and the inner one changes nothing"
 )]
-fn cost_change(
+pub(super) fn cost_change(
     engine: &MagicEngine,
     object: ObjectId,
     caster: PlayerId,
@@ -602,6 +602,7 @@ pub(super) fn cost_modifications(
         choices,
         matched,
     )?;
+    super::play_grant_cost::modifications(engine, object, caster, matched)?;
     let accepted = awaiting_cast(engine, subject, object, characteristics, caster, choices).ok()?;
     for (_, record, changes) in accepted {
         for change in changes {

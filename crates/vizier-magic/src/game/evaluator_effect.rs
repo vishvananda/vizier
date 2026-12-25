@@ -1574,10 +1574,12 @@ impl ProgramEffect {
             | Self::PreventControllerDamageFromFlyingCreatures
             | Self::PreventPlayerDamageFromAttackingCreaturesWithoutFlying { .. } => 1,
             Self::CreatePreventionShield { amount, .. } => usize::from(*amount > 0),
-            // A grant with an effect of each use registers it beside the
-            // permission.
+            // A grant with a cost change or an effect of each use records
+            // them beside the permission.
             Self::GrantPlay(requested) => {
-                requested.cards.len() * (1 + usize::from(requested.used.is_some()))
+                requested.cards.len()
+                    * (1 + usize::from(requested.used.is_some())
+                        + usize::from(requested.cost.is_some()))
             }
             Self::CreateDamageEffect(request) => request.effect_count(),
             Self::PreventionShieldWithCounterRider { amount, .. } => 2 * usize::from(*amount > 0),

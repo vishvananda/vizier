@@ -1689,6 +1689,11 @@ fn verify_play_permission<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContri
             Some((last, rest)) if registers.get(&last.index) == Some(&ValueType::Ability) => rest,
             Some(_) | None => inputs,
         };
+        // A cost change of the grant states its code before that.
+        let inputs = match inputs.split_last() {
+            Some((last, rest)) if registers.get(&last.index) == Some(&ValueType::Int) => rest,
+            Some(_) | None => inputs,
+        };
         let [words @ .., cards, player, duration] = inputs else {
             return Err(VerificationError::new(
                 VerificationErrorKind::InvalidSemanticValue,

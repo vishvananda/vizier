@@ -13,7 +13,7 @@ use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::visit::{Visitor, Walk};
 use vizier_rules::{
     DurationCondition, DurationKind, DurationObject, DurationPlayer, DurationStep, EntryTerm,
-    MAXIMUM_BOUNDED_ITEMS, Operation, PlayActions, PlayFrequency, PlayPermission,
+    GrantCost, MAXIMUM_BOUNDED_ITEMS, Operation, PlayActions, PlayFrequency, PlayPermission,
     PlayPermissionCards, PlayTerms, PlayWindow, PlayZone, RegionKind, Register, SelectorKind,
     ValueType,
 };
@@ -153,6 +153,16 @@ fn grant(
     } else {
         None
     };
+    // "That spell costs {2} less to cast": the one effect that changes a
+    // cost.
+    let mut cost = None;
+    let terms = terms.map(|mut stated| {
+        cost = super::play_grant_cost::read(&stated.effects);
+        if cost.is_some() {
+            stated.effects.clear();
+        }
+        stated
+    });
     let (terms, frequency, condition) =
         grant_terms(terms.as_ref(), cast_effects.as_deref(), turn_only)
             .map_err(|name| gap(lowering, rule, name))?;
@@ -166,6 +176,7 @@ fn grant(
         condition,
         owner: None,
         used,
+        cost,
     };
     emit(lowering, scope, effect, rule, &stated)
 }
@@ -236,6 +247,7 @@ pub(super) fn limited_action(
             condition,
             owner: None,
             used: None,
+            cost: None,
         };
         emit(lowering, scope, effect, rule, &stated)
     })())
@@ -376,6 +388,7 @@ fn owners_grants(
                     player,
                 }),
                 used: None,
+                cost: None,
             };
             emit(lowering, scope, effect, rule, &stated)
         },
@@ -449,6 +462,8 @@ struct Stated<'a> {
     owner: Option<Owned>,
     /// The effect of each use of the grant.
     used: Option<&'a ir::Program>,
+    /// The cost change of a spell that is cast by the grant.
+    cost: Option<GrantCost>,
 }
 
 fn emit(
@@ -468,6 +483,7 @@ fn emit(
         condition,
         owner,
         used,
+        cost,
     } = stated;
     let ir::EffectSubjects::Players(ir::PlayerSet::One(player)) = effect.affected else {
         return Err(gap(lowering, rule, "permission for another set of players"));
@@ -599,6 +615,14 @@ fn emit(
         value: duration,
     });
     inputs.push(expiry);
+    if let Some(cost) = cost {
+        let out = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::ConstInt {
+            out,
+            value: cost.code(),
+        });
+        inputs.push(out);
+    }
     if let Some(body) = used {
         inputs.push(super::play_grant_use::lower(lowering, scope, rule, body)?);
     }

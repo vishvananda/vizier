@@ -83,3 +83,12 @@ fn an_effect_happens_as_a_permission_that_a_resolution_gave_is_used() {
         NodeCapability::Engine("object of an instruction that records no receipt"),
     );
 }
+
+#[test]
+fn a_spell_cast_by_a_granted_permission_costs_more_or_less() {
+    lowers(
+        "Instant",
+        "Exile target nonland permanent. For as long as that card remains exiled, its owner may \
+         play it. A spell cast by an opponent this way costs {2} more to cast.",
+    );
+}

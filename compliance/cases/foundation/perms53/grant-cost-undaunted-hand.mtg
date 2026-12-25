@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.perms53.grant_cost_undaunted_hand";
+case = "A creature card in the hand does not cost less to cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["601.2f", "702.125a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = A; zone = A.hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "21d3858f-441d-4bb2-888e-8b147ecad7e9" as $durnan { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A attack [$durnan] at B;
+  A choose for $durnan choice 0 = [$bear];
+  A choose for $durnan choice 0 = ordered [$a, $b, $c];
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $held;
+}

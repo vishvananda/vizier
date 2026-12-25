@@ -49,6 +49,7 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
         super::airbend::AIRBEND_CAST,
         super::library_top_exile::PLAY_EXILED_CARD,
         super::play_grant::PLAY_GRANTED_CARD,
+        super::play_grant_cost::GRANTED_COST,
         crate::state::REPLACEABLE_TOP_EXILE_GRANT,
         super::linked_exile_mana::CAST_PERMISSION,
         super::linked_exile_mana::PAYMENT_NOTE,
@@ -141,6 +142,9 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
             CaptureLayout::Fixed(&[Object, Integer, Integer]),
             CaptureLayout::Fixed(&[Object, Integer, Integer, Integer]),
         ],
+        (Permission, tag) if tag == super::play_grant_cost::GRANTED_COST => {
+            &[CaptureLayout::Fixed(&[Object, Player, Integer])]
+        }
         (Permission, tag) if tag == crate::state::imprint::LINKED_CARD => {
             &[CaptureLayout::Fixed(&[Object, Integer, Object])]
         }

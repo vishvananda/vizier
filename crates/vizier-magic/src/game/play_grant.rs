@@ -24,7 +24,7 @@
 
 use vizier_content_magic::{AbilityDefId, CardDefId, FaceDefId, ProgramId};
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{GrantMana, ObjectPredicate, PlayActions, PlayTerms, PlayZone};
+use vizier_rules::{GrantCost, GrantMana, ObjectPredicate, PlayActions, PlayTerms, PlayZone};
 
 use super::evaluator::EvaluationError;
 use super::query::RulesQuery;
@@ -51,6 +51,8 @@ pub(in crate::game) struct Requested {
     pub words: Vec<String>,
     /// How many of the cards can be played; `None` is each of them.
     pub uses: Option<u8>,
+    /// The cost change of a spell that is cast by this grant.
+    pub cost: Option<GrantCost>,
     /// The ability that names the delayed ability of each use.
     pub used: Option<AbilityDefId>,
 }
@@ -150,6 +152,25 @@ pub(super) fn create<'a>(
         let Some(code) = code(engine, object, definition, requested) else {
             continue;
         };
+        if let Some(cost) = requested.cost
+            && (!cost.opponents_only
+                || super::play_grant_cost::opposes(engine, controller, requested.player))
+        {
+            let id = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
+            mutations.push(super::play_grant_cost::record(
+                engine,
+                id,
+                (source, controller, program),
+                (cost, object, requested.player),
+                super::effect_creation::permission_duration(
+                    engine,
+                    requested.duration.clone(),
+                    source,
+                    controller,
+                    requested.player,
+                ),
+            ));
+        }
         if let Some(ability) = requested.used {
             let id = effect_ids.next().ok_or(EngineFault::EffectIdentity)?;
             mutations.push(super::play_grant_use::watch(

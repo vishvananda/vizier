@@ -9,7 +9,7 @@ use super::{
     object_value, payment, player_value, require, subtype_value, target_reference,
 };
 use crate::game::spell_change::{Requested, Subject};
-use vizier_rules::{NextSpell, PlayPermissionCards, Register, SpellChange, ValueType};
+use vizier_rules::{GrantCost, NextSpell, PlayPermissionCards, Register, SpellChange, ValueType};
 
 pub(super) fn evaluate_operation(
     queries: &dyn RuntimeQueries,
@@ -496,7 +496,7 @@ fn predicate_input(
 
 /// The grant of a play permission. The operands are the predicate's words,
 /// then the cards, the player and the duration, and the ability of the effect
-/// of each use.
+/// of each use. A cost change of the grant stands before that ability.
 fn grant_play(
     registers: &RegisterFile,
     permission: vizier_rules::PlayPermission,
@@ -508,6 +508,14 @@ fn grant_play(
         && ability.value_type == ValueType::Ability
     {
         (inputs, on_use) = (rest, Some(ability_value(registers, ability.index)?));
+    }
+    let mut cost = None;
+    if let [rest @ .., code] = inputs
+        && code.value_type == ValueType::Int
+    {
+        let stated = GrantCost::from_code(int_value(registers, code.index)?)
+            .ok_or(EvaluationError::UnsupportedOperation("EmitPlayPermission"))?;
+        (inputs, cost) = (rest, Some(stated));
     }
     let [words @ .., cards, player, duration] = inputs else {
         return Err(EvaluationError::UnsupportedOperation("EmitPlayPermission"));
@@ -522,6 +530,7 @@ fn grant_play(
                 vizier_rules::ValueType::Duration,
             )?)?,
             used: on_use,
+            cost,
             zone: permission.zone,
             actions: permission.actions,
             terms: permission.terms,
