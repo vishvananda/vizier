@@ -1097,6 +1097,7 @@ tagged_kinds! {
         },
         ApplySourcePowerDamageToTarget = 271 => each_power_damage_contract(&[ValueType::TargetSet, ValueType::Target]),
         ApplyObjectPowerDamageToSelf = 272 => each_power_damage_contract(&[ValueType::ObjectSet]),
+        ApplySourceAmountDamageToTarget = 1004 => each_power_damage_contract(&[ValueType::ObjectSet, ValueType::Target, ValueType::Int]),
         AdjustExistingCounters = 273 => super::counter_move_action_contract::adjust_existing_contract(),
         DistributeCountersAtResolution = 274 => super::counter_move_action_contract::distribution_contract(),
         SimultaneousSacrifice = 276 => crate::object_selection_contract::simultaneous_sacrifice(),

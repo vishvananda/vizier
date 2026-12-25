@@ -1,6 +1,6 @@
-//! Rules 120.2b and 608.2h: each of several permanents deals damage equal to
-//! its power. The powers are read before any damage, and the damage is one
-//! event. The engine reads each dealer once.
+//! Rules 120.2b and 608.2h: each of several permanents deals damage, equal to
+//! its power or a printed amount. The powers are read before any damage, and
+//! the damage is one event. The engine reads each dealer once.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
@@ -19,7 +19,10 @@ pub(super) fn lower(
     recipients: &ir::Recipients,
     amount: &ir::Expr,
 ) -> Lowered<()> {
-    if !matches!(
+    // Each dealer's own power, or one printed amount for all of them.
+    let printed = if let ir::Expr::Constant(printed @ 1..) = amount {
+        Some(*printed)
+    } else if matches!(
         amount,
         ir::Expr::ObjectProperty {
             object: ir::ObjectRef::Affected,
@@ -27,12 +30,14 @@ pub(super) fn lower(
             information: ir::Information::CurrentOrLastKnown,
         }
     ) {
+        None
+    } else {
         return Err(gap(
             lowering,
             operation,
             "damage from each source other than its power",
         ));
-    }
+    };
     if !present(sources) {
         return Err(gap(
             lowering,
@@ -44,6 +49,13 @@ pub(super) fn lower(
         recipients,
         ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Affected))
     );
+    if themselves && printed.is_some() {
+        return Err(gap(
+            lowering,
+            operation,
+            "damage from each source to itself other than its power",
+        ));
+    }
     // "Up to one target": the loop runs once for a legal target and not at
     // all without one, so the damage stays one event (rule 608.2b).
     let announced = match recipients {
@@ -85,15 +97,11 @@ pub(super) fn lower(
     };
     // Power is read when the action runs, after any earlier instruction.
     let bound = bound.min(MAXIMUM_BOUNDED_ITEMS);
+    let amount = printed.map(|printed| scope.emitter.constant(printed));
     if let Some(group) = announced {
         let item = scope.emitter.register(ValueType::Target);
         scope.emitter.open_block();
-        apply(
-            scope,
-            ActionKind::ApplySourcePowerDamageToTarget,
-            vec![dealers, item],
-            bound,
-        );
+        to_one(scope, dealers, item, amount, bound);
         let operations = scope.emitter.close_block();
         scope.emitter.push(vizier_rules::Operation::ForEach {
             collection: group.targets,
@@ -105,12 +113,7 @@ pub(super) fn lower(
         return Ok(());
     }
     match recipient {
-        Some(recipient) => apply(
-            scope,
-            ActionKind::ApplySourcePowerDamageToTarget,
-            vec![dealers, recipient],
-            bound,
-        ),
+        Some(recipient) => to_one(scope, dealers, recipient, amount, bound),
         None => apply(
             scope,
             ActionKind::ApplyObjectPowerDamageToSelf,
@@ -119,6 +122,29 @@ pub(super) fn lower(
         ),
     }
     Ok(())
+}
+
+fn to_one(
+    scope: &mut Scope,
+    dealers: Register,
+    recipient: Register,
+    amount: Option<Register>,
+    bound: u16,
+) {
+    match amount {
+        Some(amount) => apply(
+            scope,
+            ActionKind::ApplySourceAmountDamageToTarget,
+            vec![dealers, recipient, amount],
+            bound,
+        ),
+        None => apply(
+            scope,
+            ActionKind::ApplySourcePowerDamageToTarget,
+            vec![dealers, recipient],
+            bound,
+        ),
+    }
 }
 
 /// Whether every member is a permanent as the instruction reads it: the

@@ -1,7 +1,8 @@
 use vizier_rules::{ActionKind, Register, ValueType};
 
 use super::{
-    EvaluationError, ProgramEffect, RegisterFile, object_set_value, target_set_value, target_value,
+    EvaluationError, ProgramEffect, RegisterFile, int_value, object_set_value, target_set_value,
+    target_value,
 };
 use crate::game::damage::PowerDamageSources;
 use crate::state::{ObjectReference, TargetRef};
@@ -17,6 +18,9 @@ pub(super) fn evaluate(
         ActionKind::Fight => Some(super::fight::evaluate(inputs, registers, effects)),
         ActionKind::ApplySourcePowerDamageToTarget => {
             Some(from_each_target(inputs, registers, item_bound, effects))
+        }
+        ActionKind::ApplySourceAmountDamageToTarget => {
+            Some(from_each_amount(inputs, registers, item_bound, effects))
         }
         ActionKind::ApplyObjectPowerDamageToSelf => Some(from_each_object_to_itself(
             inputs, registers, item_bound, effects,
@@ -41,13 +45,48 @@ fn from_each_target(
             ActionKind::ApplySourcePowerDamageToTarget,
         ));
     };
-    let sources = dealers(*sources, registers)?;
+    to_target(*sources, *recipient, None, registers, item_bound, effects)
+}
+
+/// Each dealer deals the same amount, which the program computed once.
+fn from_each_amount(
+    inputs: &[Register],
+    registers: &RegisterFile,
+    item_bound: u16,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let [sources, recipient, amount] = inputs else {
+        return Err(EvaluationError::UnsupportedAction(
+            ActionKind::ApplySourceAmountDamageToTarget,
+        ));
+    };
+    let amount = int_value(registers, amount.index)?;
+    to_target(
+        *sources,
+        *recipient,
+        Some(amount),
+        registers,
+        item_bound,
+        effects,
+    )
+}
+
+fn to_target(
+    sources: Register,
+    recipient: Register,
+    amount: Option<i64>,
+    registers: &RegisterFile,
+    item_bound: u16,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let sources = dealers(sources, registers)?;
     check_bound(sources.len(), item_bound)?;
     if !sources.is_empty() {
         effects.push(ProgramEffect::DamageFromEach(
             PowerDamageSources::ToTarget {
                 sources,
                 recipient: target_value(registers, recipient.index)?.clone(),
+                amount,
             },
         ));
     }

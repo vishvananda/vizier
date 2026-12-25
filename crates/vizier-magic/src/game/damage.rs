@@ -13,6 +13,8 @@ pub(in crate::game) enum PowerDamageSources {
     ToTarget {
         sources: Vec<TargetRef>,
         recipient: TargetRef,
+        /// The damage of each dealer, when it is not the dealer's power.
+        amount: Option<i64>,
     },
     ToThemselves(Vec<ObjectReference>),
 }
@@ -31,12 +33,24 @@ impl MagicEngine {
         assignments: &mut Vec<DamageSourceAssignment>,
     ) -> Result<(), EngineFault> {
         match proposal {
-            PowerDamageSources::ToTarget { sources, recipient } => {
+            PowerDamageSources::ToTarget {
+                sources,
+                recipient,
+                amount,
+            } => {
                 for source in sources {
                     let TargetRef::Object(source) = source else {
                         return Err(EngineFault::InvalidResolutionEffect);
                     };
-                    self.plan_power_damage_from(*source, recipient, assignments)?;
+                    match amount {
+                        Some(amount) => self.rules_query().append_power_damage(
+                            *source,
+                            recipient,
+                            *amount,
+                            assignments,
+                        )?,
+                        None => self.plan_power_damage_from(*source, recipient, assignments)?,
+                    }
                 }
             }
             PowerDamageSources::ToThemselves(sources) => {
