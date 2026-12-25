@@ -266,10 +266,13 @@ pub(super) fn lower(
                 )
             });
     }
-    let program = if supplied.general
+    let program = if supplied.general && trigger.is_some_and(|trigger| trigger.attacker_is_active) {
+        condition_frame::lower_with_attacked_player(lowering, condition, supplied)
+    } else if supplied.general
         && trigger.is_some_and(|trigger| {
             !attached_declaration(trigger) && crate::oracle_node::event_player::supplied(trigger)
-        }) {
+        })
+    {
         condition_frame::lower_with_event_player(lowering, condition, supplied)
     } else {
         condition_frame::lower(lowering, condition, supplied)

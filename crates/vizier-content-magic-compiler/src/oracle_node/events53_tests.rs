@@ -279,18 +279,14 @@ fn a_token_attacks_the_opponent_that_another_player_attacked() {
         Vec::<String>::new(),
         "{text}"
     );
-    // A condition would read the kept player as "that player".
-    let conditional = refusals(
-        "Creature — Human",
-        &format!(
-            "{condition} if that opponent has more life than another of your opponents, that \
-             attacking player draws a card."
-        ),
+    // The condition reads the attacked opponent too.
+    let conditional = format!(
+        "{condition} if that opponent has more life than another of your opponents, that \
+         attacking player draws a card."
     );
-    assert!(
-        conditional
-            .iter()
-            .any(|refusal| refusal.contains("second player of the observed event")),
-        "{conditional:?}"
+    assert_eq!(
+        refusals("Creature — Human", &conditional),
+        Vec::<String>::new(),
+        "{conditional}"
     );
 }

@@ -1128,15 +1128,6 @@ fn lower_triggered(
         &mut body,
         conditional,
     )?;
-    // A condition reads the kept player as "that player", who is the
-    // attacking player and not the kept one.
-    if named.is_some() && trigger.attacker_is_active {
-        return Err(lowering.refuse(
-            TYPE,
-            ability,
-            NodeCapability::Engine("second player of the observed event"),
-        ));
-    }
     if named.is_some() {
         trigger.captures = named;
     }

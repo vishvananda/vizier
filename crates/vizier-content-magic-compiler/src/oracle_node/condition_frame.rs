@@ -134,6 +134,16 @@ pub(super) fn lower_with_event_player(
     observed(lowering, condition, frame, Moment::OfPlayer)
 }
 
+/// A condition of an attack on another player, grouped by the attacked one:
+/// the observer stores that player, and the attacker is the active player.
+pub(super) fn lower_with_attacked_player(
+    lowering: &mut Lowering,
+    condition: &ir::Condition,
+    frame: Frame,
+) -> Lowered<Program> {
+    observed(lowering, condition, frame, Moment::OfAttacked)
+}
+
 /// A condition of an event that has an amount, such as the damage dealt,
 /// which the program reads by its role (rule 603.2).
 pub(super) fn lower_with_event_amount(
@@ -167,6 +177,8 @@ enum Moment {
     Standing,
     /// Standing, with the player of the event.
     OfPlayer,
+    /// Standing, with the attacked player of an attack on another player.
+    OfAttacked,
     /// Standing, with the amount of the event.
     OfAmount,
     BeforeCast,
@@ -232,6 +244,9 @@ fn program(
     if player_role {
         scope.event_player = EventPlayer::Requested;
     }
+    if matches!(moment, Moment::OfAttacked) {
+        scope.event_player = EventPlayer::GroupAttacked(None);
+    }
     let source = expected.first().copied();
     expected.push(scope.controller());
 
@@ -280,6 +295,9 @@ fn program(
     let event_player = if let EventPlayer::Read(player) = scope.event_player {
         expected.push(player);
         player_role.then_some(player)
+    } else if let EventPlayer::GroupAttacked(Some(player)) = scope.event_player {
+        expected.push(player);
+        Some(player)
     } else {
         None
     };
