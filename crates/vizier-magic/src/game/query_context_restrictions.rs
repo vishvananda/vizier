@@ -181,7 +181,8 @@ impl RulesQuery<'_> {
                 self.pack,
                 self.characteristic_rules,
                 self.cost_regions,
-            ),
+            )
+            .answering(self.mill_answers),
             aura,
             &enchant.predicate,
             crate::state::RelationEndpoint::Object(target),

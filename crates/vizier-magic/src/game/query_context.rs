@@ -22,6 +22,9 @@ pub(in crate::game) struct RulesQuery<'a> {
     pub(in crate::game) pack: &'a CardPack,
     pub(in crate::game) characteristic_rules: &'a CharacteristicRules,
     pub(in crate::game) cost_regions: Option<&'a crate::game::cost_query_regions::CostQueryRegions>,
+    /// The orders that players stated for the rules of their mills, while the
+    /// resolving instruction is read again with the answers.
+    pub(in crate::game) mill_answers: &'a [crate::game::in_flight::RuleReplacementSelection],
     /// Set while the guard of a static ability is read: the text changes of
     /// its source. Every characteristic then stops before layer 6, so the
     /// guard cannot depend on what it guards.
@@ -155,7 +158,8 @@ impl<'a> RulesQuery<'a> {
             self.pack,
             self.characteristic_rules,
             self.cost_regions,
-        );
+        )
+        .answering(self.mill_answers);
         read(
             environment
                 .for_flow(&state, self.address())
@@ -222,6 +226,7 @@ impl<'a> RulesQuery<'a> {
             pack,
             characteristic_rules,
             cost_regions: None,
+            mill_answers: &[],
             guard: None,
             declared: false,
             counting: false,

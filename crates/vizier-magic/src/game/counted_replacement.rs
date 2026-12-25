@@ -14,15 +14,18 @@ use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{CountChange, CountEvent, CountPlayers, ObjectPredicate};
 
 use super::command::BoundaryPlan;
+use super::evaluator::RuntimeQueries as _;
 use super::evaluator::{PredicateInput, predicate_holds};
-use super::in_flight::{InFlightAction, InFlightSubject, RuleReplacementProposal};
+use super::in_flight::{
+    InFlightAction, InFlightSubject, RuleReplacementProposal, RuleReplacementSelection,
+};
 use super::life_replacement::PendingOrder;
 use super::query::RulesQuery;
 use super::query_environment::RulesEnvironment;
 use super::{EngineFault, MagicEngine, PendingReplacementOption, ReplacementChoiceKind};
 use crate::state::{
     CounterKindId, DamageEvent, DamageRecipient, GameInstanceId, GameInt, MagicEventKind,
-    MagicState, ObjectReference, ObjectRole, ObjectState, RulesSource,
+    MagicState, ObjectReference, ObjectRole, ObjectState, RulesSource, ZoneKind,
 };
 
 /// The most rules that one event is asked about in every order. More rules of
@@ -128,6 +131,9 @@ fn every_order(
         return Ok(());
     }
     for index in 0..changes.len() {
+        if results.len() > 1 {
+            break;
+        }
         let mut rest = changes.to_vec();
         let change = rest.remove(index);
         every_order(changed(amount, change)?, &rest, results)?;
@@ -186,9 +192,11 @@ fn stands(
 }
 
 /// The number of cards that `player` mills when a mill of `count` cards
-/// would happen (rules 614.1a, 616.1 and 701.17a). Where two orders of the
-/// rules give different numbers, the player who mills orders them, and takes
-/// the order that mills the fewest. One gathering for each mill.
+/// would happen (rules 614.1a, 616.1 and 701.17a). The player who mills
+/// orders the rules where two orders differ. `question` asks that of a
+/// resolving instruction. The other paths that mill cannot ask yet: there the
+/// rules apply in the order of counters that no player ordered. One gathering
+/// for each mill.
 pub(in crate::game) fn milled_number(
     query: RulesQuery<'_>,
     player: PlayerId,
@@ -197,26 +205,24 @@ pub(in crate::game) fn milled_number(
     if count <= 0 || !query.pack.has_count_rules() {
         return Ok(count);
     }
-    let changes: Vec<_> = CountRules::gather(query)?
-        .rules
-        .iter()
-        .filter(|rule| {
-            rule.event == CountEvent::Mill
-                && rule
-                    .players
-                    .is_some_and(|set| stands(query, set, rule.controller, Some(player)))
-        })
-        .map(|rule| rule.change)
-        .collect();
-    if changes.is_empty() {
-        return Ok(count);
-    }
-    if changes.len() > MAXIMUM_PERMUTED_RULES {
-        return changes.iter().copied().try_fold(count, changed);
-    }
-    let mut results = BTreeSet::new();
-    every_order(count, &changes, &mut results)?;
-    results.pop_first().ok_or(EngineFault::ProgramEvaluation)
+    let mut changes = CountRules::gather(query)?.mills(query, player);
+    changes.sort_by_key(|(source, _)| {
+        query
+            .mill_answers
+            .iter()
+            .position(|answer| orders_mill(answer, player, *source))
+            .unwrap_or(usize::MAX)
+    });
+    changes
+        .into_iter()
+        .try_fold(count, |count, (_, change)| changed(count, change))
+}
+
+/// Whether `answer` says that `player` applies the rule of `source` first.
+fn orders_mill(answer: &RuleReplacementSelection, player: PlayerId, source: ObjectId) -> bool {
+    matches!(answer.proposal, RuleReplacementProposal::CountedEvent { player: miller, .. }
+        if miller == player)
+        && answer.selected.and_then(|selected| selected.source) == Some(source)
 }
 
 /// The size of the top window that a mill of `count` cards takes.
@@ -481,6 +487,20 @@ impl CountRules {
             chooser,
             rules: matching,
         }))
+    }
+
+    /// The rules that change a number that `player` mills, in rank order.
+    fn mills(&self, query: RulesQuery<'_>, player: PlayerId) -> Vec<(ObjectId, CountChange)> {
+        self.rules
+            .iter()
+            .filter(|rule| {
+                rule.event == CountEvent::Mill
+                    && rule
+                        .players
+                        .is_some_and(|set| stands(query, set, rule.controller, Some(player)))
+            })
+            .map(|rule| (rule.source, rule.change))
+            .collect()
     }
 
     pub(in crate::game) fn is_empty(&self) -> bool {
@@ -1121,8 +1141,39 @@ fn planned_placements<'a>(
     Vec::new()
 }
 
+/// The players who mill in the plan of the resolving instruction, in turn
+/// order from the active player (rule 101.4).
+fn millers(engine: &MagicEngine, plan: &BoundaryPlan) -> Result<Vec<PlayerId>, EngineFault> {
+    if !super::resolution_evaluation::resolving_mills(engine)? {
+        return Ok(Vec::new());
+    }
+    let query = engine.rules_query();
+    let moves = [
+        &plan.before_zone_change_batches,
+        &plan.middle_zone_change_batches,
+        &plan.zone_change_batches,
+    ];
+    let moved: BTreeSet<_> = moves
+        .into_iter()
+        .flatten()
+        .flatten()
+        .map(|request| request.object)
+        .collect();
+    Ok(query
+        .players_in_turn_order()
+        .into_iter()
+        .filter(|player| {
+            let library = query.location(ZoneKind::Library, Some(*player));
+            query
+                .objects_in(library)
+                .iter()
+                .any(|card| moved.contains(card))
+        })
+        .collect())
+}
+
 /// The order in which the players of a resolving instruction apply the rules
-/// to its counters, with the next question that has no answer (rule 616.1).
+/// to its counters and mills, with the next question that has no answer (rule 616.1).
 /// One answer settles every event of the instruction that its rule reads.
 pub(in crate::game) fn plan_command(
     engine: &MagicEngine,
@@ -1153,6 +1204,40 @@ pub(in crate::game) fn plan_command(
             )
         });
     let mut occurrence = 0_u32;
+    for miller in millers(engine, plan)? {
+        let applying = Applying {
+            chooser: miller,
+            rules: rules.mills(query, miller),
+        };
+        // The difference of two orders does not depend on the number.
+        if applying.sources().len() < 2 || !applying.order_matters(1)? {
+            continue;
+        }
+        let question = Question {
+            chooser: miller,
+            sources: applying.sources(),
+        };
+        let proposal = RuleReplacementProposal::CountedEvent {
+            player: miller,
+            occurrence,
+        };
+        let options = options(&question)?;
+        let Some(answer) = answers.next() else {
+            return Ok((first, Some(PendingOrder { proposal, options })));
+        };
+        if !answer.is_valid()
+            || answer.proposal != proposal
+            || !question
+                .sources
+                .iter()
+                .any(|(source, _)| orders_mill(answer, miller, *source))
+        {
+            return Err(EngineFault::InvalidInFlightChoices);
+        }
+        occurrence = occurrence
+            .checked_add(1)
+            .ok_or(EngineFault::InvalidInFlightChoices)?;
+    }
     let events = [&plan.before, &plan.middle, &plan.post_middle, &plan.after];
     for event in events.into_iter().flatten() {
         for (placement, amount) in planned_placements(query, event) {
@@ -1234,7 +1319,8 @@ pub(in crate::game) fn validate(
                 sources.insert(source)
                     && rules.rules.iter().any(|rule| {
                         rule.source == source
-                            && rule.event == CountEvent::Counters
+                            && (rule.event == CountEvent::Counters
+                                || rule.event == CountEvent::Mill)
                             && choice_of(rule.change) == option.kind
                     })
             })

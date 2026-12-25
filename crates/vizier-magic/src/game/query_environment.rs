@@ -1,6 +1,7 @@
 //! Immutable rules inputs shared by live and staged-state queries.
 //! Transaction owners must retain the cost domain when borrowing a new state.
 use super::cost_query_regions::CostQueryRegions;
+use super::in_flight::RuleReplacementSelection;
 use super::query::RulesQuery;
 use crate::state::{CharacteristicRules, FlowAccessError, FlowAddress, MagicState, ObjectLocation};
 use crate::{CardPack, MagicEngine};
@@ -15,6 +16,8 @@ pub(in crate::game) struct RulesEnvironment<'a> {
     /// The events that are staged do not ask the count rules: the owner of
     /// the events did.
     counts_exempt: bool,
+    /// The orders that players stated for the rules of their mills.
+    mill_answers: &'a [RuleReplacementSelection],
 }
 
 impl<'a> RulesEnvironment<'a> {
@@ -29,6 +32,7 @@ impl<'a> RulesEnvironment<'a> {
             cost_regions,
             count_order: &[],
             counts_exempt: false,
+            mill_answers: &[],
         }
     }
 
@@ -37,6 +41,14 @@ impl<'a> RulesEnvironment<'a> {
         count_order: &'a [vizier_core::ObjectId],
     ) -> Self {
         self.count_order = count_order;
+        self
+    }
+
+    pub(in crate::game) const fn answering(
+        mut self,
+        mill_answers: &'a [RuleReplacementSelection],
+    ) -> Self {
+        self.mill_answers = mill_answers;
         self
     }
 
@@ -65,6 +77,7 @@ impl<'a> RulesEnvironment<'a> {
     ) -> Result<RulesQuery<'a>, FlowAccessError> {
         let mut query = RulesQuery::for_flow(state, address, self.pack, self.rules)?;
         query.cost_regions = self.cost_regions;
+        query.mill_answers = self.mill_answers;
         Ok(query)
     }
 
@@ -141,6 +154,11 @@ impl MagicEngine {
             &self.pack,
             &self.characteristic_rules,
             self.cost_query_regions.as_deref(),
+        )
+        .answering(
+            self.in_flight
+                .as_ref()
+                .map_or(&[], |cursor| cursor.rule_replacement_selections.as_slice()),
         )
     }
 }

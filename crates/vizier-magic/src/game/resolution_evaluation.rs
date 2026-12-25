@@ -1762,6 +1762,48 @@ fn stage_hand_or_cipher(
     Ok(None)
 }
 
+/// Whether the resolving object mills: its program names the player who
+/// mills on a selection.
+pub(in crate::game) fn resolving_mills(engine: &MagicEngine) -> Result<bool, EngineFault> {
+    fn mills(operations: &[vizier_rules::Operation]) -> bool {
+        use vizier_rules::{Operation, SelectorKind};
+        operations.iter().any(|operation| {
+            if let Operation::Select {
+                selector: SelectorKind::TopObjectsInRegion | SelectorKind::TopLibraryCardsOfPlayers,
+                inputs,
+                ..
+            } = operation
+            {
+                return inputs.len() == 3;
+            }
+            if let Operation::If {
+                then_operations,
+                else_operations,
+                ..
+            } = operation
+            {
+                return mills(then_operations) || mills(else_operations);
+            }
+            if let Operation::ForEach { operations, .. }
+            | Operation::Simultaneous { operations, .. }
+            | Operation::ProposeZoneMoveThen { operations, .. } = operation
+            {
+                return mills(operations);
+            }
+            false
+        })
+    }
+    let Some(object) = super::life_replacement::pending_stack_object(engine) else {
+        return Ok(false);
+    };
+    let context = context::Context::load(engine.rules_query(), object)?;
+    let (program, _) = engine
+        .pack
+        .verified_program(context.program())
+        .ok_or(EngineFault::AbilityProgram)?;
+    Ok(mills(&program.operations))
+}
+
 /// The entry of a planned permanent asks a decision. The resolving marker
 /// commits before the prompt.
 fn request_entry_decision(
