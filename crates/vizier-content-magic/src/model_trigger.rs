@@ -159,6 +159,8 @@ pub enum AttackGroupDefenders {
     Opponents,
     /// The ability's controller.
     Controller,
+    /// The player that the source Aura enchants (rules 303.4b and 508.3b).
+    Enchanted,
 }
 
 impl AttackGroupDefenders {
@@ -168,6 +170,7 @@ impl AttackGroupDefenders {
             Self::Each => 0,
             Self::Opponents => 1,
             Self::Controller => 2,
+            Self::Enchanted => 3,
         }
     }
 
@@ -177,6 +180,7 @@ impl AttackGroupDefenders {
             0 => Some(Self::Each),
             1 => Some(Self::Opponents),
             2 => Some(Self::Controller),
+            3 => Some(Self::Enchanted),
             _ => None,
         }
     }

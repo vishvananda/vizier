@@ -569,7 +569,8 @@ fn attack_group_capture(trigger: &crate::TriggerDefinition) -> bool {
             Some(crate::TriggerObservationCondition::AttackGroup {
                 planeswalkers: false,
                 defenders: crate::AttackGroupDefenders::Each
-                    | crate::AttackGroupDefenders::Opponents,
+                    | crate::AttackGroupDefenders::Opponents
+                    | crate::AttackGroupDefenders::Enchanted,
                 ..
             })
         ),

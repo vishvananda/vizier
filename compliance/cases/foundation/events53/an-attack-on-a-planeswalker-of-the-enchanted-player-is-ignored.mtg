@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.events53.an_attack_on_a_planeswalker_of_the_enchanted_player_is_ignored";
+case = "An attack on a planeswalker of the enchanted player is not an attack on that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events", "triggers", "persistence:events53-an-attack-on-a-planeswalker-of-the-enchanted-player-is-ignored"];
+covers = ["303.4b", "508.3b", "603.2c"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c6f76fa7-095e-4bfe-a38c-5c4531880880" as $verbosity { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = C; controller = C; zone = battlefield; counters = {"loyalty": 7}; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine0 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine1 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine2 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $mine3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs0 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs1 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs2 { owner = B; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirs3 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $other0 { owner = C; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $other1 { owner = C; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $other2 { owner = C; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $other3 { owner = C; } }
+}
+
+actions {
+  A cast $verbosity targeting C;
+  A attack [] at B;
+  B attack [$bear] at $walker hold;
+  checkpoint;
+  B pass priority; C pass priority; A pass priority;
+}

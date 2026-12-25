@@ -289,6 +289,9 @@ impl<'a> Watcher<'a> {
                     self.query.players_are_opponents(self.controller, player)
                 }
                 AttackGroupDefenders::Controller => self.controller == player,
+                AttackGroupDefenders::Enchanted => matches!(&self.source,
+                    ObjectReference::Live(aura)
+                        if self.query.attached_player(*aura) == Some(player)),
             };
             if !watched || !self.describes(*attacker) {
                 continue;

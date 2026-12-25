@@ -409,6 +409,11 @@ fn defender_groups(
         AttackGroupDefenders::Opponents
     } else if let ir::PlayerSet::One(ir::PlayerRef::AbilityController) = players {
         AttackGroupDefenders::Controller
+    } else if let ir::PlayerSet::One(ir::PlayerRef::EnchantedBy(aura)) = players
+        && matches!(aura.as_ref(), ir::ObjectRef::Source)
+        && !planeswalkers
+    {
+        AttackGroupDefenders::Enchanted
     } else {
         return Err(lowering.refuse(
             "PlayerSet",
@@ -432,9 +437,11 @@ fn defender_groups(
     } else if watched == AttackGroupDefenders::Controller || another_player_attacks(by) {
         Some(crate::TriggerCapture::AttackingPlayer)
     } else {
+        // "Enchanted player is attacked": that player is the attacked one.
         // A planeswalker is no player, so "that player or planeswalker" stays
         // unnamed.
-        (own && !planeswalkers).then_some(crate::TriggerCapture::DefendingPlayer)
+        (watched == AttackGroupDefenders::Enchanted || own && !planeswalkers)
+            .then_some(crate::TriggerCapture::DefendingPlayer)
     };
     let mut group = spec(
         TriggerEventKind::AttackersDeclared,
