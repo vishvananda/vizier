@@ -90,8 +90,15 @@ pub fn emblem_ability_face(
 
 pub(crate) fn valid_template(catalog: &DefinitionCatalog, definition: CardDefId) -> bool {
     emblem_ability_face(catalog, definition).is_some_and(|face| {
+        let granted = granted_ordinals(catalog, face);
         face.abilities.iter().all(|id| {
             catalog.ability(*id).is_some_and(|ability| {
+                // A granted ability is one of the permanent that has it,
+                // not of the emblem (rule 113.3).
+                if granted.contains(&ability.ordinal) {
+                    return ability.owner == AbilityOwner::Face(face.id)
+                        && ability.emblem_definition.is_none();
+                }
                 ability.owner == AbilityOwner::Face(face.id)
                     && ability.active_zones.zones.len() == 1
                     && ability.active_zones.zones.contains(&AbilityZone::Command)
@@ -109,6 +116,30 @@ pub(crate) fn valid_template(catalog: &DefinitionCatalog, definition: CardDefId)
             })
         })
     })
+}
+
+/// The ordinals of the companions that the face's static abilities grant.
+/// Work is linear in their programs.
+fn granted_ordinals(catalog: &DefinitionCatalog, face: &FaceDefinition) -> BTreeSet<u32> {
+    face.abilities
+        .iter()
+        .filter_map(|id| catalog.ability(*id))
+        .flat_map(|ability| &ability.static_contributions)
+        .filter_map(|contribution| catalog.static_operations(contribution.program).ok())
+        .flatten()
+        .filter_map(|operation| {
+            if let StaticOperation::GrantAbility {
+                ordinal,
+                independent: false,
+                only_if_no_rampage: false,
+            } = operation
+            {
+                Some(*ordinal)
+            } else {
+                None
+            }
+        })
+        .collect()
 }
 
 /// A maximum hand size of the players an emblem's controller names
@@ -263,6 +294,11 @@ fn valid_static(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> boo
                                     | StaticOperation::GrantSelectedKeyword(_)
                                     | StaticOperation::GrantSelectedSupertype(_)
                                     | StaticOperation::CantBeBlockedByGreaterPower
+                                    | StaticOperation::GrantAbility {
+                                        independent: false,
+                                        only_if_no_rampage: false,
+                                        ..
+                                    }
                             )
                         })
                     })

@@ -176,7 +176,18 @@ impl MagicEngine {
     ) -> Option<u32> {
         let wanted = usize::try_from(slot.checked_sub(1)?).ok()?;
         let catalog = self.pack.catalog();
-        let current_grantor = self.current_characteristics_shared(grantor).ok()?;
+        // An emblem has abilities and no other characteristic (rule 114.3).
+        let grantor_abilities = match crate::state::emblem::retained_metadata(
+            catalog,
+            self.state.objects().get(grantor)?,
+        ) {
+            Some(emblem) => emblem.abilities,
+            None => self
+                .current_characteristics_shared(grantor)
+                .ok()?
+                .abilities
+                .clone(),
+        };
         let source_object = self.state.active_object(source)?;
         let intrinsic = super::effective_ability_identity::intrinsic_ability_ids(
             catalog,
@@ -203,7 +214,7 @@ impl MagicEngine {
                 continue;
             }
             let mut matching = 0_usize;
-            for id in &current_grantor.abilities {
+            for id in &grantor_abilities {
                 let ability = catalog.ability(*id)?;
                 for contribution in &ability.static_contributions {
                     let program = catalog.program(contribution.program)?;

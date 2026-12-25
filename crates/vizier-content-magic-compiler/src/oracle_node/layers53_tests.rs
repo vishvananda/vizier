@@ -1,0 +1,36 @@
+//! Accepted readings and near misses of static, replacement and entry
+//! abilities.
+use super::{CompilePath, tests::probe_source};
+
+fn compiles(type_line: &str, text: &str) -> Result<crate::CompiledCard, String> {
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let mut source = probe_source(type_line, text);
+    source.loyalty = type_line.contains("Planeswalker").then(|| "5".into());
+    let (path, result) = grammar.compile_with_path(&source, &rules);
+    if path == CompilePath::Node {
+        result.map_err(|refusal| format!("{refusal:?}"))
+    } else {
+        Err(format!("{path:?}: {result:?}"))
+    }
+}
+
+#[test]
+fn an_emblem_grants_an_ability_to_described_permanents() {
+    let text = "−5: You get an emblem with \"Mountains you control have \
+                '{T}: This land deals 1 damage to any target.'\"";
+    let card = compiles("Legendary Planeswalker — Koth", text).unwrap();
+    let template = &card.emblems[&(0, 0)];
+    assert_eq!(template.len(), 2);
+    assert!(template[0].intrinsic);
+    assert!(!template[1].intrinsic);
+
+    let rules = crate::default_ruleset().unwrap();
+    let bytes = crate::artifact::encode_structured_fixture_artifact(vec![card], &rules).unwrap();
+    crate::load_cardpack(&bytes).unwrap();
+
+    // A second change beside the granted ability has no command-zone reader.
+    let mixed = "−6: You get an emblem with \"Creatures you control have haste \
+                 and '{T}: Draw a card.'\"";
+    assert!(compiles("Legendary Planeswalker — Koth", mixed).is_err());
+}

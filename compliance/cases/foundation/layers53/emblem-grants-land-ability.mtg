@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.layers53.emblem_grants_land_ability";
+case = "An emblem gives a later Mountain of its owner an ability that taps for damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "emblem", "static-ability", "granted-ability", "loyalty", "boundary:recipient-root-order", "persistence:layers53-emblem-grants-land-ability"];
+covers = ["113.6p", "114.4", "613.1f", "704.5i"];
+
+state {
+  card oracle "589186e0-3ebe-46a3-a9e7-798b1712fa93" as $koth { owner = A; controller = A; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A activate $koth ability printed 3;
+  A play $mountain;
+  A activate $mountain ability granted $created_emblem_1 slot 1 targeting B;
+  checkpoint;
+  A pass priority;
+}

@@ -2,6 +2,7 @@
 //! Its abilities have a new controller and no access to the creator's targets.
 //! Each one is lowered as the ability of a recipient, and an emblem is no
 //! object that its ability can read (rule 114.5).
+use super::attachment::StaticGrant;
 use super::bindings::Scope;
 use super::context::{AbilityOrigin, Lowered, Lowering, NodeCapability};
 use super::frame::{self, NodeAbility, NodeBody, NodeTriggered};
@@ -511,8 +512,19 @@ fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
     if zones.is_some() {
         return Some("emblem ability zones");
     }
-    if grant.is_some() {
-        return Some("emblem granted ability");
+    if let Some(grant) = grant {
+        // The characteristic pass reads a grant from a command-zone source
+        // as it reads one of a permanent (rule 113.6).
+        let StaticGrant {
+            selector,
+            preceding,
+            granted: _,
+            condition: grant_condition,
+        } = &**grant;
+        if contribution.is_some() || grant_condition.is_some() || !preceding.is_empty() {
+            return Some("emblem granted ability beside another change");
+        }
+        return (!emblem_selector(selector)).then_some("emblem static selector");
     }
     // A maximum hand size changes no permanent, and the reader of play
     // permissions and static cost modifiers find an emblem's rule themselves.
@@ -544,28 +556,7 @@ fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
     if condition.is_some() || material.is_some() || value.is_some() {
         return Some("emblem static value or condition");
     }
-    let StaticPermanentSelector {
-        controller,
-        source_tapped,
-        object_filter,
-        object_relation,
-        ..
-    } = selector;
-    if source_tapped.is_some()
-        || object_filter.is_some()
-        || !matches!(
-            object_relation,
-            StaticObjectRelation::Any
-                | StaticObjectRelation::Token
-                | StaticObjectRelation::Nontoken
-        )
-        || !matches!(
-            controller,
-            StaticControllerScope::Any
-                | StaticControllerScope::SourceController
-                | StaticControllerScope::OpponentOfSourceController
-        )
-    {
+    if !emblem_selector(selector) {
         return Some("emblem static selector");
     }
     let admitted =
@@ -579,6 +570,70 @@ fn unsupported_static(node: &NodeStatic) -> Option<&'static str> {
             })
         });
     (!admitted).then_some("emblem static operation")
+}
+
+/// The permanents that a command-zone source describes by their controller,
+/// types and token state.
+fn emblem_selector(selector: &StaticPermanentSelector) -> bool {
+    let StaticPermanentSelector {
+        controller,
+        source_tapped,
+        object_filter,
+        object_relation,
+        ..
+    } = selector;
+    source_tapped.is_none()
+        && object_filter.is_none()
+        && matches!(
+            object_relation,
+            StaticObjectRelation::Any
+                | StaticObjectRelation::Token
+                | StaticObjectRelation::Nontoken
+        )
+        && matches!(
+            controller,
+            StaticControllerScope::Any
+                | StaticControllerScope::SourceController
+                | StaticControllerScope::OpponentOfSourceController
+        )
+}
+
+/// The ability that an emblem's rule quotes inside its own quotation, with
+/// single quotation marks (rule 113.3).
+fn inner_quotation(display: &SourceDisplay) -> Option<SourceDisplay> {
+    let mut inside = false;
+    let mut tokens = Vec::new();
+    for token in &display.tokens {
+        if let SourceToken::Fixed(RulesTextToken::Text(text)) = token {
+            // An apostrophe stands between two letters; a quotation mark
+            // does not.
+            let mut part = String::new();
+            let mut previous = ' ';
+            let mut characters = text.chars().peekable();
+            while let Some(character) = characters.next() {
+                let apostrophe = character == '\''
+                    && previous.is_alphanumeric()
+                    && characters.peek().is_some_and(|next| next.is_alphanumeric());
+                previous = character;
+                if character == '\'' && !apostrophe {
+                    if inside && !part.is_empty() {
+                        tokens.push(SourceToken::Fixed(RulesTextToken::Text(std::mem::take(
+                            &mut part,
+                        ))));
+                    }
+                    inside = !inside;
+                } else if inside {
+                    part.push(character);
+                }
+            }
+            if inside && !part.is_empty() {
+                tokens.push(SourceToken::Fixed(RulesTextToken::Text(part)));
+            }
+        } else if inside {
+            tokens.push(token.clone());
+        }
+    }
+    (!inside && !tokens.is_empty()).then_some(SourceDisplay { tokens })
 }
 
 pub(crate) fn compile(
@@ -620,6 +675,13 @@ pub(crate) fn compile(
         .ok_or("missing attributed emblem ability")?;
     let mut programs = Vec::new();
     for (ordinal, (ability, quote)) in (0_u32..).zip(emblem.iter().zip(quotes)) {
+        let mut ability = ability.clone();
+        if let NodeAbility::Static(node) = &mut ability
+            && let Some(grant) = &mut node.grant
+            && grant.granted.display.is_none()
+        {
+            grant.granted.display = inner_quotation(&quote);
+        }
         programs.extend(
             super::compiled::compiled_ability(
                 0,
@@ -627,7 +689,7 @@ pub(crate) fn compile(
                 ordinal,
                 String::new(),
                 quote,
-                ability.clone(),
+                ability,
                 ruleset,
             )
             .map_err(|error| format!("invalid emblem ability: {error}"))?,
