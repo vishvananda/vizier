@@ -1,0 +1,43 @@
+compliance = 5;
+id = "flow53.one-of-two-attackers-gets-a-new-defender-from-windshaper-planetar";
+case = "Windshaper Planetar asks for each attacking creature in turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Windshaper Planetar", "Jace Beleren"];
+covers = ["508.7", "508.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cubs { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "c47050c2-9b46-427e-85d6-058fd6a61e67" as $planetar { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$bears -> $jace, $cubs -> $jace] at B hold;
+  A pass priority;
+  B activate $i1 ability printed 1;
+  B activate $i2 ability printed 1;
+  B activate $i3 ability printed 1;
+  B activate $p1 ability printed 1;
+  B activate $i4 ability printed 1;
+  B cast $planetar hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $planetar choice 0 = B;
+  B choose for $planetar choice 0 = $jace;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

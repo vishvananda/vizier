@@ -188,6 +188,7 @@ pub(super) fn has_open_choice(
     if super::entry_copy::offer(view, request, &[])?.is_some()
         || values::choice(view, request).is_some()
         || host::open(view, request)?
+        || defender::reselecting(&request.mutations)
     {
         return Ok(true);
     }

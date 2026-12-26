@@ -384,6 +384,7 @@ pub(crate) fn encode_attack_origin(value: AttackOrigin) -> i32 {
         AttackOrigin::EffectMadeAttacking => wire::AttackOrigin::EffectMadeAttacking as i32,
         AttackOrigin::PutAttackingStated => wire::AttackOrigin::PutAttackingStated as i32,
         AttackOrigin::PutAttackingSide => wire::AttackOrigin::PutAttackingSide as i32,
+        AttackOrigin::Reselecting => wire::AttackOrigin::Reselecting as i32,
     }
 }
 
@@ -394,6 +395,7 @@ pub(crate) fn decode_attack_origin(value: i32) -> Result<AttackOrigin, WireError
         Ok(wire::AttackOrigin::EffectMadeAttacking) => Ok(AttackOrigin::EffectMadeAttacking),
         Ok(wire::AttackOrigin::PutAttackingStated) => Ok(AttackOrigin::PutAttackingStated),
         Ok(wire::AttackOrigin::PutAttackingSide) => Ok(AttackOrigin::PutAttackingSide),
+        Ok(wire::AttackOrigin::Reselecting) => Ok(AttackOrigin::Reselecting),
         Ok(wire::AttackOrigin::Unspecified) | Err(_) => Err(WireError::new(
             super::super::WireErrorKind::UnknownEnum,
             "attacker.origin",

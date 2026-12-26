@@ -403,6 +403,14 @@ pub(super) fn change_combat(
     change: &ir::CombatChange,
 ) -> Lowered<()> {
     use super::targets::CombatTargets;
+    if let ir::CombatChange::Reselect {
+        objects,
+        players_only: false,
+        ..
+    } = change
+    {
+        return reselect(lowering, scope, objects);
+    }
     let ir::CombatChange::SwapBlocks {
         first:
             ir::ObjectRef::Target {
@@ -435,6 +443,27 @@ pub(super) fn change_combat(
         operation,
         NodeCapability::Binding("combat target pair"),
     ))
+}
+
+/// Keeping the present defender is a legal answer, so "you may" adds no
+/// question (rule 508.7).
+fn reselect(lowering: &mut Lowering, scope: &mut Scope, set: &ir::ObjectSet) -> Lowered<()> {
+    let attackers = lowering.field("objects", |lowering| {
+        super::objects::lower_objects(lowering, scope, set)
+    })?;
+    let (objects, bound) = attackers.into_set(scope);
+    let change = scope.emitter.register(ValueType::CombatMembership);
+    scope.emitter.push(Operation::ConstCombatMembership {
+        out: change,
+        value: vizier_rules::CombatMembershipKind::Reselect,
+    });
+    super::operation::apply(
+        scope,
+        vizier_rules::ActionKind::ChangeCombatMembership,
+        vec![change, objects],
+        bound,
+    );
+    Ok(())
 }
 
 /// What the engine lacks for a combat change that no owner lowers.

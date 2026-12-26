@@ -718,6 +718,9 @@ pub enum AttackOrigin {
     /// or a planeswalker of that player, which the controller chooses as it
     /// enters (rule 508.4). The answer gives it `PutAttacking`.
     PutAttackingSide,
+    /// The defender waits for a new choice (rule 508.7). Only a frozen plan
+    /// holds it: the answer restores the origin that the creature had.
+    Reselecting,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

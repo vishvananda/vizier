@@ -93,8 +93,9 @@ pub(super) fn next(
                                 .attackers
                                 .iter()
                                 .filter(|assignment| {
-                                    created.contains(&assignment.attacker)
-                                        && assignment.origin != AttackOrigin::PutAttackingStated
+                                    assignment.origin == AttackOrigin::Reselecting
+                                        || created.contains(&assignment.attacker)
+                                            && assignment.origin != AttackOrigin::PutAttackingStated
                                 })
                                 .map(|assignment| {
                                     let side = (assignment.origin
@@ -149,9 +150,16 @@ pub(super) fn stage(
     request: &EntryIntegerInstruction,
     source: ObjectId,
 ) -> Option<(PlayerId, InFlightStage)> {
-    let (_, player, side) = next(view, request, Some(source))?;
+    let (object, player, side) = next(view, request, Some(source))?;
+    // The controller of the ability chooses anew for the creature of any
+    // player (CR 508.7).
+    let chooser = if awaiting(&request.mutations, |found| found == object) {
+        view.controller(source)?
+    } else {
+        player
+    };
     Some((
-        player,
+        chooser,
         InFlightStage::Targets {
             groups: vec![group(open(view, player, side))],
             choices: StackChoices::default(),
@@ -194,6 +202,11 @@ pub(super) fn answer(
     let defending_player =
         crate::game::attack_defenders::defending_player(view, controller, &defender)
             .ok_or(EngineFault::InvalidInFlightTargets)?;
+    if awaiting(&request.mutations, |found| found == object) {
+        redirect(request, object, &defender, defending_player);
+        request.defenders.push((object, target));
+        return Ok(());
+    }
     let entry = AttackingEntry {
         controller,
         defender: target.clone(),
@@ -281,6 +294,66 @@ pub(super) fn answer(
     }
     request.defenders.push((object, target));
     Ok(())
+}
+
+/// Whether an effect of this plan states a new defender for a creature.
+pub(super) fn reselecting(mutations: &[ResolutionMutation]) -> bool {
+    awaiting(mutations, |_| true)
+}
+
+fn awaiting(mutations: &[ResolutionMutation], named: impl Fn(ObjectId) -> bool) -> bool {
+    mutations.iter().any(|mutation| {
+        let ResolutionMutation::Events(events) = mutation else {
+            return false;
+        };
+        events.iter().any(|event| {
+            matches!(event, MagicEventKind::CombatChanged { after: Some(after), .. }
+            if after.attackers.iter().any(|assignment| {
+                assignment.origin == AttackOrigin::Reselecting && named(assignment.attacker)
+            }))
+        })
+    })
+}
+
+/// The creature is attacking the new defender and was declared as attacking
+/// the old one (CR 508.7a).
+fn redirect(
+    request: &mut EntryIntegerInstruction,
+    object: ObjectId,
+    defender: &DefenderRef,
+    defending_player: PlayerId,
+) {
+    for mutation in &mut request.mutations {
+        let ResolutionMutation::Events(events) = mutation else {
+            continue;
+        };
+        for event in events {
+            let MagicEventKind::CombatChanged {
+                before: Some(before),
+                after: Some(after),
+                ..
+            } = event
+            else {
+                continue;
+            };
+            let Some(origin) = before
+                .attackers
+                .iter()
+                .find(|assignment| assignment.attacker == object)
+                .map(|assignment| assignment.origin)
+            else {
+                continue;
+            };
+            for assignment in &mut after.attackers {
+                if assignment.attacker == object {
+                    assignment.current_defender = Some(defender.clone());
+                    assignment.defending_player = defending_player;
+                    assignment.origin = origin;
+                }
+            }
+            crate::game::ninjutsu::add_defending_player(after, defending_player);
+        }
+    }
 }
 
 pub(in crate::game) fn resume(

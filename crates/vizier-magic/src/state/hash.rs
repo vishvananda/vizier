@@ -636,6 +636,7 @@ pub(super) fn hash_combat<H: StateHasher>(hash: &mut H, value: Option<&super::Co
             AttackOrigin::EffectMadeAttacking => 3,
             AttackOrigin::PutAttackingStated => 4,
             AttackOrigin::PutAttackingSide => 5,
+            AttackOrigin::Reselecting => 6,
         });
         hash_defender(hash, &attacker.declared_defender);
         match &attacker.current_defender {

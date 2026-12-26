@@ -1,8 +1,8 @@
 //! Compose combat mutations against the staged combat graph.
 
 use super::{EngineFault, MagicEngine, evaluator::ProgramEffect};
-use crate::state::{BlockStatus, CombatState, MagicEventKind, ObjectReference};
-use vizier_core::EventSeq;
+use crate::state::{AttackOrigin, BlockStatus, CombatState, MagicEventKind, ObjectReference};
+use vizier_core::{EventSeq, PlayerId};
 
 pub(in crate::game) use vizier_rules::CombatMembershipKind as MembershipChange;
 
@@ -25,11 +25,11 @@ pub(super) fn plan(
         })
     {
         if let Some(combat) = after {
-            apply(*kind, objects, combat, caused_by);
+            apply(engine, *kind, objects, combat, caused_by);
         }
     } else if let Some(before) = engine.active_flow().combat.as_ref() {
         let mut after = before.clone();
-        apply(*kind, objects, &mut after, caused_by);
+        apply(engine, *kind, objects, &mut after, caused_by);
         if *before != after {
             mutations.push(MagicEventKind::CombatChanged {
                 game,
@@ -84,6 +84,7 @@ fn observe_blocked(
 }
 
 fn apply(
+    engine: &MagicEngine,
     kind: MembershipChange,
     objects: &[ObjectReference],
     combat: &mut CombatState,
@@ -97,6 +98,17 @@ fn apply(
         MembershipChange::Remove => {
             for object in live {
                 super::regeneration::remove_from_combat(combat, object);
+            }
+        }
+        // A creature with one possible defender has nothing to choose.
+        MembershipChange::Reselect => {
+            let selected = live.collect::<std::collections::BTreeSet<_>>();
+            for attacker in &mut combat.attackers {
+                if selected.contains(&attacker.attacker)
+                    && offers_a_choice(engine, attacker.controller)
+                {
+                    attacker.origin = AttackOrigin::Reselecting;
+                }
             }
         }
         MembershipChange::BecomeUnblocked => {
@@ -122,4 +134,13 @@ fn apply(
             }
         }
     }
+}
+
+fn offers_a_choice(engine: &MagicEngine, attacker: PlayerId) -> bool {
+    engine
+        .legal_defenders(attacker)
+        .into_iter()
+        .flat_map(|defender| super::attack_defenders::choices(engine, attacker, defender))
+        .nth(1)
+        .is_some()
 }
