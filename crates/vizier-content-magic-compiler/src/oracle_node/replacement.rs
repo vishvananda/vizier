@@ -130,6 +130,11 @@ pub fn lower_replacement(lowering: &mut Lowering, ability: &ir::Ability) -> Lowe
         return Err(lowering.refuse(TYPE, ability, NodeCapability::Lowering));
     };
     if matches!(active, ir::ReplacementActive::Battlefield)
+        && zone::dies_or_card_from_elsewhere(event).is_some()
+    {
+        return zone::lower(lowering, event, body);
+    }
+    if matches!(active, ir::ReplacementActive::Battlefield)
         && matches!(
             event,
             ir::ReplacementEvent::Counters { .. }
