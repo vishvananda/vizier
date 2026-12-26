@@ -72,11 +72,12 @@ fn domain(
 ) -> Lowered<Objects> {
     // "For each permanent destroyed this way, its controller draws a card":
     // the body asks only for players of the objects, so it can visit them as
-    // they last existed (rules 608.2c and 608.2h).
-    if let ir::ObjectSet::Transition {
-        result,
-        phase: ir::ObjectPhase::Before,
-    } = objects
+    // they last existed (rules 608.2c and 608.2h). A card in exile has no
+    // controller, so "for each creature exiled this way" visits them so too.
+    if let ir::ObjectSet::Transition { result, phase } = objects
+        && (matches!(phase, ir::ObjectPhase::Before)
+            || super::receipt::exiled(scope, result.0)
+            || super::move_results::exiled(scope, result.0))
         && super::receipt::tapped_set(scope, result.0).is_none()
         && scope.movers.contains(&result.0)
         && asks_only_players(body, binding)
@@ -91,9 +92,9 @@ fn domain(
 }
 
 /// Whether each mention of the loop object is as "its controller" or "its
-/// owner". One walk of the body.
-fn asks_only_players(body: &ir::Program, binding: u32) -> bool {
-    let Ok(root) = serde_json::to_value(body) else {
+/// owner". One walk of the node.
+pub(super) fn asks_only_players(node: &impl serde::Serialize, binding: u32) -> bool {
+    let Ok(root) = serde_json::to_value(node) else {
         return false;
     };
     let Ok(looped) = serde_json::to_value(ir::ObjectRef::Bound(ir::LoopBinding(binding))) else {

@@ -17,7 +17,7 @@ use vizier_rules::{Capability, Operation, RegionKind, Register, SelectorKind, Va
 
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
-use super::{card_choice, card_sets, movement, objects, players, scan, values};
+use super::{card_choice, card_sets, movement, object_loop, objects, players, scan, values};
 use crate::MAXIMUM_BOUNDED_ITEMS;
 
 /// The operands of one `RevealUntil` node.
@@ -48,12 +48,23 @@ pub(super) fn lower(
         count,
         at_most: at_most.as_ref(),
     };
-    // A walk for each visit of a loop faults in the engine.
-    if scope.loop_object.is_some() || scope.loop_player.is_some() {
+    // A walk for each player of a loop faults in the engine.
+    if scope.loop_player.is_some() {
         return Err(lowering.refuse(
             "Operation",
             operation,
             NodeCapability::Engine("library walk within a loop"),
+        ));
+    }
+    // "Shares a card type with it": the player chooses which of their objects
+    // to replace first (rule 608.2c). No decision asks for that order.
+    if let Some((binding, _)) = scope.loop_object
+        && !object_loop::asks_only_players(filter, binding)
+    {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("order of the objects of one player in a loop"),
         ));
     }
     if !scan::order_committed(scope, false) {

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.moves53.divergent-one-player-repeats-for-two-creatures";
+case = "Divergent Transformations repeats the process for a player with two creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "Divergent Transformations"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "f08e835a-7827-4fdc-8dcf-ae74507da052" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $aunder;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bunder;
+    card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $bhit;
+    card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bsecond;
+  }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$first, $second]; };
+}

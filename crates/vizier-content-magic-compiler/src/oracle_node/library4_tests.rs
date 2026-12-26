@@ -174,17 +174,34 @@ fn a_search_of_several_zones_lowers() {
     ]);
 }
 
-/// A walk within a loop faults when it resolves.
+/// Each creature's controller walks their own library in turn (rules 608.2c
+/// and 608.2h). A walk whose description reads the visited object is refused,
+/// since its player chooses an order that no decision asks for. A walk for
+/// each player of a loop still faults.
 #[test]
-fn a_walk_within_a_loop_is_refused() {
-    let text = "Exile two target creatures. For each of those creatures, its controller reveals cards from the top of their library until they reveal a creature card, puts that card onto the battlefield, then shuffles the rest into their library.";
-    let refusals = refusals("Instant", text);
-    assert!(
-        refusals
-            .iter()
-            .any(|refusal| refusal.contains("library walk within a loop")),
-        "{refusals:?}"
-    );
+fn a_walk_within_a_loop_over_objects_lowers() {
+    lowers(&[(
+        "Instant",
+        "Exile two target creatures. For each of those creatures, its controller reveals cards from the top of their library until they reveal a creature card, puts that card onto the battlefield, then shuffles the rest into their library.",
+    )]);
+    for (type_line, text, gap) in [
+        (
+            "Sorcery",
+            "Exile up to one target artifact, up to one target creature, up to one target enchantment, up to one target planeswalker, and/or up to one target land. For each permanent exiled this way, its controller reveals cards from the top of their library until they reveal a card that shares a card type with it, puts that card onto the battlefield, then shuffles.",
+            "order of the objects of one player in a loop",
+        ),
+        (
+            "Scheme",
+            "When you set this scheme in motion, each opponent reveals cards from the top of their library until they reveal a creature card. Choose one of the revealed creature cards and put it onto the battlefield under your control. Put all other cards revealed this way into their owners' graveyards.",
+            "library walk within a loop",
+        ),
+    ] {
+        let refusals = refusals(type_line, text);
+        assert!(
+            refusals.iter().any(|refusal| refusal.contains(gap)),
+            "{refusals:?}"
+        );
+    }
 }
 
 /// A search of the top cards looks through those alone, and the player finds a
