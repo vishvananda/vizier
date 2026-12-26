@@ -255,8 +255,9 @@ A new form goes at the end of this file as one list entry that starts with `- `.
   eligible object is the only one, and state that it stays where it is.
 - A choice of **one** object on resolution that is not eligible (`choice 0 = $six;` for "a spell with mana value 5 or less") is refused as `illegal;` on both boundaries, so
   an illegal case and its legal partner can show the limit.
-  **Searches are the exception, and for some cards also "you may put a green creature card from your hand onto the battlefield" (Norwood Priestess, Jhoira, Dragon Arch; for *Oviya, Automech Artisan* the wrong card is refused in the normal way, so try it first)**: a card that may not be
-  chosen gives a setup error ("outside the pending choice"), so write no illegal case. For the hand: a legal case in which only the wrong card is there, `true` and no object line, and the card stays in the hand.
+  **Searches** are refused in the same way since Landing 21 ("outside the pending choice", "chosen object is not eligible"): a wrong card in the library, a fitting card in the graveyard and a fitting card in the library of the opponent each give an illegal
+  case with a legal partner that ends right after its choice. The refused choice must be the last line. For some cards "you may put a green creature card from your hand onto the battlefield" (Norwood Priestess, Jhoira, Dragon Arch) still gives a **setup error**
+  for a wrong card: then write a legal case in which only the wrong card is there, `true` and no object line, and the card stays in the hand.
   For a search a card of another name that stays in the library is enough, or let a
   search with only wrong cards find nothing (no `choose` line). A replaced case gets a new name.
 - "Search for **up to X** cards, where X is the number of ...": a case that takes exactly X cards does not show that X is not higher, and one card too many is a script
@@ -858,7 +859,7 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **`scn helper` cuts the text of a helper card after 160 characters without a mark.** If the line ends in the middle of a sentence, the card can do more than you see (*Moonstone Eulogist*: it also triggers for each artifact that you sacrifice; *Charitable Levy*: noncreature spells cost {1} more). Take a card with a short text, best a creature without text or a basic land.
 - Tokens as a cost ("sacrifice thirteen Blood tokens", "tap seven untapped Merfolk"): name each one in the order of the cost, `choosing { sacrifice = $created_token_1; sacrifice = $created_token_2; … }`. The names can have gaps in the order of creation; ask for the subtype of each name in a probe case. In the refused case name an object that exists and does not count (a Soldier token), never a name that does not exist.
 - "Choose a color" when a permanent enters: the number (`choice 0 = 5;` is green). "Your choice of trample, hexproof, or haste": the number in printed order. "Four mana in any combination of colors": one `choose` line with the number of the color for each mana.
-- "Any player may discard three cards" when you cast it (*Phantasmagorian*): the line names `$created_ability_1`, not `$card`: `true`, then `[$b1, $b2, $b3]`. "You may sacrifice a land. If you do" (*Tenured Tethermage*): `[$f1]` at once without `true`; `A cancel decision;` declines.
+- "Any player may discard three cards" when you cast it (*Phantasmagorian*): the line names `$created_ability_1`, not `$card`: `true`, then `[$b1, $b2, $b3]`. "You may sacrifice a land. If you do" (*Tenured Tethermage*): `[$f1]` at once without `true`; `A cancel decision;` declines. For *Springbloom Druid* it is `true`, then `[$f1]`, and `false` declines: try both.
 - A player without energy: `A.counter["energy"] = absent;`, not 0.
 - "Add **X** mana in any combination of {U} and/or {R}" (*Vivi Ornitier*, *Selvala, Heart of the Wilds*): the line `activate … producing red;` makes all of it in one color, and `mode N` is refused with `mana_source_unavailable`. Show the mix by the automatic payment: cast a spell that needs both colors, and let the source be the only one that can pay.
 - "Search your graveyard, hand, and/or library for a card named X" (*Gate to the Afterlife*): `true` (search the library, then it is shuffled) or `false`, then `= $card`. If no card fits, only the first line.
@@ -1029,7 +1030,7 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - **Demonstrate** (*Replication Technique*, *Healing Technique*): the trigger resolves above the spell, so cast with `hold` and pass once. `A choose for $card choice 0 = true;` makes the copy, `= $x;` gives it a new target. With three players `A choose for $card choice 0 = C;` comes after that target. Then the opponent answers `C choose for $card choice 0 = $y;`. `A cancel decision;` or `B cancel decision;` keeps the old target; to name the old target is refused if that player could not choose it. The tool gives two tokens of one player no fixed numbers, so no fact may name which of them is `$created_token_2`.
 - **Awaken** (*Encircling Fissure*): the cast for the mana cost needs `choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; }`. `targeting B` stops with "modal cast requires exactly one mode group per decision".
 - "You may sacrifice a Food" on resolution (*Bristlebud Farmer*): `= [$food];`, or `A cancel decision;` to decline. "You may put a creature card from among them into your hand" afterwards: `= true;`, then `= $x;`.
-- "You may discard a card. If you do, ..." on an enters trigger (*Resonance Technician*): `= [$pitch];`, or `= [];` to decline.
+- "You may discard a card. If you do, ..." on an enters trigger (*Resonance Technician*): `= [$pitch];`, or `= [];` to decline. For *Formidable Speaker* it is `= true;` and then `= $pitch;`, or `= false;`.
 - "Tap X untapped artifacts you control" as a cost with X: `choosing { variable x = 1; sacrifice = $ring; target_group 1 = [$shock]; }`.
 - "You win the game" (*Hedron Alignment*): the facts are `result.ended = true;` and `result.A = win;`.
 - "You may reveal this card from your opening hand" (*Providence*): in the first upkeep `= ordered [1];` reveals, `= [];` declines.
@@ -1083,3 +1084,13 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - "Choose one that hasn't been chosen this turn" at the damage trigger (*Parapet Thrasher*): the number of the mode, `A choose for $card choice 0 = 2;`, before the passes.
 - "As an additional cost, you may exile a creature card from your graveyard" (*Redemptor Dreadnought*): `A cast $card choosing { variable x = 1; exile = $dead; };`; `variable x = 0;` declines.
 - In a `.check` file the exile zone is `exile` without a player: `$bear.zone = exile;`.
+- "Cumulative upkeep—Add {R}" (*Braid of Fire*): `A choose for $card choice 0 = true;` pays and `= false;` declines; there is no `payment` line. "Cumulative upkeep—Have an opponent create …" (*Varchild's War-Riders*): `= true;`, then one line `= B;` for each age counter, also with two players.
+- "Pay any amount of mana" as an ability resolves (*Karn, Living Legacy*): `A payment spend colorless;` once for each mana, `A payment commit;`, then the choice of the card. `commit` alone pays nothing.
+- "You may reveal the top card of your library" (*B'Elanna Torres, Scrapper*): `choice 0 = 1;` reveals it, `= 2;` does not; `true` and `false` are refused.
+- "Discards a card unless they put a card from their hand on top of their library" (*Tainted Specter*): `= false;` discards; `= true;` and then `= $h2;` puts the card back. The card line is needed with one card in the hand too.
+- "Each player who can't discards a card" (*Plaguecrafter*, *Momentum Breaker*): the player answers with `= [$c1];`, also with only one card in the hand.
+- "You may attach it to target creature" (*Magitek Scythe*): `= $bear;` names the target, both players pass, then `= true;` or `= false;`.
+- Harmonize with a tapped creature: `A cast $card choosing { variable x = 3; sacrifice = $helper; };` (*Nature's Rhythm*).
+- One mode too many, or the same mode twice for "choose two", is refused in the cast ("chosen mode is not legal for this spell") and in the choice of a trigger (`choice 0 = [1, 2];`, "chosen modes are not eligible").
+- An opponent gets a creature onto the battlefield in your turn with *Thran Temporal Gateway* and a legendary card: `B choose for $gateway choice 0 = true;`, then `= [$x];`. It serves "whenever another Vampire you control enters" and the like.
+- `payment cancel;` is refused if the player has no way to pay: give that player an untapped land. `hold` stands before `choosing`.
