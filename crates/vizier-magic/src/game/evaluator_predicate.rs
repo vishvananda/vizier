@@ -630,7 +630,7 @@ impl Context<'_> {
                 let PredicateInput::Object(other) = self.input(*input)? else {
                     return Err(missing());
                 };
-                object == other
+                queries.same_object(object, other)
             }
             ObjectPredicate::SharesWithExiled { quality, input } => {
                 self.shares_with_exiled(object, *quality, *input)?

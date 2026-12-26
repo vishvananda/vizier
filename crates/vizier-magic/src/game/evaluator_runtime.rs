@@ -356,6 +356,12 @@ pub(in crate::game) trait RuntimeQueries {
         None
     }
 
+    /// Whether two references name one object. An object and its last known
+    /// information have one identity (rules 400.7 and 608.2h).
+    fn same_object(&self, left: &ObjectReference, right: &ObjectReference) -> bool {
+        left == right
+    }
+
     /// Whether `blocker` is blocking `attacker` in the current combat (rules
     /// 509.1g and 506.4).
     fn object_blocks(

@@ -296,6 +296,8 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         | ObjectPredicate::CastFrom { .. }
         | ObjectPredicate::Attacking
         | ObjectPredicate::Tapped
+        // Last known information keeps the identity of the object.
+        | ObjectPredicate::SameObject(_)
         // The history follows an object that left.
         | ObjectPredicate::ActedWith { .. }
         | ObjectPredicate::SharesWithExiled { .. } => None,
@@ -310,7 +312,6 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         | ObjectPredicate::HasAttached(_) => Some("last known attachment"),
         ObjectPredicate::InBlockWith { .. } => Some("last known block partners"),
         ObjectPredicate::PairedWith(_) => Some("last known pairing"),
-        ObjectPredicate::SameObject(_) => Some("identity of a departed permanent"),
         ObjectPredicate::HasColorInput(_) => Some("last known chosen color"),
         ObjectPredicate::HasCardTypeInput(_) => Some("last known chosen card type"),
         ObjectPredicate::KeywordFamily(_) => Some("last known keyword family"),
