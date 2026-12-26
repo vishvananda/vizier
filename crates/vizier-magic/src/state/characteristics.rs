@@ -654,6 +654,7 @@ pub(crate) fn base_characteristics(
         landwalk_land_types: Vec::new(),
         landwalk_snow_land_types: Vec::new(),
     };
+    count_permanent_numbers(object, &mut current);
     land_types::grant_basic_land_mana(catalog, rules, &mut current);
     super::room_doors::apply(object, catalog, &mut current);
     super::case::filter_abilities(object, catalog, &mut current);
@@ -1133,6 +1134,21 @@ pub(super) fn card_owner(state: &MagicState, object: ObjectId) -> Option<PlayerI
             .owner_bindings
             .get(binding)
             .map(|binding| binding.effective_owner),
+    }
+}
+
+/// The loyalty and the defense of a permanent are the numbers of its loyalty
+/// and defense counters (rules 306.5c and 310.4c).
+fn count_permanent_numbers(object: &ObjectState, current: &mut CurrentCharacteristics) {
+    if !matches!(object.role, ObjectRole::Permanent(_)) {
+        return;
+    }
+    let count = |kind| object.counters.get(&kind).copied().unwrap_or(GameInt::ZERO);
+    if current.loyalty.is_some() {
+        current.loyalty = Some(count(super::LOYALTY_COUNTER));
+    }
+    if current.defense.is_some() {
+        current.defense = Some(count(super::DEFENSE_COUNTER));
     }
 }
 
