@@ -829,3 +829,15 @@ fn a_copied_spell_is_observed_without_a_cast() {
         assert_eq!(refusals("Creature", text), Vec::<String>::new(), "{text}");
     }
 }
+
+#[test]
+fn each_recipient_kind_of_a_damage_event_supplies_its_amount() {
+    for text in [
+        "Whenever this creature deals damage to a creature or opponent, this creature deals \
+         that much damage to you.",
+        "Whenever this creature deals combat damage to a player or planeswalker, create that \
+         many Treasure tokens.",
+    ] {
+        assert_eq!(refusals("Creature", text), Vec::<String>::new(), "{text}");
+    }
+}
