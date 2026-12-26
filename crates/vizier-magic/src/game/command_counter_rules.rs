@@ -11,6 +11,7 @@ fn register_counter_rules(rules: &mut CharacteristicRules) {
         (MINUS_TWO_MINUS_TWO_COUNTER, -2, -2),
         (MINUS_ZERO_MINUS_ONE_COUNTER, 0, -1),
         (MINUS_ZERO_MINUS_TWO_COUNTER, 0, -2),
+        (MINUS_TWO_MINUS_ONE_COUNTER, -2, -1),
     ] {
         rules
             .register_counter_delta(

@@ -49,7 +49,11 @@ pub(crate) fn crystal_identity_preserves_existing_tags_and_counter_choices() {
         Some(CounterKind::Defense)
     );
     assert_eq!(CounterKind::from_runtime_tag(251), Some(CounterKind::Hone));
-    assert_eq!(CounterKind::from_runtime_tag(252), None);
+    assert_eq!(
+        CounterKind::from_runtime_tag(252),
+        Some(CounterKind::MinusTwoMinusOne)
+    );
+    assert_eq!(CounterKind::from_runtime_tag(253), None);
     assert_eq!(CounterKind::from_runtime_tag(255), None);
     let choices = [CounterKind::Crystal, CounterKind::Charge];
     let tag = CounterKind::runtime_choice_tag(&choices).unwrap();

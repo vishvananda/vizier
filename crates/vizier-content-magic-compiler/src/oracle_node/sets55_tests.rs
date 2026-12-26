@@ -60,3 +60,11 @@ fn a_creature_above_its_base_power_is_a_state_of_the_creature() {
         "At the beginning of your end step, if you control a creature with toughness greater than its base toughness, create a 1/1 white Soldier creature token.",
     );
 }
+
+#[test]
+fn a_counter_that_takes_two_power_and_one_toughness_is_a_counter_kind() {
+    accepts(
+        "Instant",
+        "Distribute two -2/-1 counters among one or two target creatures.",
+    );
+}
