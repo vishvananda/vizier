@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.rules53.hand-of-vecna-too-little-life";
+case = "Hand of Vecna cannot be equipped for more life than the payer has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:rules53", "boundary:recipient-root-order"];
+covers = ["118.3", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  player A { life = 2; }
+  player B { life = 20; }
+  mana B = {};
+  card oracle "3b7f0dd3-5b4c-4ac0-a43a-ddc62a44663e" as $hand { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $held0 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $held1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $held2 { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $hand ability printed 2 targeting $bear;
+}
