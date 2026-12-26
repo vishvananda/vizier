@@ -414,7 +414,7 @@ fn moved_cards_on_the_battlefield_take_a_granted_ability() {
     let food = "Put onto the battlefield under your control all creature cards in your \
                 opponents' graveyards that were put there from the battlefield this turn. \
                 They are Food artifacts with \"{2}, {T}, Sacrifice this artifact: You gain \
-                3 life.\"";
+                3 life.\" (They lose all other types and subtypes.)";
     compiles("Sorcery", food).unwrap();
     // A card that stays in a graveyard is not a permanent.
     let cards = "Target creature card in your graveyard gains embalm until end of \

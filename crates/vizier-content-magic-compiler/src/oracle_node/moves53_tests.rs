@@ -186,7 +186,8 @@ fn this_way_reads_the_cards_that_accepting_players_discarded() {
     verified(
         "At the beginning of your end step, each player may discard a card. Each player who \
          discarded a card this way draws a card. If a creature card was discarded this way, you \
-         create a 1/2 white Moogle creature token with lifelink.",
+         create a 1/2 white Moogle creature token with lifelink. Then if a noncreature card was \
+         discarded this way, put a +1/+1 counter on each Moogle you control.",
     );
 }
 

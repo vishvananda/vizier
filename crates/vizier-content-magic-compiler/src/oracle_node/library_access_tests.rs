@@ -353,13 +353,12 @@ fn library_permissions_keep_their_origin_and_filter() {
             ir::CardPlayAction::CastSpell,
             ir::ObjectFilter::CardType(CardType::Land),
         )],
-        vec![play(
-            ir::CardPlayAction::PlayLand,
-            ir::ObjectFilter::CardType(CardType::Creature),
-        )],
     ] {
         assert!(compile(&changes).is_err());
     }
+    // A land can also be a creature, so this filter names some lands.
+    let creatures = ir::ObjectFilter::CardType(CardType::Creature);
+    compile(&[play(ir::CardPlayAction::PlayLand, creatures)]).unwrap();
     assert!(player_rules(&mut Lowering::default(), &ir::PlayerSet::All, &[look]).is_err());
 }
 

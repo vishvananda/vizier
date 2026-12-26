@@ -477,16 +477,8 @@ fn graveyard_land_permission_refuses_unrepresented_operands() {
         (vec!["origins"], serde_json::json!(["Graveyard", "Hand"])),
         (vec!["action"], serde_json::json!("CastSpell")),
         (
-            vec!["filter"],
-            serde_json::json!({"kind":"CardType", "args":"Creature"}),
-        ),
-        (
             vec!["cards", "args", "kind"],
             serde_json::json!("Permanent"),
-        ),
-        (
-            vec!["cards", "args", "filter"],
-            serde_json::json!({"kind":"CardType", "args":"Creature"}),
         ),
         (
             vec!["cards", "args", "scope", "Players", "zone"],
@@ -512,6 +504,11 @@ fn graveyard_land_permission_refuses_unrepresented_operands() {
     for value in changes {
         assert!(lower_permission(value.clone()).is_err(), "{value}");
     }
+    // A land can also be a creature, so this filter names some lands.
+    let mut creatures = graveyard_land_rule();
+    creatures["args"]["changes"][0]["args"]["PlayPermission"]["cards"]["args"]["filter"] =
+        serde_json::json!({"kind":"CardType", "args":"Creature"});
+    assert!(lower_permission(creatures).is_ok());
 }
 
 #[test]
