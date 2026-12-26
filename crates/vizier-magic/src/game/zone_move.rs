@@ -459,29 +459,15 @@ fn to_controller_battlefield<'a>(
         None => BTreeMap::new(),
     };
     if let Some(definition) = engine.card_definition(object) {
-        let loyalty = if let Some(face) = selected_face {
-            let printed = engine
-                .pack
-                .catalog()
-                .face(face)
-                .and_then(|row| row.loyalty.as_ref());
-            super::planeswalker_loyalty::starting_loyalty(printed)?
-        } else {
-            super::planeswalker_loyalty::initial_loyalty(engine.pack, definition, None)?
-        };
-        if let Some(loyalty) = loyalty {
+        if let Some(loyalty) = super::planeswalker_loyalty::initial_loyalty(
+            engine.pack,
+            definition,
+            selected_face,
+            None,
+        )? {
             counters.insert(LOYALTY_COUNTER, loyalty);
         }
-        let defense = if let Some(face) = selected_face {
-            let printed = engine
-                .pack
-                .catalog()
-                .face(face)
-                .and_then(|row| row.defense.as_ref());
-            super::battle::printed_defense(printed)?
-        } else {
-            super::battle::initial_defense(engine.pack, definition, None)?
-        };
+        let defense = super::battle::initial_defense(engine.pack, definition, selected_face, None)?;
         super::battle::add_entry_counters(&mut counters, defense);
     }
     Ok(ZoneChangeRequest::move_to(

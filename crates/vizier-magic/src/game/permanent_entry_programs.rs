@@ -68,9 +68,17 @@ pub(super) fn counters(
         },
     )
     .map_err(|_| EngineFault::ProgramEvaluation)?;
+    // A spell cast as its back face enters with what that face prints.
+    let face = engine
+        .state
+        .objects()
+        .get(object)
+        .and_then(|state| state.representation.card_like())
+        .map(|card| card.face.face);
     if let Some(loyalty) = super::planeswalker_loyalty::initial_loyalty(
         &engine.pack,
         definition,
+        face,
         copy.map(|copy| &copy.copiable),
     )?
     .map(|loyalty| super::compleated::loyalty(engine, object, abilities, loyalty))
@@ -78,8 +86,12 @@ pub(super) fn counters(
     {
         counters.insert(crate::state::LOYALTY_COUNTER, loyalty);
     }
-    let defense =
-        super::battle::initial_defense(&engine.pack, definition, copy.map(|copy| &copy.copiable))?;
+    let defense = super::battle::initial_defense(
+        &engine.pack,
+        definition,
+        face,
+        copy.map(|copy| &copy.copiable),
+    )?;
     super::battle::add_entry_counters(&mut counters, defense);
     Ok(counters)
 }

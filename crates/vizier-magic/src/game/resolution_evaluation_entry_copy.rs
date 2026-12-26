@@ -361,9 +361,9 @@ pub(in crate::game) fn apply_to_move(
     if !query
         .entry_counters_for_abilities(&printed, None, None, controller, Some(object))?
         .is_empty()
-        || crate::game::planeswalker_loyalty::initial_loyalty(&view.pack, definition, None)?
+        || crate::game::planeswalker_loyalty::initial_loyalty(&view.pack, definition, None, None)?
             .is_some()
-        || crate::game::battle::initial_defense(&view.pack, definition, None)?.is_some()
+        || crate::game::battle::initial_defense(&view.pack, definition, None, None)?.is_some()
     {
         return Err(EngineFault::UnsupportedSpellProgram);
     }

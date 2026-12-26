@@ -117,17 +117,22 @@ pub(super) fn printed_defense(
 }
 
 /// The defense that a permanent of this card enters with: that of its
-/// copiable values, else the printed one of its default face.
+/// copiable values, else the printed one of the face that enters, which is
+/// the default face where no other is named.
 pub(super) fn initial_defense(
     pack: &CardPack,
     definition: vizier_content_magic::CardDefId,
+    face: Option<vizier_content_magic::FaceDefId>,
     copied: Option<&crate::state::CopiableValues>,
 ) -> Result<Option<GameInt>, super::EngineFault> {
     match copied {
         Some(copied) => Ok(copied.defense),
         None => printed_defense(
-            pack.default_face(definition)
-                .and_then(|face| face.defense.as_ref()),
+            face.map_or_else(
+                || pack.default_face(definition),
+                |face| pack.catalog().face(face),
+            )
+            .and_then(|face| face.defense.as_ref()),
         ),
     }
 }
