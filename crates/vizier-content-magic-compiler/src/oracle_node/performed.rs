@@ -43,6 +43,12 @@ pub(super) fn takes_one(scope: &Scope, objects: &ir::ObjectSet) -> bool {
         matches!(scope.selections.get(&selected.0), Some((_, 1)))
     } else if let ir::ObjectSet::Recorded(result) = objects {
         super::receipt::one_sacrificed(scope, result.0)
+    } else if let ir::ObjectSet::Take {
+        count: ir::Expr::Constant(1),
+        ..
+    } = objects
+    {
+        true
     } else {
         super::card_sets::narrows_one(scope, objects)
     }

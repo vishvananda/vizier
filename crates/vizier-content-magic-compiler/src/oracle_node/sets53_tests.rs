@@ -828,3 +828,12 @@ fn a_spell_can_exile_itself_at_the_end_of_a_grouped_branch() {
         "If you control a creature, draw a card and exile Node Probe.",
     );
 }
+
+#[test]
+fn the_one_card_taken_from_a_library_keeps_its_mana_value() {
+    accepts(
+        "Planeswalker — Sorin",
+        "+1: Look at the top card of your library. You may reveal that card and put it into your \
+         hand. If you do, you lose life equal to its mana value.",
+    );
+}
