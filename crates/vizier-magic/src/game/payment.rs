@@ -1416,34 +1416,36 @@ impl MagicEngine {
         }
         let reserved_tap = super::graveyard_power_cast::selected_tap(self, subject, choices);
         let help = waterbend::form_help(self, player, subject, choices);
-        self.additional_costs_have_completion(player, subject, choices)
-            && self
-                .requirements_options_with_static_modifiers(
-                    subject,
-                    &super::additional_cost::behold::preflight_choices(
-                        self, player, subject, choices,
-                    ),
-                )
-                .is_some_and(|options| {
-                    options.iter().any(|(requirements, _)| {
-                        let requirements = &waterbend::without_help(requirements, help);
-                        self.subject_pool_can_pay_requirements(player, subject, requirements)
-                            || self
-                                .payment_plan(
-                                    player,
-                                    subject,
-                                    requirements,
-                                    PlanSources {
-                                        reserved_tap,
-                                        ..PlanSources::default()
-                                    },
-                                    PlanGoal::Check,
-                                )
-                                .is_some()
-                            || self.can_pay_with_special_sources(player, subject, requirements)
-                            || assist::could_pay(self, player, subject, requirements)
-                    })
-                })
+        if !self.additional_costs_have_completion(player, subject, choices) {
+            return false;
+        }
+        let choices =
+            super::additional_cost::behold::preflight_choices(self, player, subject, choices);
+        let covered = |requirements: &[ManaRequirement]| {
+            let requirements = &waterbend::without_help(requirements, help);
+            self.subject_pool_can_pay_requirements(player, subject, requirements)
+                || self
+                    .payment_plan(
+                        player,
+                        subject,
+                        requirements,
+                        PlanSources {
+                            reserved_tap,
+                            ..PlanSources::default()
+                        },
+                        PlanGoal::Check,
+                    )
+                    .is_some()
+                || self.can_pay_with_special_sources(player, subject, requirements)
+                || assist::could_pay(self, player, subject, requirements)
+        };
+        self.requirements_options_with_static_modifiers(subject, &choices)
+            .is_some_and(|options| {
+                options
+                    .iter()
+                    .any(|(requirements, _)| covered(requirements))
+            })
+            || self.payable_with_spell_life(player, subject, &choices, &covered)
     }
 
     pub(super) fn subject_pool_can_pay_requirements(
