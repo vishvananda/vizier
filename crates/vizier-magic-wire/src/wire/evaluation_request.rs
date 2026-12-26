@@ -679,7 +679,7 @@ pub(super) fn decode(request: private::EvaluationRequest) -> Result<EvaluationRe
             })
         }
         private::evaluation_request::Kind::ConniveCounter(request) => {
-            if request.count <= 0 {
+            if request.count < 0 {
                 return Err(super::invalid());
             }
             EvaluationRequest::ConniveCounter(ConniveCounterInstruction {

@@ -306,6 +306,9 @@ fn performed(
                 | PerformedKeywordAction::Saddle
                 | PerformedKeywordAction::Enlist
                 | PerformedKeywordAction::Explore
+                | PerformedKeywordAction::Connive
+                | PerformedKeywordAction::Fight
+                | PerformedKeywordAction::Evolve
                 | PerformedKeywordAction::VisitAttraction
                 | PerformedKeywordAction::PlayLandFromExile
                 | PerformedKeywordAction::PlayLandElsewhere

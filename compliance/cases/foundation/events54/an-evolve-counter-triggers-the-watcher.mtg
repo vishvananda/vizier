@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events54.an_evolve_counter_triggers_the_watcher";
+case = "An evolve counter makes the creature evolve, and each other creature with a counter gets one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events54"];
+covers = ["702.100b", "603.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl3 { owner = B; } }
+  card oracle "7b7e622c-815a-44a0-88ff-62bbe8dd5582" as $krasis { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7324d8c0-3a30-452b-b05d-ec7b6a98666c" as $monger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5df80355-b12a-4989-94e5-1e0fa27350e8" as $grifter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $giant;
+}

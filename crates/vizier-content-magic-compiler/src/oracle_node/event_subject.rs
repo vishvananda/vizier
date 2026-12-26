@@ -422,8 +422,9 @@ impl ObservedPermanent {
         use crate::{AbilityZone, TriggerEventKind, TriggerSubject};
         let spec = &trigger.spec;
         // An act of one object on another keeps the other object, or the
-        // first one when the source is the second.
-        if matches!(spec.event, TriggerEventKind::ObjectAct(_)) {
+        // first one when the source is the second. An act of one object
+        // keeps that one, which is the subject.
+        if let TriggerEventKind::ObjectAct(act) = spec.event {
             let second = |spec: &crate::TriggerSpec| {
                 spec.observation_condition == Some(crate::TriggerObservationCondition::ActsOn(None))
             };
@@ -431,7 +432,8 @@ impl ObservedPermanent {
                 matches!(other.event, TriggerEventKind::ObjectAct(_))
                     && second(other) == second(spec)
             });
-            return uniform.then_some(if second(spec) {
+            let described = act.has_one_object() && spec.subject != TriggerSubject::Source;
+            return uniform.then_some(if second(spec) || described {
                 Self::Tapped
             } else {
                 Self::Other

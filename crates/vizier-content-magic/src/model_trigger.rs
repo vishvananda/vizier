@@ -119,10 +119,16 @@ pub enum ObjectAct {
     Explores,
     /// A permanent becomes renowned (CR 702.112b). The act has one object.
     BecomesRenowned,
+    /// A permanent connives (CR 701.50b). The act has one object.
+    Connives,
+    /// A creature fights (CR 701.14a). Each fighter does the act.
+    Fights,
+    /// A creature evolves (CR 702.100b). The act has one object.
+    Evolves,
 }
 
 impl ObjectAct {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 10] = [
         Self::Crews,
         Self::Saddles,
         Self::Enlists,
@@ -130,7 +136,27 @@ impl ObjectAct {
         Self::BecomesUnattached,
         Self::Explores,
         Self::BecomesRenowned,
+        Self::Connives,
+        Self::Fights,
+        Self::Evolves,
     ];
+
+    /// Whether the act has no second object: the one object is both.
+    #[must_use]
+    pub const fn has_one_object(self) -> bool {
+        match self {
+            Self::Explores
+            | Self::BecomesRenowned
+            | Self::Connives
+            | Self::Fights
+            | Self::Evolves => true,
+            Self::Crews
+            | Self::Saddles
+            | Self::Enlists
+            | Self::BecomesAttached
+            | Self::BecomesUnattached => false,
+        }
+    }
 
     #[must_use]
     pub const fn tag(self) -> u8 {
@@ -142,6 +168,9 @@ impl ObjectAct {
             Self::BecomesUnattached => 5,
             Self::Explores => 6,
             Self::BecomesRenowned => 7,
+            Self::Connives => 27,
+            Self::Fights => 28,
+            Self::Evolves => 29,
         }
     }
 
