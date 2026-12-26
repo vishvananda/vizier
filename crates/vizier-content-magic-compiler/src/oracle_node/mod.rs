@@ -1381,6 +1381,8 @@ mod rules53_tests;
 #[cfg(test)]
 mod rules54_tests;
 #[cfg(test)]
+mod rules55_tests;
+#[cfg(test)]
 mod static_condition_tests;
 #[cfg(test)]
 mod static_count_tests;

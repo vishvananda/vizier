@@ -111,6 +111,8 @@ pub(in crate::game) fn range(
     let mut available = if let AdditionalCostDefinition::RemoveSourceCounters { counter, .. } = one
     {
         super::source_counters::maximum(engine, player, subject, counter)?
+    } else if matches!(one, AdditionalCostDefinition::RemoveCountersExact { .. }) {
+        super::counter_removal::maximum(engine, player, &one)?
     } else if matches!(one, AdditionalCostDefinition::PayLife(_)) {
         engine.player(player)?.life.get().max(0)
     } else {

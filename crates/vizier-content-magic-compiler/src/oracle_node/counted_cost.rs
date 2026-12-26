@@ -200,14 +200,16 @@ pub(super) fn part_amount(part: &ir::CostPart) -> Option<CostAmount> {
             };
             amount(Some(selection.choose.as_ref()?))
         }
-        ir::CostPart::RemoveCounters { removals } => matches!(
-            removals.as_slice(),
-            [ir::CounterRemoval {
-                amount: ir::CounterAmount::All,
-                ..
-            }]
-        )
-        .then_some(CostAmount::All),
+        ir::CostPart::RemoveCounters { removals } => {
+            if let [removal] = removals.as_slice()
+                && matches!(removal.amount, ir::CounterAmount::All)
+            {
+                Some(CostAmount::All)
+            } else {
+                matches!(removals.as_slice(), [removal] if among_announced(&removal.amount))
+                    .then_some(CostAmount::ChosenX)
+            }
+        }
         ir::CostPart::Life(life) => half_life(life).then_some(CostAmount::HalfLife),
         ir::CostPart::Reveal {
             count,
@@ -361,6 +363,9 @@ pub(super) fn lower(
             }
         }
         ir::CostPart::RemoveCounters { removals } => {
+            if amount == CostAmount::ChosenX {
+                return counters_among(lowering, part, removals);
+            }
             return every_counter(lowering, part, removals, amount);
         }
         ir::CostPart::Reveal {
@@ -555,6 +560,34 @@ fn every_counter(
         },
         amount,
     ))
+}
+
+/// "Remove X +1/+1 counters from among creatures you control."
+fn among_announced(amount: &ir::CounterAmount) -> bool {
+    matches!(
+        amount,
+        ir::CounterAmount::AmongThem(ir::Count::Exactly(ir::Expr::AnnouncedX))
+    )
+}
+
+/// X counters of a kind from among the payer's permanents: the form for one
+/// counter, taken X times with one choice for each.
+fn counters_among(
+    lowering: &mut Lowering,
+    part: &ir::CostPart,
+    removals: &[ir::CounterRemoval],
+) -> Lowered<AdditionalCostSpec> {
+    let [removal] = removals else {
+        return Err(unstated(lowering, part));
+    };
+    let mut one = removal.clone();
+    one.amount = ir::CounterAmount::AmongThem(ir::Count::Exactly(ir::Expr::Constant(1)));
+    let each = cost::chosen_removal(lowering, part, &[one])?;
+    let AdditionalCostSpec::Extension(Extension::RemoveCountersExact { .. }) = each else {
+        // A removal of no stated kind also asks for each kind.
+        return Err(unstated(lowering, part));
+    };
+    Ok(wrap(each, CostAmount::ChosenX))
 }
 
 fn unstated(lowering: &mut Lowering, part: &ir::CostPart) -> super::context::Refused {
