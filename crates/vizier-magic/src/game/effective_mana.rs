@@ -337,7 +337,7 @@ impl MagicEngine {
         self.mana_picks(object, ordinal, ability, &kinds)
     }
 
-    fn mana_kind_choices(
+    pub(super) fn mana_kind_choices(
         &self,
         object: ObjectId,
         ability: &AbilityDefinition,

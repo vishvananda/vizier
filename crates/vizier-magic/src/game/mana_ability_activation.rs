@@ -81,9 +81,10 @@ impl MagicEngine {
             .effective_mana_ability_definition(object, selected.ability_ordinal)
             .is_some_and(super::activation::mana_ability_needs_activation);
         if !needs_activation
-            && !self
-                .available_priority_mana_abilities(meta.player)
-                .contains(&selected)
+            && !self.mana_activation_listed(
+                &self.available_priority_mana_abilities(meta.player),
+                selected,
+            )
         {
             return rejected(CommandRejection::ManaSourceUnavailable);
         }
@@ -125,9 +126,14 @@ impl MagicEngine {
             let mana_kind_choices =
                 self.effective_mana_ability_kind_choices(object, selected.ability_ordinal);
             if mana_kind_choices.is_empty() != selected.mana_kind.is_none()
-                || selected
-                    .mana_kind
-                    .is_some_and(|kind| !mana_kind_choices.contains(&kind))
+                || selected.mana_kind.is_some_and(|kind| {
+                    !self.mana_pick_offered(
+                        object,
+                        selected.ability_ordinal,
+                        &mana_kind_choices,
+                        kind,
+                    )
+                })
             {
                 return rejected(CommandRejection::ManaSourceUnavailable);
             }
@@ -259,7 +265,7 @@ impl MagicEngine {
             }
             self.available_priority_mana_abilities(cursor.decision_player)
         };
-        if !available.contains(&ability.activation) {
+        if !self.mana_activation_listed(&available, ability.activation) {
             return Err(EngineFault::InvalidInFlightModes);
         }
         let mut questions = self.mana_trigger_questions(ability.activation)?.into_iter();
