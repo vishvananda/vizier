@@ -723,3 +723,11 @@ fn a_count_of_deaths_leaves_out_the_chosen_target() {
         "Destroy target creature. If another creature died this turn, draw a card.",
     );
 }
+
+#[test]
+fn a_target_card_in_exile_can_have_an_adventure() {
+    accepts(
+        "Instant",
+        "Put target card you don't own in exile that has an Adventure on the bottom of its owner's library.",
+    );
+}
