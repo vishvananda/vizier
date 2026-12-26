@@ -550,6 +550,9 @@ pub fn lower_ability(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<
 }
 
 fn ability_frame(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeAbility> {
+    if let Some(held) = super::held_as_cast::holding(lowering, ability) {
+        return held;
+    }
     match ability {
         // Labels and reminder text are presentation. The ability beneath them
         // has the meaning.

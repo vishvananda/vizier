@@ -227,14 +227,13 @@ fn conditional_entry_counter_rejects_changed_bindings_and_operands() {
             _ => unreachable!(),
         }
         let ability: ir::Ability = serde_json::from_value(value).unwrap();
-        assert!(
-            super::replacement::lower_replacement(
-                &mut super::context::Lowering::default(),
-                &ability
-            )
-            .is_err(),
-            "edit {edit}"
+        let lowered = super::replacement::lower_replacement(
+            &mut super::context::Lowering::default(),
+            &ability,
         );
+        // Counters of both branches are two parts, one with the condition and
+        // one with its negation.
+        assert_eq!(lowered.is_ok(), edit == 3, "edit {edit}");
     }
 }
 

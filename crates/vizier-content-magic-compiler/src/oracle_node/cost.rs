@@ -2472,7 +2472,7 @@ fn beheld_subtype(what: &ir::Operand) -> Option<&str> {
     .then_some(subtype.as_str())
 }
 
-fn behold(
+pub(super) fn behold(
     subtype: &str,
     or_pay: Option<u16>,
     grants_flash: bool,

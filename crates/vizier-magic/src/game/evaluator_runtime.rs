@@ -322,6 +322,15 @@ pub(in crate::game) trait RuntimeQueries {
     fn spell_cast_test(&self, _test: vizier_content_magic::CastTest) -> Option<bool> {
         None
     }
+    /// `spell_cast_test` of a named object. A card that was not cast, or that
+    /// is no spell now, has no record.
+    fn object_cast_test(
+        &self,
+        _object: &ObjectReference,
+        _test: vizier_content_magic::CastTest,
+    ) -> Option<bool> {
+        None
+    }
     fn target_is_legal(&self, target_spec: u32, target: &TargetRef) -> bool;
     fn selected_legal_targets(&self, _ability: AbilityDefId) -> Option<Vec<TargetRef>> {
         None

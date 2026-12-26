@@ -24,6 +24,13 @@ pub(super) fn lower(
     scope: &mut Scope,
     condition: &ir::Condition,
 ) -> Lowered<Tests> {
+    // What the card keeps of its cast is one test, not two.
+    if let Some(value) = super::held_as_cast::read(lowering, scope, condition) {
+        return Ok(Tests {
+            tests: vec![(value, false)],
+            any: false,
+        });
+    }
     let equivalent = condition_leaf::normalized(condition);
     let condition = equivalent.as_ref().unwrap_or(condition);
     if let Some(holds) = super::object_condition::group_all(lowering, scope, condition) {

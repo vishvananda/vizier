@@ -559,6 +559,9 @@ tagged_kinds! {
         /// the left and minus one is the player to the right. A player who
         /// left the game has no seat (rule 800.4).
         PlayerSeatedAfter = 160,
+        /// Whether the cast of an object that is still a spell satisfies the
+        /// supplied cast test code.
+        ObjectCastTest = 155,
         /// The permanent whose effect grants the activated ability, fixed as
         /// it was activated (rules 113.7a and 602.2). The operand is the
         /// parameter that the engine binds to it; the query returns it.

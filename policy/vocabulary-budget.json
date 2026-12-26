@@ -124,6 +124,15 @@
     },
     {
       "vocabulary": "QueryKind",
+      "variant": "ObjectCastTest",
+      "operation": "Test one recorded fact of how a named object that is still a spell was cast (rules 400.7d and 614.12).",
+      "consumers": [
+        "Scaleguard Sentinels enters with a counter if its controller revealed a Dragon card or controlled a Dragon as they cast it. The entry condition is asked about the card before it moves.",
+        "The condition program of an entry change has no resolving spell, so SpellCastTest has nothing to read there."
+      ]
+    },
+    {
+      "vocabulary": "QueryKind",
       "variant": "SpellCastTest",
       "operation": "Test one recorded fact of how a spell was cast: its origin zone or the optional cost its controller paid (rules 601.2 and 400.7d).",
       "consumers": [

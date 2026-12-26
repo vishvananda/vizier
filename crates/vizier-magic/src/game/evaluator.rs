@@ -963,6 +963,25 @@ fn attachable_to_host(
     Ok(())
 }
 
+fn object_cast_test(
+    registers: &mut RegisterFile,
+    queries: &dyn RuntimeQueries,
+    (object, code): (vizier_rules::Register, vizier_rules::Register),
+    out: vizier_rules::Register,
+) -> Result<(), EvaluationError> {
+    let test = u16::try_from(int_value(registers, code.index)?)
+        .ok()
+        .and_then(vizier_content_magic::CastTest::from_code)
+        .ok_or(EvaluationError::UnsupportedOperation("cast test"))?;
+    let holds = queries
+        .object_cast_test(object_value(registers, object.index)?, test)
+        .ok_or(EvaluationError::MissingStateQuery(
+            QueryKind::ObjectCastTest,
+        ))?;
+    registers.insert(out.index, RuntimeValue::Bool(holds));
+    Ok(())
+}
+
 fn evaluate_runtime_query(
     queries: &dyn RuntimeQueries,
     out: vizier_rules::Register,
@@ -1132,6 +1151,9 @@ fn evaluate_runtime_query(
                 .ok_or(EvaluationError::MissingStateQuery(kind))?;
             registers.insert(out.index, RuntimeValue::Bool(holds));
             Ok(())
+        }
+        (QueryKind::ObjectCastTest, [object, code]) => {
+            object_cast_test(registers, queries, (*object, *code), out)
         }
         (QueryKind::SpellProwlPaid, []) => {
             let times_kicked = queries

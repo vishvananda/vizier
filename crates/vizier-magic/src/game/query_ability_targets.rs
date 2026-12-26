@@ -1041,6 +1041,14 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::player_life_may_become(&self.query, player, total)
     }
 
+    fn object_cast_test(
+        &self,
+        object: &ObjectReference,
+        test: vizier_content_magic::CastTest,
+    ) -> Option<bool> {
+        RuntimeQueries::object_cast_test(&self.query, object, test)
+    }
+
     fn player_controls_snow_swamp(&self, player: PlayerId) -> Option<bool> {
         RuntimeQueries::player_controls_snow_swamp(&self.query, player)
     }

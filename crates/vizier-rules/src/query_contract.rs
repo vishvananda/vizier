@@ -309,7 +309,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
             (&[], ValueType::Int, Some(Capability::StateQuery))
         }
         QueryKind::AbilityActionUntaken => state_query(&[ValueType::Ability], ValueType::Bool),
-        QueryKind::ChosenAnchorWord => {
+        QueryKind::ChosenAnchorWord | QueryKind::ObjectCastTest => {
             state_query(&[ValueType::Object, ValueType::Int], ValueType::Bool)
         }
         // The target, the ability, its target group and the announced total.

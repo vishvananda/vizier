@@ -59,6 +59,9 @@ pub enum CastFact {
     /// The condition that the card reads "as you cast this spell" held when
     /// the casting was completed (CR 601.2i).
     HeldAsCast,
+    /// The optional additional cost was paid, or the condition that the card
+    /// keeps held as the spell was cast. A copy keeps only the payment.
+    HeldOrPaid,
     /// The permanent entered from `zone`, or it was cast from `zone`. `own`
     /// requires a zone of the reading ability's controller. `by_controller`
     /// also requires that controller as the caster.
@@ -120,6 +123,7 @@ impl CastTest {
             CastFact::CostPaid(CastCostKind::Mayhem) => 23,
             CastFact::CostPaid(CastCostKind::Additional) => 24,
             CastFact::HeldAsCast => 33,
+            CastFact::HeldOrPaid => 34,
             CastFact::Arrived {
                 zone,
                 own,
@@ -163,6 +167,7 @@ impl CastTest {
                 by_controller: (number - 25) % 2 == 1,
             },
             33 => CastFact::HeldAsCast,
+            34 => CastFact::HeldOrPaid,
             _ => return None,
         };
         Some(Self {
@@ -178,10 +183,10 @@ mod tests {
 
     #[test]
     fn every_code_roundtrips_and_unknown_codes_are_refused() {
-        for code in 0..68 {
+        for code in 0..70 {
             assert_eq!(CastTest::from_code(code).map(CastTest::code), Some(code));
         }
-        assert_eq!(CastTest::from_code(68), None);
+        assert_eq!(CastTest::from_code(70), None);
         assert_eq!(CastTest::from_code(u16::MAX), None);
     }
 }

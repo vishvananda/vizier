@@ -384,7 +384,10 @@ pub(super) fn lower(
                     NodeCapability::Engine(untaken_optional_cost(payment)),
                 ));
             }
-            let costs = printed_components(lowering, ability, payment)?;
+            let costs = match cost::revealed_creature_type(payment) {
+                Some(subtype) => vec![cost::behold(subtype, None, false, true)],
+                None => printed_components(lowering, ability, payment)?,
+            };
             let [each] = costs.as_slice() else {
                 return Err(lowering.refuse(
                     TYPE,

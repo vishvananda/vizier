@@ -165,11 +165,14 @@ fn hand_reveal(
         .ability_for_subject(subject)?
         .additional_costs
         .as_slice();
-    let costs = super::super::casting_branch::selected_cost(engine, subject, choices)
+    let mut costs = super::super::casting_branch::selected_cost(engine, subject, choices)
         .filter(|_| printed.is_empty())
-        .map_or(printed, |cost| cost.additional_costs.as_slice());
+        .map_or(printed, |cost| cost.additional_costs.as_slice())
+        .to_vec();
+    // An optional reveal is a behold only when its caster chose it.
+    super::counted::expand(&mut costs, choices)?;
     // An exiled card shows itself as it arrives.
-    let [AdditionalCostDefinition::Behold { exiled: false, .. }] = costs else {
+    let [AdditionalCostDefinition::Behold { exiled: false, .. }] = costs.as_slice() else {
         return None;
     };
     if choices.ordered_objects.len() <= engine.static_sacrifice_count(subject) {

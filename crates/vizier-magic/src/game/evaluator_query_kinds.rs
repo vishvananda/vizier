@@ -48,6 +48,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::SpellWasKicked
             | QueryKind::SpellProwlPaid
             | QueryKind::SpellCastTest
+            | QueryKind::ObjectCastTest
             | QueryKind::ObjectIsSnow
             | QueryKind::PlayerControlsSnowSwamp
             | QueryKind::PlayerLifeMayBecome

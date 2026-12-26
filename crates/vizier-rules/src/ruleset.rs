@@ -447,6 +447,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::SpellWasKicked
         | QueryKind::SpellProwlPaid
         | QueryKind::SpellCastTest
+        | QueryKind::ObjectCastTest
         | QueryKind::SpellUsedTeamwork
         | QueryKind::OpponentOfPlayer
         | QueryKind::PlayerSeatedAfter
