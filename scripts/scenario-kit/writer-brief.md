@@ -199,7 +199,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 
 ## Facts about case scripts
 
-These are the general facts. About 640 more answer forms, each for one wording of a card, are in `answer-forms.md`. You need not read that file:
+These are the general facts. About 750 more answer forms, each for one wording of a card, are in `answer-forms.md`. You need not read that file:
 `./scn show CARD` prints the forms whose words are nearest to the text of the card, and `./scn form WORD...` prints all forms that have the words
 (a word of the card, a keyword, a finding such as `C6-spare`, or a part of an error message such as `illegal_target_decision`).
 **Use `./scn form` before you try a second script form, and before you park a refusal.**
@@ -257,7 +257,7 @@ These are the general facts. About 640 more answer forms, each for one wording o
 - Scry 3 with cards for the top and the bottom: `= ordered [$c];` (the bottom), then `= ordered [$b, $a];` (the top).
 - Surveil 1 or scry 1 of an **activated** ability can refuse both forms ("object choice requires an object or one-based candidate ordinal", `illegal_object_decision`). Then `choice 0 = $top;` puts the card
   into the graveyard (or on the bottom) and `choice 0 = 2;` keeps it on top.
-- Turning a card face up does not tap lands by itself (`cannot_pay`): use the mana of the state, or activate the lands first.
+- Turning a card face up pays from the mana of the state or taps untapped lands by itself. Give exactly the lands that the cost needs, so that no choice is left.
 - A search of "partner with": `choice 0 = A;` names the player, `choice 0 = true;` accepts, and `choice 0 = $partner;` takes the card. If the partner is a card
   of the wave, put it into the library and show it in the hand. `./scn show` and
   `./scn helper` list only this task and the helper cards: search the name in `cards.jsonl` and `helpers.jsonl` of the kit folder (`cat ./scn` prints its path).
