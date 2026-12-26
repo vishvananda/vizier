@@ -36,7 +36,8 @@ pub(super) fn render(
             }
             vizier_rules::CloakProcedure::TargetAndLibrary
             | vizier_rules::CloakProcedure::InspectedLibraryTop
-            | vizier_rules::CloakProcedure::DisguiseSubset => {}
+            | vizier_rules::CloakProcedure::DisguiseSubset
+            | vizier_rules::CloakProcedure::ManifestPile => {}
         }
     }
     if is_fixed_damage_then_life(program) {

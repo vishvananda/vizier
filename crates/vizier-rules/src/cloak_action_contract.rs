@@ -10,6 +10,9 @@ pub enum CloakProcedure {
     InspectedLibraryTop,
     TargetAndLibrary,
     DisguiseSubset,
+    /// Exile the given cards in a face-down pile, shuffle it, then manifest
+    /// them (rule 701.40).
+    ManifestPile,
 }
 impl CloakProcedure {
     #[must_use]
@@ -20,6 +23,7 @@ impl CloakProcedure {
             Self::InspectedLibraryTop => 3,
             Self::TargetAndLibrary => 4,
             Self::DisguiseSubset => 5,
+            Self::ManifestPile => 6,
         }
     }
     #[must_use]
@@ -29,7 +33,9 @@ impl CloakProcedure {
             Self::Hand => !tapped && amount == 1 && bound == 1,
             Self::InspectedLibraryTop => !tapped && amount > 0 && amount <= bound && bound <= 32,
             Self::TargetAndLibrary => amount < 32 && bound == amount + 1,
-            Self::DisguiseSubset => !tapped && amount == 0 && bound == crate::MAXIMUM_BOUNDED_ITEMS,
+            Self::DisguiseSubset | Self::ManifestPile => {
+                !tapped && amount == 0 && bound == crate::MAXIMUM_BOUNDED_ITEMS
+            }
         }
     }
     #[must_use]
@@ -40,6 +46,7 @@ impl CloakProcedure {
             3 => Some(Self::InspectedLibraryTop),
             4 => Some(Self::TargetAndLibrary),
             5 => Some(Self::DisguiseSubset),
+            6 => Some(Self::ManifestPile),
             _ => None,
         }
     }

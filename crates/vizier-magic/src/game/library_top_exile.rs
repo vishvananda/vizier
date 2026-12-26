@@ -629,6 +629,18 @@ pub(super) fn finish_resolution_instant(
     engine: &mut MagicEngine,
     effects: InstantResolutionEffects,
 ) -> MagicOutcome {
+    finish_resolution_with_middle(meta, stack_object, engine, effects, Vec::new())
+}
+
+/// Finish a resolving spell or ability that records events between the moves
+/// made before them and its own moves.
+pub(super) fn finish_resolution_with_middle(
+    meta: MagicCommandMeta,
+    stack_object: ObjectId,
+    engine: &mut MagicEngine,
+    effects: InstantResolutionEffects,
+    middle: Vec<crate::state::MagicEventKind>,
+) -> MagicOutcome {
     if !matches!(
         engine
             .state
@@ -637,7 +649,7 @@ pub(super) fn finish_resolution_instant(
             .map(|object| &object.role),
         Some(ObjectRole::StackAbility(_))
     ) {
-        return engine.finish_instant(meta, stack_object, effects);
+        return engine.finish_instant_with_middle(meta, stack_object, effects, middle);
     }
     let mut zone_change_batches = Vec::new();
     if !effects.requests.is_empty() {
@@ -655,7 +667,7 @@ pub(super) fn finish_resolution_instant(
             payment_prefix: Vec::new(),
             before: effects.mutations,
             before_zone_change_batches: effects.before_zone_change_batches,
-            middle: Vec::new(),
+            middle,
             middle_zone_change_batches: Vec::new(),
             post_middle: Vec::new(),
             conditional_zone_moves: Vec::new(),

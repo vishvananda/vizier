@@ -136,6 +136,11 @@ where
     ) -> Result<Vec<vizier_content_magic::AbilityDefId>, EngineFault> {
         let rules = view.rules_query();
         match self {
+            // The plan of this move can make the card itself, as the exile of a
+            // face-down pile does. No rule can be read for it before that.
+            Self::Move(request) if view.state.objects().get(request.borrow().object).is_none() => {
+                Ok(own)
+            }
             Self::Move(request) => rules.entering_abilities_of_move(request.borrow(), own),
             Self::Created(object) => rules.entering_abilities_of_creation(object.borrow(), own),
             Self::Meld(plan) => super::meld_operand::entering(view, plan.borrow(), own),

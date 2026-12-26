@@ -12,10 +12,11 @@ pub(super) fn assert_stable_tags() {
         (CloakProcedure::InspectedLibraryTop, 3),
         (CloakProcedure::TargetAndLibrary, 4),
         (CloakProcedure::DisguiseSubset, 5),
+        (CloakProcedure::ManifestPile, 6),
     ] {
         assert_eq!(kind.tag(), tag);
         assert_eq!(CloakProcedure::from_tag(tag), Some(kind));
     }
     assert_eq!(CloakProcedure::from_tag(0), None);
-    assert_eq!(CloakProcedure::from_tag(6), None);
+    assert_eq!(CloakProcedure::from_tag(7), None);
 }

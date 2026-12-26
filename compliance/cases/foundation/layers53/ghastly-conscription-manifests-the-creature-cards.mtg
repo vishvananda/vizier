@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers53.ghastly_conscription_manifests_the_creature_cards";
+case = "Ghastly Conscription manifests the creature cards of a graveyard and one turns face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:layers53", "manifest", "face-down", "boundary:recipient-root-order"];
+covers = ["701.40a", "701.40b", "609.3"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  zone B.graveyard bottom_to_top {
+    card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $air;
+    card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble;
+    card oracle "228ee6b0-2012-4ef8-8aab-552feece801d" as $devils;
+  }
+  card oracle "3bf20e68-0e19-4242-bfba-a8a1bb244685" as $spell { owner = A; zone = A.hand; }
+  mana A = { black: 2, blue: 2, colorless: 8 };
+}
+actions {
+  A cast $spell targeting B;
+  A activate $air ability printed 1;
+}

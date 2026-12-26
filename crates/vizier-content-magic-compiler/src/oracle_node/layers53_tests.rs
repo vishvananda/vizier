@@ -556,3 +556,21 @@ fn an_entry_offer_takes_a_payment_with_objects() {
                      If you don't, put it into its owner's graveyard.";
     assert!(compiles("Artifact", sacrifice).is_err());
 }
+
+#[test]
+fn a_shuffled_face_down_pile_of_creature_cards_is_manifested() {
+    let reminder = "(To manifest a card, put it onto the battlefield face down as a \
+                    2/2 creature. Turn it face up any time for its mana cost if it's a \
+                    creature card.)";
+    let graveyard = format!(
+        "Exile all creature cards from target player's graveyard in a face-down pile, \
+         shuffle that pile, then manifest those cards. {reminder}"
+    );
+    compiles("Sorcery", &graveyard).unwrap();
+    let combat = format!(
+        "When this creature deals combat damage to a player, exile it and the top card \
+         of your library in a face-down pile, shuffle that pile, then manifest those \
+         cards. {reminder}"
+    );
+    compiles("Creature — Human Monk", &combat).unwrap();
+}

@@ -247,6 +247,10 @@ pub(in crate::game) enum CoreActionEffect {
         count: u16,
         tapped: bool,
     },
+    ManifestPile {
+        objects: Vec<ObjectReference>,
+        player: PlayerId,
+    },
     CloakDisguiseSubset {
         player: PlayerId,
     },

@@ -1315,6 +1315,9 @@ fn resolve_standalone_trigger_effect(
     {
         return Some(outcome);
     }
+    if let Some(outcome) = super::cloak_pile::resolve(engine, meta, object, effects) {
+        return Some(outcome);
+    }
     match effects {
         [
             ProgramEffect::CoreAction(CoreActionEffect::Hideaway {

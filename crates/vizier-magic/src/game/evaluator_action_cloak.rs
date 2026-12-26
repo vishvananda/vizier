@@ -53,6 +53,12 @@ pub(super) fn evaluate(
                 take: amount,
             }
         }
+        CloakProcedure::ManifestPile if objects.len() <= usize::from(bound) => {
+            CoreActionEffect::ManifestPile {
+                objects: objects.to_vec(),
+                player,
+            }
+        }
         CloakProcedure::DisguiseSubset if objects.is_empty() => {
             CoreActionEffect::CloakDisguiseSubset { player }
         }

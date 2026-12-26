@@ -467,6 +467,7 @@ pub(super) fn plan(
             super::game_action::plan(engine, source, action, sink)?;
         }
         CoreActionEffect::CloakTargetAndLibrary { .. }
+        | CoreActionEffect::ManifestPile { .. }
         | CoreActionEffect::CloakDisguiseSubset { .. }
         | CoreActionEffect::CloakFromHand { .. }
         | CoreActionEffect::CloakFromInspectedLibraryTop { .. }

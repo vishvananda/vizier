@@ -48,6 +48,8 @@ pub fn decode(program: &Program) -> Option<CloakInstruction> {
         return None;
     }
     let valid = match procedure {
+        // The cards are a data operand of any lowered set.
+        CloakProcedure::ManifestPile => true,
         CloakProcedure::Cards => {
             matches!(prefix,[Operation::ResolveRegion { out:region,kind:RegionKind::Library,owner:Some(owner) },Operation::ConstInt { out:count_register,value },Operation::Select { out,selector:SelectorKind::TopObjectsInRegion,inputs:selection,maximum }] if owner==player && out==cards && selection==&[*region,*count_register] && *value==i64::from(amount) && *maximum==*item_bound && program.parameters==[*player])
         }

@@ -2,15 +2,20 @@
 use super::{
     bindings::Scope,
     context::{Lowered, Lowering, NodeCapability},
+    objects::Objects,
     operation::apply,
 };
 use oracle_ir_grammar::model::{ir, mtg_types::CardType};
-use vizier_rules::{ActionKind, CloakProcedure, MAXIMUM_BOUNDED_ITEMS, Operation, ValueType};
+use vizier_rules::{
+    ActionKind, CloakProcedure, MAXIMUM_BOUNDED_ITEMS, Operation, Register, ValueType,
+};
 
 #[derive(Clone, Copy, Debug)]
 pub(super) enum Pile {
     Chosen(u32),
     Exiled(u32),
+    /// The set of a move into a shuffled face-down pile that is manifested.
+    Manifest(u32, Register),
 }
 impl Pile {
     pub(super) fn accepts(self, instruction: &ir::Instruction) -> bool {
@@ -22,7 +27,7 @@ impl Pile {
                     ..
                 }
             ),
-            Self::Exiled(_) => matches!(
+            Self::Exiled(_) | Self::Manifest(..) => matches!(
                 instruction,
                 ir::Instruction::Effect {
                     operation: ir::Operation::Manifest { .. },
@@ -86,27 +91,57 @@ pub(super) fn bind_move(
     true
 }
 
-pub(super) fn finish(
+/// Whether this destination is a shuffled face-down exile pile and no more.
+fn shuffled_pile(destination: &ir::MovementDestination) -> bool {
+    matches!(destination, ir::MovementDestination::Exile { visibility: ir::ExileVisibility::FaceDown, arrival } if arrival.counters.is_empty() && matches!(arrival.states.as_slice(), [ir::ExileState::ExilePile { shuffled: true }]))
+}
+
+/// Keep the set of a move into a shuffled pile for the manifest that follows.
+/// The engine moves, shuffles and manifests in one action.
+pub(super) fn manifest_pile(
+    scope: &mut Scope,
+    objects: &Objects,
+    destination: &ir::MovementDestination,
+) -> bool {
+    let Objects::Set(set, _) = objects else {
+        return false;
+    };
+    let Some(result) = scope.result.filter(|id| *id != u32::MAX) else {
+        return false;
+    };
+    if scope.cloak_disguise_pile.is_some() || !shuffled_pile(destination) {
+        return false;
+    }
+    scope.cloak_disguise_pile = Some(Pile::Manifest(result, *set));
+    true
+}
+
+fn finish_manifest(
     lowering: &mut Lowering,
     scope: &mut Scope,
     operation: &ir::Operation,
+    (moved, cards): (u32, Register),
 ) -> Lowered<()> {
-    let valid = matches!((scope.cloak_disguise_pile, operation),
-        (Some(Pile::Exiled(moved)), ir::Operation::Manifest {
+    let valid = matches!(operation, ir::Operation::Manifest {
             actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
-            source: ir::ManifestSource::Cards(ir::ObjectSet::TransitionWhere { result, phase: ir::ObjectPhase::After, from: Some(ir::EventZone::Battlefield), to: Some(ir::EventZone::Exile) }),
-            cloak: true, entry,
-        }) if result.0 == moved && entry.controller.is_none() && !entry.tapped && entry.counters.is_empty() && entry.states.is_empty());
-    if !valid || !scope.final_step || !scope.emitter.body_is_empty() {
+            source: ir::ManifestSource::Cards(ir::ObjectSet::Transition { result, phase: ir::ObjectPhase::After }),
+            cloak: false, entry,
+        } if result.0 == moved && entry.controller.is_none() && !entry.tapped && entry.counters.is_empty() && entry.states.is_empty());
+    if !valid || !scope.final_step {
         return Err(lowering.refuse(
             "Operation",
             operation,
-            NodeCapability::Binding("cloak disguise pile arrival"),
+            NodeCapability::Binding("manifest pile arrival"),
         ));
     }
     let player = scope.controller();
-    let cards = scope.emitter.parameter(ValueType::ObjectSet);
-    let mode = scope.emitter.constant(CloakProcedure::DisguiseSubset.tag());
+    emit(scope, player, cards, CloakProcedure::ManifestPile);
+    scope.keyword_actions.insert("Manifest");
+    Ok(())
+}
+
+fn emit(scope: &mut Scope, player: Register, cards: Register, procedure: CloakProcedure) {
+    let mode = scope.emitter.constant(procedure.tag());
     let amount = scope.emitter.constant(0);
     let tapped = scope.emitter.register(ValueType::Bool);
     scope.emitter.push(Operation::ConstBool {
@@ -120,6 +155,33 @@ pub(super) fn finish(
         MAXIMUM_BOUNDED_ITEMS,
     );
     scope.cloak_disguise_pile = None;
+}
+
+pub(super) fn finish(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+) -> Lowered<()> {
+    if let Some(Pile::Manifest(moved, cards)) = scope.cloak_disguise_pile {
+        return finish_manifest(lowering, scope, operation, (moved, cards));
+    }
+    let valid = matches!((scope.cloak_disguise_pile, operation),
+        (Some(Pile::Exiled(moved)), ir::Operation::Manifest {
+            actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            source: ir::ManifestSource::Cards(ir::ObjectSet::TransitionWhere { result, phase: ir::ObjectPhase::After, from: Some(ir::EventZone::Battlefield), to: Some(ir::EventZone::Exile) }),
+            cloak: true, entry,
+        }) if result.0 == moved && entry.controller.is_none() && !entry.tapped && entry.counters.is_empty() && entry.states.is_empty());
+    if !valid || !scope.final_step || !scope.emitter.body_is_empty() {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Binding("cloak disguise pile arrival"),
+        ));
+    }
+    // The player is the first parameter of this procedure.
+    let player = scope.controller();
+    let cards = scope.emitter.parameter(ValueType::ObjectSet);
+    emit(scope, player, cards, CloakProcedure::DisguiseSubset);
     scope.keyword_actions.insert("Cloak");
     Ok(())
 }

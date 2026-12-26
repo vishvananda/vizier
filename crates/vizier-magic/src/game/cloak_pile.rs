@@ -5,8 +5,8 @@ use crate::game::resolve::InstantResolutionEffects;
 use crate::game::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{
     CardSubstrate, CauseRef, MagicEventKind, ObjectReference, ObjectRole, RegionPlacement,
-    RegionRandomSelectionEvent, RegionReorderEvent, RulesSource, TargetRef, ZoneChangeRequest,
-    ZoneKind,
+    RegionRandomSelectionEvent, RegionReorderEvent, RuleTag, RulesSource, TargetRef,
+    ZoneChangeRequest, ZoneKind,
 };
 use vizier_core::{ObjectId, PlayerId};
 
@@ -16,34 +16,73 @@ pub(super) fn resolve(
     stack: ObjectId,
     effects: &[ProgramEffect],
 ) -> Option<MagicOutcome> {
-    let [
-        ProgramEffect::CoreAction(CoreActionEffect::CloakTargetAndLibrary {
-            target,
-            player,
-            count,
-            tapped,
-        }),
-    ] = effects
-    else {
+    let [ProgramEffect::CoreAction(effect)] = effects else {
         return None;
     };
-    let mut objects = Vec::new();
-    if let TargetRef::Object(object) = target {
-        objects.push(*object);
-    }
-    objects.extend(
-        engine
-            .objects_in(engine.location(ZoneKind::Library, Some(*player)))
+    let plan = if let CoreActionEffect::CloakTargetAndLibrary {
+        target,
+        player,
+        count,
+        tapped,
+    } = effect
+    {
+        let mut objects = Vec::new();
+        if let TargetRef::Object(object) = target {
+            objects.push(*object);
+        }
+        objects.extend(
+            engine
+                .objects_in(engine.location(ZoneKind::Library, Some(*player)))
+                .iter()
+                .rev()
+                .take(usize::from(*count))
+                .copied(),
+        );
+        let arrival = Arrival::cloaked(*player, *tapped);
+        plan(engine, meta, stack, &objects, arrival)
+    } else if let CoreActionEffect::ManifestPile { objects, player } = effect {
+        // A card that left its zone is not moved (rule 609.3).
+        let objects = objects
             .iter()
-            .rev()
-            .take(usize::from(*count))
-            .copied(),
-    );
-    let plan = plan(engine, meta, stack, &objects, *player, *tapped);
+            .filter_map(|reference| match reference {
+                ObjectReference::Live(object) => Some(*object),
+                ObjectReference::LastKnown(_) => None,
+            })
+            .filter(|object| engine.state.objects().get(*object).is_some())
+            .collect::<Vec<_>>();
+        let arrival = Arrival {
+            player: *player,
+            tapped: false,
+            rule: crate::game::manifest::MANIFEST_FACE_DOWN,
+        };
+        plan(engine, meta, stack, &objects, arrival)
+    } else {
+        return None;
+    };
     Some(match plan {
-        Ok((effects, middle)) => engine.finish_instant_with_middle(meta, stack, effects, middle),
+        Ok((effects, middle)) => crate::game::library_top_exile::finish_resolution_with_middle(
+            meta, stack, engine, effects, middle,
+        ),
         Err(error) => faulted(error),
     })
+}
+
+/// How the cards of a shuffled pile enter the battlefield.
+#[derive(Clone, Copy)]
+pub(super) struct Arrival {
+    player: PlayerId,
+    tapped: bool,
+    rule: RuleTag,
+}
+
+impl Arrival {
+    pub(super) fn cloaked(player: PlayerId, tapped: bool) -> Self {
+        Self {
+            player,
+            tapped,
+            rule: crate::game::cloak::CLOAK_FACE_DOWN,
+        }
+    }
 }
 
 pub(super) fn plan(
@@ -51,8 +90,7 @@ pub(super) fn plan(
     meta: MagicCommandMeta,
     stack: ObjectId,
     objects: &[ObjectId],
-    player: PlayerId,
-    tapped: bool,
+    arrival: Arrival,
 ) -> Result<(InstantResolutionEffects, Vec<MagicEventKind>), EngineFault> {
     let exile = engine.location(ZoneKind::Exile, None);
     let requests = objects
@@ -140,8 +178,9 @@ pub(super) fn plan(
             .into_iter()
             .map(ObjectReference::Live)
             .collect::<Vec<_>>(),
-        player,
-        tapped,
+        arrival.player,
+        arrival.rule,
+        arrival.tapped,
         &mut middle,
         &mut returning,
     )?;

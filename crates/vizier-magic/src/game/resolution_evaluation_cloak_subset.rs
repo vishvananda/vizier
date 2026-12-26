@@ -184,11 +184,16 @@ pub(in crate::game) fn resume(
         engine.in_flight = Some(cursor.clone());
         return super::run(engine, meta, object, evaluation, None);
     }
-    let (effects, middle) =
-        match crate::game::cloak_pile::plan(engine, meta, object, &chosen, player, false) {
-            Ok(value) => value,
-            Err(error) => return faulted(error),
-        };
+    let (effects, middle) = match crate::game::cloak_pile::plan(
+        engine,
+        meta,
+        object,
+        &chosen,
+        crate::game::cloak_pile::Arrival::cloaked(player, false),
+    ) {
+        Ok(value) => value,
+        Err(error) => return faulted(error),
+    };
     let plan = BoundaryPlan {
         before: effects.mutations,
         before_zone_change_batches: effects.before_zone_change_batches,

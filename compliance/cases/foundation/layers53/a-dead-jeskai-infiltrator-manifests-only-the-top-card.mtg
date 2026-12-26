@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.layers53.a_dead_jeskai_infiltrator_manifests_only_the_top_card";
+case = "A Jeskai Infiltrator that died before its trigger resolves stays in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:layers53", "manifest", "face-down", "boundary:recipient-root-order"];
+covers = ["701.40a", "400.7", "609.3"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  zone A.library bottom_to_top {
+    card oracle "38a12bd7-4394-44a8-91a0-6a4ff7fa4f71" as $below;
+    card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $top;
+  }
+  card oracle "39b359c1-48b8-43a7-b972-54764eadd2c7" as $monk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = B.hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+}
+actions {
+  A attack [$monk] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $bolt targeting $monk;
+  A pass priority; B pass priority;
+}

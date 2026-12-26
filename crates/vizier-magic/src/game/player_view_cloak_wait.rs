@@ -85,7 +85,8 @@ pub(super) fn validate_pinned(
                 vizier_rules::CloakProcedure::Cards
                 | vizier_rules::CloakProcedure::Hand
                 | vizier_rules::CloakProcedure::InspectedLibraryTop
-                | vizier_rules::CloakProcedure::TargetAndLibrary => false,
+                | vizier_rules::CloakProcedure::TargetAndLibrary
+                | vizier_rules::CloakProcedure::ManifestPile => false,
             })
     });
     if valid {

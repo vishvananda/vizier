@@ -131,6 +131,7 @@ pub(super) fn plan_exiled_cards(
     engine: RulesQuery<'_>,
     objects: &[ObjectReference],
     controller: PlayerId,
+    rule: RuleTag,
     tapped: bool,
     mutations: &mut Vec<MagicEventKind>,
     requests: &mut Vec<ZoneChangeRequest>,
@@ -140,7 +141,7 @@ pub(super) fn plan_exiled_cards(
         objects,
         Entry {
             controller,
-            rule: super::cloak::CLOAK_FACE_DOWN,
+            rule,
             tapped,
             exile: true,
         },

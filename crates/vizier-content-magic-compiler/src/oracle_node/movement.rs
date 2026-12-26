@@ -927,6 +927,9 @@ pub(super) fn lower_set_or_object(
         super::library_top::moved(lowering, scope, objects, destination)
             .unwrap_or_else(|| super::zone_groups::lower_objects(lowering, scope, objects))
     })?;
+    if super::cloak::manifest_pile(scope, &objects, destination) {
+        return Ok(());
+    }
     if let Some(lowered) = lowering.field("destination", |lowering| {
         face_down::exile(lowering, scope, &objects, destination)
             .or_else(|| face_down::enter(lowering, scope, &objects, destination))
