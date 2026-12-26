@@ -287,7 +287,12 @@ fn validate_components(catalog: &DefinitionCatalog) -> Result<(), ArtifactError>
 
 fn valid_once_each_turn(ability: &crate::AbilityDefinition) -> bool {
     ability.kind == crate::AbilityKind::Triggered
-        && ability.active_zones.zones.as_slice() == [crate::AbilityZone::Battlefield]
+        // A conspiracy states its limit from the command zone, where it stays
+        // one object.
+        && matches!(
+            ability.active_zones.zones.as_slice(),
+            [crate::AbilityZone::Battlefield | crate::AbilityZone::Command]
+        )
         && !ability.traits.contains(&crate::AbilityTrait::ManaAbility)
         && ability.trigger.as_ref().is_some_and(|trigger| {
             trigger.event.supports_once_each_turn()
