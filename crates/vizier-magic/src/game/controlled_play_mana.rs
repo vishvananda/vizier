@@ -64,11 +64,7 @@ pub(in crate::game) fn retain(
         .into_iter()
         .filter_map(|(cost, _, paid_life)| {
             (crate::game::life_paid_mana::life_covers_cost(life, u64::from(paid_life))
-                && crate::game::life_paid_mana::can_pay_life(
-                    engine.rules_query(),
-                    player,
-                    u64::from(paid_life),
-                ))
+                && engine.can_pay_subject_life(player, u64::from(paid_life), subject))
             .then_some(cost)
         })
         .collect::<Vec<_>>();

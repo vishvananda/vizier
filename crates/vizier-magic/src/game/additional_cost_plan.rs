@@ -306,6 +306,7 @@ impl MagicEngine {
             [AdditionalCostDefinition::PayLife(count)] => {
                 mutations.push(self.printed_life_payment(
                     player,
+                    subject,
                     count,
                     choices,
                     preceding_mutations,
@@ -350,16 +351,13 @@ impl MagicEngine {
     pub(super) fn printed_life_payment(
         &self,
         player: PlayerId,
+        subject: super::super::in_flight::InFlightSubject,
         count: &vizier_content_magic::NumberExpr,
         choices: &StackChoices,
         preceding_mutations: &[MagicEventKind],
     ) -> Option<MagicEventKind> {
         let amount = u32::try_from(evaluate_number(count, choices)?).ok()?;
-        if !super::super::life_paid_mana::can_pay_life(
-            self.rules_query(),
-            player,
-            u64::from(amount),
-        ) {
+        if !self.can_pay_subject_life(player, u64::from(amount), subject) {
             return None;
         }
         life_payment_mutation(

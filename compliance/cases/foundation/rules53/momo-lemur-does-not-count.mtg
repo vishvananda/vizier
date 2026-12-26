@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.rules53.momo_lemur_does_not_count";
+case = "A flying Lemur spell does not use up the reduction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["601.2f", "205.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 1 };
+  card oracle "a3c56e71-0de6-447a-a9b4-0971f56c2362" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85ee8ab6-8db5-45d7-85ae-64838771146a" as $p { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $d { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $p;
+  A cast $d;
+}

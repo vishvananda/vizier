@@ -92,7 +92,7 @@ pub(super) fn has_payable_election(
     let spend_kind = engine.mana_spend_kind_for_subject(subject);
     let permissions = engine.mana_spend_permissions_for_subject(player, subject);
     options.iter().any(|(cost, _, life)| {
-        super::life_paid_mana::can_pay_life(engine.rules_query(), player, u64::from(*life))
+        engine.can_pay_subject_life(player, u64::from(*life), subject)
             && (super::mana::spend_mana(
                 &account.mana,
                 cost,

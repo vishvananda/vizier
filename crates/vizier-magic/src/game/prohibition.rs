@@ -37,6 +37,16 @@ pub(super) enum PlayerAct {
     MadeToSacrifice,
     /// Discarding because of an opponent's spell or ability.
     MadeToDiscard,
+    /// Paying life for a cost of this kind.
+    PayLife(CostUse),
+}
+
+/// What a cost that a player pays is a cost of.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) enum CostUse {
+    Spell,
+    Ability,
+    ManaAbility,
 }
 
 /// Whether a live rule about these players names `player`.
@@ -89,6 +99,17 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
         ProhibitedAct::MadeToDiscard(players) => {
             (act == PlayerAct::MadeToDiscard).then_some(players)
         }
+        ProhibitedAct::PayLifeForSpell(players) => {
+            (act == PlayerAct::PayLife(CostUse::Spell)).then_some(players)
+        }
+        ProhibitedAct::PayLifeForAbility(players) => matches!(
+            act,
+            PlayerAct::PayLife(CostUse::Ability | CostUse::ManaAbility)
+        )
+        .then_some(players),
+        ProhibitedAct::PayLifeForNonManaAbility(players) => {
+            (act == PlayerAct::PayLife(CostUse::Ability)).then_some(players)
+        }
         ProhibitedAct::BlockAffected
         | ProhibitedAct::Block
         | ProhibitedAct::ByPlayer(_)
@@ -132,6 +153,8 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
         | ProhibitedAct::DamageUnpreventable { .. }
         | ProhibitedAct::ReceiveCounters(_)
         | ProhibitedAct::KeepsCounters(_)
+        | ProhibitedAct::SacrificeForSpell(_)
+        | ProhibitedAct::SacrificeForAbility(_)
         | ProhibitedAct::HaveKeyword(_)
         | ProhibitedAct::AttachOnlyTo
         | ProhibitedAct::EnterBattlefieldFrom(_) => None,
@@ -210,6 +233,118 @@ fn describes_source(
 }
 
 impl MagicEngine {
+    /// What paying for `subject` pays. `None` is a payment that a resolving
+    /// spell or ability asks for, or one that casts and activates nothing.
+    fn cost_use(&self, subject: InFlightSubject) -> Option<CostUse> {
+        use InFlightSubject as Subject;
+        match subject {
+            Subject::Cast(_) | Subject::CastBack(_) => Some(CostUse::Spell),
+            Subject::ActivatedAbility(_) => Some(
+                if self
+                    .ability_for_subject(subject)
+                    .and_then(|ability| ability.activation.as_ref())
+                    .is_some_and(|activation| activation.is_mana_ability)
+                {
+                    CostUse::ManaAbility
+                } else {
+                    CostUse::Ability
+                },
+            ),
+            Subject::PlayLand(_)
+            | Subject::ResolutionAbility(_)
+            | Subject::ResolutionSpell(_)
+            | Subject::ReturnEntry(_)
+            | Subject::SpecialAction(_)
+            | Subject::TurnUntap(_)
+            | Subject::CombatDamage
+            | Subject::CombatDamageAssignment
+            | Subject::CombatDeclaration
+            | Subject::TurnBoundary
+            | Subject::TriggerPlacement(_)
+            | Subject::OpeningHand => None,
+        }
+    }
+
+    /// Whether `player` can pay `cost` life for `subject` (rules 101.2 and
+    /// 119.4). A payment of zero life is always possible (rule 119.4b).
+    pub(super) fn can_pay_subject_life(
+        &self,
+        player: PlayerId,
+        cost: u64,
+        subject: InFlightSubject,
+    ) -> bool {
+        super::life_paid_mana::can_pay_life(self.rules_query(), player, cost)
+            && (cost == 0
+                || self.cost_use(subject).is_none_or(|used| {
+                    !player_prohibited(self.rules_query(), player, PlayerAct::PayLife(used))
+                        .unwrap_or(true)
+                }))
+    }
+
+    /// Whether a rule keeps `player` from paying the life or the sacrifice of
+    /// its source that this mana ability asks for.
+    pub(super) fn mana_cost_prohibited(
+        &self,
+        player: PlayerId,
+        source: ObjectId,
+        ordinal: u32,
+        ability: &vizier_content_magic::AbilityDefinition,
+    ) -> bool {
+        (super::effective_mana::flat_source_life_cost(ability).is_some_and(|life| life > 0)
+            && player_prohibited(
+                self.rules_query(),
+                player,
+                PlayerAct::PayLife(CostUse::ManaAbility),
+            )
+            .unwrap_or(true))
+            || (ability.activation.as_ref().is_some_and(|cost| {
+                cost.source_disposition
+                    == vizier_content_magic::ActivationSourceDisposition::Sacrifice
+            }) && self.cost_sacrifice_prohibited(
+                player,
+                InFlightSubject::ActivatedAbility(super::AbilityActivation {
+                    source,
+                    ability_ordinal: ordinal,
+                }),
+                source,
+            ))
+    }
+
+    /// Whether a rule keeps `player` from sacrificing `object` to pay for
+    /// `subject` (rules 101.2 and 701.21a). Work: one test for each rule of
+    /// this act.
+    pub(super) fn cost_sacrifice_prohibited(
+        &self,
+        player: PlayerId,
+        subject: InFlightSubject,
+        object: ObjectId,
+    ) -> bool {
+        let Some(used) = self.cost_use(subject) else {
+            return false;
+        };
+        let Ok(rules) = self.live_static_restrictions() else {
+            return true;
+        };
+        rules.iter().any(|live| {
+            let StaticRestriction::Prohibition { act, .. } = live.restriction else {
+                return false;
+            };
+            let players = if let ProhibitedAct::SacrificeForSpell(players) = act
+                && used == CostUse::Spell
+            {
+                players
+            } else if let ProhibitedAct::SacrificeForAbility(players) = act
+                && used != CostUse::Spell
+            {
+                players
+            } else {
+                return false;
+            };
+            binds(self.rules_query(), live, players, player)
+                && describes_source(self, live, object, true)
+        })
+    }
+
     /// The permissions to spend mana as any kind that cover what `player`
     /// pays for `subject` (rule 609.4b): one `true` for each that covers
     /// every type, `false` for each that covers every color. Work: one
@@ -464,6 +599,11 @@ fn cast_forbidden(
         | ProhibitedAct::GainLife(_)
         | ProhibitedAct::LoseLife(_)
         | ProhibitedAct::ChangeLife(_)
+        | ProhibitedAct::PayLifeForSpell(_)
+        | ProhibitedAct::PayLifeForAbility(_)
+        | ProhibitedAct::PayLifeForNonManaAbility(_)
+        | ProhibitedAct::SacrificeForSpell(_)
+        | ProhibitedAct::SacrificeForAbility(_)
         | ProhibitedAct::LoseGame(_)
         | ProhibitedAct::WinGame(_)
         | ProhibitedAct::Activate(..)
@@ -514,7 +654,8 @@ const fn shared_by_a_team(act: PlayerAct) -> bool {
         PlayerAct::GetCounters
         | PlayerAct::Draw
         | PlayerAct::MadeToSacrifice
-        | PlayerAct::MadeToDiscard => false,
+        | PlayerAct::MadeToDiscard
+        | PlayerAct::PayLife(_) => false,
     }
 }
 

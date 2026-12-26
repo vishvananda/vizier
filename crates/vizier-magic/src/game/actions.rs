@@ -495,11 +495,7 @@ impl MagicEngine {
         let spend_kind = self.mana_spend_kind_for_subject(subject);
         let permissions = self.mana_spend_permissions_for_subject(meta.player, subject);
         let pool_can_pay = options.iter().any(|(cost, _, life)| {
-            if !super::life_paid_mana::can_pay_life(
-                self.rules_query(),
-                meta.player,
-                u64::from(*life),
-            ) {
+            if !self.can_pay_subject_life(meta.player, u64::from(*life), subject) {
                 return false;
             }
             spend_mana(
@@ -517,13 +513,10 @@ impl MagicEngine {
             && !self.has_payable_cast_election(meta.player, subject, &choices)
             && !pool_can_pay
             && !options.iter().any(|(cost, _, life)| {
-                super::life_paid_mana::can_pay_life(
-                    self.rules_query(),
-                    meta.player,
-                    u64::from(*life),
-                ) && (self.subject_has_plan(meta.player, subject, cost)
-                    || self.can_pay_with_special_sources(meta.player, subject, cost)
-                    || super::payment::assist::could_pay(self, meta.player, subject, cost))
+                self.can_pay_subject_life(meta.player, u64::from(*life), subject)
+                    && (self.subject_has_plan(meta.player, subject, cost)
+                        || self.can_pay_with_special_sources(meta.player, subject, cost)
+                        || super::payment::assist::could_pay(self, meta.player, subject, cost))
             })
         {
             return rejected(CommandRejection::CannotPay);

@@ -75,7 +75,7 @@ impl MagicEngine {
         options
             .into_iter()
             .find_map(|(requirements, modifiers, life)| {
-                if !super::life_paid_mana::can_pay_life(self, player, u64::from(life)) {
+                if !self.can_pay_subject_life(player, u64::from(life), subject) {
                     return None;
                 }
                 let payment = super::mana::spend_mana(

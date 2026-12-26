@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rules53.sac_self_mana_control";
+case = "A permanent is sacrificed for mana when no rule forbids it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["101.2", "701.21a", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  mana A = { black: 0 };
+  card oracle "5089ec1a-f881-4d55-af14-5d996171203b" as $lotus { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $k { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3 { owner = A; zone = library; }
+}
+
+actions {
+  A cast $k;
+}

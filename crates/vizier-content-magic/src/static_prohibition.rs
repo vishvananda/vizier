@@ -368,7 +368,9 @@ pub(crate) fn restriction(
                 crate::spell_cost_predicate_is_supported
             },
         ),
-        ProhibitedAct::LiftActivationLimit(..) => value.predicate.as_ref().map_or(
+        ProhibitedAct::SacrificeForSpell(_)
+        | ProhibitedAct::SacrificeForAbility(_)
+        | ProhibitedAct::LiftActivationLimit(..) => value.predicate.as_ref().map_or(
             value.words.is_empty(),
             crate::activation_source_predicate_is_supported,
         ),
@@ -399,7 +401,10 @@ pub(crate) fn restriction(
         | ProhibitedAct::GetPoisonCounters(_)
         | ProhibitedAct::Draw(_)
         | ProhibitedAct::MadeToSacrifice(_)
-        | ProhibitedAct::MadeToDiscard(_) => {
+        | ProhibitedAct::MadeToDiscard(_)
+        | ProhibitedAct::PayLifeForSpell(_)
+        | ProhibitedAct::PayLifeForAbility(_)
+        | ProhibitedAct::PayLifeForNonManaAbility(_) => {
             value.predicate.is_none() && value.words.is_empty()
         }
         ProhibitedAct::HaveKeyword(keyword) => {

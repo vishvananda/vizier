@@ -986,11 +986,7 @@ impl MagicEngine {
             };
             let permissions = self.mana_spend_permissions_for_subject(viewer, subject);
             options.into_iter().any(|(requirements, _, life)| {
-                if !super::super::life_paid_mana::can_pay_life(
-                    self.rules_query(),
-                    viewer,
-                    u64::from(life),
-                ) {
+                if !self.can_pay_subject_life(viewer, u64::from(life), subject) {
                     return false;
                 }
                 super::super::mana::spend_mana(

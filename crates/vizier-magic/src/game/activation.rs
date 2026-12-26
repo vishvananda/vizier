@@ -1582,6 +1582,17 @@ impl MagicEngine {
                 return false;
             }
         }
+        // Rules 101.2 and 701.21a: a cost that a rule forbids can't be paid.
+        if activation_definition.source_disposition
+            == vizier_content_magic::ActivationSourceDisposition::Sacrifice
+            && self.cost_sacrifice_prohibited(
+                player,
+                super::in_flight::InFlightSubject::ActivatedAbility(activation),
+                activation.source,
+            )
+        {
+            return false;
+        }
         let symbol = activation_definition.source_symbol_tap_state();
         if source_zone != ZoneKind::Battlefield {
             return matches!(

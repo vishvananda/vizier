@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.rules53.sac_land_yasharn";
+case = "Yasharn lets a land be sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["101.2", "701.21a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  mana A = {};
+  card oracle "6dc23410-4d8f-4c8a-92b4-a8b3fae1af4e" as $yas { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "d21a89eb-7c5b-459a-acc7-12b20b13bf79" as $strip { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3 { owner = A; zone = library; }
+}
+
+actions {
+  A activate $strip ability printed 2 targeting $land;
+}

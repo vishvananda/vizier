@@ -1900,6 +1900,8 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::EntersTappedUnderController
         | crate::ProhibitedAct::EntersUncastExiled
         | crate::ProhibitedAct::EnterBattlefieldFrom(_)
+        | crate::ProhibitedAct::SacrificeForSpell(_)
+        | crate::ProhibitedAct::SacrificeForAbility(_)
         | crate::ProhibitedAct::BeTargeted(_) => predicate.is_some() || inputs.is_empty(),
         crate::ProhibitedAct::GainLife(_)
         | crate::ProhibitedAct::LoseLife(_)
@@ -1929,6 +1931,9 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::Draw(_)
         | crate::ProhibitedAct::MadeToSacrifice(_)
         | crate::ProhibitedAct::MadeToDiscard(_)
+        | crate::ProhibitedAct::PayLifeForSpell(_)
+        | crate::ProhibitedAct::PayLifeForAbility(_)
+        | crate::ProhibitedAct::PayLifeForNonManaAbility(_)
         | crate::ProhibitedAct::HaveKeyword(_) => predicate.is_none() && inputs.is_empty(),
         crate::ProhibitedAct::ByPlayer(rule) => {
             predicate.is_some() == rule.reads_permanents()

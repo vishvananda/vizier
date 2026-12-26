@@ -46,7 +46,7 @@ pub(super) fn pay(
     }
     let Some((sources, requirements)) = options.into_iter().find_map(|(requirements, _, life)| {
         if (prefer_life && life == 0)
-            || !super::super::life_paid_mana::can_pay_life(&*engine, meta.player, u64::from(life))
+            || !engine.can_pay_subject_life(meta.player, u64::from(life), subject)
         {
             return None;
         }

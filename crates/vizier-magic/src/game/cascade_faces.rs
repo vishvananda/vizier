@@ -68,7 +68,7 @@ fn permitted(
                 .spell_payment_options_with_static_modifiers(subject, choices)
                 .is_some_and(|options| {
                     options.iter().any(|(requirements, _, life)| {
-                        super::super::life_paid_mana::can_pay_life(engine, player, u64::from(*life))
+                        engine.can_pay_subject_life(player, u64::from(*life), subject)
                             && (engine
                                 .auto_source_plan(player, card, requirements)
                                 .is_some()

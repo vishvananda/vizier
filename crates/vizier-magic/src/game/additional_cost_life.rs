@@ -3,6 +3,7 @@ use super::{MagicEngine, PlayerId, StackChoices, evaluate_number};
 pub(super) fn satisfied(
     engine: &MagicEngine,
     player: PlayerId,
+    subject: super::super::in_flight::InFlightSubject,
     count: &vizier_content_magic::NumberExpr,
     choices: &StackChoices,
 ) -> bool {
@@ -16,7 +17,5 @@ pub(super) fn satisfied(
     });
     crate::game::life_paid_mana::selected_payment_cost(engine, player, selected)
         .and_then(|selected| selected.checked_add(amount))
-        .is_some_and(|total| {
-            crate::game::life_paid_mana::can_pay_life(engine.rules_query(), player, total)
-        })
+        .is_some_and(|total| engine.can_pay_subject_life(player, total, subject))
 }

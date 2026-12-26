@@ -1201,7 +1201,10 @@ impl MagicEngine {
             .into_iter()
             .rev()
             .find_map(|(requirements, _, life)| {
-                if life == 0 || self.player(player)?.life.get() < i64::from(life) {
+                if life == 0
+                    || self.player(player)?.life.get() < i64::from(life)
+                    || !self.can_pay_subject_life(player, u64::from(life), subject)
+                {
                     return None;
                 }
                 let sources = self.auto_pay_plan_for_subject_with_payment_selected_and_protected(

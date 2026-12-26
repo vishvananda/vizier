@@ -721,7 +721,7 @@ impl MagicEngine {
                     .is_some()
             }
             ([AdditionalCostDefinition::PayLife(count)], []) => {
-                life::satisfied(self, player, count, choices)
+                life::satisfied(self, player, subject, count, choices)
             }
             (
                 [AdditionalCostDefinition::DiscardCard { color, nonmatching }],
@@ -1173,6 +1173,7 @@ impl MagicEngine {
         };
         self.controlled_cost_object_matches(player, subject, predicate, object)
             && can(self.rules_query(), object)
+            && !self.cost_sacrifice_prohibited(player, subject, object)
     }
 
     /// A permanent of the player that a cost can name.

@@ -437,7 +437,7 @@ fn resource_is_payable(
 ) -> bool {
     match cost {
         AdditionalCostDefinition::PayLife(amount) => {
-            life::satisfied(engine, player, amount, choices)
+            life::satisfied(engine, player, subject, amount, choices)
         }
         cost => resource_mutations(
             engine,
@@ -473,7 +473,7 @@ fn resource_mutations(
     prior.extend(mutations.iter().cloned());
     match cost {
         AdditionalCostDefinition::PayLife(amount) => {
-            mutations.push(engine.printed_life_payment(player, amount, choices, &prior)?);
+            mutations.push(engine.printed_life_payment(player, subject, amount, choices, &prior)?);
         }
         // The batch is planned after the rest of the payment.
         AdditionalCostDefinition::MoveLibraryTop { count, .. } => {

@@ -36,7 +36,7 @@ impl MagicEngine {
             .into_iter()
             .find_map(|(requirements, modifiers, life)| {
                 if !prefer_life.accepts(life)
-                    || !super::life_paid_mana::can_pay_life(self, player, u64::from(life))
+                    || !self.can_pay_subject_life(player, u64::from(life), subject)
                 {
                     return None;
                 }

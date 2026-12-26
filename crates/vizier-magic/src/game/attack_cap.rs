@@ -144,6 +144,11 @@ impl Caps {
                     | ProhibitedAct::Draw(_)
                     | ProhibitedAct::MadeToSacrifice(_)
                     | ProhibitedAct::MadeToDiscard(_)
+                    | ProhibitedAct::PayLifeForSpell(_)
+                    | ProhibitedAct::PayLifeForAbility(_)
+                    | ProhibitedAct::PayLifeForNonManaAbility(_)
+                    | ProhibitedAct::SacrificeForSpell(_)
+                    | ProhibitedAct::SacrificeForAbility(_)
                     | ProhibitedAct::HaveKeyword(_)
                     | ProhibitedAct::AttachOnlyTo
                     | ProhibitedAct::EnterBattlefieldFrom(_)

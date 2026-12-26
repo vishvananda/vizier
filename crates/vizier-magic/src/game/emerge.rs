@@ -209,21 +209,18 @@ pub(super) fn has_payable_election(
                 .spell_payment_options_with_static_modifiers(subject, &choices)
                 .is_some_and(|options| {
                     options.iter().any(|(requirements, _, life)| {
-                        super::life_paid_mana::can_pay_life(
-                            engine.rules_query(),
-                            player,
-                            u64::from(*life),
-                        ) && (super::mana::spend_mana(
-                            &account.mana,
-                            requirements,
-                            &engine.mana_spend_kind_for_subject(subject),
-                            &engine.mana_spend_permissions_for_subject(player, subject),
-                            engine.unlimited_mana_for(player),
-                        )
-                        .is_some()
-                            || engine
-                                .auto_source_plan(player, subject.object(), requirements)
-                                .is_some())
+                        engine.can_pay_subject_life(player, u64::from(*life), subject)
+                            && (super::mana::spend_mana(
+                                &account.mana,
+                                requirements,
+                                &engine.mana_spend_kind_for_subject(subject),
+                                &engine.mana_spend_permissions_for_subject(player, subject),
+                                engine.unlimited_mana_for(player),
+                            )
+                            .is_some()
+                                || engine
+                                    .auto_source_plan(player, subject.object(), requirements)
+                                    .is_some())
                     })
                 })
     })

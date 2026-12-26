@@ -188,6 +188,17 @@ pub enum ProhibitedAct {
     MadeToSacrifice(ProhibitedPlayers),
     /// [`Self::MadeToSacrifice`] for discarding a card.
     MadeToDiscard(ProhibitedPlayers),
+    /// Paying life to cast a spell (rules 101.2 and 119.4).
+    PayLifeForSpell(ProhibitedPlayers),
+    /// Paying life to activate an ability, also a mana ability.
+    PayLifeForAbility(ProhibitedPlayers),
+    /// Paying life to activate an ability that is not a mana ability.
+    PayLifeForNonManaAbility(ProhibitedPlayers),
+    /// Sacrificing a permanent that satisfies the predicate to cast a spell
+    /// (rules 101.2 and 701.21a).
+    SacrificeForSpell(ProhibitedPlayers),
+    /// [`Self::SacrificeForSpell`] to activate an ability.
+    SacrificeForAbility(ProhibitedPlayers),
     /// The object can't have or gain the keyword that the runtime tag of the
     /// content crate names (rule 613.1f).
     HaveKeyword(u8),
@@ -1009,6 +1020,11 @@ impl ProhibitedAct {
             Self::Draw(players) => (57, players.tag()),
             Self::MadeToSacrifice(players) => (99, players.tag()),
             Self::MadeToDiscard(players) => (100, players.tag()),
+            Self::PayLifeForSpell(players) => (101, players.tag()),
+            Self::PayLifeForAbility(players) => (102, players.tag()),
+            Self::PayLifeForNonManaAbility(players) => (103, players.tag()),
+            Self::SacrificeForSpell(players) => (104, players.tag()),
+            Self::SacrificeForAbility(players) => (105, players.tag()),
             Self::AttachOnlyTo => (58, 0),
             // No keyword has the tag zero.
             Self::HaveKeyword(keyword) => (55, keyword),
@@ -1202,6 +1218,11 @@ impl ProhibitedAct {
             57 => Some(Self::Draw(players)),
             99 => Some(Self::MadeToSacrifice(players)),
             100 => Some(Self::MadeToDiscard(players)),
+            101 => Some(Self::PayLifeForSpell(players)),
+            102 => Some(Self::PayLifeForAbility(players)),
+            103 => Some(Self::PayLifeForNonManaAbility(players)),
+            104 => Some(Self::SacrificeForSpell(players)),
+            105 => Some(Self::SacrificeForAbility(players)),
             88 => Some(Self::LoseLife(players)),
             89 => Some(Self::ChangeLife(players)),
             _ => None,

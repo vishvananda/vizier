@@ -64,7 +64,12 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | ProhibitedAct::GetPoisonCounters(_)
             | ProhibitedAct::Draw(_)
             | ProhibitedAct::MadeToSacrifice(_)
-            | ProhibitedAct::MadeToDiscard(_) => true,
+            | ProhibitedAct::MadeToDiscard(_)
+            | ProhibitedAct::PayLifeForSpell(_)
+            | ProhibitedAct::PayLifeForAbility(_)
+            | ProhibitedAct::PayLifeForNonManaAbility(_)
+            | ProhibitedAct::SacrificeForSpell(_)
+            | ProhibitedAct::SacrificeForAbility(_) => true,
             ProhibitedAct::BlockAffected
             | ProhibitedAct::Block
             | ProhibitedAct::BlockByAffected

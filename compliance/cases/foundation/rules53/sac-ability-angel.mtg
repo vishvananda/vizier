@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.rules53.sac_ability_angel";
+case = "Angel of Jubilation forbids a creature as a sacrifice for an ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["101.2", "701.21a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  mana A = {};
+  card oracle "36c2fc4c-7d8b-47c2-91c3-e356df60b219" as $ang { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "f82a4e85-526d-4456-b700-7760043a31be" as $seer { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3 { owner = A; zone = library; }
+}
+
+actions {
+  A activate $seer ability printed 1 hold choosing { sacrifice = $bears; };
+}

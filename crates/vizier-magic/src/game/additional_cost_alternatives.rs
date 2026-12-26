@@ -92,6 +92,7 @@ pub(super) fn satisfied(
             Some(ObjectlessAlternative::Life(amount)) => life::satisfied(
                 engine,
                 player,
+                subject,
                 &NumberExpr::Constant(i64::from(*amount)),
                 choices,
             ),
@@ -124,6 +125,7 @@ pub(super) fn plan(
         if let Some(ObjectlessAlternative::Life(amount)) = parts.otherwise {
             mutations.push(engine.printed_life_payment(
                 player,
+                subject,
                 &NumberExpr::Constant(i64::from(*amount)),
                 choices,
                 preceding_mutations,

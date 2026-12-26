@@ -164,6 +164,10 @@ impl MagicEngine {
                         {
                             return false;
                         }
+                        // Rules 101.2 and 119.4: a rule can forbid a cost.
+                        if !stable && self.mana_cost_prohibited(player, source, *ordinal, ability) {
+                            return false;
+                        }
                         let symbol = activation.source_symbol_tap_state();
                         if symbol.is_none() {
                             return true;
@@ -568,7 +572,7 @@ fn offers(
 
 // A mana source that only requires a fixed payment of life has no choices
 // or effects to announce before executing its ordinary mana program.
-fn flat_source_life_cost(ability: &AbilityDefinition) -> Option<u32> {
+pub(super) fn flat_source_life_cost(ability: &AbilityDefinition) -> Option<u32> {
     use vizier_content_magic::{AdditionalCostDefinition, NumberExpr};
 
     if ability.mode_choice.is_some() || ability.activation_time_source_counter_payment().is_some() {

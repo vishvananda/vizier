@@ -55,12 +55,8 @@ impl MagicEngine {
                 .into_iter()
                 .filter_map(|(mana, _, life)| {
                     let life = u64::from(life);
-                    super::life_paid_mana::can_pay_life(
-                        self.rules_query(),
-                        in_flight.decision_player,
-                        life,
-                    )
-                    .then_some((mana, life))
+                    self.can_pay_subject_life(in_flight.decision_player, life, in_flight.subject)
+                        .then_some((mana, life))
                 })
                 .collect::<Vec<_>>()
         } else {

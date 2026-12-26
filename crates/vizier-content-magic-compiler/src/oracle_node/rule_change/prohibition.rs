@@ -201,6 +201,22 @@ pub(super) fn player_act(
         {
             Named::Act(ProhibitedAct::GetPoisonCounters)
         }
+        // Each change of "players can't pay life or sacrifice creatures to
+        // cast spells or activate abilities" is one rule of one kind of cost.
+        ir::PlayerAction::PayLife(paying) => match cost_use(paying) {
+            Some(CostUse::Spell) => Named::Act(ProhibitedAct::PayLifeForSpell),
+            Some(CostUse::Ability) => Named::Act(ProhibitedAct::PayLifeForAbility),
+            Some(CostUse::NonManaAbility) => Named::Act(ProhibitedAct::PayLifeForNonManaAbility),
+            None => return Ok(None),
+        },
+        ir::PlayerAction::Sacrifice {
+            objects,
+            paying: Some(paying),
+        } => match cost_use(paying) {
+            Some(CostUse::Spell) => Named::Sacrifice(objects, ProhibitedAct::SacrificeForSpell),
+            Some(CostUse::Ability) => Named::Sacrifice(objects, ProhibitedAct::SacrificeForAbility),
+            Some(CostUse::NonManaAbility) | None => return Ok(None),
+        },
         ir::PlayerAction::GainLife
         | ir::PlayerAction::LoseGame { reason: Some(_) }
         | ir::PlayerAction::SearchLibraries
@@ -209,8 +225,7 @@ pub(super) fn player_act(
         | ir::PlayerAction::AttackWith(..)
         | ir::PlayerAction::BlockWith(..)
         | ir::PlayerAction::AttackInto(..)
-        | ir::PlayerAction::PayLife(..)
-        | ir::PlayerAction::Sacrifice { .. }
+        | ir::PlayerAction::Sacrifice { paying: None, .. }
         | ir::PlayerAction::PlayCard(..)
         | ir::PlayerAction::VentureIntoDungeon
         | ir::PlayerAction::ExileObjects(..)
@@ -240,6 +255,14 @@ pub(super) fn player_act(
                 ProhibitedAct::CastSpell(players),
                 (both(predicate, zone), inputs),
             )
+        }
+        Named::Sacrifice(objects, act) => {
+            let (predicate, inputs) = lowering.field("Sacrifice", |lowering| {
+                described(lowering, &mut scope, objects, |lowering| {
+                    refuse(lowering, rule, "sacrifice has many places")
+                })
+            })?;
+            (act(players), (predicate, inputs))
         }
         Named::Land(lands, zone) => {
             let (predicate, inputs) = lowering.field("PlayLand", |lowering| {
@@ -332,6 +355,35 @@ enum Named<'a> {
     /// The lands, and the test of the zone that they are played from.
     Land(&'a ir::ObjectFilter, Option<ObjectPredicate>),
     Activate(ActivationClass, Option<&'a ir::ObjectFilter>),
+    /// The permanents that a cost cannot sacrifice.
+    Sacrifice(&'a ir::ObjectFilter, fn(ProhibitedPlayers) -> ProhibitedAct),
+}
+
+/// The kind of cost that a prohibition of a payment names.
+enum CostUse {
+    Spell,
+    /// Each activated ability, also a mana ability.
+    Ability,
+    NonManaAbility,
+}
+
+/// `None` is a payment of some of the spells or abilities only.
+fn cost_use(paying: &ir::ManaPayment) -> Option<CostUse> {
+    match paying {
+        ir::ManaPayment::Spells(ir::ObjectFilter::Any) => Some(CostUse::Spell),
+        ir::ManaPayment::Abilities(ir::ObjectFilter::Any) => Some(CostUse::Ability),
+        ir::ManaPayment::Abilities(ir::ObjectFilter::Not(excluded))
+            if matches!(
+                excluded.as_ref(),
+                ir::ObjectFilter::OnStack(ir::StackTrait::Mana)
+            ) =>
+        {
+            Some(CostUse::NonManaAbility)
+        }
+        ir::ManaPayment::Anything | ir::ManaPayment::Spells(_) | ir::ManaPayment::Abilities(_) => {
+            None
+        }
+    }
 }
 
 /// Both tests, where one or both are stated.
