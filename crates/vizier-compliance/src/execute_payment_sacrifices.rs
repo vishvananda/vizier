@@ -1,5 +1,5 @@
 //! Object-list choices stage explicit sacrifices for the pending payment.
-use super::{ActionStatus, Driver, MagicEngine, MagicOutcome, PlayerId, proto};
+use super::{ActionStatus, Driver, MagicCommand, MagicEngine, MagicOutcome, PlayerId, proto};
 use crate::ComplianceError;
 use vizier_core::ObjectId;
 use vizier_magic::{PaymentPart, PendingManaPaymentDecision};
@@ -36,7 +36,7 @@ pub(super) fn offered_in_order(
 impl Driver {
     pub(super) fn choose_payment_sacrifices(
         &mut self,
-        engine: &MagicEngine,
+        engine: &mut MagicEngine,
         actor: PlayerId,
         action: &proto::GeneralChoiceAction,
         payment: &PendingManaPaymentDecision,
@@ -66,9 +66,12 @@ impl Driver {
                 "sacrifice choice does not match the pending payment".to_owned(),
             ));
         }
-        let Some(proto::value::Kind::List(list)) =
-            action.value.as_ref().and_then(|value| value.kind.as_ref())
-        else {
+        let value = action.value.as_ref().and_then(|value| value.kind.as_ref());
+        // A cast whose target another player chose has no `choosing` left.
+        if value == Some(&proto::value::Kind::Boolean(true)) {
+            return self.elect_optional_cost(engine, actor, payment);
+        }
+        let Some(proto::value::Kind::List(list)) = value else {
             return Err(ComplianceError::invalid(
                 "payment sacrifice requires an object list",
             ));
@@ -103,6 +106,30 @@ impl Driver {
         selection.sacrifices = objects;
         self.staged_payment = Some((id, selection));
         Ok(ActionStatus::Suspended)
+    }
+
+    fn elect_optional_cost(
+        &mut self,
+        engine: &mut MagicEngine,
+        actor: PlayerId,
+        payment: &PendingManaPaymentDecision,
+    ) -> Result<ActionStatus, ComplianceError> {
+        let command_id = engine
+            .pending_command_id()
+            .ok_or_else(|| ComplianceError::fault("payment lost its suspended command"))?;
+        let outcome = self.submit(
+            engine,
+            Self::meta(engine, actor, command_id),
+            MagicCommand::ChoosePayment {
+                decision_id: payment.id,
+                decision_revision: payment.expected_revision,
+                choice: super::execute_cast_kicker::election(payment),
+            },
+        )?;
+        match outcome {
+            MagicOutcome::SuspendedPayment(_) => Ok(ActionStatus::Suspended),
+            other => super::outcome_status(&other),
+        }
     }
 
     /// A case that pays by hand names the chosen objects with `choosing` on

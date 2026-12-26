@@ -89,15 +89,7 @@ impl Driver {
                     MagicCommand::ChoosePayment {
                         decision_id: payment.id,
                         decision_revision: payment.expected_revision,
-                        choice: if payment.teamwork_available.is_available() {
-                            ManaPaymentChoice::Teamwork
-                        } else if payment.bargain_available.is_available() {
-                            ManaPaymentChoice::Bargain
-                        } else if payment.buyback_available {
-                            ManaPaymentChoice::Buyback
-                        } else {
-                            ManaPaymentChoice::Kick
-                        },
+                        choice: super::execute_cast_kicker::election(&payment),
                     },
                 )?;
                 // "Kicker {X}" announces X with the election (rule 601.2b).

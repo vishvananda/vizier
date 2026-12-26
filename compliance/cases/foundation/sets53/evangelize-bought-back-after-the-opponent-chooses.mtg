@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.sets53.evangelize_bought_back_after_the_opponent_chooses";
+case = "Evangelize is bought back after the opponent chooses its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "buyback"];
+covers = ["702.27a", "601.2c"];
+
+state {
+  mana A = { white: 3, colorless: 6 };
+  card oracle "23a60803-6b0f-48ee-aa3b-12a3c5fc62cf" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+}
+
+actions {
+  A begin_cast $card;
+  B choose for $card choice 0 = $bear;
+  A choose for $card choice 0 = true;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+}

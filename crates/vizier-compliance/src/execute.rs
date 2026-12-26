@@ -256,6 +256,8 @@ pub fn execute_fixture_with_path(
                 }
                 _ => None,
             });
+        driver.next_election =
+            next_action.and_then(|next| driver.election_after_an_opponent(action, next));
         let paying = action_pays(action)
             || fixture.engine.pending_payment().is_some_and(|payment| {
                 driver.activates_resolution_mana(&fixture.engine, &payment, action)
@@ -394,6 +396,8 @@ struct Driver {
     /// names floating mana to spend.
     next_payment: Option<(PlayerId, bool)>,
     next_payment_objects: Option<(PlayerId, Vec<String>)>,
+    /// The player whose next line elects an optional cost of an open spell.
+    next_election: Option<PlayerId>,
     /// The rule besides its cost that stops the latest activation.
     activation_refusal: Option<&'static str>,
 }
@@ -416,6 +420,7 @@ impl Driver {
             settle_after_payment: false,
             next_payment: None,
             next_payment_objects: None,
+            next_election: None,
             activation_refusal: None,
         }
     }
@@ -450,6 +455,10 @@ impl Driver {
                                 .is_ok_and(|object| payment.sacrifices.contains(&object))
                         }))
             }))
+            || self.next_election.is_some_and(|actor| {
+                actor == payment.authority
+                    && (payment.buyback_available || payment.kicker_available)
+            })
             || self.next_payment.is_some_and(|(actor, spends)| {
                 (actor != payment.authority
                     && matches!(
