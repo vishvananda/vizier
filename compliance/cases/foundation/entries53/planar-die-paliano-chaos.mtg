@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.entries53.planar_die_paliano_chaos";
+case = "Chaos on Paliano creates an Assassin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 7;
+tags = ["boundary:recipient-root-order", "foundation:5", "planes"];
+covers = ["901.7", "311.7"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "c5f0da12-b76f-42fb-a52e-cd09535e72fb" as $plane { owner = A; zone = command; }
+  zone A.planar_deck bottom_to_top {
+    card oracle "208c0d17-de21-4441-bdf0-0c4554db02c7" as $d0 { owner = A; }
+  }
+  card oracle "af4f192a-9565-4377-b359-835fe4396e85" as $stone { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; }
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; }
+  }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; } }
+}
+
+actions {
+  A activate $stone ability printed 2 hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}
