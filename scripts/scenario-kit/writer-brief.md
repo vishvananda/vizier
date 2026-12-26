@@ -660,6 +660,10 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - Two replacement effects for one event (*Nemata, Primeval Warden* and *Kalitas, Traitor of Ghet*): `B choose for $kal choice 0 = true;` picks the effect of `$kal`. The player who is affected answers (616.1).
 - "Put your commander into your hand from the command zone" (*Command Beacon*) asks which commander, also when there is only one: `A choose for $card choice 0 = $cmd;`.
 - A mana ability with "choose a color" (*The Beacon of Kahless*): the colour stands in the activation: `A activate $card ability printed 2 producing green;`. A `choose` line is refused (`mana_source_unavailable`).
+- "Each opponent chooses a permanent they control of each permanent type" (*Liliana, Dreadhorde General*): one `choose` line for each type that is there, in the order artifact, creature, enchantment, land, planeswalker. One list is refused.
+- "Sacrifice it unless that player pays 3 life" and the like (*Nazgûl Battle-Mace*): `B choose for $bear choice 0 = true;` pays, `false` does not. `B payment` lines are refused ("no pending payment").
+- The second of two triggers of one emblem is `$created_ability_2` in its `choose` line (*Teferi, Hero of Dominaria*).
+- `adapter stopped: no answer in 60 seconds`: the engine never ends this case ("Remove X storage counters": *Dreadship Reef*). Try at most one other form, then park it (`--kind engine`).
 - "Can't cast" for a time: a refused cast shows it, but `p2:effect` can ask for a legal case. Let the player cast a creature with cascade: the revealed spell is not offered (*Hope of Ghirapur*).
 - For a payment that a cast trigger asks for (Underhanded Designs) the payment line stands directly after the `cast` without `hold`, with no passes between them. After passes it says "payment action has no pending payment".
 - A choice of the **kind** of a counter ("move a counter", "for each kind") takes one bare word: `choice 0 = charge;`. A +1/+1 or -1/-1 counter has no such word: use a counter with a name of one word.
