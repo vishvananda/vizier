@@ -13,9 +13,9 @@ use super::query::RulesQuery;
 use crate::state::{
     ATTACKED_PLAYER, CastMethod, DamageEvent, DamageRecipient, DamageSourceAssignment,
     DiscardCause, FlowId, GameInstanceId, GameInt, HistoryFactKind, HistoryObservation,
-    HistoryObservationKind, MagicEventKind, MagicState, ObjectRole, PerformedKeywordAction,
-    PhaseKind, PlayerTally, StepKind, TurnId, TypedValue, ZoneChangeBatch, ZoneKind,
-    ZoneMoveReason, ZoneTransition,
+    HistoryObservationKind, MagicEventKind, MagicState, ManaKind, ObjectRole,
+    PerformedKeywordAction, PhaseKind, PlayerTally, StepKind, TurnId, TypedValue, ZoneChangeBatch,
+    ZoneKind, ZoneMoveReason, ZoneTransition,
 };
 
 type Observations = super::turn_history::GameObservations;
@@ -26,6 +26,15 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
     query.player(player)?;
     let (tally, amounts) = match fact {
         PlayerFact::CommanderCasts => return commander_casts(query, player),
+        PlayerFact::UnspentMana => return unspent(query, player, None),
+        PlayerFact::UnspentWhiteMana => return unspent(query, player, Some(ManaKind::White)),
+        PlayerFact::UnspentBlueMana => return unspent(query, player, Some(ManaKind::Blue)),
+        PlayerFact::UnspentBlackMana => return unspent(query, player, Some(ManaKind::Black)),
+        PlayerFact::UnspentRedMana => return unspent(query, player, Some(ManaKind::Red)),
+        PlayerFact::UnspentGreenMana => return unspent(query, player, Some(ManaKind::Green)),
+        PlayerFact::UnspentColorlessMana => {
+            return unspent(query, player, Some(ManaKind::Colorless));
+        }
         PlayerFact::SpellsCastThisGame => {
             return Some(game_total(query, player, PlayerTally::SpellsCastInGame));
         }
@@ -813,4 +822,15 @@ fn descents(
         count += usize::from(permanent);
     }
     Ok(count)
+}
+
+/// The mana in the pool of the player, all of it or of one type. Work: one
+/// pass over the pool.
+fn unspent(query: RulesQuery<'_>, player: PlayerId, kind: Option<ManaKind>) -> Option<i64> {
+    query
+        .player(player)?
+        .mana
+        .iter()
+        .filter(|unit| kind.is_none_or(|kind| unit.kind == kind))
+        .try_fold(0_i64, |total, unit| total.checked_add(unit.amount.get()))
 }

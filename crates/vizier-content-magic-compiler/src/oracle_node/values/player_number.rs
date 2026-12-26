@@ -38,9 +38,11 @@ pub(super) fn lower(
         N::DungeonsCompleted => Read::Fact(PlayerFact::CompletedDungeons),
         N::Energy => Read::Counters(CounterKind::Energy),
         N::Permanents(filter) => return permanents(lowering, scope, player, filter),
-        N::UnspentMana | N::UnspentManaOf(_) => {
-            return refuse(lowering, expr, "unspent mana of a player");
-        }
+        N::UnspentMana => Read::Fact(PlayerFact::UnspentMana),
+        N::UnspentManaOf(color) => match unspent(color) {
+            Some(fact) => Read::Fact(fact),
+            None => return refuse(lowering, expr, "unspent mana of a chosen color"),
+        },
         N::ChosenNumber => return refuse(lowering, expr, "number that a player chose"),
         N::TurnsBegun => Read::Fact(PlayerFact::TurnsBegun),
         N::AttractionsVisitedThisTurn => {
@@ -89,6 +91,18 @@ pub(super) fn lower(
     };
     scope.emitter.require(Capability::StateQuery);
     Ok(super::query_int(scope, kind, input))
+}
+
+fn unspent(color: &ir::ManaColor) -> Option<PlayerFact> {
+    Some(match color {
+        ir::ManaColor::White => PlayerFact::UnspentWhiteMana,
+        ir::ManaColor::Blue => PlayerFact::UnspentBlueMana,
+        ir::ManaColor::Black => PlayerFact::UnspentBlackMana,
+        ir::ManaColor::Red => PlayerFact::UnspentRedMana,
+        ir::ManaColor::Green => PlayerFact::UnspentGreenMana,
+        ir::ManaColor::Colorless => PlayerFact::UnspentColorlessMana,
+        ir::ManaColor::Chosen => return None,
+    })
 }
 
 fn refuse(lowering: &mut Lowering, expr: &ir::Expr, gap: &'static str) -> Lowered<Register> {

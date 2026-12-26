@@ -185,6 +185,7 @@ fn a_player_number_is_one_query_or_fact() {
         ),
         (ir::PlayerNumber::Energy, QueryKind::ObjectCounterCount),
         (ir::PlayerNumber::TurnsBegun, QueryKind::PlayerFact),
+        (ir::PlayerNumber::UnspentMana, QueryKind::PlayerFact),
     ] {
         let operations = player_number(number).expect("lowers");
         position(
@@ -192,12 +193,7 @@ fn a_player_number_is_one_query_or_fact() {
             |operation| matches!(operation, Operation::Query { kind, .. } if *kind == expected),
         );
     }
-    for number in [
-        ir::PlayerNumber::UnspentMana,
-        ir::PlayerNumber::StartingDeckSize,
-    ] {
-        assert_eq!(player_number(number), None);
-    }
+    assert_eq!(player_number(ir::PlayerNumber::StartingDeckSize), None);
 }
 
 #[test]

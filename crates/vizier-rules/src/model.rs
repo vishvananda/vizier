@@ -714,6 +714,14 @@ tagged_kinds! {
         /// Times a creature or planeswalker this player controlled was
         /// dealt excess damage this turn (rule 120.10).
         ExcessDamagedPermanents = 139,
+        /// The mana in this player's pool now (rule 106.4).
+        UnspentMana = 146,
+        UnspentWhiteMana = 140,
+        UnspentBlueMana = 141,
+        UnspentBlackMana = 142,
+        UnspentRedMana = 143,
+        UnspentGreenMana = 144,
+        UnspentColorlessMana = 145,
     }
 }
 
