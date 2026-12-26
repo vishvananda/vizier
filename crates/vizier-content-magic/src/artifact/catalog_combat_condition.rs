@@ -70,6 +70,11 @@ pub(super) fn permits(
             return creature == Some(*kind)
                 && condition.predicate == PermanentSetPredicate::default();
         }
+        // The turn of the Aura's controller, which no combat rule changes.
+        let by_turn = PermanentSetPredicate {
+            source_controller_turn: condition.predicate.source_controller_turn,
+            ..PermanentSetPredicate::default()
+        };
         return creature_only
             && match (operation, &condition.quantifier) {
                 (
@@ -81,11 +86,19 @@ pub(super) fn permits(
                     StaticOperation::CantBeBlockedByBlockerPowerAtLeast {
                         minimum_power: i64::MIN,
                     },
+                    PermanentSetQuantifier::AttachedObjectHasColor(_),
+                ) => condition.predicate == PermanentSetPredicate::default(),
+                (
+                    StaticOperation::CantBeBlockedByBlockerPowerAtLeast {
+                        minimum_power: i64::MIN,
+                    },
                     PermanentSetQuantifier::AnyPermanent,
                 ) => {
                     condition.predicate.controller
                         == Some(crate::PermanentSetController::SourceController)
                         && !condition.predicate.required_subtypes.is_empty()
+                        || condition.predicate.source_controller_turn.is_some()
+                            && condition.predicate == by_turn
                 }
                 _ => false,
             };

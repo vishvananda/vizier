@@ -487,3 +487,15 @@ fn each_mode_of_an_activated_ability_reads_the_announced_x() {
         "{X}, {T}: Choose one \u{2014}\n\u{2022} Prevent the next X damage that would be dealt to target creature this turn. Spend only white mana on X.\n\u{2022} You gain X life. Spend only white mana on X.",
     );
 }
+
+#[test]
+fn an_attached_creature_is_unblockable_under_a_condition() {
+    lowers(
+        "Enchantment \u{2014} Aura",
+        "Enchant creature\nAs long as enchanted creature is blue, it gets +1/+1 and can't be blocked.",
+    );
+    lowers(
+        "Legendary Artifact \u{2014} Equipment",
+        "During your turn, equipped creature has hexproof and can't be blocked.\nEquip {4} ({4}: Attach to target creature you control. Equip only as a sorcery.)",
+    );
+}

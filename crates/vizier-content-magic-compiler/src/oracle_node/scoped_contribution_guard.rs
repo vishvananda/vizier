@@ -238,7 +238,7 @@ pub(super) fn apply(
                     } else if *kind
                         == vizier_rules::RestrictionKind::CantBeBlockedByBlockerPowerAtLeast
                     {
-                        matches!(&condition, EffectCondition::ObjectSetNonEmpty(selector) if !selector.required_subtypes.is_empty() && selector.controller == Some(EffectRecipient::AbilityController))
+                        unblockable_under(&condition, below_every_power(program, inputs))
                     } else {
                         true
                     };
@@ -276,6 +276,22 @@ pub(super) fn apply(
         }
     }
     Ok(())
+}
+
+/// Whether the engine can ask this condition beside "can't be blocked by
+/// power N or greater" on an attached creature. A color and the turn hold
+/// only the plain "can't be blocked": `every` says that N is below each power.
+fn unblockable_under(condition: &EffectCondition, every: bool) -> bool {
+    matches!(condition, EffectCondition::Program(_))
+        || every
+            && matches!(
+                condition,
+                EffectCondition::AttachedObjectHasColor(_)
+                    | EffectCondition::SourceControllerIsActivePlayer
+            )
+        || matches!(condition, EffectCondition::ObjectSetNonEmpty(selector)
+            if !selector.required_subtypes.is_empty()
+                && selector.controller == Some(EffectRecipient::AbilityController))
 }
 
 /// Whether the one operand of a power threshold is the smallest number. One

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.rules53.steel_not_blue_blockable";
+case = "An enchanted creature that is not blue can be blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["509.1b", "613.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "90d2e092-6eb8-4d13-bdad-19e7325a8b36" as $steel { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $steel targeting $a;
+  A attack [$a] at B hold;
+  B block [$bb -> $a];
+}
