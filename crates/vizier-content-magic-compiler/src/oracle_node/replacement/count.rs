@@ -49,6 +49,13 @@ pub(super) fn lower(
     {
         return energy(lowering, recipients, body);
     }
+    if let ir::ReplacementEvent::Player {
+        event: ir::ReplacedPlayerEvent::Scry,
+        players: recipients,
+    } = event
+    {
+        return scried(lowering, recipients, body);
+    }
     let change = match body.instructions.as_slice() {
         [instruction] => modification(instruction),
         _ => None,
@@ -88,6 +95,53 @@ fn milled(
     };
     let rule = CountRule {
         event: CountEvent::Mill,
+        change,
+        effect_only: false,
+        by: CountPlayers::Any,
+        players: Some(players(lowering, Some(recipients))?),
+        permanents: false,
+        counter: None,
+    };
+    Ok(program(Stated {
+        rule,
+        scope: Scope::default(),
+        predicate: None,
+        inputs: Vec::new(),
+        tokens: Vec::new(),
+        number: None,
+    }))
+}
+
+/// "Scry that many cards plus one instead" (rules 614.1a and 701.22a). The
+/// body cancels the scry and then scries the changed number.
+fn scried(
+    lowering: &mut Lowering,
+    recipients: &ir::PlayerSet,
+    body: &ir::Program,
+) -> Lowered<NodeAbility> {
+    let change = if let [cancel, ir::Instruction::Effect { operation, .. }] =
+        body.instructions.as_slice()
+        && matches!(modification(cancel), Some(ir::EventChange::Cancel))
+        && let ir::Operation::Scry {
+            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            amount,
+        } = operation
+        && matches!(
+            recipients,
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+        )
+        && let Some(change @ CountChange::Plus(_)) = amount_change(amount)
+    {
+        change
+    } else {
+        return Err(lowering.refuse(
+            "Program",
+            body,
+            NodeCapability::Engine("no scry replacement but an added number"),
+        ));
+    };
+    let rule = CountRule {
+        event: CountEvent::Scry,
         change,
         effect_only: false,
         by: CountPlayers::Any,

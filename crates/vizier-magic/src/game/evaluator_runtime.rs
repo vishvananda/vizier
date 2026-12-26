@@ -871,6 +871,11 @@ pub(in crate::game) trait RuntimeQueries {
     fn milled_number(&self, _player: PlayerId, _count: i64) -> Option<i64> {
         None
     }
+    /// The number that `player` looks at when a scry of `count` cards would
+    /// happen.
+    fn scried_number(&self, _player: PlayerId, _count: i64) -> Option<i64> {
+        None
+    }
     fn ability_resolutions_this_turn(&self) -> Option<i64> {
         None
     }
