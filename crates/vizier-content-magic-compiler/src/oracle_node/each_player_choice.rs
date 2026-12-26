@@ -119,13 +119,14 @@ pub(super) fn lower_ordered(
     let ir::Instruction::ForEachPlayer {
         players: domain,
         binding,
-        starting_with: Some(ir::PlayerRef::AbilityController),
+        starting_with: Some(first),
         in_chosen_direction: false,
         body,
     } = instruction
     else {
         return None;
     };
+    let start = start_of(first)?;
     let [visit] = body.instructions.as_slice() else {
         return None;
     };
@@ -155,21 +156,59 @@ pub(super) fn lower_ordered(
         return None;
     };
     let own = matches!(player, ir::PlayerRef::Bound(id) if id.0 == binding.0);
-    if !(own || matches!(player, ir::PlayerRef::AbilityController)) || !constraints.is_empty() {
+    if !(own || matches!(player, ir::PlayerRef::AbilityController)) {
         return None;
     }
     let (minimum, maximum) = bounds(count, may)?;
+    // "A different card" leaves out what an earlier visit chose. "An
+    // artifact, a creature, and a land" is one choice for each kind.
+    let unchosen = matches!(constraints.as_slice(), [ir::SelectionConstraint::Unpicked]);
+    let kinds: &[ir::ObjectFilter] = if constraints.is_empty() || unchosen {
+        &[]
+    } else if let [ir::SelectionConstraint::OneForEach(each)] = constraints.as_slice()
+        && !each.is_empty()
+        && each.len() == usize::from(maximum)
+    {
+        each
+    } else {
+        return None;
+    };
     let pick = Pick {
         result: result.0,
         objects: Cow::Borrowed(objects),
         may: minimum == 0,
-        maximum,
+        maximum: if kinds.is_empty() { maximum } else { 1 },
         own,
-        from_controller: true,
+        start: Some(start),
+        unchosen,
+        kinds,
         reveal: None,
         after: &[],
     };
     Some(lower_picks(lowering, scope, domain, binding.0, &pick))
+}
+
+/// Who the visits of a loop start with, when the loop states it.
+#[derive(Clone, Copy)]
+enum Start {
+    Controller,
+    /// The player after the controller in turn order, who is to the left
+    /// (rule 103.1).
+    AfterController,
+}
+
+fn start_of(first: &ir::PlayerRef) -> Option<Start> {
+    if matches!(first, ir::PlayerRef::AbilityController) {
+        return Some(Start::Controller);
+    }
+    let ir::PlayerRef::Seat {
+        of,
+        side: ir::SeatSide::Next,
+    } = first
+    else {
+        return None;
+    };
+    matches!(of.as_ref(), ir::PlayerRef::AbilityController).then_some(Start::AfterController)
 }
 
 /// The body of a loop in which each visit chooses objects for one player.
@@ -181,8 +220,13 @@ struct Pick<'a> {
     maximum: u16,
     /// The visited player chooses, not the controller.
     own: bool,
-    /// The visits start with the controller.
-    from_controller: bool,
+    /// Who the visits start with. Without it they are in turn order from the
+    /// active player.
+    start: Option<Start>,
+    /// Each choice leaves out what an earlier one took.
+    unchosen: bool,
+    /// One choice for each of these kinds; empty is one choice of any.
+    kinds: &'a [ir::ObjectFilter],
     /// Each player first reveals their hand.
     reveal: Option<&'a ir::Instruction>,
     /// The instructions on the chosen objects of all players.
@@ -243,7 +287,9 @@ fn controller_pick(binding: u32, body: &ir::Program) -> Option<Pick<'_>> {
         may: minimum == 0,
         maximum: 1,
         own: false,
-        from_controller: false,
+        start: None,
+        unchosen: false,
+        kinds: &[],
         reveal,
         after,
     })
@@ -362,8 +408,11 @@ fn lower_picks(
             },
         )?;
     }
-    let order = pick.from_controller.then(|| {
-        let first = scope.controller();
+    let order = pick.start.map(|start| {
+        let mut first = scope.controller();
+        if let Start::AfterController = start {
+            first = players::seated(scope, first, true);
+        }
         let order = scope.emitter.register(ValueType::PlayerSet);
         scope.emitter.require(Capability::CandidateSelection);
         scope.emitter.push(Operation::Select {
@@ -387,7 +436,12 @@ fn lower_picks(
             chosen
         },
     )?;
-    let chosen = receipt::load(scope, set, ValueType::ObjectSet);
+    let mut chosen = receipt::load(scope, set, ValueType::ObjectSet);
+    // One object can be the choice of several kinds or players, and the
+    // instructions act on it once.
+    if pick.start.is_some() && !pick.unchosen {
+        chosen = once_each(scope, chosen);
+    }
     scope
         .selections
         .insert(pick.result, (chosen, MAXIMUM_BOUNDED_ITEMS));
@@ -405,34 +459,82 @@ fn pick_one(
     pick: &Pick<'_>,
     (chooser, set): (Register, u16),
 ) -> Lowered<()> {
+    let mut printed = Cow::Borrowed(pick.objects.as_ref());
+    if pick.unchosen {
+        let taken = receipt::load(scope, set, ValueType::ObjectSet);
+        scope
+            .selections
+            .insert(pick.result, (taken, MAXIMUM_BOUNDED_ITEMS));
+        let taken = ir::ObjectSet::Selected(ir::ResultId(pick.result));
+        printed = Cow::Owned(ir::ObjectSet::Matching {
+            objects: Box::new(printed.into_owned()),
+            filter: ir::ObjectFilter::Not(Box::new(ir::ObjectFilter::InSet(Box::new(taken)))),
+        });
+    }
+    let mut choose = |scope: &mut Scope, printed: &ir::ObjectSet| {
+        let candidates = pickable(lowering, scope, printed)?;
+        let chosen = super::choose::select(scope, chooser, candidates, pick.maximum, !pick.may);
+        scope.emitter.push(Operation::Capture {
+            capture_tag: set,
+            value: chosen,
+        });
+        Ok(())
+    };
+    if pick.kinds.is_empty() {
+        return choose(scope, &printed);
+    }
+    for kind in pick.kinds {
+        let of_kind = ir::ObjectSet::Matching {
+            objects: Box::new(printed.as_ref().clone()),
+            filter: kind.clone(),
+        };
+        choose(scope, &of_kind)?;
+    }
+    Ok(())
+}
+
+/// The candidates of one choice.
+fn pickable(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    printed: &ir::ObjectSet,
+) -> Lowered<Register> {
     let candidates = lowering.field("objects", |lowering| {
         // The cards of one graveyard take the owner test of the zone selector
         // (rule 404.1).
-        if let Some(cards) = card_choice::domain(&pick.objects)
+        if let Some(cards) = card_choice::domain(printed)
             && card_choice::hand(cards).is_some()
         {
             return card_choice::candidates(lowering, scope, cards)
                 .map(|cards| objects::Objects::Set(cards, MAXIMUM_BOUNDED_ITEMS));
         }
-        if let Some((players, filter)) = super::object_domain::graveyard(&pick.objects) {
+        if let Some((players, filter)) = super::object_domain::graveyard(printed) {
             return super::objects::graveyard_cards(lowering, scope, players, filter)
                 .map(|cards| objects::Objects::Set(cards, MAXIMUM_BOUNDED_ITEMS));
         }
-        objects::lower_objects(lowering, scope, &pick.objects)
+        objects::lower_objects(lowering, scope, printed)
     })?;
     let objects::Objects::Set(candidates, _) = candidates else {
         return Err(lowering.refuse(
             "ObjectSet",
-            &*pick.objects,
+            printed,
             NodeCapability::Engine("a choice among objects that are no set"),
         ));
     };
-    let chosen = super::choose::select(scope, chooser, candidates, pick.maximum, !pick.may);
-    scope.emitter.push(Operation::Capture {
-        capture_tag: set,
-        value: chosen,
+    Ok(candidates)
+}
+
+/// The set with each object once.
+fn once_each(scope: &mut Scope, set: Register) -> Register {
+    let out = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::Select {
+        out,
+        selector: SelectorKind::ObjectSetUnion,
+        inputs: vec![set, set],
+        maximum: MAXIMUM_BOUNDED_ITEMS,
     });
-    Ok(())
+    out
 }
 
 /// The players of a set that the joint choice can ask.

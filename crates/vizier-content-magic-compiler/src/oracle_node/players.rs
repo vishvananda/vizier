@@ -687,7 +687,7 @@ fn owner_of(
 }
 
 /// The player next to `of` in seat order: turn order goes to the left.
-fn seated(scope: &mut Scope, of: Register, left: bool) -> Register {
+pub(super) fn seated(scope: &mut Scope, of: Register, left: bool) -> Register {
     let seats = scope.emitter.constant(if left { 1 } else { -1 });
     let player = scope.emitter.register(ValueType::Player);
     scope.emitter.require(Capability::StateQuery);
