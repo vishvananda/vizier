@@ -95,6 +95,13 @@ pub(crate) fn hash_target_spec_predicate(
                         hash.tag(*listed);
                     }
                 }
+                vizier_content_magic::TargetRelation::AtMostTargets {
+                    target_group,
+                    number,
+                } => {
+                    hash.u32(u32::from(*target_group));
+                    hash.tag(number.tag());
+                }
                 vizier_content_magic::TargetRelation::ExactCount(input) => {
                     hash_inputs(hash, std::slice::from_ref(input));
                 }

@@ -1364,6 +1364,7 @@ impl AbilityTargetQueries<'_> {
                     && self.of_chosen_player(group, target)
                     && self.shares_chosen_type(group, target)
                     && self.attached_to_chosen(group, target)
+                    && self.at_most_chosen(group, target)
                     && crate::game::opponent_target_groups::legal(self.query, target_spec, target)
             })
     }
@@ -1468,6 +1469,41 @@ impl AbilityTargetQueries<'_> {
         })
     }
 
+    /// "With equal or lesser mana value", read for one target with the
+    /// numbers of this moment (rule 608.2b). A chosen permanent that left has
+    /// no number to compare, and then the target keeps the answer of the
+    /// announcement.
+    fn at_most_chosen(
+        &self,
+        definition: &TargetGroupDefinition,
+        target: &crate::state::TargetRef,
+    ) -> bool {
+        relations::stated(&definition.predicate).all(|relation| {
+            let vizier_content_magic::TargetRelation::AtMostTargets {
+                target_group,
+                number,
+            } = relation
+            else {
+                return true;
+            };
+            let value = |target: &crate::state::TargetRef| {
+                let crate::state::TargetRef::Object(object) = target else {
+                    return None;
+                };
+                self.query
+                    .target_number(&crate::state::ObjectReference::Live(*object), *number)
+            };
+            let bound = self
+                .choices
+                .target_groups
+                .iter()
+                .filter(|group| group.restriction.0 == u32::from(*target_group))
+                .flat_map(|group| &group.targets)
+                .find_map(value);
+            bound.is_none_or(|bound| value(target).is_some_and(|value| value <= bound))
+        })
+    }
+
     /// CR 608.2b: whether the targets of a group that are still legal hold
     /// what the group states about them together. When they do not, none of
     /// them is a legal target.
@@ -1488,6 +1524,7 @@ impl AbilityTargetQueries<'_> {
                         | vizier_content_magic::TargetRelation::ControlledByTargetPlayer { .. }
                         | vizier_content_magic::TargetRelation::SharesTypeWithTargets { .. }
                         | vizier_content_magic::TargetRelation::AttachedToTargets { .. }
+                        | vizier_content_magic::TargetRelation::AtMostTargets { .. }
                 )
             })
             .peekable();

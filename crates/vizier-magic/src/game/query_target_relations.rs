@@ -94,6 +94,12 @@ impl RulesQuery<'_> {
             Relation::AttachedToTargets { target_group } => {
                 return self.hosts_of_chosen(u32::from(*target_group), targets);
             }
+            Relation::AtMostTargets {
+                target_group,
+                number,
+            } => {
+                return self.numbers_of_chosen(u32::from(*target_group), *number, targets);
+            }
             // The offer reads this as its bounds.
             Relation::ExactCount(_) => TargetGroupRule::TotalAtMost(i64::MAX),
             Relation::OtherThanTargets { target_group } => {
@@ -168,6 +174,50 @@ impl RulesQuery<'_> {
                 .into_iter()
                 .map(|(target, value)| (target, value.into_iter().collect()))
                 .collect(),
+        }
+    }
+
+    /// The number of each permanent that the earlier group can choose and of
+    /// each of `targets`.
+    fn numbers_of_chosen(
+        &self,
+        group: u32,
+        number: TargetTotal,
+        targets: &[Target],
+    ) -> TargetGroupRelation<Target> {
+        let battlefield = self.location(crate::state::ZoneKind::Battlefield, None);
+        let members = self
+            .objects_in(battlefield)
+            .iter()
+            .copied()
+            .map(Target::Object)
+            .chain(targets.iter().copied())
+            .map(|target| {
+                let value = match target {
+                    Target::Player(_) => None,
+                    Target::Object(object) => {
+                        self.target_number(&ObjectReference::Live(object), number)
+                    }
+                };
+                (target, value.into_iter().collect())
+            })
+            .collect::<BTreeMap<_, Vec<_>>>();
+        TargetGroupRelation {
+            rule: TargetGroupRule::AtMostChosenOf(group),
+            members: members.into_iter().collect(),
+        }
+    }
+
+    /// The power, toughness or mana value of an object.
+    pub(in crate::game) fn target_number(
+        &self,
+        object: &ObjectReference,
+        number: TargetTotal,
+    ) -> Option<i64> {
+        match number {
+            TargetTotal::Power => self.object_power(object),
+            TargetTotal::Toughness => self.object_toughness(object),
+            TargetTotal::ManaValue => self.object_mana_value(object),
         }
     }
 
@@ -334,18 +384,14 @@ impl RulesQuery<'_> {
                 .collect(),
             Relation::DifferentManaValues => self.object_mana_value(object).into_iter().collect(),
             Relation::DifferentPowers => self.object_power(object).into_iter().collect(),
-            Relation::TotalAtMost { property, .. } => vec![
-                match property {
-                    TargetTotal::Power => self.object_power(object),
-                    TargetTotal::Toughness => self.object_toughness(object),
-                    TargetTotal::ManaValue => self.object_mana_value(object),
-                }
-                .unwrap_or(0),
-            ],
+            Relation::TotalAtMost { property, .. } => {
+                vec![self.target_number(object, *property).unwrap_or(0)]
+            }
             Relation::OtherThanTargets { .. }
             | Relation::ControlledByTargetPlayer { .. }
             | Relation::SharesTypeWithTargets { .. }
             | Relation::AttachedToTargets { .. }
+            | Relation::AtMostTargets { .. }
             | Relation::ExactCount(_) => Vec::new(),
         }
     }
@@ -381,10 +427,7 @@ pub(in crate::game) fn restrict(offer: &mut PendingTargetGroup) {
     let mut possible = true;
     for relation in &mut offer.relations {
         // These members also name what another group can choose.
-        if matches!(
-            relation.rule,
-            TargetGroupRule::OtherThanGroup(_) | TargetGroupRule::ControlledByChosenOf(_)
-        ) {
+        if relation.rule.named_group().is_some() {
             continue;
         }
         relation

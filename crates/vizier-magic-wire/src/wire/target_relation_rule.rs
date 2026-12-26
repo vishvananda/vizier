@@ -16,6 +16,7 @@ pub(super) fn encode(rule: TargetGroupRule) -> (i32, i64, u32) {
         TargetGroupRule::ControlledByChosenOf(other) => {
             (TargetRelationRule::ControlledByChosenOf, 0, other)
         }
+        TargetGroupRule::AtMostChosenOf(other) => (TargetRelationRule::AtMostChosenOf, 0, other),
     };
     (rule.into(), limit, other)
 }
@@ -39,6 +40,7 @@ pub(super) fn decode(rule: i32, limit: i64, other: u32) -> Result<TargetGroupRul
         TargetRelationRule::ControlledByChosenOf => {
             (TargetGroupRule::ControlledByChosenOf(other), false, true)
         }
+        TargetRelationRule::AtMostChosenOf => (TargetGroupRule::AtMostChosenOf(other), false, true),
     };
     if (!reads_limit && limit != 0) || (!reads_other && other != 0) {
         return Err(unknown());
