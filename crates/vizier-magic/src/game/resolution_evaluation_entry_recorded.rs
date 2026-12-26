@@ -365,7 +365,8 @@ fn replay_selection(
         .and_then(|card| view.owner(*card))
         .ok_or(EngineFault::InvalidInFlightCursor)?;
     let mut evaluation = super::request_prefix::rebuild_library_choice(view, object, chooser, &[])?;
-    // A choice among looked-at cards: the program goes on to the entry.
+    // A choice among looked-at cards, or a search that binds its cards: the
+    // program goes on to the entry.
     if matches!(
         evaluation.requests.front(),
         Some(EvaluationRequest::ObjectSelection(_))
