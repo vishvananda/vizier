@@ -13,6 +13,8 @@ use crate::state::{PlayerObjectAnswer, PlayersObjectSelectionInstruction};
 pub(super) fn encode(
     value: &PlayersObjectSelectionInstruction,
 ) -> private::EvaluationPlayersObjectSelection {
+    let (set_test, set_bound, set_groups) =
+        super::object_selection::encode_test(value.test.as_ref());
     private::EvaluationPlayersObjectSelection {
         player: Some(encode_player(value.player)),
         choosers: u32::try_from(value.choosers.operand()).expect("known choosers"),
@@ -47,6 +49,9 @@ pub(super) fn encode(
                 objects: description.iter().copied().map(encode_object_id).collect(),
             })
             .collect(),
+        set_test,
+        set_bound,
+        set_groups,
     }
 }
 
@@ -103,6 +108,11 @@ pub(super) fn decode(
         hands: value.hands,
         answers,
         descriptions,
+        test: super::object_selection::decode_test(
+            value.set_test,
+            value.set_bound,
+            value.set_groups,
+        )?,
     })
 }
 

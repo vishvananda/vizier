@@ -1,14 +1,23 @@
 //! The players of a set each choose objects of theirs for one later
 //! instruction (rules 101.4 and 608.2e). The action changes no state.
+use std::collections::BTreeMap;
+
 use crate::{
     ActionContract, ActionSuspension, ActionVisibility, Capability, CaptureKind, CaptureSpec,
-    ProgramKind, SELECTED_OBJECTS_CAPTURE, ValueType,
+    ProgramKind, Register, SELECTED_OBJECTS_CAPTURE, ValueType,
 };
 
 /// The candidates of the choosing players that no answer named.
 pub const UNSELECTED_OBJECTS_CAPTURE: u16 = 65_516;
 /// The most descriptions that one choice is matched against.
 pub const MAXIMUM_DESCRIPTIONS: usize = 32;
+
+/// Added to the [`ChoosingPlayers`] operand when the whole answer of each
+/// player must meet a condition (rule 608.2d). The further operands are then
+/// the code of a [`crate::SelectionSetTest`], its number bound and its groups,
+/// in place of the descriptions. A player chooses any number of objects that
+/// meet it; the minimum, maximum and hands operands are not read.
+pub const TESTED_CHOICE: i64 = 8;
 
 /// The players who choose, relative to the player operand.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -56,6 +65,27 @@ impl ChoosingPlayers {
             4 => Some(Self::Arranger),
             _ => None,
         }
+    }
+}
+
+/// The further operands are all descriptions, or with [`TESTED_CHOICE`] the
+/// code and the number bound of a test and then its groups.
+pub(crate) fn agree(inputs: &[Register], constants: &BTreeMap<u16, i64>) -> bool {
+    let Some((required, tail)) = inputs.split_at_checked(6) else {
+        return false;
+    };
+    let tested = constants
+        .get(&required[1].index)
+        .is_some_and(|relation| *relation >= TESTED_CHOICE);
+    let sets = |rest: &[Register]| {
+        rest.iter()
+            .all(|input| input.value_type == ValueType::ObjectSet)
+    };
+    match tail {
+        [code, bound, groups @ ..] if tested => {
+            code.value_type == ValueType::Int && bound.value_type == ValueType::Int && sets(groups)
+        }
+        rest => !tested && sets(rest),
     }
 }
 

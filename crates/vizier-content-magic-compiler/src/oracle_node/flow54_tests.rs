@@ -71,3 +71,15 @@ fn each_of_two_players_gains_the_other_players_creatures() {
     let text = "You and target opponent each gain control of all creatures the other controls until end of turn. Untap those creatures. Those creatures gain haste until end of turn.";
     compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
 }
+
+/// Each player's whole answer is tested: a greatest total power, or one
+/// creature for each role of a party (CR 608.2d and 700.8d).
+#[test]
+fn each_player_chooses_a_set_under_a_condition() {
+    for text in [
+        "Each player chooses any number of creatures they control with total power 4 or less, then sacrifices all other creatures they control.",
+        "Each player chooses a party from among creatures they control, then sacrifices the rest.",
+    ] {
+        compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+}

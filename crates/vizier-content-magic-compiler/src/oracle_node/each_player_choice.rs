@@ -19,12 +19,14 @@ use std::borrow::Cow;
 use vizier_rules::{
     ActionKind, Capability, CaptureKind, CaptureSpec, ChoosingPlayers, GATHERED_OBJECTS_CAPTURE,
     IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Operation, ProposalKind, RegionKind, Register,
-    SELECTED_OBJECTS_CAPTURE, SelectorKind, UNSELECTED_OBJECTS_CAPTURE, ValueType,
+    SELECTED_OBJECTS_CAPTURE, SelectorKind, TESTED_CHOICE, UNSELECTED_OBJECTS_CAPTURE, ValueType,
 };
 
 use super::bindings::{JointChoice, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
-use super::{card_choice, filter, movement, objects, operation, players, receipt};
+use super::{
+    card_choice, each_player_tested, filter, movement, objects, operation, players, receipt,
+};
 
 /// A loop body that starts with a choice by the loop player.
 struct Choice<'a> {
@@ -688,14 +690,20 @@ fn lower_choice(
     if let Some(kinds) = one_of_each(body, binding) {
         return lower_one_of_each(lowering, scope, domain, binding, body, &kinds);
     }
-    if !body.constraints.is_empty() {
+    let condition = each_player_tested::condition(body.count, body.constraints);
+    if condition.is_none() && !body.constraints.is_empty() {
         return Err(lowering.refuse(
             "Operation",
             body.operation,
             NodeCapability::Engine("condition on a choice by each player"),
         ));
     }
-    let Some((minimum, maximum)) = bounds(body.count, body.may) else {
+    // A condition on the whole answer leaves the number open.
+    let number = condition.as_ref().map_or_else(
+        || bounds(body.count, body.may),
+        |_| Some((0, MAXIMUM_BOUNDED_ITEMS)),
+    );
+    let Some((minimum, maximum)) = number else {
         return Err(lowering.refuse(
             "Operation",
             body.operation,
@@ -706,13 +714,28 @@ fn lower_choice(
         candidates(lowering, scope, domain, body.objects, binding)
     })?;
     let player = scope.controller();
-    let (chosen, unchosen) = select_by_players(
+    let (relation, tested) = match &condition {
+        Some(condition) if !candidates.hands => (
+            choosers.operand() + TESTED_CHOICE,
+            each_player_tested::operands(lowering, scope, condition)?,
+        ),
+        Some(_) => {
+            return Err(lowering.refuse(
+                "Operation",
+                body.operation,
+                NodeCapability::Engine("condition on a choice of cards by each player"),
+            ));
+        }
+        None => (choosers.operand(), Vec::new()),
+    };
+    let bounds = (Bound::Fixed(minimum), Bound::Fixed(maximum));
+    let (chosen, unchosen) = emit_choice(
         scope,
         player,
-        choosers,
+        (relation, tested),
         candidates.objects,
         candidates.hands,
-        (minimum, maximum),
+        bounds,
     );
     scope
         .selections
@@ -1527,14 +1550,37 @@ pub(super) fn select_by_players_bounded(
     hands: bool,
     (minimum, maximum): (Bound, Bound),
 ) -> (Register, Register) {
-    let relation = scope.emitter.constant(choosers.operand());
+    let relation = (choosers.operand(), Vec::new());
+    emit_choice(
+        scope,
+        player,
+        relation,
+        candidates,
+        hands,
+        (minimum, maximum),
+    )
+}
+
+/// The action and its two captured sets. `tested` holds the operands of a
+/// condition on each answer.
+fn emit_choice(
+    scope: &mut Scope,
+    player: Register,
+    (relation, tested): (i64, Vec<Register>),
+    candidates: Register,
+    hands: bool,
+    (minimum, maximum): (Bound, Bound),
+) -> (Register, Register) {
+    let relation = scope.emitter.constant(relation);
     let minimum = minimum.operand(scope);
     let maximum = maximum.operand(scope);
     let hands = scope.emitter.constant(i64::from(hands));
+    let mut inputs = vec![player, relation, candidates, minimum, maximum, hands];
+    inputs.extend(tested);
     operation::apply(
         scope,
         ActionKind::PlayersObjectSelection,
-        vec![player, relation, candidates, minimum, maximum, hands],
+        inputs,
         MAXIMUM_BOUNDED_ITEMS,
     );
     let [chosen, unchosen] =

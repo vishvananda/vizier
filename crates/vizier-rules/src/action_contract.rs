@@ -178,8 +178,9 @@ impl ProgramAction for ActionKind {
             // The required count, then a test of the whole answer: its code,
             // a number bound and the groups.
             Self::ObjectSelection => &[ValueType::Bool, ValueType::Int, ValueType::ObjectSet],
-            // The descriptions that the objects of one answer stand for.
-            Self::PlayersObjectSelection => &[ValueType::ObjectSet],
+            // The descriptions that the objects of one answer stand for, or
+            // a test of each answer: its code, a number bound and its groups.
+            Self::PlayersObjectSelection => &[ValueType::ObjectSet, ValueType::Int],
             Self::ConditionalEntry => &[ValueType::ObjectSet, ValueType::Int],
             // The call of each coin, true for heads.
             Self::FlipCalledCoins => &[ValueType::Bool],
@@ -197,8 +198,15 @@ impl ProgramAction for ActionKind {
     }
 
     fn operands_agree(self, inputs: &[Register], constants: &BTreeMap<u16, i64>) -> bool {
-        self != Self::BindLibrarySelection
-            || crate::library_selection_operands::agree(inputs, constants)
+        match self {
+            Self::BindLibrarySelection => {
+                crate::library_selection_operands::agree(inputs, constants)
+            }
+            Self::PlayersObjectSelection => {
+                crate::players_selection_contract::agree(inputs, constants)
+            }
+            _ => true,
+        }
     }
     fn alternate_inputs(self, kind: ProgramKind) -> &'static [ValueType] {
         match self {

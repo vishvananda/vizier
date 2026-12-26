@@ -322,6 +322,7 @@ mod difference_tests;
 #[cfg(test)]
 mod digital_tests;
 mod each_player_choice;
+mod each_player_tested;
 #[cfg(test)]
 mod each_player_tests;
 mod empower;

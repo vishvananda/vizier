@@ -1142,6 +1142,11 @@ message EvaluationPlayersObjectSelection {
   repeated Answer answers = 6;
   bool hands = 7;
   repeated EvaluationObjectGroup descriptions = 8;
+  // The condition that the whole answer of one player meets, stored as in
+  // EvaluationObjectSelection. Zero is no condition.
+  uint32 set_test = 150;
+  int64 set_bound = 151;
+  repeated EvaluationObjectGroup set_groups = 152;
 }
 
 message EvaluationSimultaneousSacrifice {

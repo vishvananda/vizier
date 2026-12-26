@@ -8,6 +8,7 @@ use vizier_protocol::vizier::mtg::private::v2 as private;
 use vizier_rules::SelectionSetTest;
 
 pub(super) fn encode(request: &ObjectSelectionInstruction) -> private::evaluation_request::Kind {
+    let (set_test, set_bound, set_groups) = encode_test(request.test.as_ref());
     private::evaluation_request::Kind::ObjectSelection(private::EvaluationObjectSelection {
         player: Some(encode_player(request.player)),
         candidates: request
@@ -26,35 +27,42 @@ pub(super) fn encode(request: &ObjectSelectionInstruction) -> private::evaluatio
             .map(encode_player),
         by_chance: request.by_chance,
         search: request.search,
-        set_test: request.test.as_ref().map_or(0, |test| {
-            u32::try_from(code(test).code().unsigned_abs()).unwrap_or(u32::MAX)
-        }),
-        set_bound: request.test.as_ref().map_or(0, |test| match test {
-            SelectionTest::TotalAtMost { bound, .. } | SelectionTest::AtLeast(bound) => *bound,
-            SelectionTest::DifferentNames
-            | SelectionTest::DifferentControllers
-            | SelectionTest::DifferentOwners
-            | SelectionTest::DifferentNumber(_)
-            | SelectionTest::OneForEach(_) => 0,
-        }),
-        set_groups: request
-            .test
-            .as_ref()
-            .map_or_else(Vec::new, |test| match test {
-                SelectionTest::OneForEach(groups) => groups
-                    .iter()
-                    .map(|group| private::EvaluationObjectGroup {
-                        objects: group.iter().copied().map(encode_object_id).collect(),
-                    })
-                    .collect(),
-                SelectionTest::DifferentNames
-                | SelectionTest::DifferentControllers
-                | SelectionTest::DifferentOwners
-                | SelectionTest::AtLeast(_)
-                | SelectionTest::DifferentNumber(_)
-                | SelectionTest::TotalAtMost { .. } => Vec::new(),
-            }),
+        set_test,
+        set_bound,
+        set_groups,
     })
+}
+
+/// The stored code, number bound and groups of a test. No test is all zero.
+pub(super) fn encode_test(
+    test: Option<&SelectionTest>,
+) -> (u32, i64, Vec<private::EvaluationObjectGroup>) {
+    let number = test.map_or(0, |test| {
+        u32::try_from(code(test).code().unsigned_abs()).unwrap_or(u32::MAX)
+    });
+    let bound = test.map_or(0, |test| match test {
+        SelectionTest::TotalAtMost { bound, .. } | SelectionTest::AtLeast(bound) => *bound,
+        SelectionTest::DifferentNames
+        | SelectionTest::DifferentControllers
+        | SelectionTest::DifferentOwners
+        | SelectionTest::DifferentNumber(_)
+        | SelectionTest::OneForEach(_) => 0,
+    });
+    let groups = test.map_or_else(Vec::new, |test| match test {
+        SelectionTest::OneForEach(groups) => groups
+            .iter()
+            .map(|group| private::EvaluationObjectGroup {
+                objects: group.iter().copied().map(encode_object_id).collect(),
+            })
+            .collect(),
+        SelectionTest::DifferentNames
+        | SelectionTest::DifferentControllers
+        | SelectionTest::DifferentOwners
+        | SelectionTest::AtLeast(_)
+        | SelectionTest::DifferentNumber(_)
+        | SelectionTest::TotalAtMost { .. } => Vec::new(),
+    });
+    (number, bound, groups)
 }
 
 fn code(test: &SelectionTest) -> SelectionSetTest {
@@ -71,7 +79,7 @@ fn code(test: &SelectionTest) -> SelectionSetTest {
 
 /// The test of the stored fields. An unknown code and a field that its test
 /// does not read are refused.
-fn decode_test(
+pub(super) fn decode_test(
     code: u32,
     bound: i64,
     groups: Vec<private::EvaluationObjectGroup>,
