@@ -1,0 +1,50 @@
+compliance = 5;
+id = "foundation.moves53.talents-ignore-the-loyalty-ability-of-an-opponent";
+case = "Rowan's and Elspeth's Talent do nothing when the opponent who controls the planeswalker activates it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "Rowan's Talent", "Elspeth's Talent"];
+covers = ["606.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 3, white: 4, colorless: 6 };
+  card oracle "0af6f3ce-59e8-4797-aa1b-dbdb5288fe3d" as $rowan { owner = A; zone = hand; }
+  card oracle "969b81d2-e95b-4a3f-9548-9394e3a6727e" as $elspeth { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4;
+  }
+}
+
+actions {
+  A cast $rowan targeting $jace;
+  A cast $elspeth targeting $jace;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $jace ability printed 1;
+}

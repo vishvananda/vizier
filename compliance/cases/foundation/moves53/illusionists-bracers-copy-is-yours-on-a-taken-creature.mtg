@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.moves53.illusionists-bracers-copy-is-yours-on-a-taken-creature";
+case = "Illusionist's Bracers copies for their controller when an opponent activates the taken creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "Illusionist's Bracers"];
+covers = ["603.3a", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "1d1d78af-7982-419d-b9be-2bf4c149d97d" as $bracers { owner = A; controller = A; zone = battlefield; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "adf41d29-403d-4936-9689-3148d103e700" as $ray { owner = B; zone = hand; }
+  mana A = { colorless: 3 };
+  mana B = { blue: 1, colorless: 3 };
+}
+
+actions {
+  A activate $bracers ability printed 2 targeting $host;
+  A pass priority;
+  B cast $ray targeting $host;
+  A pass priority;
+  B activate $host ability printed 1 targeting A hold;
+  B pass priority;
+  A pass priority;
+  A choose for $bracers choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
