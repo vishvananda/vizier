@@ -190,3 +190,11 @@ fn a_permission_for_the_one_card_of_an_exiled_remainder_is_one_use() {
          this turn.",
     );
 }
+
+#[test]
+fn a_land_play_reads_a_filter_of_permanent_types() {
+    lowers(
+        "Artifact",
+        "You may play historic lands and cast historic spells from the top of your library.",
+    );
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.perms53.historic_spell_from_top";
+case = "An artifact card on top of your library is a historic spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["116.2a", "305.1", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b1f8eb7b-7e01-4bf8-a557-64e16a6052af" as $skull { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0;
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m0;
+  }
+}
+
+actions {
+  A cast $top;
+}

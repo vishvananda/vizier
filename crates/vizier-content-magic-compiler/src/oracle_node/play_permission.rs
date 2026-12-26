@@ -741,7 +741,20 @@ fn lands_only(predicate: &ObjectPredicate) -> bool {
         ObjectPredicate::All(members) | ObjectPredicate::Any(members) => {
             members.iter().all(lands_only)
         }
-        ObjectPredicate::CardTypes(mask) => *mask == PermanentType::Land.runtime_bit(),
+        // "Historic lands" include artifact lands. A type that no permanent
+        // has names no land.
+        ObjectPredicate::CardTypes(mask) => {
+            let permanent = [
+                PermanentType::Artifact,
+                PermanentType::Creature,
+                PermanentType::Enchantment,
+                PermanentType::Land,
+                PermanentType::Planeswalker,
+            ]
+            .into_iter()
+            .fold(0, |bits, kind| bits | kind.runtime_bit());
+            *mask != 0 && *mask & !permanent == 0
+        }
         ObjectPredicate::Subtype(_) | ObjectPredicate::Supertype(_) => true,
         ObjectPredicate::Not(_)
         | ObjectPredicate::Colors(_)
