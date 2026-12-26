@@ -279,9 +279,13 @@ fn valid_permission(catalog: &DefinitionCatalog, ability: &AbilityDefinition) ->
 fn valid_player_rule(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
     restricts_only(ability)
         && ability.programs.continuous.iter().all(|program| {
-            catalog
-                .program(*program)
-                .is_some_and(crate::is_fixed_player_restriction)
+            catalog.program(*program).is_some_and(|program| {
+                crate::is_fixed_player_restriction(program)
+                    || matches!(
+                        crate::decode_static_restriction(program),
+                        Ok(crate::StaticRestriction::DamageRule(_))
+                    )
+            })
         })
 }
 
