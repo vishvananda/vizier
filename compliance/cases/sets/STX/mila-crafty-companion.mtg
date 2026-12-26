@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.STX.mila-crafty-companion";
+case = "Mila adds loyalty when planeswalkers are attacked and draws when its controller's permanent is targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Mila, Crafty Companion // Lukka, Wayward Bonder"];
+covers = ["603.2c", "601.2c", "122.1e"];
+
+state {
+  turn { number = 4; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = { red: 2 };
+  card oracle "ee524e82-35c4-4cae-b65e-3e147eac2927" as $mila { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  card oracle "07d0b06b-80cb-4518-92c9-84ea87a7e08a" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al4; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl4; }
+}
+
+actions {
+  B cast $s1 targeting $mila hold;
+  B pass priority; A pass priority;
+  A choose for $mila choice 0 = true;
+  B pass priority; A pass priority;
+  B cast $s2 targeting $two hold;
+  B pass priority; A pass priority;
+  A choose for $mila choice 0 = false;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $mine targeting $one;
+  B attack [$g1 -> $one, $g2 -> $one] at A hold;
+  B pass priority; A pass priority;
+  A block [];
+  B pass priority; A pass priority;
+}

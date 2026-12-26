@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.NCC.jolene-the-plunder-queen-sacrifice";
+case = "Five Treasures put five counters on Jolene";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Jolene, the Plunder Queen"];
+covers = ["614.1a", "602.2b", "122.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  card oracle "8215f4a2-7131-426b-ad9c-6427caabd715" as $jolene { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c34c17c7-3827-49a2-be25-67f44fdfe150" as $s1 { owner = A; zone = hand; }
+  card oracle "c34c17c7-3827-49a2-be25-67f44fdfe150" as $s2 { owner = A; zone = hand; }
+  card oracle "c34c17c7-3827-49a2-be25-67f44fdfe150" as $s3 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al3; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl3; }
+}
+
+actions {
+  A cast $s1;
+  A cast $s2;
+  A cast $s3;
+  A activate $jolene ability printed 3 choosing { sacrifice = $created_token_1; sacrifice = $created_token_2; sacrifice = $created_token_3; sacrifice = $created_token_4; sacrifice = $created_token_5; };
+  A pass priority; B pass priority;
+}

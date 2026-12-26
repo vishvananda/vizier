@@ -193,6 +193,10 @@ pub enum AttackGroupDefenders {
     Enchanted,
     /// Each attacked planeswalker of the ability's controller, and no player.
     ControllersPlaneswalkers,
+    /// One group for every attacked opponent of the controller together.
+    OpponentsTogether,
+    /// One group for every attacked planeswalker of the controller together.
+    ControllersPlaneswalkersTogether,
 }
 
 impl AttackGroupDefenders {
@@ -204,6 +208,8 @@ impl AttackGroupDefenders {
             Self::Controller => 2,
             Self::Enchanted => 3,
             Self::ControllersPlaneswalkers => 23,
+            Self::OpponentsTogether => 24,
+            Self::ControllersPlaneswalkersTogether => 25,
         }
     }
 
@@ -215,6 +221,8 @@ impl AttackGroupDefenders {
             2 => Some(Self::Controller),
             3 => Some(Self::Enchanted),
             23 => Some(Self::ControllersPlaneswalkers),
+            24 => Some(Self::OpponentsTogether),
+            25 => Some(Self::ControllersPlaneswalkersTogether),
             _ => None,
         }
     }
