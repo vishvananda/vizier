@@ -1457,6 +1457,8 @@ pub struct Bindings {
     pub(super) card_groups: BTreeSet<u16>,
     /// Target slots that name abilities on the stack.
     pub(super) ability_slots: BTreeSet<u16>,
+    /// The target slots that can be a spell or an ability.
+    pub(super) spell_or_ability_slots: BTreeSet<u16>,
     /// A group proved empty at announcement. Only a set consumer can use it.
     pub empty_creature_group: Option<u16>,
     /// X distinct creatures controlled by the caster, in the only target slot.

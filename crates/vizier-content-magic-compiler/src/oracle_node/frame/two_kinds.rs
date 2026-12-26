@@ -45,6 +45,9 @@ pub(super) fn lower(
     {
         return None;
     }
+    if let Some(joined) = spell_or_ability(lowering, frame, selection) {
+        return Some(joined);
+    }
     if let Some(joined) = permanent_or_player(lowering, frame, selection) {
         return Some(joined);
     }
@@ -57,6 +60,68 @@ pub(super) fn lower(
         })
         .collect::<Option<Vec<_>>>()?;
     Some(join(lowering, frame, selection, &options))
+}
+
+/// "Target spell or ability": one target of any stack object. The body of
+/// the ability option is the one that names both kinds, because what it says
+/// only of an ability does nothing to a spell.
+fn spell_or_ability(
+    lowering: &mut Lowering,
+    frame: Frame,
+    selection: &ir::ModeSelection,
+) -> Option<Lowered<NodeBody>> {
+    let [spell, ability] = selection.options.as_slice() else {
+        return None;
+    };
+    let (first, second) = (slot(&spell.announcement)?, slot(&ability.announcement)?);
+    let on_stack = |target: &ir::TargetSpec, kind: ir::ObjectKind| {
+        matches!(&target.kind, ir::TargetKind::Object(domain)
+            if domain.kind == kind && domain.zones == [ir::EventZone::Stack])
+    };
+    if !on_stack(first, ir::ObjectKind::Spell)
+        || !on_stack(second, ir::ObjectKind::Ability)
+        || format!("{:?}", first.filter) != format!("{:?}", second.filter)
+        || !same_one(&first.count, &second.count)
+        || spell.requires.is_some()
+        || ability.requires.is_some()
+        || !adds_to(&spell.body, &ability.body)
+    {
+        return None;
+    }
+    let mut one = ability.clone();
+    one.announcement.targets[0].kind = ir::TargetKind::Object(ir::ObjectDomain {
+        kind: ir::ObjectKind::Any,
+        zones: vec![ir::EventZone::Stack],
+    });
+    Some(lower_mode(lowering, frame, &one, false))
+}
+
+/// Whether the ability option does what the spell option does, and also
+/// destroys the permanent that a counter of an ability leaves to name. Equal
+/// bodies are refused: the grammar gives them for a text whose last sentence
+/// it does not keep.
+fn adds_to(spell: &ir::Program, ability: &ir::Program) -> bool {
+    let operations = |program: &ir::Program, keep_destroy: bool| {
+        program
+            .instructions
+            .iter()
+            .filter_map(|instruction| {
+                let ir::Instruction::Effect { operation, .. } = instruction else {
+                    return Some(format!("{instruction:?}"));
+                };
+                let of_an_ability = matches!(
+                    operation,
+                    ir::Operation::Destroy {
+                        objects: ir::ObjectSet::One(ir::ObjectRef::Recorded { .. }),
+                        ..
+                    }
+                );
+                (keep_destroy || !of_an_ability).then(|| format!("{operation:?}"))
+            })
+            .collect::<Vec<_>>()
+    };
+    operations(spell, true) == operations(ability, false)
+        && operations(ability, true) != operations(ability, false)
 }
 
 /// "Target permanent or player" and "target creature, planeswalker or
