@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.flow53.skeletonize-prevented-damage-gives-no-skeleton";
+case = "A creature whose damage was prevented was not dealt damage this way";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["603.7c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = { white: 1 };
+  card oracle "2a4cde8f-38e0-439b-9928-95ab23317f70" as $spell { owner = A; zone = hand; }
+  card oracle "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb" as $shock { owner = A; zone = hand; }
+  card oracle "a612f30d-cd55-438b-a7de-8c80509183aa" as $salve { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell hold choosing { target_group 1 = [$other]; };
+  A pass priority;
+  B cast $salve hold choosing { target_group 1 = [$other]; };
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting $other;
+}
