@@ -1,0 +1,38 @@
+compliance = 5;
+id = "flow54.slaughter-the-strong-asks-again-after-a-player-leaves";
+case = "An answer that no longer passes when a player leaves is asked again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Slaughter the Strong", "Night of Souls' Betrayal", "boundary:recipient-root-order"];
+covers = ["800.4a", "101.4", "608.2d"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 6, blue: 6, black: 6, green: 6, colorless: 6 };
+  player C { life = 20; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "916bd025-c44f-49c9-8d76-4b7b2f9a8ba3" as $betrayal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $bgiant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $cgiant { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a3569a0-a55f-40c9-9588-92db35e26567" as $spell { owner = A; zone = hand; }
+  zone C.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $clib { owner = C; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib { owner = B; }
+  }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib { owner = A; }
+  }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = [$giant, $b1, $b2];
+  B concede;
+  A choose for $spell choice 0 = [$b1, $giant];
+  C choose for $spell choice 0 = [$cgiant];
+}
