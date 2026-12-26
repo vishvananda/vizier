@@ -204,3 +204,12 @@ fn this_way_counts_what_an_instruction_took_or_created() {
          with vigilance equal to the difference.",
     );
 }
+
+#[test]
+fn a_reader_names_what_entered_after_a_choice_of_cards() {
+    verified(
+        "You may put an Aura or Equipment card from your hand or graveyard onto the battlefield. \
+         If an Equipment is put onto the battlefield this way, you may attach it to a creature \
+         you control.",
+    );
+}

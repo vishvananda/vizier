@@ -313,6 +313,7 @@ fn span(scope: &Scope, instruction: &Instruction, tag: u16) -> Option<(Operation
         vizier_rules::PERFORMED_HAND_ARRIVALS_CAPTURE,
     ]
     .contains(&tag)
+        || tag == vizier_rules::PERFORMED_ENTRIES_CAPTURE
         || vizier_rules::performed_move_capture(tag);
     let effects = current_effects(scope, instruction);
     for level in scope.emitter.levels() {
@@ -321,8 +322,9 @@ fn span(scope: &Scope, instruction: &Instruction, tag: u16) -> Option<(Operation
         for operation in level {
             let mut inner = Vec::new();
             changes(operation, &mut inner);
-            // A search, a reveal or a shuffle puts no card in a hand or a
-            // library, so the total around them is the one of the move.
+            // A search, a choice of cards, a reveal or a shuffle puts no
+            // card anywhere, so the total around them is the one of the
+            // move.
             if arrivals && inner.iter().any(|effect| effects.contains(effect)) {
                 inner.retain(|effect| effects.contains(effect) || !moves_none(effect));
             }
