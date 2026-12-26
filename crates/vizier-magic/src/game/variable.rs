@@ -1,5 +1,7 @@
 #[path = "variable_graveyards.rs"]
 mod graveyards;
+#[path = "variable_reduced.rs"]
+mod reduced;
 pub(in crate::game) use graveyards::graveyard_defined_x;
 
 use std::collections::BTreeMap;
@@ -1063,6 +1065,12 @@ impl MagicEngine {
                     self.subject_can_pay(player, subject, &targeted)
                 })
         };
+        if in_mana_cost
+            && additional_cost_range.is_none()
+            && let Some(values) = self.values_across_reductions(subject, (minimum, maximum, limit))
+        {
+            return Ok(reduced::listed(values, &payable));
+        }
         if in_mana_cost {
             maximum = self.maximum_x_after_cost_changes(subject, minimum, maximum, limit, &payable);
         }
@@ -1341,16 +1349,7 @@ impl MagicEngine {
     /// reduction makes it larger.
     fn mana_demand_grows_with_x(&self, subject: super::in_flight::InFlightSubject) -> bool {
         const BEYOND_REDUCTIONS: i64 = 1 << 30;
-        let demand = |value| {
-            self.requirements_options_with_static_modifiers(subject, &choices_for_x(value))?
-                .iter()
-                .map(|(requirements, _)| {
-                    requirements.iter().fold(0_i64, |total, requirement| {
-                        total.saturating_add(required_mana(requirement))
-                    })
-                })
-                .min()
-        };
+        let demand = |value| self.mana_demand_at(subject, value);
         matches!(
             (demand(0), demand(BEYOND_REDUCTIONS)),
             (Some(none), Some(large)) if large > none
