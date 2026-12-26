@@ -1372,6 +1372,11 @@ fn render_evasion_restriction(
             Ok(render_source_rule(catalog, face, " can't be blocked."))
         }
         StaticRestriction::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent => Ok(render_source_rule(catalog, face, owner_bound_evasion::SUFFIX)),
+        StaticRestriction::AttackingPlayerChoosesBlocks => Ok(render_source_rule(
+            catalog,
+            face,
+            ": the attacking player chooses how each creature blocks each combat.",
+        )),
         StaticRestriction::MayAssignCombatDamageAsUnblocked => Ok(super::static_assign_as_unblocked_render::render()),
         StaticRestriction::CantBeBlockedByLowerPower => Ok(super::static_blocker_power_render::lower_power()),
         StaticRestriction::CantBeBlockedExceptByThreeOrMore => Ok(render_source_rule(catalog, face, " can't be blocked except by three or more creatures.")),

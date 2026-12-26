@@ -384,6 +384,7 @@ impl MagicEngine {
                     | StaticRestriction::CantBeBlockedByMoreThanOne
                     | StaticRestriction::CantBeBlockedByGreaterPower
                     | StaticRestriction::MayAssignCombatDamageAsUnblocked
+                    | StaticRestriction::AttackingPlayerChoosesBlocks
                     | StaticRestriction::PlayersTopCardsRevealed
                     | StaticRestriction::AssignCombatDamageUsingToughness
                 | StaticRestriction::CantBeBlockedByLowerPower
@@ -673,6 +674,7 @@ impl MagicEngine {
                 }
                 | StaticRestriction::CantActivateAbilities
                 | StaticRestriction::MayAssignCombatDamageAsUnblocked
+                | StaticRestriction::AttackingPlayerChoosesBlocks
                 | StaticRestriction::AssignCombatDamageUsingToughness
                 | StaticRestriction::CantBeBlockedByLowerPower
                 | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }

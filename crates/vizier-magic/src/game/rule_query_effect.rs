@@ -7,7 +7,7 @@ use crate::state::{
     Duration, EffectId, EffectKind, EffectState, MagicEventKind, ObjectReference, ObjectRole,
     RuleQueryEffect, RuleQueryKind, RuleTag, RulesSource, TypedValue,
 };
-use vizier_content_magic::ProgramId;
+use vizier_content_magic::{ProgramId, StaticRestriction};
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::CapturedRuleKind;
 
@@ -408,6 +408,16 @@ pub(super) fn blocker_controller<'a>(engine: impl Into<RulesQuery<'a>>) -> Optio
             _ => None,
         })
         .last()
+        .or_else(|| attacking_player_chooses(engine))
+}
+
+/// The active player, when a static rule gives the choice of blocks to the
+/// attacking player. A rule that cannot be read gives no one the choice.
+fn attacking_player_chooses(engine: RulesQuery<'_>) -> Option<PlayerId> {
+    let live = engine.live_static_restrictions().ok()?;
+    live.iter()
+        .any(|rule| rule.restriction == StaticRestriction::AttackingPlayerChoosesBlocks)
+        .then(|| engine.active_flow().turn.player.id())
 }
 
 fn resolving_spell(engine: RulesQuery<'_>, object: &ObjectReference) -> bool {
