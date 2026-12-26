@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.gram56.green_suns_twilight_puts_both_chosen_cards_onto_the_battlefield";
+case = "With X five both chosen cards of Green Sun's Twilight enter the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:gram56", "boundary:recipient-root-order"];
+covers = ["608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 7 };
+  card oracle "0221330a-3e7a-40aa-9c78-85c88a4c1a53" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $deep { owner = A; }
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; }
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; }
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; }
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s4 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; }
+  }
+}
+
+actions {
+  A cast $spell choosing { variable x = 5; };
+  A choose for $spell choice 0 = [$bear, $forest];
+  A choose for $spell choice 0 = 1;
+}
