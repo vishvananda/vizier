@@ -48,6 +48,29 @@ fn of_object(object: &ir::ObjectRef, filter: &ir::ObjectFilter) -> Option<ir::Co
             test: test.clone(),
         });
     }
+    // "If there are cards exiled with this": the source's record holds a card
+    // that is still in exile (rule 607.2a). A higher number also prints as
+    // "have been exiled with this", which counts cards that left exile, and
+    // no record keeps that number.
+    if let ir::ObjectFilter::Property {
+        property: ir::Property::ExiledCount,
+        test:
+            test @ ir::NumberTest::Compare {
+                comparison: ir::Comparison::GreaterOrEqual,
+                value: ir::Expr::Constant(1),
+            },
+    } = filter
+        && matches!(object, ir::ObjectRef::Source)
+    {
+        return Some(ir::Condition::Compare {
+            left: ir::Expr::CountObjects(Box::new(ir::ObjectSet::Zone {
+                scope: ir::ZoneScope::Shared(ir::EventZone::Exile),
+                kind: ir::ObjectKind::Card,
+                filter: ir::ObjectFilter::ExiledWith(ir::ObjectRef::Source),
+            })),
+            test: test.clone(),
+        });
+    }
     None
 }
 
