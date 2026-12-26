@@ -105,6 +105,8 @@ const THIS_TURN_CAPTURED_CONTROLLER_END_OF_COMBAT_SCHEDULE: RuleTag = RuleTag(60
 const NEXT_CAPTURED_CONTROLLER_END_STEP_SCHEDULE: RuleTag = RuleTag(603_023);
 const NEXT_CAPTURED_CONTROLLER_DRAW_STEP_SCHEDULE: RuleTag = RuleTag(603_024);
 pub(super) const CATALOG_CONTROLLER_CHANGE_SCHEDULE: RuleTag = RuleTag(603_030);
+const THIS_TURN_MAIN_PHASE_SCHEDULE: RuleTag = RuleTag(603_112);
+const CONTROLLER_THIS_TURN_MAIN_PHASE_SCHEDULE: RuleTag = RuleTag(603_113);
 /// A use of a play permission by the card that the registration names.
 pub(super) const GRANT_USE_SCHEDULE: RuleTag = RuleTag(603_092);
 pub(super) use crate::state::{CREATED_NEXT_SCHEDULE, CREATED_WATCH_SCHEDULE};
@@ -430,7 +432,10 @@ fn schedule_duration(
     boundary: ScheduleBoundaryKind,
     context: &ScheduledProgramContext,
 ) -> crate::state::Duration {
-    if boundary.step != ScheduleStep::ThisTurnEndOfCombat {
+    if !matches!(
+        boundary.step,
+        ScheduleStep::ThisTurnEndOfCombat | ScheduleStep::ThisTurnMainPhase
+    ) {
         return crate::state::Duration::Permanent;
     }
     super::effect_creation::effect_duration(
@@ -762,6 +767,10 @@ pub(super) const fn schedule_event_kind(boundary: ScheduleBoundaryKind) -> RuleT
         (ScheduleStep::NextTurnEnd, Some(DurationPlayer::EffectController)) => {
             turn_gate::NEXT_TURN_WAITS
         }
+        (ScheduleStep::ThisTurnMainPhase, None) => THIS_TURN_MAIN_PHASE_SCHEDULE,
+        (ScheduleStep::ThisTurnMainPhase, Some(DurationPlayer::EffectController)) => {
+            CONTROLLER_THIS_TURN_MAIN_PHASE_SCHEDULE
+        }
         // No such schedule decodes: its tag is zero.
         (_, Some(DurationPlayer::PermittedPlayer))
         | (ScheduleStep::ThatTurnEnd, Some(DurationPlayer::EffectController))
@@ -777,8 +786,11 @@ const fn object_controller_schedule_event_kind(boundary: ScheduleBoundaryKind) -
         ScheduleStep::End => NEXT_CAPTURED_CONTROLLER_END_STEP_SCHEDULE,
         ScheduleStep::Draw => NEXT_CAPTURED_CONTROLLER_DRAW_STEP_SCHEDULE,
         ScheduleStep::Cleanup => RuleTag(603_029),
-        // A captured controller has no later turn to wait for.
-        ScheduleStep::ThatTurnEnd | ScheduleStep::NextTurnEnd => RuleTag(0),
+        // A captured controller has no later turn to wait for, and no
+        // printed schedule of its main phase.
+        ScheduleStep::ThatTurnEnd | ScheduleStep::NextTurnEnd | ScheduleStep::ThisTurnMainPhase => {
+            RuleTag(0)
+        }
     }
 }
 
@@ -1143,6 +1155,8 @@ impl ControllerPredicate {
 struct BoundarySelector {
     edge: BoundaryEdge,
     part: ScheduledPart,
+    /// The second part that a main phase can be.
+    or: Option<ScheduledPart>,
 }
 
 impl BoundarySelector {
@@ -1150,7 +1164,29 @@ impl BoundarySelector {
         Self {
             edge: BoundaryEdge::Start,
             part,
+            or: None,
         }
+    }
+
+    /// The boundary at whose start a schedule of this step fires.
+    const fn of(step: ScheduleStep) -> Self {
+        let step = match step {
+            ScheduleStep::Upkeep => StepKind::Upkeep,
+            ScheduleStep::EndOfCombat | ScheduleStep::ThisTurnEndOfCombat => StepKind::EndOfCombat,
+            ScheduleStep::End | ScheduleStep::ThatTurnEnd | ScheduleStep::NextTurnEnd => {
+                StepKind::End
+            }
+            ScheduleStep::Draw => StepKind::Draw,
+            ScheduleStep::Cleanup => StepKind::Cleanup,
+            ScheduleStep::ThisTurnMainPhase => {
+                return Self {
+                    edge: BoundaryEdge::Start,
+                    part: ScheduledPart::Phase(PhaseKind::PrecombatMain),
+                    or: Some(ScheduledPart::Phase(PhaseKind::PostcombatMain)),
+                };
+            }
+        };
+        Self::start(ScheduledPart::Step(step))
     }
 
     fn matches(self, transition: &BoundaryTransition) -> bool {
@@ -1166,11 +1202,10 @@ impl BoundarySelector {
         self,
         transition: &BoundaryTransition,
     ) -> Option<super::boundary::BoundaryOccurrence> {
-        transition
-            .occurrences
-            .iter()
-            .copied()
-            .find(|occurrence| occurrence.edge == self.edge && occurrence.part == self.part)
+        transition.occurrences.iter().copied().find(|occurrence| {
+            occurrence.edge == self.edge
+                && (occurrence.part == self.part || Some(occurrence.part) == self.or)
+        })
     }
 }
 
@@ -1219,15 +1254,7 @@ impl CapturePolicy {
 const fn scheduled_registration(boundary: ScheduleBoundaryKind) -> DelayedTriggerRegistration {
     DelayedTriggerRegistration {
         event_kind: schedule_event_kind(boundary),
-        boundary: BoundarySelector::start(ScheduledPart::Step(match boundary.step {
-            ScheduleStep::Upkeep => StepKind::Upkeep,
-            ScheduleStep::EndOfCombat | ScheduleStep::ThisTurnEndOfCombat => StepKind::EndOfCombat,
-            ScheduleStep::End | ScheduleStep::ThatTurnEnd | ScheduleStep::NextTurnEnd => {
-                StepKind::End
-            }
-            ScheduleStep::Draw => StepKind::Draw,
-            ScheduleStep::Cleanup => StepKind::Cleanup,
-        })),
+        boundary: BoundarySelector::of(boundary.step),
         resolution: DelayedResolution::Catalog,
         captures: CapturePolicy::All,
         recurrence: Recurrence::Once,
@@ -1244,15 +1271,7 @@ const fn captured_controller_schedule_registration(
 ) -> DelayedTriggerRegistration {
     DelayedTriggerRegistration {
         event_kind: object_controller_schedule_event_kind(boundary),
-        boundary: BoundarySelector::start(ScheduledPart::Step(match boundary.step {
-            ScheduleStep::Upkeep => StepKind::Upkeep,
-            ScheduleStep::EndOfCombat | ScheduleStep::ThisTurnEndOfCombat => StepKind::EndOfCombat,
-            ScheduleStep::End | ScheduleStep::ThatTurnEnd | ScheduleStep::NextTurnEnd => {
-                StepKind::End
-            }
-            ScheduleStep::Draw => StepKind::Draw,
-            ScheduleStep::Cleanup => StepKind::Cleanup,
-        })),
+        boundary: BoundarySelector::of(boundary.step),
         resolution: DelayedResolution::Catalog,
         captures: CapturePolicy::AllExceptTrailingController,
         recurrence: Recurrence::Once,
@@ -1261,7 +1280,11 @@ const fn captured_controller_schedule_registration(
     }
 }
 
-const REGISTRATIONS: [DelayedTriggerRegistration; 22] = [
+const REGISTRATIONS: [DelayedTriggerRegistration; 24] = [
+    scheduled_registration(ScheduleBoundaryKind::any(ScheduleStep::ThisTurnMainPhase)),
+    scheduled_registration(ScheduleBoundaryKind::controller(
+        ScheduleStep::ThisTurnMainPhase,
+    )),
     scheduled_registration(ScheduleBoundaryKind::any(ScheduleStep::Cleanup)),
     scheduled_registration(ScheduleBoundaryKind::controller(ScheduleStep::Cleanup)),
     captured_controller_schedule_registration(ScheduleBoundaryKind::any(ScheduleStep::Cleanup)),
@@ -1549,6 +1572,7 @@ mod tests {
                 BoundarySelector {
                     edge: BoundaryEdge::End,
                     part: ScheduledPart::Step(StepKind::Upkeep),
+                    or: None,
                 },
                 transition_at(
                     BoundaryEdge::End,
@@ -1562,6 +1586,7 @@ mod tests {
                 BoundarySelector {
                     edge: BoundaryEdge::End,
                     part: ScheduledPart::Phase(crate::state::PhaseKind::Beginning),
+                    or: None,
                 },
                 transition_at(
                     BoundaryEdge::End,
@@ -1575,6 +1600,7 @@ mod tests {
                 BoundarySelector {
                     edge: BoundaryEdge::End,
                     part: ScheduledPart::Phase(crate::state::PhaseKind::Combat),
+                    or: None,
                 },
                 transition_at(
                     BoundaryEdge::End,

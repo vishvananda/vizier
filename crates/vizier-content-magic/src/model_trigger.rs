@@ -680,6 +680,7 @@ impl From<vizier_rules::ScheduleStep> for TriggerStep {
             | vizier_rules::ScheduleStep::NextTurnEnd => Self::End,
             vizier_rules::ScheduleStep::Draw => Self::Draw,
             vizier_rules::ScheduleStep::Cleanup => Self::Cleanup,
+            vizier_rules::ScheduleStep::ThisTurnMainPhase => Self::MainPhase,
         }
     }
 }

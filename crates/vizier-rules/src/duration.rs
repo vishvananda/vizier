@@ -179,6 +179,10 @@ pub enum ScheduleStep {
     /// waits until a later turn of its controller begins and lapses with it.
     /// A skipped turn never begins (rules 603.7b and 614.10).
     NextTurnEnd,
+    /// "At the beginning of your next main phase this turn": the precombat or
+    /// a postcombat main phase, whichever begins first (rule 505.1a). The
+    /// schedule lapses when its turn ends without another main phase.
+    ThisTurnMainPhase,
 }
 
 impl ScheduleBoundaryKind {
@@ -214,6 +218,8 @@ impl ScheduleBoundaryKind {
             (ScheduleStep::ThisTurnEndOfCombat, Some(DurationPlayer::EffectController)) => 10,
             (ScheduleStep::ThatTurnEnd, None) => 13,
             (ScheduleStep::NextTurnEnd, Some(DurationPlayer::EffectController)) => 33,
+            (ScheduleStep::ThisTurnMainPhase, None) => 53,
+            (ScheduleStep::ThisTurnMainPhase, Some(DurationPlayer::EffectController)) => 54,
             // Only a permission names its permitted player, and a granted turn
             // names no player. No schedule has this tag, so every decoder
             // refuses it.
@@ -240,6 +246,8 @@ impl ScheduleBoundaryKind {
             10 => Self::controller(ScheduleStep::ThisTurnEndOfCombat),
             13 => Self::any(ScheduleStep::ThatTurnEnd),
             33 => Self::controller(ScheduleStep::NextTurnEnd),
+            53 => Self::any(ScheduleStep::ThisTurnMainPhase),
+            54 => Self::controller(ScheduleStep::ThisTurnMainPhase),
             _ => return None,
         })
     }
