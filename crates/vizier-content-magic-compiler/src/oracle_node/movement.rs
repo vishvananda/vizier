@@ -895,7 +895,7 @@ pub(super) fn lower_set_or_object(
     }) {
         return lowered;
     }
-    super::zone_groups::admit_move(lowering, objects, destination)?;
+    super::zone_groups::admit_move(lowering, scope, objects, destination)?;
     if let Some(lowered) = super::zone_groups::shuffle_in(lowering, scope, objects, destination) {
         return lowered;
     }

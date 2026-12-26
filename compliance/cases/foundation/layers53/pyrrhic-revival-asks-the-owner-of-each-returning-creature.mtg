@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers53.pyrrhic-revival-asks-the-owner-of-each-returning-creature";
+case = "The owner of a returning creature answers its entry choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:layers53-pyrrhic_revival_asks_the_owner_of_each_returning_creature"];
+covers = ["614.12"];
+
+state {
+  player C { life = 20; }
+  card oracle "e8daf155-1fc9-4a0e-a7b5-69a50bc23576" as $revival { owner = A; zone = hand; }
+  zone B.graveyard bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; }
+  zone C.graveyard bottom_to_top { card oracle "b1631e9c-a993-4d44-b009-b2624d79560c" as $voice; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+}
+
+actions {
+  A cast $revival hold;
+  A pass priority; B pass priority; C pass priority;
+  checkpoint;
+  C choose for $revival choice 0 = 4;
+}
