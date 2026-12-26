@@ -86,3 +86,12 @@ fn a_schedule_of_a_main_phase_of_this_turn_lowers() {
                 phase this turn.";
     assert!(compile("Creature", text).is_ok(), "{text}");
 }
+
+/// Rules 603.7 and 511.2: a set of targets is held for a return at end of
+/// combat.
+#[test]
+fn a_return_of_targets_at_end_of_combat_lowers() {
+    let text = "Whenever this creature attacks, up to one target attacking creature gets +2/+0 \
+                until end of turn. Return that creature to its owner's hand at end of combat.";
+    assert!(compile("Creature", text).is_ok(), "{text}");
+}
