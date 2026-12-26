@@ -1338,8 +1338,7 @@ fn lower(
             shares::one(lowering, scope, inputs, filter, quality, object)?
         }
         ir::ObjectFilter::Shares { property, with } => {
-            let quality = shares::quality(lowering, property)?;
-            shares::one(lowering, scope, inputs, filter, quality, with)?
+            shares::property_of(lowering, scope, inputs, filter, property, with)?
         }
         ir::ObjectFilter::SharesTypeFrom { types, with } => {
             let quality = shares::card_types(lowering, filter, types)?;

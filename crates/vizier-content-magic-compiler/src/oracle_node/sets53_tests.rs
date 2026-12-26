@@ -946,3 +946,12 @@ fn a_departed_creature_keeps_what_was_attached_to_it() {
         "Whenever a creature dies, if an Aura you controlled was attached to it, draw a card.",
     );
 }
+
+#[test]
+fn a_shared_mana_value_is_an_equal_mana_value() {
+    accepts(
+        "Enchantment",
+        "Whenever an opponent casts a spell, you may reveal the top card of your library. If you \
+         do, counter that spell if it has the same mana value as the revealed card.",
+    );
+}

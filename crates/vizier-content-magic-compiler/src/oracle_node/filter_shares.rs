@@ -94,6 +94,31 @@ pub(super) fn card_types(
     Ok(SharedQuality::CardTypeAmong(mask))
 }
 
+/// Compare one property with that of an object. A mana value is one number:
+/// sharing it is being equal to it (rule 202.3).
+pub(super) fn property_of(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    inputs: &mut Inputs,
+    filter: &ir::ObjectFilter,
+    property: &ir::DistinctProperty,
+    object: &ir::ObjectRef,
+) -> Lowered<ObjectPredicate> {
+    if matches!(property, ir::DistinctProperty::ManaValues) {
+        let test = ir::NumberTest::Compare {
+            comparison: ir::Comparison::Equal,
+            value: ir::Expr::ObjectProperty {
+                object: object.clone(),
+                property: ir::Property::ManaValue,
+                information: ir::Information::CurrentOrLastKnown,
+            },
+        };
+        return super::property_test(lowering, scope, inputs, &ir::Property::ManaValue, &test);
+    }
+    let quality = quality(lowering, property)?;
+    one(lowering, scope, inputs, filter, quality, object)
+}
+
 /// Compare with one object. The program that performs the predicate reads it
 /// as the instruction runs; a target can read only its own source.
 pub(super) fn one(
