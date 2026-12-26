@@ -49,6 +49,11 @@ pub(super) fn takes_one(scope: &Scope, objects: &ir::ObjectSet) -> bool {
     } = objects
     {
         true
+    } else if let ir::ObjectSet::InZone { objects, .. } = objects
+        && super::scan::one(scope, objects).is_some()
+    {
+        // The one card that a scan stops at.
+        true
     } else {
         super::card_sets::narrows_one(scope, objects)
     }
