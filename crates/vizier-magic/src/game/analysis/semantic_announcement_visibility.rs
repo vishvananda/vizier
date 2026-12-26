@@ -350,9 +350,13 @@ fn public_added_cost_selection(
         && spell.choices == *choices
         && !selected.is_empty()
         && selected.len() <= crate::MAX_ENUMERATED_OBJECT_POSITIONS
-        && spell.cost.additional_object_cost_group_count(
-            vizier_content_magic::ActivationSourceDisposition::None,
-        ) == Some(selected.len())
+        // One cost can name several objects: "exile four other cards".
+        && spell
+            .cost
+            .additional_object_cost_group_count(
+                vizier_content_magic::ActivationSourceDisposition::None,
+            )
+            .is_some_and(|groups| groups <= selected.len())
         && selected.iter().enumerate().all(|(index, reference)| {
             !selected[..index].contains(reference) && public_cost_object(engine, reference)
         })
