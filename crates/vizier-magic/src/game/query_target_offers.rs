@@ -48,6 +48,71 @@ pub(super) fn chosen_target_maximum(
     Some(candidates.min(i64::from(group.maximum)))
 }
 
+/// The slots of one chosen mode among the announced slots. Its program and
+/// its relations number them from one; the announcement numbers the slots of
+/// all chosen modes in one sequence (rule 601.2c). A spell without modes has
+/// no span: the two numbers agree.
+#[derive(Debug, Clone, Copy, Default)]
+struct ModeSpan {
+    first: usize,
+    count: usize,
+}
+
+impl ModeSpan {
+    /// The earlier choices of this mode under its own numbers, for a mode
+    /// that is not the first one.
+    fn localized(self, choices: Option<&StackChoices>) -> Option<StackChoices> {
+        if self.first == 0 {
+            return None;
+        }
+        crate::game::resolution_evaluation::mode_choices(choices?, self.first, self.count)
+    }
+
+    /// The announced number of a slot that the mode names.
+    fn group(self, local: u16) -> u16 {
+        local.saturating_add(u16::try_from(self.first).unwrap_or(u16::MAX))
+    }
+
+    fn announced(self, rule: TargetGroupRule) -> TargetGroupRule {
+        let first = u32::try_from(self.first).unwrap_or(u32::MAX);
+        match rule {
+            TargetGroupRule::OtherThanGroup(local) => {
+                TargetGroupRule::OtherThanGroup(local.saturating_add(first))
+            }
+            TargetGroupRule::ControlledByChosenOf(local) => {
+                TargetGroupRule::ControlledByChosenOf(local.saturating_add(first))
+            }
+            TargetGroupRule::Distinct
+            | TargetGroupRule::Shared
+            | TargetGroupRule::OnePerKey
+            | TargetGroupRule::TotalAtMost(_) => rule,
+        }
+    }
+}
+
+/// The span of each announced slot, in the order of the chosen modes. Work is
+/// linear in the slots of the chosen modes.
+fn mode_spans(
+    ability: &vizier_content_magic::AbilityDefinition,
+    modes: Option<&[crate::state::ModeId]>,
+) -> Vec<ModeSpan> {
+    let (Some(choice), Some(modes)) = (ability.announcement_mode_choice(), modes) else {
+        return Vec::new();
+    };
+    let mut spans = Vec::new();
+    for selected in modes {
+        let Some(mode) = choice.modes.iter().find(|mode| mode.ordinal == selected.0) else {
+            continue;
+        };
+        let span = ModeSpan {
+            first: spans.len(),
+            count: mode.targets.len(),
+        };
+        spans.extend(std::iter::repeat_n(span, span.count));
+    }
+    spans
+}
+
 /// The player of each group of players is none that an earlier group chose:
 /// each chosen mode targets a different player.
 fn different_players(groups: &mut [PendingTargetGroup]) {
@@ -90,12 +155,20 @@ impl RulesQuery<'_> {
         } else {
             ability.targets.iter().collect::<Vec<_>>()
         };
+        let spans = mode_spans(ability, bindings.modes);
         let scaled_target_count = chosen_target_count(ability, bindings.variables);
         let mut groups = targets
             .iter()
             .copied()
             .enumerate()
             .filter_map(|(index, group)| {
+                // A slot of a mode names the slots of its own mode, from one.
+                let span = spans.get(index).copied().unwrap_or_default();
+                let local = span.localized(bindings.choices);
+                let bindings = TargetOfferBindings {
+                    choices: local.as_ref().or(bindings.choices),
+                    ..bindings
+                };
                 let (minimum, mut maximum) = if index == 0 {
                     scaled_target_count.map_or(
                         (u32::from(group.minimum), u32::from(group.maximum)),
@@ -165,7 +238,9 @@ impl RulesQuery<'_> {
                         },
                         &excluded_announced_targets(bindings.choices, stated),
                     );
-                    if let Some(host) = self.attachment_host_to_exclude(ability, index, &bindings) {
+                    if let Some(host) =
+                        self.attachment_host_to_exclude(ability, index - span.first, &bindings)
+                    {
                         legal_targets.retain(|candidate| *candidate != Target::Object(host));
                     }
                     if !matches!(
@@ -182,15 +257,18 @@ impl RulesQuery<'_> {
                     let relations = relations::stated(stated)
                         .filter(|relation| !matches!(relation, TargetRelation::ExactCount(_)))
                         .map(|relation| {
-                            self.target_relation(relation, &legal_targets, |input| {
-                                let number = self.target_group_count(
-                                    input,
-                                    source_controller,
-                                    source,
-                                    &bindings,
-                                );
-                                number.map(i64::from)
-                            })
+                            let mut held =
+                                self.target_relation(relation, &legal_targets, |input| {
+                                    let number = self.target_group_count(
+                                        input,
+                                        source_controller,
+                                        source,
+                                        &bindings,
+                                    );
+                                    number.map(i64::from)
+                                });
+                            held.rule = span.announced(held.rule);
+                            held
                         })
                         .collect();
                     let mut offer = PendingTargetGroup {
@@ -213,7 +291,7 @@ impl RulesQuery<'_> {
             })
             .collect::<Vec<_>>();
         if targets.len() > 1 {
-            restrict_single_distinct_recipient(&targets, &mut groups);
+            restrict_single_distinct_recipient(&targets, &spans, &mut groups);
         }
         if ability
             .traits
@@ -683,6 +761,7 @@ fn dependent_target_player(
 /// earlier group. Optional slots can always be empty.
 fn restrict_single_distinct_recipient(
     targets: &[&vizier_content_magic::TargetGroupDefinition],
+    spans: &[ModeSpan],
     groups: &mut [PendingTargetGroup],
 ) {
     for (index, target) in targets.iter().enumerate() {
@@ -694,6 +773,10 @@ fn restrict_single_distinct_recipient(
             target.predicate.individual()
         {
             others.push(*target_group);
+        }
+        let span = spans.get(index).copied().unwrap_or_default();
+        for other in &mut others {
+            *other = span.group(*other);
         }
         let id = u32::try_from(index + 1).expect("bounded ability target groups");
         let Some(position) = groups
