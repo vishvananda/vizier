@@ -310,6 +310,9 @@ pub enum PlayerAction {
     RollPlanarDie,
     /// A player rolled a blank face of the planar die (CR 901.3a).
     RollPlanarBlank,
+    /// The source revealed the first card that its controller drew in a
+    /// turn. Only the revealing permanent observes it (CR 607.2).
+    RevealFirstDraw,
 }
 
 impl PlayerAction {
@@ -356,7 +359,8 @@ impl PlayerAction {
             | Self::GiveGift
             | Self::UsePlayPermission
             | Self::RollPlanarDie
-            | Self::RollPlanarBlank => false,
+            | Self::RollPlanarBlank
+            | Self::RevealFirstDraw => false,
         }
     }
 
@@ -410,6 +414,7 @@ impl PlayerAction {
             Self::UsePlayPermission => 115,
             Self::RollPlanarDie => 135,
             Self::RollPlanarBlank => 136,
+            Self::RevealFirstDraw => 156,
         }
     }
 
@@ -455,6 +460,7 @@ impl PlayerAction {
             115 => Some(Self::UsePlayPermission),
             135 => Some(Self::RollPlanarDie),
             136 => Some(Self::RollPlanarBlank),
+            156 => Some(Self::RevealFirstDraw),
             _ => None,
         }
     }

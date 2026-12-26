@@ -377,6 +377,7 @@ fn restriction_place(
         | R::OptionalSkipDrawDuringDrawStep
         | R::SkipDrawDuringDrawStep
         | R::OptionalSkipDrawStepGainLife { .. }
+        | R::RevealFirstDraw { .. }
         | R::ReplaceDrawWithRevealTopCreature
         | R::RevealedDrawDeniableForLife { .. } => Err("guarded turn or draw rule"),
         R::IncreaseLifeGain { .. }

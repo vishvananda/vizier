@@ -104,6 +104,8 @@ pub(super) fn lower(
         }
         // Rule 701.54d.
         ir::PlayerEvent::RingTempts => PlayerAction::RingTempts,
+        // Rule 607.2: the event object is the revealed card.
+        ir::PlayerEvent::RevealsFirstCardDrawn => PlayerAction::RevealFirstDraw,
         // Rule 701.32: the event object is the scheme.
         ir::PlayerEvent::SetsSchemeInMotion => PlayerAction::SetSchemeInMotion,
         // Rule 701.31d: the event object is the plane. To encounter a
@@ -149,7 +151,6 @@ pub(super) fn lower(
         | ir::PlayerEvent::FinishVoting
         | ir::PlayerEvent::GameBegins
         | ir::PlayerEvent::LosesControl
-        | ir::PlayerEvent::RevealsFirstCardDrawn
         | ir::PlayerEvent::PutsOntoBattlefield
         | ir::PlayerEvent::DrawsRevealedCard
         | ir::PlayerEvent::DrawsCard
@@ -323,7 +324,17 @@ PlayerAction::DeclineCumulativeUpkeep | PlayerAction::BottomWhileScrying |
 PlayerAction::RollNatural20 | PlayerAction::RollHighestNatural |
 PlayerAction::Planeswalk | PlayerAction::ChaosEnsues | PlayerAction::CounterSpell |
 PlayerAction::GiveGift | PlayerAction::Discover | PlayerAction::RollPlanarDie |
-PlayerAction::RollPlanarBlank, None) => Some(None),
+PlayerAction::RollPlanarBlank | PlayerAction::RevealFirstDraw, None) => Some(None),
+        // "Whenever you reveal a land card this way": a test of the card.
+        (PlayerAction::RevealFirstDraw, Some(cards)) => {
+            super::trigger::batch::card_predicate_in(
+                lowering,
+                "objects",
+                cards,
+                crate::TargetObjectDomain::Permanent,
+            )?
+            .map(Some)
+        }
         (
             PlayerAction::Scry
             | PlayerAction::Surveil

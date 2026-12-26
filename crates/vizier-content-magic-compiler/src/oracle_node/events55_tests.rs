@@ -45,3 +45,15 @@ fn a_condition_reads_the_defending_player_of_the_event_object() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn a_permanent_reveals_the_first_draw_for_its_linked_ability() {
+    assert_eq!(
+        refusals(
+            "Enchantment",
+            "Reveal the first card you draw each turn. Whenever you reveal a basic land card \
+             this way, draw a card.",
+        ),
+        Vec::<String>::new()
+    );
+}

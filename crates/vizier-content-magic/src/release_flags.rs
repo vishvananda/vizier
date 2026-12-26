@@ -310,13 +310,16 @@ const CAST_ORIGINS: u16 = 1 << 5;
 /// A spell asks what produced the mana that pays it, so each unit notes its
 /// producer.
 const MANA_PRODUCERS: u16 = 1 << 6;
+/// A static rule reveals the first card that a player draws in a turn.
+const FIRST_DRAW_REVEALS: u16 = 1 << 7;
 const MORE: u16 = PREVENTION_PROHIBITIONS
     | EPIC_SPELLS
     | CONVOKE_RECORDS
     | CONTROL_LOSS_WATCHERS
     | GRAVEYARD_COUNT_RULES
     | CAST_ORIGINS
-    | MANA_PRODUCERS;
+    | MANA_PRODUCERS
+    | FIRST_DRAW_REVEALS;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ReleaseFlags {
@@ -360,6 +363,7 @@ impl ReleaseFlags {
 
     fn add_program(&mut self, program: &vizier_rules::Program) {
         match decode_static_restriction(program).ok() {
+            Some(StaticRestriction::RevealFirstDraw { .. }) => self.more |= FIRST_DRAW_REVEALS,
             // A draw that a rule can replace asks its player, as dredge does.
             Some(StaticRestriction::Dredge { .. }) => self.bits |= REPLACEABLE_DRAWS,
             Some(StaticRestriction::DrawRule(rule)) => {
@@ -721,6 +725,12 @@ impl ReleaseFlags {
     #[must_use]
     pub const fn marks_mana_producers(self) -> bool {
         self.more & MANA_PRODUCERS != 0
+    }
+
+    /// Whether a static rule reveals a player's first draw of a turn.
+    #[must_use]
+    pub const fn reveals_first_draws(self) -> bool {
+        self.more & FIRST_DRAW_REVEALS != 0
     }
 
     /// Refuses a player action or a flag that this version does not know. Each

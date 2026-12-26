@@ -13,6 +13,10 @@ impl CardPack {
         self.flags.watches_player_action(action)
     }
 
+    pub(crate) fn reveals_first_draws(&self) -> bool {
+        self.flags.reveals_first_draws()
+    }
+
     pub(crate) fn watches_object_acts(&self) -> bool {
         self.flags.watches_object_acts()
     }

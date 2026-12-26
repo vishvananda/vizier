@@ -377,6 +377,16 @@ pub(super) fn card_predicate(
     field: &'static str,
     cards: &ir::ObjectFilter,
 ) -> Lowered<Option<crate::TargetSpecPredicate>> {
+    card_predicate_in(lowering, field, cards, TargetObjectDomain::Graveyard)
+}
+
+/// The same test for an observer that reads the card in this domain.
+pub(in crate::oracle_node) fn card_predicate_in(
+    lowering: &mut Lowering,
+    field: &'static str,
+    cards: &ir::ObjectFilter,
+    domain: TargetObjectDomain,
+) -> Lowered<Option<crate::TargetSpecPredicate>> {
     let lowered = lowering.field(field, |lowering| {
         filter::lower_reading(
             lowering,
@@ -391,7 +401,7 @@ pub(super) fn card_predicate(
     })?;
     let answered = lowered.predicate.as_ref().is_some_and(card_answers);
     Ok(answered
-        .then(|| targets::matching(TargetObjectDomain::Graveyard, lowered))
+        .then(|| targets::matching(domain, lowered))
         .flatten()
         .map(|(_, predicate)| predicate))
 }

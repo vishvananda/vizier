@@ -565,6 +565,11 @@ pub enum StaticRestriction {
     OpponentsHandsRevealed,
     /// Every player plays with the top card of their library revealed.
     PlayersTopCardsRevealed,
+    /// The controller reveals the first card they draw in a turn, and the
+    /// linked abilities of the source see it (rule 607).
+    RevealFirstDraw {
+        own_turns_only: bool,
+    },
     RevealedDrawDeniableForLife {
         life: i64,
     },
@@ -1851,6 +1856,12 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         RestrictionKind::OptionalSkipTurnWhileTapped => {
             Some(StaticRestriction::OptionalSkipTurnWhileTapped)
         }
+        RestrictionKind::RevealFirstDrawEachTurn => Some(StaticRestriction::RevealFirstDraw {
+            own_turns_only: false,
+        }),
+        RestrictionKind::RevealFirstDrawOnOwnTurns => Some(StaticRestriction::RevealFirstDraw {
+            own_turns_only: true,
+        }),
         RestrictionKind::OptionalSkipDrawDuringDrawStep => {
             Some(StaticRestriction::OptionalSkipDrawDuringDrawStep)
         }
