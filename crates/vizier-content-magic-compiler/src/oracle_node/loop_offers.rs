@@ -473,6 +473,7 @@ fn offered(
         for instruction in step.instructions() {
             scope.participation.players(instruction, accepted);
         }
+        let mark = scope.emitter.mark();
         match step {
             Step::Hands(_) => operation::apply(
                 scope,
@@ -530,6 +531,16 @@ fn offered(
                     each
                 });
             }
+        }
+        // A later "discarded this way" reads what all players gave up.
+        if let Step::Hands(ir::Instruction::Effect { result, operation })
+        | Step::Card(ir::Instruction::Effect { result, operation })
+        | Step::Sacrifice {
+            instruction: ir::Instruction::Effect { result, operation },
+            ..
+        } = step
+        {
+            super::performed::note(scope, result.0, operation, mark);
         }
     }
     Ok(())

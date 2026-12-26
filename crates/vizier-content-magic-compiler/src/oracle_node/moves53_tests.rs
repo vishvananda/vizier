@@ -180,3 +180,12 @@ fn this_way_counts_the_discards_of_each_player_who_keeps_some() {
          discarded this way, you draw three cards.",
     );
 }
+
+#[test]
+fn this_way_reads_the_cards_that_accepting_players_discarded() {
+    verified(
+        "At the beginning of your end step, each player may discard a card. Each player who \
+         discarded a card this way draws a card. If a creature card was discarded this way, you \
+         create a 1/2 white Moogle creature token with lifelink.",
+    );
+}
