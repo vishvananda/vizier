@@ -21,7 +21,13 @@ pub(super) fn lower(
     else {
         return None;
     };
-    lowering.enchanted_land?;
+    // Only the animation of a basic land is read here.
+    if !matches!(
+        lowering.enchanted_land,
+        Some(super::aura_return::EnchantedLand::Basic(_))
+    ) {
+        return None;
+    }
     if !announcement.targets.is_empty() || announcement.modes.is_some() {
         return None;
     }

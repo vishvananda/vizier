@@ -45,3 +45,15 @@ fn forms_of_a_cost_with_different_resolutions_stay_refused() {
         "As an additional cost to cast this spell, sacrifice a creature or sacrifice a modified creature. (Equipment, Auras you control, and counters are modifications.)\nDestroy target creature or planeswalker. If the modified creature was sacrificed, draw a card.",
     );
 }
+
+#[test]
+fn an_aura_of_any_land_returns_after_its_land_like_one_of_a_basic_land() {
+    accepts(
+        "Enchantment — Aura",
+        "Enchant land\nWhen enchanted land is put into a graveyard, you may return this card from your graveyard to your hand.",
+    );
+    refuses(
+        "Enchantment — Aura",
+        "Enchant artifact\nWhen enchanted artifact is put into a graveyard, you may return this card from your graveyard to your hand.",
+    );
+}
