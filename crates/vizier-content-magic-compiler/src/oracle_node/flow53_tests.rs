@@ -581,3 +581,22 @@ fn a_measure_of_the_cards_of_the_mill_before_lowers() {
         "{found}"
     );
 }
+
+/// The rest of the arrivals of a move is a difference from what that move
+/// put there. The rest of two zones is not: a chosen card of the graveyard
+/// would stay there when the chosen cards go on top of the library.
+#[test]
+fn a_difference_from_the_arrivals_of_a_move_lowers() {
+    let text = "Exile target nonlegendary creature, then return it to the battlefield under \
+                its owner's control. If it entered under your control, put a +1/+1 counter on \
+                it. Otherwise, tap it.";
+    compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
+    let text = "Search your library and graveyard for five cards and exile the rest. Put the \
+                chosen cards on top of your library in any order. You lose half your life, \
+                rounded up.";
+    let found = compile("Sorcery", text).expect_err(text);
+    assert!(
+        found.contains("difference from a set that is no zone"),
+        "{found}"
+    );
+}

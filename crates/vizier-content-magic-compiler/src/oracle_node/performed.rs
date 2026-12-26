@@ -212,6 +212,12 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation, ma
     for emitted in emitted {
         changes(emitted, &mut effects);
     }
+    // A read of an earlier result can add operations before the mark, and the
+    // mark then reaches back to the change of that instruction.
+    for earlier in scope.performed.values() {
+        let earlier = current_effects(scope, earlier);
+        effects.retain(|effect| !earlier.contains(effect));
+    }
     record(scope, result, effects, total, one);
 }
 
