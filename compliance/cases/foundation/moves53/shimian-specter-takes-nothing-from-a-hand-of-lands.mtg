@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.moves53.shimian_specter_takes_nothing_from_a_hand_of_lands";
+case = "Shimian Specter finds nothing when the hand holds only lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["701.23a", "701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f20f0bf4-c74b-4df7-a849-270c35f5d99e" as $specter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $inhand { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inyard { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inlib; }
+}
+
+actions {
+  A attack [$specter] at B;
+}
