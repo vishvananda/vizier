@@ -62,6 +62,7 @@ fn changes(abilities: &ir::Operand) -> Option<Vec<SpellChange>> {
             "Cascade" => SpellChange::GrantAbility(SpellAbility::Cascade),
             "Storm" => SpellChange::GrantAbility(SpellAbility::Storm),
             "Demonstrate" => SpellChange::GrantAbility(SpellAbility::Demonstrate),
+            "Rebound" => SpellChange::GrantAbility(SpellAbility::Rebound),
             _ => return None,
         };
         if changes.contains(&change) && !change.grants_trigger() {
@@ -281,6 +282,8 @@ fn granted(lowering: &mut Lowering, changes: &[ir::Change]) -> Option<Lowered<Ve
             SpellAbility::Demonstrate
         } else if matches!(mechanic, ir::Mechanic::Ripple) {
             SpellAbility::Ripple
+        } else if matches!(mechanic, ir::Mechanic::Rebound) {
+            SpellAbility::Rebound
         } else if matches!(mechanic, ir::Mechanic::Replicate) {
             SpellAbility::Replicate
         } else if matches!(mechanic, ir::Mechanic::Emerge) {
@@ -346,6 +349,16 @@ pub(in crate::oracle_node) fn cast_by_controller(
     })
 }
 
+/// "Instant and sorcery spells": a description by card types alone names no
+/// player, so it is of the spells of each player (rule 611.3a).
+fn of_each_player(filter: &ir::ObjectFilter) -> bool {
+    if let ir::ObjectFilter::AnyOf(parts) | ir::ObjectFilter::AllOf(parts) = filter {
+        parts.iter().all(of_each_player)
+    } else {
+        matches!(filter, ir::ObjectFilter::CardType(_))
+    }
+}
+
 /// "Creature spells you cast have convoke": the same standing rule, written
 /// as a static ability over a set of spells (rules 601.2 and 702.51a).
 /// `None` is another set or another change.
@@ -364,12 +377,31 @@ pub(in crate::oracle_node) fn lower_set(
     else {
         return None;
     };
-    let (spells, frequency) = if let Some(first) = first_each_turn(filter) {
-        (first.clone(), SpellFrequency::FirstEachTurn)
+    let you = ir::PlayerSet::One(ir::PlayerRef::AbilityController);
+    let (spells, frequency, players, named) = if let Some(first) = first_each_turn(filter) {
+        (
+            first.clone(),
+            SpellFrequency::FirstEachTurn,
+            you,
+            ProhibitedPlayers::Controller,
+        )
+    } else if let Some(spells) = cast_by_controller(filter) {
+        (
+            spells,
+            SpellFrequency::Every,
+            you,
+            ProhibitedPlayers::Controller,
+        )
+    } else if of_each_player(filter) {
+        (
+            filter.clone(),
+            SpellFrequency::Every,
+            ir::PlayerSet::All,
+            ProhibitedPlayers::EachPlayer,
+        )
     } else {
-        (cast_by_controller(filter)?, SpellFrequency::Every)
+        return None;
     };
-    let players = ir::PlayerSet::One(ir::PlayerRef::AbilityController);
     let (spells, origin) = split_origin(&players, &spells, None)?;
     let changes = match granted(lowering, changes)? {
         Ok(changes) => changes,
@@ -400,7 +432,7 @@ pub(in crate::oracle_node) fn lower_set(
             predicate,
             this_turn: false,
             standing: Some(StandingSpells {
-                players: ProhibitedPlayers::Controller,
+                players: named,
                 frequency,
                 origin,
                 span: StandingSpan::Static,

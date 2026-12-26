@@ -1,7 +1,8 @@
 //! A static rule that gives spells a cascade, a storm, a replicate, a
-//! demonstrate or a ripple links the triggered ability of that keyword to
-//! itself (rules 611.3, 702.40b, 702.60a, 702.85c and 702.144a). The
-//! engine collects one instance for each grant as a spell is cast.
+//! demonstrate, a ripple or a rebound links the triggered ability of that
+//! keyword to itself (rules 611.3, 702.40b, 702.60a, 702.85c, 702.88a and
+//! 702.144a). The engine collects one instance for each grant as a spell is
+//! cast; it reads a rebound as the spell resolves.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
@@ -29,6 +30,7 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
                 SpellChange::GrantAbility(SpellAbility::Replicate) => ir::Mechanic::Replicate,
                 SpellChange::GrantAbility(SpellAbility::Demonstrate) => ir::Mechanic::Demonstrate,
                 SpellChange::GrantAbility(SpellAbility::Ripple) => ir::Mechanic::Ripple,
+                SpellChange::GrantAbility(SpellAbility::Rebound) => ir::Mechanic::Rebound,
                 SpellChange::GrantAbility(
                     SpellAbility::Convoke
                     | SpellAbility::Improvise

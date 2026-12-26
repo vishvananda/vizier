@@ -131,7 +131,8 @@ fn encode_spell_ability<E: From<CodecError>>(
         | SpellAbility::Replicate
         | SpellAbility::Emerge
         | SpellAbility::Demonstrate
-        | SpellAbility::Ripple => {}
+        | SpellAbility::Ripple
+        | SpellAbility::Rebound => {}
     }
     Ok(())
 }
@@ -156,6 +157,7 @@ fn decode_spell_ability<E: From<CodecError>>(
         9 => SpellAbility::Emerge,
         10 => SpellAbility::Demonstrate,
         11 => SpellAbility::Ripple,
+        12 => SpellAbility::Rebound,
         tag => return Err(unknown::<E>("spell_ability", tag)),
     })
 }

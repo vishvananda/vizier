@@ -107,6 +107,8 @@ pub enum SpellAbility {
     Demonstrate,
     /// Rule 702.60a. The linked trigger states how many cards it reveals.
     Ripple,
+    /// Rule 702.88a. The linked ability casts the card from exile.
+    Rebound,
 }
 
 /// The permanents that an affinity counts.
@@ -134,17 +136,21 @@ impl SpellAbility {
             Self::Emerge => 9,
             Self::Demonstrate => 10,
             Self::Ripple => 11,
+            Self::Rebound => 12,
         }
     }
 
-    /// Whether the ability is a trigger of the spell, which the effect links
-    /// to the ability that declares it.
+    /// Whether the ability is a triggered ability of the spell, which the
+    /// effect links to the ability that declares it.
     #[must_use]
     pub const fn triggers(&self) -> bool {
         match self {
-            Self::Cascade | Self::Storm | Self::Replicate | Self::Demonstrate | Self::Ripple => {
-                true
-            }
+            Self::Cascade
+            | Self::Storm
+            | Self::Replicate
+            | Self::Demonstrate
+            | Self::Ripple
+            | Self::Rebound => true,
             Self::Convoke
             | Self::Improvise
             | Self::Undaunted
@@ -239,6 +245,8 @@ impl SpellChange {
                 | SpellAbility::Storm
                 | SpellAbility::Demonstrate
                 | SpellAbility::Ripple
+                // The resolution of the spell reads the rule.
+                | SpellAbility::Rebound
                 // The casting elections read the rule.
                 | SpellAbility::Replicate
                 | SpellAbility::Emerge => true,
@@ -278,7 +286,8 @@ impl SpellChange {
                 | SpellAbility::Replicate
                 | SpellAbility::Emerge
                 | SpellAbility::Demonstrate
-                | SpellAbility::Ripple => true,
+                | SpellAbility::Ripple
+                | SpellAbility::Rebound => true,
             },
         }
     }

@@ -170,9 +170,52 @@ pub(super) fn first_this_turn(
 
 /// Whether each cast of a spell with this change has the trigger. A
 /// replicate triggers only for the payments that its caster elects, which
-/// `replicate_grant` offers.
+/// `replicate_grant` offers, and a rebound triggers from exile.
 fn triggers_of_the_cast(change: &SpellChange) -> bool {
-    change.grants_trigger() && *change != SpellChange::GrantAbility(SpellAbility::Replicate)
+    change.grants_trigger()
+        && *change != SpellChange::GrantAbility(SpellAbility::Replicate)
+        && *change != SpellChange::GrantAbility(SpellAbility::Rebound)
+}
+
+/// The linked ability of the first static rule that gives the spells of
+/// `caster` a rebound and describes `spell`. Without a spell, which has left
+/// the stack, each such rule of the caster serves: more instances are
+/// redundant (rule 702.88c). One pass over the permanents.
+pub(super) fn rebound_rule(
+    query: RulesQuery<'_>,
+    caster: PlayerId,
+    spell: Option<ObjectId>,
+) -> Result<Option<AbilityDefId>, EngineFault> {
+    if !query.pack.links_spell_triggers() {
+        return Ok(None);
+    }
+    let granted = SpellChange::GrantAbility(SpellAbility::Rebound);
+    let mut live = rules(
+        query,
+        &query.live_static_restrictions()?,
+        caster,
+        |change| *change == granted,
+    );
+    live.retain(|rule| rule.fixed_player.is_none());
+    if let Some(object) = spell
+        && !live.is_empty()
+    {
+        let characteristics = query
+            .current_characteristics(object)
+            .map_err(|_| EngineFault::Characteristics)?;
+        let announced = super::cost_spell_filter::announced(
+            query,
+            object,
+            None,
+            &characteristics,
+            &std::collections::BTreeMap::new(),
+        )
+        .ok_or(EngineFault::Characteristics)?;
+        live.retain(|rule| describes(query, rule, caster, Some(object), &announced, Some(object)));
+    }
+    live.first()
+        .map(|rule| linked_trigger(query, rule))
+        .transpose()
 }
 
 /// The ability of the source which states the rule links the trigger.

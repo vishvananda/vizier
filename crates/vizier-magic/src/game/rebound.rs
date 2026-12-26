@@ -50,7 +50,11 @@ pub(super) fn replacement_move<'a>(
     };
     if spell.cast_via != CastMethod::Copy
         && spell.cast_from == query.location(ZoneKind::Hand, Some(spell.controller))
-        && ability(query, object).is_some()
+        && (ability(query, object).is_some()
+            || matches!(
+                super::standing_spells::rebound_rule(query, spell.controller, Some(object)),
+                Ok(Some(_))
+            ))
     {
         return Some(
             ZoneChangeRequest::move_to(
@@ -87,14 +91,20 @@ pub(super) fn exile_events(
             {
                 continue;
             }
-            let Some(ability) = transition
+            let printed = transition
                 .last_known
                 .characteristics
                 .abilities
                 .iter()
                 .filter_map(|id| pack.catalog().ability(*id))
-                .find(|ability| is_ability(pack, ability))
-            else {
+                .find(|ability| is_ability(pack, ability));
+            let ability = if let Some(printed) = printed {
+                printed.id
+            } else if let Some(linked) =
+                super::standing_spells::rebound_rule(query, spell.controller, None)?
+            {
+                linked
+            } else {
                 continue;
             };
             let id = state
@@ -108,7 +118,7 @@ pub(super) fn exile_events(
                     source: ObjectReference::Live(object.id),
                     controller: spell.controller,
                     program: spell.program,
-                    ability: ability.id,
+                    ability,
                     event_kind: super::schedule::schedule_event_kind(
                         vizier_rules::ScheduleBoundaryKind::controller(
                             vizier_rules::ScheduleStep::Upkeep,

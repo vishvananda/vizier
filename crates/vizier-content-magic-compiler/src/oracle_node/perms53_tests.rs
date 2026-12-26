@@ -285,3 +285,11 @@ fn a_static_rule_gives_spells_demonstrate() {
 fn a_static_rule_gives_spells_ripple() {
     lowers("Artifact", "Spells you cast have ripple 4.");
 }
+
+#[test]
+fn a_static_rule_gives_each_instant_and_sorcery_spell_rebound() {
+    lowers(
+        "Artifact",
+        "Instant and sorcery spells have rebound. (The spell's controller exiles the spell as it resolves if they cast it from their hand. At the beginning of that player's next upkeep, they may cast that card from exile without paying its mana cost.)",
+    );
+}
