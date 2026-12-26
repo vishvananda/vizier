@@ -195,6 +195,8 @@ pub(crate) mod face_gates;
 mod face_gates_tests;
 #[cfg(test)]
 mod forms52_tests;
+#[cfg(test)]
+mod gram56_tests;
 mod granted_static;
 #[cfg(test)]
 mod hand_symbols_tests;
@@ -302,8 +304,6 @@ mod filtered_history;
 mod filters34_tests;
 mod fixed_group;
 mod flow;
-#[cfg(test)]
-mod gram56_tests;
 #[cfg(test)]
 mod object_filters_tests;
 mod performed;
@@ -598,6 +598,7 @@ mod reflexive;
 #[cfg(test)]
 mod reflexive_tests;
 mod repeat_process;
+mod repeat_pump;
 mod replacement;
 #[cfg(test)]
 mod replacement_bodies_tests;

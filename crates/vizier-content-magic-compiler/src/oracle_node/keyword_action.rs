@@ -903,6 +903,13 @@ pub(super) fn repeat(
     } else {
         None
     };
+    if count.is_none()
+        && let Some(lowered) = lowering.field("body", |lowering| {
+            super::repeat_pump::lower(lowering, scope, times, body)
+        })
+    {
+        return lowered;
+    }
     let gap = if count.is_none() {
         "a repeat of an instruction by a computed number"
     } else {
