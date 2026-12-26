@@ -430,6 +430,7 @@ const fn settled_query(kind: QueryKind) -> bool {
             | QueryKind::SpellAnnouncedX
             | QueryKind::OpponentCount
             | QueryKind::OpponentsDamageThisTurn
+            | QueryKind::OpponentsCardsDrawnThisTurn
             | QueryKind::PlayerAttackedThisTurn
             | QueryKind::PlayerAttackedPlayerThisTurn
             | QueryKind::PlayerCardsDrawnThisTurn

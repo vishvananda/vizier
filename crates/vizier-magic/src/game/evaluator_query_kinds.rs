@@ -65,6 +65,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::ControlledPermanentThreshold
             | QueryKind::ControlledCreaturesWithCounterCount
             | QueryKind::OpponentsDamageThisTurn
+            | QueryKind::OpponentsCardsDrawnThisTurn
             | QueryKind::PlayerDamageThisTurn
             | QueryKind::PlayerDamageByPermanentTypeThisTurn
             | QueryKind::ObjectCounterCount

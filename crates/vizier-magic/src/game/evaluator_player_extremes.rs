@@ -84,6 +84,9 @@ pub(super) fn evaluate(
                 .collect::<Vec<_>>();
             reduce(&values, reduction).ok_or_else(missing)?
         }
+        (QueryKind::OpponentsCardsDrawnThisTurn, [player]) => queries
+            .opponents_cards_drawn_this_turn(player_value(registers, player.index)?)
+            .ok_or_else(missing)?,
         _ => return Ok(false),
     };
     registers.insert(out.index, RuntimeValue::Int(value));

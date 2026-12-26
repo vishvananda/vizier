@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.rules53.heliod_two_opponents";
+case = "Heliod adds the draws of each opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["targeting", "boundary:recipient-root-order"];
+covers = ["601.2f", "800.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { blue: 3, colorless: 4 };
+  card oracle "c27c6ba9-8d72-4101-b3a5-1e8d81755568" as $heliod { owner = A; controller = A; face = back; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "8f32ceb2-92c2-4dde-bf73-40bb79c3fcef" as $one { owner = A; zone = hand; }
+  card oracle "8f32ceb2-92c2-4dde-bf73-40bb79c3fcef" as $two { owner = A; zone = hand; }
+  card oracle "8f32ceb2-92c2-4dde-bf73-40bb79c3fcef" as $three { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB1 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB2 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lC1 { owner = C; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lC2 { owner = C; zone = library; }
+}
+
+actions {
+  A cast $one choosing { target_group 1 = [B]; };
+  A cast $two choosing { target_group 1 = [C]; };
+  A cast $three choosing { target_group 1 = [A]; };
+}

@@ -2144,6 +2144,11 @@ impl RuntimeQueries for RulesQuery<'_> {
         crate::game::bloodthirst::opponents_damage(*self, player).ok()
     }
 
+    fn opponents_cards_drawn_this_turn(&self, player: PlayerId) -> Option<i64> {
+        self.player(player)?;
+        crate::game::bloodthirst::opponents_cards_drawn(*self, player)
+    }
+
     fn player_damage_this_turn(&self, player: PlayerId) -> Option<i64> {
         self.player(player)?;
         super::turn_damage::player_damage_this_turn(self, player).ok()

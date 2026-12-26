@@ -738,3 +738,16 @@ fn cost_rules_from_the_stack_with_life_and_for_an_enchanted_player() {
         assert_eq!(found, Some((payer, generic, life)), "{text}");
     }
 }
+
+#[test]
+fn a_count_of_the_draws_of_opponents_beside_another_rule() {
+    let rules = crate::default_ruleset().unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let mut input = source(
+        "You may cast spells as though they had flash.\nSpells you cast cost {1} less to \
+         cast for each card your opponents have drawn this turn.",
+    );
+    input.type_line = Some("Enchantment".to_owned());
+    let (_, card) = grammar.compile_with_path(&input, &rules);
+    assert!(card.is_ok(), "{card:?}");
+}

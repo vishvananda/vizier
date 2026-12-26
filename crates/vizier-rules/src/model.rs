@@ -377,6 +377,8 @@ tagged_kinds! {
         ModeChooser = 143,
         /// Total damage dealt this turn to all opponents of the given player.
         OpponentsDamageThisTurn = 65,
+        /// The cards that the opponents of a player drew this turn.
+        OpponentsCardsDrawnThisTurn = 123,
         ControlledCreatureDistinctPowerCount = 66,
         ObjectIsSuspected = 67,
         /// Actual mana spent of the supplied color bit; zero means the largest single-color count.

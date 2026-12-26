@@ -283,6 +283,14 @@ pub(super) fn player_rules(
             separate = true;
             return part;
         }
+        // A counted change of a spell cost beside another rule keeps its
+        // own count.
+        if let Some(counted) =
+            super::rule_change::counted_spell_cost(lowering, players, std::slice::from_ref(node))
+        {
+            separate = true;
+            return counted.map(|node| group::part(node, PartRole::Printed));
+        }
         let access = change(lowering, players, node)?;
         if let Access::Alternative(kind) = access {
             return Ok(group::part(

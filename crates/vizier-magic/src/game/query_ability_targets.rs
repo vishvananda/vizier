@@ -1034,6 +1034,9 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::player_controls_snow_swamp(&self.query, player)
     }
 
+    fn opponents_cards_drawn_this_turn(&self, player: PlayerId) -> Option<i64> {
+        RuntimeQueries::opponents_cards_drawn_this_turn(&self.query, player)
+    }
     fn opponents_damage_this_turn(&self, player: PlayerId) -> Option<i64> {
         RuntimeQueries::opponents_damage_this_turn(&self.query, player)
     }

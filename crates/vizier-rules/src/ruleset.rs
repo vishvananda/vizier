@@ -351,6 +351,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::ControlledPermanentCount
         | QueryKind::ControlledCreaturesWithCounterCount
         | QueryKind::OpponentsDamageThisTurn
+        | QueryKind::OpponentsCardsDrawnThisTurn
         | QueryKind::PlayerDamageThisTurn
         | QueryKind::PlayerLifeGainedThisTurn
         | QueryKind::PlayerGraveyardCardTypeCount
