@@ -22,3 +22,14 @@ fn an_intervening_condition_reads_a_number_of_the_entering_creature() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn another_spell_of_an_own_cast_is_another_than_the_source() {
+    assert_eq!(
+        refusals(
+            "Creature — Human",
+            "When you cast this spell, if you've cast another spell this turn, copy this spell.",
+        ),
+        Vec::<String>::new()
+    );
+}
