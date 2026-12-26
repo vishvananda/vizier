@@ -525,16 +525,21 @@ pub(super) fn attached_controller_prohibition(
 }
 
 /// "Reveal the first card you draw each turn", or each of your turns (rule
-/// 607.2). No other player and no other draw is revealed.
+/// 607.2), which the player may decline where the line says "you may". No other
+/// player and no other draw is revealed.
 pub(super) fn reveal_first_draw(
     lowering: &mut Lowering,
     players: &ir::PlayerSet,
     rule: &ir::PlayerRule,
     turns: &ir::PlayerSet,
+    optional: bool,
 ) -> Lowered<Program> {
     let you =
         |set: &ir::PlayerSet| matches!(set, ir::PlayerSet::One(ir::PlayerRef::AbilityController));
-    let kind = if matches!(turns, ir::PlayerSet::All) {
+    let each_turn = matches!(turns, ir::PlayerSet::All);
+    let kind = if optional {
+        each_turn.then_some(RestrictionKind::MayRevealFirstDrawEachTurn)
+    } else if each_turn {
         Some(RestrictionKind::RevealFirstDrawEachTurn)
     } else {
         you(turns).then_some(RestrictionKind::RevealFirstDrawOnOwnTurns)

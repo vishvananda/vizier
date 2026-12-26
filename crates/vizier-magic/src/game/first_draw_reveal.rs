@@ -2,6 +2,9 @@
 //! (CR 607.2). The reveal is made as the card is drawn, before a later draw
 //! of the same instruction (CR 121.2).
 //!
+//! A permanent whose line says "you may reveal" offers itself in the choice
+//! that the draw asks (see `miracle::draw`).
+//!
 //! Work: the live static restrictions once for the first draw of a player in
 //! a turn, and the abilities of each permanent that reveals it.
 
@@ -24,16 +27,21 @@ struct Revealer {
     linked: vizier_content_magic::AbilityDefId,
 }
 
-fn revealers(
+/// The permanents whose controller reveals their first draw of this turn,
+/// all the time or by choice.
+fn sources(
     query: RulesQuery<'_>,
     player: PlayerId,
-    card: ObjectId,
-) -> Result<Vec<Revealer>, EngineFault> {
-    let kind = TriggerEventKind::PlayerAction(PlayerAction::RevealFirstDraw);
+    by_choice: bool,
+) -> Result<Vec<ObjectId>, EngineFault> {
     let own_turn = query.active_flow().turn.player.active() == Some(player);
     let mut sources = Vec::new();
     for restriction in query.live_static_restrictions()?.iter() {
-        if let StaticRestriction::RevealFirstDraw { own_turns_only } = restriction.restriction
+        if let StaticRestriction::RevealFirstDraw {
+            own_turns_only,
+            optional,
+        } = restriction.restriction
+            && optional == by_choice
             && (own_turn || !own_turns_only)
             && restriction.you(query) == Some(player)
             && !sources.contains(&restriction.source)
@@ -42,6 +50,24 @@ fn revealers(
         }
     }
     sources.sort_unstable();
+    Ok(sources)
+}
+
+/// The permanents that this player may reveal a first draw for.
+pub(super) fn optional_sources(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+) -> Result<Vec<ObjectId>, EngineFault> {
+    sources(query, player, true)
+}
+
+fn revealers(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    card: ObjectId,
+    sources: Vec<ObjectId>,
+) -> Result<Vec<Revealer>, EngineFault> {
+    let kind = TriggerEventKind::PlayerAction(PlayerAction::RevealFirstDraw);
     let mut revealers = Vec::new();
     for source in sources {
         let current = query
@@ -89,17 +115,58 @@ fn revealers(
     Ok(revealers)
 }
 
+/// The reveals that no player chooses, as the card is drawn.
+pub(super) fn stage(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    cause: CauseRef,
+    parent: Option<EventSeq>,
+    player: PlayerId,
+    card: ObjectId,
+) -> Result<Vec<CommittedEvent>, EngineFault> {
+    let query = context.queries.query(transaction.state());
+    let found = revealers(query, player, card, sources(query, player, false)?)?;
+    show(transaction, context, cause, parent, player, card, found)
+}
+
+/// The reveal that the player chose to make for this permanent.
+pub(super) fn stage_chosen(
+    transaction: &mut EventTransaction<'_>,
+    context: &mut BoundaryContext<'_>,
+    cause: CauseRef,
+    parent: Option<EventSeq>,
+    source: ObjectId,
+) -> Result<Vec<CommittedEvent>, EngineFault> {
+    let query = context.queries.query(transaction.state());
+    let player = query
+        .live_static_restrictions()?
+        .iter()
+        .find(|restriction| {
+            restriction.source == source
+                && matches!(
+                    restriction.restriction,
+                    StaticRestriction::RevealFirstDraw { optional: true, .. }
+                )
+        })
+        .and_then(|restriction| restriction.you(query))
+        .ok_or(EngineFault::AbilityDefinition)?;
+    let card = super::turn_history::last_drawn_this_turn(query, player)
+        .ok_or(EngineFault::InvalidInFlightCursor)?;
+    let found = revealers(query, player, card, vec![source])?;
+    show(transaction, context, cause, parent, player, card, found)
+}
+
 /// Show the card to every player. It stays shown while a linked ability that
 /// saw it waits or is on the stack (CR 701.20a).
-pub(super) fn stage(
+fn show(
     transaction: &mut EventTransaction<'_>,
     context: &mut BoundaryContext<'_>,
     mut cause: CauseRef,
     mut parent: Option<EventSeq>,
     player: PlayerId,
     card: ObjectId,
+    found: Vec<Revealer>,
 ) -> Result<Vec<CommittedEvent>, EngineFault> {
-    let found = revealers(context.queries.query(transaction.state()), player, card)?;
     let mut events = Vec::new();
     for revealer in found {
         // With no ability that saw the card, the duration is over at once.

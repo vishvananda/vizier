@@ -292,6 +292,11 @@ impl MagicEngine {
             ObjectGroupChoiceKind::PutPermanentFromHand => {
                 "Choose a permanent card to put onto the battlefield"
             }
+            ObjectGroupChoiceKind::MiracleReveal
+                if super::super::miracle::draw::offers_permanents(self) =>
+            {
+                "Choose what to reveal the drawn card for"
+            }
             ObjectGroupChoiceKind::MiracleReveal => "Reveal this card for miracle",
             ObjectGroupChoiceKind::RevealHandCards => "Reveal matching cards from your hand",
             ObjectGroupChoiceKind::PhaseOutSubset => "Choose any number of targets to phase out",

@@ -2673,10 +2673,10 @@ pub(super) fn player_static(
     }
     if let ir::PlayerRule::RevealDraws {
         first_during: Some(turns),
-        optional: false,
+        optional,
     } = rule
     {
-        return super::player_rule::reveal_first_draw(lowering, players, rule, turns);
+        return super::player_rule::reveal_first_draw(lowering, players, rule, turns, *optional);
     }
     if matches!(rule, ir::PlayerRule::SpendColorAs { .. }) {
         return spend_color_as(lowering, players, rule);

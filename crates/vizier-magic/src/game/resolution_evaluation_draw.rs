@@ -97,7 +97,11 @@ pub(super) fn step(
         });
         if interrupt
             && let Some(card) = crate::game::miracle::draw::offered(
-                &result.state,
+                crate::game::query::RulesQuery::new(
+                    &result.state,
+                    &view.pack,
+                    &view.characteristic_rules,
+                ),
                 &view.pack,
                 &result.events,
                 request.player,
@@ -106,7 +110,13 @@ pub(super) fn step(
             evaluation
                 .requests
                 .push_front(crate::state::EvaluationRequest::MiracleReveal { card, remainder });
-            result.decision = Some((request.player, crate::game::miracle::draw::stage(card)));
+            let query = crate::game::query::RulesQuery::new(
+                &result.state,
+                &view.pack,
+                &view.characteristic_rules,
+            );
+            let offered = crate::game::miracle::draw::stage(query, &view.pack, card)?;
+            result.decision = Some((request.player, offered));
         } else if let Some(draw) = remainder {
             evaluation
                 .requests
