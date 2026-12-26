@@ -173,6 +173,35 @@ pub(super) fn milled_card(scope: &mut Scope, result: u32) -> Option<Register> {
     Some(receipt.0)
 }
 
+/// "Return that card from your graveyard": the one card that the controller
+/// milled, while it is in their graveyard. A replacement can send it to
+/// another zone instead (rule 614.1a); the set is then empty. `None` is
+/// another object set.
+pub(super) fn milled_card_in_graveyard(
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Option<Register> {
+    let ir::ObjectSet::InZone {
+        objects: named,
+        zone: ir::EventZone::Graveyard,
+    } = objects
+    else {
+        return None;
+    };
+    let ir::ObjectSet::One(ir::ObjectRef::Result {
+        result,
+        index: 0,
+        phase: ir::ObjectPhase::After,
+    }) = named.as_ref()
+    else {
+        return None;
+    };
+    let arrived = milled_card(scope, result.0)?;
+    let owner = scope.controller();
+    let graveyard = movement::resolve_region(scope, RegionKind::Graveyard, Some(owner));
+    Some(members(scope, arrived, graveyard))
+}
+
 /// Record the arrival of the one card that the controller milled, which the
 /// mill already reports.
 pub(super) fn own_mill_arrived(scope: &mut Scope, result: u32, receipt: (Register, Register)) {

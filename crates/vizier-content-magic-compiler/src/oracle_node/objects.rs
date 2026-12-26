@@ -1055,6 +1055,9 @@ pub fn lower_objects(
     if let Some(cards) = super::card_sets::read(lowering, scope, objects) {
         return cards.map(|set| Objects::Set(set, MAXIMUM_BOUNDED_ITEMS));
     }
+    if let Some(card) = super::move_results::milled_card_in_graveyard(scope, objects) {
+        return Ok(Objects::Set(card, 1));
+    }
     if let Some(pick) = super::chance::drawn(scope, objects) {
         return Ok(Objects::Set(pick.objects, pick.maximum));
     }
