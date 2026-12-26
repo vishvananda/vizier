@@ -683,6 +683,11 @@ impl CardPack {
         self.flags.has_count_rules()
     }
 
+    /// Whether a count rule works from a graveyard.
+    pub(crate) const fn has_graveyard_count_rules(&self) -> bool {
+        self.flags.has_graveyard_count_rules()
+    }
+
     /// Whether a rule can put a body in place of a draw.
     pub(crate) const fn replaces_others_life_gain(&self) -> bool {
         self.flags.replaces_others_life_gain()

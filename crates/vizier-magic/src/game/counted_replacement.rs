@@ -9,6 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_content_magic::{
     AbilityDefinition, ProgramId, RuleOperand, StaticRestriction, TokenDefId,
+    works_only_in_graveyard,
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{CountChange, CountEvent, CountPlayers, ObjectPredicate};
@@ -22,6 +23,7 @@ use super::in_flight::{
 use super::life_replacement::PendingOrder;
 use super::query::RulesQuery;
 use super::query_environment::RulesEnvironment;
+use super::turn::LiveStaticRestriction;
 use super::{EngineFault, MagicEngine, PendingReplacementOption, ReplacementChoiceKind};
 use crate::state::{
     CounterKindId, DamageEvent, DamageRecipient, GameInstanceId, GameInt, MagicEventKind,
@@ -354,8 +356,7 @@ impl CountRules {
             return Ok(Self::default());
         }
         let mut rules = Vec::new();
-        let live = query.live_static_restrictions()?;
-        for restriction in live.iter() {
+        for restriction in &stated_rules(query)? {
             let Some(controller) = restriction.you(query) else {
                 continue;
             };
@@ -526,6 +527,87 @@ fn rule_ability(
         .ok_or(EngineFault::AbilityDefinition)
 }
 
+/// The count rules that work now: the live static restrictions, without those
+/// that a permanent holds for its graveyard, and those of graveyard cards
+/// (rule 113.6b). A pack without such a graveyard rule visits no graveyard.
+fn stated_rules(query: RulesQuery<'_>) -> Result<Vec<LiveStaticRestriction>, EngineFault> {
+    let from_graveyards = query.pack.has_graveyard_count_rules();
+    let mut rules = Vec::new();
+    for restriction in query.live_static_restrictions()?.iter() {
+        if !matches!(restriction.restriction, StaticRestriction::CountRule(_)) {
+            continue;
+        }
+        let elsewhere = from_graveyards
+            && restriction.fixed_player.is_none()
+            && rule_ability(query, restriction.source, restriction.program)
+                .is_ok_and(works_only_in_graveyard);
+        if !elsewhere {
+            rules.push(restriction.clone());
+        }
+    }
+    if from_graveyards {
+        for player in query.players_in_apnap_order() {
+            for source in query.objects_in(query.location(ZoneKind::Graveyard, Some(player))) {
+                graveyard_rules(query, player, *source, &mut rules)?;
+            }
+        }
+    }
+    Ok(rules)
+}
+
+/// The rules of one card in the graveyard of `player`. No effect gives a
+/// graveyard card such an ability, so a card that does not print one is not
+/// derived.
+fn graveyard_rules(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    source: ObjectId,
+    rules: &mut Vec<LiveStaticRestriction>,
+) -> Result<(), EngineFault> {
+    let catalog = query.pack.catalog();
+    let Some(object) = query.object(source) else {
+        return Ok(());
+    };
+    let printed = object
+        .representation
+        .card_like()
+        .and_then(|card| card.card_definition())
+        .and_then(|definition| query.pack.default_face(definition))
+        .is_some_and(|face| {
+            face.abilities
+                .iter()
+                .filter_map(|ability| catalog.ability(*ability))
+                .any(works_only_in_graveyard)
+        });
+    if !printed {
+        return Ok(());
+    }
+    let current = query
+        .current_characteristics_shared(source)
+        .map_err(|_| EngineFault::Characteristics)?;
+    for ability in current
+        .abilities
+        .iter()
+        .filter_map(|ability| catalog.ability(*ability))
+        .filter(|ability| works_only_in_graveyard(ability))
+    {
+        let mut stated = query.pack.ability_static_restrictions(ability).peekable();
+        if stated.peek().is_none()
+            || !query.static_guard_holds(source, ability.programs.condition)?
+        {
+            continue;
+        }
+        rules.extend(stated.map(|(program, restriction)| LiveStaticRestriction {
+            source,
+            fixed_player: Some(player),
+            program,
+            timestamp: object.entered_location_at,
+            restriction: restriction.clone(),
+        }));
+    }
+    Ok(())
+}
+
 /// Tokens of one definition that would be created.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(in crate::game) struct Batch {
@@ -652,7 +734,7 @@ pub(in crate::game) fn entry_counters(
             object.counters.remove(&kind);
         }
     }
-    // A keyword counter that a rule adds needs its time (rule 613.7d).
+    // A keyword counter that a rule adds needs its time (rule 613.7c).
     if !crate::state::keyword_counter_stamps::matches_bag(
         &object.keyword_counter_stamps,
         &object.counters,
@@ -1358,3 +1440,7 @@ pub(in crate::game) fn validate(
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "counted_replacement_graveyard_tests.rs"]
+mod graveyard_tests;

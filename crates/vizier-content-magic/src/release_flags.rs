@@ -158,6 +158,33 @@ pub fn observes_departure(ability: &AbilityDefinition) -> bool {
         })
 }
 
+/// Whether the ability works only while its card is in a graveyard (rule
+/// 113.6b).
+#[must_use]
+pub fn works_only_in_graveyard(ability: &AbilityDefinition) -> bool {
+    let zones = &ability.active_zones.zones;
+    zones.contains(&crate::AbilityZone::Graveyard)
+        && !zones.contains(&crate::AbilityZone::Battlefield)
+        && !zones.contains(&crate::AbilityZone::Any)
+}
+
+fn counts_from_graveyard(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    works_only_in_graveyard(ability)
+        && ability.programs.continuous.iter().any(|id| {
+            catalog.program(*id).is_some_and(|program| {
+                any_operation(&program.operations, &|operation| {
+                    matches!(
+                        operation,
+                        Operation::EmitProhibition {
+                            act: vizier_rules::ProhibitedAct::ReplaceCount,
+                            ..
+                        }
+                    )
+                })
+            })
+        })
+}
+
 /// Whether a static ability of `ability` grants a replacement ability, which
 /// its recipient can apply as it enters (rule 614.12).
 fn grants_replacement(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
@@ -245,7 +272,13 @@ const EPIC_SPELLS: u8 = 1 << 1;
 const CONVOKE_RECORDS: u8 = 1 << 2;
 /// A permanent has a printed ability that triggers as its controller loses it.
 const CONTROL_LOSS_WATCHERS: u8 = 1 << 3;
-const MORE: u8 = PREVENTION_PROHIBITIONS | EPIC_SPELLS | CONVOKE_RECORDS | CONTROL_LOSS_WATCHERS;
+/// An ability that works only in a graveyard states a count rule.
+const GRAVEYARD_COUNT_RULES: u8 = 1 << 4;
+const MORE: u8 = PREVENTION_PROHIBITIONS
+    | EPIC_SPELLS
+    | CONVOKE_RECORDS
+    | CONTROL_LOSS_WATCHERS
+    | GRAVEYARD_COUNT_RULES;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ReleaseFlags {
@@ -548,6 +581,10 @@ impl ReleaseFlags {
             EPIC_SPELLS,
             crate::cipher_program::is_epic_trigger(catalog, ability),
         );
+        self.set_more(
+            GRAVEYARD_COUNT_RULES,
+            counts_from_graveyard(catalog, ability),
+        );
         self.set(MOVES, targets_read_arrival(ability));
         if a_target_or_trigger_tests(ability, asks_combat) {
             self.player_actions |= OBJECT_HAPPENINGS;
@@ -671,6 +708,12 @@ impl ReleaseFlags {
     #[must_use]
     pub const fn has_count_rules(self) -> bool {
         self.has(COUNT_RULES)
+    }
+
+    /// Whether a count rule works only while its card is in a graveyard.
+    #[must_use]
+    pub const fn has_graveyard_count_rules(self) -> bool {
+        self.more & GRAVEYARD_COUNT_RULES != 0
     }
 
     /// Whether a rule asks which permanents a spell dealt damage to, so that

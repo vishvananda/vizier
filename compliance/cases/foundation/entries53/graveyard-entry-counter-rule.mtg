@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.entries53.graveyard_entry_counter_rule";
+case = "One Dearly Departed in your graveyard gives a Human you cast one additional counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["614.1c", "113.6b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "539be0f3-0863-4d44-87ee-5912dd003475" as $card { owner = A; zone = graveyard; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $cadet;
+}
