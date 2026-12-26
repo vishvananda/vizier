@@ -348,7 +348,7 @@ fn inspect_candidates(
                     handle,
                     definition,
                     owner,
-                    depth: None,
+                    depth: known_depth(engine, context.view.viewer, owner, *object)?,
                     perpetual: Vec::new(),
                 },
             );
@@ -381,6 +381,32 @@ fn retained_candidates(
         retained.insert(context.bound_object(*object)?, snapshot);
     }
     Ok(retained)
+}
+
+/// The place of a card of a library, from the top, if the viewer knows it.
+/// The root then binds the row to this card. A deeper card with the same
+/// definition cannot take the place of a revealed one.
+fn known_depth(
+    engine: &MagicEngine,
+    viewer: vizier_core::PlayerId,
+    owner: vizier_core::PlayerId,
+    object: ObjectId,
+) -> Result<Option<u32>, SimulationError> {
+    if !engine
+        .rules_query()
+        .object_knowledge(viewer, object)
+        .contains(crate::state::KnowledgeMask::POSITION)
+    {
+        return Ok(None);
+    }
+    let library = engine.objects_in(engine.location(ZoneKind::Library, Some(owner)));
+    library
+        .iter()
+        .rev()
+        .position(|candidate| *candidate == object)
+        .and_then(|depth| u32::try_from(depth).ok())
+        .map(Some)
+        .ok_or(SimulationError::IncompleteKnowledge)
 }
 
 pub(super) fn visible_library_cards(
