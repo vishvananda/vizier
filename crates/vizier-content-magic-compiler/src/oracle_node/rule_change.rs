@@ -2740,21 +2740,7 @@ pub(super) fn player_static(
         return player_protection::program(lowering, protection);
     }
     if let ir::PlayerRule::HandSize(hand_size) = rule {
-        if !battlefield {
-            return Err(lowering.refuse(
-                "PlayerRule",
-                rule,
-                NodeCapability::Engine("no player rule of a source outside the battlefield"),
-            ));
-        }
-        if let Some(program) = hand_size_program(lowering, players, hand_size) {
-            return Ok(program);
-        }
-        return Err(lowering.refuse(
-            "PlayerRule",
-            rule,
-            NodeCapability::Engine("no maximum hand size for this player or value"),
-        ));
+        return hand_size_rule(lowering, players, rule, hand_size, battlefield);
     }
     if let Some(program) = keyword_cast_cost::lower(players, rule)
         && battlefield
@@ -2981,6 +2967,25 @@ fn fixed_restriction(players: &ir::PlayerSet, rule: &ir::PlayerRule) -> Option<P
     Some(crate::compiler_effects::constant_restriction_program(
         operands, kind,
     ))
+}
+
+/// A rule of the maximum hand size, which only a permanent states here.
+fn hand_size_rule(
+    lowering: &mut Lowering,
+    players: &ir::PlayerSet,
+    rule: &ir::PlayerRule,
+    hand_size: &ir::HandSizeRule,
+    battlefield: bool,
+) -> Lowered<Program> {
+    let gap = if battlefield {
+        if let Some(program) = hand_size_program(lowering, players, hand_size) {
+            return Ok(program);
+        }
+        "no maximum hand size for this player or value"
+    } else {
+        "no player rule of a source outside the battlefield"
+    };
+    Err(lowering.refuse("PlayerRule", rule, NodeCapability::Engine(gap)))
 }
 
 fn hand_size_program(

@@ -102,6 +102,38 @@ impl CanonicalEncode for super::ProgramEvaluation {
     }
 }
 
+/// The draws that each player chose up to a limit, with what is still to do.
+fn hash_bounded_draws(hash: &mut CanonicalHasher, request: &super::BoundedDrawBatch) {
+    hash.bytes(b"bounded-player-draws-v1");
+    hash.u32(request.controller.0);
+    hash.u32(u32::from(request.terms.maximum));
+    hash.bool(request.terms.other_players_only);
+    hash.u32(u32::from(request.terms.life_per_undrawn_card));
+    hash.u32(u32::from(request.progress.next_choice));
+    hash.u32(u32::from(request.progress.next_draw));
+    hash.bool(request.progress.payoff_index.is_some());
+    if let Some(index) = request.progress.payoff_index {
+        hash.u32(u32::from(index));
+    }
+    hash_len(hash, request.progress.participants.len());
+    for row in &request.progress.participants {
+        hash.u32(row.player.0);
+        hash.bool(row.chosen.is_some());
+        if let Some(chosen) = row.chosen {
+            hash.u32(u32::from(chosen));
+        }
+        hash.u32(u32::from(row.processed));
+        hash.i64(row.drawn);
+        hash.i64(row.draws_before);
+        hash.bool(row.payoff.is_some());
+        if let Some(payoff) = row.payoff {
+            hash.u32(u32::from(payoff.count));
+            hash.u32(u32::from(payoff.processed));
+            hash.i64(payoff.drawn);
+        }
+    }
+}
+
 impl CanonicalEncode for super::EvaluationRequest {
     fn encode_canonical(&self, hash: &mut CanonicalHasher) {
         match self {
@@ -113,36 +145,7 @@ impl CanonicalEncode for super::EvaluationRequest {
                 });
                 hash.value(request);
             }
-            Self::BoundedPlayerDraws(request) => {
-                hash.bytes(b"bounded-player-draws-v1");
-                hash.u32(request.controller.0);
-                hash.u32(u32::from(request.terms.maximum));
-                hash.bool(request.terms.other_players_only);
-                hash.u32(u32::from(request.terms.life_per_undrawn_card));
-                hash.u32(u32::from(request.progress.next_choice));
-                hash.u32(u32::from(request.progress.next_draw));
-                hash.bool(request.progress.payoff_index.is_some());
-                if let Some(index) = request.progress.payoff_index {
-                    hash.u32(u32::from(index));
-                }
-                hash_len(hash, request.progress.participants.len());
-                for row in &request.progress.participants {
-                    hash.u32(row.player.0);
-                    hash.bool(row.chosen.is_some());
-                    if let Some(chosen) = row.chosen {
-                        hash.u32(u32::from(chosen));
-                    }
-                    hash.u32(u32::from(row.processed));
-                    hash.i64(row.drawn);
-                    hash.i64(row.draws_before);
-                    hash.bool(row.payoff.is_some());
-                    if let Some(payoff) = row.payoff {
-                        hash.u32(u32::from(payoff.count));
-                        hash.u32(u32::from(payoff.processed));
-                        hash.i64(payoff.drawn);
-                    }
-                }
-            }
+            Self::BoundedPlayerDraws(request) => hash_bounded_draws(hash, request),
             Self::PublicLibraryPiles(request) => {
                 hash.bytes(b"public-library-piles-v1");
                 hash.value(request);
