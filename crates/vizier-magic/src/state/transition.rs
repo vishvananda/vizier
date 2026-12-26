@@ -112,6 +112,9 @@ pub struct ZoneChangeRequest {
     /// when that ability has an event body. The step that commits the move
     /// queues the body.
     pub exile_body: Option<(ObjectId, vizier_content_magic::AbilityDefId)>,
+    /// This move restores a card to the zone that a recorded state shows it
+    /// in, so no replacement of a move to a graveyard applies to it.
+    pub restoration: bool,
 }
 
 impl ZoneChangeRequest {
@@ -148,7 +151,14 @@ impl ZoneChangeRequest {
             entry_host: None,
             exiled_with: None,
             exile_body: None,
+            restoration: false,
         }
+    }
+
+    #[must_use]
+    pub(crate) const fn as_restoration(mut self) -> Self {
+        self.restoration = true;
+        self
     }
 
     #[must_use]
@@ -248,6 +258,7 @@ impl ZoneChangeRequest {
         Self {
             exiled_with: None,
             exile_body: None,
+            restoration: false,
             entering_designations: Vec::new(),
             object,
             destination: ZoneDestination::Retire,

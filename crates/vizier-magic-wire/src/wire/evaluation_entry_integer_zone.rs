@@ -162,6 +162,8 @@ pub(super) fn decode(value: private::PendingZoneChange) -> Result<ZoneChangeRequ
         resolved_epic: false,
         exiled_with: None,
         exile_body: None,
+        // Only the construction of a root restores a card.
+        restoration: false,
     };
     if request.completed_cast
         && !matches!(&request.destination, ZoneDestination::Move { role, .. }

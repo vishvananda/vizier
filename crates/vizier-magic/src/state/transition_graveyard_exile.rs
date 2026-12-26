@@ -35,6 +35,9 @@ pub(super) fn replace_requests<'a>(
         let ZoneDestination::Move { game, location, .. } = &request.destination else {
             continue;
         };
+        if request.restoration {
+            continue;
+        }
         let instance = state
             .instances
             .get(*game)
