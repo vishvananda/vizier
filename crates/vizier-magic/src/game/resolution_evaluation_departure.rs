@@ -266,13 +266,18 @@ fn loop_answer(
     let Some(EvaluationRequest::ValueChoice(request)) = evaluation.requests.front() else {
         return None;
     };
-    let in_loop = evaluation
+    let visit = evaluation
         .continuation
         .cursor
         .frames
         .iter()
-        .any(|frame| frame.iteration.is_some());
-    if !in_loop
+        .rev()
+        .find_map(|frame| frame.iteration.as_ref());
+    let visited = visit.and_then(|loop_| {
+        let next = usize::try_from(loop_.next).ok()?.checked_sub(1)?;
+        loop_.values.get(next)
+    });
+    if visit.is_none()
         || request.player != meta.player
         || cursor.decision_player != meta.player
         || cursor.address != engine.state.active_flow_address()
@@ -283,6 +288,13 @@ fn loop_answer(
     let answer = match request.domain {
         ScalarChoiceKind::Boolean => EvaluationValue::Bool(false),
         ScalarChoiceKind::LifeAmount | ScalarChoiceKind::EnergyAmount => EvaluationValue::Int(0),
+        // The visited player names no option of their own: a number past the
+        // last one runs no option.
+        ScalarChoiceKind::Branch(count)
+            if visited == Some(&EvaluationValue::Player(meta.player)) =>
+        {
+            EvaluationValue::Int(i64::from(count))
+        }
         // Another player makes these choices (rule 800.4f); none is made here.
         ScalarChoiceKind::CounterKind
         | ScalarChoiceKind::VoteOption
