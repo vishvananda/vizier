@@ -723,16 +723,17 @@ fn cost_rules_from_the_stack_with_life_and_for_an_enchanted_player() {
         assert_eq!(path, CompilePath::Node, "{text}: {card:?}");
         let card = card.unwrap();
         let found = card.abilities.iter().find_map(|ability| {
-            match decode_static_cost_modifier(&ability.program) {
-                Ok(StaticCostModifier::FilteredSpellAdjustment {
-                    payer,
-                    generic,
-                    increase: true,
-                    life,
-                    ..
-                }) => Some((payer, generic, life)),
-                _ => None,
-            }
+            let Ok(StaticCostModifier::FilteredSpellAdjustment {
+                payer,
+                generic,
+                increase: true,
+                life,
+                ..
+            }) = decode_static_cost_modifier(&ability.program)
+            else {
+                return None;
+            };
+            Some((payer, generic, life))
         });
         assert_eq!(found, Some((payer, generic, life)), "{text}");
     }

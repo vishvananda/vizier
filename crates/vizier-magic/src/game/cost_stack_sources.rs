@@ -3,7 +3,9 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::{AbilityDefinition, AbilityZone, decode_static_cost_modifier};
+use vizier_content_magic::{
+    AbilityDefId, AbilityDefinition, AbilityZone, decode_static_cost_modifier,
+};
 use vizier_core::ObjectId;
 
 use super::MagicEngine;
@@ -50,31 +52,59 @@ pub(super) fn add_targeted_source(
     }
 }
 
-/// The spells on the stack that state a cost rule. Work is linear in the
-/// objects of the stack.
+/// Whether an ability is a cost rule that functions from the stack.
+fn states_stack_rule(engine: &MagicEngine, ability: AbilityDefId) -> bool {
+    let catalog = engine.pack.catalog();
+    catalog.ability(ability).is_some_and(|ability| {
+        ability.active_zones.zones.contains(&AbilityZone::Stack)
+            && ability
+                .programs
+                .continuous
+                .iter()
+                .filter_map(|program| catalog.program(*program))
+                .any(|program| decode_static_cost_modifier(program).is_ok())
+    })
+}
+
+/// Whether a face of the card of an object prints such a rule. The test reads
+/// the catalog only, so an object without one costs no derivation.
+fn prints_stack_rule(engine: &MagicEngine, source: ObjectId) -> bool {
+    let catalog = engine.pack.catalog();
+    engine
+        .card_definition(source)
+        .and_then(|definition| catalog.card(definition))
+        .is_some_and(|card| {
+            card.faces
+                .iter()
+                .filter_map(|face| catalog.face(*face))
+                .flat_map(|face| &face.abilities)
+                .any(|ability| states_stack_rule(engine, *ability))
+        })
+}
+
+/// The spells on the stack that state a cost rule: those that print one and
+/// have it now. No effect grants such a rule. Work is linear in the objects
+/// of the stack, and only an object that prints a rule is derived.
 pub(super) fn sources(engine: &MagicEngine) -> Vec<ObjectId> {
     let stack = engine.location(ZoneKind::Stack, None);
     engine
         .objects_in(stack)
         .iter()
         .copied()
+        .filter(|source| prints_stack_rule(engine, *source))
         .filter(|source| {
-            let Ok(characteristics) = derive_characteristics_shared(
+            derive_characteristics_shared(
                 &engine.state,
                 engine.pack.catalog(),
                 &engine.characteristic_rules,
                 *source,
-            ) else {
-                return false;
-            };
-            characteristics
-                .abilities
-                .iter()
-                .filter_map(|ability| engine.pack.catalog().ability(*ability))
-                .filter(|ability| functions(ability, true))
-                .flat_map(|ability| ability.programs.continuous.iter())
-                .filter_map(|program| engine.pack.catalog().program(*program))
-                .any(|program| decode_static_cost_modifier(program).is_ok())
+            )
+            .is_ok_and(|characteristics| {
+                characteristics
+                    .abilities
+                    .iter()
+                    .any(|ability| states_stack_rule(engine, *ability))
+            })
         })
         .collect()
 }

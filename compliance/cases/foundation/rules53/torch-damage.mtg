@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.rules53.torch_damage";
+case = "Kaervek's Torch deals X damage when nobody answers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["costs", "boundary:recipient-root-order"];
+covers = ["107.3a", "608.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 1, colorless: 3 };
+  card oracle "c629feae-084c-452f-9c09-4b9716331498" as $torch { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB1 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB2 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $torch choosing { target_group 1 = [B]; variable x = 3; };
+}
