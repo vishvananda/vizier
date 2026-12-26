@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.rules53.curse_silence_other_player";
+case = "Another player casts the chosen name at its own cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["costs", "boundary:recipient-root-order"];
+covers = ["303.4", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana C = { red: 1 };
+  card oracle "36e267c5-ea98-4e26-b2b4-3faa05493eb4" as $curse { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = C; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB1 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB2 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lC1 { owner = C; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lC2 { owner = C; zone = library; }
+}
+
+actions {
+  A cast $curse targeting B;
+  A choose for $curse choice 0 = "Shock";
+  A pass priority;
+  B pass priority;
+  C cast $shock hold choosing { target_group 1 = [A]; };
+}

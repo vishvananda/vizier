@@ -154,6 +154,7 @@ pub(super) fn filtered_spell_increase(
         SpellCostPayer::SourceController => output.text(" you cast"),
         SpellCostPayer::Opponent => output.text(" your opponents cast"),
         SpellCostPayer::Nonactive => output.text(" cast on other players' turns"),
+        SpellCostPayer::SourceAttachedPlayer => output.text(" enchanted player casts"),
     }
     if exclude {
         output.text(" that aren't ");
