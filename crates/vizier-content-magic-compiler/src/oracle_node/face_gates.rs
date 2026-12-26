@@ -48,6 +48,7 @@ fn mandatory_object_cost(cost: &AdditionalCostSpec) -> bool {
             | AdditionalCostSpec::Extension(
                 AdditionalCostExtension::DiscardChosenCard
                     | AdditionalCostExtension::TapPermanentCount { .. }
+                    | AdditionalCostExtension::SacrificeAnyNumber(_)
             )
     )
 }

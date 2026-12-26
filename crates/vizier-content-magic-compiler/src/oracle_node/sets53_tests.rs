@@ -663,3 +663,11 @@ fn a_spell_takes_both_costs_of_an_and_or_kicker() {
         "Kicker {2}{R} and/or {3}{U}\nFlashback {4}\nNode Probe deals 3 damage to target creature.",
     );
 }
+
+#[test]
+fn a_sacrifice_of_any_number_joins_a_flashback_cast() {
+    accepts(
+        "Instant",
+        "As an additional cost to cast this spell, sacrifice any number of creatures.\nCreate an X/X blue and black Zombie creature token with menace, where X is the total power of the sacrificed creatures.\nFlashback {3}{U}{B} (You may cast this card from your graveyard for its flashback cost and any additional costs. Then exile it.)",
+    );
+}
