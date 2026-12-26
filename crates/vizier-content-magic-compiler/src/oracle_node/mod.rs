@@ -183,6 +183,8 @@ mod entries53_tests;
 #[cfg(test)]
 mod entries54_tests;
 #[cfg(test)]
+mod entries55_tests;
+#[cfg(test)]
 mod event_bodies_tests;
 #[cfg(test)]
 mod event_programs_tests;
