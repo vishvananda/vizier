@@ -1954,7 +1954,11 @@ const fn changes_object_number(operation: &Operation) -> bool {
                 | ActionKind::TransferChosenCounters
                 | ActionKind::DuplicateDepartedCounters
                 | ActionKind::GiveAnotherOfEachCounter
-                | ActionKind::RemoveAllCountersFromObject,
+                | ActionKind::RemoveAllCountersFromObject
+                // An Equipment or Aura changes what it is attached to.
+                | ActionKind::AttachSourceToTarget
+                | ActionKind::AttachTargetToTarget
+                | ActionKind::AttachObjects,
             ..
         }
     )
