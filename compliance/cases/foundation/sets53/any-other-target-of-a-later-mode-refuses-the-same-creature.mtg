@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.sets53.any_other_target_of_a_later_mode_refuses_the_same_creature";
+case = "Any other target of the second chosen mode cannot be the creature that the same mode names first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Special Move", "boundary:recipient-root-order"];
+covers = ["700.2c", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "7564afbb-b29e-4234-a3b2-3354c6f5c90a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $artifact { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 3]; target_group 1 = [$artifact]; target_group 2 = [$mine]; target_group 3 = [$mine]; };
+}
