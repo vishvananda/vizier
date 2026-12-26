@@ -20,7 +20,7 @@ state {
 }
 
 actions {
-  A activate $bell ability 1 hold;
+  A activate $bell ability printed 1 hold;
   A pass priority;
   B pass priority;
   C pass priority;
