@@ -1,4 +1,4 @@
-//! Single operations of a resolution (lane flow54).
+//! Single operations of a resolution.
 use crate::{CardSource, OracleGrammarCompiler, default_ruleset};
 
 fn source(type_line: &str, oracle_text: &str) -> CardSource {

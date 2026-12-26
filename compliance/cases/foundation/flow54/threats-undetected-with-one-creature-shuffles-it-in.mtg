@@ -1,0 +1,28 @@
+compliance = 5;
+id = "flow54.threats-undetected-with-one-creature-shuffles-it-in";
+case = "With one card found the opponent must choose it, and nothing goes to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Threats Undetected", "boundary:recipient-root-order"];
+covers = ["609.3", "701.23a", "701.24a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 6, blue: 6, black: 6, green: 6, colorless: 6 };
+  card oracle "24108160-e72b-4451-b1b1-b2b3ac3ede85" as $threats { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; }
+    card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $axe { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib { owner = B; }
+  }
+}
+
+actions {
+  A cast $threats;
+  A choose for $threats choice 0 = [$bears];
+  A choose for $threats choice 0 = B;
+  B choose for $threats choice 0 = [$bears];
+}

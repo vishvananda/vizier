@@ -1,0 +1,29 @@
+compliance = 5;
+id = "flow54.glamer-spinners-with-no-aura-move-nothing";
+case = "A target without an Aura is legal and nothing moves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Glamer Spinners", "boundary:recipient-root-order"];
+covers = ["608.2c", "609.3"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 6, blue: 6, black: 6, green: 6, colorless: 6 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b881abd7-1fe7-4404-b9ba-fb64869126fc" as $glamer { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib { owner = B; }
+  }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib { owner = A; }
+  }
+}
+
+actions {
+  A cast $glamer;
+  A choose for $glamer choice 0 = $host;
+  A pass priority;
+  B pass priority;
+}
