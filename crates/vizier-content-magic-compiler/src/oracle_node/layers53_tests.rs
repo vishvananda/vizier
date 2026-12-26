@@ -431,3 +431,10 @@ fn an_emblem_takes_an_activated_ability_that_pays_with_other_objects() {
     let own = "You get an emblem with \"{T}: Draw a card.\"";
     assert!(compiles("Sorcery", own).is_err());
 }
+
+#[test]
+fn the_controller_of_a_taken_permanent_is_the_one_before_the_change() {
+    let text = "Gain control of target nonland permanent an opponent controls. That \
+                opponent draws three cards.";
+    compiles("Sorcery", text).unwrap();
+}

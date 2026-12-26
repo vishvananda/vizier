@@ -204,6 +204,16 @@ pub fn lower_player(
 ) -> Lowered<Register> {
     match player {
         ir::PlayerRef::AbilityController => Ok(scope.controller()),
+        ir::PlayerRef::AsOf { moment, player: of }
+            if matches!(moment.as_ref(), ir::Moment::ThisSpellCast)
+                && matches!(
+                    of.as_ref(),
+                    ir::PlayerRef::ControllerOf(object)
+                        if matches!(object.as_ref(), ir::ObjectRef::Target { .. })
+                ) =>
+        {
+            target_controller_before_effects(lowering, scope, of)
+        }
         // The other player of an observed attack is the one attacked.
         ir::PlayerRef::EventOtherPlayer
             if matches!(scope.event_player, EventPlayer::Defender(..)) =>
@@ -526,6 +536,35 @@ pub fn lower_player(
             NodeCapability::Engine(missing_player(player)),
         )),
     }
+}
+
+/// "That opponent" after a change of control: the controller of a target
+/// is read before the first effect of the spell, not where the text reads
+/// it. A target that the spell's own effect takes over keeps the player who
+/// controlled it.
+fn target_controller_before_effects(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    player: &ir::PlayerRef,
+) -> Lowered<Register> {
+    let ir::PlayerRef::ControllerOf(object) = player else {
+        return Err(lowering.refuse(
+            "PlayerRef",
+            player,
+            NodeCapability::Engine(missing_player(player)),
+        ));
+    };
+    let target = lowering.field("AsOf", |lowering| {
+        super::objects::lower_object(lowering, scope, object)
+    })?;
+    let out = scope.emitter.register(ValueType::Player);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push_prelude(Operation::Query {
+        out,
+        kind: QueryKind::TargetController,
+        inputs: vec![target],
+    });
+    Ok(out)
 }
 
 /// The controller of the permanent that the source is attached to now.
