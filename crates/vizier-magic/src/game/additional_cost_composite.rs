@@ -562,6 +562,7 @@ fn resource_mutations(
         | AdditionalCostDefinition::SacrificePermanentOrPayMana { .. }
         | AdditionalCostDefinition::SacrificePermanentOrPay { .. }
         | AdditionalCostDefinition::SacrificeAnyNumber(_)
+        | AdditionalCostDefinition::EachOtherPlayerGainsLife(_)
         | AdditionalCostDefinition::DiscardHand
         | AdditionalCostDefinition::Alternatives { .. }
         | AdditionalCostDefinition::RemoveCountersExact { .. }
@@ -746,6 +747,7 @@ fn departure(
         | AdditionalCostDefinition::SacrificePermanentOrPayMana { .. }
         | AdditionalCostDefinition::SacrificePermanentOrPay { .. }
         | AdditionalCostDefinition::SacrificeAnyNumber(_)
+        | AdditionalCostDefinition::EachOtherPlayerGainsLife(_)
         | AdditionalCostDefinition::DiscardHand
         | AdditionalCostDefinition::MoveLibraryTop { .. }
         | AdditionalCostDefinition::Alternatives { .. }
@@ -815,6 +817,7 @@ fn stay(
         | AdditionalCostDefinition::SacrificePermanentOrPayMana { .. }
         | AdditionalCostDefinition::SacrificePermanentOrPay { .. }
         | AdditionalCostDefinition::SacrificeAnyNumber(_)
+        | AdditionalCostDefinition::EachOtherPlayerGainsLife(_)
         | AdditionalCostDefinition::DiscardHand
         | AdditionalCostDefinition::MoveLibraryTop { .. }
         | AdditionalCostDefinition::Alternatives { .. }

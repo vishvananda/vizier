@@ -10,6 +10,10 @@ pub(in crate::hash) fn hash(hash: &mut CanonicalHasher, costs: &[Cost]) {
     for cost in costs {
         match cost {
             Cost::Extension(Extension::DiscardHand) => hash.tag(48),
+            Cost::Extension(Extension::EachOtherPlayerGainsLife(amount)) => {
+                hash.tag(86);
+                hash.u32(u32::from(*amount));
+            }
             Cost::Extension(Extension::PayPlayerCounters { counter, count }) => {
                 hash.tag(47);
                 hash.i64(counter.runtime_tag());

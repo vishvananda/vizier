@@ -82,6 +82,7 @@ impl MagicEngine {
             | Cost::DiscardLastCardDrawnThisTurn
             | Cost::DiscardRandomCards(_)
             | Cost::GainLife { .. }
+            | Cost::EachOtherPlayerGainsLife(_)
             | Cost::DiscardHand
             | Cost::MoveLibraryTop { .. }
             | Cost::PayPlayerCounters { .. }

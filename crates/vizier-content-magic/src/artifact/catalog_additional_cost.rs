@@ -16,6 +16,11 @@ pub(super) fn encode(
     cost: &AdditionalCostDefinition,
 ) -> Result<(), ArtifactError> {
     match cost {
+        AdditionalCostDefinition::EachOtherPlayerGainsLife(amount) => {
+            encoder.u8(86);
+            encoder.u16(*amount);
+            Ok(())
+        }
         AdditionalCostDefinition::DiscardHand => {
             encoder.u8(48);
             Ok(())
@@ -484,6 +489,7 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<AdditionalCostDefiniti
         26 => AdditionalCostDefinition::ReturnUnblockedAttacker,
         7 => AdditionalCostDefinition::TapAttachedPermanent,
         48 => AdditionalCostDefinition::DiscardHand,
+        86 => AdditionalCostDefinition::EachOtherPlayerGainsLife(decoder.u16()?),
         4 => AdditionalCostDefinition::DiscardChosenCard,
         75 => AdditionalCostDefinition::PutHandCardOnLibraryTop,
         25 => {

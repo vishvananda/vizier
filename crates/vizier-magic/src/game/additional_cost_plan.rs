@@ -291,6 +291,15 @@ impl MagicEngine {
             [cost @ AdditionalCostDefinition::GainLife { .. }] => {
                 super::gain_life::append(self, player, cost, preceding_mutations, &mut mutations)?;
             }
+            [AdditionalCostDefinition::EachOtherPlayerGainsLife(amount)] => {
+                let gained = super::gain_life::others(
+                    self,
+                    player,
+                    *amount,
+                    &preceding_mutations.iter().chain(mutations.iter()),
+                )?;
+                mutations.extend(gained);
+            }
             [AdditionalCostDefinition::PayPlayerCounters { counter, count }] => {
                 if *counter != vizier_content_magic::CounterKind::Energy || *count == 0 {
                     return None;
