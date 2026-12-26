@@ -955,3 +955,11 @@ fn a_shared_mana_value_is_an_equal_mana_value() {
          do, counter that spell if it has the same mana value as the revealed card.",
     );
 }
+
+#[test]
+fn a_timed_block_restriction_can_name_its_creatures() {
+    accepts(
+        "Creature — Human Bard",
+        "{2}{U}: Creatures named Node Probe can't be blocked this turn.",
+    );
+}

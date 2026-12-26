@@ -191,7 +191,9 @@ pub fn matching_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::Attacking
         | ObjectPredicate::Blocking
         | ObjectPredicate::HasCounter
-        | ObjectPredicate::CounterCount { .. } => true,
+        | ObjectPredicate::CounterCount { .. }
+        // Rule 201.2: the permanent has this name among its current names.
+        | ObjectPredicate::CardName(_) => true,
         ObjectPredicate::State(fact) => matches!(
             fact,
             ObjectStateFact::PowerBelowToughness | ObjectStateFact::PowerEqualsToughness
@@ -234,8 +236,7 @@ pub fn matching_predicate_is_supported(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::NonManaActivatedAbility
         | ObjectPredicate::HasBasicLandType
         | ObjectPredicate::BlockRelation { .. }
-        | ObjectPredicate::Shares { .. }
-        | ObjectPredicate::CardName(_) => blocker_predicate_is_supported(predicate),
+        | ObjectPredicate::Shares { .. } => blocker_predicate_is_supported(predicate),
     }
 }
 
