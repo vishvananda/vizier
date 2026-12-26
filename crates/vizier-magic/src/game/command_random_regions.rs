@@ -57,6 +57,13 @@ pub(super) fn stage_random_discard(
             Some(instruction.player),
         ),
     )?;
+    // Nothing is chosen for a player whom the source can't make discard
+    // (rule 101.2).
+    let kept = context.queries.query(transaction.state());
+    if !crate::game::forbidden_change::source_can_discard(kept, &context.source, instruction.player)
+    {
+        return Ok(Vec::new());
+    }
     let Some((selection, selected)) =
         random_discard::selection_event(transaction.state(), instruction)?
     else {
