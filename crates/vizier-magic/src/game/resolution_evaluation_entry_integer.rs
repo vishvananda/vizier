@@ -22,11 +22,11 @@ pub(super) mod departed;
 mod host;
 #[path = "resolution_evaluation_entry_values.rs"]
 mod values;
-pub(super) use values::turned_face_down;
 pub(in crate::game) use values::{
     admit_unasked, declarations as value_declarations, finish as finish_values,
     prepared_stage as prepared_value_stage, reserved, settle_offers,
 };
+pub(super) use values::{entrant as value_entrant, turned_face_down};
 #[path = "resolution_evaluation_entry_meld.rs"]
 mod meld_operand;
 pub(in crate::game) use defender::{
