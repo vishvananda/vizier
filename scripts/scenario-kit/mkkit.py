@@ -37,7 +37,8 @@ if HOST.get("tmp"):
 SOURCES = Path(os.path.expanduser(HOST["sources"])) if HOST.get("sources") else MAIN / "target/oracle-batches/grammar-0250/ordinary-sources.jsonl"
 GIVES = {r"\bsuspected\b": r"\b[Ss]uspect\b", r"\bfreerunning\b": r"(?m)^Freerunning", r"\bgoaded\b": r"\b[Gg]oad\b", r"\bmonstrous\b": r"\b[Mm]onstrosity",
          r"\brenowned\b": r"(?m)^Renown", r"\bexerted\b": r"\bexert this", r"turned face up": r"(?m)^(?:Morph|Megamorph|Disguise)\b", r"\bforetold\b": r"(?m)^Foretell",
-         r"\bplotted\b": r"(?m)^Plot\b", r"\bsaddled\b": r"(?m)^Saddle\b", r"\bexplores\b": r"\bexplores\b", r"\bspell was warped\b": r"(?m)^Warp\b"}    # a word that a card asks for: what a card that gives it prints
+         r"\b[Pp]lott(?:ed|ing)\b": r"(?m)^Plot\b", r"\bsaddled\b": r"(?m)^Saddle\b", r"\bexplores\b": r"\bexplores\b", r"\bspell was warped\b": r"(?m)^Warp\b", r"\bbecomes prepared\b": r"\benters prepared\b",
+         r"abilities of cards in your graveyard cost": r"(?m)^\{[12]\}, Exile this card from your graveyard"}    # a word that a card asks for: what a card that gives it prints
 CANTRIP = Path(os.path.expanduser(HOST.get("cantrip") or "/nonexistent"))
 TOOL = ("scn", "twin.py", "engine.py", "lint.py", "test_scn.py", "answer-forms.md")
 HELPERS = 400
@@ -194,7 +195,7 @@ def main():
     # A state that a card asks for ("if it was suspected") needs a card that gives it ("suspect it"): the two simplest ones, if no helper does that.
     for asked, gives in GIVES.items():
         if any(re.search(asked, prints[o]) for o in wanted if o in prints) and not any(re.search(gives, text_of(o)) for o in helpers):
-            fits = [o for o in whole if rows[o][0].get("layout") == "normal" and re.search(gives, text_of(o))]
+            fits = [o for o in whole if rows[o][0].get("layout") in ("normal", "prepare") and re.search(gives, text_of(o))]
             helpers += sorted(fits, key=lambda o: (o not in verified, len(text_of(o)), o))[:2]
     # "Artifacts, legendaries, and Sagas are historic": a Saga, a ready one if no verified one was taken above.
     kind = lambda o: (verified.get(o) or sources[o]).get("type_line") or ""
