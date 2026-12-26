@@ -140,18 +140,13 @@ fn grant(
         Some(stated) => (Some(stated.clone()), filter),
         None => (None, filter),
     };
-    // "When you play a card this way": the one effect that is a program.
+    // "When you play a card this way": the event and its effect.
     let (terms, used) = match terms {
-        Some(mut stated) if matches!(stated.effects.as_slice(), [ir::Operand::Program(_)]) => {
-            let used = stated.effects.pop();
+        Some(mut stated) => {
+            let used = super::play_grant_use::stated(&mut stated.effects, action);
             (Some(stated), used)
         }
-        stated => (stated, None),
-    };
-    let used = if let Some(ir::Operand::Program(body)) = &used {
-        Some(body)
-    } else {
-        None
+        None => (None, None),
     };
     // "That spell costs {2} less to cast": the one effect that changes a
     // cost.
@@ -175,7 +170,7 @@ fn grant(
         frequency,
         condition,
         owner: None,
-        used,
+        used: used.as_ref(),
         cost,
     };
     emit(lowering, scope, effect, rule, &stated)

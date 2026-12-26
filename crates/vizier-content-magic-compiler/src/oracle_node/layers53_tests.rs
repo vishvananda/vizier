@@ -458,3 +458,11 @@ fn a_permission_takes_the_cards_of_two_exiles() {
                 it were mana of any color to cast it.";
     compiles("Legendary Creature — Human Ninja", text).unwrap();
 }
+
+#[test]
+fn a_permission_names_the_event_of_its_use() {
+    let text = "{2}{R}: Exile the top card of your library. You may play that card this \
+                turn. When you play a card this way, Node Probe deals 2 damage to each \
+                player.";
+    compiles("Enchantment", text).unwrap();
+}

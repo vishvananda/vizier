@@ -3,9 +3,10 @@
 //! triggered ability (rule 603.7) that the grant makes for each card that it
 //! names, so only a play by that grant fires it.
 //!
-//! The syntax tree does not say "cast a spell" apart from "play a card". An
-//! effect that reads the played card is about the spell of that text, so the
-//! fresh scope here binds no result and such an effect is refused.
+//! The permission states the event and the effect. The engine counts each
+//! use of the grant, so an event that names only casts is read for a
+//! permission that only casts. An effect that reads the played card finds no
+//! result in the fresh scope here and is refused.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
@@ -14,6 +15,47 @@ use vizier_rules::{ProgramKind, Register};
 
 use super::bindings::{Extent, Resolution, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
+
+/// Take the two effects "when you use this permission" and "do this" out of
+/// the terms. `None` leaves the effects as they are: another event than a
+/// use of this permission, or none.
+pub(super) fn stated(
+    effects: &mut Vec<ir::Operand>,
+    action: &ir::CardPlayAction,
+) -> Option<ir::Program> {
+    let [ir::Operand::Event(event), ir::Operand::Program(body)] = effects.as_slice() else {
+        return None;
+    };
+    if !any_use(event, action) {
+        return None;
+    }
+    let body = body.clone();
+    effects.clear();
+    Some(body)
+}
+
+/// Whether the event happens at each use of the grant by its holder.
+fn any_use(event: &ir::EventSpec, action: &ir::CardPlayAction) -> bool {
+    let own = |players: &ir::PlayerSet| {
+        matches!(
+            players,
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+        )
+    };
+    match action {
+        ir::CardPlayAction::CastSpell => matches!(event, ir::EventSpec::Spell {
+            event: ir::SpellEvent::Cast,
+            players,
+            spells: ir::ObjectFilter::Any,
+        } if own(players)),
+        ir::CardPlayAction::PlayLand | ir::CardPlayAction::Either => matches!(event,
+            ir::EventSpec::Player {
+                event: ir::PlayerEvent::PlaysCard,
+                players,
+                objects: None,
+            } if own(players)),
+    }
+}
 
 /// The delayed ability for this body, as the register that the grant reads.
 pub(super) fn lower(
