@@ -53,7 +53,8 @@ pub(super) fn entry_events(
         }
         None => None,
     };
-    let offers = super::entry_payment::settle(
+    let tapped_last = super::entry_payment::chose_tapped_last(&designations);
+    let mut offers = super::entry_payment::settle(
         engine,
         player,
         object,
@@ -61,6 +62,13 @@ pub(super) fn entry_events(
         &mut designations,
         &std::collections::BTreeSet::new(),
     )?;
+    // A rule that says untapped beats the land's own program, unless the
+    // controller applied that program last (rule 616.1e).
+    if offers.tapped && !tapped_last {
+        let entrant = super::entry_restriction::Entrant::Move { object, copy, face };
+        offers.tapped = engine.rules_query().entry_tap_by_rule(player, entrant)?
+            != super::entry_restriction::EntryTap::Untapped;
+    }
     // The sacrifices are over before the land moves: what follows reads the
     // game after them.
     let paid = super::entry_payment::pay(engine, player, object, &offers)?;
