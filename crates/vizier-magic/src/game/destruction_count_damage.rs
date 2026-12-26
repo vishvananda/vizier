@@ -229,6 +229,7 @@ fn damage_events(
             deathtouch: false,
             infect: None,
             recipients,
+            exceptions: Default::default(),
         }],
         prevention: Vec::new(),
     };

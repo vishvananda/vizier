@@ -56,6 +56,7 @@ pub(in crate::game) fn assert_deathtouch_sets_lethal_assignment_and_damage_prove
                 player: PlayerId(2),
                 amount: CheckedI64::new(1),
             }],
+            exceptions: Default::default(),
         }],
         prevention: Vec::new(),
     };

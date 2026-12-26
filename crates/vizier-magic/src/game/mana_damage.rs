@@ -168,6 +168,7 @@ pub(super) fn prepare_with_history(
                     deathtouch: false,
                     infect: None,
                     recipients: vec![recipient],
+                    exceptions: Default::default(),
                 }],
                 prevention: Vec::new(),
             };

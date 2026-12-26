@@ -126,6 +126,31 @@ pub struct DamageSourceAssignment {
     pub deathtouch: bool,
     pub infect: Option<InfectDamage>,
     pub recipients: Vec<DamageRecipient>,
+    pub exceptions: DamageExceptions,
+}
+
+/// The object recipients that lack a type which one result of damage needs
+/// (rules 120.3c, 120.3e and 120.3h). Each list is sorted. Captured on the
+/// final recipients before committing damage, as infect's creatures are.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct DamageExceptions {
+    /// Permanents that hold loyalty counters and are not planeswalkers.
+    pub keeps_loyalty: Vec<ObjectId>,
+    /// Permanents that hold defense counters and are not battles.
+    pub keeps_defense: Vec<ObjectId>,
+    /// Permanents that are not creatures: no damage is marked on them.
+    pub unmarked: Vec<ObjectId>,
+}
+
+impl DamageExceptions {
+    pub(crate) fn is_empty(&self) -> bool {
+        self.keeps_loyalty.is_empty() && self.keeps_defense.is_empty() && self.unmarked.is_empty()
+    }
+
+    /// The lists in the order of their wire fields and of the hashes.
+    pub(crate) fn lists(&self) -> [&Vec<ObjectId>; 3] {
+        [&self.keeps_loyalty, &self.keeps_defense, &self.unmarked]
+    }
 }
 impl vizier_engine::damage::Assignment for DamageSourceAssignment {
     type Source = ObjectReference;

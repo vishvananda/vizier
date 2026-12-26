@@ -77,6 +77,7 @@ pub(crate) fn enchanted_creature_damage_captures_the_attached_recipient() {
                 object: host,
                 amount: 1.into(),
             }],
+            exceptions: Default::default(),
         }],
         prevention: Vec::new(),
     };

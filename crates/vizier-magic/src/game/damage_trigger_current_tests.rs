@@ -70,6 +70,7 @@ pub(in crate::game) fn inherited_damage_triggers_keep_instances_and_current_sour
                     player: PlayerId(2),
                     amount,
                 }],
+                exceptions: Default::default(),
             })
             .collect(),
         prevention: Vec::new(),

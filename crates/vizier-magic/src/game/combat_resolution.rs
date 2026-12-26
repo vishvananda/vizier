@@ -779,6 +779,7 @@ impl MagicEngine {
                         deathtouch: self.object_has_keyword(assignment.source, "Deathtouch"),
                         infect: None,
                         recipients,
+                        exceptions: Default::default(),
                     })),
                     Err(error) => Some(Err(error)),
                 }

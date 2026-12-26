@@ -38,6 +38,7 @@ pub(super) mod tests {
                     object,
                     amount: 1_i64.into(),
                 }],
+                exceptions: Default::default(),
             }],
             prevention: Vec::new(),
         };

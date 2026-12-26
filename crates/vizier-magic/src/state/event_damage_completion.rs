@@ -1,9 +1,9 @@
 //! Magic's rider and state-access hooks for shared damage completion.
 use super::super::infect::InfectTotals;
 use crate::state::{
-    DAMAGE_COUNTERS, DamageEvent, DamageLifeLoss, DamagePrevention, DamageRecipient,
-    DamageSourceAssignment, EventApplyError, GameInstanceId, GameInt, MagicState, ObjectReference,
-    ObjectRole, reduce_loyalty,
+    CounterKindId, DAMAGE_COUNTERS, DEFENSE_COUNTER, DamageEvent, DamageLifeLoss, DamagePrevention,
+    DamageRecipient, DamageSourceAssignment, EventApplyError, GameInstanceId, GameInt,
+    LOYALTY_COUNTER, MagicState, ObjectReference, ObjectRole, reduce_loyalty,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use vizier_core::{EventSeq, ObjectId, PlayerId};
@@ -18,6 +18,10 @@ pub(super) struct Prepared {
     player_totals: BTreeMap<(GameInstanceId, PlayerId), GameInt>,
     object_totals: BTreeMap<ObjectId, GameInt>,
     deathtouch_sources: BTreeMap<ObjectId, Vec<ObjectReference>>,
+    /// The counters that a recipient keeps, and the recipients without
+    /// marked damage.
+    kept: BTreeSet<(ObjectId, CounterKindId)>,
+    unmarked: BTreeSet<ObjectId>,
 }
 
 impl vizier_engine::damage::CompletionRules for Rules<'_> {
@@ -85,8 +89,11 @@ impl vizier_engine::damage::CompletionRules for Rules<'_> {
             player_totals,
             object_totals,
             deathtouch_sources,
+            kept,
+            unmarked,
         } = prepared;
         let source_game = *binding;
+        let exceptions = &assignment.exceptions;
         match *recipient {
             DamageRecipient::Player {
                 game,
@@ -128,7 +135,19 @@ impl vizier_engine::damage::CompletionRules for Rules<'_> {
                 } else {
                     super::add_damage_total(object_totals, object, amount)?;
                 }
-                if assignment.deathtouch && amount > GameInt::ZERO {
+                for (list, kind) in [
+                    (&exceptions.keeps_loyalty, LOYALTY_COUNTER),
+                    (&exceptions.keeps_defense, DEFENSE_COUNTER),
+                ] {
+                    if list.binary_search(&object).is_ok() {
+                        kept.insert((object, kind));
+                    }
+                }
+                let no_creature = exceptions.unmarked.binary_search(&object).is_ok();
+                if no_creature {
+                    unmarked.insert(object);
+                }
+                if assignment.deathtouch && amount > GameInt::ZERO && !no_creature {
                     deathtouch_sources
                         .entry(object)
                         .or_default()
@@ -172,10 +191,12 @@ impl vizier_engine::damage::CompletionRules for Rules<'_> {
             player_totals,
             object_totals,
             deathtouch_sources,
+            kept,
+            unmarked,
         } = prepared;
         let state = &mut *self.state;
         let event = self.event;
-        infect.apply(state)?;
+        infect.apply(state, &kept)?;
         for ((game, player), amount) in player_totals {
             let player = state
                 .instances
@@ -196,6 +217,9 @@ impl vizier_engine::damage::CompletionRules for Rules<'_> {
                 return Err(EventApplyError::WrongObjectRole);
             };
             for kind in DAMAGE_COUNTERS {
+                if kept.contains(&(object, kind)) {
+                    continue;
+                }
                 let Some(before) = object_state.counters.get(&kind).copied() else {
                     continue;
                 };
@@ -205,11 +229,13 @@ impl vizier_engine::damage::CompletionRules for Rules<'_> {
                     object_state.counters.remove(&kind);
                 }
             }
-            permanent.damage.marked = permanent
-                .damage
-                .marked
-                .checked_add(amount)
-                .map_err(|_| EventApplyError::DamageOverflow)?;
+            if !unmarked.contains(&object) {
+                permanent.damage.marked = permanent
+                    .damage
+                    .marked
+                    .checked_add(amount)
+                    .map_err(|_| EventApplyError::DamageOverflow)?;
+            }
             permanent.damage.last_marked_at = Some(event);
         }
         for (object, sources) in deathtouch_sources {

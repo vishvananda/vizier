@@ -70,6 +70,7 @@ fn illusionary_mask_reveals_for_combat_calculation_and_damage() {
                 object: permanent,
                 amount: 1_i64.into(),
             }],
+            exceptions: Default::default(),
         }],
         prevention: Vec::new(),
     };

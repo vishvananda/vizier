@@ -287,6 +287,7 @@ fn deal_damage_to_player(
                 player,
                 amount: amount.into(),
             }],
+            exceptions: Default::default(),
         }],
         prevention: Vec::new(),
     };

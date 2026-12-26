@@ -280,6 +280,7 @@ fn semantic_setup_preserves_remaining_shield_capacity_through_future_damage() {
                     player: PlayerId(1),
                     amount: 3.into(),
                 }],
+                exceptions: Default::default(),
             }],
             prevention: Vec::new(),
         };

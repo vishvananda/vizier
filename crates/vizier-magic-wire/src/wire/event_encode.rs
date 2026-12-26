@@ -617,6 +617,10 @@ pub(super) fn encode_random_draw(value: &RngDraw) -> wire::RandomDraw {
     }
 }
 
+fn encode_entities(objects: &[vizier_core::ObjectId]) -> Vec<wire::EntityId> {
+    objects.iter().copied().map(encode_entity).collect()
+}
+
 pub(super) fn split_u128(value: u128) -> (u64, u64) {
     (
         u64::try_from(value & u128::from(u64::MAX)).expect("masked value fits u64"),
@@ -640,7 +644,11 @@ pub(crate) fn encode_damage_event(value: &DamageEvent) -> wire::DamageEvent {
                      deathtouch,
                      infect,
                      recipients,
+                     exceptions,
                  }| wire::DamageSourceAssignment {
+                    keeps_loyalty: encode_entities(&exceptions.keeps_loyalty),
+                    keeps_defense: encode_entities(&exceptions.keeps_defense),
+                    unmarked: encode_entities(&exceptions.unmarked),
                     source: Some(encode_reference(source)),
                     combat: *combat,
                     deathtouch: *deathtouch,

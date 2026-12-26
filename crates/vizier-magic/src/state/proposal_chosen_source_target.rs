@@ -45,6 +45,7 @@ pub(super) mod tests {
                         object: target,
                         amount: 2_i64.into(),
                     }],
+                    exceptions: Default::default(),
                 },
                 DamageSourceAssignment {
                     source: ObjectReference::Live(other),
@@ -55,6 +56,7 @@ pub(super) mod tests {
                         object: target,
                         amount: 2_i64.into(),
                     }],
+                    exceptions: Default::default(),
                 },
             ],
             prevention: Vec::new(),

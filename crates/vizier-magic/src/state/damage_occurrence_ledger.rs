@@ -222,6 +222,7 @@ mod tests {
             deathtouch: false,
             infect: None,
             recipients: vec![player(2, 3), player(2, 3)],
+            exceptions: Default::default(),
         };
         DamageEvent {
             assignments: vec![hit],

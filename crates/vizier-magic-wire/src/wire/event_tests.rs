@@ -203,6 +203,7 @@ fn typed_damage_event_round_trips_source_and_recipients() {
                         amount: 1_i64.into(),
                     },
                 ],
+                exceptions: Default::default(),
             }],
             prevention: vec![
                 crate::state::DamagePrevention::Shield(crate::state::DamagePreventionResult {

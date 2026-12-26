@@ -810,6 +810,15 @@ pub(super) fn hash_damage_event<H: StateHasher>(hash: &mut H, value: &DamageEven
         hash_object_reference(hash, &assignment.source);
         hash.bool(assignment.combat);
         hash.bool(assignment.deathtouch);
+        // Only damage with an exception adds to the hash.
+        if !assignment.exceptions.is_empty() {
+            for list in assignment.exceptions.lists() {
+                hash.u64(list.len().try_into().expect("recipient count"));
+                for object in list {
+                    hash_object_id(hash, *object);
+                }
+            }
+        }
         hash.bool(assignment.infect.is_some());
         if let Some(infect) = &assignment.infect {
             hash.bool(infect.creatures_only);

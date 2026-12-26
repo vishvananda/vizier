@@ -515,7 +515,7 @@ impl RulesQuery<'_> {
             if !reveals.is_empty() {
                 damage = infect::mark(&query, deathtouch::mark(&query, damage));
             }
-            infect::capture_creatures(&query, &mut damage)?;
+            infect::capture_recipients(&query, &mut damage)?;
             Ok(damage)
         })?;
         mutations.extend(reveals);
@@ -1486,6 +1486,7 @@ impl RulesQuery<'_> {
                 player: reflected_player,
                 amount: reflected,
             }],
+            exceptions: Default::default(),
         });
         mutations.push(MagicEventKind::EffectRemoved {
             effect: before.id,

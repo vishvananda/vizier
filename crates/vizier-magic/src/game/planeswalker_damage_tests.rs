@@ -130,6 +130,7 @@ fn deal_damage(
                     object: target,
                     amount: amount.into(),
                 }],
+                exceptions: Default::default(),
             }],
             prevention: Vec::new(),
         }),

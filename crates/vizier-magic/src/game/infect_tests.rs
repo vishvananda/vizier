@@ -26,6 +26,7 @@ fn damage(source: ObjectId, recipients: Vec<DamageRecipient>) -> DamageEvent {
             deathtouch: false,
             infect: None,
             recipients,
+            exceptions: Default::default(),
         }],
         prevention: vec![],
     }

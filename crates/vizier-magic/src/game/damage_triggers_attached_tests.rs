@@ -52,6 +52,7 @@ pub(in crate::game) fn attached_creature_damage_observes_the_recipient_and_ignor
                 object: attached,
                 amount: GameInt::new(1),
             }],
+            exceptions: Default::default(),
         }],
         prevention: Vec::new(),
     };
@@ -221,6 +222,7 @@ pub(in crate::game) fn attached_damage_life_triggers_capture_controller_and_subj
                     object: aura,
                     amount: GameInt::new(2),
                 }],
+                exceptions: Default::default(),
             },
             DamageSourceAssignment {
                 source: ObjectReference::Live(aura),
@@ -231,6 +233,7 @@ pub(in crate::game) fn attached_damage_life_triggers_capture_controller_and_subj
                     object: attached,
                     amount: GameInt::new(2),
                 }],
+                exceptions: Default::default(),
             },
         ],
         prevention: Vec::new(),

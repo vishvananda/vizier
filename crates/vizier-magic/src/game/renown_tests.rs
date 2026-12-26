@@ -319,6 +319,7 @@ pub(in crate::game) fn only_positive_player_combat_damage_observes_renown_and_in
                 deathtouch: false,
                 infect: None,
                 recipients: vec![recipient],
+                exceptions: Default::default(),
             }],
             prevention: Vec::new(),
         };

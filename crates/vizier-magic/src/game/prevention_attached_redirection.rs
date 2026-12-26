@@ -272,6 +272,7 @@ pub(super) mod tests {
                     object: attached,
                     amount: 3_i64.into(),
                 }],
+                exceptions: Default::default(),
             }],
             prevention: Vec::new(),
         };
@@ -308,6 +309,7 @@ pub(super) mod tests {
                             object: attached,
                             amount: 3_i64.into(),
                         }],
+                        exceptions: Default::default(),
                     })
                     .collect(),
                 prevention: Vec::new(),

@@ -24,6 +24,7 @@ fn five_damage(target: ObjectId) -> DamageEvent {
                 object: target,
                 amount: GameInt::new(5),
             }],
+            exceptions: Default::default(),
         }],
         prevention: Vec::new(),
     }

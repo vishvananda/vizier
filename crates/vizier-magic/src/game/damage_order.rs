@@ -47,6 +47,7 @@ impl MagicEngine {
                 deathtouch: false,
                 infect: None,
                 recipients,
+                exceptions: Default::default(),
             });
         }
         self.damage_after_prevention_in(

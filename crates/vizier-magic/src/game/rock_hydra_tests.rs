@@ -231,6 +231,7 @@ fn damage_event(source: ObjectId, hydra: ObjectId, amount: i64) -> crate::state:
                 object: hydra,
                 amount: amount.into(),
             }],
+            exceptions: Default::default(),
         }],
         prevention: Vec::new(),
     }

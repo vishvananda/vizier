@@ -2,11 +2,11 @@
 
 use super::damage::add_damage_total;
 use super::{
-    DamageRecipient, DamageSourceAssignment, EventApplyError, GameInstanceId, GameInt, MagicState,
-    ObjectId, ObjectRole, PlayerId,
+    CounterKindId, DamageRecipient, DamageSourceAssignment, EventApplyError, GameInstanceId,
+    GameInt, MagicState, ObjectId, ObjectRole, PlayerId,
 };
 use crate::game::{MINUS_ONE_MINUS_ONE_COUNTER, POISON_COUNTER};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Default)]
 pub(super) struct InfectTotals {
@@ -18,11 +18,19 @@ impl DamageSourceAssignment {
     /// The canonical creature set is sorted, unique, and drawn from this assignment's recipients.
     #[must_use]
     pub fn infect_recipients_are_valid(&self) -> bool {
-        self.infect.as_ref().is_none_or(|infect| {
-            !infect.creatures.windows(2).any(|pair| pair[0] >= pair[1])
-                && infect.creatures.iter().all(|object| self.recipients.iter().any(|recipient|
+        let received = |objects: &[ObjectId]| {
+            !objects.windows(2).any(|pair| pair[0] >= pair[1])
+                && objects.iter().all(|object| self.recipients.iter().any(|recipient|
                     matches!(recipient, DamageRecipient::Object { object: target, .. } if target == object)))
-        })
+        };
+        self.infect
+            .as_ref()
+            .is_none_or(|infect| received(&infect.creatures))
+            && self
+                .exceptions
+                .lists()
+                .into_iter()
+                .all(|list| received(list))
     }
 }
 
@@ -49,7 +57,11 @@ impl InfectTotals {
         Ok(())
     }
 
-    pub(super) fn apply(self, state: &mut MagicState) -> Result<(), EventApplyError> {
+    pub(super) fn apply(
+        self,
+        state: &mut MagicState,
+        kept: &BTreeSet<(ObjectId, CounterKindId)>,
+    ) -> Result<(), EventApplyError> {
         for ((game, player), amount) in self.players {
             let player = state
                 .instances
@@ -59,16 +71,19 @@ impl InfectTotals {
             let after = counter_after(&player.counters, POISON_COUNTER, amount)?;
             player.counters.insert(POISON_COUNTER, after);
         }
-        for (object, amount) in self.creatures {
+        for (id, amount) in self.creatures {
             let object = state
                 .objects_mut()
-                .get_mut(object)
+                .get_mut(id)
                 .ok_or(EventApplyError::UnknownObject)?;
             let after = counter_after(&object.counters, MINUS_ONE_MINUS_ONE_COUNTER, amount)?;
             object.counters.insert(MINUS_ONE_MINUS_ONE_COUNTER, after);
             // A creature that's also a planeswalker or a battle suffers both
             // consequences.
             for kind in super::super::DAMAGE_COUNTERS {
+                if kept.contains(&(id, kind)) {
+                    continue;
+                }
                 let Some(before) = object.counters.get(&kind).copied() else {
                     continue;
                 };

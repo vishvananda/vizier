@@ -239,6 +239,7 @@ fn damage_event(
                 player: PLAYER,
                 amount: GameInt::new(1),
             }],
+            exceptions: Default::default(),
         }],
         prevention: prevention
             .into_iter()

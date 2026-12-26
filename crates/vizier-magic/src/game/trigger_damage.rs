@@ -29,6 +29,7 @@ pub(super) fn resolve_assignments(
             deathtouch: false,
             infect: None,
             recipients,
+            exceptions: Default::default(),
         });
     }
     engine.damage_after_prevention(DamageEvent {
@@ -47,6 +48,7 @@ pub(super) fn proposal(source: &ObjectReference, recipients: Vec<DamageRecipient
             deathtouch: false,
             infect: None,
             recipients,
+            exceptions: Default::default(),
         }],
         prevention: Vec::new(),
     }

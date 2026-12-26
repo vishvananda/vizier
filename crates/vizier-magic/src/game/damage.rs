@@ -108,6 +108,7 @@ impl RulesQuery<'_> {
                 deathtouch,
                 infect: None,
                 recipients: vec![damage],
+                exceptions: Default::default(),
             });
         }
         Ok(())

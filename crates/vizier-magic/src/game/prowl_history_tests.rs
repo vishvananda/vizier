@@ -30,6 +30,7 @@ pub(crate) fn damage_time_types_and_controller_survive_departure_but_expire() {
                     player: b,
                     amount: amount.into(),
                 }],
+                exceptions: Default::default(),
             }],
             prevention: vec![],
         };

@@ -168,6 +168,7 @@ fn infect_damage_does_not_increase_speed_but_mixed_life_loss_does() {
             ..Default::default()
         }),
         recipients: vec![recipient],
+        exceptions: Default::default(),
     };
     change(
         &mut engine,

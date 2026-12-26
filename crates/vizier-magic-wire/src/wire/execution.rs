@@ -547,6 +547,7 @@ mod tests {
                         player: PlayerId(1),
                         amount: 3_i64.into(),
                     }],
+                    exceptions: Default::default(),
                 }],
                 prevention: Vec::new(),
             }),

@@ -236,6 +236,14 @@ pub(super) fn hash_damage_event(hash: &mut CanonicalHasher, damage: &DamageEvent
         hash.value(&assignment.source);
         hash.bool(assignment.combat);
         hash.bool(assignment.deathtouch);
+        if !assignment.exceptions.is_empty() {
+            for list in assignment.exceptions.lists() {
+                hash.u64(list.len().try_into().expect("recipient count"));
+                for object in list {
+                    hash_object(hash, *object);
+                }
+            }
+        }
         hash.bool(assignment.infect.is_some());
         if let Some(infect) = &assignment.infect {
             hash.bool(infect.creatures_only);
@@ -477,6 +485,7 @@ mod tests {
                 deathtouch: false,
                 infect,
                 recipients: Vec::new(),
+                exceptions: Default::default(),
             }],
             prevention: Vec::new(),
         };

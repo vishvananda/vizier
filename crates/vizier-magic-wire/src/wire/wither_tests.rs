@@ -28,6 +28,7 @@ pub(super) fn wither_damage_and_pending_prevention_round_trip() {
                     amount: 3.into(),
                 },
             ],
+            exceptions: Default::default(),
         }],
         prevention: vec![],
     };

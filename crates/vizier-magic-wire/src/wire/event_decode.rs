@@ -807,6 +807,11 @@ pub(super) fn decode_damage_assignment(
             .into_iter()
             .map(decode_damage_recipient)
             .collect::<Result<_, _>>()?,
+        exceptions: crate::state::DamageExceptions {
+            keeps_loyalty: decode_exceptions(value.keeps_loyalty, "damage.keeps_loyalty")?,
+            keeps_defense: decode_exceptions(value.keeps_defense, "damage.keeps_defense")?,
+            unmarked: decode_exceptions(value.unmarked, "damage.unmarked")?,
+        },
     };
     if !assignment.infect_recipients_are_valid() {
         return Err(WireError::new(
@@ -815,6 +820,14 @@ pub(super) fn decode_damage_assignment(
         ));
     }
     Ok(assignment)
+}
+
+fn decode_exceptions(
+    objects: Vec<wire::EntityId>,
+    field: &'static str,
+) -> Result<Vec<vizier_core::ObjectId>, WireError> {
+    bounded(objects.len(), field)?;
+    objects.into_iter().map(decode_entity).collect()
 }
 
 pub(super) fn decode_damage_recipient(

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.layers53.damage-to-a-planeswalker-that-is-no-creature-is-not-marked-on-it";
+case = "Damage that Jace took as a planeswalker is not marked on the creature that Sparkshaper Visionary makes of it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "damage", "boundary:recipient-root-order"];
+covers = ["120.3c", "120.3e", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  card oracle "5e674793-6586-44a4-b936-a71203c5850a" as $sparkshaper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain2 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $first targeting $jace;
+  A pass priority;
+  B pass priority;
+  A choose for $sparkshaper choice 0 = [$jace];
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting $jace;
+}

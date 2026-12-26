@@ -40,6 +40,7 @@ pub(super) fn only_positive_combat_damage_to_players_gives_total_toxic_value() {
                         amount: amount.into(),
                     }
                 }],
+                exceptions: Default::default(),
             }],
             prevention: Vec::new(),
         };
@@ -72,6 +73,7 @@ pub(super) fn only_positive_combat_damage_to_players_gives_total_toxic_value() {
                 player: PlayerId(1),
                 amount: 2.into(),
             }],
+            exceptions: Default::default(),
         }],
         prevention: Vec::new(),
     };
@@ -145,6 +147,7 @@ fn concurrent_toxic_sources_use_exact_live_and_last_known_incarnations() {
         deathtouch: false,
         infect: None,
         recipients: vec![recipient],
+        exceptions: Default::default(),
     };
     let damage = DamageEvent {
         results: Vec::new(),

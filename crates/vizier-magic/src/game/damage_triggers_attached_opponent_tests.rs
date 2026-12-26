@@ -54,6 +54,7 @@ pub(super) fn attached_opponent_damage_trigger_counts_only_players_opposed_to_it
                 player: PlayerId(2),
                 amount: 3.into(),
             }],
+            exceptions: Default::default(),
         }],
         prevention: Vec::new(),
     };
@@ -191,6 +192,7 @@ pub(super) fn granted_source_combat_damage_trigger_uses_the_enchanted_creature_c
                 player: PlayerId(1),
                 amount: 2.into(),
             }],
+            exceptions: Default::default(),
         }],
         prevention: Vec::new(),
     };

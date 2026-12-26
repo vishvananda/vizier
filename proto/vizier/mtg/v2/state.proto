@@ -1468,6 +1468,11 @@ message DamageSourceAssignment {
   bool deathtouch = 3;
   repeated DamageRecipient recipients = 4;
   InfectDamage infect = 5;
+  // Object recipients that lack a type which one result of damage needs
+  // (rules 120.3c, 120.3e and 120.3h).
+  repeated EntityId keeps_loyalty = 120;
+  repeated EntityId keeps_defense = 121;
+  repeated EntityId unmarked = 122;
 }
 
 message InfectDamage {
