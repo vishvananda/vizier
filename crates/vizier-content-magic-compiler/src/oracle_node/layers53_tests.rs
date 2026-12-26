@@ -614,3 +614,13 @@ fn a_manifested_pile_after_another_action_refuses() {
         "{refusal}"
     );
 }
+
+#[test]
+fn damage_to_you_or_a_permanent_has_its_amount() {
+    let equity = "As this enchantment enters, choose black or red.\nAt the beginning of \
+                  your upkeep, sacrifice this enchantment unless you pay {1}{W}.\n\
+                  Whenever a creature of the chosen color deals damage to you or a white \
+                  creature you control, this enchantment deals that much damage to that \
+                  creature.";
+    compiles("Enchantment", equity).unwrap();
+}

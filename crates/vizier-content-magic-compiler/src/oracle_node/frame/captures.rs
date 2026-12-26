@@ -2085,6 +2085,7 @@ pub(super) fn event_amount(
     if life_amount
         || (single && unconditional && counts_an_act(spec) && trigger.captures.is_none())
         || (single && unconditional && counts_a_counter_change(spec))
+        || watches_damage_throughout(trigger)
         || (single
             && spec.event == TriggerEventKind::Damage
             && (event_subject::Role::of(trigger) == event_subject::Role::DamageDealer
@@ -2112,6 +2113,19 @@ pub(super) fn event_amount(
     } else {
         EventAmount::Unstored(unstored_amount(spec.event))
     }
+}
+
+/// Whether each event of a trigger is damage that the general watch sees, as
+/// in "damage to you or a creature you control". Each match is one damage
+/// event and carries its amount.
+fn watches_damage_throughout(trigger: &trigger::NodeTrigger) -> bool {
+    !trigger.alternatives.is_empty()
+        && std::iter::once(&trigger.spec)
+            .chain(&trigger.alternatives)
+            .all(|spec| {
+                matches!(&spec.subject, crate::TriggerSubject::MatchingDamage(watch)
+                    if watch.grouping == vizier_content_magic::DamageWatchGrouping::EachPair)
+            })
 }
 
 /// What the observer of an event lacks for a body that reads its amount.
