@@ -965,6 +965,11 @@ fn encode_target_relation(
         | Relation::SharesTypeWithTargets { target_group, .. }
         | Relation::AttachedToTargets { target_group } => {
             encoder.u32(u32::from(*target_group));
+            if let Relation::SharesTypeWithTargets { listed, .. } = relation
+                && *listed != 0
+            {
+                encoder.u8(*listed);
+            }
         }
         Relation::ExactCount(input) => {
             encode_target_inputs(encoder, std::slice::from_ref(input))?;
@@ -1023,6 +1028,16 @@ fn decode_target_relation(
             target_group: u16::try_from(decoder.u32()?)
                 .map_err(|_| ArtifactError::InvalidReference)?,
             permanent: tag == 14,
+            listed: 0,
+        }),
+        35 => Ok(Relation::SharesTypeWithTargets {
+            target_group: u16::try_from(decoder.u32()?)
+                .map_err(|_| ArtifactError::InvalidReference)?,
+            permanent: false,
+            listed: match decoder.u8()? {
+                listed @ 1..32 => listed,
+                listed => return Err(unknown("target_relation_types", listed)),
+            },
         }),
         15 => Ok(Relation::AttachedToTargets {
             target_group: u16::try_from(decoder.u32()?)

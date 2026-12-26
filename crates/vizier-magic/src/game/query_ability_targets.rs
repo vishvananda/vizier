@@ -1431,6 +1431,7 @@ impl AbilityTargetQueries<'_> {
             let vizier_content_magic::TargetRelation::SharesTypeWithTargets {
                 target_group,
                 permanent,
+                listed,
             } = relation
             else {
                 return true;
@@ -1439,8 +1440,10 @@ impl AbilityTargetQueries<'_> {
                 let crate::state::TargetRef::Object(object) = target else {
                     return Vec::new();
                 };
-                self.query
-                    .shared_types(&crate::state::ObjectReference::Live(*object), *permanent)
+                self.query.shared_types(
+                    &crate::state::ObjectReference::Live(*object),
+                    (*permanent, *listed),
+                )
             };
             let named = self
                 .choices

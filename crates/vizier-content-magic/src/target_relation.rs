@@ -56,6 +56,9 @@ pub enum TargetRelation<I> {
     SharesTypeWithTargets {
         target_group: u16,
         permanent: bool,
+        /// "Shares one of those types": only these permanent types count,
+        /// one bit for each in [`PermanentType`] order. Zero counts all.
+        listed: u8,
     },
     /// "Attached to that creature": each is attached to the target of the
     /// named earlier group.
@@ -85,11 +88,16 @@ impl<I> TargetRelation<I> {
             Self::ExactCount(_) => 11,
             Self::ControlledByTargetPlayer { .. } => 12,
             Self::SharesTypeWithTargets {
-                permanent: false, ..
+                listed: 0,
+                permanent: false,
+                ..
             } => 13,
             Self::SharesTypeWithTargets {
-                permanent: true, ..
+                listed: 0,
+                permanent: true,
+                ..
             } => 14,
+            Self::SharesTypeWithTargets { .. } => 35,
             Self::AttachedToTargets { .. } => 15,
             Self::OneOfEachColor => 16,
         }
@@ -178,9 +186,11 @@ impl<I> TargetRelation<I> {
             Self::SharesTypeWithTargets {
                 target_group,
                 permanent,
+                listed,
             } => TargetRelation::SharesTypeWithTargets {
                 target_group: *target_group,
                 permanent: *permanent,
+                listed: *listed,
             },
             Self::AttachedToTargets { target_group } => TargetRelation::AttachedToTargets {
                 target_group: *target_group,

@@ -287,6 +287,16 @@ fn earlier_member(
         let relation = TargetRelation::SharesTypeWithTargets {
             target_group: single(slot.0)?,
             permanent,
+            listed: 0,
+        };
+        return Some((None, relation));
+    }
+    // "Shares one of those types with it": any of the listed types counts.
+    if permanent_target && let Some((slot, listed)) = listed_types(member) {
+        let relation = TargetRelation::SharesTypeWithTargets {
+            target_group: single(slot)?,
+            permanent: false,
+            listed,
         };
         return Some((None, relation));
     }
@@ -302,6 +312,33 @@ fn earlier_member(
         return Some((Some(rest), relation));
     }
     None
+}
+
+/// The earlier slot and the listed types of "shares one of those types with
+/// it", one bit for each permanent type. The grammar writes a choice of such
+/// words for one list.
+fn listed_types(member: &ir::ObjectFilter) -> Option<(u16, u8)> {
+    if let ir::ObjectFilter::AnyOf(choices) = member {
+        let mut all = choices.iter().map(listed_types);
+        let (slot, first) = all.next()??;
+        return all.try_fold((slot, first), |(slot, mask), next| {
+            let (other, more) = next?;
+            (other == slot).then_some((slot, mask | more))
+        });
+    }
+    let ir::ObjectFilter::SharesTypeFrom {
+        types,
+        with: ir::ObjectRef::Target { slot, index: 0 },
+    } = member
+    else {
+        return None;
+    };
+    let mut mask = 0;
+    for card_type in types {
+        let kind = super::vocabulary::permanent_type(card_type)?;
+        mask |= 1 << kind as u8;
+    }
+    (mask != 0).then_some((slot.0, mask))
 }
 
 /// `predicate` with the relation inside what states a count.

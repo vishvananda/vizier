@@ -86,8 +86,10 @@ impl RulesQuery<'_> {
             Relation::SharesTypeWithTargets {
                 target_group,
                 permanent,
+                listed,
             } => {
-                return self.types_of_chosen(u32::from(*target_group), *permanent, targets);
+                let types = (*permanent, *listed);
+                return self.types_of_chosen(u32::from(*target_group), types, targets);
             }
             Relation::AttachedToTargets { target_group } => {
                 return self.hosts_of_chosen(u32::from(*target_group), targets);
@@ -174,7 +176,7 @@ impl RulesQuery<'_> {
     fn types_of_chosen(
         &self,
         group: u32,
-        permanent: bool,
+        types: (bool, u8),
         targets: &[Target],
     ) -> TargetGroupRelation<Target> {
         let battlefield = self.location(crate::state::ZoneKind::Battlefield, None);
@@ -188,7 +190,7 @@ impl RulesQuery<'_> {
                 let types = match target {
                     Target::Player(_) => Vec::new(),
                     Target::Object(object) => {
-                        self.shared_types(&ObjectReference::Live(object), permanent)
+                        self.shared_types(&ObjectReference::Live(object), types)
                     }
                 };
                 (target, types)
@@ -235,8 +237,22 @@ impl RulesQuery<'_> {
     pub(in crate::game) fn shared_types(
         &self,
         object: &ObjectReference,
-        permanent: bool,
+        (permanent, listed): (bool, u8),
     ) -> Vec<i64> {
+        use vizier_content_magic::PermanentType as Kind;
+        let registry = &self.pack.catalog().registries.card_types;
+        // The listed types, when the rule names some (rule 205.2a).
+        let named = [
+            (Kind::Artifact, "Artifact"),
+            (Kind::Creature, "Creature"),
+            (Kind::Enchantment, "Enchantment"),
+            (Kind::Land, "Land"),
+            (Kind::Planeswalker, "Planeswalker"),
+        ]
+        .into_iter()
+        .filter(|(kind, _)| listed & (1 << *kind as u8) != 0)
+        .filter_map(|(_, name)| registry.id_for(name))
+        .collect::<Vec<_>>();
         let kindred = permanent
             .then(|| self.pack.catalog().registries.card_types.id_for("Kindred"))
             .flatten();
@@ -246,6 +262,7 @@ impl RulesQuery<'_> {
             .filter_map(|value| {
                 if let QualityValue::CardType(card_type) = value
                     && Some(card_type) != kindred
+                    && (listed == 0 || named.contains(&card_type))
                 {
                     Some(i64::from(card_type.index()))
                 } else {
