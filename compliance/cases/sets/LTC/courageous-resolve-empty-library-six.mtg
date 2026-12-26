@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LTC.courageous-resolve-empty-library-six";
+case = "At six life the draw from an empty library loses the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Courageous Resolve"];
+covers = ["104.3c", "704.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 6; }
+  player B { life = 20; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3f7452aa-b075-47d9-b61f-061d61c7d1b4" as $card { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = []; };
+}

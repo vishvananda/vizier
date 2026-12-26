@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOK.enduring-ideal-creature-enchantment";
+case = "An enchantment creature card is an enchantment card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Enduring Ideal"];
+covers = ["205.2b", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 5 };
+  mana B = {};
+  card oracle "d2045055-197c-436a-9874-199db5fe1c96" as $card { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $col; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $col;
+}

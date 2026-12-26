@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.FIC.fandaniel-telophoroi-ascian-end";
+case = "At the end step one opponent sacrifices a creature and the other loses two life for each of three instant and sorcery cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Fandaniel, Telophoroi Ascian"];
+covers = ["603.2", "701.21a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "3909ff79-2103-407c-a812-a5a5a996fce2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $i1 { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $i2 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $i3 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gbear { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs2 { owner = C; zone = graveyard; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = [$b1];
+  C choose for $card choice 0 = false;
+}

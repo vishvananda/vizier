@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.ms-marvel-elastic-ally-reach";
+case = "Ms. Marvel with reach blocks a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Ms. Marvel, Elastic Ally"];
+covers = ["702.17b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "26a1b36c-3c27-4eb4-b85f-63459653b773" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$dragon] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $dragon];
+}

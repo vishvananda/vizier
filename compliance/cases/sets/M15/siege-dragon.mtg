@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M15.siege-dragon";
+case = "When the Dragon enters it destroys all Walls of the opponent and nothing else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Siege Dragon"];
+covers = ["603.6a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "206539a6-0e60-4986-bc57-c2b89e08b9f2" as $card { owner = A; zone = hand; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $mywall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cd4cadb4-3156-49bd-b36e-12ba5c85938b" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

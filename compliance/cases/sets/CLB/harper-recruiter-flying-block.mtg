@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.CLB.harper-recruiter-flying-block";
+case = "A creature without flying cannot block the Recruiter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Harper Recruiter"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9ecbc7de-9399-42f4-9c39-b9255080f48c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $below; card oracle "50608184-90d3-43d2-a221-deb186c78323" as $wa; card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wi; card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $ro; card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $cl; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [];
+  A choose for $card choice 0 = [];
+  A choose for $card choice 0 = [];
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+  B block [$bear -> $card];
+}

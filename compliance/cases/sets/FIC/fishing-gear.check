@@ -1,0 +1,9 @@
+legal;
+B.life = 17;
+$top.zone = battlefield;
+$top.controller = A;
+$top.owner = B;
+$below.zone = B.library;
+$own.zone = A.library;
+$blocker.zone = battlefield;
+battlefield.objects = [$card, $host, $blocker, $top];

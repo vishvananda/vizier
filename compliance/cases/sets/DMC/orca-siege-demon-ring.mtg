@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DMC.orca-siege-demon-ring";
+case = "A Sol Ring cannot be dealt damage as a target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Orca, Siege Demon"];
+covers = ["115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "b8600894-3229-420e-9464-d92cf0a7d0fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder targeting $card;
+  A choose for $card choice 0 = division [$ring: 2, B: 3];
+}

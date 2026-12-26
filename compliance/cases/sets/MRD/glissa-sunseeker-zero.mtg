@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MRD.glissa-sunseeker-zero";
+case = "With no unspent mana an artifact of mana value zero is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Glissa Sunseeker"];
+covers = ["608.2c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bf4b9330-72df-426f-820c-77e37f7e9130" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $t;
+}

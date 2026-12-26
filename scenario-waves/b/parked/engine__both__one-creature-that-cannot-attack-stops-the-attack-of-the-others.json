@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/one-creature-that-cannot-attack-stops-the-attack-of-the-others",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/one-creature-that-cannot-attack-stops-the-attack-of-the-others",
+   "kind": "engine",
+   "card": "56277f60-67b0-41fa-a363-c64e2d794d01",
+   "name": "Grakk the Pacifist",
+   "case": "set.MBC.grakk-the-pacifist-attack-other",
+   "task": "B1102",
+   "kit": "B33",
+   "catalog_hash": "e3b802365dd9fdeaef4973266c44bd8a95ad0cfc90dbf652f71c1c1fe8ea1c91",
+   "boundary": "both",
+   "rule": "508.1c",
+   "note": "Grakk can't attack restricts only Grakk: another creature of A (Grizzly Bears) must be able to attack. Engine refuses it with illegal_attacker while Grakk is on the battlefield; the same state without Grakk accepts the attack. Blocking with another creature works.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_attacker\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(DeclareAttackers { attacker_defenders: [], attackers: [EntityId { slot: 1, generation: 1 }], defender: PlayerId(2), bands: [] })",
+   "check_sha": "54b262de0676378a",
+   "mtg_sha": "ea968ca45e9682d2",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MBC.grakk-the-pacifist-attack-other",
+  "mtg": "compliance = 5;\nid = \"set.MBC.grakk-the-pacifist-attack-other\";\ncase = \"Another creature of A can attack\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MBC\", \"Grakk the Pacifist\"];\ncovers = [\"508.1c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"56277f60-67b0-41fa-a363-c64e2d794d01\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A attack [$other] at B hold;\n}\n",
+  "check": "legal;\n$other.tapped = true;\n$card.tapped = false;\n"
+ }
+}

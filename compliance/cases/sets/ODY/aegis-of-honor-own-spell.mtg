@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ODY.aegis-of-honor-own-spell";
+case = "Your own instant aimed at the opponent damages the opponent, not you";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ODY", "Aegis of Honor"];
+covers = ["614.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 1, red: 1};
+  mana B = {};
+  card oracle "ea93acc8-0c1f-42a2-bed3-f385d210d58f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $mine targeting B;
+}

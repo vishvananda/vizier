@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BLC.rapid-augmenter-no-trigger-for-itself";
+case = "The Augmenter that enters is not another creature: the stack is empty again, so a creature can be cast at once, and that creature has haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Rapid Augmenter"];
+covers = ["603.2", "307.1", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "098a43e3-341d-4b27-8c17-ef5990e21b0a" as $card { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $z { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $z targeting $card hold;
+  A pass priority; B pass priority;
+  A cast $mem;
+  A attack [$mem] at B;
+}

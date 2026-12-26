@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TRK.dathon-his-heart-open";
+case = "A Saga spell draws one card and deals two damage to each of two opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Dathon, His Heart Open"];
+covers = ["603.2", "121.1", "120.3a", "205.3h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "8de259a9-99d0-4f07-8dbc-f065e3af352b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $s { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $s;
+}

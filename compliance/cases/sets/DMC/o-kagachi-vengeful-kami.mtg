@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.DMC.o-kagachi-vengeful-kami";
+case = "After the opponent attacked in its last turn, combat damage exiles a nonland permanent of that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "O-Kagachi, Vengeful Kami"];
+covers = ["603.4", "702.19b", "702.9b", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "300715a0-4f95-4212-9e13-558434c9d1a4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $raider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $da { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $db { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $dc { owner = B; zone = library; }
+}
+
+actions {
+  B attack [$raider] at A hold;
+  B pass priority; A pass priority;
+  A block [];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$thopter -> $card];
+  A assign combat_damage from $card = [$thopter: 2, B: 4];
+  A choose for $card choice 0 = $ring;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.EMN.summary-dismissal";
+case = "Summary Dismissal exiles the other spells of both players, also one that cannot be countered, and counters the abilities of both players";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Summary Dismissal"];
+covers = ["406.2", "701.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2, red: 1 };
+  mana B = { green: 1, red: 1, colorless: 1 };
+  card oracle "f69d65e0-4d8a-4e27-b4dd-dd8c50acb8eb" as $card { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ashock { owner = A; zone = hand;  }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $aseal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = hand;  }
+  card oracle "b6d61d96-a56a-4f4c-a196-05e03fe16ed2" as $torch { owner = B; zone = hand;  }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $bseal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  B cast $bears hold;
+  B cast $torch hold choosing { variable x = 1; target_group 1 = [$crab]; };
+  B activate $bseal ability printed 1 targeting $crab hold;
+  B pass priority;
+  A cast $ashock targeting B hold;
+  A activate $aseal ability printed 1 targeting B hold;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+}

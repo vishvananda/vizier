@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.J22.runadi-behemoth-caller";
+case = "Creature spells of mana value five, six and seven enter with one, two and three counters, and only the creature with three has haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Runadi, Behemoth Caller"];
+covers = ["603.2", "614.1c", "202.3", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 2, red: 1, colorless: 23 };
+  mana B = {};
+  card oracle "95dc1f55-9dad-4a35-ac5e-abc53d442ffb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $golem { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = hand; }
+  card oracle "dbf05c40-7274-4aaa-94d7-1f28cbe15e09" as $omen { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $golem;
+  A cast $wurm;
+  A cast $angel;
+  A cast $giant;
+  A cast $omen;
+  A attack [$golem] at B;
+}

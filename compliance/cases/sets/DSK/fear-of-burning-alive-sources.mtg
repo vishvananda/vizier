@@ -1,0 +1,51 @@
+compliance = 5;
+id = "set.DSK.fear-of-burning-alive-sources";
+case = "Damage to a creature, to the controller, from a source of the opponent and in combat does not trigger delirium, and a Shock at the opponent deals two damage to their creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Fear of Burning Alive"];
+covers = ["603.2", "120.2a", "120.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0ae74149-60fc-407a-8782-8865458606b5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g0 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g1 { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g2 { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $g3 { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab_b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring_b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab_a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s_crab { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s_self { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s_face { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s_b { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $s_crab targeting $crab_b;
+  A cast $s_self targeting A;
+  A pass priority;
+  B cast $s_b targeting B;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $s_face targeting B;
+  A choose for $card choice 0 = $crab_b;
+  A pass priority;
+  B pass priority;
+}

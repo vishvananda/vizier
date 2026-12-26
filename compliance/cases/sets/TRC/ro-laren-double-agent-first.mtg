@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TRC.ro-laren-double-agent-first";
+case = "One paid activation draws one card, and a first card deals no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Ro Laren, Double Agent"];
+covers = ["602.2b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "6f10f6bf-f889-4c3d-a6cf-04cf74f1b4bd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { discard = $junk; };
+}

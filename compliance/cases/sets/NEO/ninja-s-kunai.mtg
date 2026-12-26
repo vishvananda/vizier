@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NEO.ninja-s-kunai";
+case = "The equipped creature pays one and taps and sacrifices the Kunai to deal three damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Ninja's Kunai"];
+covers = ["702.6a", "602.2b", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "fa5aefaf-432f-41d0-8e54-0e8b7bc7ba98" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $bearer;
+  A activate $bearer ability printed 1 targeting B;
+}

@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-cost-reduction-of-one-takes-more",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-cost-reduction-of-one-takes-more",
+   "kind": "engine",
+   "card": "395b312b-8fe6-4c28-b91d-620b5fcb9e6d",
+   "name": "Brago's Favor",
+   "case": "set.CNS.brago-s-favor-only-one",
+   "task": "B1099",
+   "kit": "B33",
+   "catalog_hash": "e0773ac082d4b0e0fc7b34419bacaab2cffd3c1974bc62778d0404eb2ba8f147",
+   "boundary": "both",
+   "rule": "601.2f",
+   "note": "A Hill Giant {3}{R} of the chosen name must cost {2}{R}. The engine accepts it for {R}{1} and, in the case brago-s-favor, leaves mana over when exactly 3 per Giant is declared, so the reduction is larger than {1}. With the conspiracy face down 3 mana are refused, and a spell of another name costs its full price.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "2950f36f97aac7ad",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.CNS.brago-s-favor-only-one",
+  "mtg": "compliance = 5;\nid = \"set.CNS.brago-s-favor-only-one\";\ncase = \"The reduction is only one generic mana, so two mana do not pay the Hill Giant\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:CNS\", \"Brago's Favor\"];\ncovers = [\"601.2f\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 1, colorless: 1 };\n  mana B = {};\n  card oracle \"395b312b-8fe6-4c28-b91d-620b5fcb9e6d\" as $card { owner = A; zone = command; agenda = [\"Hill Giant\"]; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $giant { owner = A; zone = hand; }\n}\n\nactions {\n  A activate $card ability printed 1;\n  A cast $giant;\n}\n",
+  "check": "illegal;\n"
+ }
+}

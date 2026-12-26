@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LTR.fires-of-mount-doom-late";
+case = "The exiled card cannot be cast after the turn has ended";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Fires of Mount Doom"];
+covers = ["611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f4944fde-2066-4aed-85c0-6e5e00a4bfe6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A pass priority; B pass priority;
+  B pass priority;
+  A cast $top targeting B;
+}

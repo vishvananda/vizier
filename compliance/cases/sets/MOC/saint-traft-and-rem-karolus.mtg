@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MOC.saint-traft-and-rem-karolus";
+case = "Attacking taps Saint Traft and Rem Karolus and the first resolution makes a red Human token without flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Saint Traft and Rem Karolus"];
+covers = ["603.2", "111.4", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3a1be8b3-16e2-4fae-bea7-3a98f2f9db38" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.USG.hidden-herd-put";
+case = "A nonbasic land that the opponent puts onto the battlefield with an ability is not played and does not trigger Hidden Herd";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Hidden Herd"];
+covers = ["305.4", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 3 };
+  card oracle "8e7c5649-41c2-4a0c-b873-e6f6c5908567" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4474ecee-0ec3-409b-90df-738d9313fe3c" as $cave { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $second { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "02418479-9455-417f-a6a1-004356faff37" as $tundra; }
+}
+
+actions {
+  B activate $cave ability printed 2;
+  B choose for $cave choice 0 = $tundra;
+  B play $second;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NPH.vorinclex-voice-of-hunger-theirs";
+case = "The opponent's Mountain adds no extra mana, so one Mountain cannot pay Twin Bolt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Vorinclex, Voice of Hunger"];
+covers = ["109.5", "605.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dbf0ad03-ab31-49d2-89b1-05b45948a61f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "970dc070-3668-4584-9904-2897b27bb806" as $spell { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $spell hold choosing { target_group 1 = [A]; divisions 1 = [2]; };
+}

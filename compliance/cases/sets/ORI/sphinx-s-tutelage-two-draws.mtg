@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ORI.sphinx-s-tutelage-two-draws";
+case = "Two cards drawn give two triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Sphinx's Tutelage"];
+covers = ["121.2", "603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "158db438-52ba-4c30-b7bf-d1c4f76da917" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first; }
+  zone B.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m5; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m3; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $m2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1; }
+}
+
+actions {
+  A cast $div;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $created_ability_1 choice 0 = B;
+  A choose for $created_ability_2 choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

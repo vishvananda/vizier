@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PLC.roiling-horror";
+case = "Roiling Horror is as big as the life of its controller minus the life of the opponent with the most life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Roiling Horror"];
+covers = ["604.3", "613.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  player A { life = 30; }
+  player B { life = 10; }
+  player C { life = 22; }
+  card oracle "52be9dd0-72f4-408b-ae3b-17a0362c2681" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

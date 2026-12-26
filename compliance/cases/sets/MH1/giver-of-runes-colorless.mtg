@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MH1.giver-of-runes-colorless";
+case = "Protection from colorless stops the ability of a colorless artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Giver of Runes"];
+covers = ["602.2b", "702.16b", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {colorless: 3};
+  card oracle "4ec85850-f274-4c0c-9a03-0488267caa14" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $rod ability printed 1 targeting $bear hold;
+  B pass priority;
+  A activate $card ability printed 1 targeting $bear hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+}

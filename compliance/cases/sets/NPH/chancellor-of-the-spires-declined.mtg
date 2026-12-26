@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.NPH.chancellor-of-the-spires-declined";
+case = "A may decline to cast the targeted card, which stays in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Chancellor of the Spires"];
+covers = ["608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 4 };
+  mana B = {};
+  card oracle "e766a7ec-2761-453b-bfba-956de7b5e125" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gone { owner = B; zone = exile; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d3; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $shock;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [];
+}

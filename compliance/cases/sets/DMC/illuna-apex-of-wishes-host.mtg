@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DMC.illuna-apex-of-wishes-host";
+case = "A non-Human creature of the caster is a legal host";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Illuna, Apex of Wishes"];
+covers = ["702.140a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "08daa30f-7ce0-4a72-b539-fbb0c585fd73" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $below; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $hit; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $instant; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $card choice 0 = 1;
+}

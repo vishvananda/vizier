@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BLB.gev-scaled-scorch-ownloss";
+case = "Life lost by the controller of Gev gives no counter and a creature of the opponent gets none, while the next creature of the controller after the opponent lost life gets one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Gev, Scaled Scorch"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 1 };
+  mana B = { red: 1, green: 1, colorless: 1 };
+  card oracle "77b832a8-a3af-44fe-bc67-72510d292667" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $after { owner = A; zone = hand; }
+  card oracle "d126bb08-be60-4046-91f1-65672ef42c63" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine targeting A;
+  A cast $bear;
+  A cast $mine2 targeting B;
+  A pass priority;
+  B cast $theirs;
+  A cast $after;
+}

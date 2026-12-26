@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C17.nazahn-revered-bladesmith-none";
+case = "With no Equipment in the library nothing is found, the Hammer in the graveyard stays there and the library is still shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Nazahn, Revered Bladesmith"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { green: 1, white: 1, colorless: 4 };
+  card oracle "a3a6c024-43de-4f5c-a1d6-c48a0c96a43b" as $card { owner = A; zone = hand; }
+  card oracle "e3955573-3db5-490e-903e-65e0172a9202" as $hammer { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $filler; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; }
+}
+
+actions {
+  A cast $card;
+}

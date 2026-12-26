@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.BIG.bristlebud-farmer-other";
+case = "Another creature that attacks triggers nothing, the Farmer attacking in a later turn does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BIG", "Bristlebud Farmer"];
+covers = ["508.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3e44226b-51a2-4099-aff8-a5befab720cb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $below;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $milled;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+  }
+}
+
+actions {
+  A attack [$mate] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$ramen];
+  A choose for $card choice 0 = false;
+}

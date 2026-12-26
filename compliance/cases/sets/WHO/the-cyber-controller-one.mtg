@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WHO.the-cyber-controller-one";
+case = "With X one each opponent mills one card and the second card stays in the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Cyber-Controller"];
+covers = ["701.17a", "107.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "06c25d71-f3f4-4089-b9bc-de96fbad73a5" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1;
+  }
+}
+
+actions {
+  A cast $card choosing { variable x = 1; };
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MOM.tiller-of-flesh-token";
+case = "The new Incubator token is a colorless Incubator artifact with two counters and no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Tiller of Flesh"];
+covers = ["701.53a", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "b6d2f392-5637-49ec-b6cb-603edd89e788" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $twiddle targeting $land;
+  A choose for $twiddle choice 0 = tap;
+}

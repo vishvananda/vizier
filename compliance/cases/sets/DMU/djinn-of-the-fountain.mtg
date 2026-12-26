@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.DMU.djinn-of-the-fountain";
+case = "A sorcery and an instant of the controller each give the flying Djinn +1/+1 while a creature spell and an instant of the opponent do nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Djinn of the Fountain"];
+covers = ["603.2", "702.9a", "611.2a", "700.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { red: 1 };
+  card oracle "dcf28f91-1bf4-48be-a3d0-e061f443fd9e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $tremor;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $memnite;
+  A pass priority;
+  B cast $bshock targeting A;
+}

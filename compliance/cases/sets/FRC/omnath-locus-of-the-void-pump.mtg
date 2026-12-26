@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FRC.omnath-locus-of-the-void-pump";
+case = "Omnath gets plus one for each unspent mana of its controller and none for the mana of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRC", "Omnath, Locus of the Void"];
+covers = ["613.4c", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "579225b5-50e2-4891-8871-0bf6dbc07e33" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $ring ability printed 1;
+}

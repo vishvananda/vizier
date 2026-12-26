@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FIN.the-water-crystal-only-one";
+case = "A blue creature spell costs only one mana less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "The Water Crystal"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "f8d2a94f-7be1-4b17-8556-398dde531360" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $sp { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $dr { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sp;
+}

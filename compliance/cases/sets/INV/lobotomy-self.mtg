@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.INV.lobotomy-self";
+case = "The caster can target themself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Lobotomy"];
+covers = ["115.1", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a7ebe748-c3de-402f-8a6e-236a6413c0f8" as $lo { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bh { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af;
+  }
+}
+
+actions {
+  A cast $lo targeting A;
+  A choose for $lo choice 0 = $a1;
+  A choose for $lo choice 0 = [$a1, $a3];
+}

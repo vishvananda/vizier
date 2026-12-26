@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MOM.etali-primal-conqueror-front-trample";
+case = "The front face has trample and gives no poison";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Etali, Primal Conqueror // Etali, Primal Sickness"];
+covers = ["702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7514e401-7aa1-405d-9f7a-312b4e630cc2" as $etali { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$etali] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wurm -> $etali];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $etali = [$wurm: 4, B: 3];
+  A pass priority;
+  B pass priority;
+}

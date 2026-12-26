@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WHO.ian-chesterton-twice";
+case = "Replicate is paid twice for three times the mana cost and makes two copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Ian Chesterton"];
+covers = ["702.56a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 6, colorless: 3 };
+  mana B = {};
+  card oracle "32c9ce8c-a19d-49e4-bc6d-c7182fa00b51" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $saga choosing { choice 0 = 2; };
+}

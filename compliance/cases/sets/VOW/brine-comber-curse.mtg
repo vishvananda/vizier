@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.VOW.brine-comber-curse";
+case = "Disturbed onto a creature, the Gift makes one flying Spirit as it enters, none for other spells, and is exiled when destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Brine Comber // Brinebound Gift"];
+covers = ["702.146a", "303.4", "603.2", "614.6", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, blue: 1, green: 1, red: 1};
+  mana B = {white: 1, colorless: 1};
+  card oracle "8845ba0d-c2f4-49e4-b06e-54a06a8297e0" as $card { owner = A; zone = graveyard; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $a2 { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = A; zone = hand; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = B; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tr { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card face back targeting $host;
+  A cast $gg targeting $host;
+  A cast $a2 targeting $other;
+  A cast $tr;
+  A pass priority;
+  B cast $dis targeting $card;
+}

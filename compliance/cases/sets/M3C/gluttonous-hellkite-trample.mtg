@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M3C.gluttonous-hellkite-trample";
+case = "Hellkite is blocked by a flyer and tramples the excess damage over to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Gluttonous Hellkite"];
+covers = ["702.9b", "702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3093796d-c429-4c79-a33a-31226e00b12c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $envoy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$envoy -> $card];
+  A assign combat_damage from $card = [$envoy: 2, B: 1];
+}

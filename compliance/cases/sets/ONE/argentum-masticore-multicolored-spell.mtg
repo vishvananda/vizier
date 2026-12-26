@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONE.argentum-masticore-multicolored-spell";
+case = "A multicolored spell cannot target the Masticore";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Argentum Masticore"];
+covers = ["702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 1, red: 1 };
+  card oracle "3ceee5c2-321c-49ec-ba49-1fac7f6ee2cc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $term { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $term targeting $card;
+}

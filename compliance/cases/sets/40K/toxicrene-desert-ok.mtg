@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.40K.toxicrene-desert-ok";
+case = "Without Toxicrene on the battlefield the Desert deals one damage to the attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Toxicrene"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fbfe98f0-110b-4d4b-9240-2767b08acf68" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $attacker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$attacker] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $desert ability printed 2 targeting $attacker;
+}

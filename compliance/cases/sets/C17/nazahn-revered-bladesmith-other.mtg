@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C17.nazahn-revered-bladesmith-other";
+case = "Another Equipment that the search finds goes into the hand and not onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Nazahn, Revered Bladesmith"];
+covers = ["701.23a", "701.20a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { green: 1, white: 1, colorless: 4 };
+  card oracle "a3a6c024-43de-4f5c-a1d6-c48a0c96a43b" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword; card oracle "e3955573-3db5-490e-903e-65e0172a9202" as $hammer; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $filler; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $sword;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TLA.wan-shi-tong-librarian-opponent-search";
+case = "A search by his controller gives nothing; a search by the opponent then puts one counter on him and draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Wan Shi Tong, Librarian"];
+covers = ["701.23a", "603.2", "603.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1, black: 1, green: 1 };
+  mana B = {};
+  card oracle "2bace3ea-7d28-4a1c-857a-d3c3a1c11b59" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc6a83c7-e645-4a53-9550-be79b42cd851" as $hound { owner = A; zone = hand; }
+  card oracle "ac10d218-f9a6-4058-9cda-a15ca1b0b7b5" as $trophy { owner = A; zone = hand; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $ap; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; }
+}
+
+actions {
+  A cast $hound;
+  A choose for $hound choice 0 = $ap;
+  A cast $trophy targeting $t1;
+  B choose for $trophy choice 0 = true;
+  B choose for $trophy choice 0 = $bf;
+  A pass priority;
+  B pass priority;
+}

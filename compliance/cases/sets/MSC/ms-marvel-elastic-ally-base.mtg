@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.MSC.ms-marvel-elastic-ally-base";
+case = "Creatures at base power, with only more toughness or blocked, and damage that is not combat damage draw nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Ms. Marvel, Elastic Ally"];
+covers = ["603.2", "120.2a", "120.2b", "208.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "26a1b36c-3c27-4eb4-b85f-63459653b773" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $tough { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+0/+1": 1}; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A activate $tim ability printed 1 targeting B;
+  A attack [$bear, $plain, $big, $tough] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $bear];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

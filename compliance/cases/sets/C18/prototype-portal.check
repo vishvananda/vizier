@@ -1,0 +1,12 @@
+legal;
+$card.tapped = true;
+$good.zone = exile;
+$extra.zone = A.hand;
+$created_token_1.name = "Sliver Construct";
+$created_token_1.card_types = ["Artifact", "Creature"];
+$created_token_1.subtypes = ["Sliver", "Construct"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.controller = A;
+A.mana[0].amount = absent;
+stack.objects = [];

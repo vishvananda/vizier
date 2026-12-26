@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/an-ability-of-a-card-in-the-hand-counts-as-one-of-a-permanent",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/an-ability-of-a-card-in-the-hand-counts-as-one-of-a-permanent",
+   "kind": "engine",
+   "card": "93771480-2672-4bc7-81a8-011d3b8878b0",
+   "name": "Interdict",
+   "case": "set.TMP.interdict-cycling",
+   "task": "B1084",
+   "kit": "B33",
+   "catalog_hash": "d4cffd49567e7b8614b719a6af40a33b47fac4326404774e9e0438cafdd0e672",
+   "boundary": "both",
+   "rule": "109.2",
+   "note": "Interdict targets an ability from an artifact, creature, enchantment or land, which by 109.2 are permanents. A cycling ability of a creature card in a hand is from a card, not from a permanent, so the cast must be refused. The engine accepts it and counters the cycling ability.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "53dc5d697978ef54",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.TMP.interdict-cycling",
+  "mtg": "compliance = 5;\nid = \"set.TMP.interdict-cycling\";\ncase = \"An ability of a creature card in a hand is not from a permanent and is no legal target\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:TMP\", \"Interdict\"];\ncovers = [\"115.1\", \"702.29a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 1, colorless: 1 };\n  mana B = { blue: 2 };\n  card oracle \"93771480-2672-4bc7-81a8-011d3b8878b0\" as $card { owner = A; zone = hand; }\n  card oracle \"30fce201-03a8-4afc-a1ad-7a9b3fd59836\" as $serp { owner = B; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a2; }\n  zone B.library bottom_to_top { card oracle \"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\" as $b1; card oracle \"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\" as $b2; }\n}\n\nactions {\n  A pass priority;\n  B activate $serp ability printed 1 hold creating $ab;\n  B pass priority;\n  A cast $card targeting $ab;\n}\n",
+  "check": "illegal;\n"
+ }
+}

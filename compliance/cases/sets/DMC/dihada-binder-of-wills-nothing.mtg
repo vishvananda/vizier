@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DMC.dihada-binder-of-wills-nothing";
+case = "Minus three may take nothing and makes four Treasures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Dihada, Binder of Wills"];
+covers = ["701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d326de4d-6157-4586-91b8-5668e1381ac3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top { card oracle "06f647a7-ee53-42bd-8c73-53a0c6ede34a" as $fifth; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $woods; card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $bark; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = [];
+}

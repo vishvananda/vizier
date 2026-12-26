@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LCI.tishana-s-tidebinder-planeswalker";
+case = "The ability of a planeswalker is countered and the planeswalker no longer gives its controller hexproof";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Tishana's Tidebinder"];
+covers = ["701.6a", "613.1f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "2993dc7d-723d-4a9b-94bd-4bb02a9f7243" as $card { owner = A; zone = hand; }
+  card oracle "cda93cf5-da51-4117-b461-f4448aa2d16c" as $teyo { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  B activate $teyo ability printed 2 hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $created_ability_1;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+}

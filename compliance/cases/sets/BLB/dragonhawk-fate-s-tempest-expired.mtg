@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BLB.dragonhawk-fate-s-tempest-expired";
+case = "After the end step the exiled Shock can no longer be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Dragonhawk, Fate's Tempest"];
+covers = ["611.2a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = {};
+  card oracle "f7f435bc-1716-4412-9505-a1f2f2d83d08" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $next; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+}

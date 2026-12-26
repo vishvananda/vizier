@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.PLC.detritivore";
+case = "Detritivore is as big as the three nonbasic land cards in the graveyard of the opponent, without the basic land, the creature, the own graveyard or the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Detritivore"];
+covers = ["604.3", "613.4a", "205.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ba5fa5ca-f72d-49dd-9f86-e6e1292f5bf0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $g1 { owner = B; zone = graveyard; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $g2 { owner = B; zone = graveyard; }
+  card oracle "09a70ae8-3859-4a09-901d-dce063fa3b5f" as $g3 { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g4 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g5 { owner = B; zone = graveyard; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $mine { owner = A; zone = graveyard; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $onbf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

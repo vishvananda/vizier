@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MBC.autumn-willow-harmony-forest";
+case = "A Forest is no creature and gives only its one mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Autumn Willow, Harmony"];
+covers = ["605.1b", "109.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "01f9cfd9-47da-4dbe-a21e-53eccad3864a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $src { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "df7f697e-6886-4897-a024-61ae225c1b34" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

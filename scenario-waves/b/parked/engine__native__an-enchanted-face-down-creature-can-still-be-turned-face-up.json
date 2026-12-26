@@ -1,0 +1,28 @@
+{
+ "key": "engine/native/an-enchanted-face-down-creature-can-still-be-turned-face-up",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/native/an-enchanted-face-down-creature-can-still-be-turned-face-up",
+   "kind": "engine",
+   "card": "3d240726-5214-4493-8537-29bf65db1e4b",
+   "name": "Unable to Scream",
+   "case": "set.DSK.unable-to-scream-face-down",
+   "task": "B1097",
+   "kit": "B33",
+   "catalog_hash": "21eb67bf7b48ab95345628d1d04250a2c8aee98dcf04c5ef664f6262fb22b9ca",
+   "boundary": "native",
+   "rule": "101.2",
+   "note": "Unable to Scream enchants A's face-down creature, so by its third ability it cannot be turned face up and the second morph activation must be refused. The native engine accepts the action (the player view refuses it). The legal partner and a state case (0/2 artifact Toy) pass.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: PlayerView action binding: InvalidAction; intent=Some(ActivateAbility { activation: AbilityActivation { source: EntityId { slot: 4, generation: 3 }, ability_ordinal: 1 } })",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "ca38bf02549cf628",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.DSK.unable-to-scream-face-down",
+  "mtg": "compliance = 5;\nid = \"set.DSK.unable-to-scream-face-down\";\ncase = \"A face-down creature with Unable to Scream cannot be turned face up\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:DSK\", \"Unable to Scream\"];\ncovers = [\"702.37e\", \"708.2\", \"303.4a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 2, colorless: 3 };\n  mana B = {};\n  card oracle \"3d240726-5214-4493-8537-29bf65db1e4b\" as $aura { owner = A; zone = hand; }\n  card oracle \"867aa0b7-b814-4d33-a677-f6368c8e93c0\" as $morph { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A activate $morph ability printed 2;\n  A cast $aura targeting $morph;\n  A activate $morph ability printed 2;\n}\n",
+  "check": "illegal;\n"
+ }
+}

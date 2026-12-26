@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMM.omnath-locus-of-mana-red-late";
+case = "Red mana does not stay, so a Shock cannot be paid with it after combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Omnath, Locus of Mana"];
+covers = ["500.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, red: 1 };
+  mana B = {};
+  card oracle "9da896e1-2256-425b-b801-1ae6f0470559" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A attack [] at B;
+  A cast $shock targeting B;
+}

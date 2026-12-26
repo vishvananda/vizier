@@ -1,0 +1,15 @@
+legal;
+A.life = 23;
+B.life = 18;
+$bear.zone = B.graveyard;
+$zom.zone = battlefield;
+$zom.controller = A;
+$zom.card_types = ["Artifact"];
+$zom.subtypes = ["Food"];
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;
+$old.zone = B.graveyard;
+$disc.zone = B.graveyard;
+$disc2.zone = B.graveyard;
+$ring.zone = B.graveyard;
+$mine.zone = A.graveyard;

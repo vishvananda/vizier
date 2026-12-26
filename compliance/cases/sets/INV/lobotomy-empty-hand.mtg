@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.INV.lobotomy-empty-hand";
+case = "With no cards in the hand nothing is exiled and the library is still shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Lobotomy"];
+covers = ["701.24a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a7ebe748-c3de-402f-8a6e-236a6413c0f8" as $lo { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gbear { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lbear;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lf;
+  }
+}
+
+actions {
+  A cast $lo targeting B;
+}

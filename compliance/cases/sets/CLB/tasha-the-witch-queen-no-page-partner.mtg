@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CLB.tasha-the-witch-queen-no-page-partner";
+case = "The card with the page counter can be chosen in the same state";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Tasha, the Witch Queen"];
+covers = ["606.4", "601.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "863a148c-596a-492b-b68e-3e1cbfcb140f" as $tasha { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = exile; counters = {"page": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ashock { owner = A; zone = exile; counters = {"page": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $plain { owner = B; zone = exile; }
+}
+
+actions {
+  A activate $tasha ability printed 3;
+  A choose for $tasha choice 0 = $bshock;
+  A choose for $bshock choice 0 = B;
+}

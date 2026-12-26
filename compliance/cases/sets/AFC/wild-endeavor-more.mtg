@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFC.wild-endeavor-more";
+case = "The smaller result may make the Beasts, and the larger one searches";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Wild Endeavor"];
+seed = 125;
+covers = ["706.2", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "2c4ee0df-e720-475b-aa04-e6394f3d708f" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 3;
+  A choose for $card choice 0 = [$f1, $f2, $f3];
+}

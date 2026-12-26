@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/tapping-creatures-with-a-total-power-as-a-cost-is-refused",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/tapping-creatures-with-a-total-power-as-a-cost-is-refused",
+   "kind": "engine",
+   "card": "87aa466e-7985-40ff-bef6-dcae35fe0106",
+   "name": "Mossbridge Troll",
+   "case": "set.SHM.mossbridge-troll",
+   "task": "B1085",
+   "kit": "B33",
+   "catalog_hash": "afaa418dd9a291552d0760e804023aa8729ae900b28ea3815e481b3ba5f1bc26",
+   "boundary": "both",
+   "rule": "602.2b",
+   "note": "Tapping untapped creatures with total power 10 (three Hill Giants and Memnite) or 12 (four Hill Giants, or two other Mossbridge Trolls) must pay the cost of printed 2. The activation is refused with cannot_pay (player view: PlayerView autotap has no payment, nodes=2, candidates=0, truncated=true), with sacrifice lines, a choice list or no line.",
+   "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 3; PlayerView autotap has no payment: nodes=2, candidates=0, truncated=true",
+   "check_sha": "99a1dcb963f0a357",
+   "mtg_sha": "7a38484726280c98",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.SHM.mossbridge-troll",
+  "mtg": "compliance = 5;\nid = \"set.SHM.mossbridge-troll\";\ncase = \"Untapped creatures with total power exactly ten give the Troll plus twenty plus twenty\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:SHM\", \"Mossbridge Troll\"];\ncovers = [\"602.2b\", \"118.1\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"87aa466e-7985-40ff-bef6-dcae35fe0106\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $g3 { owner = A; controller = A; zone = battlefield; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $gt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }\n  card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A activate $card ability printed 2 choosing { sacrifice = $g1; sacrifice = $g2; sacrifice = $g3; sacrifice = $one; };\n}\n",
+  "check": "legal;\n$card.power = 25;\n$card.toughness = 25;\n$g1.tapped = true;\n$g2.tapped = true;\n$g3.tapped = true;\n$one.tapped = true;\n$card.tapped = false;\n$theirs.tapped = false;\nstack.objects = [];\n"
+ }
+}

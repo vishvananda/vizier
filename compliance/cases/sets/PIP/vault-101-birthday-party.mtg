@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.PIP.vault-101-birthday-party";
+case = "Chapter one creates a white Human Soldier and a Food token whose ability gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Vault 101: Birthday Party"];
+covers = ["714.3a", "714.2b", "111.10b", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "77322d69-330e-4b00-b984-62c6d45c9540" as $saga { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $saga;
+  A activate $created_token_2 ability printed 1;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.PCY.dual-nature-theirs";
+case = "The controller of the entering creature, the opponent, gets the copy, which has flying and triggers nothing itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Dual Nature"];
+covers = ["603.2", "111.2", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { blue: 1 };
+  card oracle "7a8fcf6f-3bda-485c-b960-62a37112f0eb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $sailorb { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $sailorb;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSH.loki-laufeyson-old";
+case = "A Loki that did not enter this turn pays the full cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Loki Laufeyson"];
+covers = ["601.2f", "702.193a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { colorless: 3 };
+  card oracle "9c78778a-6335-4949-8ade-11d0f085cb2b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

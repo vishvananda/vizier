@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ONS.chain-of-silence";
+case = "The damage of the targeted attacker is prevented while the other attacker still hits and the controller keeps the land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Chain of Silence"];
+covers = ["615.1a", "609.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d7b476ed-fc50-4804-8375-488a9e2ab184" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card targeting $att;
+  B choose for $card choice 0 = false;
+  B attack [$att, $other] at A;
+}

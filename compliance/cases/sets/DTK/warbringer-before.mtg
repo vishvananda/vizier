@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DTK.warbringer-before";
+case = "Before the end step the dashed Warbringer is still on the battlefield after it attacked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Warbringer"];
+covers = ["702.109a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "0636090b-49e0-45b4-a68d-48b1cdc0c54d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "0636090b-49e0-45b4-a68d-48b1cdc0c54d" as $second { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $second choosing { mode_group 1 = [mode 2]; };
+  A attack [$second] at B;
+}

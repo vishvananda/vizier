@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C19.cliffside-rescuer-vigilance";
+case = "The attacking Rescuer stays untapped because it has vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Cliffside Rescuer"];
+covers = ["702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = {};
+  mana B = {};
+  card oracle "c53f2d1c-5a53-4020-aace-a1d9f75e47c7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

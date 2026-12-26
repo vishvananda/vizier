@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NPH.vorinclex-voice-of-hunger-colorless";
+case = "A tapped Cave adds a second colorless mana and pays for a Mind Stone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Vorinclex, Voice of Hunger"];
+covers = ["605.1b", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dbf0ad03-ab31-49d2-89b1-05b45948a61f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4474ecee-0ec3-409b-90df-738d9313fe3c" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

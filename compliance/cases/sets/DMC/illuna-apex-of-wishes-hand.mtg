@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DMC.illuna-apex-of-wishes-hand";
+case = "Mutating under with the other hybrid color finds an artifact card and puts it into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Illuna, Apex of Wishes"];
+covers = ["702.140a", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "08daa30f-7ce0-4a72-b539-fbb0c585fd73" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $below; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $hit; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $card choice 0 = 2;
+  A pass priority; B pass priority;
+  A choose for $host choice 0 = 1;
+}

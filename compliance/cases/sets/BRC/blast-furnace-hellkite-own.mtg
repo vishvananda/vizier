@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BRC.blast-furnace-hellkite-own";
+case = "Attacking a planeswalker the Hellkite still deals damage twice with its own double strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Blast-Furnace Hellkite"];
+covers = ["702.4b", "506.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "c13079d5-6749-43e5-a8ee-ef3af31ff679" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 12}; }
+}
+
+actions {
+  A attack [$card -> $jace] at B;
+}

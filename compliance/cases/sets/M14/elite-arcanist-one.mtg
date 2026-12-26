@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.M14.elite-arcanist-one";
+case = "With Shock exiled X is one, and the copy of Shock deals two damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Elite Arcanist"];
+covers = ["603.2", "707.12", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5bc3c4e2-087d-4255-a576-0b17ed1e8c3f" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $shock;
+  A activate $card ability printed 2 choosing { variable x = 1; };
+  A choose for $card choice 0 = 1;
+  A choose for $created_copy_1 choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

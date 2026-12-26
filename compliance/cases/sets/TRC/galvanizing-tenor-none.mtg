@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.TRC.galvanizing-tenor-none";
+case = "A chooses no target and the Giant of B may stay at home in the turn of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Galvanizing Tenor"];
+covers = ["115.6", "701.15b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = {};
+  card oracle "d974fee0-7d20-465c-a7e3-bc361e241cd4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $y1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $y2; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+}

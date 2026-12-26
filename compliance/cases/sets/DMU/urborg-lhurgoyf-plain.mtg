@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DMU.urborg-lhurgoyf-plain";
+case = "Not kicked it mills nothing and is a 0/1 while only an opponent has creature cards in a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Urborg Lhurgoyf"];
+covers = ["604.3", "704.5f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f84d8217-51a4-49ba-9df6-d080ed38f37d" as $card { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $oldzap { owner = A; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = graveyard;  }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b2 { owner = B; zone = graveyard;  }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = false; choice 1 = false; };
+}

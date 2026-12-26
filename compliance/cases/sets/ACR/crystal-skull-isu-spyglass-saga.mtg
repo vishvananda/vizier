@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ACR.crystal-skull-isu-spyglass-saga";
+case = "A Saga spell is cast from the top of the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Crystal Skull, Isu Spyglass"];
+covers = ["601.3", "700.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2};
+  mana B = {};
+  card oracle "b1f8eb7b-7e01-4bf8-a557-64e16a6052af" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $deep; card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $top; }
+}
+
+actions {
+  A cast $top;
+}

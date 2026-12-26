@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.EOC.depthshaker-titan-haste";
+case = "A new artifact creature of the controller has haste and melee";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Depthshaker Titan"];
+covers = ["702.10b", "702.121a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "23bf0648-7097-41df-a539-1d36ac42cf9c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m;
+  A attack [$m] at B;
+}

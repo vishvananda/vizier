@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MOM.hoarding-broodlord-hand-paid";
+case = "With mana the spell from the hand resolves and no creature is tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Hoarding Broodlord"];
+covers = ["601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, blue: 1, colorless: 7 };
+  mana B = {};
+  card oracle "18e856b5-aab7-4802-8cec-1d44dd95d9f7" as $card { owner = A; zone = hand; }
+  card oracle "ce176172-6c7b-40b0-a6d0-68e9c32b3402" as $shark { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $pick; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $pick;
+  A cast $div;
+}

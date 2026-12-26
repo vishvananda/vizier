@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRC.talarian-hook-spider";
+case = "The creature with reach blocks a creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Talarian Hook Spider"];
+covers = ["702.17b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "369f086f-3497-496a-94a8-0faccd1d5931" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$drake] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$card -> $drake];
+}

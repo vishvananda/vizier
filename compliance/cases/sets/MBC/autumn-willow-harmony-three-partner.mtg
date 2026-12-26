@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MBC.autumn-willow-harmony-three-partner";
+case = "The Arbor and a Forest pay the three mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Autumn Willow, Harmony"];
+covers = ["605.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "01f9cfd9-47da-4dbe-a21e-53eccad3864a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c9f5359-249e-488b-9a7e-db1a43c2b1f4" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

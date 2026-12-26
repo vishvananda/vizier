@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSC.captain-marvel-shooting-star-none";
+case = "Captain Marvel takes no target, so nothing is exiled and nobody gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Captain Marvel, Shooting Star"];
+covers = ["115.6", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 5 };
+  mana B = {};
+  card oracle "73fdb375-9c71-421d-8027-8636e3ea8f35" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+}

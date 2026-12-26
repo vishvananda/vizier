@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.5DN.ouphe-vandals-sacrificed";
+case = "The ability of an artifact that was sacrificed for it is still countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:5DN", "Ouphe Vandals"];
+covers = ["602.2b", "701.6a", "113.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = { colorless: 2 };
+  card oracle "7bee3848-24e2-4e12-a341-a759214308c0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $ramen ability printed 3 hold creating $ab;
+  B pass priority;
+  A activate $card ability printed 1 targeting $ab;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J22.runadi-behemoth-caller-four";
+case = "Four counters give haste as well";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Runadi, Behemoth Caller"];
+covers = ["702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 5, colorless: 4 };
+  mana B = {};
+  card oracle "95dc1f55-9dad-4a35-ac5e-abc53d442ffb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $quag { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $quag choosing { choice 0 = 4; };
+  A attack [$quag] at B;
+}

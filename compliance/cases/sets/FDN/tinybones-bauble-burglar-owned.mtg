@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FDN.tinybones-bauble-burglar-owned";
+case = "A card that you own in exile with a stash counter cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Tinybones, Bauble Burglar"];
+covers = ["601.3", "108.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "fd335b2f-e6a2-45ac-949e-a67278b21cb6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = A; zone = exile; counters = {"stash": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $other { owner = B; zone = exile; counters = {"stash": 1}; }
+}
+
+actions {
+  A cast $sh targeting B;
+}

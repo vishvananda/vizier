@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AFC.grave-endeavor";
+case = "Grave Endeavor returns a creature card with seven counters and drains three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Grave Endeavor"];
+seed = 225;
+covers = ["706.2", "122.1a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "917dc5a0-071d-4658-ab58-29ac841260f7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g { owner = A; zone = graveyard; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $g2 { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $gart { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 8;
+  A choose for $card choice 0 = $g;
+}

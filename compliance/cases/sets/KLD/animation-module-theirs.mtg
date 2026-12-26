@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KLD.animation-module-theirs";
+case = "A +1/+1 counter put on a permanent of the opponent does not trigger the first ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Animation Module"];
+covers = ["603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "af42079b-a3c0-448c-9bb2-b915252e87a9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 1]; target_group 1 = [$x]; };
+  A choose for $card choice 0 = "+1/+1";
+}

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.AVR.spectral-prison";
+case = "The host stays tapped through its untap step and a spell that targets it makes the Aura's controller sacrifice the Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Spectral Prison"];
+covers = ["303.4a", "502.3", "603.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $free { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5991a13-5fcd-4d2d-9db2-d3d5af7259f5" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $liba0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $liba1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $liba2; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libb0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libb1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $libb2; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $shock targeting $crab hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ACR.kassandra-eagle-bearer-exiled";
+case = "A Spear of Leonidas in exile cannot be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Kassandra, Eagle Bearer"];
+covers = ["701.23a", "406.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "745b9a2c-bcd7-4db9-8cd0-d38be2ef6270" as $card { owner = A; zone = hand; }
+  card oracle "dac3a263-cc02-446a-88ec-882a21096b6c" as $spear { owner = A; zone = graveyard; }
+  card oracle "dac3a263-cc02-446a-88ec-882a21096b6c" as $gone { owner = A; zone = exile; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $x1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $x2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$gone];
+}

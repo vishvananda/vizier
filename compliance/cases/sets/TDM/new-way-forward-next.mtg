@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TDM.new-way-forward-next";
+case = "Only the next damage of a chosen Pestilence is prevented, for one damage back and one card, and the creature of the caster is still damaged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "New Way Forward"];
+covers = ["615.1a", "615.5", "609.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, white: 1, colorless: 2 };
+  mana B = { black: 2 };
+  card oracle "429368e6-3de1-4a44-a062-86cbbb73e243" as $card { owner = A; zone = hand; }
+  card oracle "dafe63ef-f3d6-45e7-877a-573da92ba85e" as $pest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l7; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $pest;
+  A pass priority;
+  B activate $pest ability printed 2;
+  A pass priority;
+  B activate $pest ability printed 2;
+}

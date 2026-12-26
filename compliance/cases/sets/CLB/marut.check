@@ -1,0 +1,9 @@
+legal;
+$card.zone = battlefield;
+$mimic.zone = A.graveyard;
+$stock.zone = A.graveyard;
+$idle.zone = battlefield;
+battlefield.objects = [$card, $idle, $created_token_1, $created_token_2, $created_token_3, $created_token_4];
+$created_token_4.subtypes = ["Treasure"];
+A.mana[0].amount = absent;
+stack.objects = [];

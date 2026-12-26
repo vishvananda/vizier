@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.VOW.grolnok-the-omnivore-two-frogs";
+case = "Two attacking Frogs trigger twice and mill six cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Grolnok, the Omnivore"];
+covers = ["603.2c", "508.1m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "53029460-50a0-4934-8fa9-0271517cd5d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "abe06b4d-e7f0-4125-8cfc-e36296e8bacd" as $frog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s7; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s6; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s5; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s4; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1; }
+}
+
+actions {
+  A attack [$card, $frog] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

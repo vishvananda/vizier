@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CMM.omnath-locus-of-mana";
+case = "It grows by one for each unspent green mana, which stays through combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Omnath, Locus of Mana"];
+covers = ["500.5", "106.4", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3 };
+  mana B = {};
+  card oracle "9da896e1-2256-425b-b801-1ae6f0470559" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

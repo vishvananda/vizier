@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.PCY.dual-nature-leaves";
+case = "A returned Dual Nature exiles the tokens it made for both players, and a Treasure made by the copy stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Dual Nature"];
+covers = ["603.6c", "607.2a", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, blue: 2 };
+  mana B = { blue: 1 };
+  card oracle "7a8fcf6f-3bda-485c-b960-62a37112f0eb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = A; zone = hand; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $sailorb { owner = B; zone = hand; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boom { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $inn hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $sailorb;
+  A cast $boom targeting $card;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.C15.counterflux";
+case = "Counterflux counters the Shock of the opponent although a Counterspell of the opponent resolves against it first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Counterflux"];
+covers = ["701.6a", "601.2c", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, red: 1 };
+  mana B = { red: 1, blue: 2 };
+  card oracle "8c983da8-1436-4c06-af9c-91b72cab48c1" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $card hold choosing { mode_group 1 = [mode 1]; target_group 1 = [$shock]; };
+  A pass priority;
+  B cast $counter targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

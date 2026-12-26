@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CN2.hymn-of-the-wilds-sorcery";
+case = "The controller of the conspiracy cannot cast the sorcery spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Hymn of the Wilds"];
+covers = ["101.2", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "dfa62414-48c6-4e5c-8609-1ce507b41505" as $card { owner = A; zone = command; }
+  card oracle "1a8072c9-e2b8-4173-af88-ed0dd64d10fe" as $mog { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mog;
+  A cast $spell targeting B;
+}

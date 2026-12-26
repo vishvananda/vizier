@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FIN.ether-sorcery";
+case = "The next sorcery is copied, so Divination draws four cards, the mana of Ether paying one of its generic mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Ether"];
+covers = ["605.1a", "603.7a", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "566533af-5e67-463f-ac33-dfcf1ec735c9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d1; }
+}
+
+actions {
+  A cast $div;
+}

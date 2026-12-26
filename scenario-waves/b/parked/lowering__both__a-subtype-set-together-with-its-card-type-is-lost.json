@@ -1,0 +1,45 @@
+{
+ "key": "lowering/both/a-subtype-set-together-with-its-card-type-is-lost",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "lowering/both/a-subtype-set-together-with-its-card-type-is-lost",
+   "kind": "lowering",
+   "card": "2452be47-cc23-47f7-a3a1-fec900bb0119",
+   "name": "Kitesail Larcenist",
+   "case": "set.LCI.kitesail-larcenist",
+   "task": "B1091",
+   "kit": "B33",
+   "catalog_hash": "d2b941659e4b6d17540e872ec627fe3836bea00d426396b82baf1356b167dd98",
+   "boundary": "both",
+   "rule": "205.1a",
+   "note": "A creature that becomes a Treasure artifact has only the subtype Treasure (ruling 2023-11-10). The engine shows no subtype at all for Captain of the Watch: Treasure is missing. The program sets the artifact subtype first, while the permanent is no artifact yet, and the card type Artifact after it, so the subtype is lost. For Sol Ring, an artifact before, the case raises no difference.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='captain', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Treasure'),), False)); observed TypedValue(kind='list', value=((), False)); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='captain', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Treasure'),), False)); observed TypedValue(kind='list', value=((), False)); ",
+   "check_sha": "30f035b3f1c4c514",
+   "mtg_sha": "47e4c0800ddb28e7",
+   "state": "open"
+  },
+  {
+   "key": "lowering/both/a-subtype-set-together-with-its-card-type-is-lost",
+   "kind": "lowering",
+   "card": "2452be47-cc23-47f7-a3a1-fec900bb0119",
+   "name": "Kitesail Larcenist",
+   "case": "set.LCI.kitesail-larcenist",
+   "task": "B1091",
+   "kit": "B33",
+   "catalog_hash": "d2b941659e4b6d17540e872ec627fe3836bea00d426396b82baf1356b167dd98",
+   "boundary": "both",
+   "rule": "205.1a",
+   "note": "A creature that becomes a Treasure artifact has only the subtype Treasure (ruling 2023-11-10). The engine shows no subtype at all for Captain of the Watch: Treasure is missing. Probable cause: the program replaces the artifact subtypes first, while the permanent is no artifact yet, and sets the card type Artifact after it.",
+   "observed": "native: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='captain', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Treasure'),), False)); observed TypedValue(kind='list', value=((), False)); \nplayer-view: FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='captain', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='string', value='Treasure'),), False)); observed TypedValue(kind='list', value=((), False)); ",
+   "check_sha": "30f035b3f1c4c514",
+   "mtg_sha": "47e4c0800ddb28e7",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.LCI.kitesail-larcenist",
+  "mtg": "compliance = 5;\nid = \"set.LCI.kitesail-larcenist\";\ncase = \"The chosen artifact of the caster and the chosen creature of the opponent become Treasure artifacts, lose their abilities and can be sacrificed for mana\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:LCI\", \"Kitesail Larcenist\"];\ncovers = [\"603.6a\", \"611.2b\", \"613.1d\", \"613.1f\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 1, colorless: 2 };\n  mana B = {};\n  card oracle \"2452be47-cc23-47f7-a3a1-fec900bb0119\" as $card { owner = A; zone = hand; }\n  card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"9f2af06d-8fb7-4276-bb92-3559a6d1fa18\" as $captain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"39780477-01ba-40c6-8fe6-2178efb10b92\" as $cadet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = [$ring];\n  A choose for $card choice 1 = [$captain];\n  A pass priority; B pass priority;\n  A activate $ring ability printed 1 producing red;\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\n$captain.zone = battlefield;\n$captain.card_types = [\"Artifact\"];\n$captain.subtypes = [\"Treasure\"];\n$cadet.power = 1;\n$cadet.toughness = 1;\n$cadet.card_types = [\"Creature\"];\n$ring.zone = A.graveyard;\nA.mana[0].kind = red;\nA.mana[0].amount = 1;\nstack.objects = [];\n"
+ }
+}

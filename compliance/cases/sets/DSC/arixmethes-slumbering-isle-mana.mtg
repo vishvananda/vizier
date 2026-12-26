@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DSC.arixmethes-slumbering-isle-mana";
+case = "The land Arixmethes taps for one green and one blue mana that pay a green and a blue spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Arixmethes, Slumbering Isle"];
+covers = ["605.1a", "106.4", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "caeb39ee-f0bb-4305-9e8b-b30ba0a74c78" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"slumber": 2}; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $elf;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+  A cast $sprite;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+}

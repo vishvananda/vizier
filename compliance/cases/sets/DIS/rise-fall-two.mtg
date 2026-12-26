@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DIS.rise-fall-two";
+case = "Of three nonland cards Fall discards exactly two, so one card stays and Meishin takes one power from a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Rise // Fall"];
+covers = ["701.20a", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { black: 1, red: 1 };
+  card oracle "814f06aa-b48e-4c7f-b4cd-595d89176d0e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h3 { owner = B; zone = hand; }
+  card oracle "3b8eea0b-6f8c-449c-9ab8-a22a035465d6" as $cage { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

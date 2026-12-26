@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.INV.callous-giant-four";
+case = "Four damage from one source is not prevented, while three damage to a second Giant is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Callous Giant"];
+covers = ["615.1a", "704.5g", "510.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7a2336ff-c8ed-4daa-b182-403c21bc8133" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a2336ff-c8ed-4daa-b182-403c21bc8133" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2d1a15dc-3123-4425-b036-a3b5a83fcdf8" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$spider] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $spider];
+  B cast $bolt targeting $other;
+}

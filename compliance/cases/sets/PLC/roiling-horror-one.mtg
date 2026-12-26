@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.PLC.roiling-horror-one";
+case = "Roiling Horror can be suspended with X equal to one for three black and one other mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Roiling Horror"];
+covers = ["702.62a", "107.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 1 };
+  mana B = {};
+  card oracle "52be9dd0-72f4-408b-ae3b-17a0362c2681" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 1; };
+}

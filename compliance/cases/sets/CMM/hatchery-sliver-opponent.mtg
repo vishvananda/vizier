@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.CMM.hatchery-sliver-opponent";
+case = "The Sliver spell of the controller is replicated and the Sliver spell of an opponent is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Hatchery Sliver"];
+covers = ["109.5", "702.56a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "6227fb65-d7ef-4bc6-a076-9aa10941632c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $mine { owner = A; zone = hand;  }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $theirs { owner = B; zone = hand;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lib; }
+}
+
+actions {
+  A cast $mine choosing { choice 0 = 1; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $theirs choosing { choice 0 = 1; };
+}

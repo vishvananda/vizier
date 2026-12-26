@@ -1,0 +1,13 @@
+legal;
+turn.number = 3;
+$drawn.zone = A.hand;
+$land.zone = A.hand;
+$shock.zone = A.graveyard;
+$milled.zone = A.graveyard;
+$below.zone = A.library;
+battlefield.objects = [$card, $created_token_1];
+$created_token_1.subtypes = ["Food"];
+$created_token_1.card_types = ["Artifact"];
+$blocker.zone = B.graveyard;
+B.life = 17;
+stack.objects = [];

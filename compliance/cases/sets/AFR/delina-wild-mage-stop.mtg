@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFR.delina-wild-mage-stop";
+case = "A roll of 15 to 20 with the second roll declined makes only one token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Delina, Wild Mage"];
+seed = 23;
+covers = ["706.3", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8d57dadb-c689-4691-b331-aba15daf46ff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+}

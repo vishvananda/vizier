@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.INV.pledge-of-loyalty-their-creature";
+case = "On a creature of the opponent only the colors of the Aura controller's permanents count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:INV", "Pledge of Loyalty"];
+covers = ["109.5", "702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = { white: 2 };
+  mana B = { green: 1 };
+  card oracle "e88b3066-eb10-4ade-8207-af4de40facec" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $bbear;
+  A pass priority;
+  B cast $growth targeting $bbear;
+}

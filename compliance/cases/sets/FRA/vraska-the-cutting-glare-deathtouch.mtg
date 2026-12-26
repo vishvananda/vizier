@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.vraska-the-cutting-glare-deathtouch";
+case = "A blocker with more toughness than Vraska has power dies from its deathtouch damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Vraska, the Cutting Glare"];
+covers = ["702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "580de511-863c-4b7a-9d2e-fcdf6e12d54b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e0bd136-e7e9-49f0-910b-a9fb0b9c481a" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$giant -> $card];
+}

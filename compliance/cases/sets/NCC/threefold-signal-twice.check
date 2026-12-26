@@ -1,0 +1,8 @@
+legal;
+$th.zone = battlefield;
+$created_token_1.power = 5;
+$created_token_2.power = 5;
+$created_token_1.controller = A;
+battlefield.objects = [$card, $th, $created_token_1, $created_token_2];
+A.mana[0].amount = absent;
+stack.objects = [];

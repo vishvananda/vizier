@@ -1,0 +1,17 @@
+legal;
+$card.power = 3;
+$card.toughness = 1;
+$card.damage = 0;
+$card.zone = battlefield;
+$ring.tapped = false;
+$blocker.zone = B.graveyard;
+B.life = 19;
+battlefield.objects = [$card, $mate, $mate2, $ring, $crab, $spare, $created_token_1];
+$created_token_1.name = "Life of the Party";
+$created_token_1.controller = B;
+$created_token_1.owner = B;
+$created_token_1.power = 0;
+$created_token_1.toughness = 1;
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Elemental"];
+stack.objects = [];

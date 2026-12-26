@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M14.elite-arcanist-keep";
+case = "You may keep your instant, and a second Arcanist exiles it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M14", "Elite Arcanist"];
+covers = ["603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 6 };
+  mana B = {};
+  card oracle "5bc3c4e2-087d-4255-a576-0b17ed1e8c3f" as $card { owner = A; zone = hand; }
+  card oracle "5bc3c4e2-087d-4255-a576-0b17ed1e8c3f" as $second { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A cast $second;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $murder;
+}

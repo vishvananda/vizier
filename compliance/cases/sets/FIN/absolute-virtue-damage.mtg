@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FIN.absolute-virtue-damage";
+case = "Damage of an opponent's Earthquake and attacking creature is prevented for the controller, whose own Shock still deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Absolute Virtue"];
+covers = ["702.16b", "702.16e", "702.16k"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 1 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d4fddf20-6b3a-42c3-a245-002dacbb4725" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $quake choosing { variable x = 1; };
+  B attack [$bear] at A hold;
+  B pass priority; A pass priority;
+  A block [];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $shock targeting A;
+}

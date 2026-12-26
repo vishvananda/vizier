@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFC.neverwinter-hydra-ward-declined";
+case = "The opponent does not pay for ward and the Bolt is countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Neverwinter Hydra"];
+covers = ["702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 4 };
+  card oracle "e71e7a68-d96e-4ebb-8d4f-9c45ff8b8b66" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 5}; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card hold;
+  B pass priority; A pass priority;
+  B payment cancel;
+}

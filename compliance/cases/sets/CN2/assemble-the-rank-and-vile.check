@@ -1,0 +1,16 @@
+legal;
+$card.zone = command;
+$foebear.zone = B.graveyard;
+$giant.zone = A.graveyard;
+$bear.zone = A.graveyard;
+$swamp.tapped = true;
+$mt.tapped = false;
+$created_token_1.controller = A;
+$created_token_1.tapped = true;
+$created_token_1.colors = [black];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Zombie"];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+battlefield.objects = [$swamp, $mt, $created_token_1];
+stack.objects = [];

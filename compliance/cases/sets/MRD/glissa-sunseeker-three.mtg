@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MRD.glissa-sunseeker-three";
+case = "With three unspent mana your own artifact of mana value three is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Glissa Sunseeker"];
+covers = ["608.2c", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 3};
+  mana B = {};
+  card oracle "bf4b9330-72df-426f-820c-77e37f7e9130" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $boat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $boat;
+}

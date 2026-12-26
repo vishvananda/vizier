@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NPH.vorinclex-voice-of-hunger";
+case = "A tapped Forest under Vorinclex gives two green mana for a Kalonian Tusker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Vorinclex, Voice of Hunger"];
+covers = ["605.1b", "106.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dbf0ad03-ab31-49d2-89b1-05b45948a61f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "df7f697e-6886-4897-a024-61ae225c1b34" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

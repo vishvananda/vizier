@@ -1,0 +1,9 @@
+legal;
+$t1.tapped = true;
+$t2.tapped = true;
+$x1.zone = exile;
+$x2.zone = exile;
+$third.zone = A.library;
+$created_token_1.subtypes = ["Treasure"];
+battlefield.objects = [$t1, $t2, $created_token_1];
+A.mana[0].amount = absent;

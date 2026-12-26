@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BOT.ultra-magnus-tactician-front-cost";
+case = "Paying the printed mana cost gives the front face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "Ultra Magnus, Tactician // Ultra Magnus, Armored Carrier"];
+covers = ["601.2f", "712.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "48e913c0-efeb-47f5-9dcb-b795751e6b6d" as $um { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $um;
+}

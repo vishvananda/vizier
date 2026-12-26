@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DSK.inquisitive-glimmer-kind-creature-paid";
+case = "The cheaper Aura and then a creature spell at full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Inquisitive Glimmer"];
+covers = ["601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "4abb227a-534e-4300-9009-065a10f10e8a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pac { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $pac targeting $theirs;
+  A cast $mine;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.40K.toxicrene-reach";
+case = "Toxicrene blocks a flyer with reach and its deathtouch destroys a creature with four toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Toxicrene"];
+covers = ["702.17b", "702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fbfe98f0-110b-4d4b-9240-2767b08acf68" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $flyer { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  B attack [$flyer] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $flyer];
+}

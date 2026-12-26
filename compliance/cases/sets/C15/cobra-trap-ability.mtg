@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C15.cobra-trap-ability";
+case = "A land that an ability of the opponent destroyed this turn allows the alternative cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Cobra Trap"];
+covers = ["118.9", "602.1", "701.8b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "f3953f48-01c0-4647-9e4a-d70708d01e33" as $card { owner = A; zone = hand; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "09a70ae8-3859-4a09-901d-dce063fa3b5f" as $waste { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $waste ability printed 2 targeting $dual;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+}

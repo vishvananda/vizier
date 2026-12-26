@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOM.ancient-imperiosaur-none";
+case = "Without convoke Imperiosaur enters with no counters although a creature is there, and ward counters Murder";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Ancient Imperiosaur"];
+covers = ["702.51a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = B; zone = hand; }
+  card oracle "3fe95820-cd7f-4f28-82bf-eb4350ea4179" as $card { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $kill targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

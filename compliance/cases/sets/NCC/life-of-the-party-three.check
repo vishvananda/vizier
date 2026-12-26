@@ -1,0 +1,9 @@
+legal;
+turn.number = 3;
+C.life = 18;
+A.life = 20;
+B.life = 20;
+battlefield.objects = [$card, $crab, $created_token_1, $created_token_2];
+$created_token_1.controller = B;
+$created_token_2.controller = C;
+stack.objects = [];

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CLB.guild-artisan-richer";
+case = "When another opponent has more life, only the commander attacking that richest opponent makes Treasures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Guild Artisan"];
+covers = ["603.4", "508.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {}; mana B = {}; mana C = {};
+  player A { life = 30; }
+  player B { life = 20; }
+  player C { life = 21; }
+  card oracle "aceac269-5100-428a-a4a3-bac57031e30b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $cmd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+}
+
+actions {
+  A attack [$cmd -> B, $other -> C] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

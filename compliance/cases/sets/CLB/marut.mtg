@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CLB.marut";
+case = "Marut creates four Treasures for four mana from two Treasures, not one for each Treasure and not eight";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Marut"];
+covers = ["603.4", "106.3", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "4ba37a9e-6b80-4099-bd79-736123d0554b" as $card { owner = A; zone = hand; }
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $mimic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "feaf9dcb-d845-4cf9-b35d-cd58175162e7" as $stock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"stash": 3}; }
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mimic ability printed 1 producing blue;
+  A activate $stock ability printed 2 producing red;
+  A cast $card;
+}

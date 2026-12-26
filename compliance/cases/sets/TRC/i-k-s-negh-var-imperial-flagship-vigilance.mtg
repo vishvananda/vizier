@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRC.i-k-s-negh-var-imperial-flagship-vigilance";
+case = "Its controller Klingons and Warriors attack without tapping and another creature taps";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "I.K.S. Negh'Var, Imperial Flagship"];
+covers = ["702.20b", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "373e2b58-ccf0-444b-aeb2-0b6e8d4e80e7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d55977f8-1655-4d97-adbf-ef6cb979ea55" as $klingon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $warrior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$klingon, $warrior, $bear] at B;
+}

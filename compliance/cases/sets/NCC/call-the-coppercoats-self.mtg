@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.NCC.call-the-coppercoats-self";
+case = "The caster is no opponent and cannot be a target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Call the Coppercoats"];
+covers = ["601.2c", "601.2f", "115.1", "608.2h", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, D, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  player D { life = 20; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  mana D = {};
+  card oracle "73d8c33d-916a-4220-96ae-9622aad36210" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; controller = C; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1 { owner = D; controller = D; zone = battlefield; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [A]; };
+}

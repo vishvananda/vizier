@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCC.kopala-warden-of-waves-ability-paid";
+case = "With two mana the opponent activates the ability that targets Kopala";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Kopala, Warden of Waves"];
+covers = ["602.2b", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { colorless: 2 };
+  card oracle "0237cccc-3161-4d91-8e69-e3d315dcb246" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $bpyro { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $bpyro ability printed 1 targeting $card;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DSC.arixmethes-slumbering-isle-land";
+case = "Arixmethes is a land while it has a slumber counter, loses one counter for your spell and none for the spell of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Arixmethes, Slumbering Isle"];
+covers = ["613.1d", "603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "caeb39ee-f0bb-4305-9e8b-b30ba0a74c78" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $m1;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B cast $shock targeting A;
+}

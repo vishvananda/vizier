@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.40K.toxicrene";
+case = "Lands of both players tap for a color that they could not make before";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Toxicrene"];
+covers = ["605.1a", "613.1f", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fbfe98f0-110b-4d4b-9240-2767b08acf68" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mo { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $is { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fo { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $white { owner = A; zone = hand;  }
+  card oracle "bca13a12-6723-4a5e-8f1b-21646a8b3e7e" as $black { owner = A; zone = hand;  }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $green { owner = A; zone = hand;  }
+  card oracle "73cd8461-7930-4e2d-9a14-4d10db91e93e" as $blue { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red { owner = B; zone = hand;  }
+}
+
+actions {
+  A cast $white;
+  A cast $black;
+  A cast $green;
+  A cast $blue;
+  A pass priority;
+  B cast $red targeting A;
+}

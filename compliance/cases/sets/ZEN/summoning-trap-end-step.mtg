@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.ZEN.summoning-trap-end-step";
+case = "A creature spell countered in the same turn, in the end step, lets the Trap be cast for nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Summoning Trap"];
+covers = ["118.9", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2faa8dc1-0370-458c-9aef-44f81a9b5cd5" as $card { owner = A; zone = hand; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $sailor { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ai { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $fo1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $fo2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ninth; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $eighth; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c6; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c5; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pick; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c1; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A cast $sailor hold;
+  A pass priority;
+  B cast $cs targeting $sailor;
+  A cast $card hold choosing { mode_group 1 = [mode 2]; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$pick];
+  A choose for $card choice 0 = ordered [$c1, $c3, $c4, $c5, $c6, $c7];
+}

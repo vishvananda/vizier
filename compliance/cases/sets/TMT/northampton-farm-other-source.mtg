@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TMT.northampton-farm-other-source";
+case = "A creature card exiled by another effect cannot be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Northampton Farm"];
+covers = ["607.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { colorless: 3 };
+  card oracle "e05f1a43-16ce-4e88-b0ad-2202efb25516" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cdc0a1a5-d9e4-4923-b472-2fa78212167f" as $t1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $old { owner = A; zone = exile; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $one;
+  A activate $t1 ability printed 1 targeting $card;
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = $old;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NCC.threefold-signal-bicolor";
+case = "A two-color spell gets no replicate while the three-color spell after it gets one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Threefold Signal"];
+covers = ["702.56a", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 2, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "bc48da27-77e0-440f-b47b-4bdea3c3cc5e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $first { owner = A; zone = hand; }
+  card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $th { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first choosing { choice 0 = 1; };
+  A cast $th choosing { choice 0 = 1; };
+}

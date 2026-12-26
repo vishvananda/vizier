@@ -1,0 +1,17 @@
+legal;
+$card.zone = battlefield;
+$card.name = "Sol Ring";
+$card.card_types = ["Artifact"];
+$second.zone = battlefield;
+$second.name = "Grizzly Bears";
+$second.colors = [green];
+$second.power = 3;
+$second.toughness = 3;
+$third.zone = battlefield;
+$third.name = "Glorious Anthem";
+$third.card_types = ["Enchantment"];
+$bear.power = 3;
+$fourth.zone = A.graveyard;
+$ring.zone = battlefield;
+$anthem.zone = battlefield;
+A.mana[0].amount = absent;

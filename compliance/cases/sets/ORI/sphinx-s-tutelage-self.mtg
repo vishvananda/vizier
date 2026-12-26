@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ORI.sphinx-s-tutelage-self";
+case = "You cannot be the target of your own Tutelage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Sphinx's Tutelage"];
+covers = ["115.1", "102.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "158db438-52ba-4c30-b7bf-d1c4f76da917" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $next; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+  zone B.library bottom_to_top { card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $m2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m1; }
+}
+
+actions {
+  A cast $mists;
+  A choose for $card choice 0 = A;
+}

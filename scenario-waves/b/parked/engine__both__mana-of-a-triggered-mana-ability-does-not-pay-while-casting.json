@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/mana-of-a-triggered-mana-ability-does-not-pay-while-casting",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/mana-of-a-triggered-mana-ability-does-not-pay-while-casting",
+   "kind": "engine",
+   "card": "797c2b1c-c373-4735-b397-f561559c7c61",
+   "name": "Regal Behemoth",
+   "case": "set.LCC.regal-behemoth-blue",
+   "task": "B1063",
+   "kit": "B32",
+   "catalog_hash": "15eae1b2e0593e760b36b6484a7b4646dd18b3c9f3907984db475ed591777d15",
+   "boundary": "both",
+   "rule": "605.3a",
+   "note": "The monarch with Regal Behemoth taps one Forest for G plus one mana of any color, so it must be able to pay {1}{U} (Think Twice) while casting. The engine refuses A cast with cannot_pay, and A payment activate of the Forest too; it works only if the Forest is activated before the cast.",
+   "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 4, generation: 1 } })",
+   "check_sha": "d7e9f2fa41d28fd7",
+   "mtg_sha": "c593bf6ad73c6ceb",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.LCC.regal-behemoth-blue",
+  "mtg": "compliance = 5;\nid = \"set.LCC.regal-behemoth-blue\";\ncase = \"The extra mana can be blue: a Forest pays the two mana of Think Twice\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:LCC\", \"Regal Behemoth\"];\ncovers = [\"605.1b\", \"605.4a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 2, colorless: 4 };\n  mana B = {};\n  card oracle \"797c2b1c-c373-4735-b397-f561559c7c61\" as $card { owner = A; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4\" as $spell { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $x1; card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $x2; }\n}\n\nactions {\n  A cast $card;\n  A cast $spell;\n}\n",
+  "check": "legal;\n$spell.zone = A.graveyard;\n$forest.tapped = true;\n$x2.zone = A.hand;\n"
+ }
+}

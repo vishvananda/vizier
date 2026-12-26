@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BBD.generous-patron-none";
+case = "A first Patron takes no target and draws nothing, a second one supports the first and a creature of the opponent, and each Patron draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Generous Patron"];
+covers = ["115.6", "701.41a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "fb084141-cb80-479e-b5d4-114c1f31eb6c" as $card { owner = A; zone = hand; }
+  card oracle "fb084141-cb80-479e-b5d4-114c1f31eb6c" as $card2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+  A cast $card2;
+  A choose for $card2 choice 0 = [$card, $b1];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

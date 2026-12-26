@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CLB.guild-artisan-owner";
+case = "The ability goes with the owner: the Artisan player's commander that an opponent controls makes Treasures for that opponent, and the opponent's own commander makes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Guild Artisan"];
+covers = ["903.3", "109.5", "603.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  mana A = {}; mana B = {}; mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "aceac269-5100-428a-a4a3-bac57031e30b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $taken { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $own { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+}
+
+actions {
+  B attack [$taken -> C, $own -> C] at C hold;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+}

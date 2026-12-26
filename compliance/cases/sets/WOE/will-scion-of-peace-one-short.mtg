@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WOE.will-scion-of-peace-one-short";
+case = "One life gained does not reduce a blue spell by two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Will, Scion of Peace"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "4ecb8653-db8c-468a-853d-420ff62a7a8a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $chalice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $chalice ability printed 1;
+  A activate $card ability printed 2;
+  A cast $crab;
+}

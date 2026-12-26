@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FRA.tomik-izzet-sparkmage-combat";
+case = "Combat damage is not raised, an ability of a source its controller controls is, and the prowess bonus ends with the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Tomik, Izzet Sparkmage"];
+covers = ["614.1a", "510.1b", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  card oracle "16604fee-cd8d-41e4-8269-3c7ff756613d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; }
+}
+
+actions {
+  A attack [$card] at B;
+  A activate $tim ability printed 1 targeting B;
+  A cast $s1 targeting B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M15.avacyn-guardian-angel-green";
+case = "With red chosen a green attacker still damages the targeted player while a red Shock is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Avacyn, Guardian Angel"];
+covers = ["615.1", "510.2"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 2, colorless: 5 };
+  mana B = { red: 1 };
+  card oracle "6da0b6d2-3c5e-49ef-9264-076269c04744" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 3 targeting A;
+  A choose for $card choice 0 = 4;
+  B cast $s1 targeting A;
+  B attack [$att] at A;
+}

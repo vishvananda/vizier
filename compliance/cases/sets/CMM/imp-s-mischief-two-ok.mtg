@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMM.imp-s-mischief-two-ok";
+case = "The spell with one target beside it is legal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Imp's Mischief"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = { red: 2, colorless: 3 };
+  card oracle "30ec73ad-c7a1-4527-8dc6-44bdd65b9ba6" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "4ade4e30-4008-4931-b88e-605776a96b58" as $duel { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $duel hold choosing { target_group 1 = [$theirs]; target_group 2 = [$mine]; };
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $card targeting $shock hold;
+}

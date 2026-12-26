@@ -1,0 +1,9 @@
+legal;
+$theirs.subtypes = [];
+$theirs.card_types = ["Land"];
+$mine.subtypes = ["Forest", "Island"];
+$other.subtypes = ["Plains", "Island"];
+$forest.subtypes = ["Forest"];
+$theirs.tapped = true;
+B.mana[0].kind = red;
+B.mana[0].amount = 1;

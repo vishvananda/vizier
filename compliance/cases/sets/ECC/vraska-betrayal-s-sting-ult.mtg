@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ECC.vraska-betrayal-s-sting-ult";
+case = "The player with two poison counters gets seven more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Vraska, Betrayal's Sting"];
+covers = ["606.4", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { counters = {"poison": 2}; }
+  mana A = {};
+  mana B = {};
+  card oracle "05d09c55-f551-4cb4-a8d2-4811dccc848d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 10}; }
+}
+
+actions {
+  A activate $card ability printed 4 targeting B;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ONE.lukka-bound-to-ruin-ability-partner";
+case = "The green mana of the plus one pays an ability of a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Lukka, Bound to Ruin"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8e68eba1-65ac-4c03-956f-45e7b5695e2a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $goat { owner = A; zone = hand; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $boa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa798a3d-7797-4795-b251-a45f0429d169" as $totem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $boa ability printed 2;
+}

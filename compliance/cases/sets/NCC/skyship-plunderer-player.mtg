@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NCC.skyship-plunderer-player";
+case = "The trigger targets A, who was not dealt damage, and A gets one more energy and one more experience counter while B keeps its poison counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Skyship Plunderer"];
+covers = ["603.2", "122.1", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = {};
+  player A { life = 20; counters = {"energy": 3, "experience": 1}; }
+  player B { life = 20; counters = {"poison": 2}; }
+  card oracle "c5e47644-c72c-40f9-b65f-57fcea075466" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters={"charge": 2}; }
+}
+
+actions {
+  A attack [$card] at B;
+  A choose for $card choice 0 = A;
+  A pass priority;
+  B pass priority;
+}

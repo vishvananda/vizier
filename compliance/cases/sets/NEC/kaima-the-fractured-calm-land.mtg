@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.NEC.kaima-the-fractured-calm-land";
+case = "An enchanted land of the opponent is no creature and two Auras on one creature give only one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Kaima, the Fractured Calm"];
+covers = ["701.15a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 2 };
+  mana B = {};
+  card oracle "3d8f9b58-d011-4ed2-99ae-c626243fab26" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $a1 { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $a2 { owner = A; zone = hand; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $lush { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $a1 targeting $g1;
+  A cast $a2 targeting $g1;
+  A cast $lush targeting $land;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

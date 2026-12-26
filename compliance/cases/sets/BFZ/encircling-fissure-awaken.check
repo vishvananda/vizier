@@ -1,0 +1,11 @@
+legal;
+$land.counter["+1/+1"] = 2;
+$land.power = 2;
+$land.toughness = 2;
+$land.card_types = ["Land", "Creature"];
+$land.subtypes = ["Forest", "Elemental"];
+$land.damage = 0;
+$land.zone = battlefield;
+$atk.damage = 2;
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;

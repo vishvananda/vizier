@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BBD.true-name-nemesis-self";
+case = "With its controller chosen the opponent can Shock it and it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "True-Name Nemesis"];
+covers = ["702.16k", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "112322ad-8f66-4cd4-98a1-f425d61a69ce" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [A];
+  A pass priority;
+  B cast $shock targeting $card;
+}

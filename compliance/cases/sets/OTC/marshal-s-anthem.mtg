@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.OTC.marshal-s-anthem";
+case = "Kicked twice the Anthem returns two creature cards and gives creatures of A one more power and toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Marshal's Anthem"];
+covers = ["702.33c", "613.4c", "603.6a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, colorless: 4 };
+  mana B = {};
+  card oracle "41fb2b0e-d0a0-4e47-a6f3-fc9860ade65a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $relic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gbear { owner = A; zone = graveyard; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $gboa { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $gmem { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $gring { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $xbear { owner = A; zone = exile; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = 2; };
+  A choose for $card choice 0 = [$gboa, $gmem];
+  A pass priority; B pass priority;
+}

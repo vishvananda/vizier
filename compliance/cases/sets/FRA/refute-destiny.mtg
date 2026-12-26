@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FRA.refute-destiny";
+case = "A green creature and a blue planeswalker are exiled; the first surveil bins the top card, the second keeps the next";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Refute Destiny"];
+covers = ["406.2", "115.1a", "701.25a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "2a18b3f0-8a78-46d8-b60f-3cd634062f1b" as $c1 { owner = A; zone = hand; }
+  card oracle "2a18b3f0-8a78-46d8-b60f-3cd634062f1b" as $c2 { owner = A; zone = hand; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $courser { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "9ca808c5-9338-4199-a45b-df1a1a20625e" as $sundial { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $chandra { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+}
+
+actions {
+  A cast $c1 targeting $courser;
+  A choose for $c1 choice 0 = $top;
+  A cast $c2 targeting $jace;
+  A choose for $c2 choice 0 = [];
+}

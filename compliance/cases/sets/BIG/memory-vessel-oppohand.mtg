@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BIG.memory-vessel-oppohand";
+case = "The opponent may not cast a card from the hand either";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BIG", "Memory Vessel"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0179bc62-823e-46b9-b536-342904fedafc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $hshock { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $hmtn { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bhshock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old { owner = A; zone = exile; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ar; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $as2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ashock; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $amtn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $br; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g4; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bmem; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bmtn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A pass priority;
+  B cast $bhshock targeting A;
+}

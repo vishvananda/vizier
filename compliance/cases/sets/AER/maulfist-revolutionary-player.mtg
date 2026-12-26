@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AER.maulfist-revolutionary-player";
+case = "Entering it may target its own controller, who gets one more energy and one more experience counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Maulfist Revolutionary"];
+covers = ["603.6a", "122.1", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  player A { life = 20; counters = {"energy": 3, "experience": 1}; }
+  player B { life = 20; counters = {"poison": 2}; }
+  mana A = { green: 2, colorless: 1 };
+  card oracle "65d41af0-978e-4071-9f64-0e3b5826763a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = A;
+  A pass priority;
+  B pass priority;
+}

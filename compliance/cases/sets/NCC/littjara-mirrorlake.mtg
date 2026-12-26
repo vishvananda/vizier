@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.NCC.littjara-mirrorlake";
+case = "The token copy of Koala-Sheep has one plus one counter and none of the counters of the original";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Littjara Mirrorlake"];
+covers = ["602.2b", "707.2", "122.6a", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "3b577179-10d0-43f1-ac17-9dd2d12c965d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $koala;
+}

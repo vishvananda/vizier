@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOM.hoarding-broodlord-own-exile";
+case = "The card that the Broodlord exiled can be cast, and one that something else exiled stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Hoarding Broodlord"];
+covers = ["601.3", "406.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, blue: 1, colorless: 7 };
+  mana B = {};
+  card oracle "18e856b5-aab7-4802-8cec-1d44dd95d9f7" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $pick; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $other { owner = A; zone = exile; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $pick;
+  A cast $pick;
+}

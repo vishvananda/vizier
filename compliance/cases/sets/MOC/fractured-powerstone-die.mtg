@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MOC.fractured-powerstone-die";
+case = "The planar die can be rolled in the main phase and does nothing outside a Planechase game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Fractured Powerstone"];
+covers = ["901.9", "602.5d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "af4f192a-9565-4377-b359-835fe4396e85" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

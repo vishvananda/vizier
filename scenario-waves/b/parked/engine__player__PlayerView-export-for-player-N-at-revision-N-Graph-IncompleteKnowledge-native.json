@@ -1,6 +1,6 @@
 {
  "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
- "cards": 15,
+ "cards": 12,
  "rows": [
   {
    "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
@@ -51,57 +51,6 @@
    "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 2 at revision 3: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 0, generation: 2 }), ObjectGroupChoice { source: None, kind: SacrificePermanents, minimum: 1, maximum: 1, ordered: false, candidates: [EntityId { slot: 6, generation: 1 },",
    "check_sha": "34f998db64178d9f",
    "mtg_sha": "0f9207cce5d76147",
-   "state": "open"
-  },
-  {
-   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
-   "kind": "engine",
-   "card": "8d57dadb-c689-4691-b331-aba15daf46ff",
-   "name": "Delina, Wild Mage",
-   "case": "set.AFR.delina-wild-mage-tapped",
-   "task": "B603",
-   "kit": "B17",
-   "catalog_hash": "211c02fa600b2914d54436f7c916a373872e17ba7b008438b576592f5c689928",
-   "boundary": "player",
-   "rule": "508.4",
-   "note": "Native passes. After the tapped and attacking copy token is created the PlayerView export for player 1 fails with Graph(IncompleteKnowledge), recipient graph battlefield.",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 8: Graph(IncompleteKnowledge); native stage: None; context: Some(\"recipient graph battlefield: IncompleteKnowledge\")",
-   "check_sha": "873d3795720c20c8",
-   "mtg_sha": "036e18fbe351301f",
-   "state": "open"
-  },
-  {
-   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
-   "kind": "engine",
-   "card": "8d57dadb-c689-4691-b331-aba15daf46ff",
-   "name": "Delina, Wild Mage",
-   "case": "set.AFR.delina-wild-mage-again",
-   "task": "B603",
-   "kit": "B17",
-   "catalog_hash": "211c02fa600b2914d54436f7c916a373872e17ba7b008438b576592f5c689928",
-   "boundary": "player",
-   "rule": "508.4",
-   "note": "Native passes. After the tapped and attacking copy token is created the PlayerView export for player 1 fails with Graph(IncompleteKnowledge), recipient graph battlefield.",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 8: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 1, generation: 1 }), ValueChoice { candidates: [Bool(false), Bool(true)] }, [])); context: Some(\"recipient graph battlefield: IncompleteKnowledge\")",
-   "check_sha": "edd245722ffc6515",
-   "mtg_sha": "276896c71f2ea55c",
-   "state": "open"
-  },
-  {
-   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
-   "kind": "engine",
-   "card": "8d57dadb-c689-4691-b331-aba15daf46ff",
-   "name": "Delina, Wild Mage",
-   "case": "set.AFR.delina-wild-mage-stop",
-   "task": "B603",
-   "kit": "B17",
-   "catalog_hash": "211c02fa600b2914d54436f7c916a373872e17ba7b008438b576592f5c689928",
-   "boundary": "player",
-   "rule": "508.4",
-   "note": "Native passes. After the tapped and attacking copy token is created the PlayerView export for player 1 fails with Graph(IncompleteKnowledge), recipient graph battlefield.",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 8: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 1, generation: 1 }), ValueChoice { candidates: [Bool(false), Bool(true)] }, [])); context: Some(\"recipient graph battlefield: IncompleteKnowledge\")",
-   "check_sha": "72bd5d1946233592",
-   "mtg_sha": "c7eb3f7e93633ed9",
    "state": "open"
   },
   {
@@ -260,40 +209,6 @@
   {
    "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
    "kind": "engine",
-   "card": "3fe5cfcd-b25f-49d8-9f60-8b4c388a9c68",
-   "name": "Words of Waste",
-   "case": "set.ONS.words-of-waste",
-   "task": "B923",
-   "kit": "B29",
-   "catalog_hash": "c19e8e3463126fdb11201982a9b5518f6856fe833575914cec16bf2d613a114b",
-   "boundary": "player",
-   "rule": "614.6",
-   "note": "B must choose and discard one card when A's draw is replaced, in every view. Native passes; the player view stops with ENGINE FAULT PlayerView export Graph(IncompleteKnowledge) at the discard choice (also with a single draw and from the draw step).",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 13: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 16, generation: 2 }), ObjectGroupChoice { source: Some(EntityId { slot: 16, generation: 2 }), kind: LibrarySelection, minimum: 1, maximum: 1, ordered: false, candidates: ",
-   "check_sha": "c2d33b4193deef62",
-   "mtg_sha": "f8dab3e075cf97f1",
-   "state": "open"
-  },
-  {
-   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
-   "kind": "engine",
-   "card": "523d3e3d-8fdf-44f8-868d-7b00995e4577",
-   "name": "Words of Wind",
-   "case": "set.ONS.words-of-wind",
-   "task": "B923",
-   "kit": "B29",
-   "catalog_hash": "8531dfbc09979a234eb9caf2df8f07237f3ed8616e8bb099ec7e496402157351",
-   "boundary": "player",
-   "rule": "614.6",
-   "note": "Each player must choose and return one permanent they control when A's draw is replaced. Native passes; the player view stops with ENGINE FAULT PlayerView export Graph(IncompleteKnowledge) at the choice (also with a single draw and from the draw step).",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 10: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 14, generation: 2 }), ObjectGroupChoice { source: Some(EntityId { slot: 14, generation: 2 }), kind: LibrarySelection, minimum: 1, maximum: 1, ordered: false, candidates: ",
-   "check_sha": "0a39eb6aafd83f2d",
-   "mtg_sha": "ea44ebcbcc41bfc5",
-   "state": "open"
-  },
-  {
-   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
-   "kind": "engine",
    "card": "0177b410-b559-491f-b393-ac3ed774653c",
    "name": "Kotis, Sibsig Champion",
    "case": "set.TDC.kotis-sibsig-champion",
@@ -361,8 +276,8 @@
   }
  ],
  "smallest": {
-  "case": "set.AFR.delina-wild-mage-stop",
-  "mtg": "compliance = 5;\nid = \"set.AFR.delina-wild-mage-stop\";\ncase = \"A roll of 15 to 20 with the second roll declined makes only one token\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:AFR\", \"Delina, Wild Mage\"];\nseed = 23;\ncovers = [\"706.3\", \"608.2d\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"8d57dadb-c689-4691-b331-aba15daf46ff\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A attack [$card] at B hold;\n  A choose for $card choice 0 = $card;\n  A pass priority; B pass priority;\n  A choose for $card choice 0 = false;\n}\n",
-  "check": "legal;\n$created_token_1.zone = battlefield;\n$created_token_2.zone = absent;\n"
+  "case": "set.DMU.rona-sheoldred-s-faithful-two",
+  "mtg": "compliance = 5;\nid = \"set.DMU.rona-sheoldred-s-faithful-two\";\ncase = \"With two cards in hand Rona is cast from the graveyard\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:DMU\", \"Rona, Sheoldred's Faithful\"];\ncovers = [\"601.2h\", \"118.3\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 1, black: 2, colorless: 1 };\n  mana B = {};\n  card oracle \"52e92296-7af9-4e68-8045-40b6d6b73910\" as $card { owner = A; zone = graveyard; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $land { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $junk { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $card choosing { discard = $land; discard = $junk; };\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\n$junk.zone = A.graveyard;\n"
  }
 }

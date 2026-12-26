@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LCI.tishana-s-tidebinder-enchantment";
+case = "The ability of an enchantment is countered and the enchantment keeps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Tishana's Tidebinder"];
+covers = ["701.6a", "613.1f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { white: 2, colorless: 4 };
+  card oracle "2993dc7d-723d-4a9b-94bd-4bb02a9f7243" as $card { owner = A; zone = hand; }
+  card oracle "12ef651c-5a86-49c4-a512-292e9d135a76" as $cry { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $cry ability printed 1 hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $created_ability_1;
+  B pass priority; A pass priority;
+  B activate $cry ability printed 1;
+}

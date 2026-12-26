@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TSB.honorable-passage-this-turn";
+case = "The same source is stopped when it deals damage in the same turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSB", "Honorable Passage"];
+covers = ["615.1", "609.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "66805334-1015-4b41-ba9b-116de94b0744" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting A;
+  A choose for $card choice 0 = $seal;
+  A pass priority;
+  B activate $seal ability printed 1 targeting A;
+}

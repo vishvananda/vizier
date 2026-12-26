@@ -1,0 +1,10 @@
+legal;
+$card.zone = A.graveyard;
+$theirs.zone = battlefield;
+$theirs.controller = A;
+$one.zone = A.hand;
+$boat.zone = A.hand;
+$old.zone = exile;
+$crew.tapped = true;
+A.mana[0].amount = absent;
+stack.objects = [];

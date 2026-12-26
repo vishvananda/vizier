@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KLD.aetherstorm-roc-opponent-creature";
+case = "Creatures that enter under the control of the opponent give no energy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Aetherstorm Roc"];
+covers = ["603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { white: 1, colorless: 1 };
+  card oracle "06f09e5a-5cfb-437f-9dd1-1682d71f4e7f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $alarm;
+  A cast $m1;
+}

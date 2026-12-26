@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KLD.animation-module-decline";
+case = "Declining the payment makes no Servo";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Animation Module"];
+covers = ["118.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "af42079b-a3c0-448c-9bb2-b915252e87a9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "faa0055b-c1d2-4ce7-875f-41b4be8030bd" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s choosing { target_group 1 = [$x]; divisions 1 = [2]; };
+  A payment cancel;
+}

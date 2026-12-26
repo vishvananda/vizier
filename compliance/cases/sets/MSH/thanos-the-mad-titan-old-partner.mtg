@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSH.thanos-the-mad-titan-old-partner";
+case = "With the full cost a Thanos that was already there activates";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Thanos, the Mad Titan"];
+covers = ["702.193a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { colorless: 1, white: 1, blue: 1, black: 1, red: 1, green: 1 };
+  card oracle "090d815b-b2c8-48cd-a0b3-dc662d5352ac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = 1;
+}

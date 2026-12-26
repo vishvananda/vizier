@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C19.kadena-s-silencer-face-down";
+case = "While it stays face down the ability of the opponent resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Kadena's Silencer"];
+covers = ["702.37b", "708.2a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "02095128-82cd-4531-b47e-471307746f81" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A pass priority;
+  B activate $their ability printed 1 targeting A;
+}

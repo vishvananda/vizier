@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/the-exile-and-return-trigger-of-a-copy-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/the-exile-and-return-trigger-of-a-copy-stops",
+   "kind": "engine",
+   "card": "7f5f10ee-6428-4053-8824-3bc70420ec2c",
+   "name": "Estrid's Invocation",
+   "case": "set.MH3.estrid-s-invocation",
+   "task": "B1081",
+   "kit": "B33",
+   "catalog_hash": "7e0458d61615cb03c72047f3f7ed14bbe583e2cc900bf1e508a7a4b2c4649e9b",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Estrid's Invocation copies Glorious Anthem; at the next upkeep of its controller the added trigger resolves. By 608.2c and 400.7 answering yes must exile it and return it to the battlefield, where it may copy another enchantment. The engine stops with ENGINE FAULT unsupported_spell_program at the yes answer; answering no works.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: unsupported_spell_program\nplayer-view: expected legal; adapter returned category 4; engine fault: unsupported_spell_program",
+   "check_sha": "b829f4f421a052ae",
+   "mtg_sha": "658cab5a8905dfa5",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MH3.estrid-s-invocation",
+  "mtg": "compliance = 5;\nid = \"set.MH3.estrid-s-invocation\";\ncase = \"The copy of the Anthem exiles itself at the next upkeep of its controller and returns as a copy of another enchantment\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MH3\", \"Estrid's Invocation\"];\ncovers = [\"614.12a\", \"707.2\", \"707.9a\", \"603.6a\", \"400.7\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 1, colorless: 2 };\n  mana B = {};\n  card oracle \"7f5f10ee-6428-4053-8824-3bc70420ec2c\" as $card { owner = A; zone = hand; }\n  card oracle \"e3886fe8-9b76-4613-8891-4ec74657c087\" as $anthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"ff9a5529-83bd-46a8-b20b-235a5fd26d93\" as $presence { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a1; }\n  zone B.library bottom_to_top { card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b1; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = $anthem;\n  A attack [] at B;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B attack [] at A;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  A pass priority;\n  B pass priority;\n  A choose for $card choice 0 = true;\n  A choose for $card choice 0 = $presence;\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\n$card.name = \"Divine Presence\";\n$card.card_types = [\"Enchantment\"];\n$bear.power = 3;\n$anthem.zone = battlefield;\nstack.objects = [];\nturn.number = 4;\n"
+ }
+}

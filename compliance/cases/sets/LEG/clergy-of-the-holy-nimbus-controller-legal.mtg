@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LEG.clergy-of-the-holy-nimbus-controller-legal";
+case = "The opponent can activate the ability that the controller cannot";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Clergy of the Holy Nimbus"];
+covers = ["602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = { colorless: 1 };
+  card oracle "66566999-f70a-4f14-9bf0-23325295a977" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $card ability printed 2;
+}

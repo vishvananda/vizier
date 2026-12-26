@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OGW.hedron-alignment-no-graveyard";
+case = "A copy of the opponent in graveyard does not count as one that the controller owns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Hedron Alignment"];
+covers = ["108.3", "104.2b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7cdc9df9-ac6c-49c7-a521-921588696b17" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7cdc9df9-ac6c-49c7-a521-921588696b17" as $h { owner = A; zone = hand; }
+  card oracle "7cdc9df9-ac6c-49c7-a521-921588696b17" as $g { owner = B; zone = graveyard; }
+  card oracle "7cdc9df9-ac6c-49c7-a521-921588696b17" as $e { owner = A; zone = exile; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

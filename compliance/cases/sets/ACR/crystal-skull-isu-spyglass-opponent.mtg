@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ACR.crystal-skull-isu-spyglass-opponent";
+case = "The opponent of the controller cannot cast a historic spell from the top of that library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Crystal Skull, Isu Spyglass"];
+covers = ["601.3", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b1f8eb7b-7e01-4bf8-a557-64e16a6052af" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $deep; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+}
+
+actions {
+  B cast $top;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.EXO.memory-crystal-mana-cost";
+case = "After a paid buyback a buyback spell without buyback still needs its whole mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Memory Crystal"];
+covers = ["702.27a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f5fd3141-6fd9-4491-9f29-7fd81209bd57" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "664d982a-5cd8-4289-afb8-fa2e083042c9" as $spell { owner = A; zone = hand; }
+  card oracle "a4a8af4e-8686-45ba-94fd-ccf6cc8adaae" as $whisper { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deck; }
+}
+
+actions {
+  A cast $whisper choosing { choice 0 = true; };
+  A cast $spell targeting $seal choosing { choice 0 = false; };
+}

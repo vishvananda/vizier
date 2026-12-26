@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LTC.courageous-resolve-empty-library";
+case = "At five life A draws from an empty library and does not lose the game, and a later Shock takes no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Courageous Resolve"];
+covers = ["104.3c", "119.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 5; }
+  player B { life = 20; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "3f7452aa-b075-47d9-b61f-061d61c7d1b4" as $card { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand;  }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = []; };
+  A pass priority;
+  B cast $shock targeting A;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.10E.mind-bend-walk";
+case = "Mountainwalk changed to islandwalk stops the block of a player who controls an Island";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Mind Bend"];
+covers = ["612.1", "702.14c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "d8377869-f8f7-4b4b-93ad-3ad3c4826b1a" as $card { owner = A; zone = hand; }
+  card oracle "01800a0c-ad93-4e45-a904-38253a143638" as $goat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $goat hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = basic_land_words mountain island;
+  A attack [$goat] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $goat];
+}

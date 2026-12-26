@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ORI.sphinx-s-tutelage-opponent";
+case = "A draw of the opponent mills nobody, your draw mills the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Sphinx's Tutelage"];
+covers = ["603.2", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = { blue: 1 };
+  card oracle "158db438-52ba-4c30-b7bf-d1c4f76da917" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $next; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+  zone B.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m3; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $m2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdraw; }
+}
+
+actions {
+  A pass priority;
+  B cast $theirs;
+  A cast $mists;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

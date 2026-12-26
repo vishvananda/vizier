@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMM.kozilek-the-great-distortion-too-low";
+case = "A card with a mana value one lower than the spell cannot be discarded for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Kozilek, the Great Distortion"];
+covers = ["601.2c", "602.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "4c1c1537-e519-4e2f-9bc2-d34b289d4487" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sp { owner = B; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $sp targeting A hold;
+  B pass priority;
+  A activate $card ability printed 3 choosing { variable x = 1; target_group 1 = [$sp]; discard = $mem; };
+}

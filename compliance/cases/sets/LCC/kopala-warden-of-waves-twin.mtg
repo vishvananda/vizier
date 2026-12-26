@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LCC.kopala-warden-of-waves-twin";
+case = "A spell that targets two of your Merfolk costs the opponent only two more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Kopala, Warden of Waves"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 3 };
+  card oracle "0237cccc-3161-4d91-8e69-e3d315dcb246" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "03ce2235-50d9-4f67-b588-166b9b37c664" as $commando { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "970dc070-3668-4584-9904-2897b27bb806" as $twin { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $twin choosing { target_group 1 = [$card, $commando]; divisions 1 = [1, 1]; };
+}

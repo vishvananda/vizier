@@ -1,0 +1,13 @@
+legal;
+$mine.zone = A.graveyard;
+$small.zone = A.graveyard;
+$giant.zone = B.graveyard;
+$myr.zone = battlefield;
+$ring.zone = battlefield;
+$card.zone = A.graveyard;
+battlefield.objects = [$myr, $ring, $land, $created_token_1, $created_token_2, $created_token_3];
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [black];
+$created_token_1.subtypes = ["Phyrexian"];
+stack.objects = [];

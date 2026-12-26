@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TSP.trickbind-locked";
+case = "The permanent whose ability was countered cannot activate it again this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Trickbind"];
+covers = ["602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { red: 2 };
+  card oracle "0c2abd2a-ca98-45d2-8dd1-984d2c0c266a" as $card { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $wizard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $dragon ability printed 2 hold creating $pump;
+  B pass priority;
+  A cast $card targeting $pump hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $dragon ability printed 2;
+}

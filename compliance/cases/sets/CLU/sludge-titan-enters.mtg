@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CLU.sludge-titan-enters";
+case = "When the Titan enters it mills five cards, and the controller may take neither card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Sludge Titan"];
+covers = ["603.6a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "94dd397e-0127-4c79-b9d9-22ce62ccdfe7" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $under; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = false;
+}

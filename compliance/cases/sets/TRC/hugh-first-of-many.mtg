@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TRC.hugh-first-of-many";
+case = "An artifact creature spell of the controller of Hugh replicated twice makes two token copies, and a creature spell that is no artifact is cast as normal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Hugh, First of Many"];
+covers = ["702.56a", "707.10", "608.3f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "9964f2fe-b7f4-40f5-8e71-948756d27f0a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $memnite choosing { choice 0 = 2; };
+  A cast $bear;
+}
