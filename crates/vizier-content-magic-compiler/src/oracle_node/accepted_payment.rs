@@ -1385,6 +1385,18 @@ fn amount_of(lowering: &mut Lowering, scope: &mut Scope, amount: &ir::Expr) -> L
     })
 }
 
+/// Whether the player's library holds that many cards. A player can't choose
+/// to mill more cards than are in their library (rule 701.17b).
+pub(in crate::oracle_node) fn library_holds(
+    scope: &mut Scope,
+    player: Register,
+    count: i64,
+) -> Register {
+    let size = library_size(scope, player);
+    let count = scope.emitter.constant(count);
+    compare_at_least(scope, size, count)
+}
+
 /// The number of cards in a library is public.
 fn library_size(scope: &mut Scope, player: Register) -> Register {
     let library = movement::resolve_region(scope, RegionKind::Library, Some(player));

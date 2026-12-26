@@ -167,7 +167,7 @@ pub(super) fn trigger(
         {
             return Err(refuse(lowering));
         }
-        if asks_first(scope, &operations) {
+        if asks_first(scope, &operations) || mills(body).is_some() {
             ask_when_able(lowering, scope, body, operations)?;
             return Ok(());
         }
@@ -190,6 +190,23 @@ pub(super) fn trigger(
         u16::try_from(amount).unwrap_or(u16::MAX),
     );
     Ok(())
+}
+
+/// The number of cards that the body begins to mill from the library of the
+/// controller.
+fn mills(body: &ir::Program) -> Option<i64> {
+    let Some(ir::Instruction::Effect {
+        operation:
+            ir::Operation::Mill {
+                players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                amount: ir::Expr::Constant(amount @ 1..),
+            },
+        ..
+    }) = body.instructions.first()
+    else {
+        return None;
+    };
+    Some(*amount)
 }
 
 /// Ask the controller, then do the accepted operations. An optional action on
@@ -227,6 +244,9 @@ fn ask_when_able(
         };
         let count = scope.emitter.constant(*count);
         Some(super::accepted_payment::at_least(scope, set, count))
+    } else if let Some(count) = mills(body) {
+        let player = scope.controller();
+        Some(super::accepted_payment::library_holds(scope, player, count))
     } else {
         None
     };
