@@ -2944,6 +2944,14 @@ fn fixed_restriction(players: &ir::PlayerSet, rule: &ir::PlayerRule) -> Option<P
             vec![i64::from(bound)],
             RestrictionKind::OpponentsCantCastSpellsWithManaValueAtMost,
         )
+    } else if matches!(
+        rule,
+        ir::PlayerRule::Decides(ir::GameDecision::HowCreaturesBlock(
+            ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Creature),
+        ))
+    ) && matches!(players, ir::PlayerSet::One(ir::PlayerRef::AttackingPlayer))
+    {
+        (vec![], RestrictionKind::AttackingPlayerChoosesBlocks)
     } else if matches!(rule, ir::PlayerRule::Skip(ir::TurnSection::Untap)) && everyone {
         (vec![], RestrictionKind::PlayersSkipUntapSteps)
     } else {

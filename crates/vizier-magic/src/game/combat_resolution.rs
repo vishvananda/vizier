@@ -1109,6 +1109,7 @@ impl MagicEngine {
                 | StaticRestriction::CantBeBlockedByMoreThanOne
                 | StaticRestriction::CantBeBlockedByGreaterPower
                 | StaticRestriction::MayAssignCombatDamageAsUnblocked
+                | StaticRestriction::AttackingPlayerChoosesBlocks
                 | StaticRestriction::CantBeBlockedByLowerPower
                 | StaticRestriction::CantBeBlockedByBlockerPowerAtMost { .. }
                 | StaticRestriction::TapPowerBonus { .. }

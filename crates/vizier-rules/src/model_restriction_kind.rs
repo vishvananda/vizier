@@ -268,6 +268,9 @@ tagged_kinds! {
         /// ability for as long as the permanent exists, or a keyword until
         /// end of turn.
         PlayRider = 226,
+        /// The attacking player declares the blocks of each combat (rules
+        /// 101.1 and 509.1a). No operands.
+        AttackingPlayerChoosesBlocks = 227,
         /// The card that has this ability has a casting ability that a rule
         /// or an effect gives to cards (rule 113.6). The operands are its form
         /// and the count of cards that an escape cost exiles.
@@ -500,6 +503,7 @@ impl RestrictionKind {
                 &[ValueType::Int, ValueType::Int, ValueType::Int]
             }
             Self::MayAssignCombatDamageAsUnblocked
+            | Self::AttackingPlayerChoosesBlocks
             | Self::AttacksEachCombatIfAble
             | Self::AssignCombatDamageUsingToughness
             | Self::AttacksAttachedControllerEachCombatIfAble
