@@ -435,11 +435,14 @@ pub(in crate::game) fn expired(
                 let TypedValue::AbilityDefinition(ability) = record.value else {
                     return Err(EngineFault::AbilityDefinition);
                 };
-                query
-                    .ability_origins(source, ability)
-                    .map_err(|_| EngineFault::Characteristics)?
-                    .into_iter()
-                    .any(|(origin, epoch)| matches_instance(query, record, ability, origin, epoch))
+                on_own_face(query, source, record, ability)
+                    || query
+                        .ability_origins(source, ability)
+                        .map_err(|_| EngineFault::Characteristics)?
+                        .into_iter()
+                        .any(|(origin, epoch)| {
+                            matches_instance(query, record, ability, origin, epoch)
+                        })
             } else {
                 true
             };
@@ -456,4 +459,28 @@ pub(in crate::game) fn expired(
         }
     }
     Ok(events)
+}
+
+/// Whether the mark is for an ability that the object's own card prints on one
+/// of its faces. A permanent that transforms or converts is the same object
+/// (rule 712.18), so the use stays while the other face is up.
+fn on_own_face(
+    query: RulesQuery<'_>,
+    source: ObjectId,
+    record: &DesignationState,
+    ability: AbilityDefId,
+) -> bool {
+    let catalog = query.pack.catalog();
+    record.source == RulesSource::Object(ObjectReference::Live(source))
+        && query
+            .object(source)
+            .and_then(|object| object.representation.card_like())
+            .and_then(|card| card.card_definition())
+            .and_then(|id| catalog.card(id))
+            .is_some_and(|card| {
+                card.faces
+                    .iter()
+                    .filter_map(|face| catalog.face(*face))
+                    .any(|face| face.abilities.contains(&ability))
+            })
 }

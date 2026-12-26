@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.events53.ratchet_converts_once_each_turn_across_two_conversions";
+case = "The conversion of Rescue Racer triggers only once each turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["712.18", "603.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = { red: 2, colorless: 2 };
+  card oracle "4f95664f-6113-41e6-a99e-12bfc9d1710a" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $sh1 { owner = B; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $sh2 { owner = B; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $blessing { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card face back;
+  A pass priority;
+  B cast $sh1 targeting $ring;
+  A cast $blessing;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $ring;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $sh2 targeting $ring2;
+}
