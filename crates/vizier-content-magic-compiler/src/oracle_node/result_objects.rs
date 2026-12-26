@@ -49,7 +49,8 @@ pub(super) fn one(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Register>
             Some(_) | None => None,
         };
     }
-    // A graveyard holds the milled card itself, so no region test follows.
+    // A milled card is found in the public zone that it went to, also when a
+    // replacement sent it to another one (rules 400.7j and 701.17c).
     if let Some(card) = super::move_results::milled_card(scope, result) {
         return Some(card);
     }
