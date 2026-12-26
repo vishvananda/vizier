@@ -55,6 +55,7 @@ pub(super) fn holds(
     let object = query.reference_object(reference)?;
     match fact {
         ObjectStateFact::Commander
+        | ObjectStateFact::OnBattlefield
         | ObjectStateFact::FaceDown
         | ObjectStateFact::Suspected
         | ObjectStateFact::Prepared

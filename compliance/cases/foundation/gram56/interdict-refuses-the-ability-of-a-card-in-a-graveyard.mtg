@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.gram56.interdict_refuses_the_ability_of_a_card_in_a_graveyard";
+case = "An ability of a creature card in a graveyard is not from a permanent and is no legal target of Interdict";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:gram56"];
+covers = ["115.1", "110.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { black: 2, colorless: 2 };
+  card oracle "93771480-2672-4bc7-81a8-011d3b8878b0" as $interdict { owner = A; zone = hand; }
+  card oracle "9dbc3530-b278-4c8d-b2cc-a09dfac9d5e5" as $source { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A pass priority;
+  B activate $source ability printed 1 hold creating $ab;
+  B pass priority;
+  A cast $interdict targeting $ab;
+}

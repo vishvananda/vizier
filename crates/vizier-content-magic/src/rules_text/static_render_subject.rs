@@ -275,6 +275,7 @@ fn state_adjective(
     use vizier_rules::ObjectStateFact;
     Ok(match fact {
         ObjectStateFact::Commander => "commander ",
+        ObjectStateFact::OnBattlefield => "permanent ",
         ObjectStateFact::Enchanted => "enchanted ",
         ObjectStateFact::Equipped => "equipped ",
         ObjectStateFact::FaceDown => "face-down ",

@@ -102,6 +102,7 @@ fn unread(fact: ObjectStateFact, reads: Reads) -> Option<&'static str> {
         | ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
         | ObjectStateFact::MilledThisTurn
+        | ObjectStateFact::OnBattlefield
         | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
         | ObjectStateFact::AttackingAlone
         | ObjectStateFact::ControlledSinceTurnBegan

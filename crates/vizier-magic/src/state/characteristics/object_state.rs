@@ -27,6 +27,7 @@ pub(crate) fn recorded_object_state(
         |kind: DesignationKindId| object.designations.iter().any(|record| record.kind == kind);
     match fact {
         ObjectStateFact::Commander => Some(crate::state::commander::is_commander(state, object)),
+        ObjectStateFact::OnBattlefield => Some(matches!(object.role, ObjectRole::Permanent(_))),
         ObjectStateFact::FaceDown => Some(
             object
                 .representation
@@ -195,6 +196,7 @@ pub(crate) fn settled_object_state(
             turn_object_state(state, record, &ObjectReference::Live(object), fact)
         }
         ObjectStateFact::Commander
+        | ObjectStateFact::OnBattlefield
         | ObjectStateFact::FaceDown
         | ObjectStateFact::Suspected
         | ObjectStateFact::Prepared
@@ -310,6 +312,7 @@ pub(crate) fn turn_object_state(
         | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
         | ObjectStateFact::EnteredThisTurn => {}
         ObjectStateFact::Commander
+        | ObjectStateFact::OnBattlefield
         | ObjectStateFact::Enchanted
         | ObjectStateFact::Equipped
         | ObjectStateFact::FaceDown
@@ -388,6 +391,7 @@ pub(crate) fn turn_object_state(
         // Last known information keeps the time of the entry (rule 608.2h).
         ObjectStateFact::EnteredThisTurn => entered_this_turn(state, record),
         ObjectStateFact::Commander
+        | ObjectStateFact::OnBattlefield
         | ObjectStateFact::Enchanted
         | ObjectStateFact::Equipped
         | ObjectStateFact::FaceDown
