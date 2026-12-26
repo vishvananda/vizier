@@ -409,6 +409,8 @@ foundation.fixed_token_owners.source_taps	event:BecomesTapped	yes	Soldier token 
 foundation.flow53.a_copy_of_an_epic_spell_stops_its_controller	action:Epic	yes	Murder would be a legal cast without the epic copy.
 foundation.flow53.aethersnatch_takes_a_creature_spell_to_the_battlefield	operation:TakeSpell	yes	$bears.controller = B
 foundation.flow53.an_assimilated_card_enters_as_an_artifact	action:Assimilate	yes	$dead.zone = battlefield as an artifact creature
+foundation.flow53.balancing_act_levels_permanents_and_then_hands	operation:DiscardAllBut	yes	$bh2.zone = B.hand and $bh1.zone = B.graveyard: B keeps the one chosen card
+foundation.flow53.balancing_act_levels_permanents_and_then_hands	operation:SacrificeAllBut	yes	$bc.zone = battlefield and $bl.zone = B.graveyard: B keeps the one chosen permanent
 foundation.flow53.bioshift_moves_a_chosen_number_of_counters	operation:MoveCounters	yes	$from.power = 3 and $to.power = 4
 foundation.flow53.commandeer_turns_a_bolt_on_its_caster	operation:TakeSpell	yes	A.life = 17: the taken spell gets a new target
 foundation.flow53.contest_of_claws_discovers_the_excess	action:Discover	yes	$hit.zone = battlefield
@@ -416,6 +418,9 @@ foundation.flow53.daring_discovery_discovers_after_the_block_ban	action:Discover
 foundation.flow53.pantlaza_discovers_only_once_each_turn	action:Discover	yes	$egg.zone = battlefield
 foundation.flow53.pantlaza_discovers_only_once_each_turn	body:Program	yes	$egg.zone = battlefield needs the body of the trigger
 foundation.flow53.pantlaza_discovers_only_once_each_turn	operation:PlayersDo	yes	$egg.zone = battlefield needs the action that the player may take
+foundation.flow53.restore_balance_levels_lands_creatures_and_hands	keyword:Suspend	yes	The card is cast from exile without mana as its last time counter goes
+foundation.flow53.restore_balance_levels_lands_creatures_and_hands	operation:DiscardAllBut	yes	$bdraw.zone = B.hand and $bh.zone = B.graveyard: B keeps the one chosen card
+foundation.flow53.restore_balance_levels_lands_creatures_and_hands	operation:SacrificeAllBut	yes	$bl1.zone and $bc2.zone = B.graveyard: B keeps one land and one creature
 foundation.flow53.undying_flames_deals_the_mana_value_of_the_exiled_card	operation:ExileLibraryUntil	yes	$hit.zone = exile, $under.zone = A.library and B.life = 18
 foundation.flow53.unwanted_remake_of_an_indestructible_creature	action:ManifestDread	yes	$bfirst.zone = battlefield and $bsecond.zone = B.graveyard
 foundation.flow53.zoyowas_justice_owner_takes_the_card	action:Discover	yes	$maw.zone = B.hand
@@ -650,6 +655,8 @@ foundation.rule_changes.timed_block_capacity_admits_two	changes:Additional	yes	B
 foundation.rule_changes.timed_block_capacity_admits_two	changes:BlockCapacity	yes	Blocking two attackers needs raised block capacity.
 foundation.rules51.samut_split_second_blocks_counter	keyword:SplitSecond	yes	The answer of B would be legal without split second.
 foundation.rules53.demonstrate_own_permanent	keyword:Demonstrate	yes	$created_token_1.controller = B
+foundation.rules53.forbidding_spirit_paid	action:Attack	yes	$forest1.tapped and $forest2.tapped = true: the attack costs {2}
+foundation.rules53.forbidding_spirit_paid	action:PlayersAndPlaneswalkers	weak	The attack is on the player; no planeswalker is attacked.
 foundation.rules53.untap_limit_permanents	changes:UntapLimit	yes	$first.tapped = true after the untap step
 foundation.rules53.untap_limit_yours	changes:UntapLimit	yes	$second.tapped = true after the untap step
 foundation.sacrifice_observer.creature_accept	event:Sacrifices	yes	$beetle would get no +1/+1 counter.

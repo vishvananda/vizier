@@ -6,7 +6,18 @@
     "2454"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.choice_sequence.destroyed_target_is_gone",
+    "foundation.dynamic_compare.departed_source_power"
+  ],
+  "set_cases": [
+    "set.SLD.mutational-advantage",
+    "set.SLD.mutational-advantage-gains-later",
+    "set.SLD.mutational-advantage-hexproof",
+    "set.SLD.mutational-advantage-hexproof-noncreature",
+    "set.SLD.mutational-advantage-hexproof-partner",
+    "set.SLD.mutational-advantage-next-turn",
+    "set.SLD.mutational-advantage-their-creature"
+  ]
 }

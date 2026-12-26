@@ -7,7 +7,18 @@
     "389"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.spell_pump_trample_expires",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.AFR.skeletal-swarming",
+    "set.AFR.skeletal-swarming-all-attack",
+    "set.AFR.skeletal-swarming-died",
+    "set.AFR.skeletal-swarming-end-step",
+    "set.AFR.skeletal-swarming-must-attack",
+    "set.AFR.skeletal-swarming-noncreature-died",
+    "set.AFR.skeletal-swarming-their-turn"
+  ]
 }

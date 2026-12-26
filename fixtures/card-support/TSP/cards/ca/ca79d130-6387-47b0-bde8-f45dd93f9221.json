@@ -6,7 +6,16 @@
     "38"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.flow53.restore_balance_levels_lands_creatures_and_hands"
+  ],
+  "set_cases": [
+    "set.TSP.restore-balance",
+    "set.TSP.restore-balance-bad-creature",
+    "set.TSP.restore-balance-declined",
+    "set.TSP.restore-balance-resolve",
+    "set.TSP.restore-balance-their-upkeep"
+  ]
 }
