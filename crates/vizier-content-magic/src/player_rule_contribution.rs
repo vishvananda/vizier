@@ -109,7 +109,10 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
     // A change of a count that reads its permanent has no reader without it.
     if let StaticRestriction::CountRule(body) = restriction {
         return !body.rule.names_tokens()
-            && !matches!(body.rule.change, CountChange::Computed { .. });
+            && !matches!(
+                body.rule.change,
+                CountChange::Computed { .. } | CountChange::KindsOfSource
+            );
     }
     matches!(
         restriction,

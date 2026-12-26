@@ -462,3 +462,11 @@ fn an_escape_with_a_reflexive_trigger_is_read() {
     )
     .unwrap();
 }
+
+/// The kinds of counters on the source are read at each entry.
+#[test]
+fn counters_of_each_kind_on_the_source_are_read() {
+    let text = "For each kind of counter on Node Probe, each other Dinosaur you control \
+                enters with a counter of that kind on it.";
+    compiles("Creature — Dinosaur", text).unwrap();
+}
