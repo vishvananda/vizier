@@ -307,9 +307,9 @@ fn context_for_request(
     };
     let controller = engine.rules_query().controller(*target)?;
     // The new targets are those that the new controller can target.
-    let takes =
+    let changes_controller =
         matches!(request.rule.control, RetargetControl::Taken) && spell && controller != chooser;
-    let (owner, taken) = if takes {
+    let (owner, taken) = if changes_controller {
         (chooser, Some((*target, controller)))
     } else {
         (controller, None)
