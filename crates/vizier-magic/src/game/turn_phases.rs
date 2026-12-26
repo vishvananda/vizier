@@ -68,6 +68,7 @@ pub(super) fn begin_turn(turn: &mut TurnMachineState, player: PlayerId) {
     };
     schedule.extra_phases.clear();
     schedule.resume_phase = None;
+    schedule.phase_upkeep_only = false;
     schedule.pending_skips.retain(|skip, _| match skip.part {
         TurnSkipPart::CombatPhaseThisTurn | TurnSkipPart::AllCombatPhasesThisTurn => false,
         TurnSkipPart::Turn
@@ -292,12 +293,10 @@ impl MagicEngine {
             scheduled.normalize_schedule();
         }
         let (next, upkeep_only) = next_phase(&mut scheduled, normal, active);
-        // The draw step of a beginning phase that holds only an upkeep step
-        // does not occur; the upkeep step takes this skip when it ends.
-        if upkeep_only && let Some(player) = active {
-            if let Err(error) = add_skips(&mut scheduled, player, TurnSkipPart::DrawStep, 1) {
-                return faulted(error);
-            }
+        // A fact of the phase that starts, so that it ends with the phase.
+        if upkeep_only || scheduled.schedule().is_some() {
+            scheduled.schedule_mut().phase_upkeep_only = upkeep_only;
+            scheduled.normalize_schedule();
         }
         let (step, rule) = match next {
             PhaseKind::PrecombatMain => (None, RuleTag(13)),

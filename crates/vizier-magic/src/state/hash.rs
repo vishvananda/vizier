@@ -571,6 +571,9 @@ pub(super) fn hash_turn<H: StateHasher>(hash: &mut H, value: &super::TurnMachine
                 hash.u32(u32::from(*count));
             }
         }
+        if schedule.phase_upkeep_only {
+            hash.tag(1);
+        }
     } else {
         hash_len(hash, 0);
         hash_len(hash, 0);
