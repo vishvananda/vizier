@@ -8,8 +8,8 @@
   },
   "card_count": 255,
   "status_counts": {
-    "parsed": 246,
-    "unsupported": 9
+    "parsed": 247,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -333,40 +333,9 @@
     {
       "name": "Endling",
       "oracle_id": "4da3e510-e495-4077-997f-8efc04f01892",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Enduring Sliver",
@@ -2251,78 +2220,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Endling",
-          "oracle_id": "4da3e510-e495-4077-997f-8efc04f01892"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Endling",
-          "oracle_id": "4da3e510-e495-4077-997f-8efc04f01892"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Endling",
-          "oracle_id": "4da3e510-e495-4077-997f-8efc04f01892"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2337,8 +2234,6 @@
         "ability::costbranch at abilities[{number}].ability [engine:decision in the overload form of a spell]",
         "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem static selector]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
-        "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
-        "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
         "objectfilter::any at abilities[{number}].event.abilities [engine:test of an observed activated ability]",
         "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
@@ -2349,19 +2244,14 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 9,
+      "blocked_count": 8,
       "complete_unlock_count": 8,
-      "score": 8914,
+      "score": 8812,
       "blocked_cards": [
         {
           "name": "Collected Conjuring",
           "oracle_id": "a0a79e9e-38cb-45d8-a7ec-7cf10ef7e5fc",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Endling",
-          "oracle_id": "4da3e510-e495-4077-997f-8efc04f01892",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Hogaak, Arisen Necropolis",
@@ -2433,31 +2323,6 @@
           "oracle_id": "108ae90a-50fa-4cfd-b751-d630e41425fe"
         }
       ]
-    },
-    {
-      "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Endling",
-          "oracle_id": "4da3e510-e495-4077-997f-8efc04f01892",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

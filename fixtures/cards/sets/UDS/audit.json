@@ -793,7 +793,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::chosennumber at abilities[{number}].body.instructions[{number}].condition.test.value [engine:number that a player chose]",
+          "ability_clause": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].condition.left.countobjects.zone.filter [engine:choice that no single entry choice of the face makes]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -802,7 +802,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
+          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:second value choice of one resolution]",
           "semantic_fragments": [
             "ability:activated",
             "choice:choose"
@@ -1126,7 +1126,7 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].condition.test.value [engine:number that a player chose]",
+      "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].condition.left.countobjects.zone.filter [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1149,7 +1149,7 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
+      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:second value choice of one resolution]",
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -1181,7 +1181,7 @@
       ],
       "ability_clauses": [
         "ability::triggered at abilities[{number}] [engine:decision in a triggered mana ability]",
-        "expr::chosennumber at abilities[{number}].body.instructions[{number}].condition.test.value [engine:number that a player chose]"
+        "objectfilter::chosen at abilities[{number}].body.instructions[{number}].condition.left.countobjects.zone.filter [engine:choice that no single entry choice of the face makes]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
@@ -1245,7 +1245,7 @@
         "choice:choose"
       ],
       "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]"
+        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:second value choice of one resolution]"
       ],
       "likely_primitives": [
         "Operation::Choose"

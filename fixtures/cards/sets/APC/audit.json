@@ -1020,18 +1020,6 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "operation::flipcoinseries at abilities[{number}].body.instructions[{number}].operation [engine:no series of these coins]",
           "semantic_fragments": [
             "ability:activated"
@@ -1630,32 +1618,6 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Squee's Revenge",
-          "oracle_id": "3c9f3f26-339e-459e-9847-4e33aafb6f9b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]",
       "semantic_fragments": [
         "ability:activated",
@@ -1680,7 +1642,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
@@ -1703,7 +1665,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::flipcoinseries at abilities[{number}].body.instructions[{number}].operation [engine:no series of these coins]",
       "semantic_fragments": [
@@ -1726,7 +1688,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -1749,7 +1711,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spendcoloras at abilities[{number}].body.instructions[{number}].operation [engine:no payment reads this mana spending permission]",
       "semantic_fragments": [
@@ -1772,7 +1734,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::target at abilities[{number}].body.instructions[{number}].operation [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1798,7 +1760,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::producemana at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of this mana event]",
       "semantic_fragments": [
@@ -1821,7 +1783,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -1847,7 +1809,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
       "semantic_fragments": [
@@ -1897,8 +1859,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 10,
-      "complete_unlock_count": 6,
-      "score": 7016,
+      "complete_unlock_count": 7,
+      "score": 8016,
       "blocked_cards": [
         {
           "name": "Dead Ringers",
@@ -1933,7 +1895,7 @@
         {
           "name": "Squee's Revenge",
           "oracle_id": "3c9f3f26-339e-459e-9847-4e33aafb6f9b",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Tahngarth's Glare",
@@ -1967,6 +1929,10 @@
         {
           "name": "False Dawn",
           "oracle_id": "efd9cc25-f445-4de0-9a69-adab9f8878f4"
+        },
+        {
+          "name": "Squee's Revenge",
+          "oracle_id": "3c9f3f26-339e-459e-9847-4e33aafb6f9b"
         },
         {
           "name": "Tahngarth's Glare",
@@ -2058,16 +2024,15 @@
       "ability_clauses": [
         "objectset::observed at abilities[{number}].body.instructions[{number}].operation.objects [engine:choice among cards that the chooser cannot see]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:land type choice from this list]",
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice in this resolution]"
       ],
       "likely_primitives": [
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 4,
+      "blocked_count": 3,
       "complete_unlock_count": 0,
-      "score": 404,
+      "score": 303,
       "blocked_cards": [
         {
           "name": "Guided Passage",
@@ -2078,11 +2043,6 @@
           "name": "Illusion // Reality",
           "oracle_id": "5af2689d-c45c-4d45-b6a9-f32e8410b336",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Squee's Revenge",
-          "oracle_id": "3c9f3f26-339e-459e-9847-4e33aafb6f9b",
-          "remaining_blocker_count": 3
         },
         {
           "name": "Tundra Kavu",

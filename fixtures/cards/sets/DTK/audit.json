@@ -1625,42 +1625,12 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:face down entry by a resolving move]",
           "semantic_fragments": [
             "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "D"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -2134,6 +2104,34 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:face down entry by a resolving move]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "D",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Shorecrasher Elemental",
+          "oracle_id": "5eb0d8dc-be4b-4a20-b480-f70514ffb299"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Shorecrasher Elemental",
+          "oracle_id": "5eb0d8dc-be4b-4a20-b480-f70514ffb299"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::subtype at abilities[{number}].changes[{number}].rule.blocksdespite [engine:block permission against described attackers]",
       "semantic_fragments": [
         "ability:activated"
@@ -2160,7 +2158,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:private look at these objects]",
       "semantic_fragments": [
@@ -2188,7 +2186,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.changes [engine:targeting restriction for a duration]",
       "semantic_fragments": [
@@ -2219,7 +2217,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:part that a casting cost cannot take]",
       "semantic_fragments": [
@@ -2262,7 +2260,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].body.instructions[{number}].condition.anyof[{number}].filter [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -2293,7 +2291,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::ascast at abilities[{number}].condition.anyof[{number}] [engine:no record of what was shown as a spell was cast]",
       "semantic_fragments": [
@@ -2316,7 +2314,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:an entry condition cannot read the entering permanent]",
       "semantic_fragments": [
@@ -2339,7 +2337,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
       "semantic_fragments": [
@@ -2357,29 +2355,6 @@
         {
           "name": "Deathmist Raptor",
           "oracle_id": "a7d4f5aa-26d4-4363-aa5a-a26d6f791b82"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:face down entry by a resolving move]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Shorecrasher Elemental",
-          "oracle_id": "5eb0d8dc-be4b-4a20-b480-f70514ffb299"
         }
       ],
       "unlocked_cards": []
@@ -2567,78 +2542,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Shorecrasher Elemental",
-          "oracle_id": "5eb0d8dc-be4b-4a20-b480-f70514ffb299"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Shorecrasher Elemental",
-          "oracle_id": "5eb0d8dc-be4b-4a20-b480-f70514ffb299"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Shorecrasher Elemental",
-          "oracle_id": "5eb0d8dc-be4b-4a20-b480-f70514ffb299"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2653,8 +2556,6 @@
         "condition::ascast at abilities[{number}].condition.anyof[{number}] [engine:no record of what was shown as a spell was cast]",
         "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:an entry condition cannot read the entering permanent]",
         "costpart::repeated at abilities[{number}].ability.changes[{number}] [engine:this component in an added cost of a permission]",
-        "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
-        "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
         "movementdestination::battlefield at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry choice by a resolving move]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:face down entry by a resolving move]",
         "objectfilter::allof at abilities[{number}].event.object.objects [engine:fight event observer]",
@@ -2672,8 +2573,8 @@
       "likely_primitives": [],
       "provisional_route": "D",
       "blocked_count": 15,
-      "complete_unlock_count": 14,
-      "score": 15520,
+      "complete_unlock_count": 15,
+      "score": 16518,
       "blocked_cards": [
         {
           "name": "Deathmist Raptor",
@@ -2738,7 +2639,7 @@
         {
           "name": "Shorecrasher Elemental",
           "oracle_id": "5eb0d8dc-be4b-4a20-b480-f70514ffb299",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Silumgar's Scorn",
@@ -2801,6 +2702,10 @@
           "oracle_id": "5c0c01c1-c207-4348-aaec-fbefa77cfcd4"
         },
         {
+          "name": "Shorecrasher Elemental",
+          "oracle_id": "5eb0d8dc-be4b-4a20-b480-f70514ffb299"
+        },
+        {
           "name": "Silumgar's Scorn",
           "oracle_id": "1fb3b5a3-ca4b-4cbf-ab58-71c960f3efd0"
         },
@@ -2839,31 +2744,6 @@
           "oracle_id": "4a2233de-50bd-49be-ac49-4a3c0f02dd52"
         }
       ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Shorecrasher Elemental",
-          "oracle_id": "5eb0d8dc-be4b-4a20-b480-f70514ffb299",
-          "remaining_blocker_count": 3
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

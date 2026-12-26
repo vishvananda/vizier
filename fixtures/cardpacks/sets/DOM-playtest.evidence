@@ -88,6 +88,13 @@
       "ruleset_hash": "9ed909f6501f7bd25648684ec7f4f55fbca8a80bc83b8c520b9836dfde157edb"
     },
     {
+      "oracle_id": "0c77d37e-791c-415e-b369-55e93147ec34",
+      "structured_import_hash": "1ed91d7edb8eaf755b7ade44d7c7f31946d4d9f5ec35479f7ed50afd1a9945ea",
+      "catalog_hash": "6728578a27be9ed8fff13c9a35258cafb0c4b580bc4709a17a3323842924ddef",
+      "semantic_catalog_hash": "a16bdfb5ffcefa30f66b3310dfa453b69fedc43bcb66f1ef159b7394ba9e8df0",
+      "ruleset_hash": "9a85f3623362088c06c4f17234ef2830b15d086a217c1665eed7c00294efc2b8"
+    },
+    {
       "oracle_id": "0edc8ad3-2920-4b25-8a86-98ce216111d1",
       "structured_import_hash": "4d7426abb1f270feef881214bd99861c7e6ddbc892f54ea297a36c62849aef69",
       "catalog_hash": "ac254796bf7c6d4796c9ce213b634e2a1c2d6a453d328832c2ceb62f81a43b0c",
@@ -1717,6 +1724,13 @@
       "catalog_hash": "b3fb1afdf7a19d10a56151030d268bee914752ba4805b30d167e6240def6b538",
       "semantic_catalog_hash": "441a88c0412f8b56b0f81e8edb1f06e5cee5114c299a12b0d9177b1809d5ec53",
       "ruleset_hash": "22187e3859aef3a9fc31f3a98894d5041bf813be0d26114ae05e5b6642b35343"
+    },
+    {
+      "oracle_id": "fffaa634-42a0-4038-b027-24f28754fec7",
+      "structured_import_hash": "c95583e76ff986435d9aa62b76f75edf4b93c32b576b4aeac200827e2d8eda70",
+      "catalog_hash": "b66b66799080b9b546449a94ca844b0c594819d2c68af64fa4149b2e686ffaaf",
+      "semantic_catalog_hash": "a747b9808a2d9f10a5b2269ba481273cebd18b2141eb5d37f6f690e96701a11d",
+      "ruleset_hash": "1db1efecf9f26a6c1353275b70cb02d44b1f9c58a03aae586635df64a3db32a6"
     }
   ],
   "syntax": {
@@ -1980,6 +1994,27 @@
           "start": 0,
           "end": 41,
           "text": "Kicker—Sacrifice an artifact or Goblin."
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "0c77d37e-791c-415e-b369-55e93147ec34",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.kicker.mana",
+        "carrier_hash": "6728578a27be9ed8fff13c9a35258cafb0c4b580bc4709a17a3323842924ddef",
+        "location": "cost.kicker",
+        "span": {
+          "start": 0,
+          "end": 10,
+          "text": "Kicker {R}"
         }
       },
       {

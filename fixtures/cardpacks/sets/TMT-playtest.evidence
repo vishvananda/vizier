@@ -67,6 +67,13 @@
       "ruleset_hash": "e3ff067353480c6811b69c7a94da16b3fba602a32790912381c6c87b2b227fdc"
     },
     {
+      "oracle_id": "0f35cf85-6783-4d69-b5e6-a81f7c1f21e7",
+      "structured_import_hash": "88efeb637b3a8683ec06a5539b707c7cc8fd2e9ed764058469cf7112cc89c134",
+      "catalog_hash": "01a1d154c0f447fa3f52f25792ff0de9ab1befa9d55ba11eba1bba38578f9ca0",
+      "semantic_catalog_hash": "77491210f289c53e7822646bb7f3919aeb51140d5d7008b7c82b743ed80a7b72",
+      "ruleset_hash": "c328714df2d3ea0178e059ebfcbd2da2d5a7ebc2264a5e6414ce082ede2684f7"
+    },
+    {
       "oracle_id": "10185447-a13f-40d8-a8b6-39ce801f2fc0",
       "structured_import_hash": "87bd60a08c2e312237bf7214cb067a8eb7ee9435e7635b571139e93ebf629f3a",
       "catalog_hash": "2aa3d5b9421a16a7579a9246e8838f603a7e86493c061a17cc6db6b98c4bc86f",
@@ -100,6 +107,20 @@
       "catalog_hash": "716ebb8e4bee169672a54d0e9bc49ce2394be42863b5f8df14c34319cd157edd",
       "semantic_catalog_hash": "4783d860c368f0074565a84e1b83792c14585a5c1423d87a68840e1913888d3f",
       "ruleset_hash": "73b824ddf0a51c3e99d05ab0713ad6a7fbe727a3da81c97342992ab1edf720e4"
+    },
+    {
+      "oracle_id": "170ab932-9d50-4ce7-9a42-08e1edce7e7c",
+      "structured_import_hash": "4f333cca956789ca1f424eef15fb03945fa7d4e7f389e9c6340ec5dd9adc44f9",
+      "catalog_hash": "cbb1e6707c15c52a513200e4984d454ccc7ba63a50ab70f3ae7ee30c92f4fb0f",
+      "semantic_catalog_hash": "8e463945ba0b79dc395e9ccecd05015249fff23f5cfa4c2912b790d17ed3fc7a",
+      "ruleset_hash": "0b4db918e9f4faebae3134d8f485a67dc933e8fdb51829442700a4c07d6d7231"
+    },
+    {
+      "oracle_id": "1939679b-ea2e-4a75-b3ce-d7af68437484",
+      "structured_import_hash": "2c9a7768f60899f4da6879e716da3ea6651ff3e95cced1723ae0f69eee264a4a",
+      "catalog_hash": "7f155d7b51a003752522bb2368bb0369e74f996d48d1e19857af0f97c416f4a4",
+      "semantic_catalog_hash": "b2b56bd31fba51e48afea59a95ded4bee699f38a07f6e99a8c9c767f740ee0c2",
+      "ruleset_hash": "efa134781165611c5888d399759aa30097f8a7b76d26fe7f392ab5d62d855954"
     },
     {
       "oracle_id": "194284f7-cf92-4d9f-a8ce-e4dc3505ab7a",
@@ -520,6 +541,13 @@
       "catalog_hash": "eef80621cbc6ad02d2cfe9730591e0d6c5df0284d0c312062c8d9acf8545bb66",
       "semantic_catalog_hash": "682a77727517769c3ee479a214bcf90d537ff90473e225682d94637825eb706f",
       "ruleset_hash": "18a8ff7b732bfb7006c74c1da167804034fed2bcc17bfe3994dcc98fdef98807"
+    },
+    {
+      "oracle_id": "7246638e-0361-40e3-8019-3c10210a593e",
+      "structured_import_hash": "5528e6f8af784a195c1f7889c5277975fffc555c71fb8d8c7d44e4f0707891e2",
+      "catalog_hash": "3f79f3f45bf97eaad6509de1a7b1ba8e05425fdd3435427133afd513a7a65605",
+      "semantic_catalog_hash": "793445ec9aa723a55824144d9b5cf225563425a3055c7b2aef9aaa8419c03c5c",
+      "ruleset_hash": "dfa1c1d1dc41aac5db8c2c865d84196c948290bc90f1d310b8e98a02ed69ab5c"
     },
     {
       "oracle_id": "73144877-1d37-4c7a-8493-3cef191b9211",
@@ -1501,6 +1529,27 @@
     "uses": [
       {
         "subject": {
+          "oracle_id": "0f35cf85-6783-4d69-b5e6-a81f7c1f21e7",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.sneak.mana",
+        "carrier_hash": "01a1d154c0f447fa3f52f25792ff0de9ab1befa9d55ba11eba1bba38578f9ca0",
+        "location": "cost.sneak",
+        "span": {
+          "start": 0,
+          "end": 15,
+          "text": "Sneak {2}{W}{B}"
+        }
+      },
+      {
+        "subject": {
           "oracle_id": "10185447-a13f-40d8-a8b6-39ce801f2fc0",
           "binding": {
             "kind": "frame",
@@ -1518,6 +1567,27 @@
           "start": 0,
           "end": 43,
           "text": "Kicker—Sacrifice an artifact or creature."
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "1939679b-ea2e-4a75-b3ce-d7af68437484",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.sneak.mana",
+        "carrier_hash": "7f155d7b51a003752522bb2368bb0369e74f996d48d1e19857af0f97c416f4a4",
+        "location": "cost.sneak",
+        "span": {
+          "start": 0,
+          "end": 15,
+          "text": "Sneak {2}{G}{G}"
         }
       },
       {
@@ -1707,6 +1777,27 @@
           "start": 0,
           "end": 12,
           "text": "Sneak {1}{W}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "7246638e-0361-40e3-8019-3c10210a593e",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.sneak.mana",
+        "carrier_hash": "3f79f3f45bf97eaad6509de1a7b1ba8e05425fdd3435427133afd513a7a65605",
+        "location": "cost.sneak",
+        "span": {
+          "start": 0,
+          "end": 15,
+          "text": "Sneak {2}{W}{B}"
         }
       },
       {

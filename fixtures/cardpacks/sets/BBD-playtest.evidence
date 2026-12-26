@@ -109,6 +109,13 @@
       "ruleset_hash": "17e8a57543bf7e8e4ccd8d86b7a698eb2c2daaa54fa8477cbf87c912021058a5"
     },
     {
+      "oracle_id": "0e14f59f-021a-4ad3-a26b-8f79e680c426",
+      "structured_import_hash": "d5e6315cd16c0dee3069524cf523db0e89f942a6bd696c99eb9e023529a0b95e",
+      "catalog_hash": "0b5f33e115ff839ab157aab62acaed69060df8a8ab387a67611fee784f65faac",
+      "semantic_catalog_hash": "4cad1dca9fa04c457063e7583355327cb97cd7ae903ada03ab1f0297ff52423e",
+      "ruleset_hash": "0b5440929bb9104417d2228ca00998debfd982ce656b9f0b6863fc5a33fdddd8"
+    },
+    {
       "oracle_id": "0e969a27-1609-4ab4-b0db-46b1af8066a9",
       "structured_import_hash": "5d46ebb18e889803243d2974651e106f48ec21c3a531fe792ce06017e971138b",
       "catalog_hash": "94585bed1a04b4031370cb955b84954e978ef73bec6f43104e66462535333212",
@@ -802,6 +809,13 @@
       "ruleset_hash": "9b8d011480b711116060f8598151c5cf6e2d1bd11d40d86b9405fee45896f105"
     },
     {
+      "oracle_id": "70787d8b-0a40-43ea-837a-9617dc13e7e5",
+      "structured_import_hash": "d166dd0efd7bde7d607fc32866233c84b30809bf3247c55142331ac51dd3093d",
+      "catalog_hash": "6279514b7c6aad9303962e35c653ffbc07783177359ae31d623df9dd20a7b952",
+      "semantic_catalog_hash": "ac67a20a78c6b79a5c508c799f0c71e9584c102b077fe7e2d526a8fdff3d4374",
+      "ruleset_hash": "15aa2465e0775e8790e65dc784aaf9ff41f1a23a79e41a8b3f8c6e16353aecb2"
+    },
+    {
       "oracle_id": "722f2965-a1ec-4b97-a4bd-b99364f58b1e",
       "structured_import_hash": "9510b3dfa90ce646c2680215e79ab367b93e1713a5e97d5618a4e1b12a43e548",
       "catalog_hash": "d325e0239b1b7287d3dca8b43c37050feed0baa8e016d2911eaf579ff1c2d791",
@@ -898,6 +912,13 @@
       "catalog_hash": "aecc798704e8703550c7779d7bf02a7c237c417ac53ea4c36e37db34d95a8a79",
       "semantic_catalog_hash": "a9ad57f6253e3255001fa6cb44a14dfb61542e420b49492f70fedd3dd4ee90d8",
       "ruleset_hash": "1b96d4a76b1a5f156dff96655af9fdddda67f9a569b7e8da7604d74fbd927dcd"
+    },
+    {
+      "oracle_id": "7dec219b-96d1-4d4c-b3ac-15eda9d2ccc6",
+      "structured_import_hash": "94825e6a91ef4a9f841c4786650095955571a9a8ce408db01bb451841c5d39fa",
+      "catalog_hash": "fdf3c9aa1f0f992f2014a128df9556910d32df9a564ce3dd9f0943da820c7d0d",
+      "semantic_catalog_hash": "945d3d1f8d18e7f2259a29557f183c7dff50b4fa7d5b16e81e261df4435b9d01",
+      "ruleset_hash": "7d7a9f732fefc73d6700e90800b30b153cbaec5a316966a53323ebbbc849e3e2"
     },
     {
       "oracle_id": "81674138-08d0-4126-9e6d-27f6e7dd2403",
@@ -1865,6 +1886,27 @@
       },
       {
         "subject": {
+          "oracle_id": "0e14f59f-021a-4ad3-a26b-8f79e680c426",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "0b5f33e115ff839ab157aab62acaed69060df8a8ab387a67611fee784f65faac",
+        "location": "deck-restriction.partner-with",
+        "span": {
+          "start": 0,
+          "end": 33,
+          "text": "Partner with Krav, the Unredeemed"
+        }
+      },
+      {
+        "subject": {
           "oracle_id": "1675476c-25b1-46c2-81ce-fef9a2360bcc",
           "binding": {
             "kind": "frame",
@@ -2113,6 +2155,27 @@
           "start": 0,
           "end": 32,
           "text": "Partner with Soulblade Corrupter"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "7dec219b-96d1-4d4c-b3ac-15eda9d2ccc6",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "fdf3c9aa1f0f992f2014a128df9556910d32df9a564ce3dd9f0943da820c7d0d",
+        "location": "deck-restriction.partner-with",
+        "span": {
+          "start": 0,
+          "end": 36,
+          "text": "Partner with Zndrsplt, Eye of Wisdom"
         }
       },
       {

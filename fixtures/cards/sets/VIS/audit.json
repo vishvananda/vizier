@@ -8,8 +8,8 @@
   },
   "card_count": 167,
   "status_counts": {
-    "parsed": 143,
-    "unsupported": 24
+    "parsed": 144,
+    "unsupported": 23
   },
   "cards": [
     {
@@ -888,19 +888,9 @@
     {
       "name": "Phyrexian Marauder",
       "oracle_id": "405674c5-607a-43d3-8b46-8741d2339f80",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:counted, nonmana or described combat cost]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Phyrexian Walker",
@@ -1555,42 +1545,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:counted, nonmana or described combat cost]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 2195,
-      "blocked_cards": [
-        {
-          "name": "Heat Wave",
-          "oracle_id": "d8f08699-6210-41c3-bfa0-c4b3bcbbaf1c"
-        },
-        {
-          "name": "Phyrexian Marauder",
-          "oracle_id": "405674c5-607a-43d3-8b46-8741d2339f80"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Heat Wave",
-          "oracle_id": "d8f08699-6210-41c3-bfa0-c4b3bcbbaf1c"
-        },
-        {
-          "name": "Phyrexian Marauder",
-          "oracle_id": "405674c5-607a-43d3-8b46-8741d2339f80"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::casting at abilities[{number}] [engine:a discard of the whole hand beside a casting cost]",
       "semantic_fragments": [
         "ability:activated",
@@ -1622,7 +1576,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::allattack at abilities[{number}].event [engine:declaration in which every matching creature attacks]",
       "semantic_fragments": [
@@ -1650,7 +1604,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
@@ -1678,7 +1632,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::couldproduce at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana that these objects could produce]",
       "semantic_fragments": [
@@ -1706,7 +1660,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::counter at abilities[{number}].body.instructions[{number}].operation [engine:a destination that depends on the countered spell]",
       "semantic_fragments": [
@@ -1734,7 +1688,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger after an event value]",
       "semantic_fragments": [
@@ -1765,7 +1719,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of arrivals in this zone]",
       "semantic_fragments": [
@@ -1796,7 +1750,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation[{number}] [engine:phase in by effect]",
       "semantic_fragments": [
@@ -1824,7 +1778,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this payment action]",
       "semantic_fragments": [
@@ -1852,7 +1806,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::together at abilities[{number}].body.instructions[{number}].operation [engine:no simultaneous batch of these effects]",
       "semantic_fragments": [
@@ -1880,7 +1834,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationtiming at abilities[{number}].changes[{number}] [engine:activation timing of a rule]",
       "semantic_fragments": [
@@ -1908,7 +1862,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of the untap step action]",
       "semantic_fragments": [
@@ -1938,6 +1892,34 @@
         {
           "name": "Undiscovered Paradise",
           "oracle_id": "76c33d54-ce55-400e-bec5-79d33a5a20fb"
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "rulechange::combatcost at abilities[{number}].changes[{number}].rule [engine:counted, nonmana or described combat cost]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Heat Wave",
+          "oracle_id": "d8f08699-6210-41c3-bfa0-c4b3bcbbaf1c"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Heat Wave",
+          "oracle_id": "d8f08699-6210-41c3-bfa0-c4b3bcbbaf1c"
         }
       ]
     },
@@ -2451,9 +2433,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 18,
-      "complete_unlock_count": 13,
-      "score": 14821,
+      "blocked_count": 17,
+      "complete_unlock_count": 12,
+      "score": 13721,
       "blocked_cards": [
         {
           "name": "City of Solitude",
@@ -2499,11 +2481,6 @@
           "name": "Peace Talks",
           "oracle_id": "b0f87e25-6604-4723-9467-1e4fedc1157a",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Phyrexian Marauder",
-          "oracle_id": "405674c5-607a-43d3-8b46-8741d2339f80",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Pygmy Hippo",
@@ -2574,10 +2551,6 @@
         {
           "name": "Necromancy",
           "oracle_id": "699b192c-f3f2-4ac5-9ca9-e35bcf08ad8a"
-        },
-        {
-          "name": "Phyrexian Marauder",
-          "oracle_id": "405674c5-607a-43d3-8b46-8741d2339f80"
         },
         {
           "name": "Pygmy Hippo",

@@ -2423,7 +2423,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::cast at abilities[{number}].event.objects.allof[{number}] [engine:cast record of a permanent or a card]",
+          "ability_clause": "objectfilter::cast at abilities[{number}].event.objects.allof[{number}] [engine:set of casting players]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2772,7 +2772,7 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::cast at abilities[{number}].event.objects.allof[{number}] [engine:cast record of a permanent or a card]",
+      "normalized_template": "objectfilter::cast at abilities[{number}].event.objects.allof[{number}] [engine:set of casting players]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3063,7 +3063,7 @@
         "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this effect over several players]",
         "objectfilter::cardtype at abilities[{number}].event.objects [engine:trigger subscription that tests its subject with a predicate]",
-        "objectfilter::cast at abilities[{number}].event.objects.allof[{number}] [engine:cast record of a permanent or a card]",
+        "objectfilter::cast at abilities[{number}].event.objects.allof[{number}] [engine:set of casting players]",
         "objectfilter::chosen at abilities[{number}].changes.characteristic.countobjects.zone.filter.allof[{number}] [engine:choice that no single entry choice of the face makes]",
         "objectfilter::sharesnamewithany at abilities[{number}].changes[{number}].castspell [engine:comparison with a set of an announcement or a rule]",
         "objectfilter::sharesnamewithany at abilities[{number}].changes[{number}].playland.allof[{number}] [engine:comparison with a set of an announcement or a rule]",

@@ -6,7 +6,15 @@
     "54"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_death_creates_clue",
+    "foundation.effects.temporary_control_activated"
+  ],
+  "set_cases": [
+    "set.VOC.molten-echoes",
+    "set.VOC.molten-echoes-before-end",
+    "set.VOC.molten-echoes-nontoken",
+    "set.VOC.molten-echoes-opponent"
+  ]
 }

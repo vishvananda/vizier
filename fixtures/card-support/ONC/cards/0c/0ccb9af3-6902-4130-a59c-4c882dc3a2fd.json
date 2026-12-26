@@ -6,7 +6,15 @@
     "101"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block",
+    "foundation.static_types.haste"
+  ],
+  "set_cases": [
+    "set.TDC.legion-warboss",
+    "set.TDC.legion-warboss-both",
+    "set.TDC.legion-warboss-equal",
+    "set.TDC.legion-warboss-home"
+  ]
 }

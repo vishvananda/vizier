@@ -8,8 +8,8 @@
   },
   "card_count": 125,
   "status_counts": {
-    "parsed": 123,
-    "unsupported": 2
+    "parsed": 124,
+    "unsupported": 1
   },
   "cards": [
     {
@@ -218,34 +218,9 @@
     {
       "name": "Drakuseth, Maw of Flames",
       "oracle_id": "060deaff-44d6-4f03-9568-bcb7add80255",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Dusk Legion Zealot",
@@ -997,58 +972,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Drakuseth, Maw of Flames",
-          "oracle_id": "060deaff-44d6-4f03-9568-bcb7add80255"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Drakuseth, Maw of Flames",
-          "oracle_id": "060deaff-44d6-4f03-9568-bcb7add80255"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].condition [engine:no vote in this program]",
       "semantic_fragments": [
         "ability:activated"
@@ -1074,43 +997,6 @@
     {
       "rank": 1,
       "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "ballot::words at abilities[{number}].ability.body.instructions[{number}].body [engine:no vote in a resolution with targets]",
-        "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
-        "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1203,
-      "blocked_cards": [
-        {
-          "name": "Drakuseth, Maw of Flames",
-          "oracle_id": "060deaff-44d6-4f03-9568-bcb7add80255",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Split Decision",
-          "oracle_id": "5f725d51-e133-488c-9ca9-1c7b0523b5bd",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Drakuseth, Maw of Flames",
-          "oracle_id": "060deaff-44d6-4f03-9568-bcb7add80255"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "semantic_fragments": [
         "ability:activated"
       ],
       "ability_clauses": [
@@ -1127,6 +1013,31 @@
           "name": "Split Decision",
           "oracle_id": "5f725d51-e133-488c-9ca9-1c7b0523b5bd",
           "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 2,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "ballot::words at abilities[{number}].ability.body.instructions[{number}].body [engine:no vote in a resolution with targets]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Split Decision",
+          "oracle_id": "5f725d51-e133-488c-9ca9-1c7b0523b5bd",
+          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": []

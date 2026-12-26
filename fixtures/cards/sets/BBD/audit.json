@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 236,
-    "unsupported": 18
+    "parsed": 237,
+    "unsupported": 17
   },
   "cards": [
     {
@@ -271,40 +271,9 @@
     {
       "name": "Brightling",
       "oracle_id": "909ff4a8-8bdd-4478-bd43-ce5175a02d68",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Bring Down",
@@ -2730,78 +2699,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Brightling",
-          "oracle_id": "909ff4a8-8bdd-4478-bd43-ce5175a02d68"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Brightling",
-          "oracle_id": "909ff4a8-8bdd-4478-bd43-ce5175a02d68"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Brightling",
-          "oracle_id": "909ff4a8-8bdd-4478-bd43-ce5175a02d68"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2812,8 +2709,6 @@
       ],
       "ability_clauses": [
         "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem ability activation trigger]",
-        "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
-        "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:history total inside a player loop]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.spells [engine:no waiting change reads this description of a spell]",
         "objectfilter::wasattachedto at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:attachments that a departed object had]",
@@ -2829,9 +2724,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
+      "blocked_count": 11,
       "complete_unlock_count": 8,
-      "score": 9215,
+      "score": 9113,
       "blocked_cards": [
         {
           "name": "Arcane Artisan",
@@ -2847,11 +2742,6 @@
           "name": "Azra Oddsmaker",
           "oracle_id": "457470db-e664-4ca3-84ec-6cec2d4ae906",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Brightling",
-          "oracle_id": "909ff4a8-8bdd-4478-bd43-ce5175a02d68",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Cheering Fanatic",
@@ -2936,7 +2826,6 @@
         "choice:choose"
       ],
       "ability_clauses": [
-        "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice outside the resolution of a stack object]",
         "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]"
       ],
@@ -2944,15 +2833,10 @@
         "Operation::Choose"
       ],
       "provisional_route": "A",
-      "blocked_count": 8,
+      "blocked_count": 7,
       "complete_unlock_count": 2,
-      "score": 2803,
+      "score": 2702,
       "blocked_cards": [
-        {
-          "name": "Brightling",
-          "oracle_id": "909ff4a8-8bdd-4478-bd43-ce5175a02d68",
-          "remaining_blocker_count": 2
-        },
         {
           "name": "Khorvath's Fury",
           "oracle_id": "c3575cf9-847a-472c-94b3-ef70712c297d",

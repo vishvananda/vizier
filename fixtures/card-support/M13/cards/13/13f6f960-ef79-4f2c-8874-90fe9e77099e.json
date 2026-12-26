@@ -6,7 +6,19 @@
     "176"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.shared_proofs.spell_only_prohibition_rejects_spell"
+  ],
+  "set_cases": [
+    "set.C18.ground-seal",
+    "set.C18.ground-seal-ability",
+    "set.C18.ground-seal-ability-partner",
+    "set.C18.ground-seal-own",
+    "set.C18.ground-seal-own-partner",
+    "set.C18.ground-seal-permanent",
+    "set.C18.ground-seal-theirs",
+    "set.C18.ground-seal-theirs-partner"
+  ]
 }

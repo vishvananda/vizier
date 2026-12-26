@@ -200,6 +200,13 @@
       "ruleset_hash": "33f358ebb58d1b3f9c6f873039d4e8b83ea45e029aa7b05ad7eaca41ca840ed4"
     },
     {
+      "oracle_id": "1946ded1-5f53-409f-b0a6-5433bb0357d2",
+      "structured_import_hash": "3421340c65d57a2db889c9f0395d05a8355966b16261cf8f268d835942bf0ab4",
+      "catalog_hash": "2f9b320efec7a591ec3e610a1319ebfec9778ae6ecee740c9d505de22e01feca",
+      "semantic_catalog_hash": "a1d734a1cd748a5001687571d9e752ce4a10bab99b948fcfd59eb939f46f59ac",
+      "ruleset_hash": "1d5fd4520becdf09dbc75777ce4c3671b764478b517cc5acf86b35e0a889fcdc"
+    },
+    {
       "oracle_id": "1962d9b3-f057-4d2c-9c5b-386d9a66148a",
       "structured_import_hash": "5b50a0787f065ae1722a44b7f4ea7cd2cfb7ed212ed39c40fcd43907a7610c9d",
       "catalog_hash": "cb6c2eda0f60bf72031382e0132ba9d1b513d36459cf139e24e17b6f5b967eda",
@@ -312,6 +319,13 @@
       "ruleset_hash": "ec73ef73b79e171a74485aefde23b26063b23b6b6f08db09114f30ba645e6d15"
     },
     {
+      "oracle_id": "2837be10-23ad-49d2-943e-b1e00edbbbd9",
+      "structured_import_hash": "628109fc29bdf521b3121e31d053f57519e982acc2dbbaf25d9c899836baa0c6",
+      "catalog_hash": "c72eb2f25e904d105197801e053051d1a488357de761ba7d220a7af70d8a6fdf",
+      "semantic_catalog_hash": "28e70e58c87ebad3bbc1b2cea657758dee48d2be46b53cffd0e4c7b24ee1fc57",
+      "ruleset_hash": "51de59dbcac7de9b15facc5eb75f3346ce8c65aef929617dc185d8f95cb0b962"
+    },
+    {
       "oracle_id": "287aae84-b098-456e-b9cb-8eac51c36360",
       "structured_import_hash": "b0a62842a4866657b9f959e36527fb4d8090ef443eced588ce59c70bfad891a7",
       "catalog_hash": "53497fb2af6835a2859908c62c6ed0baff89f1fcf1328415470304c00c27a8a5",
@@ -345,6 +359,13 @@
       "catalog_hash": "d407849cc5aa8c00f93e9af88168a7acf2aa995bc5a4bcb6117ae34f28e32030",
       "semantic_catalog_hash": "984ae51369b333b7e464b444d146a0228974a3359efd27da627b996a18f576db",
       "ruleset_hash": "2f051ece2172b61a72122a257900cec18a08bcbf962f6c11fae91135a937ae7b"
+    },
+    {
+      "oracle_id": "2e94bfb2-9f7d-43af-8995-6cd5ffb15b21",
+      "structured_import_hash": "21da7f1ff8eca64c3cdb71ebcc2b329a464b2f3a659aff91cdfdc20b89892f78",
+      "catalog_hash": "e01efad117d92632eca8cfe4a64e7cb1e88fe17919d6ca0d9d91b8d875b272ec",
+      "semantic_catalog_hash": "58ec9c28e099305a4916507d9e59b0b5a7d069dcc588885db1d7f21ff4d52021",
+      "ruleset_hash": "72bf395fd0f57f8c465a733b02ca07e077cb947bf495efcfb6820fb7cb795154"
     },
     {
       "oracle_id": "2ec4288e-34c6-4831-a2c0-ba1ca1d9d1dc",
@@ -534,6 +555,13 @@
       "catalog_hash": "bbcb6b5e122ac163383e639aa17afab43de567894e16a9e5cd8b8e9b11c3227b",
       "semantic_catalog_hash": "99e8bca2501a6444932b5cc3bb298ce5fa73f7ed01df91339bdfcdb234bc9f93",
       "ruleset_hash": "91d10858b0955f3162bd84af63223e5c24c92f95567ba695ee57b081929853d1"
+    },
+    {
+      "oracle_id": "44906d21-83cc-49ec-8505-4f7b020ac05f",
+      "structured_import_hash": "7db18ebd17a69f324d6ad072a4fbce8d24525b6e3e211d9c35a2a301c1236250",
+      "catalog_hash": "aeaabcfdfe48de4031b899db7f21b0dd874d9772decc3d64a61e609e4652fa02",
+      "semantic_catalog_hash": "c55929954b43e704c825ca0f87140c5df88b49b6ea6070819b60657dacb34abc",
+      "ruleset_hash": "0cf21ab51eed405dd4ace48e09c62be2b2fb8eb20d76b227f08685507ed90998"
     },
     {
       "oracle_id": "4567a528-75f0-4ea6-b927-3a500caf76ac",
@@ -2379,6 +2407,27 @@
           "start": 0,
           "end": 39,
           "text": "Partner with Pippin, Warden of Isengard"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "2837be10-23ad-49d2-943e-b1e00edbbbd9",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "c72eb2f25e904d105197801e053051d1a488357de761ba7d220a7af70d8a6fdf",
+        "location": "deck-restriction.partner-with",
+        "span": {
+          "start": 0,
+          "end": 38,
+          "text": "Partner with Frodo, Adventurous Hobbit"
         }
       },
       {

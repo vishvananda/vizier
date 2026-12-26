@@ -8,8 +8,8 @@
   },
   "card_count": 121,
   "status_counts": {
-    "parsed": 117,
-    "unsupported": 4
+    "parsed": 118,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -834,31 +834,9 @@
     {
       "name": "Void",
       "oracle_id": "fdb28fd3-70fb-43c3-b367-9cf0d2c46e06",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Voidmage Prodigy",
@@ -991,55 +969,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Void",
-          "oracle_id": "fdb28fd3-70fb-43c3-b367-9cf0d2c46e06"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Void",
-          "oracle_id": "fdb28fd3-70fb-43c3-b367-9cf0d2c46e06"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger for an untap of the source with these operands]",
       "semantic_fragments": [
         "ability:activated",
@@ -1068,7 +997,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
       "semantic_fragments": [
@@ -1101,15 +1030,14 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "expr::chosennumber at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:number that a player chose]",
         "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
         "playerrule::spendcoloras at abilities[{number}].changes[{number}] [engine:no payment reads this mana spending permission]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 2,
-      "score": 2303,
+      "score": 2202,
       "blocked_cards": [
         {
           "name": "Celestial Dawn",
@@ -1120,11 +1048,6 @@
           "name": "Gaea's Blessing",
           "oracle_id": "bd5478df-3854-404b-8634-9debcef69b99",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Void",
-          "oracle_id": "fdb28fd3-70fb-43c3-b367-9cf0d2c46e06",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
@@ -1186,31 +1109,6 @@
         {
           "name": "Giant Oyster",
           "oracle_id": "062b4d84-5ba3-417b-b8e1-65afce7b05e3",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:number choice during a resolution]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Void",
-          "oracle_id": "fdb28fd3-70fb-43c3-b367-9cf0d2c46e06",
           "remaining_blocker_count": 1
         }
       ],

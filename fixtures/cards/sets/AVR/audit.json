@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 221,
-    "unsupported": 13
+    "parsed": 222,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -1481,19 +1481,9 @@
     {
       "name": "Sigarda, Host of Herons",
       "oracle_id": "e55104e2-4900-48de-b288-d3e6abd5e09e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::cantbecaused at abilities[{number}].changes[{number}] [engine:no action reads which object causes it]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Silverblade Paladin",
@@ -2079,34 +2069,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::cantbecaused at abilities[{number}].changes[{number}] [engine:no action reads which object causes it]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sigarda, Host of Herons",
-          "oracle_id": "e55104e2-4900-48de-b288-d3e6abd5e09e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sigarda, Host of Herons",
-          "oracle_id": "e55104e2-4900-48de-b288-d3e6abd5e09e"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::pair at abilities[{number}].event [engine:attachment observer]",
       "semantic_fragments": [
         "ability:activated"
@@ -2128,7 +2090,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthcast at abilities[{number}].announcement.targets[{number}].filter [engine:record of the qualities of each spell cast this turn]",
       "semantic_fragments": [
@@ -2154,7 +2116,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::nthchosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter [engine:order of a choice]",
       "semantic_fragments": [
@@ -2177,7 +2139,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::state at abilities[{number}].body.instructions[{number}].condition.filter [engine:object relation]",
       "semantic_fragments": [
@@ -2200,7 +2162,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.zone.filter.allof[{number}].not [engine:second object of the event as an operand of this test]",
       "semantic_fragments": [
@@ -2223,7 +2185,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::pairedwith at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:paired creature as an operand]",
       "semantic_fragments": [
@@ -2246,7 +2208,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2272,7 +2234,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:ordered choice of two words]",
       "semantic_fragments": [
@@ -2298,7 +2260,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:life payment has many places]",
       "semantic_fragments": [
@@ -2321,7 +2283,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:sacrifice has many places]",
       "semantic_fragments": [
@@ -2349,7 +2311,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:no change to another permanent's entry but tapping]",
       "semantic_fragments": [
@@ -2392,14 +2354,13 @@
         "objectref::pairedwith at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:paired creature as an operand]",
         "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.otherwise.instructions[{number}].operation.objects [engine:library move sequence across steps]",
         "operation::attachchosen at abilities[{number}].body.instructions[{number}] [engine:a choice among permanents of several controllers]",
-        "playerrule::cantbecaused at abilities[{number}].changes[{number}] [engine:no action reads which object causes it]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:life payment has many places]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 6,
-      "score": 6911,
+      "blocked_count": 8,
+      "complete_unlock_count": 5,
+      "score": 5810,
       "blocked_cards": [
         {
           "name": "Angel of Jubilation",
@@ -2440,11 +2401,6 @@
           "name": "Rite of Ruin",
           "oracle_id": "d0dd0586-d89e-40e9-863d-9c390bee117a",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Sigarda, Host of Herons",
-          "oracle_id": "e55104e2-4900-48de-b288-d3e6abd5e09e",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2467,10 +2423,6 @@
         {
           "name": "Killing Wave",
           "oracle_id": "69d6b906-5461-4eba-8667-dbb8c0ce3fcb"
-        },
-        {
-          "name": "Sigarda, Host of Herons",
-          "oracle_id": "e55104e2-4900-48de-b288-d3e6abd5e09e"
         }
       ]
     },

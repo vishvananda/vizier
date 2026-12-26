@@ -1440,7 +1440,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::eventsubject at abilities[{number}].ability.ability.intervening_if.left.event.allof[{number}].not [engine:the event's object as an operand of this test]",
+          "ability_clause": "condition::compare at abilities[{number}].ability.ability.intervening_if [engine:operand that a condition program does not take]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2303,6 +2303,34 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "condition::compare at abilities[{number}].ability.ability.intervening_if [engine:operand that a condition program does not take]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Sage of the Skies",
+          "oracle_id": "cfc7cef7-0a95-49f8-970f-abff2cacd82d"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Sage of the Skies",
+          "oracle_id": "cfc7cef7-0a95-49f8-970f-abff2cacd82d"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "counterkind::named at abilities[{number}].ability.ability.body.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
       "semantic_fragments": [
         "ability:activated"
@@ -2329,7 +2357,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:several counter kinds on one entry]",
       "semantic_fragments": [
@@ -2357,7 +2385,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.events[{number}] [engine:targeting observer for this description of its targets]",
       "semantic_fragments": [
@@ -2384,34 +2412,6 @@
         {
           "name": "Surrak, Elusive Hunter",
           "oracle_id": "7a0fe73f-6e08-4c9a-80e1-c2ead6cebe06"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::eventsubject at abilities[{number}].ability.ability.intervening_if.left.event.allof[{number}].not [engine:the event's object as an operand of this test]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Sage of the Skies",
-          "oracle_id": "cfc7cef7-0a95-49f8-970f-abff2cacd82d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sage of the Skies",
-          "oracle_id": "cfc7cef7-0a95-49f8-970f-abff2cacd82d"
         }
       ]
     },
@@ -2747,11 +2747,11 @@
         "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
         "ability::conditional at abilities[{number}] [engine:condition around an ability that is not a static change]",
         "ability::conditional at abilities[{number}] [engine:guarded graveyard land permission]",
+        "condition::compare at abilities[{number}].ability.ability.intervening_if [engine:operand that a condition program does not take]",
         "counterkind::named at abilities[{number}].ability.ability.body.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
         "keywordfamily::suspend at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects.filter.not [engine:suspend ability that an effect gives]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:several counter kinds on one entry]",
-        "objectref::eventsubject at abilities[{number}].ability.ability.intervening_if.left.event.allof[{number}].not [engine:the event's object as an operand of this test]",
         "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object of a move that places counters]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that an earlier instruction affected]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no endure amount computed on resolution]",

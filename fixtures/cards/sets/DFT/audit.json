@@ -546,15 +546,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::playerdid at abilities[{number}].condition.allof.not [engine:no record of this act of a player]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "playerrule::activationgrant at abilities[{number}].then[{number}].changes[{number}] [engine:activation limit of these abilities]",
           "semantic_fragments": [
             "ability:activated"
@@ -2314,6 +2305,34 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::activationgrant at abilities[{number}].then[{number}].changes[{number}] [engine:activation limit of these abilities]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Elvish Refueler",
+          "oracle_id": "4b62f9fe-e3f4-4a21-aa6b-4dbd411d0c44"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Elvish Refueler",
+          "oracle_id": "4b62f9fe-e3f4-4a21-aa6b-4dbd411d0c44"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].then[{number}].changes[{number}].rule [engine:attack prohibition on the affected object]",
       "semantic_fragments": [
         "ability:activated"
@@ -2340,7 +2359,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
       "semantic_fragments": [
@@ -2367,7 +2386,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -2394,7 +2413,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventother at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the second object of this event at its observer]",
       "semantic_fragments": [
@@ -2416,29 +2435,6 @@
         {
           "name": "Reckless Velocitaur",
           "oracle_id": "367420cb-e77b-4d0c-9a83-0deee28f6d36"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::playerdid at abilities[{number}].condition.allof.not [engine:no record of this act of a player]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Elvish Refueler",
-          "oracle_id": "4b62f9fe-e3f4-4a21-aa6b-4dbd411d0c44"
         }
       ],
       "unlocked_cards": []
@@ -2702,29 +2698,6 @@
     {
       "rank": 21,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::activationgrant at abilities[{number}].then[{number}].changes[{number}] [engine:activation limit of these abilities]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Elvish Refueler",
-          "oracle_id": "4b62f9fe-e3f4-4a21-aa6b-4dbd411d0c44"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for a face down card that its player may not see]",
       "semantic_fragments": [
         "ability:activated"
@@ -2746,7 +2719,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound that a read of the source and its controller does not give]",
       "semantic_fragments": [
@@ -2780,7 +2753,6 @@
       ],
       "ability_clauses": [
         "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:count after counter change]",
-        "condition::playerdid at abilities[{number}].condition.allof.not [engine:no record of this act of a player]",
         "condition::searched at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
         "eventspec::activated at abilities[{number}].ability.event [engine:activation observer outside the battlefield]",
         "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
@@ -2805,7 +2777,7 @@
       "provisional_route": "D",
       "blocked_count": 13,
       "complete_unlock_count": 12,
-      "score": 13321,
+      "score": 13320,
       "blocked_cards": [
         {
           "name": "Afterburner Expert",

@@ -445,6 +445,13 @@
       "ruleset_hash": "194d7f740ed2013370d710516e2c75b818999d916c6f31efbd58e163a3cbd0e2"
     },
     {
+      "oracle_id": "66bef5a7-79b7-4a9c-98dc-8670f867f04c",
+      "structured_import_hash": "89465a68c5afc850cfe015fbd0a0154c534b9c579c8e5a0cc1fa83058ffaf190",
+      "catalog_hash": "edfcbe3fc137c9812a1b8ac0e2f2a8930a15c1bef6b740e6077607ca5537d137",
+      "semantic_catalog_hash": "b69f8dc336a584b264c2ba1bf719e744839099ca14b535b6f6f1f43410e317d6",
+      "ruleset_hash": "de7216fd84fc2ef88a6375c0f3330345263e789f939615c9e08be7eb78bf0b57"
+    },
+    {
       "oracle_id": "68cefb44-afad-4638-8fdc-65a099b51d55",
       "structured_import_hash": "6c9483f9796853eea36d5ecd2fb87ff4e196f7e358d30b3248705584add7f399",
       "catalog_hash": "4016d61486b7545823ded4e0db89641107dd81b044f8f804bb726339ecf9cfa5",
@@ -508,11 +515,25 @@
       "ruleset_hash": "42836cc0c3e56c04d211fcfed8b1494a52bec656d0a74decbffa7fdcf80dc90f"
     },
     {
+      "oracle_id": "70e03c58-194f-443d-ab64-646dd14d2f53",
+      "structured_import_hash": "7e694d80c399ec8c4761f3e8618433303c30b3b0e5eb9e634cc40a79711fb9e1",
+      "catalog_hash": "6dc4d4d6bb5058ac71a27df840fa57950387b044316d00c12d366bdc1bc17691",
+      "semantic_catalog_hash": "19d89de48a6679d2a5765f755e42e000351cb676f40e65953b756144c43b6a28",
+      "ruleset_hash": "f8e3a27c74c7d491f4670d05ee82c38186defcce7273a14eea16a8f389add9a4"
+    },
+    {
       "oracle_id": "7190debf-708b-4f41-9714-0d0a5bd5a74e",
       "structured_import_hash": "44311271d24a7fff889f08b5744e764c9c125d581b4907fb077c3647e2bcdccf",
       "catalog_hash": "8262907ee1ee573d429b63ce37eba9f4a6bb274f264ea5034b68a871f366da70",
       "semantic_catalog_hash": "3ce9dd04b2fa47b19f6c0d6e5e724f0124a3e9402f3edebcf76b29c8aed98af8",
       "ruleset_hash": "3dad2bff3071740d3da6112184621cd44f4b787c12f04823b3405eadaa213f1e"
+    },
+    {
+      "oracle_id": "739bbf44-9169-4749-abea-21c20823915f",
+      "structured_import_hash": "457f1b5e42e4ac5eed183d77d4a622cbb94d4511b8dab27cca2cdeb087acee0e",
+      "catalog_hash": "5f7e0746c0235c53e178c5e0c2131b5ca7e767489f3abea26644a990e04ce117",
+      "semantic_catalog_hash": "18cbe9565a095422253a2bce6ed6fcbe87beeb9e3413663fd47569326c8d0702",
+      "ruleset_hash": "f6ef0e7461217b6bce69bed044dc96c0ca6f3f248828588b69ad44a24e503272"
     },
     {
       "oracle_id": "7735eeba-693b-47e2-bd51-414379cf1016",
@@ -1427,6 +1448,27 @@
           "start": 40,
           "end": 56,
           "text": "Flashback {2}{R}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "66bef5a7-79b7-4a9c-98dc-8670f867f04c",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.mutate.mana",
+        "carrier_hash": "edfcbe3fc137c9812a1b8ac0e2f2a8930a15c1bef6b740e6077607ca5537d137",
+        "location": "cost.mutate",
+        "span": {
+          "start": 0,
+          "end": 21,
+          "text": "Mutate {4}{G/W}{B}{B}"
         }
       },
       {

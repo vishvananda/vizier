@@ -333,6 +333,13 @@
       "ruleset_hash": "18e56e8afe5f3528d812212fa7625bf31dd95fb9673408c42841945605fdd2bb"
     },
     {
+      "oracle_id": "4b6512aa-535e-4edf-8797-43df2b8463de",
+      "structured_import_hash": "71fe2a8c8ac1db09982be0b0039b0e65c5fbcfeffa72350ee6e4d658f7ea809a",
+      "catalog_hash": "df2e0c91c6742a3c6beb69a12776fc74b68eadb5f1c7bfa668a6385022a17191",
+      "semantic_catalog_hash": "76983dcaede72f399cd6b710dd9329eb1fea1ab199f67366b3bd2dcdca489b53",
+      "ruleset_hash": "0c1a19e30d4bed57160753b79a6e216cf9e1e418932b0ea8bbeeed230b4c5dd3"
+    },
+    {
       "oracle_id": "4ba5b3f6-503b-43e6-b66e-4f8c55cffed7",
       "structured_import_hash": "a90f0c029a88ed7bd045a11499774e3f0ac2dc47d6f7a935cb9f9bec6b7cdf85",
       "catalog_hash": "006706266fb9a127697858bee9719355c18de15c2eeab1bc12ba34e97184d221",
@@ -765,6 +772,13 @@
       "catalog_hash": "bb131f0a8ce98ee31b4976c08f86790550ef7d1442b8bd0e559de88786d157c8",
       "semantic_catalog_hash": "e21920594c8a00e8f465146356fe7728a04a327580672aac71eb4ac425b76842",
       "ruleset_hash": "22d80aa582377ea83d48f74daae2e78f1919f8acc71f53dcb789ff963f82f37c"
+    },
+    {
+      "oracle_id": "c85d824b-c190-4d04-ab99-918ad0e6516c",
+      "structured_import_hash": "7aa4262a947a147d43a59f0a1ade2f329264fe56a6a214f1b52565e1738cc741",
+      "catalog_hash": "4aadea984e046b83d7a47bab8ab4e5080d7b6ac208bbdfde7ee6d247d86cdcd8",
+      "semantic_catalog_hash": "8c95829da04fe64028da7bfc0edaff8cdfb4e47aadb0da29007f919483921445",
+      "ruleset_hash": "8c498911765c6e0917842219a4852e5093bbcb62c8c748247076bfad7a836052"
     },
     {
       "oracle_id": "c89cd328-b4cc-4760-8b6c-59e82eed8dac",
@@ -1263,6 +1277,27 @@
       },
       {
         "subject": {
+          "oracle_id": "4b6512aa-535e-4edf-8797-43df2b8463de",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.keyword.evoke.mana",
+        "carrier_hash": "df2e0c91c6742a3c6beb69a12776fc74b68eadb5f1c7bfa668a6385022a17191",
+        "location": "cost.evoke",
+        "span": {
+          "start": 147,
+          "end": 159,
+          "text": "Evoke {3}{U}"
+        }
+      },
+      {
+        "subject": {
           "oracle_id": "717bbb9d-0a5b-4979-a24b-9d54aac7657a",
           "binding": {
             "kind": "frame",
@@ -1301,6 +1336,27 @@
           "start": 75,
           "end": 87,
           "text": "Evoke {1}{G}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "c85d824b-c190-4d04-ab99-918ad0e6516c",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 3,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.keyword.evoke.exile",
+        "carrier_hash": "4aadea984e046b83d7a47bab8ab4e5080d7b6ac208bbdfde7ee6d247d86cdcd8",
+        "location": "cost.evoke",
+        "span": {
+          "start": 153,
+          "end": 195,
+          "text": "Evoke—Exile a green card from your hand."
         }
       },
       {

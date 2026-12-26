@@ -8,8 +8,8 @@
   },
   "card_count": 272,
   "status_counts": {
-    "parsed": 251,
-    "unsupported": 21
+    "parsed": 252,
+    "unsupported": 20
   },
   "cards": [
     {
@@ -393,19 +393,9 @@
     {
       "name": "Corpse Cobble",
       "oracle_id": "5b0b6c8f-472a-4ee2-8368-3b17a2df498d",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "oracle face assembly refused: declaration",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Covert Cutpurse // Covetous Geist",
@@ -2509,34 +2499,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "oracle face assembly refused: declaration",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Corpse Cobble",
-          "oracle_id": "5b0b6c8f-472a-4ee2-8368-3b17a2df498d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Corpse Cobble",
-          "oracle_id": "5b0b6c8f-472a-4ee2-8368-3b17a2df498d"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::damagedby at abilities[{number}].ability.body.instructions[{number}].condition.left.countplayers.intersection[{number}] [engine:players that an object damaged, for this instruction]",
       "semantic_fragments": [
         "ability:activated",
@@ -2568,7 +2530,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::increase at abilities[{number}] [engine:no cost program states this increase of a spell cost]",
       "semantic_fragments": [
@@ -2596,7 +2558,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2623,7 +2585,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::activated at abilities[{number}] [engine:minimum x that this ability does not enforce]",
       "semantic_fragments": [
@@ -2646,7 +2608,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::modified at abilities[{number}].ability [engine:keyword with an added condition]",
       "semantic_fragments": [
@@ -2669,7 +2631,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -2692,7 +2654,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spell at abilities[{number}].event.events[{number}] [engine:observer of a copied spell alone]",
       "semantic_fragments": [
@@ -2715,7 +2677,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::noted at abilities[{number}].body.instructions[{number}].condition.test.value [engine:number that an instruction noted]",
       "semantic_fragments": [
@@ -2738,7 +2700,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no noted value of an entering permanent]",
       "semantic_fragments": [
@@ -2761,7 +2723,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::disturb at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}] [engine:printed cost of a permanent or spell]",
       "semantic_fragments": [
@@ -2787,7 +2749,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].event.events[{number}].test [engine:trigger on other than one ordinal of a turn]",
       "semantic_fragments": [
@@ -2810,7 +2772,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::blockingobject at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:side of a block that a departed creature had]",
       "semantic_fragments": [
@@ -2833,7 +2795,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].body.instructions[{number}].operation.filter.anyof[{number}].allof[{number}] [engine:whether an object has a mana ability]",
       "semantic_fragments": [
@@ -2856,7 +2818,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2879,7 +2841,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2905,7 +2867,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -2928,7 +2890,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::note at abilities[{number}].body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
       "semantic_fragments": [
@@ -2951,7 +2913,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -2974,7 +2936,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2997,7 +2959,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::drawsduringdrawstepof at abilities[{number}].abilities[{number}].changes[{number}] [engine:draws during another draw step]",
       "semantic_fragments": [
@@ -3025,7 +2987,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::untapsduringuntapstepof at abilities[{number}].abilities[{number}].changes[{number}] [engine:untaps during another untap step]",
       "semantic_fragments": [
@@ -3054,7 +3016,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]",
       "semantic_fragments": [
@@ -3082,7 +3044,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -3105,7 +3067,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -3128,7 +3090,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -3179,7 +3141,6 @@
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::note at abilities[{number}].body.instructions[{number}].operation [engine:note of more than one paid mana kind]",
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
-        "oracle face assembly refused: declaration",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
         "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
         "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
@@ -3187,9 +3148,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
-      "complete_unlock_count": 14,
-      "score": 15423,
+      "blocked_count": 13,
+      "complete_unlock_count": 13,
+      "score": 14322,
       "blocked_cards": [
         {
           "name": "Augur of Autumn",
@@ -3199,11 +3160,6 @@
         {
           "name": "Baneblade Scoundrel // Baneclaw Marauder",
           "oracle_id": "4f5da665-e880-4325-a9e2-6fc4ca1d807a",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Corpse Cobble",
-          "oracle_id": "5b0b6c8f-472a-4ee2-8368-3b17a2df498d",
           "remaining_blocker_count": 0
         },
         {
@@ -3270,10 +3226,6 @@
         {
           "name": "Baneblade Scoundrel // Baneclaw Marauder",
           "oracle_id": "4f5da665-e880-4325-a9e2-6fc4ca1d807a"
-        },
-        {
-          "name": "Corpse Cobble",
-          "oracle_id": "5b0b6c8f-472a-4ee2-8368-3b17a2df498d"
         },
         {
           "name": "Curse of Leeches // Leeching Lurker",

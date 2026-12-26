@@ -802,7 +802,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::sharesnamewithany at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.left.event.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
+          "ability_clause": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.left [engine:characteristic that a move does not record]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2554,7 +2554,7 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::sharesnamewithany at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.left.event.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
+      "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.left [engine:characteristic that a move does not record]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3552,9 +3552,9 @@
         "expr::asof at abilities[{number}].body.instructions[{number}].condition.left [engine:number at an earlier moment]",
         "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].condition.left [engine:no flip receipt in this program]",
         "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].condition.left [engine:no flip receipt in this program]",
+        "expr::eventhistory at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.left [engine:characteristic that a move does not record]",
         "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
         "objectfilter::iscard at abilities[{number}].event.spells [engine:card or copy of a spell]",
-        "objectfilter::sharesnamewithany at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching.left.event.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::attachedto at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:attached permanent as an operand of a stored test]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
         "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
