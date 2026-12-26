@@ -83,3 +83,26 @@ fn a_payer_chooses_among_named_objects() {
         accepted(type_line, text);
     }
 }
+
+/// Players that only a permanent can name (rule 101.2).
+#[test]
+fn a_cast_prohibition_names_its_players() {
+    accepted(
+        "Artifact Creature — Human Rogue",
+        "Each player who has cast a nonartifact spell this turn can't cast additional \
+         nonartifact spells.",
+    );
+    accepted(
+        "Creature — Dragon",
+        "As long as this creature is attacking, defending player can't cast spells.",
+    );
+    // A limit of another kind of spell than the one counted is no limit of one.
+    assert!(
+        !refusals(
+            "Creature — Human",
+            "Each player who has cast a creature spell this turn can't cast additional \
+             artifact spells."
+        )
+        .is_empty()
+    );
+}
