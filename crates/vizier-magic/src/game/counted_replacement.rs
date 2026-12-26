@@ -215,6 +215,20 @@ pub(in crate::game) fn life_lost(
     CountRules::gather(query)?.life_lost(query, player, amount)
 }
 
+/// The number of cards that `player` looks at when a scry of `count` cards
+/// would happen (rules 614.1a and 701.22a). A pack without count rules reads
+/// nothing.
+pub(in crate::game) fn scried_number(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    count: i64,
+) -> Result<i64, EngineFault> {
+    if count <= 0 || !query.pack.has_count_rules() {
+        return Ok(count);
+    }
+    CountRules::gather(query)?.scries(query, player, count)
+}
+
 /// The number of cards that `player` mills when a mill of `count` cards
 /// would happen (rules 614.1a, 616.1 and 701.17a). The player who mills
 /// orders the rules where two orders differ. `question` asks that of a
@@ -698,6 +712,25 @@ impl CountRules {
             })
             .map(|rule| (rule.source, rule.change))
             .collect()
+    }
+
+    /// What a scry of `count` cards by `player` becomes. These rules only add,
+    /// so their order changes nothing.
+    fn scries(
+        &self,
+        query: RulesQuery<'_>,
+        player: PlayerId,
+        count: i64,
+    ) -> Result<i64, EngineFault> {
+        self.rules
+            .iter()
+            .filter(|rule| {
+                rule.event == CountEvent::Scry
+                    && rule
+                        .players
+                        .is_some_and(|set| stands(query, set, rule.controller, Some(player)))
+            })
+            .try_fold(count, |count, rule| changed(count, rule.change))
     }
 
     /// What a loss of `amount` life by `player` becomes (rules 119.3 and

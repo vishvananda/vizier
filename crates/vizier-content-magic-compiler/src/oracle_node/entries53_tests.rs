@@ -487,3 +487,10 @@ fn a_life_gain_that_becomes_nothing_this_turn_is_read() {
                 would gain life this turn, that player gains no life instead.";
     compiles("Sorcery", text).unwrap();
 }
+
+/// "That many cards plus one" is read. A scry of another player is not.
+#[test]
+fn an_added_scry_card_is_read() {
+    let text = "If you would scry a number of cards, scry that many cards plus one instead.";
+    compiles("Creature — Merfolk Cleric", text).unwrap();
+}
