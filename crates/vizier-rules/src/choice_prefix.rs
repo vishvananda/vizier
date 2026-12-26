@@ -109,6 +109,24 @@ pub fn beside_retarget(program: &Program) -> bool {
     }) && retargets == 1
 }
 
+/// A read, or a loop or branch that holds only reads, such as the count of
+/// the players who pass a test. A rebuild that runs the program repeats it.
+#[must_use]
+pub fn reads_only(operation: &Operation) -> bool {
+    if let Operation::ForEach { operations, .. } = operation {
+        operations.iter().all(reads_only)
+    } else if let Operation::If {
+        then_operations,
+        else_operations,
+        ..
+    } = operation
+    {
+        then_operations.iter().all(reads_only) && else_operations.iter().all(reads_only)
+    } else {
+        read_only(operation)
+    }
+}
+
 /// An effect with no result register and no decision of its own. Its
 /// committed mutation is already part of the state that a rebuild starts from.
 #[must_use]

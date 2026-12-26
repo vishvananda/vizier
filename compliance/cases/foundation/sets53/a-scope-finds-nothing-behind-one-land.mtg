@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.sets53.a_scope_finds_nothing_behind_one_land";
+case = "One more land is not at least two more, so the limit is zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "library", "search"];
+covers = ["608.2h"];
+
+state {
+  mana A = { white: 1, colorless: 3 };
+  card oracle "9633730d-c41f-4597-b806-55ce2dd848e9" as $scope { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $found { owner = A; zone = library; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $second { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = library; }
+}
+
+actions {
+  A activate $scope ability printed 1;
+}

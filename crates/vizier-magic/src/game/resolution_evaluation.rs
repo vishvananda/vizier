@@ -167,6 +167,8 @@ pub(in crate::game) use request_prefix::{held_discard_revealed, rebuild_revealed
 mod modal_prefix;
 #[path = "resolution_evaluation_ordered_observation.rs"]
 pub(in crate::game) mod ordered_observation;
+#[path = "resolution_evaluation_reading_loop.rs"]
+mod reading_loop;
 #[path = "resolution_evaluation_relocation_prefix.rs"]
 mod relocation_prefix;
 #[path = "resolution_evaluation_request_prefix.rs"]

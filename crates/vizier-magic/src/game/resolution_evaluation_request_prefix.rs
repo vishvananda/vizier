@@ -418,6 +418,7 @@ fn rebuild_at_mode(
         if !(terminal
             || (draw_branch && matches!(operation, Operation::If { .. }))
             || super::read_only_operation(operation)
+            || super::reading_loop::is(operation)
             || super::committed_prefix_operation(operation)
             || matches!(
                 operation,
@@ -444,6 +445,9 @@ fn rebuild_at_mode(
         let cursor = &evaluation.continuation.cursor;
         if chunk.fizzled || chunk.complete || cursor.complete || *cursor == before {
             return Err(EngineFault::InvalidInFlightCursor);
+        }
+        if super::reading_loop::is(operation) {
+            super::reading_loop::finish(engine, &context, object, &mut evaluation, &mut available)?;
         }
         if matches!(family, Family::LibraryChoice)
             && matches!(

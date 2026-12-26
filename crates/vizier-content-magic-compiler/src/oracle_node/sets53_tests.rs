@@ -626,3 +626,15 @@ fn a_card_from_outside_the_game_can_be_named() {
         "When this creature enters, you may reveal a card you own named Node Probe from outside the game and put it into your hand.",
     );
 }
+
+#[test]
+fn a_search_limit_can_count_the_players_who_pass_a_test() {
+    accepts(
+        "Creature — Cat Scout",
+        "When this creature enters, search your library for up to X Plains cards, where X is the number of players who control more lands than you. Reveal those cards, put them into your hand, then shuffle.",
+    );
+    accepts(
+        "Artifact",
+        "{T}, Exile this artifact: Search your library for up to X basic land cards, where X is the number of players who control at least two more lands than you. Put those cards onto the battlefield, then shuffle.",
+    );
+}

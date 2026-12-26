@@ -1049,7 +1049,7 @@ fn initial_count(
     let prefix = scope.emitter.close_block();
     let count = result?;
     // The pending search replays only reads.
-    if !prefix.iter().all(vizier_rules::choice_prefix::read_only) {
+    if !prefix.iter().all(vizier_rules::choice_prefix::reads_only) {
         return Err(lowering.refuse(
             "Expr",
             amount,
