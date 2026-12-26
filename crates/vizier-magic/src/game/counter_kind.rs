@@ -56,6 +56,7 @@ pub(crate) const CUBE_COUNTER: CounterKindId = CounterKindId(31);
 pub(crate) const CARRION_COUNTER: CounterKindId = CounterKindId(32);
 pub(crate) const PARALYZATION_COUNTER: CounterKindId = CounterKindId(33);
 pub(crate) const MINUS_ZERO_MINUS_TWO_COUNTER: CounterKindId = CounterKindId(34);
+pub(crate) const MINUS_TWO_MINUS_ONE_COUNTER: CounterKindId = CounterKindId(252);
 
 pub(crate) const PIN_COUNTER: CounterKindId = CounterKindId(36);
 pub(crate) const LOYALTY_COUNTER: CounterKindId = crate::state::LOYALTY_COUNTER;
@@ -323,6 +324,7 @@ pub const fn kind_id(counter: vizier_content_magic::CounterKind) -> CounterKindI
         CounterKind::Voyage => CounterKindId(249),
         CounterKind::Defense => crate::state::DEFENSE_COUNTER,
         CounterKind::Hone => HONE_COUNTER,
+        CounterKind::MinusTwoMinusOne => MINUS_TWO_MINUS_ONE_COUNTER,
     }
 }
 

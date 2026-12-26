@@ -315,6 +315,7 @@ counter_kinds! {
     Defense = 250 => "defense",
     // +1/+0 for the creature that the Equipment is attached to (CR 122.1j).
     Hone = 251 => "hone",
+    MinusTwoMinusOne = 252 => "-2/-1",
 }
 
 impl CounterKind {
