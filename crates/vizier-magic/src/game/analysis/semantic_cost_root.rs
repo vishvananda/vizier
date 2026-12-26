@@ -410,6 +410,11 @@ fn source_independent_stored_designations<H>(row: &SemanticObjectState<H>) -> bo
         if crate::game::analysis::semantic_designations::declared_permanent(designation) {
             return true;
         }
+        // The object that this one chose as it entered is named by its handle
+        // while it stays. A payment reads no value of it.
+        if crate::game::analysis::semantic_designations::chosen_object(designation) {
+            return true;
+        }
         // A source of spent mana is named by its handle and followed nowhere
         // else (rule 106.7).
         if crate::game::analysis::semantic_designations::mana_source(designation) {

@@ -1445,10 +1445,19 @@ impl Closure<'_> {
         let values = values
             .iter()
             .filter(|entry| !crate::state::exile_record::ended(&self.engine.state, entry))
+            // A chosen object that left is nothing to the abilities that name
+            // it, so the graph states the choice only while the object lasts.
+            .filter(|entry| {
+                entry.kind != crate::state::CHOSEN_OBJECT_DESIGNATION
+                    || matches!(
+                        &entry.value,
+                        crate::state::TypedValue::Object(crate::state::ObjectReference::Live(object))
+                            if self.engine.state.objects().get(*object).is_some()
+                    )
+            })
             .map(|entry| {
                 let mut entry = entry.clone();
-                if (entry.kind == crate::game::casting_mana::MARKER
-                    || entry.kind == crate::state::CHOSEN_OBJECT_DESIGNATION)
+                if entry.kind == crate::game::casting_mana::MARKER
                     && let crate::state::TypedValue::Object(source) = &entry.value
                     && let Some(source) = self.engine.rules_query().as_it_last_was(source)
                 {
