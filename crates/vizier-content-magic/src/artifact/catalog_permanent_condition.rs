@@ -1228,8 +1228,7 @@ fn cast_or_target_observer(
                 && trigger.intervening_condition.is_none(),
         ));
     }
-    if let crate::TriggerObservationCondition::QualifiedSpellCastOrdinal { ordinal, .. } = condition
-    {
+    if let crate::TriggerObservationCondition::QualifiedSpellCastOrdinal { .. } = condition {
         return Ok(Some(
             ability.kind == crate::AbilityKind::Triggered
                 && trigger.event == crate::TriggerEventKind::SpellCast
@@ -1239,8 +1238,7 @@ fn cast_or_target_observer(
                     trigger.controller_scope,
                     crate::TriggerControllerScope::SourceController
                         | crate::TriggerControllerScope::OpponentOfSourceController
-                )
-                && *ordinal > 0,
+                ),
         ));
     }
     if let crate::TriggerObservationCondition::TurnSpellOrdinal { ordinal, .. } = condition {
@@ -1294,11 +1292,10 @@ fn cast_or_target_observer(
                 && trigger.condition_program.is_none(),
         ));
     }
-    if let crate::TriggerObservationCondition::SpellCastOrdinal(ordinal) = condition {
+    if let crate::TriggerObservationCondition::SpellCastOrdinal(_) = condition {
         return Ok(Some(
             ability.kind == crate::AbilityKind::Triggered
                 && trigger.event == crate::TriggerEventKind::SpellCast
-                && *ordinal > 0
                 && only_event_condition(catalog, trigger)
                 && trigger.intervening_condition.is_none(),
         ));

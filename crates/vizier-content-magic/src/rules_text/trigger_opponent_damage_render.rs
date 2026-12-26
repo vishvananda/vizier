@@ -26,6 +26,7 @@ pub(crate) fn render(
     {
         return Err(invalid());
     }
+    let mut output = TokenBuilder::default();
     let prefix = if trigger.event == TriggerEventKind::ZoneChange
         && trigger.from_zone.is_none()
         && trigger.to_zone == Some(AbilityZone::Battlefield)
@@ -75,6 +76,17 @@ pub(crate) fn render(
         && trigger.observation_condition == Some(TriggerObservationCondition::SpellCastOrdinal(2))
     {
         "Whenever a player casts their second spell each turn, "
+    } else if trigger.event == TriggerEventKind::SpellCast
+        && matches!(
+            trigger.observation_condition,
+            Some(
+                TriggerObservationCondition::SpellCastOrdinal(0)
+                    | TriggerObservationCondition::QualifiedSpellCastOrdinal { ordinal: 0, .. }
+            )
+        )
+    {
+        super::append_spell_cast_prefix(&mut output, catalog, trigger)?;
+        ", "
     } else {
         return Err(invalid());
     };
@@ -85,7 +97,6 @@ pub(crate) fn render(
     if value <= 0 {
         return Err(invalid());
     }
-    let mut output = TokenBuilder::default();
     output.text(prefix);
     output.text("this creature deals ");
     output.token(number(NumberExpr::Constant(value)));

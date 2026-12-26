@@ -74,6 +74,28 @@ fn append_spell_cast_prefix_case(
         ordinal,
     }) = trigger.observation_condition
     {
+        if ordinal == 0 {
+            output.text(match qualifier {
+                crate::SpellCastQualifier::Enchantment
+                | crate::SpellCastQualifier::Instant
+                | crate::SpellCastQualifier::InstantOrSorcery => "an",
+                crate::SpellCastQualifier::ManaCostContainsX
+                | crate::SpellCastQualifier::Noncreature
+                | crate::SpellCastQualifier::Multicolored => "a",
+            });
+            append_counted_spell(output, qualifier);
+            output.text(" other than ");
+            output.text(first_of_the_caster(trigger.controller_scope));
+            append_counted_spell(output, qualifier);
+            output.text(
+                if trigger.controller_scope == TriggerControllerScope::SourceController {
+                    " each turn"
+                } else {
+                    " that player casts each turn"
+                },
+            );
+            return Ok(());
+        }
         output.text(match trigger.controller_scope {
             TriggerControllerScope::SourceController => "your ",
             TriggerControllerScope::OpponentOfSourceController => "their ",
@@ -141,6 +163,11 @@ fn append_spell_cast_prefix_case(
             super::super::fragments::append_card_type_list(output, types, "or");
         }
         Some(TargetPredicate::Spell) => output.text("a"),
+        None if trigger.observation_condition
+            == Some(crate::TriggerObservationCondition::SpellCastOrdinal(0)) =>
+        {
+            output.text("a");
+        }
         Some(TargetPredicate::SpellNoncreature) => output.text("a noncreature"),
         _ => {
             return Err(RulesTextErrorKind::InvalidProgramShape(
@@ -150,6 +177,18 @@ fn append_spell_cast_prefix_case(
     }
     output.text(" spell");
     if trigger.observation_condition
+        == Some(crate::TriggerObservationCondition::SpellCastOrdinal(0))
+    {
+        output.text(" other than ");
+        output.text(first_of_the_caster(trigger.controller_scope));
+        output.text(
+            if trigger.controller_scope == TriggerControllerScope::SourceController {
+                " spell each turn"
+            } else {
+                " spell that player casts each turn"
+            },
+        );
+    } else if trigger.observation_condition
         == Some(crate::TriggerObservationCondition::SpellCastOutsideHand)
     {
         output.text(" from anywhere other than your hand");
@@ -197,6 +236,17 @@ fn append_spell_cast_prefix_case(
         output.text(" from a graveyard");
     }
     Ok(())
+}
+
+/// The first cast that ordinal `0` leaves out, before what it counts.
+fn first_of_the_caster(scope: TriggerControllerScope) -> &'static str {
+    match scope {
+        TriggerControllerScope::SourceController => "your first",
+        TriggerControllerScope::Any
+        | TriggerControllerScope::OpponentOfSourceController
+        | TriggerControllerScope::ChosenPlayer
+        | TriggerControllerScope::AttachedController => "the first",
+    }
 }
 
 fn append_ordinal(output: &mut TokenBuilder, ordinal: u32) {

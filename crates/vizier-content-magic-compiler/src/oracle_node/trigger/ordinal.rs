@@ -96,6 +96,18 @@ pub(super) fn ordinal(
     {
         return either_draw(lowering, event, counted, test, tests);
     }
+    if count == ir::NthCount::PerPlayer
+        && after_the_first(test)
+        && matches!(
+            counted,
+            ir::EventSpec::Spell {
+                event: ir::SpellEvent::Cast,
+                ..
+            }
+        )
+    {
+        return ordinal_value(lowering, event, counted, 0);
+    }
     let nth = if let ir::NumberTest::Compare { comparison, value } = test
         && matches!(comparison, ir::Comparison::Equal)
         && let ir::Expr::Constant(nth) = value
@@ -116,6 +128,26 @@ pub(super) fn ordinal(
     match count {
         ir::NthCount::PerPlayer => ordinal_value(lowering, event, counted, nth),
         ir::NthCount::AllPlayers => turn_ordinal(lowering, event, counted, nth),
+    }
+}
+
+/// "A spell other than the first spell each turn": the second or a later one.
+fn after_the_first(test: &ir::NumberTest) -> bool {
+    let ir::NumberTest::Compare {
+        comparison,
+        value: ir::Expr::Constant(value),
+    } = test
+    else {
+        return false;
+    };
+    match comparison {
+        ir::Comparison::NotEqual | ir::Comparison::Greater => *value == 1,
+        ir::Comparison::GreaterOrEqual => *value == 2,
+        ir::Comparison::Equal
+        | ir::Comparison::Less
+        | ir::Comparison::LessOrEqual
+        | ir::Comparison::SameParity
+        | ir::Comparison::DifferentParity => false,
     }
 }
 

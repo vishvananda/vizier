@@ -794,3 +794,15 @@ fn a_mode_of_a_cast_trigger_reads_the_cast_spell() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn a_cast_other_than_the_first_of_a_turn_triggers() {
+    assert_eq!(
+        refusals(
+            "Creature",
+            "Whenever you cast a spell other than your first spell each turn, put a +1/+1 counter \
+             on this creature."
+        ),
+        Vec::<String>::new()
+    );
+}
