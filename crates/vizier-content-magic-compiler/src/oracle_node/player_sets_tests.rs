@@ -378,3 +378,14 @@ fn a_count_of_players_who_pass_a_test_is_one_loop() {
         "{program:?}"
     );
 }
+
+/// A group discard after another instruction is one joint choice (rules
+/// 101.4 and 608.2c).
+#[test]
+fn a_group_discard_follows_another_instruction() {
+    compiles(
+        "Creature — Goblin",
+        "At the beginning of combat on your turn, you may discard a card. If you do, each \
+         opponent discards a card.",
+    );
+}

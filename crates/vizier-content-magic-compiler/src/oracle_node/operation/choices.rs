@@ -513,14 +513,10 @@ pub(super) fn discard(
             vizier_rules::ProgramKind::Resolution
         };
         let program = vizier_content_magic::group_discard_program(kind, group, *n);
+        // Beside another instruction the joint choice below serves.
         if scope.emitter.emit_sole_program(program) {
             return Ok(());
         }
-        return Err(lowering.refuse(
-            "PlayerSet",
-            players,
-            NodeCapability::Engine("group discard beside another instruction"),
-        ));
     }
     if (super::super::targeted_players::is_group(scope, players)
         || super::super::targeted_players::is_tested(players))

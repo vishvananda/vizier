@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.flow53.green_goblin_makes_the_opponent_discard_after_its_controller";
+case = "A discard by the controller lets each opponent choose a card to discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order"];
+covers = ["608.2c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "622fbc01-9099-4b6c-b2ce-e41247fc7355" as $g { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ah { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bh1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bh2 { owner = B; zone = hand; }
+  mana A = { black: 2, colorless: 3 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $adraw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdraw { owner = B; zone = library; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $g choice 0 = $ah;
+  B choose for $g choice 0 = [$bh2];
+}
