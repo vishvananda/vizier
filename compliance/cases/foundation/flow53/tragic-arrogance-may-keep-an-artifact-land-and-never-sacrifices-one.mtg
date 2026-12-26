@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.flow53.tragic_arrogance_may_keep_an_artifact_land_and_never_sacrifices_one";
+case = "An artifact land can be the chosen artifact, and an artifact land that is not chosen stays because it is a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "multiplayer"];
+covers = ["608.2c", "608.2e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { white: 5 };
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "8a29bd35-33ef-4317-9fe5-8aaff5d7d64d" as $spell { owner = A; zone = hand; }
+  card oracle "39451b4d-cd7a-40da-b457-cb51b609173f" as $bseat { owner = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $bring { owner = B; zone = battlefield; }
+  card oracle "39451b4d-cd7a-40da-b457-cb51b609173f" as $cseat { owner = C; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $cring { owner = C; zone = battlefield; }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = [$bseat];
+  A choose for $spell choice 0 = [$cring];
+}
