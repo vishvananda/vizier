@@ -1,0 +1,72 @@
+compliance = 5;
+id = "foundation.events53.calix-guided-by-fate";
+case = "Calix counters for its own and another own enchantment entry only, and Calix and an enchanted creature hitting together copy one nonlegendary enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger", "Calix, Guided by Fate"];
+covers = ["603.6a", "603.2h", "707.2", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 2, colorless: 1 };
+  mana B = {};
+  card oracle "1bcc8ca6-5fd0-4fc9-8f0c-f81d8abf9249" as $a_calix { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $b_anthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $c_strength { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $d_theirs { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $a_calix;
+  A choose for $a_calix choice 0 = $plain;
+  A pass priority;
+  B pass priority;
+  A cast $c_strength targeting $host;
+  A choose for $a_calix choice 0 = $plain;
+  A pass priority;
+  B pass priority;
+  A cast $mem;
+  A attack [$plain] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $d_theirs targeting $theirs;
+  B attack [$theirs] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$a_calix, $host] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $a_calix choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $a_calix choice 0 = true;
+  A choose for $a_calix choice 0 = 1;
+  A choose for $a_calix choice 0 = $plain;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
