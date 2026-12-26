@@ -138,6 +138,9 @@ fn total(scope: &Scope, operation: &ir::Operation) -> Option<(u16, bool)> {
         Some((vizier_rules::PERFORMED_DAMAGE_CAPTURE, false))
     } else if matches!(operation, ir::Operation::PutCounters { .. }) {
         Some((vizier_rules::PERFORMED_COUNTERED_CAPTURE, false))
+    } else if matches!(operation, ir::Operation::MoveCounters { .. }) {
+        // "Counters moved this way" are those that left.
+        Some((vizier_rules::PERFORMED_COUNTERS_TAKEN_CAPTURE, false))
     } else if matches!(operation, ir::Operation::LoseLife { .. }) {
         Some((vizier_rules::PERFORMED_LIFE_LOSS_CAPTURE, false))
     } else if matches!(operation, ir::Operation::GainLife { .. }) {
@@ -458,15 +461,17 @@ pub(super) fn amount(scope: &mut Scope, result: u32) -> Option<Register> {
         });
         return Some(number);
     }
-    let sets = [
-        vizier_rules::PERFORMED_ENTRIES_CAPTURE,
-        vizier_rules::PERFORMED_COUNTERED_CAPTURE,
-        MOVED,
-    ];
+    let sets = [vizier_rules::PERFORMED_ENTRIES_CAPTURE, MOVED];
     if sets.contains(&instruction.total) {
         return None;
     }
-    let (before, after, load, last) = read(scope, &instruction, ValueType::Int, instruction.total)?;
+    // "That many counters": their number, not the objects that took them.
+    let total = if instruction.total == vizier_rules::PERFORMED_COUNTERED_CAPTURE {
+        vizier_rules::PERFORMED_COUNTERS_PUT_CAPTURE
+    } else {
+        instruction.total
+    };
+    let (before, after, load, last) = read(scope, &instruction, ValueType::Int, total)?;
     let amount = scope.emitter.register(ValueType::Int);
     let reads = vec![
         load,

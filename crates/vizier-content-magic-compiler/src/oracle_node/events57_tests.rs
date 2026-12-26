@@ -37,3 +37,14 @@ fn a_damaged_player_is_compared_with_the_owner_or_by_lands() {
         "{fewer:?}"
     );
 }
+
+#[test]
+fn the_number_of_counters_that_were_put_or_moved_is_read() {
+    for text in [
+        "Put two +1/+1 counters on target creature. You gain that much life.",
+        "Move all +1/+1 counters from target creature you control onto another target creature. \
+         If one or more +1/+1 counters are moved this way, you gain that much life.",
+    ] {
+        assert_eq!(refusals("Sorcery", text), Vec::<String>::new(), "{text}");
+    }
+}
