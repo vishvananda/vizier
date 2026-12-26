@@ -12,6 +12,7 @@ fn fixture() -> (StackChoices, SemanticObjectReferences) {
         sneak_defender: None,
         gift: crate::state::GiftPromise::Unannounced,
         main_phase_caster: None,
+        held_as_cast: false,
         cast_outside_sorcery_timing: crate::state::CastTiming::Sorcery,
         times_kicked: 1,
         second_kicker: crate::state::SecondKickerPayment::default(),

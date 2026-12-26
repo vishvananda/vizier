@@ -398,6 +398,9 @@ message StackChoices {
   uint32 second_kicker = 33;
   // The other player who chose the modes of the spell (rule 700.2e).
   optional uint32 mode_chooser = 34;
+  // The condition that the card reads "as you cast this spell" held when the
+  // casting was completed (rule 601.2i).
+  bool held_as_cast = 125;
 }
 
 message CounterPick {

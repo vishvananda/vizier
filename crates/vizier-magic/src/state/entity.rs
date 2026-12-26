@@ -516,6 +516,9 @@ pub struct StackChoices {
     /// This spell's optional kicker cost was elected during announcement.
     /// Caster of this spell in their own main phase; copies were never cast.
     pub main_phase_caster: Option<vizier_core::PlayerId>,
+    /// The condition that the card reads "as you cast this spell" held when
+    /// the casting was completed (rule 601.2i); copies were not cast.
+    pub held_as_cast: bool,
     /// CR 601.2: locked before the spell is put on the stack; copies were not cast.
     pub cast_outside_sorcery_timing: crate::state::CastTiming,
     pub times_kicked: u32,

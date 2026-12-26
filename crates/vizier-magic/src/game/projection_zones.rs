@@ -392,6 +392,7 @@ impl MagicEngine {
                     | StaticRestriction::SplitSecond
                     | StaticRestriction::TriggerRule
                     | StaticRestriction::CastOnlyIf
+                    | StaticRestriction::HeldAsCast
                     | StaticRestriction::FlashIfCondition
                     | StaticRestriction::CantAttack
                 | StaticRestriction::AttacksEachCombatIfAble
@@ -679,6 +680,7 @@ impl MagicEngine {
                 | StaticRestriction::SplitSecond
                 | StaticRestriction::TriggerRule
                 | StaticRestriction::CastOnlyIf
+                | StaticRestriction::HeldAsCast
                 | StaticRestriction::FlashIfCondition
                 | StaticRestriction::CantAttack
                 | StaticRestriction::AttacksEachCombatIfAble

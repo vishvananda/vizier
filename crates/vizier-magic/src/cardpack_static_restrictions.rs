@@ -29,6 +29,7 @@ impl CardPack {
                 !matches!(
                     restriction,
                     StaticRestriction::CastOnlyIf
+                        | StaticRestriction::HeldAsCast
                         | StaticRestriction::FlashIfCondition
                         | StaticRestriction::CastingAbility(_)
                 )
@@ -46,6 +47,23 @@ impl CardPack {
                 matches!(
                     self.static_restriction(*program),
                     Some(StaticRestriction::FlashIfCondition)
+                )
+            })
+            .then_some(condition)
+    }
+
+    /// The condition program that a spell of this ability's card reads as its
+    /// casting is completed.
+    pub(crate) fn ability_held_condition(&self, ability: &AbilityDefinition) -> Option<ProgramId> {
+        let condition = ability.programs.condition?;
+        ability
+            .programs
+            .continuous
+            .iter()
+            .any(|program| {
+                matches!(
+                    self.static_restriction(*program),
+                    Some(StaticRestriction::HeldAsCast)
                 )
             })
             .then_some(condition)

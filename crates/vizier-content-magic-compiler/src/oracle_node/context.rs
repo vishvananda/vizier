@@ -306,6 +306,8 @@ pub struct Lowering<'a> {
     /// affected object is a test of the source. A nested ability has its own
     /// affected object.
     pub(super) affected_is_source: bool,
+    /// The current spell reads the answer that it keeps as it was cast.
+    pub(super) held_condition: bool,
     /// An instruction of an enclosing list follows the current one.
     pub(super) follows: bool,
     /// The current instruction is followed only by instructions that cannot

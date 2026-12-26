@@ -45,6 +45,7 @@ pub(crate) fn encode_choices_for_execution(value: &StackChoices) -> wire::StackC
         divisions,
         ordered_objects,
         main_phase_caster,
+        held_as_cast,
         cast_outside_sorcery_timing,
         times_kicked,
         second_kicker,
@@ -92,6 +93,7 @@ pub(crate) fn encode_choices_for_execution(value: &StackChoices) -> wire::StackC
             })
             .collect(),
         main_phase_caster: main_phase_caster.map(super::encode_player),
+        held_as_cast: *held_as_cast,
         cast_outside_sorcery_timing: crate::wire::cast_timing::encode(*cast_outside_sorcery_timing),
         gift: crate::wire::gift::encode(*gift),
         second_kicker: crate::wire::second_kicker::encode(*second_kicker),
@@ -260,6 +262,7 @@ pub(crate) fn decode_choices_for_execution(
         bargained: value.bargained.into(),
         casualty_paid: crate::wire::casualty_payment::decode(value.casualty_paid)?,
         main_phase_caster: value.main_phase_caster.map(super::decode_player),
+        held_as_cast: value.held_as_cast,
         cast_outside_sorcery_timing: crate::wire::cast_timing::decode(
             value.cast_outside_sorcery_timing,
         )?,

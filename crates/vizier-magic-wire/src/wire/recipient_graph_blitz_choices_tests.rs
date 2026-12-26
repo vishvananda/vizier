@@ -25,6 +25,7 @@ pub(crate) fn blitz_keeps_bargain_and_evidence_choices_and_wire_tags_distinct() 
             mode_chooser: None,
             gift: vizier_magic::state::GiftPromise::Unannounced,
             main_phase_caster: None,
+            held_as_cast: false,
             cast_outside_sorcery_timing: vizier_magic::state::CastTiming::Sorcery,
             times_kicked: 0,
             second_kicker: vizier_magic::state::SecondKickerPayment::default(),
