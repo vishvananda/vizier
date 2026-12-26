@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events53.the_mill_of_an_entering_creature_is_a_mill";
+case = "Screeching Scorchbeast sees the cards that Urborg Lhurgoyf mills as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["603.2c", "614.12", "701.17a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1 { owner = B; } }
+  mana A = { green: 1, colorless: 1, blue: 1 };
+  mana B = {};
+  card oracle "ed5889c9-e524-40c1-9011-7559a992bb1b" as $beast { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f84d8217-51a4-49ba-9df6-d080ed38f37d" as $goyf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $goyf choosing { choice 0 = true; choice 1 = false; };
+  A choose for $beast choice 0 = true;
+}

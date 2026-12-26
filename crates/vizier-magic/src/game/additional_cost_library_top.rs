@@ -116,13 +116,18 @@ pub(in crate::game) fn append(
             LibraryTopDestination::Exile => query.location(ZoneKind::Exile, None),
             LibraryTopDestination::Graveyard => query.location(ZoneKind::Graveyard, Some(owner)),
         };
-        batch.push(ZoneChangeRequest::move_to(
-            object,
-            query.address().game,
-            zone,
-            RegionPlacement::Top,
-            ObjectRole::ZoneCard,
-        ));
+        batch.push(match destination {
+            LibraryTopDestination::Graveyard => {
+                crate::game::zone_move::mill_request(object, query.address().game, zone)
+            }
+            LibraryTopDestination::Exile => ZoneChangeRequest::move_to(
+                object,
+                query.address().game,
+                zone,
+                RegionPlacement::Top,
+                ObjectRole::ZoneCard,
+            ),
+        });
     }
     sources.zone_change_batches.push(batch);
     Ok(())

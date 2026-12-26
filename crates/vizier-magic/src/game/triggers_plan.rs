@@ -333,14 +333,23 @@ impl MagicEngine {
                     },
                 )?,
                 ProgramEffect::Proposal(EvaluatedProposal::ZoneMove(movement)) => {
-                    push_zone_move(self, &arrivals, &movement, &mut after, &mut requests)?;
+                    push_zone_move(
+                        self,
+                        ability,
+                        &arrivals,
+                        &movement,
+                        &mut after,
+                        &mut requests,
+                    )?;
                 }
                 ProgramEffect::Proposal(EvaluatedProposal::ZoneMoveBatch { moves }) => {
-                    requests.extend(super::super::entry_effects::plan_batch(
+                    let mut moved = super::super::entry_effects::plan_batch(
                         self.rules_query(),
                         &arrivals,
                         moves,
-                    )?);
+                    )?;
+                    super::super::zone_move::mark_mills(self, Some(ability.program), &mut moved)?;
+                    requests.append(&mut moved);
                 }
                 effect @ ProgramEffect::EntryContinuousEffect { .. } => push_entry_effect(
                     self,
@@ -803,13 +812,19 @@ fn push_entry_effect(
 
 fn push_zone_move(
     engine: &MagicEngine,
+    ability: &StackAbilityState,
     arrivals: &[crate::state::EffectState],
     movement: &crate::state::EvaluatedZoneMove,
     after: &mut Vec<MagicEventKind>,
     requests: &mut Vec<crate::state::ZoneChangeRequest>,
 ) -> Result<(), EngineFault> {
     let request = super::super::entry_effects::plan_move(engine.rules_query(), arrivals, movement)?;
-    if let Some(request) = request {
+    if let Some(mut request) = request {
+        super::super::zone_move::mark_mills(
+            engine,
+            Some(ability.program),
+            std::slice::from_mut(&mut request),
+        )?;
         super::super::face_down_cast::push_exiled_card_hand_knowledge(
             engine.rules_query(),
             &request,

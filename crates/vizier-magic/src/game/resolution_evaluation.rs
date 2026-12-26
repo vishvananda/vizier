@@ -1806,9 +1806,20 @@ fn stage_hand_or_cipher(
     Ok(None)
 }
 
-/// Whether the resolving object mills: its program names the player who
-/// mills on a selection.
+/// Whether the resolving object mills.
 pub(in crate::game) fn resolving_mills(engine: &MagicEngine) -> Result<bool, EngineFault> {
+    let Some(object) = super::life_replacement::pending_stack_object(engine) else {
+        return Ok(false);
+    };
+    let context = context::Context::load(engine.rules_query(), object)?;
+    program_mills(engine, context.program())
+}
+
+/// Whether a program mills: it names the player who mills on a selection.
+pub(in crate::game) fn program_mills(
+    engine: &MagicEngine,
+    program: vizier_content_magic::ProgramId,
+) -> Result<bool, EngineFault> {
     fn mills(operations: &[vizier_rules::Operation]) -> bool {
         use vizier_rules::{Operation, SelectorKind};
         operations.iter().any(|operation| {
@@ -1837,13 +1848,9 @@ pub(in crate::game) fn resolving_mills(engine: &MagicEngine) -> Result<bool, Eng
             false
         })
     }
-    let Some(object) = super::life_replacement::pending_stack_object(engine) else {
-        return Ok(false);
-    };
-    let context = context::Context::load(engine.rules_query(), object)?;
     let (program, _) = engine
         .pack
-        .verified_program(context.program())
+        .verified_program(program)
         .ok_or(EngineFault::AbilityProgram)?;
     Ok(mills(&program.operations))
 }

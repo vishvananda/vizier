@@ -266,6 +266,46 @@ pub(super) fn cards(
     Ok(NodeTrigger::single(change, true))
 }
 
+/// "Whenever a player mills a card" (rule 701.17). The observer reads the card
+/// that the mill moved, whatever zone a replacement sent it to (701.17c). The
+/// scope names the player who mills.
+pub(super) fn milled(
+    lowering: &mut Lowering,
+    players: &ir::PlayerSet,
+    objects: Option<&ir::ObjectFilter>,
+) -> Lowered<NodeTrigger> {
+    let scope = if matches!(players, ir::PlayerSet::All) {
+        TriggerControllerScope::Any
+    } else if matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+    ) {
+        TriggerControllerScope::SourceController
+    } else if matches!(
+        players,
+        ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+    ) {
+        TriggerControllerScope::OpponentOfSourceController
+    } else {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            players,
+            NodeCapability::Engine("these players at a mill observer"),
+        ));
+    };
+    let mut change = spec(TriggerEventKind::ZoneChange, TriggerSubject::Any);
+    change.from_zone = Some(AbilityZone::Library);
+    change.zone_change_reason = ZoneChangeReasonFilter::Mill;
+    change.controller_scope = scope;
+    if let Some(members) = objects {
+        let Some(predicate) = card_predicate(lowering, "objects", members)? else {
+            return Err(refused_members(lowering, members));
+        };
+        change.object_filter = Some(predicate);
+    }
+    Ok(NodeTrigger::single(change, true))
+}
+
 /// Whether the predicate reads only what a face-down card shows.
 fn owner_only(predicate: &ObjectPredicate) -> bool {
     matches!(

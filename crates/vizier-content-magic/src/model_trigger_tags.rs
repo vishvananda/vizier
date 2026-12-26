@@ -13,6 +13,7 @@ impl ZoneChangeReasonFilter {
             Self::DiesOrExiled => 5,
             Self::ExploitedBySource => 6,
             Self::Cycling => 7,
+            Self::Mill => 8,
         }
     }
 }

@@ -1042,6 +1042,7 @@ fn hash_zone_transition<H: StateHasher>(hash: &mut H, value: &ZoneTransition) {
     match value.reason {
         super::ZoneMoveReason::Ordinary => hash.tag(1),
         super::ZoneMoveReason::Sacrifice => hash.tag(3),
+        super::ZoneMoveReason::Mill => hash.tag(5),
         super::ZoneMoveReason::Exploit(source) => {
             hash.tag(4);
             hash_object_id(hash, source);

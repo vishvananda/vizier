@@ -533,6 +533,19 @@ fn valid_event_group(trigger: &crate::TriggerDefinition) -> bool {
                 ..
             })
         );
+    // The cards of one mill move at the same time (rule 701.17a). A
+    // replacement can change the destination (701.17c).
+    let milled = zone_change
+        && from == Some(AbilityZone::Library)
+        && to.is_none()
+        && trigger.zone_change_reason == crate::ZoneChangeReasonFilter::Mill
+        && matches!(
+            trigger.object_filter,
+            None | Some(crate::TargetPredicate::ObjectMatching {
+                domain: crate::TargetObjectDomain::Graveyard,
+                ..
+            })
+        );
     // A declaration of attackers (rule 508.1) is one event.
     let attack = trigger.event == crate::TriggerEventKind::AttackersDeclared
         && from.is_none()
@@ -561,7 +574,7 @@ fn valid_event_group(trigger: &crate::TriggerDefinition) -> bool {
         && (trigger.captures.is_empty()
             || crate::event_members::keeps(trigger)
             || attack && attack_group_capture(trigger))
-        && (departure || cards || blocked || discard || attack || entry || tokens)
+        && (departure || cards || blocked || discard || milled || attack || entry || tokens)
 }
 
 /// A grouped declaration can keep the one player that it names: the attacking

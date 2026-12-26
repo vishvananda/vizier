@@ -143,11 +143,8 @@ pub(super) fn step(
     let graveyard = query.location(ZoneKind::Graveyard, Some(request.player));
     let movements = cards
         .iter()
-        .map(|card| {
-            zone_move::plan(query, &TargetRef::Object(*card), graveyard, request.player)?
-                .ok_or(INVALID)
-        })
-        .collect::<Result<Vec<_>, _>>()?;
+        .map(|card| zone_move::mill_request(*card, query.address().game, graveyard))
+        .collect::<Vec<_>>();
     let mut plan = resolution_prefix(view, object);
     plan.before_zone_change_batches.push(movements);
     let (state, initial, events) = stage_prepared(view, object, cause, plan)?;

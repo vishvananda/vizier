@@ -202,6 +202,9 @@ fn committed_moves(
         })
         .flatten()
         .filter(move |transition| {
-            transition.reason == ZoneMoveReason::Ordinary && origins.remove(&transition.old_object)
+            matches!(
+                transition.reason,
+                ZoneMoveReason::Ordinary | ZoneMoveReason::Mill
+            ) && origins.remove(&transition.old_object)
         })
 }

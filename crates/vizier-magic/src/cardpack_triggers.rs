@@ -1,5 +1,5 @@
 use super::{AbilityDefinition, AbilityKind, AbilityTrait, CardDefId, CardPack, TriggerEventKind};
-use vizier_content_magic::TriggerSubject;
+use vizier_content_magic::{TriggerSubject, ZoneChangeReasonFilter};
 
 use std::{collections::BTreeMap, sync::Arc};
 use vizier_content_magic::{AbilityDefId, AbilityZone, DefinitionCatalog, FaceDefId};
@@ -53,13 +53,25 @@ fn graveyard_self_arrival_observer(ability: &AbilityDefinition) -> bool {
         })
 }
 
+/// Whether the ability functions only in a graveyard and waits there for
+/// cards to be milled (rules 113.6m and 701.17a).
+fn graveyard_mill_observer(ability: &AbilityDefinition) -> bool {
+    ability.active_zones.zones == [AbilityZone::Graveyard]
+        && ability.trigger.as_ref().is_some_and(|trigger| {
+            trigger.observes(TriggerEventKind::ZoneChange)
+                && trigger.zone_change_reason == ZoneChangeReasonFilter::Mill
+                && trigger.subject != TriggerSubject::Source
+        })
+}
+
 /// Whether the ability waits in a graveyard for a permanent to enter or to
-/// leave, or for a card to arrive there.
+/// leave, for a card to arrive there, or for a mill.
 pub(crate) fn graveyard_zone_observer(ability: &AbilityDefinition) -> bool {
     graveyard_entry_observer(ability)
         || graveyard_departure_observer(ability)
         || graveyard_arrival_observer(ability)
         || graveyard_self_arrival_observer(ability)
+        || graveyard_mill_observer(ability)
 }
 
 fn graveyard_cast_observer(ability: &AbilityDefinition) -> bool {

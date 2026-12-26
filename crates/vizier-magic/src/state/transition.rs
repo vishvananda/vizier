@@ -72,6 +72,9 @@ pub enum ZoneMoveReason {
     /// Sacrifice performed by an exploit ability of this live incarnation.
     Exploit(ObjectId),
     Discard(DiscardCause),
+    /// A mill instruction or cost moved the card (rule 701.17). A replacement
+    /// of the destination keeps the reason (701.17c).
+    Mill,
 }
 
 /// The precise static permission elected for a successful cast, if any.
