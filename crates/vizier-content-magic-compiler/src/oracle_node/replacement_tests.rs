@@ -91,7 +91,8 @@ fn outside_game_draw_replacement_compiles_and_checks_operands() {
             duration,
             body,
         );
-        assert_eq!(result.is_ok(), edit == 0, "edit {edit}");
+        // A revealed card is the one step of an event body.
+        assert_eq!(result.is_ok(), matches!(edit, 0 | 3), "edit {edit}");
     }
 }
 

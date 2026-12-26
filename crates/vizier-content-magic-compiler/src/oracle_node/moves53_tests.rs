@@ -396,3 +396,9 @@ fn a_damage_rule_reads_the_targets_of_a_damaging_spell() {
     let text = "Trample\nAs long as you control another creature, prevent all damage that would be dealt to this creature by spells that target it.";
     assert!(compiled("Artifact Creature — Horse", text).is_some());
 }
+
+#[test]
+fn a_card_from_outside_the_game_can_be_the_one_effect() {
+    verified("Put a card you own from outside the game into your hand.");
+    assert!(compile("Put two cards you own from outside the game into your hand.").is_none());
+}
