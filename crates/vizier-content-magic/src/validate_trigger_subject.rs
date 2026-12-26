@@ -538,7 +538,10 @@ fn valid_event_group(trigger: &crate::TriggerDefinition) -> bool {
     let milled = zone_change
         && from == Some(AbilityZone::Library)
         && to.is_none()
-        && trigger.zone_change_reason == crate::ZoneChangeReasonFilter::Mill
+        && matches!(
+            trigger.zone_change_reason,
+            crate::ZoneChangeReasonFilter::Mill | crate::ZoneChangeReasonFilter::MillByEachPlayer
+        )
         && matches!(
             trigger.object_filter,
             None | Some(crate::TargetPredicate::ObjectMatching {

@@ -993,7 +993,10 @@ fn reason_matches(
         vizier_content_magic::ZoneChangeReasonFilter::Discard => {
             matches!(reason, ZoneMoveReason::Discard(_))
         }
-        vizier_content_magic::ZoneChangeReasonFilter::Mill => reason == ZoneMoveReason::Mill,
+        vizier_content_magic::ZoneChangeReasonFilter::Mill
+        | vizier_content_magic::ZoneChangeReasonFilter::MillByEachPlayer => {
+            reason == ZoneMoveReason::Mill
+        }
     }
 }
 

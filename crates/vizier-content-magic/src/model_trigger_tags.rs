@@ -14,6 +14,7 @@ impl ZoneChangeReasonFilter {
             Self::ExploitedBySource => 6,
             Self::Cycling => 7,
             Self::Mill => 8,
+            Self::MillByEachPlayer => 9,
         }
     }
 }

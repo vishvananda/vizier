@@ -268,9 +268,11 @@ pub(super) fn cards(
 
 /// "Whenever a player mills a card" (rule 701.17). The observer reads the card
 /// that the mill moved, whatever zone a replacement sent it to (701.17c). The
-/// scope names the player who mills.
+/// scope names the player who mills. `event` says whether a group of mills is
+/// one occurrence for each player: "mills one or more cards".
 pub(super) fn milled(
     lowering: &mut Lowering,
+    event: ir::PlayerEvent,
     players: &ir::PlayerSet,
     objects: Option<&ir::ObjectFilter>,
 ) -> Lowered<NodeTrigger> {
@@ -295,7 +297,11 @@ pub(super) fn milled(
     };
     let mut change = spec(TriggerEventKind::ZoneChange, TriggerSubject::Any);
     change.from_zone = Some(AbilityZone::Library);
-    change.zone_change_reason = ZoneChangeReasonFilter::Mill;
+    change.zone_change_reason = if event == ir::PlayerEvent::Mills {
+        ZoneChangeReasonFilter::MillByEachPlayer
+    } else {
+        ZoneChangeReasonFilter::Mill
+    };
     change.controller_scope = scope;
     if let Some(members) = objects {
         let Some(predicate) = card_predicate(lowering, "objects", members)? else {

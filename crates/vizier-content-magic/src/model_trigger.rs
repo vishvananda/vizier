@@ -904,6 +904,9 @@ pub enum ZoneChangeReasonFilter {
     DiesOrExiled,
     /// A mill moved the card out of a library (rule 701.17).
     Mill,
+    /// "A player mills one or more cards": a mill that is one occurrence for
+    /// each player who mills (rule 603.2c), not one for the whole event.
+    MillByEachPlayer,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

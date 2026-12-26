@@ -690,3 +690,36 @@ fn an_attacker_beside_a_counted_group_is_read() {
     );
     assert!(!unattached.is_empty());
 }
+
+/// "A player mills one or more creature cards" is one occurrence for each
+/// player; "one or more creature cards are milled" is one for all of them.
+/// The first tree has no printed form that the grammar reads yet.
+#[test]
+fn a_mill_by_each_player_is_told_from_a_mill_by_all() {
+    use super::context::Lowering;
+    use super::trigger::lower_event;
+    use crate::ZoneChangeReasonFilter;
+    use oracle_ir_grammar::model::{ir, mtg_types::CardType};
+
+    let mill = |event| ir::EventSpec::Player {
+        event,
+        players: ir::PlayerSet::All,
+        objects: Some(ir::ObjectFilter::CardType(CardType::Creature)),
+    };
+    let grouped = ir::EventSpec::Batch {
+        event: Box::new(mill(ir::PlayerEvent::MillsCard)),
+        per: ir::BatchPer::Whole,
+        count: None,
+        including: None,
+    };
+    for (event, reason) in [
+        (
+            mill(ir::PlayerEvent::Mills),
+            ZoneChangeReasonFilter::MillByEachPlayer,
+        ),
+        (grouped, ZoneChangeReasonFilter::Mill),
+    ] {
+        let trigger = lower_event(&mut Lowering::default(), &event).unwrap();
+        assert_eq!(trigger.spec.zone_change_reason, reason, "{event:?}");
+    }
+}

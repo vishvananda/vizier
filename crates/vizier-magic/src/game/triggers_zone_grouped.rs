@@ -6,8 +6,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_content_magic::{
-    AbilityDefinition, AbilityZone, TriggerControllerScope, TriggerDefinition, TriggerEventKind,
-    TriggerSubject, ZoneChangeReasonFilter,
+    AbilityDefinition, AbilityZone, TriggerDefinition, TriggerEventKind, TriggerSubject,
+    ZoneChangeReasonFilter,
 };
 use vizier_core::EventSeq;
 
@@ -116,11 +116,10 @@ pub(super) fn collect(
             let mut members = Vec::new();
             // "Whenever a player discards one or more cards" triggers once
             // for each player of the event.
-            // "Whenever an opponent mills one or more cards" also names the
-            // player; "one or more cards are milled" does not.
+            // "A player mills one or more cards" does the same; "one or more
+            // cards are milled" does not.
             let by_player = observes_discards(trigger)
-                || trigger.zone_change_reason == ZoneChangeReasonFilter::Mill
-                    && trigger.controller_scope != TriggerControllerScope::Any;
+                || trigger.zone_change_reason == ZoneChangeReasonFilter::MillByEachPlayer;
             let mut players = BTreeSet::new();
             let counts = crate::game::event_members::counts(query, ability);
             let mut discarded = BTreeMap::new();
