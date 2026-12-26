@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.C18.myth-unbound";
+case = "Myth Unbound draws a card when the commander goes to the command zone and takes {1} off the second cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Myth Unbound"];
+covers = ["601.2f", "903.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, red: 2, colorless: 1 };
+  card oracle "83e047ac-aaa9-4bd8-9ea0-49761d39139c" as $myth { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $leader { owner = A; zone = command; commander = A; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; }
+  }
+}
+
+actions {
+  A cast $shock2 targeting $theirs;
+  B choose for $theirs choice 0 = [$theirs];
+  A cast $leader;
+  A cast $shock targeting $leader;
+  A choose for $leader choice 0 = [$leader];
+  A pass priority;
+  B pass priority;
+  A cast $leader;
+}

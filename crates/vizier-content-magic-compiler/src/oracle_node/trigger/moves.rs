@@ -44,6 +44,10 @@ pub(super) fn lower(
     if matches!(to, ir::EventZone::Battlefield) {
         return entry_from(lowering, event, objects, from);
     }
+    // A card is put into the command zone from anywhere (rule 903.9).
+    if matches!(to, ir::EventZone::Command) && from.is_none() {
+        return cards(lowering, objects, None, AbilityZone::Command);
+    }
     let Some(destination) = card_zone(to) else {
         return Err(lowering.refuse(
             TYPE,
@@ -242,7 +246,8 @@ pub(super) fn cards(
     let Some(predicate) = card_predicate(lowering, "objects", &members)? else {
         return Err(refused_members(lowering, objects));
     };
-    let public = from == Some(AbilityZone::Graveyard) || to == AbilityZone::Graveyard;
+    let public = from == Some(AbilityZone::Graveyard)
+        || matches!(to, AbilityZone::Graveyard | AbilityZone::Command);
     let answered = matches!(
         &predicate,
         TargetSpecPredicate::ObjectMatching { predicate, .. } if public || owner_only(predicate)
