@@ -198,7 +198,7 @@ fn check_source_counter_payment(
                     )
                 })
             || cost.dynamic_mana_cost.is_some()
-            || cost.source_disposition != ActivationSourceDisposition::None
+            || !counters_leave_first(cost)
             || cost.source_counter_cost.is_some())
     {
         let gap = if cost.source_disposition == ActivationSourceDisposition::None {
@@ -209,6 +209,19 @@ fn check_source_counter_payment(
         return Err(lowering.refuse("Cost", printed_cost, gap));
     }
     Ok(())
+}
+
+/// The payment takes counters off the source before it moves the source, so
+/// "remove X counters from this artifact and exile it" is paid in that order
+/// (rule 601.2h). A placement on a source that leaves has no reading.
+fn counters_leave_first(cost: &NodeActivation) -> bool {
+    cost.source_disposition == ActivationSourceDisposition::None
+        || cost.source_disposition == ActivationSourceDisposition::Exile
+            && cost.zones.is_none()
+            && !cost
+                .additional_costs
+                .iter()
+                .any(|part| matches!(part, AdditionalCostSpec::PutSourceCounters { .. }))
 }
 
 /// The activation frame checks that X is consumed by the target count
