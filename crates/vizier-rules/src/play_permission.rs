@@ -32,6 +32,20 @@ pub enum PlayPermissionCards {
     /// 607.2a) that satisfy the predicate, whoever owns them. A face-down
     /// card is not named.
     ExiledWith,
+    /// The cards in exile that have a counter of one kind and satisfy the
+    /// predicate, of the owners that the mark names. The first conjunct of
+    /// the predicate is the counter test. The ability functions on the
+    /// battlefield.
+    Marked(ExileMark),
+}
+
+/// Whose marked cards a permission names.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ExileMark {
+    /// Cards that the permitted player owns.
+    Owned,
+    /// Cards that the permitted player does not own.
+    NotOwned,
 }
 
 /// How the permanent of a permitted spell enters (rule 614.1c).
@@ -372,6 +386,14 @@ impl PlayPermission {
                     && !self.terms.life
                     && matches!(self.terms.entry, EntryTerm::None)
             }
+            // The mana term alone changes a cast of a marked card.
+            PlayPermissionCards::Marked(_) => {
+                matches!(self.zone, PlayZone::Exile)
+                    && self.terms.mana_price_code() < 3
+                    && !self.terms.life
+                    && matches!(self.frequency, PlayFrequency::Unlimited)
+                    && !matches!(self.actions, PlayActions::SpellsAsFlash)
+            }
         };
         // Only a granted permission asks about the game when it is used.
         if self.window.is_gated() && !matches!(self.cards, PlayPermissionCards::Granted) {
@@ -433,8 +455,10 @@ impl PlayPermission {
             PlayPermissionCards::ZoneCards if code == 0 => 2,
             PlayPermissionCards::Granted if code < 12 => 3 + code,
             PlayPermissionCards::ExiledWith if code < 12 => 232 + code,
+            PlayPermissionCards::Marked(ExileMark::Owned) if code < 3 => 244 + code,
+            PlayPermissionCards::Marked(ExileMark::NotOwned) if code < 3 => 247 + code,
             // No reader takes an entry term here, so no tag names one.
-            PlayPermissionCards::ExiledWith => 0,
+            PlayPermissionCards::ExiledWith | PlayPermissionCards::Marked(_) => 0,
             PlayPermissionCards::OwnCard => 16 + 3 * code,
             PlayPermissionCards::ZoneCards => 17 + 3 * code,
             PlayPermissionCards::Granted => 18 + 3 * code,
@@ -456,6 +480,11 @@ impl PlayPermission {
             2 => (PlayPermissionCards::ZoneCards, 0),
             3..=14 => (PlayPermissionCards::Granted, cards - 3),
             232..=243 => (PlayPermissionCards::ExiledWith, cards - 232),
+            244..=246 => (PlayPermissionCards::Marked(ExileMark::Owned), cards - 244),
+            247..=249 => (
+                PlayPermissionCards::Marked(ExileMark::NotOwned),
+                cards - 247,
+            ),
             16..=231 => (
                 match (cards - 16) % 3 {
                     0 => PlayPermissionCards::OwnCard,

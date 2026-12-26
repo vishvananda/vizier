@@ -165,3 +165,16 @@ fn a_permission_gives_flash_to_the_spells_it_casts() {
         "You may cast noncreature spells from the top of your library. If you cast a spell this way, you may cast it as though it had flash.",
     );
 }
+
+#[test]
+fn the_exiled_cards_with_a_counter_of_one_kind_and_one_side_of_ownership_are_permitted() {
+    lowers(
+        "Creature \u{2014} Frog",
+        "You may play lands and cast spells from among cards you own in exile with croak counters on them.",
+    );
+    lowers(
+        "Creature \u{2014} Goblin",
+        "During your turn, you may play cards you don't own with stash counters on them from exile, \
+         and mana of any type can be spent to cast those spells.",
+    );
+}

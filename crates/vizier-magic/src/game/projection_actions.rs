@@ -115,6 +115,12 @@ impl MagicEngine {
                     .filter(|object| {
                         super::super::exile_play_permission::allows(self, viewer, *object)
                             || super::super::play_grant::names(self, viewer, *object)
+                            // A land is never cast, so it asks for itself.
+                            || self.card_definition(*object).is_some_and(|definition| {
+                                self.pack.is_land(definition)
+                            }) && super::super::exile_play_permission::land_origin_allowed(
+                                self, viewer, *object,
+                            )
                     }),
             )
             .chain(

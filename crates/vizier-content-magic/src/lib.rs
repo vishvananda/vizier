@@ -592,7 +592,8 @@ pub use static_permission::{
 };
 pub use static_play_permission::{
     PlayPermissionSpec, StaticPlayPermission, contributed_play_permissions,
-    decode_static_play_permissions, has_static_play_permission, play_permission_program,
+    decode_static_play_permissions, has_static_play_permission, marked_play_predicate,
+    play_permission_program,
 };
 pub use static_program::object_protection::{
     protection_quality_is_supported, protection_quality_is_supported_with_source,

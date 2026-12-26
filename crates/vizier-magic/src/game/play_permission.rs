@@ -235,9 +235,14 @@ fn record_holders(engine: &MagicEngine, player: PlayerId) -> Arc<RecordHolders> 
     holders
 }
 
-/// Whether a permission names `card` through an exile record.
+/// Whether a permission of another object names the exiled `card`: through an
+/// exile record, or through a counter on the card.
 pub(super) fn records(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> bool {
     record_holders(engine, player).contains_key(&card)
+        || marked::may_name(engine.rules_query(), card)
+            && live(engine, player, card, PlayZone::Exile, |_| true)
+                .iter()
+                .any(|permission| marked::is_mark(permission.row.permission.cards))
 }
 
 /// How mana can be spent to cast `card` under the permissions for an exile
@@ -258,7 +263,8 @@ pub(super) fn record_mana(engine: &MagicEngine, player: PlayerId, card: ObjectId
     )
     .iter()
     .filter(|permission| {
-        permission.row.permission.cards == PlayPermissionCards::ExiledWith
+        let cards = permission.row.permission.cards;
+        (cards == PlayPermissionCards::ExiledWith || marked::is_mark(cards))
             && accepts(
                 &engine.pack,
                 Some((engine.rules_query(), card)),
@@ -303,20 +309,42 @@ fn live(
             && (permission.window == PlayWindow::AnyTurn || own_turn)
     };
     let mut found = Vec::new();
-    // In exile a permission of another object names the cards of its record.
-    let named = if zone == PlayZone::Exile {
-        PlayPermissionCards::ExiledWith
-    } else {
-        PlayPermissionCards::ZoneCards
+    // In exile a permission of another object names the cards of its record,
+    // or the cards with a counter.
+    let mut of_permanents = |sources: &[ObjectId], names: &dyn Fn(PlayPermissionCards) -> bool| {
+        for &source in sources {
+            let Ok(current) = engine.current_characteristics_shared(source) else {
+                continue;
+            };
+            if current.controller != Some(player) {
+                continue;
+            }
+            for ability in current
+                .abilities
+                .iter()
+                .filter_map(|id| catalog.ability(*id))
+                .filter(|ability| functions_in(ability, AbilityZone::Battlefield))
+            {
+                for (_, row) in rows(pack, ability) {
+                    if names(row.permission.cards)
+                        && applies(row.permission, row.permission.cards)
+                        && marked::names_card(query, player, card, &row)
+                        && query
+                            .static_guard_holds(source, ability.programs.condition)
+                            .is_ok_and(|holds| holds)
+                    {
+                        found.push(Live {
+                            source,
+                            ability: Some(ability.id),
+                            row,
+                            substitutions: current.text_substitutions.clone(),
+                        });
+                    }
+                }
+            }
+        }
     };
-    let battlefield = if zone == PlayZone::Exile {
-        Arc::new(
-            record_holders(engine, player)
-                .get(&card)
-                .cloned()
-                .unwrap_or_default(),
-        )
-    } else {
+    let on_battlefield = || {
         payment_memo::permission_sources(engine, PermissionKind::Play, || {
             engine
                 .static_ability_source_candidates(|ability| {
@@ -330,35 +358,19 @@ fn live(
                 .sources
         })
     };
-    for &source in battlefield.iter() {
-        let Ok(current) = engine.current_characteristics_shared(source) else {
-            continue;
-        };
-        if current.controller != Some(player) {
-            continue;
+    if zone == PlayZone::Exile {
+        if let Some(holders) = record_holders(engine, player).get(&card) {
+            of_permanents(holders, &|cards| cards == PlayPermissionCards::ExiledWith);
         }
-        for ability in current
-            .abilities
-            .iter()
-            .filter_map(|id| catalog.ability(*id))
-            .filter(|ability| functions_in(ability, AbilityZone::Battlefield))
-        {
-            for (_, row) in rows(pack, ability) {
-                if applies(row.permission, named)
-                    && query
-                        .static_guard_holds(source, ability.programs.condition)
-                        .is_ok_and(|holds| holds)
-                {
-                    found.push(Live {
-                        source,
-                        ability: Some(ability.id),
-                        row,
-                        substitutions: current.text_substitutions.clone(),
-                    });
-                }
-            }
+        if marked::may_name(query, card) {
+            of_permanents(&on_battlefield(), &marked::is_mark);
         }
+    } else {
+        of_permanents(&on_battlefield(), &|cards| {
+            cards == PlayPermissionCards::ZoneCards
+        });
     }
+    let named = PlayPermissionCards::ZoneCards;
     // An emblem's permission functions in the command zone (rule 114.4).
     if zone != PlayZone::Exile {
         for (emblem, ability, row) in emblem_rows(engine, player) {
@@ -432,7 +444,7 @@ fn accepts(
     row: &StaticPlayPermission<'_>,
     substitutions: &[TextWordSubstitution],
 ) -> bool {
-    row.predicate.is_none_or(|predicate| {
+    marked::face_predicate(row).is_none_or(|predicate| {
         super::cost_spell_filter::face_matches(
             pack,
             card,
@@ -817,6 +829,9 @@ pub(crate) fn recipient_allows(
                 })
         })
 }
+
+#[path = "play_permission_marked.rs"]
+mod marked;
 
 #[cfg(test)]
 #[path = "play_permission_record_scale_tests.rs"]

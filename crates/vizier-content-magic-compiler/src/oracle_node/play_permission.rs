@@ -21,6 +21,9 @@ use vizier_rules::{
     PlayPermissionCards, PlayTerms, PlayWindow, PlayZone, Program,
 };
 
+#[path = "play_permission_marked.rs"]
+mod marked;
+
 use crate::oracle_node::bindings::Scope;
 use crate::oracle_node::context::{AbilityOrigin, Lowered, Lowering, NodeCapability, Refused};
 use crate::oracle_node::frame::NodeAbility;
@@ -257,6 +260,12 @@ fn permitted(
     for filter in selected.iter().chain([filter]).chain(cast_filter) {
         conjoin(&mut conjuncts, filter, zone);
     }
+    let (conjuncts, mark) = if let PlayPermissionCards::Marked(_) = permitted {
+        marked::split(conjuncts)
+            .ok_or_else(|| gap(lowering, rule, play_terms::card_set_gap(cards)))?
+    } else {
+        (conjuncts, None)
+    };
     if permitted == PlayPermissionCards::OwnCard && !conjuncts.is_empty() {
         return Err(refuse(
             lowering,
@@ -285,7 +294,12 @@ fn permitted(
         return Err(gap(lowering, rule, play_terms::FREE));
     }
     // Only a cast from exile under a record's permission reads a mana term.
-    if read.terms.mana != GrantMana::Normal && permitted != PlayPermissionCards::ExiledWith {
+    if read.terms.mana != GrantMana::Normal
+        && !matches!(
+            permitted,
+            PlayPermissionCards::ExiledWith | PlayPermissionCards::Marked(_)
+        )
+    {
         return Err(gap(lowering, rule, play_terms::MANA));
     }
     let mut terms = read.terms;
@@ -369,6 +383,10 @@ fn permitted(
         terms,
     };
     place(lowering, permission).map_err(|name| gap(lowering, rule, name))?;
+    let predicate = match mark {
+        Some(mark) => Some(marked::predicate(lowering, mark, predicate)?),
+        None => predicate,
+    };
     let program = play_permission_program(&[PlayPermissionSpec {
         permission,
         predicate,
@@ -539,6 +557,9 @@ fn cards_of(lowering: &Lowering, cards: &ir::ObjectSet) -> Result<Selected, &'st
             return Err("record of the cards that a cost or a replacement exiles");
         }
         return Ok((PlayZone::Exile, PlayPermissionCards::ExiledWith, filters));
+    }
+    if let Some((mark, filters)) = marked::zone(cards) {
+        return Ok((PlayZone::Exile, PlayPermissionCards::Marked(mark), filters));
     }
     if matches!(cards, ir::ObjectSet::One(ir::ObjectRef::Source)) {
         let zone = match lowering.zones.as_deref() {

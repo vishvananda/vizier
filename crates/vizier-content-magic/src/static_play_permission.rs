@@ -4,8 +4,9 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_rules::{
-    CONTINUATION_VERSION, IR_VERSION, ObjectPredicate, Operation, PlayFrequency, PlayPermission,
-    PlayPermissionCards, PlayTerms, PlayZone, Program, ProgramKind, Register, ValueType,
+    CONTINUATION_VERSION, CounterKind, IR_VERSION, IntegerComparison, ObjectPredicate, Operation,
+    PlayFrequency, PlayPermission, PlayPermissionCards, PlayTerms, PlayZone, Program, ProgramKind,
+    Register, ValueType,
 };
 
 use crate::{SpellFilterWords, spell_cost_predicate_is_supported};
@@ -124,6 +125,51 @@ pub fn contributed_play_permissions(program: &Program) -> Option<Vec<StaticPlayP
     decode_rows(body).filter(|rows| lasts_without_a_source(rows))
 }
 
+/// The counter kind of a permission for marked cards, and the rest of its
+/// predicate, which reads the card's face. `None` for another predicate.
+#[must_use]
+pub fn marked_play_predicate(
+    predicate: &ObjectPredicate,
+) -> Option<(CounterKind, Option<&ObjectPredicate>)> {
+    let (mark, face) = if let ObjectPredicate::All(members) = predicate {
+        let [mark, face] = members.as_slice() else {
+            return None;
+        };
+        (mark, Some(face))
+    } else {
+        (predicate, None)
+    };
+    let ObjectPredicate::CounterCount {
+        kind: Some(kind),
+        comparison: IntegerComparison::GreaterThan,
+        value: 0,
+    } = mark
+    else {
+        return None;
+    };
+    face.is_none_or(spell_cost_predicate_is_supported)
+        .then_some((*kind, face))
+}
+
+/// Whether a permission for these cards can read this predicate.
+fn predicate_fits(
+    cards: PlayPermissionCards,
+    predicate: Option<&ObjectPredicate>,
+    no_words: bool,
+) -> bool {
+    let face = match cards {
+        PlayPermissionCards::Marked(_) => match predicate.and_then(marked_play_predicate) {
+            Some((_, face)) => face,
+            None => return false,
+        },
+        PlayPermissionCards::OwnCard
+        | PlayPermissionCards::ZoneCards
+        | PlayPermissionCards::Granted
+        | PlayPermissionCards::ExiledWith => predicate,
+    };
+    face.map_or(no_words, spell_cost_predicate_is_supported)
+}
+
 fn decode_rows(body: &[Operation]) -> Option<Vec<StaticPlayPermission<'_>>> {
     let mut permissions = Vec::new();
     let mut first_word = 0;
@@ -145,9 +191,7 @@ fn decode_rows(body: &[Operation]) -> Option<Vec<StaticPlayPermission<'_>>> {
                 })
                 || !permission.is_supported()
                 || matches!(permission.cards, PlayPermissionCards::Granted)
-                || !predicate
-                    .as_ref()
-                    .map_or(words.is_empty(), spell_cost_predicate_is_supported)
+                || !predicate_fits(permission.cards, predicate.as_ref(), words.is_empty())
             {
                 return None;
             }

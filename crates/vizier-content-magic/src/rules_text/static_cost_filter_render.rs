@@ -72,7 +72,7 @@ pub(super) fn play_permissions(
     permissions: &[crate::StaticPlayPermission<'_>],
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
     use vizier_rules::{
-        EntryTerm, PlayActions, PlayFrequency, PlayPermissionCards, PlayWindow, PlayZone,
+        EntryTerm, ExileMark, PlayActions, PlayFrequency, PlayPermissionCards, PlayWindow, PlayZone,
     };
     let mut sentences = Vec::with_capacity(permissions.len());
     for row in permissions {
@@ -106,8 +106,16 @@ pub(super) fn play_permissions(
             PlayPermissionCards::Granted => {
                 return Err(RulesTextErrorKind::InvalidProgramShape("play permission"));
             }
-            PlayPermissionCards::ZoneCards | PlayPermissionCards::ExiledWith => {
-                let named = match row.predicate {
+            PlayPermissionCards::ZoneCards
+            | PlayPermissionCards::ExiledWith
+            | PlayPermissionCards::Marked(_) => {
+                let marked = row.predicate.and_then(crate::marked_play_predicate);
+                let face = if let PlayPermissionCards::Marked(_) = permission.cards {
+                    marked.and_then(|(_, face)| face)
+                } else {
+                    row.predicate
+                };
+                let named = match face {
                     Some(predicate) => {
                         let words = row.words.iter().collect::<Vec<_>>();
                         format!("{action} that {}", clause(predicate, &words, false)?)
@@ -116,6 +124,15 @@ pub(super) fn play_permissions(
                 };
                 if permission.cards == PlayPermissionCards::ExiledWith {
                     format!("{named}, from among the cards exiled with this,")
+                } else if let PlayPermissionCards::Marked(mark) = permission.cards
+                    && let Some((kind, _)) = marked
+                {
+                    let owner = match mark {
+                        ExileMark::Owned => "you own",
+                        ExileMark::NotOwned => "you don't own",
+                    };
+                    let counter = kind.source_phrase();
+                    format!("{named}, from among the cards {owner} with a {counter} on them,")
                 } else {
                     named
                 }
