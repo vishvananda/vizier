@@ -7,7 +7,10 @@
 
 use std::collections::BTreeSet;
 
-use super::{ChoiceBranch, ChoicePosition, holds, read_only, within, written_captures};
+use super::{
+    ChoiceBranch, ChoicePosition, arrival_captures, holds, read_only, restarts, within,
+    written_captures,
+};
 use crate::register_flow::blocks;
 use crate::{
     ActionKind, DIE_RESULT_CAPTURE, DISCARDED_CARDS_CAPTURE, DISCARDED_COUNT_CAPTURE,
@@ -144,11 +147,13 @@ pub(super) fn written(operations: &[Operation], tags: &mut BTreeSet<u16>) {
     }
 }
 
-/// The captures that every visit of the loop writes for itself.
+/// The captures that every visit of the loop, or every pass of a repeated
+/// process, writes for itself.
 #[must_use]
 pub fn visit_captures(program: &crate::Program, position: &ChoicePosition) -> BTreeSet<u16> {
     let mut tags = BTreeSet::new();
     if !position.in_loop() {
+        pass_arrivals(program, position, &mut tags);
         return tags;
     }
     let mut operations = program.operations.as_slice();
@@ -177,6 +182,25 @@ pub fn visit_captures(program: &crate::Program, position: &ChoicePosition) -> BT
         };
     }
     tags
+}
+
+/// The arrivals of the moves that a pass of a repeated process makes after
+/// the choice. A pause holds those of the pass before, which the pass writes
+/// again before it reads them (rule 608.2c).
+fn pass_arrivals(program: &crate::Program, position: &ChoicePosition, tags: &mut BTreeSet<u16>) {
+    if !position.branches.is_empty()
+        || !program
+            .operations
+            .iter()
+            .any(|operation| restarts(operation))
+    {
+        return;
+    }
+    let mut arrivals = Vec::new();
+    for operation in program.operations.iter().skip(position.at) {
+        arrival_captures(operation, &program.captures, &mut arrivals);
+    }
+    tags.extend(arrivals);
 }
 
 /// Whether no instruction after the loop reads a capture that the visits
