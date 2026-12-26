@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.sets53.jace_reawakened_draws_and_discards";
+case = "The first ability draws a card and then discards one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["606.3", "121.1", "701.9a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "cbd483b5-5554-43ed-a729-535d01b0d5d3" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+}
+
+actions {
+  A activate $jace ability printed 2;
+  A choose for $jace choice 0 = $bear;
+}
