@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.sets53.leitmotif_composer_makes_no_copy_for_a_spell_of_mana_value_four";
+case = "A sorcery of mana value four makes no token copy of Leitmotif Composer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Leitmotif Composer", "boundary:recipient-root-order"];
+covers = ["603.2", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, red: 3, colorless: 6 };
+  mana B = {};
+  card oracle "61816f98-9d1a-4b16-9194-cb7249880710" as $lc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; }
+  card oracle "a3d287ec-1a39-4f91-acf1-7c1d2c00ed89" as $draws { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $draws;
+}
