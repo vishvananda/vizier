@@ -33,3 +33,15 @@ fn another_spell_of_an_own_cast_is_another_than_the_source() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn a_condition_reads_the_defending_player_of_the_event_object() {
+    assert_eq!(
+        refusals(
+            "Creature — Ogre",
+            "Whenever a creature an opponent controls attacks, if you're the defending player, \
+             create a 3/3 red Ogre creature token unless that creature's controller pays {3}.",
+        ),
+        Vec::<String>::new()
+    );
+}
