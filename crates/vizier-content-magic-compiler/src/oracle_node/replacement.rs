@@ -60,6 +60,7 @@ mod entry_program;
 mod entry_result;
 mod entry_selection;
 mod escape;
+pub(super) use escape::as_it_escapes;
 mod event_body;
 mod gaps;
 mod kicked_entry;

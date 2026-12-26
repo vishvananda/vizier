@@ -450,3 +450,15 @@ fn a_granted_trigger_on_the_third_draw_is_read() {
     )
     .unwrap();
 }
+
+/// Counters and a reflexive trigger of an escaped entry.
+#[test]
+fn an_escape_with_a_reflexive_trigger_is_read() {
+    compiles(
+        "Creature — Gorgon",
+        "Escape—{5}{B}, Exile three other cards from your graveyard.\n\
+         This creature escapes with two +1/+1 counters on it. When it enters this way, \
+         each opponent sacrifices a non-Gorgon creature of their choice.",
+    )
+    .unwrap();
+}

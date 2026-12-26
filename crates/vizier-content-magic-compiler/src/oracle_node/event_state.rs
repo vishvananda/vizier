@@ -306,7 +306,7 @@ pub(super) fn counter_threshold(
 }
 
 /// The counter that the grammar names by its vocabulary word.
-fn counter_operand(kind: &ir::Operand) -> Option<OracleCounter> {
+pub(in super::super) fn counter_operand(kind: &ir::Operand) -> Option<OracleCounter> {
     if let ir::Operand::Vocabulary { family, form } = kind
         && family == "CounterType"
     {

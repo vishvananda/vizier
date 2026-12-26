@@ -17,6 +17,14 @@ use super::replacement::NodeReplacement;
 const TYPE: &str = "Ability";
 
 pub(super) fn lower(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeAbility> {
+    if let ir::Ability::AsEvent {
+        object: ir::ObjectRef::Source,
+        event: ir::AsEvent::Escapes,
+        actions,
+    } = ability
+    {
+        return super::replacement::as_it_escapes(lowering, ability, actions);
+    }
     let ir::Ability::AsEvent {
         object: ir::ObjectRef::Source,
         event: ir::AsEvent::TurnsFaceUp,
