@@ -884,3 +884,12 @@ fn a_target_count_scales_the_announced_x() {
          up to twice X target cards from graveyards.",
     );
 }
+
+#[test]
+fn a_target_count_reads_the_mutations_of_the_source() {
+    accepts(
+        "Creature — Elemental",
+        "Whenever this creature mutates, tap up to X target creatures, where X is the number of \
+         times this creature has mutated.",
+    );
+}

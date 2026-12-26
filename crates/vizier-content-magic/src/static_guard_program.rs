@@ -425,6 +425,8 @@ const fn settled_query(kind: QueryKind) -> bool {
             | QueryKind::ObjectOwner
             | QueryKind::ObjectReferenceCounterCount
             | QueryKind::ObjectSetSize
+            // Mutations are a record of the permanent (rule 702.140).
+            | QueryKind::ObjectTimesMutated
             | QueryKind::SpellAnnouncedX
             | QueryKind::OpponentCount
             | QueryKind::OpponentsDamageThisTurn
