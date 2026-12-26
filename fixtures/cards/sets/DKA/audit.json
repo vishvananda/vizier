@@ -396,7 +396,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::grantkeyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:player protection of this form]",
+          "ability_clause": "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:choice that no single entry choice of the face makes]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1407,6 +1407,34 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:choice that no single entry choice of the face makes]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Faith's Shield",
+          "oracle_id": "dd3cc9e5-b99a-429c-baeb-663a7af70081"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Faith's Shield",
+          "oracle_id": "dd3cc9e5-b99a-429c-baeb-663a7af70081"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shares at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
         "ability:activated"
@@ -1433,7 +1461,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:earlier objects that nothing keeps]",
       "semantic_fragments": [
@@ -1461,7 +1489,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:library move sequence across steps]",
       "semantic_fragments": [
@@ -1489,7 +1517,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of an event card with this body]",
       "semantic_fragments": [
@@ -1520,7 +1548,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation [engine:damage from sources that can have left the battlefield]",
       "semantic_fragments": [
@@ -1549,34 +1577,6 @@
         {
           "name": "Alpha Brawl",
           "oracle_id": "cfc023e0-9e9d-48ac-bfb5-74bfd5977dee"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::grantkeyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:player protection of this form]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Faith's Shield",
-          "oracle_id": "dd3cc9e5-b99a-429c-baeb-663a7af70081"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Faith's Shield",
-          "oracle_id": "dd3cc9e5-b99a-429c-baeb-663a7af70081"
         }
       ]
     },
@@ -1694,12 +1694,12 @@
       ],
       "ability_clauses": [
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
+        "objectfilter::chosen at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:choice that no single entry choice of the face makes]",
         "objectfilter::shares at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
         "objectset::earlier at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.inset [engine:earlier objects that nothing keeps]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:library move sequence across steps]",
         "operation::search at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:optional triggered search for this quality]",
-        "playerrule::grantkeyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:player protection of this form]",
         "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]"
       ],
       "likely_primitives": [],

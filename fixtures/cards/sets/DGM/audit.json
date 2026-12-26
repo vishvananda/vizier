@@ -760,15 +760,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::exactly at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:action on move arrivals that no receipt holds]",
           "semantic_fragments": [
             "ability:activated"
@@ -1448,6 +1439,34 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:action on move arrivals that no receipt holds]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Possibility Storm",
+          "oracle_id": "8586169f-cb8c-4424-ba64-a7c1cc00680e"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Possibility Storm",
+          "oracle_id": "8586169f-cb8c-4424-ba64-a7c1cc00680e"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:random target choice]",
       "semantic_fragments": [
         "ability:activated",
@@ -1476,7 +1495,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::replaceword at abilities[{number}].ability.body.instructions[{number}].options[{number}].option.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
       "semantic_fragments": [
@@ -1494,29 +1513,6 @@
         {
           "name": "Trait Doctoring",
           "oracle_id": "3b5b926b-ee8f-4c7a-8737-1de7d18ca60d"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "count::exactly at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Possibility Storm",
-          "oracle_id": "8586169f-cb8c-4424-ba64-a7c1cc00680e"
         }
       ],
       "unlocked_cards": []
@@ -1619,29 +1615,6 @@
     {
       "rank": 13,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::transitionwhere at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:action on move arrivals that no receipt holds]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Possibility Storm",
-          "oracle_id": "8586169f-cb8c-4424-ba64-a7c1cc00680e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].options[{number}].option.instructions[{number}].operation [engine:ordered choice of two words]",
       "semantic_fragments": [
         "ability:activated",
@@ -1666,7 +1639,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -1689,7 +1662,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -1723,7 +1696,6 @@
       ],
       "ability_clauses": [
         "change::replaceword at abilities[{number}].ability.body.instructions[{number}].options[{number}].option.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
-        "count::exactly at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
         "eventspec::attackunblocked at abilities[{number}].event [engine:unblocked observer that tests the defender or a group]",
         "expr::countcoinoutcomes at abilities[{number}].body.instructions[{number}].operation [engine:computed number of extra turns]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
@@ -1737,7 +1709,7 @@
       "provisional_route": "B",
       "blocked_count": 7,
       "complete_unlock_count": 6,
-      "score": 6710,
+      "score": 6709,
       "blocked_cards": [
         {
           "name": "Legion's Initiative",

@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 234,
-    "unsupported": 20
+    "parsed": 235,
+    "unsupported": 19
   },
   "cards": [
     {
@@ -1946,19 +1946,9 @@
     {
       "name": "True-Name Nemesis",
       "oracle_id": "112322ad-8f66-4cd4-98a1-f425d61a69ce",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "protection::players at abilities[{number}].changes[{number}].grantkeyword.protection [engine:protection from a player]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Trumpet Blast",
@@ -2397,34 +2387,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "protection::players at abilities[{number}].changes[{number}].grantkeyword.protection [engine:protection from a player]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "True-Name Nemesis",
-          "oracle_id": "112322ad-8f66-4cd4-98a1-f425d61a69ce"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "True-Name Nemesis",
-          "oracle_id": "112322ad-8f66-4cd4-98a1-f425d61a69ce"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of losing the game]",
       "semantic_fragments": [
         "ability:activated"
@@ -2451,7 +2413,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::attackdrags at abilities[{number}].changes[{number}].rule [engine:attack requirement that another attacker creates]",
       "semantic_fragments": [
@@ -2482,7 +2444,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -2524,7 +2486,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].players.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -2562,7 +2524,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.players.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -2592,7 +2554,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
       "semantic_fragments": [
@@ -2619,7 +2581,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.amount [engine:history total inside a player loop]",
       "semantic_fragments": [
@@ -2642,7 +2604,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:discard of the hands of a selected set of players]",
       "semantic_fragments": [
@@ -2670,7 +2632,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::wasattachedto at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:attachments that a departed object had]",
       "semantic_fragments": [
@@ -2693,7 +2655,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::grantingobject at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.second [engine:object that granted the ability]",
       "semantic_fragments": [
@@ -2716,7 +2678,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].body.instructions[{number}].operation.players.matching.left.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2739,7 +2701,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attacheach at abilities[{number}].body.instructions[{number}].operation.action [engine:choice of the attachment host]",
       "semantic_fragments": [
@@ -2762,7 +2724,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:an offer to a selected set of players]",
       "semantic_fragments": [
@@ -2785,7 +2747,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -2808,7 +2770,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2831,7 +2793,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::chosenpowertoughness at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:chosen power and toughness]",
       "semantic_fragments": [
@@ -2854,7 +2816,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosepowertoughness at abilities[{number}].body.instructions[{number}].operation [engine:no choice among printed pairs of power and toughness]",
       "semantic_fragments": [
@@ -2902,14 +2864,13 @@
         "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:an offer to a selected set of players]",
         "playerset::matching at abilities[{number}].body.instructions[{number}] [engine:choice by these players of a loop]",
         "playerset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
-        "protection::players at abilities[{number}].changes[{number}].grantkeyword.protection [engine:protection from a player]",
         "replacementevent::player at abilities[{number}].body.instructions[{number}].operation.event [engine:no replacement of losing the game]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
-      "complete_unlock_count": 10,
-      "score": 11417,
+      "blocked_count": 13,
+      "complete_unlock_count": 9,
+      "score": 10316,
       "blocked_cards": [
         {
           "name": "Arcane Artisan",
@@ -2967,11 +2928,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "True-Name Nemesis",
-          "oracle_id": "112322ad-8f66-4cd4-98a1-f425d61a69ce",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Virtus's Maneuver",
           "oracle_id": "1c2d6b55-653a-41fd-8a5e-6463a992640b",
           "remaining_blocker_count": 2
@@ -3018,10 +2974,6 @@
         {
           "name": "Stunning Reversal",
           "oracle_id": "3db00947-d568-45d7-82cd-b54b4fcb1312"
-        },
-        {
-          "name": "True-Name Nemesis",
-          "oracle_id": "112322ad-8f66-4cd4-98a1-f425d61a69ce"
         }
       ]
     },

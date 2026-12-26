@@ -207,6 +207,13 @@
       "ruleset_hash": "96126d11cd248df1409f2d941db12cedbeed2954a4b254da051dc32bf3a92625"
     },
     {
+      "oracle_id": "1d09ebb7-c4c9-4bb7-b6bf-3c8330b954e8",
+      "structured_import_hash": "e812de6336e4dca3d3cb685fa02ed5d65c8703c646168037634ea130a24a0c4b",
+      "catalog_hash": "425e55bdbfb709cb1c2b3efb54f0a1ffc2ddb365c51638c0a1e8e05be5e9eb24",
+      "semantic_catalog_hash": "aa1f8545cd756f658b2df28cf063d2dc3256b6dad47f8e4533084be27cc1093d",
+      "ruleset_hash": "3b8befe9c87588f8013da17105ca1645e9258d05ee5f4429cf9aa6e9a35fbcdf"
+    },
+    {
       "oracle_id": "1e3c1920-7bf5-44f9-b1ff-b17d6420e69b",
       "structured_import_hash": "f73494244e8ed1cefc66f20d53d6b014b2f407394d1e1fd37a3ad0ddeef2b57a",
       "catalog_hash": "c8484f22e4791b4bceaed1720d739384727018dc286e242fda04a8fe16e5b939",
@@ -317,6 +324,13 @@
       "catalog_hash": "c262979307c1f13b0664fa0da6f515756c1f3c0f35585cb5aa29bc77657a2893",
       "semantic_catalog_hash": "74daa5d08b31c4be85a6443069d729f79af5f459b7308848c48293b439f18c04",
       "ruleset_hash": "b1f2434b81e233f855497428b8a9bbc5379b4c81dd01b4ed8b4af2fe09f072a8"
+    },
+    {
+      "oracle_id": "32c84176-cf11-4010-b1cc-ed570a8c3e54",
+      "structured_import_hash": "ad5468a29a2bf19dae38cf1c1fc7b93770e0c21dd263322e6c5f11eee4293ec9",
+      "catalog_hash": "eca4b625b98e3730a6dda71267552708b978c6b3e2d652a60c1336579c087649",
+      "semantic_catalog_hash": "372c72268557c75077fe05f0678b82bf1f70f466261524fba312c2a098decbbc",
+      "ruleset_hash": "ed33cfff2b8575cf7cbb356b33bc3a8388191428ad19c5a9d20826cbd6d8ac80"
     },
     {
       "oracle_id": "33b9b3bd-33ca-46f3-b8bb-a978bc3d1085",
@@ -653,6 +667,13 @@
       "catalog_hash": "46245899f935e70b44b5c86b1a85e4a3cc8d685e94ff13cef1840209f905f801",
       "semantic_catalog_hash": "0b46e2a7672e28ddf1632521e1ca10028c8042659a5d8ef076bd4ec641b3ef62",
       "ruleset_hash": "7766c1e7b19df0f3ea9a793b5a95b0904c4df38bd44a06e7e9d490aec1243786"
+    },
+    {
+      "oracle_id": "649e7237-b38b-43e9-83f4-763751fb1bea",
+      "structured_import_hash": "cee2d1c66c8f5969d17f028d63f707bb344e0be6e82f0e760d167fecd4c6b01a",
+      "catalog_hash": "4a9c759e41f3eff9db1eed1e99d20792abb359417158f62a2beb35e582a4fae9",
+      "semantic_catalog_hash": "c1e0789e75412c86db7b6f9c966a33099ec9818d82f1f16eb1fcb12e5b0001a1",
+      "ruleset_hash": "9713ac59dc12c1d98a590a95b22ec44c37d21fe4daa902357cebcebf12b8ea80"
     },
     {
       "oracle_id": "64b4e91f-83a4-4b3f-87d4-8c48907e628d",
@@ -1411,6 +1432,13 @@
       "ruleset_hash": "c3623b70302b55cd5fe392b1f778ff0571b099ea45bcbfc56e2e4539d0843e53"
     },
     {
+      "oracle_id": "e190f086-ebee-447f-907f-7b37ec8824ac",
+      "structured_import_hash": "56219ae08dcf941c954f36ae9282874b1f3709a0d502a1459a94a8c412aedf94",
+      "catalog_hash": "745953e949453054b71b8762941d0c4faa7d838fc220ca1c8c2234f618af418f",
+      "semantic_catalog_hash": "170c8e2736424e90a26aa993ba22783ec183dcc18d9ed0e870cc2b22b2585fd4",
+      "ruleset_hash": "48fad3600f47beda6ce21230af34959875e6d36f201349521f31ed7181a13301"
+    },
+    {
       "oracle_id": "e1a5c389-6a56-4da7-b7c4-e26fdec224e5",
       "structured_import_hash": "10fe29323e83c32049d364338fc018f4ae8a00c6f6e5483f34a71b8d39e7b317",
       "catalog_hash": "99c67eeee1b0f2e6f28d2500ee0569e4d31f2200455a041ca36e996d0b21df17",
@@ -2036,6 +2064,27 @@
           "start": 79,
           "end": 140,
           "text": "Escape—{2}{U}, Exile three other cards from your graveyard."
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "649e7237-b38b-43e9-83f4-763751fb1bea",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 3,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.escape.mana-exile",
+        "carrier_hash": "4a9c759e41f3eff9db1eed1e99d20792abb359417158f62a2beb35e582a4fae9",
+        "location": "cost.escape",
+        "span": {
+          "start": 296,
+          "end": 358,
+          "text": "Escape—{4}{B}{G}, Exile six other cards from your graveyard."
         }
       },
       {

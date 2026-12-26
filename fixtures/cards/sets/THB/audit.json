@@ -41,7 +41,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerref::performer at abilities[{number}].body.instructions[{number}].decider [engine:record of the player who performed a choice]",
+          "ability_clause": "playerref::performer at abilities[{number}].body.instructions[{number}].body.actor [engine:record of the player who performed a choice]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2619,7 +2619,7 @@
     {
       "rank": 13,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].decider [engine:record of the player who performed a choice]",
+      "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].body.actor [engine:record of the player who performed a choice]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3140,7 +3140,7 @@
         "objectset::transition at abilities[{number}].body.instructions[{number}].objects [engine:move arrivals of an instruction that states no receipt]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "operation::paycost at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
-        "playerref::performer at abilities[{number}].body.instructions[{number}].decider [engine:record of the player who performed a choice]",
+        "playerref::performer at abilities[{number}].body.instructions[{number}].body.actor [engine:record of the player who performed a choice]",
         "playerrule::devotionbonus at abilities[{number}].changes[{number}] [engine:no larger devotion]",
         "program at abilities[{number}] [engine:another bound operand beside the captured card of an event]",
         "subtypeedit::add at abilities[{number}].body.instructions[{number}].operation.destination.changes[{number}].subtypes [engine:subtype that the characteristics cannot hold]",

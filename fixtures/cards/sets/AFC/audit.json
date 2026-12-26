@@ -8,8 +8,8 @@
   },
   "card_count": 275,
   "status_counts": {
-    "parsed": 243,
-    "unsupported": 32
+    "parsed": 249,
+    "unsupported": 26
   },
   "cards": [
     {
@@ -57,37 +57,9 @@
     {
       "name": "Arcane Endeavor",
       "oracle_id": "901ee0e3-1011-40e1-815a-09246112e8dc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::dieresultat at abilities[{number}].body.instructions[{number}].body.cards.allof[{number}].test.value [engine:result of a die roll]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.amount [engine:result of a die roll]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:order of two die results]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Arcane Sanctum",
@@ -932,37 +904,9 @@
     {
       "name": "Grave Endeavor",
       "oracle_id": "917dc5a0-071d-4658-ab58-29ac841260f7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.amount [engine:result of a die roll]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.destination [engine:result of a die roll]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:order of two die results]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Greater Good",
@@ -1420,28 +1364,9 @@
     {
       "name": "Neverwinter Hydra",
       "oracle_id": "e71e7a68-d96e-4ebb-8d4f-9c45ff8b8b66",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::dice at abilities[{number}].body.instructions[{number}].operation.amount [engine:this count of the results of a roll]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Nihiloor",
@@ -1777,37 +1702,9 @@
     {
       "name": "Reckless Endeavor",
       "oracle_id": "928bf0d9-89be-462d-aeb7-74a65e95535c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.amount [engine:result of a die roll]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:result of a die roll]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:order of two die results]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Return of the Wildspeaker",
@@ -2286,37 +2183,9 @@
     {
       "name": "Valiant Endeavor",
       "oracle_id": "4ba1f2c5-6456-4809-a563-fd5bd311869a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:result of a die roll]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:result of a die roll]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:order of two die results]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Valorous Stance",
@@ -2422,37 +2291,9 @@
     {
       "name": "Wild Endeavor",
       "oracle_id": "2c4ee0df-e720-475b-aa04-e6394f3d708f",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation [engine:result of a die roll]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:result of a die roll]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:order of two die results]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Wild Growth",
@@ -3062,107 +2903,6 @@
     {
       "rank": 20,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:order of two die results]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 495,
-      "blocked_cards": [
-        {
-          "name": "Arcane Endeavor",
-          "oracle_id": "901ee0e3-1011-40e1-815a-09246112e8dc"
-        },
-        {
-          "name": "Grave Endeavor",
-          "oracle_id": "917dc5a0-071d-4658-ab58-29ac841260f7"
-        },
-        {
-          "name": "Reckless Endeavor",
-          "oracle_id": "928bf0d9-89be-462d-aeb7-74a65e95535c"
-        },
-        {
-          "name": "Valiant Endeavor",
-          "oracle_id": "4ba1f2c5-6456-4809-a563-fd5bd311869a"
-        },
-        {
-          "name": "Wild Endeavor",
-          "oracle_id": "2c4ee0df-e720-475b-aa04-e6394f3d708f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.amount [engine:result of a die roll]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 295,
-      "blocked_cards": [
-        {
-          "name": "Arcane Endeavor",
-          "oracle_id": "901ee0e3-1011-40e1-815a-09246112e8dc"
-        },
-        {
-          "name": "Grave Endeavor",
-          "oracle_id": "917dc5a0-071d-4658-ab58-29ac841260f7"
-        },
-        {
-          "name": "Reckless Endeavor",
-          "oracle_id": "928bf0d9-89be-462d-aeb7-74a65e95535c"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 22,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:result of a die roll]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 295,
-      "blocked_cards": [
-        {
-          "name": "Reckless Endeavor",
-          "oracle_id": "928bf0d9-89be-462d-aeb7-74a65e95535c"
-        },
-        {
-          "name": "Valiant Endeavor",
-          "oracle_id": "4ba1f2c5-6456-4809-a563-fd5bd311869a"
-        },
-        {
-          "name": "Wild Endeavor",
-          "oracle_id": "2c4ee0df-e720-475b-aa04-e6394f3d708f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "change::playerrule at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:control of blocks only by you until end of combat]",
       "semantic_fragments": [
         "ability:activated",
@@ -3188,7 +2928,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerstate at abilities[{number}].body.instructions[{number}].condition.left.countplayers.intersection[{number}].matching [engine:no comparison of die rolls]",
       "semantic_fragments": [
@@ -3211,7 +2951,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::playeraction at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that a player performs]",
       "semantic_fragments": [
@@ -3234,7 +2974,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::attack at abilities[{number}].event [engine:one trigger for each attacker beside this declaration test]",
       "semantic_fragments": [
@@ -3257,7 +2997,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::dice at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:this count of the results of a roll]",
       "semantic_fragments": [
@@ -3280,30 +3020,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::dice at abilities[{number}].body.instructions[{number}].operation.amount [engine:this count of the results of a roll]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Neverwinter Hydra",
-          "oracle_id": "e71e7a68-d96e-4ebb-8d4f-9c45ff8b8b66"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 29,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::dieresult at abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:die result of a roll of another program]",
       "semantic_fragments": [
@@ -3326,99 +3043,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::dieresultat at abilities[{number}].body.instructions[{number}].body.cards.allof[{number}].test.value [engine:result of a die roll]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Arcane Endeavor",
-          "oracle_id": "901ee0e3-1011-40e1-815a-09246112e8dc"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation [engine:result of a die roll]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Wild Endeavor",
-          "oracle_id": "2c4ee0df-e720-475b-aa04-e6394f3d708f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.destination [engine:result of a die roll]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Grave Endeavor",
-          "oracle_id": "917dc5a0-071d-4658-ab58-29ac841260f7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:result of a die roll]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Valiant Endeavor",
-          "oracle_id": "4ba1f2c5-6456-4809-a563-fd5bd311869a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 34,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
@@ -3444,7 +3069,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:no record of a moved card as it was before the move]",
       "semantic_fragments": [
@@ -3467,7 +3092,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of a moved card as it was before the move]",
       "semantic_fragments": [
@@ -3490,7 +3115,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
       "semantic_fragments": [
@@ -3513,7 +3138,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.ownerof [engine:the object of this event in this frame]",
       "semantic_fragments": [
@@ -3536,7 +3161,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:read of a linked exiled card]",
       "semantic_fragments": [
@@ -3564,7 +3189,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3590,7 +3215,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -3618,7 +3243,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
       "semantic_fragments": [
@@ -3641,7 +3266,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
@@ -3664,7 +3289,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:several dice with ignored results]",
       "semantic_fragments": [
@@ -3687,7 +3312,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::notedfor at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.announcement.targets[{number}].filter.allof[{number}].controlledby [engine:memory of a player that an earlier part named]",
       "semantic_fragments": [
@@ -3713,7 +3338,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]",
       "semantic_fragments": [
@@ -3734,29 +3359,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 47,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Neverwinter Hydra",
-          "oracle_id": "e71e7a68-d96e-4ebb-8d4f-9c45ff8b8b66"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -3772,19 +3374,11 @@
         "eventspec::attack at abilities[{number}].event [engine:one trigger for each attacker beside this declaration test]",
         "expr::aggregate at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of a computed amount]",
         "expr::dice at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:this count of the results of a roll]",
-        "expr::dice at abilities[{number}].body.instructions[{number}].operation.amount [engine:this count of the results of a roll]",
         "expr::dieresult at abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:die result of a roll of another program]",
-        "expr::dieresultat at abilities[{number}].body.instructions[{number}].body.cards.allof[{number}].test.value [engine:result of a die roll]",
-        "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation [engine:result of a die roll]",
-        "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.amount [engine:result of a die roll]",
-        "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.destination [engine:result of a die roll]",
-        "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].test.value [engine:result of a die roll]",
-        "expr::dieresultat at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount [engine:result of a die roll]",
         "expr::earlier at abilities[{number}].body.instructions[{number}].operation.cost [engine:measure of the cards of an earlier move without an arrival record]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:no record of a moved card as it was before the move]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].condition.left [engine:no record of a moved card as it was before the move]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.amount [engine:new object of a move where this instruction reads it]",
-        "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:one batch of this action over several players]",
         "objectfilter::allof at abilities[{number}].ability.event.events[{number}].zonechange.objects [engine:last known block]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
@@ -3794,7 +3388,6 @@
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.cards.allof[{number}].inset [engine:move arrivals of an instruction that states no receipt]",
         "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
-        "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:order of two die results]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:several dice with ignored results]",
         "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
         "operation::paycost at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:parts of one payment that can use up each other]",
@@ -3805,15 +3398,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 26,
-      "complete_unlock_count": 24,
-      "score": 26636,
+      "blocked_count": 20,
+      "complete_unlock_count": 18,
+      "score": 20027,
       "blocked_cards": [
-        {
-          "name": "Arcane Endeavor",
-          "oracle_id": "901ee0e3-1011-40e1-815a-09246112e8dc",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Berserker's Frenzy",
           "oracle_id": "5cd51d39-aebc-4367-9157-da70b8d9b1a3",
@@ -3860,11 +3448,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Grave Endeavor",
-          "oracle_id": "917dc5a0-071d-4658-ab58-29ac841260f7",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Indomitable Might",
           "oracle_id": "069c3c87-81a8-4d2a-ad2f-8d3243d0e3db",
           "remaining_blocker_count": 0
@@ -3877,11 +3460,6 @@
         {
           "name": "Lorcan, Warlock Collector",
           "oracle_id": "6c87c261-00a8-46f2-92c8-42009a0a2faf",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Neverwinter Hydra",
-          "oracle_id": "e71e7a68-d96e-4ebb-8d4f-9c45ff8b8b66",
           "remaining_blocker_count": 0
         },
         {
@@ -3905,11 +3483,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Reckless Endeavor",
-          "oracle_id": "928bf0d9-89be-462d-aeb7-74a65e95535c",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Rod of Absorption",
           "oracle_id": "d32345c1-ed20-4bfc-a5fa-6ac7b99542ec",
           "remaining_blocker_count": 0
@@ -3920,18 +3493,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Valiant Endeavor",
-          "oracle_id": "4ba1f2c5-6456-4809-a563-fd5bd311869a",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Vanish into Memory",
           "oracle_id": "d3beb624-f589-4ed5-97a0-11ad61481250",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wild Endeavor",
-          "oracle_id": "2c4ee0df-e720-475b-aa04-e6394f3d708f",
           "remaining_blocker_count": 0
         },
         {
@@ -3941,10 +3504,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Arcane Endeavor",
-          "oracle_id": "901ee0e3-1011-40e1-815a-09246112e8dc"
-        },
         {
           "name": "Chaos Dragon",
           "oracle_id": "a04f46b4-b0b0-4aef-907f-1df1a2e261de"
@@ -3978,10 +3537,6 @@
           "oracle_id": "30c0df75-9822-4016-a52b-d2e69dd58124"
         },
         {
-          "name": "Grave Endeavor",
-          "oracle_id": "917dc5a0-071d-4658-ab58-29ac841260f7"
-        },
-        {
           "name": "Indomitable Might",
           "oracle_id": "069c3c87-81a8-4d2a-ad2f-8d3243d0e3db"
         },
@@ -3992,10 +3547,6 @@
         {
           "name": "Lorcan, Warlock Collector",
           "oracle_id": "6c87c261-00a8-46f2-92c8-42009a0a2faf"
-        },
-        {
-          "name": "Neverwinter Hydra",
-          "oracle_id": "e71e7a68-d96e-4ebb-8d4f-9c45ff8b8b66"
         },
         {
           "name": "Path of Ancestry",
@@ -4010,10 +3561,6 @@
           "oracle_id": "5e62b51d-faec-4aa0-9504-cf2c282d08ea"
         },
         {
-          "name": "Reckless Endeavor",
-          "oracle_id": "928bf0d9-89be-462d-aeb7-74a65e95535c"
-        },
-        {
           "name": "Rod of Absorption",
           "oracle_id": "d32345c1-ed20-4bfc-a5fa-6ac7b99542ec"
         },
@@ -4022,16 +3569,8 @@
           "oracle_id": "0e5e46e3-f9af-47cc-a740-bf808d5cb4b1"
         },
         {
-          "name": "Valiant Endeavor",
-          "oracle_id": "4ba1f2c5-6456-4809-a563-fd5bd311869a"
-        },
-        {
           "name": "Vanish into Memory",
           "oracle_id": "d3beb624-f589-4ed5-97a0-11ad61481250"
-        },
-        {
-          "name": "Wild Endeavor",
-          "oracle_id": "2c4ee0df-e720-475b-aa04-e6394f3d708f"
         },
         {
           "name": "Wild-Magic Sorcerer",

@@ -1,8 +1,20 @@
 {
-  "-11": {
+  "-13": {
+    "name": "Zombie Token",
+    "cost": "",
+    "type": "Token Creature — Zombie",
+    "rules_text": ""
+  },
+  "-12": {
     "name": "Rat Token",
     "cost": "",
     "type": "Token Creature — Rat",
+    "rules_text": ""
+  },
+  "-11": {
+    "name": "Gold Token",
+    "cost": "",
+    "type": "Token Artifact — Gold",
     "rules_text": ""
   },
   "-10": {
@@ -684,840 +696,888 @@
     "rules_text": "{T}: Add {C}{C}."
   },
   "103": {
+    "name": "Curse of Disturbance",
+    "cost": "2B",
+    "type": "Enchantment — Aura Curse",
+    "rules_text": "Enchant player\nWhenever enchanted player is attacked, create a 2/2 black Zombie creature token. Each opponent attacking that player does the same."
+  },
+  "104": {
+    "name": "Curse of Vitality",
+    "cost": "2W",
+    "type": "Enchantment — Aura Curse",
+    "rules_text": "Enchant player\nWhenever enchanted player is attacked, you gain 2 life. Each opponent attacking that player does the same."
+  },
+  "105": {
+    "name": "Vindictive Lich",
+    "cost": "3B",
+    "type": "Creature — Zombie Wizard",
+    "rules_text": "When this creature dies, choose one or more. Each mode must target a different player.\n• Target opponent sacrifices a creature of their choice.\n• Target opponent discards two cards.\n• Target opponent loses 5 life."
+  },
+  "106": {
     "name": "Fist of Suns",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "You may pay {W}{U}{B}{R}{G} rather than pay the mana cost for spells you cast."
   },
-  "104": {
+  "107": {
     "name": "Silumgar's Command",
     "cost": "3UB",
     "type": "Instant",
     "rules_text": "Choose two —\n• Counter target noncreature spell.\n• Return target permanent to its owner's hand.\n• Target creature gets -3/-3 until end of turn.\n• Destroy target planeswalker."
   },
-  "105": {
+  "108": {
     "name": "Vein Drinker",
     "cost": "4BB",
     "type": "Creature — Vampire",
     "rules_text": "Flying\n{R}, {T}: This creature deals damage equal to its power to target creature. That creature deals damage equal to its power to this creature.\nWhenever a creature dealt damage by this creature this turn dies, put a +1/+1 counter on this creature."
   },
-  "106": {
+  "109": {
     "name": "Reality Shift",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Exile target creature. Its controller manifests the top card of their library."
   },
-  "107": {
+  "110": {
     "name": "Crumbling Necropolis",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {U}, {B}, or {R}."
   },
-  "108": {
+  "111": {
     "name": "Sanguine Bond",
     "cost": "3BB",
     "type": "Enchantment",
     "rules_text": "Whenever you gain life, target opponent loses that much life."
   },
-  "109": {
+  "112": {
     "name": "Dromoka, the Eternal",
     "cost": "3GW",
     "type": "Legendary Creature — Dragon",
     "rules_text": "Flying\nWhenever a Dragon you control attacks, bolster 2."
   },
-  "110": {
+  "113": {
     "name": "Serendib Sorcerer",
     "cost": "1UU",
     "type": "Creature — Human Wizard Sorcerer",
     "rules_text": "{T}: Target creature other than this creature has base power and toughness 0/2 until end of turn."
   },
-  "111": {
+  "114": {
     "name": "Boros Guildgate",
     "cost": "",
     "type": "Land — Gate",
     "rules_text": "This land enters tapped.\n{T}: Add {R} or {W}."
   },
-  "112": {
+  "115": {
     "name": "Grixis Panorama",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this land: Search your library for a basic Island, Swamp, or Mountain card, put it onto the battlefield tapped, then shuffle."
   },
-  "113": {
+  "116": {
     "name": "Selesnya Guildgate",
     "cost": "",
     "type": "Land — Gate",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {W}."
   },
-  "114": {
+  "117": {
     "name": "Heirloom Blade",
     "cost": "3",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +3/+1.\nWhenever equipped creature dies, you may reveal cards from the top of your library until you reveal a creature card that shares a creature type with it. Put that card into your hand and the rest on the bottom of your library in a random order.\nEquip {1}"
   },
-  "115": {
+  "118": {
     "name": "Mosswort Bridge",
     "cost": "",
     "type": "Land",
     "rules_text": "Hideaway 4\nThis land enters tapped.\n{T}: Add {G}.\n{G}, {T}: You may play the exiled card without paying its mana cost if creatures you control have total power 10 or greater."
   },
-  "116": {
+  "119": {
     "name": "Arcane Sanctum",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {W}, {U}, or {B}."
   },
-  "117": {
+  "120": {
     "name": "Skeletal Vampire",
     "cost": "4BB",
     "type": "Creature — Vampire Skeleton",
     "rules_text": "Flying\nWhen this creature enters, create two 1/1 black Bat creature tokens with flying.\n{3}{B}{B}, Sacrifice a Bat: Create two 1/1 black Bat creature tokens with flying.\nSacrifice a Bat: Regenerate this creature."
   },
-  "118": {
+  "121": {
     "name": "Harmonize",
     "cost": "2GG",
     "type": "Sorcery",
     "rules_text": "Draw three cards."
   },
-  "119": {
+  "122": {
     "name": "Bloodforged Battle-Axe",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +2/+0.\nWhenever equipped creature deals combat damage to a player, create a token that's a copy of this Equipment.\nEquip {2}"
   },
-  "120": {
+  "123": {
     "name": "Mystic Monastery",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {U}, {R}, or {W}."
   },
-  "121": {
+  "124": {
     "name": "Ambition's Cost",
     "cost": "3B",
     "type": "Sorcery",
     "rules_text": "You draw three cards and lose 3 life."
   },
-  "122": {
+  "125": {
     "name": "Mirari's Wake",
     "cost": "3GW",
     "type": "Enchantment",
     "rules_text": "Creatures you control get +1/+1.\nWhenever you tap a land for mana, add one mana of any type that land produced."
   },
-  "123": {
+  "126": {
     "name": "Leonin Shikari",
     "cost": "1W",
     "type": "Creature — Cat Soldier",
     "rules_text": "You may activate equip abilities any time you could cast an instant."
   },
-  "124": {
+  "127": {
     "name": "Broodmate Dragon",
     "cost": "3BRG",
     "type": "Creature — Dragon",
     "rules_text": "Flying\nWhen this creature enters, create a 4/4 red Dragon creature token with flying."
   },
-  "125": {
+  "128": {
     "name": "Dismal Backwater",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {U} or {B}."
   },
-  "126": {
+  "129": {
     "name": "Spellbound Dragon",
     "cost": "3UR",
     "type": "Creature — Dragon",
     "rules_text": "Flying\nWhenever this creature attacks, draw a card, then discard a card. This creature gets +X/+0 until end of turn, where X is the discarded card's mana value."
   },
-  "127": {
+  "130": {
     "name": "Malakir Bloodwitch",
     "cost": "3BB",
     "type": "Creature — Vampire Shaman",
     "rules_text": "Flying, protection from white\nWhen this creature enters, each opponent loses life equal to the number of Vampires you control. You gain life equal to the life lost this way."
   },
-  "128": {
+  "131": {
     "name": "Body Double",
     "cost": "4U",
     "type": "Creature — Shapeshifter",
     "rules_text": "You may have this creature enter as a copy of any creature card in a graveyard."
   },
-  "129": {
+  "132": {
     "name": "Blade of the Bloodchief",
     "cost": "1",
     "type": "Artifact — Equipment",
     "rules_text": "Whenever a creature dies, put a +1/+1 counter on equipped creature. If equipped creature is a Vampire, put two +1/+1 counters on it instead.\nEquip {1}"
   },
-  "130": {
+  "133": {
     "name": "Niv-Mizzet, Dracogenius",
     "cost": "2UURR",
     "type": "Legendary Creature — Dragon Wizard",
     "rules_text": "Flying\nWhenever Niv-Mizzet deals damage to a player, you may draw a card.\n{U}{R}: Niv-Mizzet deals 1 damage to any target."
   },
-  "131": {
+  "134": {
     "name": "Arcanis the Omnipotent",
     "cost": "3UUU",
     "type": "Legendary Creature — Wizard",
     "rules_text": "{T}: Draw three cards.\n{2}{U}{U}: Return Arcanis to its owner's hand."
   },
-  "132": {
+  "135": {
     "name": "Cultivate",
     "cost": "2G",
     "type": "Sorcery",
     "rules_text": "Search your library for up to two basic land cards, reveal those cards, put one onto the battlefield tapped and the other into your hand, then shuffle."
   },
-  "133": {
+  "136": {
     "name": "Jwar Isle Refuge",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {U} or {B}."
   },
-  "134": {
+  "137": {
     "name": "Temur Sabertooth",
     "cost": "2GG",
     "type": "Creature — Cat",
     "rules_text": "{1}{G}: You may return another creature you control to its owner's hand. If you do, this creature gains indestructible until end of turn."
   },
-  "135": {
+  "138": {
     "name": "Patron of the Vein",
     "cost": "4BB",
     "type": "Creature — Vampire Shaman",
     "rules_text": "Flying\nWhen this creature enters, destroy target creature an opponent controls.\nWhenever a creature an opponent controls dies, exile it and put a +1/+1 counter on each Vampire you control."
   },
-  "136": {
+  "139": {
     "name": "Secluded Steppe",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {W}.\nCycling {W}"
   },
-  "137": {
+  "140": {
     "name": "Leonin Relic-Warder",
     "cost": "WW",
     "type": "Creature — Cat Cleric",
     "rules_text": "When this creature enters, you may exile target artifact or enchantment.\nWhen this creature leaves the battlefield, return the exiled card to the battlefield under its owner's control."
   },
-  "138": {
+  "141": {
     "name": "Boros Garrison",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {R}{W}."
   },
-  "139": {
+  "142": {
     "name": "Stone Quarry",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {R} or {W}."
   },
-  "140": {
+  "143": {
     "name": "Sangromancer",
     "cost": "2BB",
     "type": "Creature — Vampire Shaman",
     "rules_text": "Flying\nWhenever a creature an opponent controls dies, you may gain 3 life.\nWhenever an opponent discards a card, you may gain 3 life."
   },
-  "141": {
+  "144": {
     "name": "Decree of Pain",
     "cost": "6BB",
     "type": "Sorcery",
     "rules_text": "Destroy all creatures. They can't be regenerated. Draw a card for each creature destroyed this way.\nCycling {3}{B}{B}\nWhen you cycle this card, all creatures get -2/-2 until end of turn."
   },
-  "142": {
+  "145": {
     "name": "Forsaken Sanctuary",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {W} or {B}."
   },
-  "143": {
+  "146": {
     "name": "Fellwar Stone",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add one mana of any color that a land an opponent controls could produce."
   },
-  "144": {
+  "147": {
     "name": "Niv-Mizzet, the Firemind",
     "cost": "2UURR",
     "type": "Legendary Creature — Dragon Wizard",
     "rules_text": "Flying\nWhenever you draw a card, Niv-Mizzet deals 1 damage to any target.\n{T}: Draw a card."
   },
-  "145": {
+  "148": {
     "name": "Nevinyrral's Disk",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "This artifact enters tapped.\n{1}, {T}: Destroy all artifacts, creatures, and enchantments."
   },
-  "146": {
+  "149": {
     "name": "Dark Impostor",
     "cost": "2B",
     "type": "Creature — Vampire Assassin",
     "rules_text": "{4}{B}{B}: Exile target creature and put a +1/+1 counter on this creature.\nThis creature has all activated abilities of all creature cards exiled with it."
   },
-  "147": {
+  "150": {
     "name": "Earthquake",
     "cost": "XR",
     "type": "Sorcery",
     "rules_text": "Earthquake deals X damage to each creature without flying and each player."
   },
-  "148": {
+  "151": {
     "name": "Disrupt Decorum",
     "cost": "2RR",
     "type": "Sorcery",
     "rules_text": "Goad all creatures you don't control."
   },
-  "149": {
+  "152": {
     "name": "Door of Destinies",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "As this artifact enters, choose a creature type.\nWhenever you cast a spell of the chosen type, put a charge counter on this artifact.\nCreatures you control of the chosen type get +1/+1 for each charge counter on this artifact."
   },
-  "150": {
+  "153": {
     "name": "Pawn of Ulamog",
     "cost": "1BB",
     "type": "Creature — Vampire Shaman",
     "rules_text": "Whenever this creature or another nontoken creature you control dies, you may create a 0/1 colorless Eldrazi Spawn creature token. It has \"Sacrifice this token: Add {C}.\""
   },
-  "151": {
+  "154": {
     "name": "Scalelord Reckoner",
     "cost": "3WW",
     "type": "Creature — Dragon",
     "rules_text": "Flying\nWhenever a Dragon you control becomes the target of a spell or ability an opponent controls, destroy target nonland permanent that player controls."
   },
-  "152": {
+  "155": {
     "name": "Mirror of the Forebears",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "As this artifact enters, choose a creature type.\n{1}: Until end of turn, this artifact becomes a copy of target creature you control of the chosen type, except it's an artifact in addition to its other types."
   },
-  "153": {
+  "156": {
     "name": "Harbinger of the Tides",
     "cost": "UU",
     "type": "Creature — Merfolk Wizard",
     "rules_text": "You may cast this spell as though it had flash if you pay {2} more to cast it.\nWhen this creature enters, you may return target tapped creature an opponent controls to its owner's hand."
   },
-  "154": {
+  "157": {
     "name": "Tranquil Thicket",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G}.\nCycling {G}"
   },
-  "155": {
+  "158": {
     "name": "Zendikar Resurgent",
     "cost": "5GG",
     "type": "Enchantment",
     "rules_text": "Whenever you tap a land for mana, add one mana of any type that land produced.\nWhenever you cast a creature spell, draw a card."
   },
-  "156": {
+  "159": {
     "name": "Consuming Vapors",
     "cost": "3B",
     "type": "Sorcery",
     "rules_text": "Target player sacrifices a creature of their choice. You gain life equal to that creature's toughness.\nRebound"
   },
-  "157": {
+  "160": {
     "name": "Darksteel Ingot",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "Indestructible\n{T}: Add one mana of any color."
   },
-  "158": {
+  "161": {
     "name": "Savage Lands",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {B}, {R}, or {G}."
   },
-  "159": {
+  "162": {
     "name": "Raksha Golden Cub",
     "cost": "5WW",
     "type": "Legendary Creature — Cat Soldier",
     "rules_text": "Vigilance\nAs long as Raksha Golden Cub is equipped, Cat creatures you control get +2/+2 and have double strike."
   },
-  "160": {
+  "163": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "161": {
+  "164": {
     "name": "Tranquil Expanse",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {W}."
   },
-  "162": {
+  "165": {
     "name": "Bloodsworn Steward",
     "cost": "2RR",
     "type": "Creature — Vampire Knight",
     "rules_text": "Flying\nCommander creatures you control get +2/+2 and have haste."
   },
-  "163": {
+  "166": {
     "name": "Hungry Lynx",
     "cost": "1G",
     "type": "Creature — Cat",
     "rules_text": "Cats you control have protection from Rats.\nAt the beginning of your end step, target opponent creates a 1/1 black Rat creature token with deathtouch.\nWhenever a Rat dies, put a +1/+1 counter on each Cat you control."
   },
-  "164": {
+  "167": {
     "name": "Evolving Wilds",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
   },
-  "165": {
+  "168": {
     "name": "Butcher of Malakir",
     "cost": "5BB",
     "type": "Creature — Vampire Warrior",
     "rules_text": "Flying\nWhenever this creature or another creature you control dies, each opponent sacrifices a creature of their choice."
   },
-  "166": {
+  "169": {
     "name": "Archaeomancer",
     "cost": "2UU",
     "type": "Creature — Human Wizard",
     "rules_text": "When this creature enters, return target instant or sorcery card from your graveyard to your hand."
   },
-  "167": {
+  "170": {
     "name": "Orzhov Basilica",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, return a land you control to its owner's hand.\n{T}: Add {W}{B}."
   },
-  "168": {
+  "171": {
     "name": "Blood Tribute",
     "cost": "4BB",
     "type": "Sorcery",
     "rules_text": "Kicker—Tap an untapped Vampire you control.\nTarget opponent loses half their life, rounded up. If this spell was kicked, you gain life equal to the life lost this way."
   },
-  "169": {
+  "172": {
     "name": "Syphon Mind",
     "cost": "3B",
     "type": "Sorcery",
     "rules_text": "Each other player discards a card. You draw a card for each card discarded this way."
   },
-  "170": {
+  "173": {
     "name": "Haven of the Spirit Dragon",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a Dragon creature spell.\n{2}, {T}, Sacrifice this land: Return target Dragon creature card or Ugin planeswalker card from your graveyard to your hand."
   },
-  "171": {
+  "174": {
     "name": "Captivating Vampire",
     "cost": "1BB",
     "type": "Creature — Vampire",
     "rules_text": "Other Vampire creatures you control get +1/+1.\nTap five untapped Vampires you control: Gain control of target creature. It becomes a Vampire in addition to its other types."
   },
-  "172": {
+  "175": {
     "name": "Crushing Vines",
     "cost": "2G",
     "type": "Instant",
     "rules_text": "Choose one —\n• Destroy target creature with flying.\n• Destroy target artifact."
   },
-  "173": {
+  "176": {
     "name": "Well of Lost Dreams",
     "cost": "4",
     "type": "Artifact",
     "rules_text": "Whenever you gain life, you may pay {X}, where X is less than or equal to the amount of life you gained. If you do, draw X cards."
   },
-  "174": {
+  "177": {
     "name": "Wind-Scarred Crag",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {R} or {W}."
   },
-  "175": {
+  "178": {
     "name": "Swords to Plowshares",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Exile target creature. Its controller gains life equal to its power."
   },
-  "176": {
+  "179": {
     "name": "Worn Powerstone",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "This artifact enters tapped.\n{T}: Add {C}{C}."
   },
-  "177": {
+  "180": {
     "name": "Silumgar, the Drifting Death",
     "cost": "4UB",
     "type": "Legendary Creature — Dragon",
     "rules_text": "Flying, Hexproof\nWhenever a Dragon you control attacks, creatures defending player controls get -1/-1 until end of turn."
   },
-  "178": {
+  "181": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "179": {
+  "182": {
     "name": "Wing Shards",
     "cost": "1WW",
     "type": "Instant",
     "rules_text": "Target player sacrifices an attacking creature of their choice.\nStorm"
   },
-  "180": {
+  "183": {
     "name": "Sea Gate Oracle",
     "cost": "2U",
     "type": "Creature — Human Wizard",
     "rules_text": "When this creature enters, look at the top two cards of your library. Put one of them into your hand and the other on the bottom of your library."
   },
-  "181": {
+  "184": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "182": {
+  "185": {
+    "name": "Magus of the Mind",
+    "cost": "4UU",
+    "type": "Creature — Human Wizard",
+    "rules_text": "{U}, {T}, Sacrifice this creature: Shuffle your library, then exile the top X cards, where X is one plus the number of spells cast this turn. Until end of turn, you may play lands and cast spells from among cards exiled this way without paying their mana costs."
+  },
+  "186": {
     "name": "Kabira Crossroads",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 2 life.\n{T}: Add {W}."
   },
-  "183": {
+  "187": {
+    "name": "Scion of the Ur-Dragon",
+    "cost": "WUBRG",
+    "type": "Legendary Creature — Dragon Avatar",
+    "rules_text": "Flying\n{2}: Search your library for a Dragon permanent card and put it into your graveyard. If you do, Scion of the Ur-Dragon becomes a copy of that card until end of turn. Then shuffle."
+  },
+  "188": {
     "name": "Kindred Summons",
     "cost": "5GG",
     "type": "Instant",
     "rules_text": "Choose a creature type. Reveal cards from the top of your library until you reveal X creature cards of the chosen type, where X is the number of creatures you control of that type. Put those cards onto the battlefield, then shuffle the rest of the revealed cards into your library."
   },
-  "184": {
+  "189": {
     "name": "Nihil Spellbomb",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{T}, Sacrifice this artifact: Exile target player's graveyard.\nWhen this artifact is put into a graveyard from the battlefield, you may pay {B}. If you do, draw a card."
   },
-  "185": {
+  "190": {
     "name": "Vivid Grove",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped with two charge counters on it.\n{T}: Add {G}.\n{T}, Remove a charge counter from this land: Add one mana of any color."
   },
-  "186": {
+  "191": {
     "name": "Dragon Tempest",
     "cost": "1R",
     "type": "Enchantment",
     "rules_text": "Whenever a creature you control with flying enters, it gains haste until end of turn.\nWhenever a Dragon you control enters, it deals X damage to any target, where X is the number of Dragons you control."
   },
-  "187": {
+  "192": {
+    "name": "Curse of Opulence",
+    "cost": "R",
+    "type": "Enchantment — Aura Curse",
+    "rules_text": "Enchant player\nWhenever enchanted player is attacked, create a Gold token. Each opponent attacking that player does the same."
+  },
+  "193": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "188": {
+  "194": {
     "name": "Herald's Horn",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "As this artifact enters, choose a creature type.\nCreature spells you cast of the chosen type cost {1} less to cast.\nAt the beginning of your upkeep, look at the top card of your library. If it's a creature card of the chosen type, you may reveal it and put it into your hand."
   },
-  "189": {
+  "195": {
     "name": "Jedit Ojanen of Efrava",
     "cost": "3GGG",
     "type": "Legendary Creature — Cat Warrior",
     "rules_text": "Forestwalk\nWhenever Jedit Ojanen attacks or blocks, create a 2/2 green Cat Warrior creature token with forestwalk."
   },
-  "190": {
+  "196": {
     "name": "Atarka, World Render",
     "cost": "5RG",
     "type": "Legendary Creature — Dragon",
     "rules_text": "Flying, Trample\nWhenever a Dragon you control attacks, it gains double strike until end of turn."
   },
-  "191": {
+  "197": {
     "name": "Bladewing the Risen",
     "cost": "3BBRR",
     "type": "Legendary Creature — Zombie Dragon",
     "rules_text": "Flying\nWhen Bladewing enters, you may return target Dragon permanent card from your graveyard to the battlefield.\n{B}{R}: Dragon creatures get +1/+1 until end of turn."
   },
-  "192": {
+  "198": {
     "name": "Into the Roil",
     "cost": "1U",
     "type": "Instant",
     "rules_text": "Kicker {1}{U}\nReturn target nonland permanent to its owner's hand. If this spell was kicked, draw a card."
   },
-  "193": {
+  "199": {
     "name": "Sunspear Shikari",
     "cost": "1W",
     "type": "Creature — Cat Soldier",
     "rules_text": "As long as this creature is equipped, it has first strike and lifelink."
   },
-  "194": {
+  "200": {
+    "name": "Curse of Verbosity",
+    "cost": "2U",
+    "type": "Enchantment — Aura Curse",
+    "rules_text": "Enchant player\nWhenever enchanted player is attacked, you draw a card. Each opponent attacking that player does the same."
+  },
+  "201": {
     "name": "Swiftfoot Boots",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has hexproof and haste.\nEquip {1}"
   },
-  "195": {
+  "202": {
     "name": "Sunscorch Regent",
     "cost": "3WW",
     "type": "Creature — Dragon",
     "rules_text": "Flying\nWhenever an opponent casts a spell, put a +1/+1 counter on this creature and you gain 1 life."
   },
-  "196": {
+  "203": {
     "name": "Lightning Greaves",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has haste and shroud.\nEquip {0}"
   },
-  "197": {
+  "204": {
     "name": "Elfhame Palace",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {W}."
   },
-  "198": {
+  "205": {
     "name": "Kindred Dominance",
     "cost": "5BB",
     "type": "Sorcery",
     "rules_text": "Choose a creature type. Destroy all creatures that aren't of the chosen type."
   },
-  "199": {
+  "206": {
     "name": "Temple of the False God",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}{C}. Activate only if you control five or more lands."
   },
-  "200": {
+  "207": {
     "name": "Nivix Guildmage",
     "cost": "UR",
     "type": "Creature — Human Wizard",
     "rules_text": "{1}{U}{R}: Draw a card, then discard a card.\n{2}{U}{R}: Copy target instant or sorcery spell you control. You may choose new targets for the copy."
   },
-  "201": {
+  "208": {
     "name": "Argentum Armor",
     "cost": "6",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +6/+6.\nWhenever equipped creature attacks, destroy target permanent.\nEquip {6}"
   },
-  "202": {
+  "209": {
     "name": "Balan, Wandering Knight",
     "cost": "2WW",
     "type": "Legendary Creature — Cat Knight",
     "rules_text": "First strike\nBalan has double strike as long as two or more Equipment are attached to it.\n{1}{W}: Attach all Equipment you control to Balan."
   },
-  "203": {
+  "210": {
     "name": "Apprentice Necromancer",
     "cost": "1B",
     "type": "Creature — Zombie Wizard",
     "rules_text": "{B}, {T}, Sacrifice this creature: Return target creature card from your graveyard to the battlefield. That creature gains haste. At the beginning of the next end step, sacrifice it."
   },
-  "204": {
+  "211": {
     "name": "Scoured Barrens",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {W} or {B}."
   },
-  "205": {
+  "212": {
     "name": "Teneb, the Harvester",
     "cost": "3WBG",
     "type": "Legendary Creature — Dragon",
     "rules_text": "Flying\nWhenever Teneb deals combat damage to a player, you may pay {2}{B}. If you do, put target creature card from a graveyard onto the battlefield under your control."
   },
-  "206": {
+  "213": {
     "name": "Hellkite Charger",
     "cost": "4RR",
     "type": "Creature — Dragon",
     "rules_text": "Flying, Haste\nWhenever this creature attacks, you may pay {5}{R}{R}. If you do, untap all attacking creatures and after this phase, there is an additional combat phase."
   },
-  "207": {
+  "214": {
     "name": "Rout",
     "cost": "3WW",
     "type": "Sorcery",
     "rules_text": "You may cast this spell as though it had flash if you pay {2} more to cast it.\nDestroy all creatures. They can't be regenerated."
   },
-  "208": {
+  "215": {
     "name": "Sword of the Animist",
     "cost": "2",
     "type": "Legendary Artifact — Equipment",
     "rules_text": "Equipped creature gets +1/+1.\nWhenever equipped creature attacks, you may search your library for a basic land card, put it onto the battlefield tapped, then shuffle.\nEquip {2}"
   },
-  "209": {
+  "216": {
     "name": "Galecaster Colossus",
     "cost": "5UU",
     "type": "Creature — Giant Wizard",
     "rules_text": "Tap an untapped Wizard you control: Return target nonland permanent you don't control to its owner's hand."
   },
-  "210": {
+  "217": {
     "name": "Vivid Crag",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped with two charge counters on it.\n{T}: Add {R}.\n{T}, Remove a charge counter from this land: Add one mana of any color."
   },
-  "211": {
+  "218": {
     "name": "Krosan Verge",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {C}.\n{2}, {T}, Sacrifice this land: Search your library for a Forest card and a Plains card, put them onto the battlefield tapped, then shuffle."
   },
-  "212": {
+  "219": {
     "name": "Elemental Bond",
     "cost": "2G",
     "type": "Enchantment",
     "rules_text": "Whenever a creature you control with power 3 or greater enters, draw a card."
   },
-  "213": {
+  "220": {
     "name": "Loxodon Warhammer",
     "cost": "3",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +3/+0 and has trample and lifelink.\nEquip {3}"
   },
-  "214": {
+  "221": {
     "name": "Orzhov Signet",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{1}, {T}: Add {W}{B}."
   },
-  "215": {
+  "222": {
     "name": "Vivid Meadow",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped with two charge counters on it.\n{T}: Add {W}.\n{T}, Remove a charge counter from this land: Add one mana of any color."
   },
-  "216": {
+  "223": {
     "name": "Hunter's Prowess",
     "cost": "4G",
     "type": "Sorcery",
     "rules_text": "Until end of turn, target creature gets +3/+3 and gains trample and \"Whenever this creature deals combat damage to a player, draw that many cards.\""
   },
-  "217": {
+  "224": {
     "name": "Sword of Vengeance",
     "cost": "3",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +2/+0 and has first strike, vigilance, trample, and haste.\nEquip {3}"
   },
-  "218": {
+  "225": {
     "name": "Hammer of Nazahn",
     "cost": "4",
     "type": "Legendary Artifact — Equipment",
     "rules_text": "Whenever Hammer of Nazahn or another Equipment you control enters, you may attach that Equipment to target creature you control.\nEquipped creature gets +2/+0 and has indestructible.\nEquip {4}"
   },
-  "219": {
+  "226": {
     "name": "Fleecemane Lion",
     "cost": "GW",
     "type": "Creature — Cat",
     "rules_text": "{3}{G}{W}: Monstrosity 1.\nAs long as this creature is monstrous, it has hexproof and indestructible."
   },
-  "220": {
+  "227": {
     "name": "Phantom Nishoba",
     "cost": "5GW",
     "type": "Creature — Cat Beast Spirit",
     "rules_text": "Trample\nThis creature enters with seven +1/+1 counters on it.\nWhenever this creature deals damage, you gain that much life.\nIf damage would be dealt to this creature, prevent that damage. Remove a +1/+1 counter from this creature."
   },
-  "221": {
+  "228": {
     "name": "Izzet Chemister",
     "cost": "2R",
     "type": "Creature — Goblin Wizard",
     "rules_text": "Haste\n{R}, {T}: Exile target instant or sorcery card from your graveyard.\n{1}{R}, {T}, Sacrifice this creature: Cast any number of cards exiled with this creature without paying their mana costs."
   },
-  "222": {
+  "229": {
     "name": "Frontier Bivouac",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G}, {U}, or {R}."
   },
-  "223": {
+  "230": {
     "name": "Crosis's Charm",
     "cost": "UBR",
     "type": "Instant",
     "rules_text": "Choose one —\n• Return target permanent to its owner's hand.\n• Destroy target nonblack creature. It can't be regenerated.\n• Destroy target artifact."
   },
-  "224": {
+  "231": {
     "name": "Hero's Blade",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature gets +3/+2.\nWhenever a legendary creature you control enters, you may attach this Equipment to it.\nEquip {4}"
   },
-  "225": {
+  "232": {
     "name": "Grasslands",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}, Sacrifice this land: Search your library for a Forest or Plains card, put it onto the battlefield, then shuffle."
   },
-  "226": {
+  "233": {
     "name": "Stirring Wildwood",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {G} or {W}.\n{1}{G}{W}: Until end of turn, this land becomes a 3/4 green and white Elemental creature with reach. It's still a land."
   },
-  "227": {
+  "234": {
     "name": "White Sun's Zenith",
     "cost": "XWWW",
     "type": "Instant",
     "rules_text": "Create X 2/2 white Cat creature tokens. Shuffle White Sun's Zenith into its owner's library."
   },
-  "228": {
+  "235": {
+    "name": "Kindred Charge",
+    "cost": "4RR",
+    "type": "Sorcery",
+    "rules_text": "Choose a creature type. For each creature you control of the chosen type, create a token that's a copy of that creature. Those tokens gain haste. Exile them at the beginning of the next end step."
+  },
+  "236": {
     "name": "Outpost Siege",
     "cost": "3R",
     "type": "Enchantment",
     "rules_text": "As this enchantment enters, choose Khans or Dragons.\n• Khans — At the beginning of your upkeep, exile the top card of your library. Until end of turn, you may play that card.\n• Dragons — Whenever a creature you control leaves the battlefield, this enchantment deals 1 damage to any target."
   },
-  "229": {
+  "237": {
     "name": "Nin, the Pain Artist",
     "cost": "UR",
     "type": "Legendary Creature — Vedalken Wizard",
     "rules_text": "{X}{U}{R}, {T}: Nin deals X damage to target creature. That creature's controller draws X cards."
   },
-  "230": {
+  "238": {
     "name": "Kindred Boon",
     "cost": "2WW",
     "type": "Enchantment",
     "rules_text": "As this enchantment enters, choose a creature type.\n{1}{W}: Put a divinity counter on target creature you control of the chosen type.\nEach creature you control with a divinity counter on it has indestructible."
   },
-  "231": {
+  "239": {
     "name": "Cinder Barrens",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {B} or {R}."
   },
-  "232": {
+  "240": {
     "name": "Rogue's Passage",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{4}, {T}: Target creature can't be blocked this turn."
   },
-  "233": {
+  "241": {
     "name": "Bloodline Necromancer",
     "cost": "4B",
     "type": "Creature — Vampire Wizard",
     "rules_text": "Lifelink\nWhen this creature enters, you may return target Vampire or Wizard creature card from your graveyard to the battlefield."
   },
-  "234": {
+  "242": {
     "name": "Kess, Dissident Mage",
     "cost": "1UBR",
     "type": "Legendary Creature — Human Wizard",
     "rules_text": "Flying\nOnce during each of your turns, you may cast an instant or sorcery spell from your graveyard. If a spell cast this way would be put into your graveyard, exile it instead."
   },
-  "235": {
+  "243": {
     "name": "Merchant of Secrets",
     "cost": "2U",
     "type": "Creature — Human Wizard",
     "rules_text": "When this creature enters, draw a card."
   },
-  "236": {
+  "244": {
     "name": "Kolaghan, the Storm's Fury",
     "cost": "3BR",
     "type": "Legendary Creature — Dragon",
     "rules_text": "Flying\nWhenever a Dragon you control attacks, creatures you control get +1/+0 until end of turn.\nDash {3}{B}{R}"
   },
-  "237": {
+  "245": {
     "name": "Savage Ventmaw",
     "cost": "4RG",
     "type": "Creature — Dragon",
     "rules_text": "Flying\nWhenever this creature attacks, add {R}{R}{R}{G}{G}{G}. Until end of turn, you don't lose this mana as steps and phases end."
   },
-  "238": {
+  "246": {
     "name": "Qasali Slingers",
     "cost": "4G",
     "type": "Creature — Cat Warrior",
     "rules_text": "Reach\nWhenever this creature or another Cat you control enters, you may destroy target artifact or enchantment."
   },
-  "239": {
+  "247": {
     "name": "Opulent Palace",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\n{T}: Add {B}, {G}, or {U}."
   },
-  "240": {
+  "248": {
     "name": "Mortify",
     "cost": "1WB",
     "type": "Instant",
     "rules_text": "Destroy target creature or enchantment."
   },
-  "241": {
+  "249": {
     "name": "Dragonlord's Servant",
     "cost": "1R",
     "type": "Creature — Goblin Shaman",
     "rules_text": "Dragon spells you cast cost {1} less to cast."
   },
-  "242": {
+  "250": {
     "name": "Vampire Nighthawk",
     "cost": "1BB",
     "type": "Creature — Vampire Shaman",

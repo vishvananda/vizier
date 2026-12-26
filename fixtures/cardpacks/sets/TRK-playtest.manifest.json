@@ -1,68 +1,80 @@
 {
-  "-15": {
+  "-17": {
     "name": "Worm Token",
     "cost": "",
     "type": "Token Creature — Worm",
     "rules_text": ""
   },
-  "-14": {
+  "-16": {
     "name": "Treasure Token",
     "cost": "",
     "type": "Token Artifact — Treasure",
     "rules_text": ""
   },
-  "-13": {
+  "-15": {
     "name": "Romulan Token",
     "cost": "",
     "type": "Token Creature — Romulan",
     "rules_text": ""
   },
-  "-12": {
+  "-14": {
     "name": "Porthos",
     "cost": "",
     "type": "Token Legendary Creature — Dog",
     "rules_text": ""
   },
-  "-11": {
+  "-13": {
     "name": "Officer Token",
     "cost": "",
     "type": "Token Creature — Officer",
     "rules_text": ""
   },
-  "-10": {
+  "-12": {
     "name": "New Planet",
     "cost": "",
     "type": "Token Land — Planet",
     "rules_text": ""
   },
-  "-9": {
+  "-11": {
     "name": "Neuroflux Heirloom",
     "cost": "",
     "type": "Token Artifact — Equipment",
     "rules_text": ""
   },
-  "-8": {
+  "-10": {
     "name": "Murf",
     "cost": "",
     "type": "Token Legendary Creature — Ooze Slug",
     "rules_text": ""
   },
-  "-7": {
+  "-9": {
     "name": "Klingon Warrior Token",
     "cost": "",
     "type": "Token Creature — Klingon Warrior",
     "rules_text": ""
   },
-  "-6": {
+  "-8": {
     "name": "Illusion Token",
     "cost": "",
     "type": "Token Artifact Creature — Illusion",
     "rules_text": ""
   },
-  "-5": {
+  "-7": {
+    "name": "Human Token",
+    "cost": "",
+    "type": "Token Creature — Human",
+    "rules_text": ""
+  },
+  "-6": {
     "name": "Food Token",
     "cost": "",
     "type": "Token Artifact — Food",
+    "rules_text": ""
+  },
+  "-5": {
+    "name": "Copy Token",
+    "cost": "",
+    "type": "Token Legendary Creature",
     "rules_text": ""
   },
   "-4": {
@@ -90,696 +102,1020 @@
     "rules_text": ""
   },
   "0": {
+    "name": "Bat'leth",
+    "cost": "2B",
+    "type": "Artifact — Equipment",
+    "rules_text": "When this Equipment enters, target creature an opponent controls gets -2/-2 until end of turn.\nEquipped creature gets +2/+0.\nEquip {2}"
+  },
+  "1": {
+    "name": "Test of Courage",
+    "cost": "G",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Alter the Past — Exile target card from a graveyard. You gain 2 life.\n• Obliterate the Transwarp Network — Destroy target artifact or enchantment with mana value 3 or less."
+  },
+  "2": {
+    "name": "Tricorder",
+    "cost": "1",
+    "type": "Artifact — Equipment",
+    "rules_text": "Equipped creature gets +1/+1.\nWhenever equipped creature attacks, surveil 1.\nEquip {1}"
+  },
+  "3": {
     "name": "Stomping Ground",
     "cost": "",
     "type": "Land — Mountain Forest",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {R} or {G}.)"
   },
-  "1": {
+  "4": {
     "name": "Steam Vents",
     "cost": "",
     "type": "Land — Island Mountain",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {U} or {R}.)"
   },
-  "2": {
+  "5": {
+    "name": "Captain James T. Kirk",
+    "cost": "2R",
+    "type": "Legendary Creature — Human Officer",
+    "rules_text": "Whenever Captain Kirk enters or attacks, choose one. If you have no cards in hand, choose one or more instead.\n• Discard a card, then draw a card.\n• Create a 1/1 red Officer creature token.\n• Creatures you control get +1/+0 until end of turn."
+  },
+  "6": {
+    "name": "Subspace Anomaly",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{4}{W}, {T}, Sacrifice this land: Create two 1/1 red Officer creature tokens. Create a tapped Planet land token named New Planet with \"{T}: Add one mana of any color.\""
+  },
+  "7": {
+    "name": "Command Decision",
+    "cost": "1W",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Destroy target creature with power 4 or greater.\n• Draw a card."
+  },
+  "8": {
+    "name": "Captain's Tutelage",
+    "cost": "1R",
+    "type": "Enchantment — Aura",
+    "rules_text": "Flash\nEnchant creature\nWhen this Aura enters, enchanted creature gains first strike until end of turn.\nEnchanted creature gets +2/+0."
+  },
+  "9": {
+    "name": "Gaseous Anomaly",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{5}{U}, {T}, Sacrifice this land: Draw two cards. Create a tapped Planet land token named New Planet with \"{T}: Add one mana of any color.\""
+  },
+  "10": {
     "name": "Breeding Pool",
     "cost": "",
     "type": "Land — Forest Island",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {U} or {G}.)"
   },
-  "3": {
+  "11": {
+    "name": "Kobayashi Maru Scenario",
+    "cost": "1UU",
+    "type": "Enchantment",
+    "rules_text": "At the beginning of your upkeep, choose one that hasn't been chosen —\n• Hail — Return up to one target creature an opponent controls with mana value 3 or less to its owner's hand.\n• Sensors — Draw two cards.\n• Transport — Create two 1/1 red Officer creature tokens.\n• Abandon Ship — You lose the game."
+  },
+  "12": {
+    "name": "The Naked Time",
+    "cost": "1R",
+    "type": "Enchantment — Saga",
+    "rules_text": "I — Search your library for a basic Mountain card, put it onto the battlefield tapped, then shuffle.\nII — Whenever a creature you control enters this turn, put a +1/+1 counter on it and it gains haste until end of turn.\nIII — Sacrifice a land."
+  },
+  "13": {
+    "name": "Federation Field Medic",
+    "cost": "3W",
+    "type": "Creature — Human Doctor",
+    "rules_text": "Vigilance\nWhen this creature enters, choose one —\n• Put a +1/+1 counter on target creature. It gains vigilance until end of turn.\n• Draw a card if you control a permanent with a counter on it."
+  },
+  "14": {
+    "name": "Collation Trimatrix",
+    "cost": "B",
+    "type": "Artifact Creature — Borg",
+    "rules_text": "Tap three untapped artifact creatures you control: You draw a card and lose 1 life."
+  },
+  "15": {
     "name": "Blood Crypt",
     "cost": "",
     "type": "Land — Swamp Mountain",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {B} or {R}.)"
   },
-  "4": {
+  "16": {
     "name": "Sacred Foundry",
     "cost": "",
     "type": "Land — Mountain Plains",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {W} or {R}.)"
   },
-  "5": {
+  "17": {
+    "name": "Q Continuum",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\nWhen this land enters untapped, choose one —\n• Target creature gets +1/+1 and gains vigilance until end of turn.\n• Surveil 1.\n{T}: Add {G}."
+  },
+  "18": {
+    "name": "Locutus, the One Who Speaks",
+    "cost": "WB",
+    "type": "Legendary Artifact Creature — Borg",
+    "rules_text": "Artifact creatures you control get +1/+1.\n{W}{B}, Discard this card: It deals 2 damage to target creature. You gain 2 life."
+  },
+  "19": {
+    "name": "The City on the Edge of Forever",
+    "cost": "3WB",
+    "type": "Enchantment — Saga",
+    "rules_text": "I — All artifacts and creatures phase out. Create a 0/1 white Human creature token with \"Permanents can't phase in.\"\nII — You draw two cards and each player loses 2 life.\nIII — Sacrifice a creature token. If you do, you gain 5 life."
+  },
+  "20": {
+    "name": "Rogue Artificial Intelligence",
+    "cost": "4BB",
+    "type": "Artifact Creature — Construct",
+    "rules_text": "When this creature enters, choose one —\n• You gain 3 life.\n• Surveil 2.\nBasic landcycling {2}"
+  },
+  "21": {
+    "name": "Resistance Is Futile",
+    "cost": "1B",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Destroy target nonartifact creature.\n• Return target artifact creature card with mana value 3 or less from your graveyard to the battlefield."
+  },
+  "22": {
+    "name": "Picard, Leading by Example",
+    "cost": "1W",
+    "type": "Legendary Creature — Human Officer",
+    "rules_text": "{1}, {T}: Another target creature gets +X/+X until end of turn, where X is Picard's power. Activate only as a sorcery."
+  },
+  "23": {
+    "name": "Class-F Shuttlecraft",
+    "cost": "3",
+    "type": "Artifact — Spacecraft",
+    "rules_text": "{T}: Add one mana of any color.\nStation\n6+ | Flying, vigilance"
+  },
+  "24": {
+    "name": "Set Phasers to . . .",
+    "cost": "W",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Stun — Tap target creature and put a stun counter on it.\n• Kill — This spell deals 3 damage to target attacking creature."
+  },
+  "25": {
+    "name": "Commander Raffi Musiker",
+    "cost": "2B",
+    "type": "Legendary Creature — Human Officer",
+    "rules_text": "When Commander Musiker enters, choose one —\n• Exile up to one target card from a graveyard. You gain 2 life.\n• Investigate. You lose 2 life."
+  },
+  "26": {
     "name": "Swamp",
     "cost": "",
     "type": "Basic Land — Swamp",
     "rules_text": "({T}: Add {B}.)"
   },
-  "6": {
+  "27": {
     "name": "Reckless Impulse",
     "cost": "1R",
     "type": "Sorcery",
     "rules_text": "Exile the top two cards of your library. Until the end of your next turn, you may play those cards."
   },
-  "7": {
+  "28": {
+    "name": "Culber and Stamets, Star-Crossed",
+    "cost": "3G",
+    "type": "Legendary Creature — Human Doctor Artificer",
+    "rules_text": "When Culber and Stamets enter, choose one —\n• Put a +1/+1 counter on target creature.\n• Add two mana of any one color."
+  },
+  "29": {
+    "name": "Those Old Scientists",
+    "cost": "2U",
+    "type": "Enchantment — Saga",
+    "rules_text": "I — Draw two cards, then discard two cards.\nII — Return up to one target artifact, instant, or sorcery card from your graveyard to your hand.\nIII — Choose up to two target cards in graveyards. The owners of those cards shuffle them into their libraries."
+  },
+  "30": {
+    "name": "All Good Things...",
+    "cost": "3GU",
+    "type": "Enchantment — Saga",
+    "rules_text": "I, II, III — Draw two cards, then exile a card from your hand.\nIV — If all cards exiled with this Saga share a card type, you gain 10 life."
+  },
+  "31": {
+    "name": "De-evolve",
+    "cost": "1B",
+    "type": "Enchantment — Aura",
+    "rules_text": "Enchant creature\nEnchanted creature gets -4/-0, can't block, and is a Salamander.\nThreshold — At the beginning of each upkeep, if there are seven or more cards in your graveyard, exile enchanted creature."
+  },
+  "32": {
+    "name": "Test of Loyalty",
+    "cost": "B",
+    "type": "Sorcery",
+    "rules_text": "Choose one —\n• Plain, Simple Garak — Exile target card from a graveyard. Draw a card.\n• Of the Obsidian Order — Return target creature card from your graveyard to your hand."
+  },
+  "33": {
+    "name": "Unexplored Territory",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this land: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle."
+  },
+  "34": {
+    "name": "Tea, Earl Grey, Hot",
+    "cost": "2",
+    "type": "Artifact — Food",
+    "rules_text": "When this artifact enters, draw a card.\n{2}, {T}, Sacrifice this artifact: Choose one —\n• This artifact deals 2 damage to target opponent.\n• You gain 3 life."
+  },
+  "35": {
+    "name": "Federation Probe",
+    "cost": "U",
+    "type": "Artifact Creature — Construct",
+    "rules_text": "Flying\nWhen this creature enters, choose one —\n• Target creature gets +1/+1 until end of turn.\n• Surveil 1."
+  },
+  "36": {
+    "name": "General Chang, Cold Warrior",
+    "cost": "B",
+    "type": "Legendary Creature — Klingon Warrior Officer",
+    "rules_text": "{1}, Sacrifice a creature: Put a +1/+1 counter on each Klingon you control."
+  },
+  "37": {
+    "name": "The Measure of a Man",
+    "cost": "2W",
+    "type": "Enchantment — Saga",
+    "rules_text": "I — Exile up to one target nontoken artifact or creature.\nII — Investigate.\nIII — Return the exiled card to the battlefield under its owner's control. You gain 2 life."
+  },
+  "38": {
     "name": "Godless Shrine",
     "cost": "",
     "type": "Land — Plains Swamp",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {W} or {B}.)"
   },
-  "8": {
+  "39": {
+    "name": "Constable Odo",
+    "cost": "3W/UW/U",
+    "type": "Legendary Creature — Shapeshifter Detective",
+    "rules_text": "When Constable Odo enters, choose one —\n• Tap target creature an opponent controls. Put two stun counters on it.\n• Investigate twice."
+  },
+  "40": {
+    "name": "Dathon and Picard at El-Adrel",
+    "cost": "2G",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Temba, His Arms Wide — Target creature gets +3/+3 and gains trample until end of turn.\n• Shaka, When the Walls Fell — Each opponent sacrifices a nontoken artifact or enchantment of their choice."
+  },
+  "41": {
+    "name": "Encounter the Unknown",
+    "cost": "1RR",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Come in Peace — Exile the top two cards of your library. Until the end of your next turn, you may play those cards.\n• Shoot to Kill — Encounter the Unknown deals 2 damage to each creature and each player."
+  },
+  "42": {
+    "name": "Artificial Anomaly",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "{T}: Add {C}.\n{3}{B}, {T}, Sacrifice this land: Each opponent loses 2 life and you gain 2 life. Create a tapped Planet land token named New Planet with \"{T}: Add one mana of any color.\""
+  },
+  "43": {
     "name": "Quark's Bar",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped unless you control two or more other lands.\nWhen this land enters untapped, choose one —\n• This land deals 1 damage to each opponent.\n• Surveil 1.\n{T}: Add {R}."
   },
-  "9": {
+  "44": {
     "name": "Emergency Medical Hologram",
     "cost": "W",
     "type": "Artifact Creature — Illusion Doctor",
     "rules_text": "When this creature enters, put a +1/+1 counter on target creature. You gain 1 life."
   },
-  "10": {
+  "45": {
     "name": "Hemmer, Fixing What Is Broken",
     "cost": "WU",
     "type": "Legendary Creature — Aenar Artificer",
     "rules_text": "During your turn, Spacecraft you control have hexproof.\nWhenever Hemmer becomes tapped, draw a card, then discard a card."
   },
-  "11": {
+  "46": {
     "name": "Year of Hell",
     "cost": "1UR",
     "type": "Enchantment — Saga",
     "rules_text": "I, II, III — Each player draws a card. This Saga deals 2 damage to each player."
   },
-  "12": {
+  "47": {
     "name": "Gwyndala, the Progeny",
     "cost": "1U",
     "type": "Legendary Creature — Vau-N'Akat Advisor",
     "rules_text": "When Gwyndala enters, create a colorless Equipment artifact token named Neuroflux Heirloom with \"Equipped creature gets +1/+1\" and equip {2}. Attach it to Gwyndala.\n{2}: Each Equipment token you control becomes a copy of target Equipment you control until end of turn."
   },
-  "13": {
+  "48": {
     "name": "Command Subadjunct",
     "cost": "W",
     "type": "Artifact Creature — Borg",
     "rules_text": "Artifact creatures you control have vigilance."
   },
-  "14": {
+  "49": {
     "name": "Captain Jonathan Archer",
     "cost": "2G",
     "type": "Legendary Creature — Human Officer",
     "rules_text": "When Captain Archer enters, create Porthos, a legendary 1/1 green Dog creature token.\nFederation — {G}, {T}: Target creature you control gets +X/+X until end of turn, where X is the number of creature types among non-Borg creatures you control. Activate only as a sorcery."
   },
-  "15": {
+  "50": {
     "name": "Cloistered Telepath",
     "cost": "1U",
     "type": "Creature — Talosian Advisor",
     "rules_text": "Flash\nWhen this creature enters, draw a card, then discard a card."
   },
-  "16": {
+  "51": {
     "name": "Mr. Spock, Science Officer",
     "cost": "2UU",
     "type": "Legendary Creature — Vulcan Human Scientist",
     "rules_text": "If you would draw a card, draw two cards instead."
   },
-  "17": {
+  "52": {
+    "name": "Blastoneuron",
+    "cost": "3B",
+    "type": "Creature — Jellyfish Leech",
+    "rules_text": "Flying\nWhen this creature enters, exile target creature card with mana value 3 or less from your graveyard. Create a token that's a copy of it. That token gains haste. Sacrifice it at the beginning of the next end step.\nWhenever one or more cards leave your graveyard, each opponent loses 1 life and you gain 1 life."
+  },
+  "53": {
     "name": "Academy Instructor",
     "cost": "2R",
     "type": "Creature — Bolian Officer",
     "rules_text": "This creature gets +1/+0 for each Officer token you control.\nWhenever you cast a noncreature spell, create a 1/1 red Officer creature token."
   },
-  "18": {
+  "54": {
     "name": "There's Coffee in that Nebula",
     "cost": "1W",
     "type": "Sorcery",
     "rules_text": "Look at the top five cards of your library. You may reveal a Plains card or nonland permanent card with mana value 3 or less from among them and put it into your hand. Put the rest on the bottom in a random order.\nBeam me up {2}{W}"
   },
-  "19": {
+  "55": {
+    "name": "Starfleet Security",
+    "cost": "R",
+    "type": "Creature — Human Officer",
+    "rules_text": "Haste\nWhen this creature dies during your turn, investigate."
+  },
+  "56": {
     "name": "Moopsy",
     "cost": "G",
     "type": "Creature — Beast",
     "rules_text": "Deathtouch\n{2}: This creature gains reach until end of turn."
   },
-  "20": {
+  "57": {
     "name": "Test of Identity",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Choose one —\n• I Am Klingon — Target Klingon gets +1/+1 and gains double strike until end of turn.\n• I Am Starfleet — Discard a card. If you do, draw two cards."
   },
-  "21": {
+  "58": {
     "name": "Hive Mind Coprocessor",
     "cost": "4B",
     "type": "Artifact Creature — Borg",
     "rules_text": "Artifact creatures you control have \"Whenever this creature deals combat damage to a player, you may pay 1 life. If you do, draw a card.\""
   },
-  "22": {
+  "59": {
     "name": "Vexing Drone",
     "cost": "1W",
     "type": "Artifact Creature — Borg",
     "rules_text": "When this creature enters, tap target creature an opponent controls."
   },
-  "23": {
+  "60": {
     "name": "Hologram Stalker",
     "cost": "4GG",
     "type": "Creature — Hirogen Warrior",
     "rules_text": "When this creature enters, return target permanent card from your graveyard to your hand.\nWhenever a card leaves your graveyard, create a 3/3 colorless Illusion artifact creature token. This ability triggers only once each turn."
   },
-  "24": {
+  "61": {
     "name": "In the Pale Moonlight",
     "cost": "3BB",
     "type": "Enchantment — Saga",
     "rules_text": "I — Each opponent sacrifices a nontoken creature of their choice.\nII — Investigate.\nIII — You may sacrifice an artifact or creature. If you do, create two 2/2 black Romulan creature tokens."
   },
-  "25": {
+  "62": {
     "name": "70,000 Light-Years from Home",
     "cost": "1W",
     "type": "Sorcery",
     "rules_text": "Exile target creature or Spacecraft. Its controller may search their library for a basic land card, reveal it, put it into their hand, then shuffle."
   },
-  "26": {
+  "63": {
     "name": "Bajor",
     "cost": "",
     "type": "Land — Planet",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {R} or {W}."
   },
-  "27": {
+  "64": {
     "name": "Enterprise NX-01",
     "cost": "3U",
     "type": "Legendary Artifact — Spacecraft",
     "rules_text": "When Enterprise NX-01 enters, tap target creature an opponent controls and put a stun counter on it.\nStation\n6+ | Flying, vigilance"
   },
-  "28": {
+  "65": {
     "name": "Engineered Explosives",
     "cost": "X",
     "type": "Artifact",
     "rules_text": "Sunburst\n{2}, Sacrifice this artifact: Destroy each nonland permanent with mana value equal to the number of charge counters on this artifact."
   },
-  "29": {
+  "66": {
     "name": "Overgrown Tomb",
     "cost": "",
     "type": "Land — Swamp Forest",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {B} or {G}.)"
   },
-  "30": {
+  "67": {
     "name": "The Needs of the Many",
     "cost": "1W",
     "type": "Instant",
     "rules_text": "As an additional cost to cast this spell, sacrifice a creature.\nCreatures you control gain hexproof and indestructible until end of turn. You gain hexproof until end of turn. Prevent all damage that would be dealt to you this turn. Exile The Needs of the Many."
   },
-  "31": {
+  "68": {
     "name": "Amok Time",
     "cost": "2G",
     "type": "Enchantment — Saga",
     "rules_text": "I — Target creature you control fights up to one target creature an opponent controls.\nII — You gain 3 life.\nIII — Return target creature card from your graveyard to your hand."
   },
-  "32": {
+  "69": {
     "name": "Relentless Drednok",
     "cost": "B",
     "type": "Artifact Creature — Robot",
     "rules_text": "Lifelink\n{2}{B}, Exile this card from your graveyard: You draw a card and lose 1 life."
   },
-  "33": {
+  "70": {
+    "name": "Captain Michael Burnham",
+    "cost": "2R",
+    "type": "Legendary Creature — Human Officer",
+    "rules_text": "Trample\nLandfall — Whenever a land you control enters, Captain Burnham deals 1 damage to each opponent. If this is the second time this ability has resolved this turn, put a +1/+1 counter on Captain Burnham."
+  },
+  "71": {
     "name": "Type-2 Phaser",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "When this Equipment enters, tap target creature an opponent controls and put a stun counter on it.\nEquipped creature gets +3/+0.\nEquip {3}"
   },
-  "34": {
+  "72": {
     "name": "Consider the Prime Directive",
     "cost": "2U",
     "type": "Instant",
     "rules_text": "Choose one —\n• Interfere — Counter target spell unless its controller pays {3}.\n• Observe — Tap up to one target creature and put a stun counter on it. Draw a card."
   },
-  "35": {
+  "73": {
     "name": "U.S.S. Excelsior, Cutting Edge",
     "cost": "3W",
     "type": "Legendary Artifact — Spacecraft",
     "rules_text": "When U.S.S. Excelsior enters, destroy target tapped creature an opponent controls.\nStation\n8+ | Flying"
   },
-  "36": {
+  "74": {
+    "name": "Cybernetic Specialist",
+    "cost": "2",
+    "type": "Artifact Creature — Human Scientist",
+    "rules_text": "When this creature enters, surveil 1.\n{1}, {T}: Put target card from your graveyard on the bottom of your library."
+  },
+  "75": {
     "name": "Targ Wrangler",
     "cost": "2R",
     "type": "Creature — Klingon Warrior",
     "rules_text": "Menace\nAt the beginning of your end step, if this creature attacked this turn, sacrifice a nonland permanent."
   },
-  "37": {
+  "76": {
     "name": "Mountain",
     "cost": "",
     "type": "Basic Land — Mountain",
     "rules_text": "({T}: Add {R}.)"
   },
-  "38": {
+  "77": {
     "name": "Spatial Anomaly",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{4}{R}, {T}, Sacrifice this land: It deals 2 damage to target creature. Create a tapped Planet land token named New Planet with \"{T}: Add one mana of any color.\""
   },
-  "39": {
+  "78": {
     "name": "Humpback Whales",
     "cost": "4UU",
     "type": "Creature — Whale",
     "rules_text": "Vigilance, ward {2}\nBasic landcycling {2}"
   },
-  "40": {
+  "79": {
     "name": "Federation Outpost",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped unless you control two or more other lands.\nWhen this land enters untapped, choose one —\n• You gain 2 life.\n• Surveil 1.\n{T}: Add {W}."
   },
-  "41": {
+  "80": {
     "name": "Replicator",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "When this artifact enters, create a Food token.\n{2}, {T}: Create a tapped token that's a copy of target token you control."
   },
-  "42": {
+  "81": {
     "name": "Make It So",
     "cost": "3U",
     "type": "Sorcery",
     "rules_text": "Choose one —\n• Untap target permanent you control. Target player draws two cards.\n• Create a 1/1 red Officer creature token and draw two cards."
   },
-  "43": {
+  "82": {
     "name": "Xenobotanist",
     "cost": "1G",
     "type": "Creature — Vulcan Scientist",
     "rules_text": "{T}: Add one mana of any color."
   },
-  "44": {
+  "83": {
     "name": "I'm a Doctor, Not a . . .",
     "cost": "G",
     "type": "Instant",
     "rules_text": "Put a +1/+1 counter on target creature you control. Untap it. Until end of turn, it gets +1/+1 and becomes a Doctor."
   },
-  "45": {
+  "84": {
     "name": "Stray from History",
     "cost": "2B",
     "type": "Sorcery",
     "rules_text": "Choose one —\n• Rewrite the Past — Return one or two target creature and/or Spacecraft cards from your graveyard to your hand.\n• Repair the Timeline — Target opponent reveals their hand. You choose a nonland card from it. Exile that card."
   },
-  "46": {
+  "85": {
     "name": "D'Ghor Bloodletter",
     "cost": "2B",
     "type": "Creature — Klingon Assassin",
     "rules_text": "When this creature enters, choose one —\n• All other creatures get -1/-1 until end of turn.\n• Each player sacrifices a creature of their choice."
   },
-  "47": {
+  "86": {
+    "name": "Dominion Saboteur",
+    "cost": "4U",
+    "type": "Creature — Shapeshifter",
+    "rules_text": "You may have this creature enter as a copy of any artifact or creature on the battlefield, except it isn't legendary. If you do, it enters with additional counters on it equal to the same number and kinds of counters the copied permanent has on it."
+  },
+  "87": {
     "name": "Tenacious Drone",
     "cost": "1B",
     "type": "Artifact Creature — Borg",
     "rules_text": "When this creature dies, create a 1/1 colorless Borg artifact creature token."
   },
-  "48": {
+  "88": {
     "name": "Seven of Nine, Unassimilated",
     "cost": "1U",
     "type": "Legendary Artifact Creature — Human Officer",
     "rules_text": "At the beginning of your first main phase, draw a card. Then discard a card unless you control five or more differently named lands.\n{6}{U}: Seven of Nine's base power and toughness become 7/9. Activate only if you control seven or more differently named lands."
   },
-  "49": {
+  "89": {
     "name": "Cardassia Prime",
     "cost": "",
     "type": "Land — Planet",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {W} or {B}."
   },
-  "50": {
+  "90": {
     "name": "Phlox, Unorthodox Doctor",
     "cost": "2GW",
     "type": "Legendary Creature — Denobulan Doctor",
     "rules_text": "Trample\nWhenever a creature you control with a counter on it deals combat damage to a player, draw a card."
   },
-  "51": {
+  "91": {
     "name": "Open Communications",
     "cost": "U",
     "type": "Sorcery",
     "rules_text": "Draw a card.\nBeam me up {2}{U}"
   },
-  "52": {
+  "92": {
+    "name": "Dominion Assault Force",
+    "cost": "3G",
+    "type": "Creature — Jem'Hadar Warrior",
+    "rules_text": "Vigilance\nWhen this creature enters, choose one —\n• Exile target card from a graveyard.\n• Surveil 1."
+  },
+  "93": {
     "name": "Storied Veteran",
     "cost": "B",
     "type": "Creature — Klingon Advisor",
     "rules_text": "This creature can't block.\nYou may cast this card from your graveyard. If you do, it enters with a finality counter on it."
   },
-  "53": {
+  "94": {
     "name": "Peace in Our Time",
     "cost": "3W",
     "type": "Enchantment",
     "rules_text": "At the beginning of combat on each player's turn, that player may draw a card. If they do, they can't attack this turn and you put a peace counter on this enchantment.\nAt the beginning of your upkeep, if this enchantment has twelve or more peace counters on it, you win the game."
   },
-  "54": {
+  "95": {
     "name": "Automated Warfare System",
     "cost": "2B",
     "type": "Artifact Creature — Construct",
     "rules_text": "Flying\nWhenever this creature attacks, you may sacrifice another creature or artifact. If you do, draw a card."
   },
-  "55": {
+  "96": {
     "name": "Island",
     "cost": "",
     "type": "Basic Land — Island",
     "rules_text": "({T}: Add {U}.)"
   },
-  "56": {
+  "97": {
     "name": "Forest",
     "cost": "",
     "type": "Basic Land — Forest",
     "rules_text": "({T}: Add {G}.)"
   },
-  "57": {
+  "98": {
+    "name": "The Unicomplex",
+    "cost": "",
+    "type": "Land",
+    "rules_text": "This land enters tapped unless you control two or more other lands.\nWhen this land enters untapped, choose one —\n• Put target creature card from your graveyard on top of your library.\n• Surveil 1.\n{T}: Add {B}."
+  },
+  "99": {
     "name": "Hologram Janeway",
     "cost": "2W",
     "type": "Legendary Artifact Creature — Illusion Officer",
     "rules_text": "Whenever you attack while creatures you control have total power 8 or greater, put a +1/+1 counter on target creature."
   },
-  "58": {
+  "100": {
     "name": "The Traveler",
     "cost": "GU",
     "type": "Legendary Creature — Scout",
     "rules_text": "Reach, Vigilance\nStrange new worlds — The Traveler's power is equal to the number of differently named lands you control."
   },
-  "59": {
+  "101": {
     "name": "Saru, Unthreatened",
     "cost": "2G",
     "type": "Legendary Creature — Kelpien Officer",
     "rules_text": "Flash\nWhen Saru enters, another target creature you control gains hexproof until end of turn."
   },
-  "60": {
+  "102": {
     "name": "Khan, Despot by Design",
     "cost": "4R",
     "type": "Legendary Creature — Human Rogue",
     "rules_text": "Trample\nWhen Khan enters, he deals 1 damage to each opponent and each creature your opponents control."
   },
-  "61": {
+  "103": {
     "name": "Cleveland Booker, Empath",
     "cost": "2R/GR/G",
     "type": "Legendary Creature — Kwejian Rogue",
     "rules_text": "Landfall — Whenever a land you control enters, create a 2/2 red and green Worm creature token with \"This token can't block.\"\n{8}: Creatures you control get +2/+0 until end of turn."
   },
-  "62": {
+  "104": {
     "name": "DOT-7 Repair Squad",
     "cost": "3W",
     "type": "Artifact Creature — Robot",
     "rules_text": "Flying\n{1}{W}: Untap target creature. Activate only as a sorcery and only once each turn."
   },
-  "63": {
+  "105": {
     "name": "Genesis Device",
     "cost": "2G",
     "type": "Legendary Artifact",
     "rules_text": "When Genesis Device enters, search your library for a basic land card or Planet card, put it onto the battlefield tapped, then shuffle.\n{3}{G}{G}, {T}, Sacrifice Genesis Device: Sacrifice any number of lands you control, then search your library for up to that many land cards, put them onto the battlefield tapped, then shuffle. Activate only as a sorcery."
   },
-  "64": {
+  "106": {
     "name": "Plains",
     "cost": "",
     "type": "Basic Land — Plains",
     "rules_text": "({T}: Add {W}.)"
   },
-  "65": {
+  "107": {
     "name": "Tal Shiar Analyst",
     "cost": "2R",
     "type": "Creature — Romulan Scientist",
     "rules_text": "{T}: This creature deals 1 damage to each opponent.\nWhenever you cast a noncreature spell, untap this creature."
   },
-  "66": {
+  "108": {
     "name": "Spock, Always Your Friend",
     "cost": "UR",
     "type": "Legendary Creature — Vulcan Human Scientist",
     "rules_text": "When Spock enters, look at the top four cards of your library. You may reveal a noncreature, nonland card from among them and put it into your hand. Put the rest on the bottom of your library in any order."
   },
-  "67": {
+  "109": {
     "name": "Primary Unimatrix Adjunct",
     "cost": "3W",
     "type": "Artifact Creature — Borg",
     "rules_text": "Artifact creatures you control have double strike."
   },
-  "68": {
+  "110": {
     "name": "Test of Conviction",
     "cost": "1W",
     "type": "Sorcery",
     "rules_text": "Choose one —\n• Battle Stations — Put a +1/+1 counter on each creature you control.\n• Begin Negotiations — Target opponent draws a card. You draw two cards."
   },
-  "69": {
+  "111": {
+    "name": "Eject the Warp Core",
+    "cost": "1B",
+    "type": "Instant",
+    "rules_text": "Kicker—Sacrifice an artifact or creature.\nTarget creature gets -2/-2 until end of turn. If this spell was kicked, that creature gets -6/-6 until end of turn instead."
+  },
+  "112": {
+    "name": "Astute Terraformer",
+    "cost": "1G",
+    "type": "Creature — Vulcan Scientist",
+    "rules_text": "Strange new worlds — {6}: This creature gets +2/+2 until end of turn. This ability costs {X} less to activate, where X is the number of differently named lands you control. Activate only once each turn."
+  },
+  "113": {
     "name": "Earth, Sector 001",
     "cost": "",
     "type": "Land — Planet",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {G} or {U}."
   },
-  "70": {
+  "114": {
     "name": "Vulcan",
     "cost": "",
     "type": "Land — Planet",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {W} or {U}."
   },
-  "71": {
+  "115": {
     "name": "Dahar Master",
     "cost": "3R",
     "type": "Creature — Klingon Warrior",
     "rules_text": "When this creature enters, you may sacrifice another nonland permanent. When you do, this creature deals 2 damage to any target."
   },
-  "72": {
+  "116": {
     "name": "Crystalline Entity",
     "cost": "8",
     "type": "Artifact Creature — Elemental",
     "rules_text": "Flying\nWhen this creature enters, if you cast it, destroy all nonartifact creatures."
   },
-  "73": {
+  "117": {
     "name": "Qo'noS",
     "cost": "",
     "type": "Land — Planet",
     "rules_text": "This land enters tapped.\nWhen this land enters, you gain 1 life.\n{T}: Add {B} or {R}."
   },
-  "74": {
+  "118": {
     "name": "Lt. Cmdr. Geordi La Forge",
     "cost": "2U",
     "type": "Legendary Creature — Human Artificer",
     "rules_text": "If you would put one or more charge counters on an artifact you control, put twice that many charge counters on that artifact instead."
   },
-  "75": {
+  "119": {
     "name": "Combadge",
     "cost": "3",
     "type": "Artifact — Communicator Equipment",
     "rules_text": "When you cast this spell, copy it.\nEquipped creature has \"Whenever this creature attacks while you control another creature with a Communicator attached to it, this creature can't be blocked this turn.\"\nEquip {2}"
   },
-  "76": {
+  "120": {
+    "name": "Test of Priorities",
+    "cost": "1U",
+    "type": "Instant",
+    "rules_text": "Choose one —\n• Power to Engines — Surveil 2, then draw a card.\n• Power to Life Support — Exile target creature you control. Return that card to the battlefield under its owner's control at the beginning of the next end step."
+  },
+  "121": {
     "name": "Temporal Anomaly",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{3}{G}, {T}, Sacrifice this land: Mill four cards. You may put a permanent card from among them into your hand. Create a tapped Planet land token named New Planet with \"{T}: Add one mana of any color.\""
   },
-  "77": {
+  "122": {
     "name": "Cha'DIch Investigator",
     "cost": "4B",
     "type": "Creature — Klingon Warrior",
     "rules_text": "When this creature enters, create a 2/1 red Klingon Warrior creature token with haste."
   },
-  "78": {
+  "123": {
     "name": "Sulu, Space Swashbuckler",
     "cost": "1W",
     "type": "Legendary Creature — Human Pilot",
     "rules_text": "First strike\nWhenever Sulu becomes tapped, if an Equipment or Spacecraft entered the battlefield under your control this turn, draw a card."
   },
-  "79": {
+  "124": {
     "name": "Dominion Supervisor",
     "cost": "2G",
     "type": "Creature — Vorta Doctor",
     "rules_text": "When this creature enters, put a +1/+1 counter on target creature.\nCreatures you control with counters on them have trample."
   },
-  "80": {
+  "125": {
     "name": "Khan, Vengeful Heart",
     "cost": "2BB",
     "type": "Legendary Creature — Human Warrior",
     "rules_text": "When Khan enters, you may sacrifice another creature or artifact. If you do, draw two cards.\nYou may cast this card from exile."
   },
-  "81": {
+  "126": {
     "name": "Common Goal",
     "cost": "1G",
     "type": "Sorcery",
     "rules_text": "One or two target creatures you control each deal damage equal to their power to target creature an opponent controls."
   },
-  "82": {
+  "127": {
     "name": "Starfleet Spanner Jockey",
     "cost": "1U",
     "type": "Creature — Human Artificer",
     "rules_text": "Defender\nAs long as you've cast a noncreature spell this turn, this creature can attack as though it didn't have defender."
   },
-  "83": {
+  "128": {
     "name": "Cold-Blooded Crew",
     "cost": "4GG",
     "type": "Creature — Gorn Warrior",
     "rules_text": "When this creature enters, put two +1/+1 counters on target creature.\nThis creature can't be blocked by creatures with power 2 or less.\nBasic landcycling {2}"
   },
-  "84": {
+  "129": {
+    "name": "Collective Drone",
+    "cost": "1B",
+    "type": "Artifact Creature — Borg",
+    "rules_text": "Collective Drone's power is equal to the number of artifact creatures you control."
+  },
+  "130": {
     "name": "Stable Wormhole",
     "cost": "2G",
     "type": "Enchantment",
     "rules_text": "Whenever you attack, create a tapped Planet land token named New Planet with \"{T}: Add one mana of any color.\""
   },
-  "85": {
+  "131": {
     "name": "Starfleet Academy",
     "cost": "",
     "type": "Legendary Land",
     "rules_text": "{T}: Add {C}.\nFederation — {5}, {T}: Choose a color. Add an amount of mana of that color equal to the number of creature types among non-Borg creatures you control."
   },
-  "86": {
+  "132": {
     "name": "Assembly Specialist",
     "cost": "1W",
     "type": "Artifact Creature — Borg",
     "rules_text": "When this creature enters, create a 1/1 colorless Borg artifact creature token."
   },
-  "87": {
+  "133": {
     "name": "Worf, Intelligence Contractor",
     "cost": "2R",
     "type": "Legendary Creature — Klingon Warrior Spy",
     "rules_text": "When Worf enters, for each opponent, gain control of up to one target creature that player controls with mana value 3 or less until end of turn. Untap those creatures. Until end of turn, they become Warriors in addition to their other types and gain haste."
   },
-  "88": {
+  "134": {
     "name": "Impossible Choice",
     "cost": "2B",
     "type": "Instant",
     "rules_text": "Choose one —\n• Surgical Separation — Destroy target creature. Its controller creates two 1/1 red Officer creature tokens.\n• Remain Fused — You draw two cards and each player loses 2 life."
   },
-  "89": {
+  "135": {
+    "name": "Pah-Wraith",
+    "cost": "5RR",
+    "type": "Creature — Wraith",
+    "rules_text": "First strike, Haste\nStrange new worlds — Whenever this creature attacks, creatures you control get +X/+0 until end of turn, where X is the number of differently named lands you control."
+  },
+  "136": {
     "name": "Romulan Bird-of-Prey",
     "cost": "1U",
     "type": "Artifact — Spacecraft",
     "rules_text": "Cloaking Device — As long as this Spacecraft isn't a creature, it has hexproof.\nWhenever you cast a noncreature spell, if this Spacecraft isn't a creature, put two charge counters on it.\nStation\n8+ | Flying"
   },
-  "90": {
+  "137": {
     "name": "Fugitive Listener",
     "cost": "2B",
     "type": "Creature — El-Aurian Scout",
     "rules_text": "When this creature enters, each opponent discards a card."
   },
-  "91": {
+  "138": {
     "name": "Subcommander T'Pol",
     "cost": "2U",
     "type": "Legendary Creature — Vulcan Scientist",
     "rules_text": "Flash\nWhen Subcommander T'Pol enters, choose one —\n• Counter target activated or triggered ability.\n• Tap up to one target artifact or creature. Put a stun counter on it."
   },
-  "92": {
+  "139": {
     "name": "Ghost of Illyria",
     "cost": "3W",
     "type": "Creature — Elemental Spirit",
     "rules_text": "Flying\nWhen this creature enters, exile up to one other target nonland permanent you control. Return that card to the battlefield under its owner's control at the beginning of the next end step."
   },
-  "93": {
+  "140": {
+    "name": "Suus Mahna Practitioner",
+    "cost": "2U",
+    "type": "Creature — Vulcan Officer",
+    "rules_text": "Strange new worlds — {4}{U}, {T}: Tap target creature. This ability costs {X} less to activate, where X is the number of differently named lands you control."
+  },
+  "141": {
     "name": "Kirk, Commanding Officer",
     "cost": "1RW",
     "type": "Legendary Creature — Human Officer",
     "rules_text": "Whenever you attack while creatures you control have total power 8 or greater, exile the top card of your library. You may play that card this turn.\n{2}, Sacrifice Kirk: Destroy target artifact or enchantment."
   },
-  "94": {
+  "142": {
     "name": "Horta",
     "cost": "4RR",
     "type": "Creature — Elemental",
     "rules_text": "Trample\nBasic landcycling {2}"
   },
-  "95": {
+  "143": {
     "name": "Savvy Profiteer",
     "cost": "1R",
     "type": "Creature — Ferengi Rogue",
     "rules_text": "{T}: Add {R}.\n{3}, {T}: Create a Treasure token."
   },
-  "96": {
+  "144": {
+    "name": "L'Rell, Fierce Visionary",
+    "cost": "1BR",
+    "type": "Legendary Creature — Klingon Warrior",
+    "rules_text": "At the beginning of combat on your turn, create a 2/1 red Klingon Warrior creature token with haste. Sacrifice it at the beginning of the next end step.\n{2}, Sacrifice another creature or artifact: Surveil 1."
+  },
+  "145": {
     "name": "Vengeance Mission",
     "cost": "2B",
     "type": "Enchantment",
     "rules_text": "Whenever a creature dies, put a quest counter on this enchantment. Target opponent loses 1 life. That player loses 2 life instead if there are seven or more quest counters on this enchantment."
   },
-  "97": {
+  "146": {
+    "name": "Mugato",
+    "cost": "3GG",
+    "type": "Creature — Ape Beast",
+    "rules_text": "Reach, Vigilance, Deathtouch"
+  },
+  "147": {
     "name": "Lieutenant Commander Data",
     "cost": "2U",
     "type": "Legendary Artifact Creature — Android Scientist",
     "rules_text": "Whenever a player casts a noncreature spell, put a +1/+1 counter on Lieutenant Commander Data.\n{1}, Remove three counters from among creatures you control: Draw a card."
   },
-  "98": {
+  "148": {
+    "name": "Vash, Freelance Archaeologist",
+    "cost": "1BG",
+    "type": "Legendary Creature — Human Rogue Scientist",
+    "rules_text": "At the beginning of your upkeep, surveil 1.\nWhenever a card leaves your graveyard, draw a card. This ability triggers only once each turn."
+  },
+  "149": {
     "name": "Genesis Effect",
     "cost": "4R",
     "type": "Instant",
     "rules_text": "Genesis Effect deals 6 damage to target creature. Destroy target land you control. Create a tapped Planet land token named New Planet with \"{T}: Add one mana of any color.\""
   },
-  "99": {
+  "150": {
     "name": "La'An Noonien-Singh, Security",
     "cost": "2RR",
     "type": "Legendary Creature — Human Soldier",
     "rules_text": "Whenever you attack while creatures you control have total power 8 or greater, target creature can't block this turn."
   },
-  "100": {
+  "151": {
     "name": "U.S.S. Reliant, From Hell's Heart",
     "cost": "2BB",
     "type": "Legendary Artifact — Spacecraft",
     "rules_text": "Whenever U.S.S. Reliant enters or deals combat damage to a player, return target creature card with mana value 4 or less from your graveyard to the battlefield with a finality counter on it.\nStation\n10+ | Flying"
   },
-  "101": {
+  "152": {
+    "name": "Lore, Positronic Provocateur",
+    "cost": "1U/BU/B",
+    "type": "Legendary Artifact Creature — Android Rogue",
+    "rules_text": "When Lore enters, choose one —\n• Target creature gets +1/+0 until end of turn and can't be blocked this turn.\n• Surveil 2."
+  },
+  "153": {
+    "name": "He's Dead, Jim",
+    "cost": "3B",
+    "type": "Instant",
+    "rules_text": "Destroy target creature. Surveil 1."
+  },
+  "154": {
     "name": "Isolinear Processor",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}. Spend this mana only to cast an artifact spell or activate an ability of an artifact source.\n{2}, {T}: Draw a card, then discard a card."
   },
-  "102": {
+  "155": {
     "name": "Rok-Tahk, Budding Scientist",
     "cost": "4GG",
     "type": "Legendary Creature — Brikar Scientist",
     "rules_text": "Creatures you control have \"{T}: Add {G}{G}.\"\nWhen Rok-Tahk enters, create Murf, a legendary 0/1 green Ooze Slug creature token with indestructible."
   },
-  "103": {
+  "156": {
     "name": "Jake Sisko, War Correspondent",
     "cost": "1G",
     "type": "Legendary Creature — Human Citizen",
     "rules_text": "Landfall — Whenever a land you control enters, you gain 1 life. If this is the second time this ability has resolved this turn, investigate."
   },
-  "104": {
+  "157": {
     "name": "Hallowed Fountain",
     "cost": "",
     "type": "Land — Plains Island",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {W} or {U}.)"
   },
-  "105": {
+  "158": {
     "name": "Organic Avulsion Unit",
     "cost": "2B",
     "type": "Artifact Creature — Borg",
     "rules_text": "{2}: Artifact creatures you control gain menace until end of turn."
   },
-  "106": {
+  "159": {
     "name": "Perils of the Past",
     "cost": "1R",
     "type": "Instant",
     "rules_text": "Choose one —\n• Use the Relic — Target creature gets +3/+2 until end of turn.\n• Destroy the Relic — Destroy target artifact."
   },
-  "107": {
+  "160": {
+    "name": "Excalbian Gamemaster",
+    "cost": "5W",
+    "type": "Creature — Excalbian",
+    "rules_text": "Strange new worlds — When this creature enters, create X 1/1 red Officer creature tokens, where X is the number of differently named lands you control.\nWhenever this creature or another creature you control dies, put a +1/+1 counter on target creature you control."
+  },
+  "161": {
     "name": "Temple Garden",
     "cost": "",
     "type": "Land — Forest Plains",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {W} or {G}.)"
   },
-  "108": {
+  "162": {
     "name": "Pure Energy",
     "cost": "1W",
     "type": "Sorcery",
     "rules_text": "Distribute two +1/+1 counters among one or two target creatures.\nBeam me up {2}{W}"
   },
-  "109": {
+  "163": {
     "name": "V'Ger, the Intruder",
     "cost": "6U",
     "type": "Legendary Artifact Creature — Construct",
     "rules_text": "Flying\nWhenever V'Ger enters or attacks, choose one —\n• Look at target opponent's hand, then draw a card.\n• Creatures your opponents control get -1/-0 until your next turn."
   },
-  "110": {
+  "164": {
     "name": "Boarding Action",
     "cost": "1R",
     "type": "Sorcery",
     "rules_text": "Create a 2/1 red Klingon Warrior creature token with haste.\nBeam me up {2}{R}"
   },
-  "111": {
+  "165": {
     "name": "Oberth-Class Starship",
     "cost": "1W",
     "type": "Artifact — Spacecraft",
     "rules_text": "When this Spacecraft enters, search your library for a basic Plains card, reveal it, put it into your hand, then shuffle.\nStation\n6+ | Flying"
   },
-  "112": {
+  "166": {
     "name": "Planetary Patrol",
     "cost": "1R",
     "type": "Creature — Scout",
     "rules_text": "Landfall — Whenever a land you control enters, this creature gets +1/+1 until end of turn."
   },
-  "113": {
+  "167": {
     "name": "Troubling Tribbles",
     "cost": "2W",
     "type": "Creature — Tribble",
     "rules_text": "This creature can't block.\nAt the beginning of your upkeep, create a token that's a copy of this creature."
   },
-  "114": {
+  "168": {
     "name": "Watery Grave",
     "cost": "",
     "type": "Land — Island Swamp",
     "rules_text": "As this land enters, you may pay 2 life. If you don't, it enters tapped.\n({T}: Add {U} or {B}.)"
   },
-  "115": {
+  "169": {
     "name": "Live Long and Prosper",
     "cost": "5WU",
     "type": "Sorcery",

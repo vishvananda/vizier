@@ -67,6 +67,13 @@
       "ruleset_hash": "c2ddfd5ecafaf21aa9fee517dabcb44adf3a37c42b982df0c3348cd44f2e1c18"
     },
     {
+      "oracle_id": "07d0b06b-80cb-4518-92c9-84ea87a7e08a",
+      "structured_import_hash": "ffec7c8491055602fe2bb5eb046aff9bbe9262dd6cf19ba2980da31332f92041",
+      "catalog_hash": "44b19d6f824b0fba0b1047df5570e9a82cddd67b9afa236b4805f679baf4cc36",
+      "semantic_catalog_hash": "9232396049389f5d340a6b8aa78b877e47bbf82b8a413f17081af5b0843ca68b",
+      "ruleset_hash": "6d0cc0d16c4d8510b87056fd3ee4c2ea55299407deb5961c1334fb5391d53b81"
+    },
+    {
       "oracle_id": "08c595da-9305-42a9-b72f-5ccc546edc01",
       "structured_import_hash": "06ffcb43f6aa615b903bca0a694748e06343a920989b08976ba5a7b54a9109af",
       "catalog_hash": "44c630b56939169ae34a9180b9fd1613e329cde6c2910987964b7b08667ce5ea",
@@ -1523,6 +1530,13 @@
       "ruleset_hash": "274b85aed21413afccccfd36abd59a93ab286315e0dbd68cee790dde21cd36b4"
     },
     {
+      "oracle_id": "c3b6e114-7bc8-4890-97d9-edbeea1f425f",
+      "structured_import_hash": "4cdd66c6ad119b6ff2548cdb1c7e5d95e70aeabe6b9b2997f5f1034f92eeeb3a",
+      "catalog_hash": "e3e7a5612f46979593e6e96a2fc9b1de65b00b74e28b4d0db106d049c165a239",
+      "semantic_catalog_hash": "9db20fd024e7cda9c819e76bec892858b43f06ef41cc1170eaae9855544fc82f",
+      "ruleset_hash": "f289dc8df257a8cf38f5b6a6af24480395ea7d566c51c262c6d039dcac34388a"
+    },
+    {
       "oracle_id": "c53ba31a-ba27-4e17-9a92-311acb1cab29",
       "structured_import_hash": "1f61dbe87c228c72d67d56aa64afa54ba25e12e82611455c31bc14663c34e8ca",
       "catalog_hash": "942758400fa9c71e7e44c827cfa8f71cb7ef1f85971132d905d541d8d37bf9ee",
@@ -2248,6 +2262,27 @@
       }
     ],
     "uses": [
+      {
+        "subject": {
+          "oracle_id": "07d0b06b-80cb-4518-92c9-84ea87a7e08a",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 3,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.commander",
+        "carrier_hash": "44b19d6f824b0fba0b1047df5570e9a82cddd67b9afa236b4805f679baf4cc36",
+        "location": "deck-restriction.can-be-commander",
+        "span": {
+          "start": 318,
+          "end": 366,
+          "text": "Teferi, Temporal Archmage can be your commander."
+        }
+      },
       {
         "subject": {
           "oracle_id": "0a79237e-0811-4a8a-bd4d-db3ca91bff22",

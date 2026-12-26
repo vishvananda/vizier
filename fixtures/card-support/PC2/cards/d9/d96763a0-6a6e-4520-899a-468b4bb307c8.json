@@ -6,7 +6,16 @@
     "48"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.effects.temporary_control_scry"
+  ],
+  "set_cases": [
+    "set.OTC.mass-mutiny",
+    "set.OTC.mass-mutiny-artifact",
+    "set.OTC.mass-mutiny-one",
+    "set.OTC.mass-mutiny-own",
+    "set.OTC.mass-mutiny-two"
+  ]
 }

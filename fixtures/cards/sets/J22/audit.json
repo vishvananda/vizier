@@ -3650,7 +3650,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "count::asmanyascan at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
+          "ability_clause": "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power [engine:object named by a query that no capture keeps]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3659,7 +3659,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power [engine:object named by a query that no capture keeps]",
+          "ability_clause": "playterms at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -6459,29 +6459,6 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "count::asmanyascan at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Ogre Battlecaster",
-          "oracle_id": "00ba0c24-a671-493e-ba46-13e45d1818f1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::becomestarget at abilities[{number}].ability.event.by [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
         "ability:activated",
@@ -6506,7 +6483,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power [engine:object named by a query that no capture keeps]",
       "semantic_fragments": [
@@ -6529,7 +6506,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -6552,7 +6529,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -6575,7 +6552,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyonstack at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -6598,7 +6575,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamage at abilities[{number}].body.instructions[{number}].operation [engine:a damage rider other than excess to a player]",
       "semantic_fragments": [
@@ -6626,7 +6603,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation [engine:damage from sources that can have left the battlefield]",
       "semantic_fragments": [
@@ -6652,6 +6629,29 @@
         }
       ],
       "unlocked_cards": []
+    },
+    {
+      "rank": 24,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Ogre Battlecaster",
+          "oracle_id": "00ba0c24-a671-493e-ba46-13e45d1818f1"
+        }
+      ],
+      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -6664,7 +6664,6 @@
         "condition::playerdid at abilities[{number}].ability.ability.body.instructions[{number}].condition [engine:no record of this act of a player]",
         "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
         "costpart::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:a counter removal count that the game fixes]",
-        "count::asmanyascan at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:mandatory cast during a resolution]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:investigation count of a turn]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power [engine:object named by a query that no capture keeps]",
@@ -6678,6 +6677,7 @@
         "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no procedure that restarts the game]",
         "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",
         "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
+        "playterms at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
         "replacementevent::player at abilities[{number}] [engine:no replacement of scrying]"
       ],
       "likely_primitives": [],

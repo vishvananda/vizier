@@ -8,8 +8,8 @@
   },
   "card_count": 272,
   "status_counts": {
-    "parsed": 260,
-    "unsupported": 12
+    "parsed": 261,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -596,19 +596,9 @@
     {
       "name": "Embalmer's Tools",
       "oracle_id": "5bb4ee32-11c6-4ed4-a071-c3cf48070fff",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::inzone at abilities[{number}].changes[{number}].abilities.allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Emberhorn Minotaur",
@@ -2298,34 +2288,6 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::inzone at abilities[{number}].changes[{number}].abilities.allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Embalmer's Tools",
-          "oracle_id": "5bb4ee32-11c6-4ed4-a071-c3cf48070fff"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Embalmer's Tools",
-          "oracle_id": "5bb4ee32-11c6-4ed4-a071-c3cf48070fff"
-        }
-      ]
-    },
-    {
-      "rank": 9,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:card name chosen for an instruction after its choice]",
       "semantic_fragments": [
         "ability:activated",
@@ -2355,7 +2317,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of a library search]",
       "semantic_fragments": [
@@ -2383,7 +2345,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:history of a window other than this turn]",
       "semantic_fragments": [
@@ -2406,7 +2368,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.filter [engine:card name chosen for a filter]",
       "semantic_fragments": [
@@ -2429,7 +2391,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
       "semantic_fragments": [
@@ -2452,7 +2414,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2475,7 +2437,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:restricted or later card name choice during a resolution]",
       "semantic_fragments": [
@@ -2514,16 +2476,15 @@
         "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.allof[{number}].left [engine:history of a window other than this turn]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.filter [engine:card name chosen for a filter]",
         "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate history of another event]",
-        "objectfilter::inzone at abilities[{number}].changes[{number}].abilities.allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
         "objectset::one at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "replacementevent::player at abilities[{number}] [engine:no replacement of a library search]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 7,
-      "score": 7810,
+      "blocked_count": 7,
+      "complete_unlock_count": 6,
+      "score": 6709,
       "blocked_cards": [
         {
           "name": "Approach of the Second Sun",
@@ -2544,11 +2505,6 @@
           "name": "Dispossess",
           "oracle_id": "9c2bbab4-97a9-4aad-96ea-31d7ef9e28fe",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Embalmer's Tools",
-          "oracle_id": "5bb4ee32-11c6-4ed4-a071-c3cf48070fff",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Gideon of the Trials",
@@ -2578,10 +2534,6 @@
         {
           "name": "Combat Celebrant",
           "oracle_id": "5e15ff93-99a0-4000-918e-4bd2c257188d"
-        },
-        {
-          "name": "Embalmer's Tools",
-          "oracle_id": "5bb4ee32-11c6-4ed4-a071-c3cf48070fff"
         },
         {
           "name": "Gideon of the Trials",

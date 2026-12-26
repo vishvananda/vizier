@@ -6,7 +6,19 @@
     "510"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.FDN.liliana-dreadhorde-general",
+    "set.FDN.liliana-dreadhorde-general-sacrifice-land",
+    "set.FDN.liliana-dreadhorde-general-sacrifice-legal",
+    "set.FDN.liliana-dreadhorde-general-ultimate",
+    "set.FDN.liliana-dreadhorde-general-ultimate-mine",
+    "set.FDN.liliana-dreadhorde-general-ultimate-mine-legal",
+    "set.FDN.liliana-dreadhorde-general-ultimate-two",
+    "set.FDN.liliana-dreadhorde-general-zombie"
+  ]
 }

@@ -8,8 +8,8 @@
   },
   "card_count": 309,
   "status_counts": {
-    "parsed": 279,
-    "unsupported": 30
+    "parsed": 280,
+    "unsupported": 29
   },
   "cards": [
     {
@@ -1912,28 +1912,9 @@
     {
       "name": "Serra's Emissary",
       "oracle_id": "7a56c6e1-0509-4783-9b29-cf3163977166",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::grantkeyword at abilities[{number}].changes[{number}] [engine:player protection of this form]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Shardless Agent",
@@ -3381,29 +3362,6 @@
     {
       "rank": 27,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Serra's Emissary",
-          "oracle_id": "7a56c6e1-0509-4783-9b29-cf3163977166"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosenfilter at abilities[{number}].body.instructions[{number}].operation.filter [engine:filter that an earlier choice made]",
       "semantic_fragments": [
         "ability:activated"
@@ -3425,7 +3383,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::manacostis at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.filter.allof[{number}].anyof[{number}] [engine:exact printed mana cost]",
       "semantic_fragments": [
@@ -3448,7 +3406,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].ability.unpaid.body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3474,7 +3432,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].ability.body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -3497,7 +3455,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -3520,7 +3478,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::outsidethegame at abilities[{number}].ability.body.instructions[{number}].objects [engine:cards outside the game]",
       "semantic_fragments": [
@@ -3543,7 +3501,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount.countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3566,7 +3524,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3589,7 +3547,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3615,7 +3573,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3641,7 +3599,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -3667,7 +3625,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation.options[{number}] [engine:choice of a described set during a resolution]",
       "semantic_fragments": [
@@ -3693,7 +3651,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:phase out until a stated event]",
       "semantic_fragments": [
@@ -3716,7 +3674,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -3739,7 +3697,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::takespell at abilities[{number}].body.instructions[{number}].operation [engine:no control change of a spell on the stack]",
       "semantic_fragments": [
@@ -3762,30 +3720,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::grantkeyword at abilities[{number}].changes[{number}] [engine:player protection of this form]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Serra's Emissary",
-          "oracle_id": "7a56c6e1-0509-4783-9b29-cf3163977166"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 44,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission to cast from the hand for a time]",
       "semantic_fragments": [
@@ -3808,7 +3743,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement by the cause of an event]",
       "semantic_fragments": [
@@ -3831,7 +3766,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::caused at abilities[{number}].event [engine:no replacement by the cause of an event]",
       "semantic_fragments": [
@@ -3854,7 +3789,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtype::vehicle at abilities[{number}].body.instructions[{number}].operation.exceptions.subtypes[{number}] [engine:copy that adds a subtype of another card type]",
       "semantic_fragments": [
@@ -3877,7 +3812,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -3923,7 +3858,6 @@
         "objectfilter::allof at abilities[{number}].objects [engine:no zone change replacement for this subject]",
         "objectfilter::cardtype at abilities[{number}].ability.changes[{number}].grantkeyword.landwalk [engine:landwalk over this kind of land quality]",
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:choice that no single entry choice of the face makes]",
-        "objectfilter::chosen at abilities[{number}].changes[{number}].grantkeyword.protection.filter [engine:a protection quality reads only the characteristics of its source]",
         "objectfilter::chosenfilter at abilities[{number}].body.instructions[{number}].operation.filter [engine:filter that an earlier choice made]",
         "objectfilter::couldproduce at abilities[{number}].amount.countobjects.zone.filter.allof[{number}] [engine:mana that an object could produce]",
         "objectfilter::manacostis at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.filter.allof[{number}].anyof[{number}] [engine:exact printed mana cost]",
@@ -3937,7 +3871,6 @@
         "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment inside another payment decision]",
         "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
         "operation::takespell at abilities[{number}].body.instructions[{number}].operation [engine:no control change of a spell on the stack]",
-        "playerrule::grantkeyword at abilities[{number}].changes[{number}] [engine:player protection of this form]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission to cast from the hand for a time]",
         "program at abilities[{number}] [engine:no body run as a zone change is replaced]",
@@ -3948,9 +3881,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "E",
-      "blocked_count": 27,
-      "complete_unlock_count": 21,
-      "score": 23738,
+      "blocked_count": 26,
+      "complete_unlock_count": 20,
+      "score": 22636,
       "blocked_cards": [
         {
           "name": "Abundant Harvest",
@@ -4048,11 +3981,6 @@
           "remaining_blocker_count": 1
         },
         {
-          "name": "Serra's Emissary",
-          "oracle_id": "7a56c6e1-0509-4783-9b29-cf3163977166",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Suspend",
           "oracle_id": "fef9425d-82d5-470b-9cbc-8c03a001099e",
           "remaining_blocker_count": 0
@@ -4144,10 +4072,6 @@
         {
           "name": "Sanctifier en-Vec",
           "oracle_id": "810d3afe-c644-444f-a4d9-88b323f0b581"
-        },
-        {
-          "name": "Serra's Emissary",
-          "oracle_id": "7a56c6e1-0509-4783-9b29-cf3163977166"
         },
         {
           "name": "Suspend",

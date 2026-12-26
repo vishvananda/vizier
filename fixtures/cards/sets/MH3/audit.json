@@ -8,8 +8,8 @@
   },
   "card_count": 309,
   "status_counts": {
-    "parsed": 265,
-    "unsupported": 44
+    "parsed": 267,
+    "unsupported": 42
   },
   "cards": [
     {
@@ -959,22 +959,9 @@
     {
       "name": "Flare of Fortitude",
       "oracle_id": "4ff07b7c-e97a-4b57-bcf1-2f22c37a8bd6",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::lifetotallocked at abilities[{number}].body.instructions[{number}].operation [engine:life total lock of a permanent]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:life-change"
-          ],
-          "likely_primitives": [
-            "ProposalKind::LifeChange"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Flare of Malice",
@@ -1157,28 +1144,9 @@
     {
       "name": "Herigast, Erupting Nullkite",
       "oracle_id": "76243b38-cab1-465f-aa7d-5bc617541753",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::manacostof at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].affected.objects [engine:contribution to a set of spells]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Hexgold Slith",
@@ -3587,37 +3555,6 @@
     {
       "rank": 27,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::lifetotallocked at abilities[{number}].body.instructions[{number}].operation [engine:life total lock of a permanent]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:life-change"
-      ],
-      "likely_primitives": [
-        "ProposalKind::LifeChange"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Flare of Fortitude",
-          "oracle_id": "4ff07b7c-e97a-4b57-bcf1-2f22c37a8bd6"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Flare of Fortitude",
-          "oracle_id": "4ff07b7c-e97a-4b57-bcf1-2f22c37a8bd6"
-        }
-      ]
-    },
-    {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:spending rule for one kind of mana]",
       "semantic_fragments": [
         "ability:activated"
@@ -3644,7 +3581,7 @@
       ]
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:flash timing of a permission]",
       "semantic_fragments": [
@@ -3672,7 +3609,7 @@
       ]
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}].limits.modifiers [engine:no cost program states this generic activation cost change]",
       "semantic_fragments": [
@@ -3700,7 +3637,7 @@
       ]
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtype::aura at abilities[{number}].ability [engine:affinity that tests each permanent with a predicate]",
       "semantic_fragments": [
@@ -3728,7 +3665,7 @@
       ]
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].objects.zone.scope [engine:objects of another zone for this instruction]",
       "semantic_fragments": [
@@ -3756,7 +3693,7 @@
       ]
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability [engine:an escape cost beyond mana and a fixed number of graveyard cards]",
       "semantic_fragments": [
@@ -3784,7 +3721,7 @@
       ]
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::damage at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].announcement.targets[{number}].filter.not [engine:object of a damage event as an operand of this test]",
       "semantic_fragments": [
@@ -3814,7 +3751,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability [engine:keyword without an owner]",
       "semantic_fragments": [
@@ -3837,7 +3774,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
       "semantic_fragments": [
@@ -3860,7 +3797,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "battlefieldarrival at abilities[{number}].body.instructions[{number}].operation [engine:entry questions in a countered group entry]",
       "semantic_fragments": [
@@ -3883,7 +3820,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].limits.condition [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -3906,7 +3843,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}] [engine:a keyword cost with parts that its payment does not hold]",
       "semantic_fragments": [
@@ -3929,7 +3866,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}].ability [engine:a keyword cost with parts that its payment does not hold]",
       "semantic_fragments": [
@@ -3952,7 +3889,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::energy at abilities[{number}].cost.parts[{number}] [engine:an energy amount that x or the game fixes]",
       "semantic_fragments": [
@@ -3975,30 +3912,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::manacostof at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Herigast, Erupting Nullkite",
-          "oracle_id": "76243b38-cab1-465f-aa7d-5bc617541753"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 43,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
       "semantic_fragments": [
@@ -4024,7 +3938,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].ability.ability.body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
       "semantic_fragments": [
@@ -4047,7 +3961,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -4070,7 +3984,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].body.instructions[{number}].operation.announcement.modes [engine:one target slot over two kinds of object]",
       "semantic_fragments": [
@@ -4096,7 +4010,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 47,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].keyword.protection.filter [engine:candidate history of another event]",
       "semantic_fragments": [
@@ -4119,7 +4033,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 46,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -4145,7 +4059,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::take at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:zone order after an earlier instruction of the program]",
       "semantic_fragments": [
@@ -4168,7 +4082,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -4191,7 +4105,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -4214,30 +4128,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].affected.objects [engine:contribution to a set of spells]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Herigast, Erupting Nullkite",
-          "oracle_id": "76243b38-cab1-465f-aa7d-5bc617541753"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 53,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
       "semantic_fragments": [
@@ -4260,7 +4151,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:removing counters from a target that may not be a permanent]",
       "semantic_fragments": [
@@ -4286,7 +4177,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].ability.ability.body.instructions[{number}].body.instructions[{number}].operation [engine:choice by each player of a loop]",
       "semantic_fragments": [
@@ -4312,7 +4203,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:keyword cost that a permission gives to other cards]",
       "semantic_fragments": [
@@ -4335,7 +4226,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -4363,7 +4254,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::objects at abilities[{number}].keyword.protection [engine:protection from one kind of source object]",
       "semantic_fragments": [
@@ -4386,7 +4277,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 59,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of getting energy]",
       "semantic_fragments": [
@@ -4432,7 +4323,6 @@
         "cost at abilities[{number}].ability [engine:a keyword cost with parts that its payment does not hold]",
         "cost at abilities[{number}].ability [engine:an escape cost beyond mana and a fixed number of graveyard cards]",
         "costpart::energy at abilities[{number}].cost.parts[{number}] [engine:an energy amount that x or the game fixes]",
-        "costpart::manacostof at abilities[{number}].changes[{number}].grantability.cost.parts[{number}] [engine:a mana cost that payment reads from an object]",
         "counterkind::named at abilities[{number}].ability.body.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
         "distinctproperty::manavalues at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.cards [engine:shared number]",
         "eventchange::entry at abilities[{number}].body.instructions[{number}].operation [engine:no entry change that adds a card type the face lacks]",
@@ -4448,7 +4338,6 @@
         "objectset::take at abilities[{number}].body.instructions[{number}].operation.objects.union[{number}] [engine:zone order after an earlier instruction of the program]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].body.cards [engine:move arrivals of an instruction that states no receipt]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:move arrivals of an instruction that states no receipt]",
-        "objectset::zone at abilities[{number}].affected.objects [engine:contribution to a set of spells]",
         "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of whether control was exchanged]",
         "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
@@ -4465,9 +4354,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 37,
-      "complete_unlock_count": 33,
-      "score": 36746,
+      "blocked_count": 36,
+      "complete_unlock_count": 32,
+      "score": 35644,
       "blocked_cards": [
         {
           "name": "Abstruse Appropriation",
@@ -4542,11 +4431,6 @@
         {
           "name": "Grist, Voracious Larva // Grist, the Plague Swarm",
           "oracle_id": "196f8f13-d4df-4740-8746-8fed3bc71840",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Herigast, Erupting Nullkite",
-          "oracle_id": "76243b38-cab1-465f-aa7d-5bc617541753",
           "remaining_blocker_count": 0
         },
         {
@@ -4707,10 +4591,6 @@
         {
           "name": "Grist, Voracious Larva // Grist, the Plague Swarm",
           "oracle_id": "196f8f13-d4df-4740-8746-8fed3bc71840"
-        },
-        {
-          "name": "Herigast, Erupting Nullkite",
-          "oracle_id": "76243b38-cab1-465f-aa7d-5bc617541753"
         },
         {
           "name": "Invert Polarity",
@@ -4929,36 +4809,6 @@
       "rank": 6,
       "semantic_fragments": [
         "ability:activated",
-        "proposal:life-change"
-      ],
-      "ability_clauses": [
-        "playerrule::lifetotallocked at abilities[{number}].body.instructions[{number}].operation [engine:life total lock of a permanent]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::LifeChange"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Flare of Fortitude",
-          "oracle_id": "4ff07b7c-e97a-4b57-bcf1-2f22c37a8bd6",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Flare of Fortitude",
-          "oracle_id": "4ff07b7c-e97a-4b57-bcf1-2f22c37a8bd6"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
         "timing:upkeep"
       ],
       "ability_clauses": [
@@ -4984,7 +4834,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -5017,7 +4867,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"
@@ -5044,7 +4894,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
@@ -5070,7 +4920,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "semantic_fragments": [
         "ability:activated",
         "scope:each-player"

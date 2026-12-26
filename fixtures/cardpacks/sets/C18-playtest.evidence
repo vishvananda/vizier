@@ -123,6 +123,13 @@
       "ruleset_hash": "33458c29b09c7d0739468f26db6d6a3155d04100ccbaba28340c3c82e7ec1a39"
     },
     {
+      "oracle_id": "0acc9372-58b4-43bf-ab82-1f95831c81d4",
+      "structured_import_hash": "6287061383dd3a12498e08452ef8c6985897ad1c209e269faa8e1191f12ba33d",
+      "catalog_hash": "9d46a6346a2faeec70ed313b01840644960d5c72ae96f91625288be92943281c",
+      "semantic_catalog_hash": "d513cb40dfb977abf8c729b13100980d539abd2d9f2b04a14ab77b2f753a01c6",
+      "ruleset_hash": "98c4fa3980a5e69314cde2f578aa82403a453f1a16784b4f15083dd571c42d92"
+    },
+    {
       "oracle_id": "0af5f9f4-04d6-4701-be1f-65d4a0940737",
       "structured_import_hash": "6d892daa9c0f227f18357c9378e8523e030a06fe9055f4307a512eb00b035743",
       "catalog_hash": "7c862e138862a4057a48ad4243d22809a90b39fddc2db95372206fbe230659db",
@@ -142,6 +149,13 @@
       "catalog_hash": "fd885440ab9a2869d464115bec220d3d381347cada3032e7dccee6239f895ace",
       "semantic_catalog_hash": "12e1d3b3a0f8dc5e1d83e09cfefa7892f6468dbd60ac8c5667d8ef649f2514eb",
       "ruleset_hash": "015c8c835365fb0606a0f2bbe5b1d1f3cf3fbc3b59b72358ef4d068f0ddd5576"
+    },
+    {
+      "oracle_id": "0e084342-31ff-47a5-9fd8-5b385add7a1a",
+      "structured_import_hash": "8076ad83db6643aaf2545aad5d71c92bc1930a56f8a8adf1168e19415a4fcfaf",
+      "catalog_hash": "9de876cdc8d814e732677caf89e3e6f803cfaa54a2066f0c6c5c9a22a15b9d47",
+      "semantic_catalog_hash": "660d52712a82b543e59815f97561b82ee2c26c0519cd2d7dbdd8986ada7d02bf",
+      "ruleset_hash": "f47c2b4d02156f9fe1d97fe669a4c8cd147c6afd2c882a62f70423dd13f7a404"
     },
     {
       "oracle_id": "0e2575be-c596-4c8c-bf07-7941ca065721",
@@ -1481,6 +1495,13 @@
       "ruleset_hash": "74fe0789e121da25a541b7ef9ee0f8fb8c35aae47651eb09cb6531406076e7e9"
     },
     {
+      "oracle_id": "cb923c4d-1d2e-4039-90bb-72d1981b9738",
+      "structured_import_hash": "2ffade75f56e3844a191e8102025a5de6364ea768398281789eab050265b7951",
+      "catalog_hash": "4e2e27426198d448943e695f549cc5ba6533b34100b4fa166665511955bf8b4b",
+      "semantic_catalog_hash": "d415b85482061103e4c8f962452ce7e50d62b08ca6c75295a58c4b17bf3125c2",
+      "ruleset_hash": "da6c57ccc189dfa51c25f43bda9b442de05f6b3c079688a5e924c7cbff9b1d01"
+    },
+    {
       "oracle_id": "cb952c81-c7bb-4670-938d-296d35551986",
       "structured_import_hash": "4e934eccbcb1b400b9a49a8cb27f436b36fca9b6526160b36b882212d063897d",
       "catalog_hash": "d9fdbc91851b412a1ef0c372a8c9ff2f49a6598e97c474e9555cd9fcb9a57e17",
@@ -1975,6 +1996,27 @@
       }
     ],
     "uses": [
+      {
+        "subject": {
+          "oracle_id": "0e084342-31ff-47a5-9fd8-5b385add7a1a",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 3,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.commander",
+        "carrier_hash": "9de876cdc8d814e732677caf89e3e6f803cfaa54a2066f0c6c5c9a22a15b9d47",
+        "location": "deck-restriction.can-be-commander",
+        "span": {
+          "start": 354,
+          "end": 396,
+          "text": "Saheeli, the Gifted can be your commander."
+        }
+      },
       {
         "subject": {
           "oracle_id": "21620bfc-8ef0-4e43-b675-d0bbad86e83d",

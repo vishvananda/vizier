@@ -8,8 +8,8 @@
   },
   "card_count": 342,
   "status_counts": {
-    "parsed": 337,
-    "unsupported": 5
+    "parsed": 338,
+    "unsupported": 4
   },
   "cards": [
     {
@@ -1257,31 +1257,9 @@
     {
       "name": "Mind Bend",
       "oracle_id": "d8377869-f8f7-4b4b-93ad-3ad3c4826b1a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "change::replaceword at abilities[{number}].ability.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::choosevalue at abilities[{number}].ability.options[{number}].body.instructions[{number}].operation [engine:ordered choice of two words]",
-          "semantic_fragments": [
-            "ability:activated",
-            "choice:choose"
-          ],
-          "likely_primitives": [
-            "Operation::Choose"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mind Rot",
@@ -2581,55 +2559,6 @@
           "oracle_id": "22ba474e-f6e6-450d-a4cf-0739f0b51079"
         }
       ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "change::replaceword at abilities[{number}].ability.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Mind Bend",
-          "oracle_id": "d8377869-f8f7-4b4b-93ad-3ad3c4826b1a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::choosevalue at abilities[{number}].ability.options[{number}].body.instructions[{number}].operation [engine:ordered choice of two words]",
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Mind Bend",
-          "oracle_id": "d8377869-f8f7-4b4b-93ad-3ad3c4826b1a"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2640,26 +2569,20 @@
       ],
       "ability_clauses": [
         "ability::triggered at abilities[{number}] [engine:decision in a triggered mana ability]",
-        "change::replaceword at abilities[{number}].ability.options[{number}].body.instructions[{number}].operation.changes[{number}] [engine:text change outside a spell or permanent pair]",
         "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
         "rulechange::combatgroup at abilities[{number}].changes[{number}].rule [engine:companion requirement over described creatures]",
         "spellcostmodifier::increase at abilities[{number}].changes[{number}] [engine:no cost program states this increase of a spell cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
+      "blocked_count": 4,
       "complete_unlock_count": 4,
-      "score": 4505,
+      "score": 4404,
       "blocked_cards": [
         {
           "name": "Defense Grid",
           "oracle_id": "22ba474e-f6e6-450d-a4cf-0739f0b51079",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mind Bend",
-          "oracle_id": "d8377869-f8f7-4b4b-93ad-3ad3c4826b1a",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Okk",
@@ -2695,31 +2618,6 @@
           "oracle_id": "230ee0b4-eb75-457f-b171-72d585cfb5aa"
         }
       ]
-    },
-    {
-      "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "choice:choose"
-      ],
-      "ability_clauses": [
-        "operation::choosevalue at abilities[{number}].ability.options[{number}].body.instructions[{number}].operation [engine:ordered choice of two words]"
-      ],
-      "likely_primitives": [
-        "Operation::Choose"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Mind Bend",
-          "oracle_id": "d8377869-f8f7-4b4b-93ad-3ad3c4826b1a",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

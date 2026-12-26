@@ -7,7 +7,16 @@
     "50"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.second_draw_late_source",
+    "foundation.event_condition.dies_own_turn"
+  ],
+  "set_cases": [
+    "set.MKC.ethereal-investigator",
+    "set.MKC.ethereal-investigator-draws",
+    "set.MKC.ethereal-investigator-one-draw",
+    "set.MKC.ethereal-investigator-second",
+    "set.MKC.ethereal-investigator-two-opponents"
+  ]
 }

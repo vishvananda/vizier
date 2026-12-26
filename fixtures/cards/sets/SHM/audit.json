@@ -8,8 +8,8 @@
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 272,
-    "unsupported": 14
+    "parsed": 273,
+    "unsupported": 13
   },
   "cards": [
     {
@@ -1552,19 +1552,9 @@
     {
       "name": "Runed Halo",
       "oracle_id": "14cefb15-d833-4c70-80c9-f2d34b6c846b",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::grantkeyword at abilities[{number}].ability.changes[{number}] [engine:player protection of this form]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Runes of the Deus",
@@ -2516,34 +2506,6 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::grantkeyword at abilities[{number}].ability.changes[{number}] [engine:player protection of this form]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Runed Halo",
-          "oracle_id": "14cefb15-d833-4c70-80c9-f2d34b6c846b"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Runed Halo",
-          "oracle_id": "14cefb15-d833-4c70-80c9-f2d34b6c846b"
-        }
-      ]
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosencolor at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:chosen color that no choice of this face records]",
       "semantic_fragments": [
         "ability:activated"
@@ -2565,7 +2527,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from another target]",
       "semantic_fragments": [
@@ -2591,7 +2553,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:choice of several values]",
       "semantic_fragments": [
@@ -2617,7 +2579,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
       "semantic_fragments": [
@@ -2643,7 +2605,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no instruction that empties a mana pool]",
       "semantic_fragments": [
@@ -2666,7 +2628,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choice by each player of a loop]",
       "semantic_fragments": [
@@ -2706,14 +2668,13 @@
         "instruction::effect at abilities[{number}] [engine:no zone change replacement but a new destination]",
         "operation::attacheach at abilities[{number}].body.instructions[{number}].operation.action [engine:choice of the attachment host]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no instruction that empties a mana pool]",
-        "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no reorder of a graveyard]",
-        "playerrule::grantkeyword at abilities[{number}].ability.changes[{number}] [engine:player protection of this form]"
+        "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no reorder of a graveyard]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 7,
-      "score": 7909,
+      "blocked_count": 8,
+      "complete_unlock_count": 6,
+      "score": 6808,
       "blocked_cards": [
         {
           "name": "Everlasting Torment",
@@ -2739,11 +2700,6 @@
           "name": "Prismwake Merrow",
           "oracle_id": "7d5126a9-ab81-4de6-817d-3b4b84c7ca5f",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Runed Halo",
-          "oracle_id": "14cefb15-d833-4c70-80c9-f2d34b6c846b",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Steel of the Godhead",
@@ -2777,10 +2733,6 @@
         {
           "name": "Illuminated Folio",
           "oracle_id": "0440f85f-8128-4399-9a3d-51f39e196c96"
-        },
-        {
-          "name": "Runed Halo",
-          "oracle_id": "14cefb15-d833-4c70-80c9-f2d34b6c846b"
         },
         {
           "name": "Steel of the Godhead",

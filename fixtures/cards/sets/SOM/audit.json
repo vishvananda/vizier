@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 223,
-    "unsupported": 11
+    "parsed": 225,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -1167,22 +1167,9 @@
     {
       "name": "Platinum Emperion",
       "oracle_id": "bcd2f70c-36c2-44b2-9d4b-1000e9bb62b6",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::lifetotallocked at abilities[{number}].ability.changes[{number}] [engine:life total lock of a permanent]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:life-change"
-          ],
-          "likely_primitives": [
-            "ProposalKind::LifeChange"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Precursor Golem",
@@ -1194,19 +1181,9 @@
     {
       "name": "Prototype Portal",
       "oracle_id": "7f3b6c25-b855-4ea5-a8ad-d954a6cdffb7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "activationlimits at abilities[{number}].limits [engine:a bound on the x of an activation]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Psychic Miasma",
@@ -1835,34 +1812,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "activationlimits at abilities[{number}].limits [engine:a bound on the x of an activation]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Prototype Portal",
-          "oracle_id": "7f3b6c25-b855-4ea5-a8ad-d954a6cdffb7"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Prototype Portal",
-          "oracle_id": "7f3b6c25-b855-4ea5-a8ad-d954a6cdffb7"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].event.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
         "ability:activated"
@@ -1889,7 +1838,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:action that unattaches the attachments of another object]",
       "semantic_fragments": [
@@ -1917,7 +1866,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -1945,38 +1894,7 @@
       ]
     },
     {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::lifetotallocked at abilities[{number}].ability.changes[{number}] [engine:life total lock of a permanent]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:life-change"
-      ],
-      "likely_primitives": [
-        "ProposalKind::LifeChange"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Platinum Emperion",
-          "oracle_id": "bcd2f70c-36c2-44b2-9d4b-1000e9bb62b6"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Platinum Emperion",
-          "oracle_id": "bcd2f70c-36c2-44b2-9d4b-1000e9bb62b6"
-        }
-      ]
-    },
-    {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -2004,7 +1922,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].body.instructions[{number}].operation.event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -2027,7 +1945,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2050,7 +1968,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
       "semantic_fragments": [
@@ -2073,7 +1991,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].ability.body.instructions[{number}] [engine:one batch of different effects over several players]",
       "semantic_fragments": [
@@ -2096,7 +2014,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordaction::unattach at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation [engine:unattach other than as the source enters]",
       "semantic_fragments": [
@@ -2122,7 +2040,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].intervening_if.left.event.allof[{number}].not [engine:the event's object as an operand of this test]",
       "semantic_fragments": [
@@ -2145,7 +2063,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::movedby at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.amount.countobjects [engine:share of one player in this action]",
       "semantic_fragments": [
@@ -2168,7 +2086,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
       "semantic_fragments": [
@@ -2199,7 +2117,6 @@
       ],
       "ability_clauses": [
         "ability::players at abilities[{number}] [engine:ignoring a restriction that is not on the attached permanent]",
-        "activationlimits at abilities[{number}].limits [engine:a bound on the x of an activation]",
         "eventspec::player at abilities[{number}].body.instructions[{number}].operation.event [engine:observer of this player act]",
         "expr::countobjects at abilities[{number}].changes[{number}].power [engine:a static value cannot read this while layers apply]",
         "expr::countobjects at abilities[{number}].changes[{number}].toughness [engine:a static value cannot read this while layers apply]",
@@ -2214,9 +2131,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 10,
-      "complete_unlock_count": 9,
-      "score": 10013,
+      "blocked_count": 9,
+      "complete_unlock_count": 8,
+      "score": 8912,
       "blocked_cards": [
         {
           "name": "Fulgent Distraction",
@@ -2247,11 +2164,6 @@
           "name": "Ogre Geargrabber",
           "oracle_id": "a483b1fd-751a-447e-8e4f-a54b1c194d2c",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Prototype Portal",
-          "oracle_id": "7f3b6c25-b855-4ea5-a8ad-d954a6cdffb7",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Steel Hellkite",
@@ -2291,10 +2203,6 @@
           "oracle_id": "6f98c1eb-0f52-4d21-a266-e8d52f98c1b3"
         },
         {
-          "name": "Prototype Portal",
-          "oracle_id": "7f3b6c25-b855-4ea5-a8ad-d954a6cdffb7"
-        },
-        {
           "name": "Steel Hellkite",
           "oracle_id": "6e64f1e0-ddd6-4ee7-8797-086e234b02e8"
         },
@@ -2310,36 +2218,6 @@
     },
     {
       "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:life-change"
-      ],
-      "ability_clauses": [
-        "playerrule::lifetotallocked at abilities[{number}].ability.changes[{number}] [engine:life total lock of a permanent]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::LifeChange"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Platinum Emperion",
-          "oracle_id": "bcd2f70c-36c2-44b2-9d4b-1000e9bb62b6",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Platinum Emperion",
-          "oracle_id": "bcd2f70c-36c2-44b2-9d4b-1000e9bb62b6"
-        }
-      ]
-    },
-    {
-      "rank": 3,
       "semantic_fragments": [
         "ability:activated",
         "proposal:zone-move"

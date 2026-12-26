@@ -186,6 +186,13 @@
       "ruleset_hash": "03e6d6b2d45eda5388ccec892614fda0eecc5900035b8214cc0ad1c5323fd6a3"
     },
     {
+      "oracle_id": "20dbfc9a-172e-4065-bfde-d40de3131787",
+      "structured_import_hash": "4ce5e6e9e94c69820b79ea53f002d0e2712bc86c48d7063cbe3e3c41a000038c",
+      "catalog_hash": "30dc491a83db59fc857e4ceef9e81d253dc51fb4c6290b6b4cc75d3682e34691",
+      "semantic_catalog_hash": "dceced91833fa96921d36f77ba4c002509e887a07bd74df5040062b19abab796",
+      "ruleset_hash": "648bd3e41e3bbb2c4c701804dc6fa0e809e330443be61e87ef3cec5d9d58a5f4"
+    },
+    {
       "oracle_id": "20e65887-c68c-4dc0-b74b-9ce093f40b06",
       "structured_import_hash": "cd15c3a15ceecd5d50a350d33478f70ae54ebc9cb88a2290206fc3ca104b036a",
       "catalog_hash": "04d1d8a0d5fefd170321f520671efd621119b827d7275173bc28ac8c6d0329e3",
@@ -1826,6 +1833,48 @@
           "start": 0,
           "end": 30,
           "text": "Partner with Blaring Recruiter"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "20dbfc9a-172e-4065-bfde-d40de3131787",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 3,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.partner",
+        "carrier_hash": "30dc491a83db59fc857e4ceef9e81d253dc51fb4c6290b6b4cc75d3682e34691",
+        "location": "deck-restriction.partner-with",
+        "span": {
+          "start": 397,
+          "end": 423,
+          "text": "Partner with Rowan Kenrith"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "20dbfc9a-172e-4065-bfde-d40de3131787",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 4,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.commander",
+        "carrier_hash": "30dc491a83db59fc857e4ceef9e81d253dc51fb4c6290b6b4cc75d3682e34691",
+        "location": "deck-restriction.can-be-commander",
+        "span": {
+          "start": 424,
+          "end": 459,
+          "text": "Will Kenrith can be your commander."
         }
       },
       {
