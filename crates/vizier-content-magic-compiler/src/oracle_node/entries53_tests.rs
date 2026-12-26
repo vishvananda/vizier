@@ -503,3 +503,19 @@ fn a_dying_creature_or_a_card_from_elsewhere_is_exiled() {
                 instead.";
     compiles("Legendary Creature — Orc Soldier", text).unwrap();
 }
+
+/// The two rules of the planar die that a phenomenon states for a time.
+#[test]
+fn a_phenomenon_changes_the_planar_die() {
+    let walk = "When you encounter Node Probe, until your next turn, if a player would \
+                planeswalk as a result of rolling the planar die, chaos ensues instead. \
+                (Then planeswalk away from this phenomenon.)";
+    compiles("Phenomenon", walk).unwrap();
+    let blank = "When you encounter Node Probe, each blank roll of the planar die is a \
+                 {CHAOS} roll until a player planeswalks away from a plane. (Then \
+                 planeswalk away from this phenomenon.)";
+    compiles("Phenomenon", blank).unwrap();
+    let other = "When you encounter Node Probe, until end of turn, if a player would \
+                 planeswalk as a result of rolling the planar die, chaos ensues instead.";
+    compiles("Phenomenon", other).unwrap_err();
+}

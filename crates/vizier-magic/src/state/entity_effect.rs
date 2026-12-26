@@ -73,6 +73,10 @@ pub const EXILE_DYING_CREATURES: RuleTag = RuleTag(614_633);
 pub const EXILE_DYING_OPPOSING_CREATURES: RuleTag = RuleTag(614_634);
 pub const EXILE_DAMAGED_PERMANENTS_INSTEAD_OF_DYING: RuleTag = RuleTag(614_635);
 pub const EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD: RuleTag = RuleTag(614_636);
+/// A planeswalk that a roll of the planar die would cause is chaos instead.
+pub const PLANESWALK_BY_DIE_IS_CHAOS: RuleTag = RuleTag(901_900);
+/// Each blank roll of the planar die is a chaos roll.
+pub const BLANK_PLANAR_ROLLS_ARE_CHAOS: RuleTag = RuleTag(901_901);
 pub const FLYING_CREATURE_DAMAGE_PREVENTION_PREDICATE: PredicateId = PredicateId(17);
 pub const CREATURE_DAMAGE_REDIRECTION_TO_CONTROLLER_PREDICATE: PredicateId = PredicateId(18);
 /// Prevents damage dealt by one captured object to any recipient.

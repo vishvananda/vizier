@@ -33,6 +33,9 @@ pub(super) fn after_event(
         if super::player_action_triggers::is_planeswalk(state, queries.pack, transition) {
             happened.push((game, DurationEvent::Planeswalk));
         }
+        if super::variant_deck::leaves_a_face_up_plane(state, queries.pack, transition) {
+            happened.push((game, DurationEvent::PlaneswalkAwayFromPlane));
+        }
         if casts_creature_spell(state, queries, transition)? {
             happened.push((game, DurationEvent::CreatureSpellCast));
         }
@@ -50,9 +53,9 @@ pub(super) fn after_event(
                 return false;
             };
             match event {
-                DurationEvent::Planeswalk | DurationEvent::CreatureSpellCast => {
-                    happened.contains(&(scope.game, event))
-                }
+                DurationEvent::Planeswalk
+                | DurationEvent::PlaneswalkAwayFromPlane
+                | DurationEvent::CreatureSpellCast => happened.contains(&(scope.game, event)),
                 DurationEvent::SourceCardCastFromExile => source_object(state, queries, value)
                     .is_some_and(|card| exiled_from.contains(&(scope.game, card))),
             }

@@ -242,7 +242,9 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
         (Restriction, tag)
             if tag == super::rule_query_effect::EXILE_DYING_CREATURES
                 || tag == super::rule_query_effect::EXILE_DYING_OPPOSING_CREATURES
-                || tag == super::rule_query_effect::EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD =>
+                || tag == super::rule_query_effect::EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD
+                || tag == crate::state::PLANESWALK_BY_DIE_IS_CHAOS
+                || tag == crate::state::BLANK_PLANAR_ROLLS_ARE_CHAOS =>
         {
             &[CaptureLayout::Fixed(&[Player])]
         }

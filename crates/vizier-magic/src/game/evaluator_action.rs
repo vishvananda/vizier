@@ -1669,6 +1669,8 @@ fn evaluate_effect_action(
                             | vizier_rules::CapturedRuleKind::ExileDyingCreatures
                             | vizier_rules::CapturedRuleKind::ExileDyingOpposingCreatures
                             | vizier_rules::CapturedRuleKind::ExileOwnedCardsInsteadOfGraveyard
+                            | vizier_rules::CapturedRuleKind::PlaneswalkByDieIsChaos
+                            | vizier_rules::CapturedRuleKind::BlankPlanarRollsAreChaos
                     ) =>
                 {
                     super::super::rule_query_effect::Subject::Player(*player)
