@@ -55,8 +55,16 @@ fn predicate(
     scope: &mut Scope,
     printed: &ir::ObjectFilter,
 ) -> Lowered<(ObjectPredicate, Vec<Register>)> {
+    // The engine holds each card of the pool as an object, so its name can be
+    // read (rule 201.2).
+    let reads = filter::Reads {
+        computed: true,
+        names: true,
+        source: true,
+        ..filter::Reads::default()
+    };
     let lowered = lowering.field("filter", |lowering| {
-        filter::lower_performed(lowering, scope, printed)
+        filter::lower_reading(lowering, scope, reads, printed)
     })?;
     if lowered.zone.is_some() {
         return Err(lowering.refuse(

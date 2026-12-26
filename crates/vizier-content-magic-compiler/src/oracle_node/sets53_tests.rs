@@ -618,3 +618,11 @@ fn an_activation_cost_change_can_name_cards_in_your_graveyard() {
         "Players can't cast spells from graveyards or activate abilities of cards in graveyards.",
     );
 }
+
+#[test]
+fn a_card_from_outside_the_game_can_be_named() {
+    accepts(
+        "Creature — Angel",
+        "When this creature enters, you may reveal a card you own named Node Probe from outside the game and put it into your hand.",
+    );
+}
