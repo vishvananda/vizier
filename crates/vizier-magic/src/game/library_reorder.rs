@@ -7,8 +7,8 @@ use super::knowledge::{self, ObjectKnowledgeSpec};
 use super::query::RulesQuery;
 use crate::state::{
     CauseRef, CommittedEvent, EventTransaction, KnowledgeMask, LibraryEnd, LibraryReorder,
-    MagicEventKind, ObjectLocation, RegionOrder, RegionRandomSelectionEvent, RegionReorderEvent,
-    RulesSource, ZoneKind,
+    MagicEventKind, ObjectLocation, ObjectReference, RegionOrder, RegionRandomSelectionEvent,
+    RegionReorderEvent, RulesSource, ZoneKind,
 };
 use vizier_core::{EventSeq, ObjectId, RngSnapshot};
 
@@ -48,9 +48,17 @@ pub(super) fn stage(
         let mut source = context.source.clone();
         if let RulesSource::Object(reference) = &mut source {
             // An ability can be retired before its final library edits.
-            query
-                .resume_information_reference(reference)
-                .ok_or(EngineFault::InvalidResolutionEffect)?;
+            if query.resume_information_reference(reference).is_none() {
+                // One plan can hold several resolutions and commits with the
+                // source of the last one, which does not exist yet. The edit
+                // is of the object that resolves now.
+                *reference = query
+                    .active_flow()
+                    .stack
+                    .live_resolving()
+                    .map(ObjectReference::Live)
+                    .ok_or(EngineFault::InvalidResolutionEffect)?;
+            }
         }
         let grants = knowledge::objects_mutations_with(
             query,

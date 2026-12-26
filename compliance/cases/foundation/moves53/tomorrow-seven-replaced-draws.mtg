@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.moves53.tomorrow-seven-replaced-draws";
+case = "Seven replaced draws of one instruction each look at three new cards in turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "Tomorrow, Azami's Familiar"];
+covers = ["614.6", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 7 };
+  mana B = {};
+  card oracle "51d517c9-2812-44ce-ab4d-e5422b5ecf6c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9908e597-9470-4c13-8387-39431b380138" as $geyser { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c22; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c21; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c20; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c19; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c18; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c17; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c16; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c15; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c14; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c13; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c12; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c11; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A cast $geyser choosing { target_group 1 = [A]; variable x = 7; };
+  A choose for $card choice 0 = $c1;
+  A choose for $card choice 0 = $c2;
+  A choose for $card choice 0 = $c4;
+  A choose for $card choice 0 = $c5;
+  A choose for $card choice 0 = $c7;
+  A choose for $card choice 0 = $c8;
+  A choose for $card choice 0 = $c10;
+  A choose for $card choice 0 = $c11;
+  A choose for $card choice 0 = $c13;
+  A choose for $card choice 0 = $c14;
+  A choose for $card choice 0 = $c16;
+  A choose for $card choice 0 = $c17;
+  A choose for $card choice 0 = $c19;
+  A choose for $card choice 0 = $c20;
+}
