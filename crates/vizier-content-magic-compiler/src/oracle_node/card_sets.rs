@@ -505,6 +505,14 @@ fn exclude(
         chosen
     } else if let Some(cards) = read(lowering, scope, excluding) {
         cards?
+    } else if let ir::ObjectSet::Transition {
+        result,
+        phase: ir::ObjectPhase::Before,
+    } = excluding
+        && let Some(departed) = super::performed::departed(scope, result.0, None)
+    {
+        // The record names each moved card as it was seen.
+        departed
     } else {
         return Err(lowering.refuse(
             "ObjectSet",
