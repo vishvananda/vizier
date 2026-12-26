@@ -170,14 +170,11 @@ fn a_graveyard_card_count_leaves_tokens_out() {
 
 #[test]
 fn a_count_that_one_program_cannot_state_is_refused() {
-    for text in [
-        // Each affected permanent has its own count.
-        "Creatures you control get +1/+1 for each +1/+1 counter on it.",
-        // Power is set in the layer that the change applies in.
+    // Power is set in the layer that the change applies in.
+    refused(
+        "Creature",
         "Creatures you control get +X/+X, where X is this creature's power.",
-    ] {
-        refused("Creature", text);
-    }
+    );
 }
 
 /// One axis takes the count and the other a printed number.

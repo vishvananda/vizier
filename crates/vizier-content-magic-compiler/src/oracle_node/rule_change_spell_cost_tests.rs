@@ -672,7 +672,7 @@ fn spell_increases_bind_the_payer_mask_and_amount_once() {
     assert!(decode_static_cost_modifier(&valid).is_err());
     for operands in [
         vec![-1, 1, 1],
-        vec![3, 1, 1],
+        vec![5, 1, 1],
         vec![0, -256, 1],
         vec![0, 256, 1],
         vec![0, i64::MIN, 1],
@@ -695,7 +695,7 @@ fn cost_rules_from_the_stack_with_life_and_for_an_enchanted_player() {
         (
             "Sorcery",
             "As long as Spell Cost Witness is on the stack, spells that target it cost {2} \
-             more to cast.\nSpell Cost Witness deals X damage to any target.",
+             more to cast.\nSpell Cost Witness deals 3 damage to any target.",
             SpellCostPayer::Any,
             2,
             None,

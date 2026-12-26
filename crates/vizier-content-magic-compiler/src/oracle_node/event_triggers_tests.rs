@@ -375,8 +375,10 @@ fn actions_without_one_committed_record_stay_refused() {
     for text in [
         "Whenever you forage, draw a card.",
         "Whenever you investigate, draw a card.",
-        "Whenever a player mills a nonland card, you gain 1 life.",
     ] {
         assert!(compile("Enchantment", text).is_err(), "{text}");
     }
+    // A mill has a record of each card that it moved (rule 701.17).
+    let mill = "Whenever a player mills a nonland card, you gain 1 life.";
+    compile("Enchantment", mill).unwrap();
 }
