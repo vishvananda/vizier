@@ -380,6 +380,7 @@ mod group_trigger_tests;
 mod guarded;
 mod hand_choice;
 pub(crate) mod hands;
+mod held_dealer;
 mod held_object_test;
 #[cfg(test)]
 mod history3_tests;
@@ -1394,6 +1395,8 @@ mod rules53_tests;
 mod rules54_tests;
 #[cfg(test)]
 mod rules55_tests;
+#[cfg(test)]
+mod rules56_tests;
 #[cfg(test)]
 mod static_condition_tests;
 #[cfg(test)]

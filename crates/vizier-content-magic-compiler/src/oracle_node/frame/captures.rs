@@ -1596,7 +1596,8 @@ fn check_damage_watch(
             permanents += usize::from(watch.permanents);
         }
     }
-    if watches > 0 && (extended || players > 1 || permanents > 1) {
+    let shared = !super::super::held_dealer::disjoint_dealers(ability) && players > 1;
+    if watches > 0 && (extended || shared || permanents > 1) {
         return Err(lowering.refuse(TYPE, ability, damage_watch_gap()));
     }
     Ok(())

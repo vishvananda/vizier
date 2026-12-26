@@ -1,0 +1,50 @@
+//! Costs, payments and rule changes: each test states an accepted reading and
+//! near readings that must still refuse.
+use super::context::NodeCapability;
+use super::tests::audit;
+
+fn lowers(type_line: &str, text: &str) {
+    let audits = audit(type_line, text);
+    assert!(
+        audits.iter().all(|audit| audit.lowered.is_some()),
+        "{text}: {:?}",
+        audits
+            .iter()
+            .flat_map(|audit| &audit.refusals)
+            .collect::<Vec<_>>()
+    );
+}
+
+fn refuses(type_line: &str, text: &str, capability: NodeCapability) {
+    let audits = audit(type_line, text);
+    assert!(
+        audits
+            .iter()
+            .flat_map(|audit| &audit.refusals)
+            .any(|refusal| refusal.capability == capability),
+        "{text}: {:?}",
+        audits
+            .iter()
+            .flat_map(|audit| &audit.refusals)
+            .collect::<Vec<_>>()
+    );
+}
+
+#[test]
+fn a_payment_sacrifices_the_creature_that_dealt_the_damage() {
+    lowers(
+        "Artifact \u{2014} Equipment",
+        "Whenever equipped creature deals combat damage to a player, you may sacrifice it. If you do, draw cards equal to its power.",
+    );
+    lowers(
+        "Artifact Creature \u{2014} Equipment Ogre",
+        "Whenever this creature or equipped creature deals combat damage to a player, you may sacrifice it. If you do, discard your hand, then draw three cards.",
+    );
+    // A body that does not sacrifice the dealer keeps the observer of the
+    // damaged player, which holds no creature.
+    refuses(
+        "Artifact \u{2014} Equipment",
+        "Whenever equipped creature deals combat damage to a player, put a +1/+1 counter on it.",
+        NodeCapability::Engine("the object of this event at its observer"),
+    );
+}
