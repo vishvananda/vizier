@@ -2342,6 +2342,8 @@ fn payment(
                 }
                 | ir::CostPart::RemoveCounters { .. }]
         )
+        // Nor a sacrifice of a named object, which no pool describes.
+        && !sacrifices_named(pair.cost)
         // The stage runs one consequence and holds one payment. Another
         // offer pays in the program.
         && pair.otherwise.instructions.is_empty()
@@ -2386,6 +2388,18 @@ fn payment(
         };
         Err(lowering.refuse("Operation", operation, gap))
     })
+}
+
+/// Whether the cost sacrifices one of the objects that dealt the damage of
+/// the event, and not permanents that a predicate describes.
+fn sacrifices_named(cost: &ir::Cost) -> bool {
+    matches!(
+        cost.parts.as_slice(),
+        [ir::CostPart::Sacrifice {
+            choose: Some(_),
+            objects: ir::ObjectSet::Damage(_),
+        }]
+    )
 }
 
 fn removes_every_counter(cost: &ir::Cost) -> bool {

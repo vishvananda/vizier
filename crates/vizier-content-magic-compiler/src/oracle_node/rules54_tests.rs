@@ -60,3 +60,26 @@ fn a_trigger_reads_one_number_of_the_payment_of_a_spell() {
         accepted(type_line, text);
     }
 }
+
+/// The payer chooses the objects of the cost as they pay (rule 118.12).
+#[test]
+fn a_payer_chooses_among_named_objects() {
+    for (type_line, text) in [
+        (
+            "Legendary Creature — Construct",
+            "Trample\nWhenever you attack, you may remove a +1/+1 counter from each of two \
+             creatures you control. If you do, draw a card and create a 2/2 colorless Robot \
+             artifact creature token.",
+        ),
+        (
+            "Enchantment",
+            "Whenever one or more creatures you control deal combat damage to a player, you may \
+             sacrifice one of them. If you do, reveal cards from the top of your library until \
+             you reveal a creature card that shares a creature type with the sacrificed \
+             creature. Put that card onto the battlefield and the rest on the bottom of your \
+             library in a random order.",
+        ),
+    ] {
+        accepted(type_line, text);
+    }
+}

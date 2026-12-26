@@ -990,15 +990,21 @@ fn sacrifice<'a>(
     }
     let count = chosen_count(terms, choose)?;
     let objects = if count.is_some() {
-        let ir::ObjectSet::Zone {
+        if let ir::ObjectSet::Zone {
             kind: ir::ObjectKind::Permanent,
             scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
             filter,
         } = objects
-        else {
+        {
+            controlled(terms.player, filter)
+        } else if matches!(objects, ir::ObjectSet::Damage(_)) {
+            // "Sacrifice one of them": a choice among the objects of the
+            // event.
+            let among = ir::ObjectFilter::InSet(Box::new(objects.clone()));
+            controlled(terms.player, &among)
+        } else {
             return None;
-        };
-        controlled(terms.player, filter)
+        }
     } else {
         let ir::ObjectSet::One(object) = objects else {
             return None;
@@ -1340,20 +1346,24 @@ fn put_counters<'a>(
 }
 
 /// Counters that the ability's controller removes (CR 118.3).
-/// "Remove a counter from a permanent you control": the payer chooses the
-/// permanent as they pay (rule 118.12), so one with such a counter must
-/// exist when the offer is made.
-fn counter_from_chosen(terms: Terms<'_>, removals: &[ir::CounterRemoval]) -> Option<ir::ObjectSet> {
+/// "Remove a counter from a permanent you control", or "from each of two
+/// creatures": the payer chooses the objects as they pay (rule 118.12), so
+/// that many with such a counter must exist when the offer is made. The
+/// objects are permanents, or cards in a zone that every player sees.
+fn counter_from_chosen(
+    terms: Terms<'_>,
+    removals: &[ir::CounterRemoval],
+) -> Option<(ir::ObjectSet, u16)> {
     let [
         ir::CounterRemoval {
             player,
             recipients:
                 ir::Recipients::Objects(ir::ObjectSet::Zone {
-                    kind: ir::ObjectKind::Permanent,
-                    scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+                    kind,
+                    scope,
                     filter,
                 }),
-            kind,
+            kind: counter,
             amount: ir::CounterAmount::Count(ir::Count::Exactly(ir::Expr::Constant(1))),
             selection: Some(selection),
         },
@@ -1361,22 +1371,28 @@ fn counter_from_chosen(terms: Terms<'_>, removals: &[ir::CounterRemoval]) -> Opt
     else {
         return None;
     };
-    if !same_player(player, terms.player)
-        || !same_player(&selection.player, terms.player)
-        || !matches!(&selection.count, ir::Count::Exactly(ir::Expr::Constant(1)))
+    let ir::Count::Exactly(ir::Expr::Constant(count)) = &selection.count else {
+        return None;
+    };
+    let seen = matches!(
+        scope,
+        ir::ZoneScope::Shared(ir::EventZone::Battlefield | ir::EventZone::Exile)
+    );
+    if !seen || !same_player(player, terms.player) || !same_player(&selection.player, terms.player)
     {
         return None;
     }
     let held = ir::ObjectFilter::Counters {
-        kind: kind.clone(),
+        kind: counter.clone(),
         comparison: ir::Comparison::GreaterOrEqual,
         value: ir::Expr::Constant(1),
     };
-    Some(ir::ObjectSet::Zone {
-        kind: ir::ObjectKind::Permanent,
-        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+    let objects = ir::ObjectSet::Zone {
+        kind: kind.clone(),
+        scope: scope.clone(),
         filter: ir::ObjectFilter::AllOf(vec![filter.clone(), held]),
-    })
+    };
+    Some((objects, bounded(*count)?))
 }
 
 fn remove_counters<'a>(
@@ -1388,13 +1404,20 @@ fn remove_counters<'a>(
     if !matches!(terms.player, ir::PlayerRef::AbilityController) {
         return None;
     }
-    if let Some(needs) = counter_from_chosen(terms, removals) {
-        return Some(act_on_nothing(
+    if let Some((objects, count)) = counter_from_chosen(terms, removals) {
+        let mut cost = act_on_nothing(
             ir::Operation::RemoveCounters {
                 removals: removals.to_vec(),
             },
-            Some(needs),
-        ));
+            None,
+        );
+        if let Cost::Act { need, .. } = &mut cost {
+            *need = Some(Need::Public {
+                objects: Cow::Owned(objects),
+                count,
+            });
+        }
+        return Some(cost);
     }
     let needs = match possibility::counters_removed(scope, terms, removals)? {
         Requirement::Source(state) => present_source(lowering, scope, state.into_iter().gather())?,
