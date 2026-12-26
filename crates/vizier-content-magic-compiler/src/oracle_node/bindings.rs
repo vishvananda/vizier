@@ -1497,6 +1497,9 @@ pub struct Bindings {
     pub(super) combat_targets: Option<super::targets::CombatTargets>,
     /// A player slot after a group cannot bind a scalar parameter.
     pub(super) player_group: Option<(u16, Register)>,
+    /// Each group of a printed number of targets: its place among the
+    /// groups and that number.
+    fixed_groups: BTreeMap<u16, (u32, u16)>,
     pub(super) source: SourceBinding,
     source_object: Option<Register>,
     spell_source_target: Option<Register>,
@@ -1692,6 +1695,15 @@ impl Bindings {
     pub fn bind_group(&mut self, slot: u16, group: TargetGroup) {
         self.graveyard_groups.remove(&slot);
         self.groups.insert(slot, group);
+    }
+
+    pub(super) fn bind_fixed_group(&mut self, slot: u16, position: u32, count: u16) {
+        self.fixed_groups.insert(slot, (position, count));
+    }
+
+    /// The place and size of a group of a printed number of targets.
+    pub(super) fn fixed_group(&self, slot: u16) -> Option<(u32, u16)> {
+        self.fixed_groups.get(&slot).copied()
     }
 
     /// The legal targets and objects of a slot that announces a group.

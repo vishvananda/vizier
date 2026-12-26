@@ -1583,6 +1583,16 @@ fn lower_target(
         let shape = (value_type, &predicate, permanent);
         announce_single_target(scope, target, position, minimum, shape);
     } else {
+        // A body can read each member of a printed number of targets.
+        if minimum == maximum
+            && minimum > 1
+            && target.chooser.is_none()
+            && matches!(target.kind, ir::TargetKind::DamageRecipient)
+        {
+            scope
+                .bindings
+                .bind_fixed_group(target.slot.0, position, minimum);
+        }
         let shape = Shape {
             position,
             minimum,

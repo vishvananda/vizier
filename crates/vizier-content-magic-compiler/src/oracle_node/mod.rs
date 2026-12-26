@@ -284,6 +284,7 @@ mod filter_state;
 mod filtered_history;
 #[cfg(test)]
 mod filters34_tests;
+mod fixed_group;
 mod flow;
 #[cfg(test)]
 mod object_filters_tests;
