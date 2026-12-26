@@ -45,7 +45,11 @@ pub(super) fn lower(
     {
         return None;
     }
-    let each = Each { binding, domain };
+    let each = Each {
+        binding,
+        domain,
+        keeps_libraries: super::library_top::tops_unmoved(scope),
+    };
     // The cards that all players moved in an earlier loop are each player's
     // own cards, only if that loop also visited all players.
     let mut moved = if all {
@@ -142,6 +146,9 @@ pub(super) fn opponents_who_could_not(
 pub(super) struct Each<'a> {
     pub binding: u32,
     pub domain: &'a ir::PlayerSet,
+    /// No earlier instruction of the program may have changed a library, so
+    /// a top card can be read where the program stands (rule 608.2c).
+    pub keeps_libraries: bool,
 }
 
 /// Whose cards a set holds after the rewrite.
@@ -258,7 +265,12 @@ impl Each<'_> {
             qualifiers,
         } = operation
         {
-            let held = self.joint_set(objects, moved)?;
+            let held = if let Some(tops) = self.own_top_cards(objects, destination) {
+                *objects = tops;
+                Held::Owned
+            } else {
+                self.joint_set(objects, moved)?
+            };
             if held == Held::Shared || !qualifiers.is_empty() {
                 return None;
             }
@@ -330,6 +342,50 @@ impl Each<'_> {
             *destination = ir::MovementDestination::OwnersHand(arrival);
         }
         Some(())
+    }
+
+    /// "Each player puts the top card of their library into their hand" is
+    /// one move of the top cards of all of them. A hand and a graveyard take
+    /// each card to its owner (rule 400.3).
+    fn own_top_cards(
+        &self,
+        objects: &ir::ObjectSet,
+        destination: &ir::MovementDestination,
+    ) -> Option<ir::ObjectSet> {
+        let ir::ObjectSet::Take {
+            objects,
+            count: ir::Expr::Constant(1),
+            from: ir::SequenceEnd::Top,
+        } = objects
+        else {
+            return None;
+        };
+        let ir::ObjectSet::Zone {
+            scope:
+                ir::ZoneScope::Players {
+                    zone: ir::EventZone::Library,
+                    players,
+                },
+            kind: ir::ObjectKind::Card,
+            filter: ir::ObjectFilter::Any,
+        } = objects.as_ref()
+        else {
+            return None;
+        };
+        let owners_zone = matches!(
+            destination,
+            ir::MovementDestination::OwnersHand(_)
+                | ir::MovementDestination::Hand { .. }
+                | ir::MovementDestination::OwnersGraveyard(_)
+        );
+        let tops = matches!(
+            self.domain,
+            ir::PlayerSet::All
+                | ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+                | ir::PlayerSet::Targets(_)
+        );
+        (self.keeps_libraries && owners_zone && tops && self.is_member_set(players))
+            .then(|| ir::ObjectSet::LibraryTops(self.domain.clone()))
     }
 
     /// Replace each player's part of a set by the parts of all players.

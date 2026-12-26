@@ -243,6 +243,38 @@ pub(super) fn libraries_unchanged(scope: &Scope) -> bool {
     scope.emitter.effects().all(keeps_libraries)
 }
 
+/// Whether every effect so far leaves the top card of every library where it
+/// is, where the effects also change life totals.
+pub(super) fn tops_unmoved(scope: &Scope) -> bool {
+    scope.emitter.effects().all(keeps_tops)
+}
+
+fn keeps_tops(operation: &Operation) -> bool {
+    if let Operation::If {
+        then_operations,
+        else_operations,
+        ..
+    } = operation
+    {
+        return then_operations
+            .iter()
+            .chain(else_operations)
+            .all(keeps_tops);
+    }
+    if let Operation::ForEach { operations, .. } | Operation::Simultaneous { operations, .. } =
+        operation
+    {
+        return operations.iter().all(keeps_tops);
+    }
+    matches!(
+        operation,
+        Operation::ProposeEvent {
+            kind: ProposalKind::LifeChange,
+            ..
+        }
+    ) || keeps_libraries(operation)
+}
+
 /// Whether the instruction leaves every library as it was: a read, a decision,
 /// a look or a reveal, or a block of these.
 fn keeps_libraries(operation: &Operation) -> bool {

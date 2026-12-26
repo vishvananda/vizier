@@ -267,3 +267,26 @@ fn cards_enter_attached_to_the_creature_that_the_spell_returned() {
          to that creature.",
     );
 }
+
+/// Each player's top card is revealed, read by the life loss and then moved
+/// by one instruction of all players (rules 608.2c, 701.20b).
+#[test]
+fn each_player_reads_their_revealed_card_before_it_moves() {
+    for text in [
+        "At the beginning of your upkeep, each player reveals the top card of their library, \
+         loses life equal to that card's mana value, then puts it into their hand.",
+        "At the beginning of your upkeep, you and target opponent each reveal the top card \
+         of your library. You each lose life equal to the mana value of the card revealed by \
+         the other player. You each put the card you revealed into your hand.",
+        "At the beginning of your end step, two target players each reveal the top card of \
+         their library. They each lose life equal to the mana value of the card revealed by \
+         the other player. Then they each put the card they revealed into their hand.",
+    ] {
+        assert!(compiled("Enchantment", text).is_some(), "{text}");
+    }
+    // After a draw the top cards are not read where the program stands.
+    let drawn = "Each player draws a card, then each player reveals the top card of their \
+                 library, loses life equal to that card's mana value, then puts it into their \
+                 hand.";
+    assert!(compile(drawn).is_none());
+}

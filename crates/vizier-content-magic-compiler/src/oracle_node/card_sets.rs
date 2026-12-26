@@ -279,13 +279,14 @@ fn root<'a>(scope: &'a Scope, objects: &ir::ObjectSet) -> Option<&'a CardSet> {
         return scope.card_sets.sets.get(&result.0);
     }
     // "Cards revealed this way" and "choose from it": the cards of a hand
-    // that an instruction showed or looked at.
+    // that an instruction showed or looked at, or the library cards that
+    // all players saw (rule 701.20b).
     if let ir::ObjectSet::Recorded(result) = objects {
         return scope
             .card_sets
             .sets
             .get(&result.0)
-            .filter(|set| matches!(set.zone, RegionKind::Hand));
+            .filter(|set| matches!(set.zone, RegionKind::Hand) || !set.private);
     }
     if let ir::ObjectSet::InZone { objects, zone } = objects {
         return root(scope, objects).filter(|set| is_zone(set.zone, zone));
@@ -1018,6 +1019,17 @@ pub(super) fn reveal(
                 && let Some(set) = scope.card_sets.sets.get_mut(&result.0)
             {
                 set.private = false;
+            }
+        }));
+    }
+    if let ir::ObjectSet::LibraryTops(of) = revealed
+        && !matches!(of, ir::PlayerSet::All)
+    {
+        let tops = super::library_tops::lower(lowering, scope, revealed, of);
+        return Some(tops.map(|tops| {
+            if let objects::Objects::Set(cards, _) = tops {
+                show(scope, cards);
+                record(scope, None, RegionKind::Library, cards, false, false);
             }
         }));
     }

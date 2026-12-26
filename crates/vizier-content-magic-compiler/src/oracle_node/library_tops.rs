@@ -4,11 +4,12 @@ use super::{
     bindings::Scope,
     context::{Lowered, Lowering, NodeCapability},
     objects::Objects,
-    players,
+    players, receipt,
 };
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    Capability, MAXIMUM_BOUNDED_ITEMS, ObjectPredicate, Operation, SelectorKind, ValueType,
+    Capability, GATHERED_PLAYERS_CAPTURE, MAXIMUM_BOUNDED_ITEMS, ObjectPredicate, Operation,
+    Register, SelectorKind, ValueType,
 };
 
 pub(super) fn lower(
@@ -21,14 +22,19 @@ pub(super) fn lower(
         players,
         ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
     );
-    if !opponents && !matches!(players, ir::PlayerSet::All) {
+    let targeted = matches!(players, ir::PlayerSet::Targets(_));
+    if !opponents && !targeted && !matches!(players, ir::PlayerSet::All) {
         return Err(lowering.refuse(
             "ObjectSet",
             set,
             NodeCapability::Engine("library tops of all players here"),
         ));
     }
-    let players = players::turn_order(scope);
+    let players = if targeted {
+        targeted_players(lowering, scope, set, players)?
+    } else {
+        players::turn_order(scope)
+    };
     let depth = i64::from(scope.library_depth.unwrap_or(1));
     let depth = scope.emitter.constant(depth);
     let tops = scope.emitter.register(ValueType::ObjectSet);
@@ -53,6 +59,32 @@ pub(super) fn lower(
         return Ok(Objects::Set(theirs, MAXIMUM_BOUNDED_ITEMS));
     }
     Ok(Objects::Set(tops, MAXIMUM_BOUNDED_ITEMS))
+}
+
+/// The players of a group of targets that are still legal (rule 608.2b), in
+/// turn order. Work: one visit of each player for each target.
+fn targeted_players(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    set: &ir::ObjectSet,
+    players: &ir::PlayerSet,
+) -> Lowered<Register> {
+    let visited = players::visited_players(lowering, scope, players)?;
+    let Some(tag) = receipt::gathered_set(scope, GATHERED_PLAYERS_CAPTURE, ValueType::PlayerSet)
+    else {
+        return Err(lowering.refuse(
+            "ObjectSet",
+            set,
+            NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
+        ));
+    };
+    players::each_player(scope, visited, players::Timing::TurnOrder, |scope, item| {
+        scope.emitter.push(Operation::Capture {
+            capture_tag: tag,
+            value: item,
+        });
+    });
+    Ok(receipt::load(scope, tag, ValueType::PlayerSet))
 }
 
 /// Keep the observation tied to the reveal that produced it. Neither a
