@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.perms53.timed_top_play_of_a_targeted_spell";
+case = "The top card that the turn permits can be a spell with a target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["601.3", "611.2a", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "9a0c9023-9431-4f98-b167-ab4c7215319c" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other_forest { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Al1 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Al2 { owner = A; }
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Bl1 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Bl2 { owner = B; }
+  }
+}
+
+actions {
+  A activate $ship ability printed 2 choosing { sacrifice = $first; sacrifice = $second; };
+  A pass priority;
+  B pass priority;
+  A attack [$ship] at B;
+  A cast $top targeting B;
+}

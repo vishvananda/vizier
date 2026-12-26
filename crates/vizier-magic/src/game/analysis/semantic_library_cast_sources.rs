@@ -170,42 +170,64 @@ impl SemanticReferenceGraph {
     pub fn validate_library_top_look(&self, pack: &crate::CardPack) -> Result<(), SimulationError> {
         self.validate_library_top_look_shape()?;
         let catalog = pack.catalog();
-        for owner in &self.library_top_look {
-            let allowed = self
+        // "Players play with the top card of their libraries revealed" is a
+        // static rule about each player, whoever controls its source.
+        let all_revealed = !self.library_top_look.is_empty()
+            && self
                 .battlefield
                 .iter()
                 .filter(|row| {
-                    row.characteristics.controller == Some(*owner)
-                        && row
-                            .permanent
-                            .as_ref()
-                            .is_some_and(|permanent| !permanent.phased_out)
+                    row.permanent
+                        .as_ref()
+                        .is_some_and(|permanent| !permanent.phased_out)
                 })
                 .flat_map(|row| &row.characteristics.abilities)
                 .filter_map(|id| catalog.ability(*id))
                 .flat_map(|ability| &ability.programs.continuous)
                 .filter_map(|id| catalog.program(*id))
-                .filter_map(|program| {
-                    vizier_content_magic::decode_static_library_top_permission(program).ok()
-                })
-                .any(|permission| match permission {
-                    vizier_content_magic::StaticLibraryTopPermission::Look => {
-                        *owner == self.viewer
-                            || self.decision_control.is_some_and(|control| {
-                                control.authority == self.viewer && control.subject == *owner
-                            })
-                    }
-                    vizier_content_magic::StaticLibraryTopPermission::PlayTypes {
-                        look, ..
-                    } => {
-                        look && (*owner == self.viewer
-                            || self.decision_control.is_some_and(|control| {
-                                control.authority == self.viewer && control.subject == *owner
-                            }))
-                    }
-                    vizier_content_magic::StaticLibraryTopPermission::Reveal => true,
-                    vizier_content_magic::StaticLibraryTopPermission::CastSubtype(_) => false,
-                })
+                .any(|program| {
+                    vizier_content_magic::decode_static_restriction(program).is_ok_and(|rule| {
+                        rule == vizier_content_magic::StaticRestriction::PlayersTopCardsRevealed
+                    })
+                });
+        for owner in &self.library_top_look {
+            let allowed = all_revealed
+                || self
+                    .battlefield
+                    .iter()
+                    .filter(|row| {
+                        row.characteristics.controller == Some(*owner)
+                            && row
+                                .permanent
+                                .as_ref()
+                                .is_some_and(|permanent| !permanent.phased_out)
+                    })
+                    .flat_map(|row| &row.characteristics.abilities)
+                    .filter_map(|id| catalog.ability(*id))
+                    .flat_map(|ability| &ability.programs.continuous)
+                    .filter_map(|id| catalog.program(*id))
+                    .filter_map(|program| {
+                        vizier_content_magic::decode_static_library_top_permission(program).ok()
+                    })
+                    .any(|permission| match permission {
+                        vizier_content_magic::StaticLibraryTopPermission::Look => {
+                            *owner == self.viewer
+                                || self.decision_control.is_some_and(|control| {
+                                    control.authority == self.viewer && control.subject == *owner
+                                })
+                        }
+                        vizier_content_magic::StaticLibraryTopPermission::PlayTypes {
+                            look,
+                            ..
+                        } => {
+                            look && (*owner == self.viewer
+                                || self.decision_control.is_some_and(|control| {
+                                    control.authority == self.viewer && control.subject == *owner
+                                }))
+                        }
+                        vizier_content_magic::StaticLibraryTopPermission::Reveal => true,
+                        vizier_content_magic::StaticLibraryTopPermission::CastSubtype(_) => false,
+                    })
                 || self.resolved_look(pack, *owner);
             if !allowed {
                 return Err(SimulationError::InvalidObservation);
