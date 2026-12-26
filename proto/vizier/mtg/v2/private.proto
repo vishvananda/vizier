@@ -1933,6 +1933,7 @@ message VoteDomain {
     VoteNames named = 3;
     SecretVoteNames secret = 190;
     SecretNumbers number = 191;
+    SecretPlayers players = 192;
   }
 }
 message VoteNames { repeated string names = 1; }
@@ -1945,6 +1946,7 @@ message SecretNumbers {
   uint32 highest = 2;
   bool opponents_only = 3;
 }
+message SecretPlayers { bool others_only = 1; }
 message VoteChoice {
   oneof kind {
     vizier.core.v1.ObjectId object = 1;

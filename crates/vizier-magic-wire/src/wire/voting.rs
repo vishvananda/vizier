@@ -36,6 +36,9 @@ pub(super) fn encode_domain(domain: &VoteDomain) -> proto::VoteDomain {
                 highest: u32::from(*highest),
                 opponents_only: *opponents_only,
             }),
+            VoteDomain::Players { others_only } => Kind::Players(proto::SecretPlayers {
+                others_only: *others_only,
+            }),
         }),
     }
 }
@@ -54,6 +57,9 @@ pub(super) fn decode_domain(domain: proto::VoteDomain) -> Result<VoteDomain, Wir
             lowest: u8::try_from(numbers.lowest).map_err(|_| invalid())?,
             highest: u8::try_from(numbers.highest).map_err(|_| invalid())?,
             opponents_only: numbers.opponents_only,
+        },
+        Kind::Players(players) => VoteDomain::Players {
+            others_only: players.others_only,
         },
     };
     if !domain.is_valid() {

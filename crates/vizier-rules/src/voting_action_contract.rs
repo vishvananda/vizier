@@ -34,18 +34,26 @@ pub enum VoteDomain {
         /// Only the opponents of the controller choose.
         opponents_only: bool,
     },
+    /// A player that each voter names without sight of the other answers.
+    Players {
+        /// A voter names another player.
+        others_only: bool,
+    },
 }
 impl VoteDomain {
     /// Whether each answer stays hidden until the last one.
     #[must_use]
     pub const fn is_secret(&self) -> bool {
-        matches!(self, Self::Secret { .. } | Self::Number { .. })
+        matches!(
+            self,
+            Self::Secret { .. } | Self::Number { .. } | Self::Players { .. }
+        )
     }
 
     #[must_use]
     pub fn is_valid(&self) -> bool {
         match self {
-            Self::Objects => true,
+            Self::Objects | Self::Players { .. } => true,
             // The options and the hidden answer are at most 64.
             Self::Number {
                 lowest, highest, ..
@@ -99,6 +107,10 @@ impl vizier_core::CanonicalEncode for VoteDomain {
                 hash.tag(*lowest);
                 hash.tag(*highest);
                 hash.tag(u8::from(*opponents_only));
+            }
+            Self::Players { others_only } => {
+                hash.tag(6);
+                hash.tag(u8::from(*others_only));
             }
         }
     }

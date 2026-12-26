@@ -9,9 +9,9 @@ use oracle_ir_grammar::model::ir;
 use vizier_rules::{
     ActionKind, ActionSuspension, Capability, CaptureKind, CaptureSpec, DurationKind,
     IntegerComparison, MAXIMUM_BOUNDED_ITEMS, Operation, Program, ProgramAction, QueryKind,
-    RegionKind, Register, VOTE_FIRST_COUNT_CAPTURE, VOTE_FIRST_VOTERS_CAPTURE,
-    VOTE_OBJECTS_CAPTURE, VOTE_OPTIONS_CAPTURE, VOTE_SECOND_COUNT_CAPTURE,
-    VOTE_SECOND_VOTERS_CAPTURE, ValueType, VoteDomain,
+    RegionKind, Register, TALLIED_PLAYERS_CAPTURE, VOTE_FIRST_COUNT_CAPTURE,
+    VOTE_FIRST_VOTERS_CAPTURE, VOTE_OBJECTS_CAPTURE, VOTE_OPTIONS_CAPTURE,
+    VOTE_SECOND_COUNT_CAPTURE, VOTE_SECOND_VOTERS_CAPTURE, ValueType, VoteDomain,
 };
 
 #[derive(Debug)]
@@ -19,6 +19,43 @@ pub(super) struct Vote {
     pub domain: VoteDomain,
     pub stage: voting_choices::Stage,
     zone: Option<RegionKind>,
+}
+
+/// Whether the ballot of this program names players.
+pub(super) fn names_players(scope: &Scope) -> bool {
+    matches!(
+        scope.vote.as_deref().map(|vote| &vote.domain),
+        Some(VoteDomain::Players { .. })
+    )
+}
+
+/// "The number of votes": of one option, or those that a player received.
+pub(super) fn count(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    option: &VoteOption,
+) -> Lowered<Register> {
+    if let VoteOption::Player(player) = option
+        && names_players(scope)
+    {
+        let player = super::players::lower_player(lowering, scope, player)?;
+        return Ok(votes_of(scope, player));
+    }
+    tally(lowering, scope, option, None)
+}
+
+/// The votes that one player received: the list of the named players holds
+/// them once for each vote.
+fn votes_of(scope: &mut Scope, player: Register) -> Register {
+    let named = load(scope, TALLIED_PLAYERS_CAPTURE, ValueType::PlayerSet);
+    let out = scope.emitter.register(ValueType::Int);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out,
+        kind: QueryKind::PlayerCount,
+        inputs: vec![player, named],
+    });
+    out
 }
 
 /// Whether the ballot of this program is over numbers.
@@ -107,6 +144,12 @@ pub(super) fn reveals(scope: &Scope, operation: &ir::Operation) -> bool {
                 kind: ir::ValueKind::Number
             }
         ) && chooses_numbers(scope)
+        || matches!(
+            operation,
+            ir::Operation::RevealChoices {
+                kind: ir::ValueKind::Player
+            }
+        ) && names_players(scope)
 }
 
 pub(super) fn card_type(filter: &Filter) -> Option<crate::PermanentType> {
@@ -175,6 +218,11 @@ fn domain(ballot: &Ballot) -> Option<(VoteDomain, Option<VotingSelection>)> {
             Some((VoteDomain::Objects, Some(candidates(ballot)?)))
         }
         Ballot::Colors(options) => Some((colors(options)?, None)),
+        Ballot::Players(PlayerSet::All) => Some((VoteDomain::Players { others_only: false }, None)),
+        // The voter is the only player that a ballot can bind.
+        Ballot::Players(PlayerSet::OthersThan(ir::PlayerRef::Bound(_))) => {
+            Some((VoteDomain::Players { others_only: true }, None))
+        }
         Ballot::Players(_) | Ballot::UpToOne(_) | Ballot::Words(_) => None,
     }
 }
@@ -217,21 +265,26 @@ pub(super) fn begin(
     if let Some(gap) = opening_gap(scope) {
         return Err(lowering.refuse("Ballot", ballot, NodeCapability::Engine(gap)));
     }
-    let (domain, selection) = domain(ballot).ok_or_else(|| {
-        lowering.refuse("Ballot", ballot, NodeCapability::Engine(domain_gap(ballot)))
-    })?;
+    let (domain, selection) = domain(ballot)
+        // A public vote for a player has no tally yet.
+        .filter(|(domain, _)| secret.is_some() || !matches!(domain, VoteDomain::Players { .. }))
+        .ok_or_else(|| {
+            lowering.refuse("Ballot", ballot, NodeCapability::Engine(domain_gap(ballot)))
+        })?;
     let domain = match (secret, domain) {
         (None, domain) => domain,
         (Some(opponents_only), VoteDomain::Named(names)) => VoteDomain::Secret {
             names,
             opponents_only,
         },
+        (Some(false), domain @ VoteDomain::Players { .. }) => domain,
         (
             Some(_),
             VoteDomain::Objects
             | VoteDomain::Colors(_)
             | VoteDomain::Secret { .. }
-            | VoteDomain::Number { .. },
+            | VoteDomain::Number { .. }
+            | VoteDomain::Players { .. },
         ) => {
             let gap = NodeCapability::Engine("no hidden ballot before the votes are revealed");
             return Err(lowering.refuse("Ballot", ballot, gap));
@@ -359,6 +412,25 @@ pub(super) fn condition(
     scope.vote.as_ref()?;
     if let Some(chose) = super::secret_number::condition(scope, condition) {
         return Some(Ok(chose));
+    }
+    if let ir::Condition::PlayerState {
+        player: ir::PlayerRef::Bound(binding),
+        state: ir::PlayerState::ReceivedAVote,
+    } = condition
+        && names_players(scope)
+    {
+        let member = scope
+            .loop_player
+            .filter(|(bound, _)| *bound == binding.0)?
+            .1;
+        let named = load(scope, TALLIED_PLAYERS_CAPTURE, ValueType::PlayerSet);
+        let out = scope.emitter.register(ValueType::Bool);
+        scope.emitter.push(Operation::Query {
+            out,
+            kind: QueryKind::PlayerInSet,
+            inputs: vec![member, named],
+        });
+        return Some(Ok(out));
     }
     if let ir::Condition::Voted(option) = condition {
         let one = |count, one| (count, one, IntegerComparison::GreaterThanOrEqual);

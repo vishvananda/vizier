@@ -7,7 +7,7 @@ use crate::state::{
     ProgramEvaluation, VoteChoice, VotingInstruction,
 };
 use vizier_core::{ObjectId, PlayerId};
-use vizier_engine::voting::Voting;
+use vizier_engine::voting::{Voting, starting_with};
 use vizier_rules::{VOTE_OBJECTS_CAPTURE, VOTE_OPTIONS_CAPTURE, VoteDomain};
 
 #[path = "resolution_evaluation_voting_captures.rs"]
@@ -113,9 +113,34 @@ pub(super) fn validate_instruction(
     }
     Ok(())
 }
+/// The players whom the next voter of a player vote can name (rule 701.38).
+fn nameable(
+    engine: &MagicEngine,
+    request: &VotingInstruction,
+    others_only: bool,
+) -> Result<Vec<DecisionValue>, EngineFault> {
+    let query = engine.rules_query();
+    let voter = request
+        .ballots
+        .as_ref()
+        .and_then(Voting::next_voter)
+        .copied()
+        .ok_or(EngineFault::InvalidInFlightChoices)?;
+    Ok(starting_with(&query.active_game().player_ring, &voter)
+        .map_err(|_| EngineFault::InvalidInFlightChoices)?
+        .into_iter()
+        .filter(|player| query.player_is_playing(*player) && !(others_only && *player == voter))
+        .map(DecisionValue::Player)
+        .collect())
+}
+
 pub(in crate::game) fn values(
+    engine: &MagicEngine,
     request: &VotingInstruction,
 ) -> Result<Vec<DecisionValue>, EngineFault> {
+    if let VoteDomain::Players { others_only } = request.domain {
+        return nameable(engine, request, others_only);
+    }
     let optional = request.next_ballot_is_optional();
     alternatives(request)?
         .into_iter()
@@ -197,7 +222,7 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
         if !super::object_group::matches_stage(&cursor.stage, &expected) {
             return Err(EngineFault::InvalidInFlightChoices);
         }
-    } else if !matches!(&cursor.stage, InFlightStage::ValueChoice { candidates } if *candidates == values(request)?)
+    } else if !matches!(&cursor.stage, InFlightStage::ValueChoice { candidates } if *candidates == values(engine, request)?)
     {
         return Err(EngineFault::InvalidInFlightChoices);
     }
@@ -234,7 +259,7 @@ pub(super) fn step(
                 }
             } else {
                 InFlightStage::ValueChoice {
-                    candidates: values(&retained)?,
+                    candidates: values(view, &retained)?,
                 }
             },
         ))
@@ -291,7 +316,9 @@ pub(super) fn step(
                 .captures
                 .insert(VOTE_OPTIONS_CAPTURE, EvaluationValue::Int(mask));
         }
-        if matches!(retained.domain, VoteDomain::Number { .. }) {
+        if matches!(retained.domain, VoteDomain::Players { .. }) {
+            captures::votes_received(view, ballots, evaluation)?;
+        } else if matches!(retained.domain, VoteDomain::Number { .. }) {
             captures::extremes(view, ballots, evaluation)?;
         } else {
             captures::per_option(view, ballots, evaluation)?;
@@ -377,8 +404,10 @@ pub(super) fn resume_value(
             | DecisionValue::CreatureType(_)
             | DecisionValue::CounterKind(_)
             | DecisionValue::LandType(_)
-            | DecisionValue::CardType(_)
-            | DecisionValue::Player(_) => return Err(EngineFault::InvalidInFlightChoices),
+            | DecisionValue::CardType(_) => return Err(EngineFault::InvalidInFlightChoices),
+            DecisionValue::Player(player) => VoteChoice::Option(
+                u16::try_from(player.0).map_err(|_| EngineFault::InvalidInFlightChoices)?,
+            ),
         };
         cast(&mut evaluation, choice)?;
         Ok(evaluation)
@@ -410,6 +439,6 @@ pub(in crate::game) fn option_label(engine: &MagicEngine, index: u16) -> Option<
             names.get(usize::from(index)).cloned()
         }
         VoteDomain::Number { .. } => Some(index.to_string()),
-        VoteDomain::Objects | VoteDomain::Colors(_) => None,
+        VoteDomain::Objects | VoteDomain::Colors(_) | VoteDomain::Players { .. } => None,
     }
 }

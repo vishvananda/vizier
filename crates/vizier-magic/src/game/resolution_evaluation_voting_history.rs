@@ -132,6 +132,7 @@ fn electorate(
             engine.active_player().unwrap_or(request.controller),
             *opponents_only,
         ),
+        VoteDomain::Players { .. } => (engine.active_player().unwrap_or(request.controller), false),
         VoteDomain::Objects | VoteDomain::Colors(_) | VoteDomain::Named(_) => {
             (request.controller, false)
         }

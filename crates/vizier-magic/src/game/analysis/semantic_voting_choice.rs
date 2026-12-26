@@ -115,7 +115,7 @@ pub(super) fn export(
         values: if request.domain == vizier_rules::VoteDomain::Objects {
             Vec::new()
         } else {
-            crate::game::resolution_evaluation::voting::values(request)
+            crate::game::resolution_evaluation::voting::values(engine, request)
                 .map_err(|_| SimulationError::InvalidObservation)?
         },
     }))

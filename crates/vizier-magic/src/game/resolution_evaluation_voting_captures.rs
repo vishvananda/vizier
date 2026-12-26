@@ -117,3 +117,37 @@ pub(in crate::game::resolution_evaluation) fn extremes(
     }
     Ok(())
 }
+
+/// Each player once for each vote that they received, so that a count of one
+/// player in this list is their votes. Linear in the ballots.
+pub(in crate::game::resolution_evaluation) fn votes_received(
+    engine: &crate::game::MagicEngine,
+    ballots: &Voting<PlayerId, VoteChoice>,
+    evaluation: &mut ProgramEvaluation,
+) -> Result<(), EngineFault> {
+    let program = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?
+        .0;
+    if !program
+        .captures
+        .iter()
+        .any(|capture| capture.tag == TALLIED_PLAYERS_CAPTURE)
+    {
+        return Ok(());
+    }
+    let mut named = Vec::new();
+    for (_, answer) in ballots.ballots() {
+        let Some(VoteChoice::Option(player)) = answer else {
+            return Err(EngineFault::InvalidInFlightChoices);
+        };
+        named.push(PlayerId(u32::from(*player)));
+    }
+    evaluation
+        .continuation
+        .state
+        .captures
+        .insert(TALLIED_PLAYERS_CAPTURE, EvaluationValue::PlayerSet(named));
+    Ok(())
+}

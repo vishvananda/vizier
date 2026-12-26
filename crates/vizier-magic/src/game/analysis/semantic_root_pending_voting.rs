@@ -73,7 +73,7 @@ pub(super) fn restore(
     let values = if request.domain == vizier_rules::VoteDomain::Objects {
         Vec::new()
     } else {
-        crate::game::resolution_evaluation::voting::values(&request).map_err(|_| Error)?
+        crate::game::resolution_evaluation::voting::values(engine, &request).map_err(|_| Error)?
     };
     if choice.values != values {
         return Err(Error);
@@ -91,7 +91,7 @@ pub(super) fn restore(
         }
     } else {
         InFlightStage::ValueChoice {
-            candidates: crate::game::resolution_evaluation::voting::values(&request)
+            candidates: crate::game::resolution_evaluation::voting::values(engine, &request)
                 .map_err(|_| Error)?,
         }
     };
