@@ -141,7 +141,7 @@ fn mandatory_distinct_slot_prunes_only_an_impossible_first_choice() {
             offer(1, 1, vec![first]),
             offer(2, u32::from(minimum), recipients),
         ];
-        restrict_single_distinct_recipient(&[&donor, &recipient], &mut groups);
+        restrict_single_distinct_recipient(&[&donor, &recipient], &[], &mut groups);
         let completion = crate::game::actions::target_groups_have_completion(&groups);
         assert_eq!(completion, !expected_donors.is_empty());
         if completion {
