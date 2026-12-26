@@ -388,6 +388,7 @@ fn restriction_place(
         | R::OpponentDiscardToBattlefield { .. } => Err("guarded hand rule"),
         // The targeting check asks the guard of the ability that states it.
         R::ControllerHasShroud => Err("guarded player shroud"),
+        R::ControllerHasProtection(_) => Err("guarded player protection"),
         R::GraveyardCardsCantBeTargeted => Err("guarded graveyard targeting ban"),
         R::KeepsUnspentMana { .. } | R::UnspentManaBecomes { .. } => {
             Err("guarded unspent mana rule")

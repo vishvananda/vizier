@@ -1044,11 +1044,22 @@ fn valid_untyped_selected_effects(
         {
             return false;
         }
+        // Each permanent can have protection from a quality (rule 702.16a).
+        let protection = || {
+            catalog
+                .static_operations(contribution.program)
+                .is_ok_and(|operations| {
+                    matches!(
+                        operations,
+                        [crate::StaticOperation::ProtectionFromObjects { .. }]
+                    )
+                })
+        };
         // "Permanents you control have hexproof" selects by controller only.
         if selector.controller != crate::StaticControllerScope::Any {
             return selector.controller == crate::StaticControllerScope::SourceController
                 && selector.object_filter.is_none()
-                && (single_keyword() || conditional_keyword());
+                && (single_keyword() || conditional_keyword() || protection());
         }
         if selector.object_filter.is_some() {
             return single_keyword();

@@ -426,6 +426,8 @@ pub enum StaticRestriction {
     /// The controller can't be the target of spells or abilities (rule
     /// 702.18a).
     ControllerHasShroud,
+    /// "You have protection from ..." (rule 702.16).
+    ControllerHasProtection(Box<crate::PlayerProtectionQuality>),
     /// No card in a graveyard can be the target of a spell or an ability
     /// (rule 115.4).
     GraveyardCardsCantBeTargeted,
@@ -648,6 +650,9 @@ pub fn decode_static_restriction(
         return restriction;
     }
     if let Some(restriction) = crate::static_spell_rule::restriction(program) {
+        return restriction;
+    }
+    if let Some(restriction) = crate::static_player_protection::restriction(program) {
         return restriction;
     }
     if let Some(grant) = crate::casting_grant::restriction(&program.operations) {

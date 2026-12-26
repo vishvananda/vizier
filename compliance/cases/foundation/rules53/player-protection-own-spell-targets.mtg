@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.rules53.player_protection_own_spell_targets";
+case = "Protection from opponents does not stop the player or protect the permanent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["702.16b", "702.16c", "702.16e", "702.16k"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  card oracle "d4fddf20-6b3a-42c3-a245-002dacbb4725" as $virtue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $own { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $bolt targeting $virtue;
+  B pass priority;
+  A cast $own targeting A;
+}

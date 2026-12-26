@@ -462,7 +462,7 @@ fn quality_part(recipient: Option<&crate::StaticPermanentSelector>, program: Pro
 /// from each source that satisfies the shared object predicate. The quality
 /// reads the source's characteristics, so an atom that reads a controller,
 /// an ability or a battlefield state refuses.
-fn object_protection(
+pub(super) fn object_protection(
     lowering: &mut Lowering,
     filter: &ir::ObjectFilter,
     permanents: bool,

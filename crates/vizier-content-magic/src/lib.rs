@@ -370,6 +370,8 @@ pub use timed_object_rule::{
     TimedBlockRequirement, decode_timed_block_requirement, decode_timed_object_rule,
 };
 mod static_additional_vote;
+mod static_player_protection;
+pub use static_player_protection::PlayerProtectionQuality;
 mod static_prohibition;
 mod static_restriction;
 mod static_spell_rule;

@@ -12,6 +12,7 @@ pub(super) fn render(
         }
         StaticRestriction::ControllerHasHexproof => "You have hexproof.",
         StaticRestriction::ControllerHasShroud => "You have shroud.",
+        StaticRestriction::ControllerHasProtection(quality) => protection(quality),
         StaticRestriction::GraveyardCardsCantBeTargeted => {
             "Cards in graveyards can't be the targets of spells or abilities."
         }
@@ -49,6 +50,15 @@ pub(super) fn render(
         }
     };
     Ok(vec![RulesTextToken::Text(text.to_owned())])
+}
+
+fn protection(quality: &crate::PlayerProtectionQuality) -> &'static str {
+    match quality {
+        crate::PlayerProtectionQuality::Opponents => {
+            "You have protection from each of your opponents."
+        }
+        crate::PlayerProtectionQuality::Objects { .. } => "You have protection from a quality.",
+    }
 }
 
 fn mana_type_name(mana_type: u8) -> &'static str {

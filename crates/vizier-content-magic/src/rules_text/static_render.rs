@@ -1575,6 +1575,7 @@ fn render_evasion_restriction(
         | StaticRestriction::EffectDiscardMayTopdeck
         | StaticRestriction::ControllerHasHexproof
         | StaticRestriction::ControllerHasShroud
+        | StaticRestriction::ControllerHasProtection(_)
         | StaticRestriction::GraveyardCardsCantBeTargeted
         | StaticRestriction::KeepsUnspentMana { .. }
         | StaticRestriction::UnspentManaBecomes { .. }

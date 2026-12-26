@@ -8,7 +8,9 @@ use vizier_content_magic::{
 use vizier_core::ObjectId;
 use vizier_rules::{ObjectNumber, ObjectPredicate, SharedQuality};
 
-use super::evaluator::{PredicateInput, QualityValue, RuntimeQueries, predicate_holds};
+use super::evaluator::{
+    ChosenQuality, PredicateInput, QualityValue, RuntimeQueries, predicate_holds,
+};
 use super::{EngineFault, query::RulesQuery};
 use crate::CardPack;
 use crate::state::{
@@ -422,6 +424,9 @@ fn token_quality_holds(
     let pack = query.pack;
     let catalog = pack.catalog();
     quality_holds(&quality.predicate, token.colors, &|atom| match atom {
+        ObjectPredicate::ChosenBySource { kind, .. } => {
+            token_has_chosen(query, token, grant_source, *kind)
+        }
         ObjectPredicate::CardTypes(mask) => Ok(RegionCardType::ALL
             .into_iter()
             .filter(|kind| kind.runtime_bit() & mask != 0)
@@ -509,7 +514,6 @@ fn token_quality_holds(
         | ObjectPredicate::Attacking
         | ObjectPredicate::Blocking
         | ObjectPredicate::State(_)
-        | ObjectPredicate::ChosenBySource { .. }
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)
@@ -542,6 +546,35 @@ fn token_quality_holds(
 
 /// Combines the atoms of a quality. Color atoms read `colors`, the colors
 /// that the fixed color qualities read of this source.
+/// Whether an Aura token has the quality that the bearer chose. A bearer
+/// without a recorded choice matches nothing.
+fn token_has_chosen(
+    query: RulesQuery<'_>,
+    token: &TokenDefinition,
+    bearer: Option<ObjectId>,
+    kind: vizier_rules::EntryValueKind,
+) -> Result<bool, EngineFault> {
+    let bearer = ObjectReference::Live(bearer.ok_or(EngineFault::AbilityDefinition)?);
+    let pack = query.pack;
+    let registries = &pack.catalog().registries;
+    let chosen = query
+        .chosen_quality(&bearer, kind)
+        .map_err(|_| EngineFault::Characteristics)?;
+    Ok(match chosen {
+        None => false,
+        Some(ChosenQuality::Color(color)) => token.colors.contains(color),
+        Some(ChosenQuality::CreatureType(subtype)) => token.type_line.subtypes.contains(&subtype),
+        Some(ChosenQuality::BasicLandType(land)) => registries
+            .subtypes
+            .id_for(land.oracle_name())
+            .is_some_and(|id| token.type_line.subtypes.contains(&id)),
+        Some(ChosenQuality::CardType(card_type)) => pack
+            .region_card_type_id(card_type)
+            .is_some_and(|id| token.type_line.card_types.contains(&id)),
+        Some(ChosenQuality::CardName(name)) => token.name == name,
+    })
+}
+
 fn quality_holds(
     predicate: &ObjectPredicate,
     colors: ColorSet,
@@ -590,7 +623,8 @@ fn quality_holds(
         | ObjectPredicate::CounterCount { kind: Some(_), .. }
         | ObjectPredicate::SharesWithExiled { .. }
         | ObjectPredicate::ControlledBy(_)
-        | ObjectPredicate::ControlledByOpponentOf(_) => atom(predicate)?,
+        | ObjectPredicate::ControlledByOpponentOf(_)
+        | ObjectPredicate::ChosenBySource { .. } => atom(predicate)?,
         ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
@@ -604,7 +638,6 @@ fn quality_holds(
         | ObjectPredicate::Attacking
         | ObjectPredicate::Blocking
         | ObjectPredicate::State(_)
-        | ObjectPredicate::ChosenBySource { .. }
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)
@@ -794,11 +827,7 @@ pub(super) fn prevent_damage(
                     }
                     DamageRecipient::Player { game, player, .. } => {
                         game == query.address().game
-                            && super::rule_query_effect::player_has_rule(
-                                query,
-                                player,
-                                super::rule_query_effect::PLAYER_PROTECTION_FROM_EVERYTHING,
-                            )
+                            && query.player_protected_from(player, &assignment.source, None)?
                     }
                 };
             if prevented {

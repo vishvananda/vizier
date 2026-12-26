@@ -104,6 +104,7 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | StaticRestriction::PlayersCantPlayLands
             | StaticRestriction::ControllerHasHexproof
             | StaticRestriction::ControllerHasShroud
+            | StaticRestriction::ControllerHasProtection(_)
             | StaticRestriction::GraveyardCardsCantBeTargeted
             | StaticRestriction::KeepsUnspentMana { .. }
             | StaticRestriction::UnspentManaBecomes { .. }

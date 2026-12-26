@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.rules53.player_protection_chosen_name_damage";
+case = "Damage from a source of the chosen name is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["702.16e", "607.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "14cefb15-d833-4c70-80c9-f2d34b6c846b" as $halo { owner = A; zone = hand; }
+  card oracle "8e0f93d7-7208-4902-bd92-e7bf66d35fef" as $rig { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $halo;
+  A choose for $halo choice 0 = "Lightning-Rig Crew";
+  A pass priority;
+  B activate $rig ability printed 1;
+}

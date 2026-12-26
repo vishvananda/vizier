@@ -107,6 +107,8 @@ pub fn protection_quality_is_supported_with_source(predicate: &ObjectPredicate) 
         ObjectPredicate::Not(member) => protection_quality_is_supported_with_source(member),
         // The chosen player is one that the source of the rule knows.
         ObjectPredicate::SharesWithExiled { .. } | ObjectPredicate::ControlledBy(_) => true,
+        // A choice of the bearer as it entered (rule 607.2d).
+        ObjectPredicate::ChosenBySource { kind, .. } => kind.is_object_quality(),
         ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Subtype(_)
         | ObjectPredicate::Colors(_)
@@ -128,7 +130,6 @@ pub fn protection_quality_is_supported_with_source(predicate: &ObjectPredicate) 
         | ObjectPredicate::Attacking
         | ObjectPredicate::Blocking
         | ObjectPredicate::State(_)
-        | ObjectPredicate::ChosenBySource { .. }
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)
@@ -159,7 +160,7 @@ pub fn protection_quality_is_supported_with_source(predicate: &ObjectPredicate) 
     }
 }
 
-pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, StaticProgramError> {
+pub(crate) fn decode(program: &Program) -> Result<Option<StaticOperation>, StaticProgramError> {
     let [
         reads @ ..,
         Operation::EmitProtection { quality, inputs },
@@ -256,6 +257,10 @@ fn shares_input_matches_source(
             operands.get(usize::from(*input)),
             Some(crate::RuleOperand::You)
         ),
+        ObjectPredicate::ChosenBySource { source, .. } => matches!(
+            operands.get(usize::from(*source)),
+            Some(crate::RuleOperand::Source)
+        ),
         ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Supertype(_)
         | ObjectPredicate::Colors(_)
@@ -275,7 +280,6 @@ fn shares_input_matches_source(
         | ObjectPredicate::Attacking
         | ObjectPredicate::Blocking
         | ObjectPredicate::State(_)
-        | ObjectPredicate::ChosenBySource { .. }
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::CardProperty(_)
         | ObjectPredicate::HasCardNameInput(_)

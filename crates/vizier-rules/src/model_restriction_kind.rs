@@ -227,6 +227,8 @@ tagged_kinds! {
         SpellCostAdjustmentColored = 220,
         /// The source's controller has shroud (rule 702.18a).
         ControllerHasShroud = 221,
+        /// The controller of the source has protection (rule 702.16).
+        ControllerHasProtection = 179,
         /// Players do not lose unspent mana as steps and phases end. The
         /// operands are whether every player is named and the set of mana
         /// types (rule 500.5).
@@ -481,6 +483,7 @@ impl RestrictionKind {
             | Self::DiscardMayTopdeck
             | Self::ControllerHasHexproof
             | Self::ControllerHasShroud
+            | Self::ControllerHasProtection
             | Self::GraveyardCardsCantBeTargeted
             | Self::CantLoseForLifeTotal
             | Self::ReplaceGameLossWithBody

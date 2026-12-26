@@ -49,6 +49,7 @@ pub(super) mod offered_cost;
 mod ordinal_cost;
 mod player_gap;
 mod player_keeps;
+mod player_protection;
 mod resolved;
 mod spell_cost;
 pub(super) use spell_cost::rule_inputs;
@@ -2679,6 +2680,12 @@ pub(super) fn player_static(
         lowering.zones.as_deref(),
         None | Some([crate::AbilityZone::Battlefield])
     );
+    if let ir::PlayerRule::GrantKeyword(ir::PlayerKeyword::Protection(protection)) = rule
+        && controller
+        && battlefield
+    {
+        return player_protection::program(lowering, protection);
+    }
     if let ir::PlayerRule::HandSize(hand_size) = rule {
         if !battlefield {
             return Err(lowering.refuse(

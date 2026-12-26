@@ -34,11 +34,11 @@ pub(in crate::game) fn aura_target_legal(
             }
             _ => false,
         };
-        let protected = crate::game::rule_query_effect::player_has_rule(
-            queries.query(state),
+        let protected = queries.query(state).player_protected_from(
             player,
-            crate::game::rule_query_effect::PLAYER_PROTECTION_FROM_EVERYTHING,
-        );
+            &ObjectReference::Live(aura),
+            None,
+        )?;
         return Ok(player_is_present && enchants_player && !protected);
     }
     let RelationEndpoint::Object(target) = target else {

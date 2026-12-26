@@ -461,6 +461,9 @@ pub(super) fn target_matches_with_context<'a>(
         ),
         crate::state::TargetRef::Player(player) => {
             engine.allows_player_targeting(*player, source_controller)
+                && engine
+                    .player_protected_from(*player, source, Some(source_controller))
+                    .is_ok_and(|protected| !protected)
         }
         crate::state::TargetRef::Team(_) => true,
     }

@@ -277,3 +277,22 @@ fn a_stated_x_is_the_only_x_of_an_activation() {
         NodeCapability::Engine("a bound on the X of an activation"),
     );
 }
+
+#[test]
+fn a_player_has_protection_from_a_quality() {
+    lowers(
+        "Creature",
+        "You have protection from each of your opponents.",
+    );
+    lowers(
+        "Enchantment",
+        "As this enchantment enters, choose a card name.\nYou have protection from the chosen card name.",
+    );
+    lowers("Creature", "You have protection from Salamanders.");
+    // A temporary effect gives no player a protection from a color.
+    refuses(
+        "Instant",
+        "You gain protection from the color of your choice until end of turn.",
+        NodeCapability::Engine("a timed player rule that no reader states"),
+    );
+}

@@ -1050,6 +1050,8 @@ impl RulesQuery<'_> {
 mod hexproof_from;
 #[path = "query_context_player_hexproof.rs"]
 mod player_hexproof;
+#[path = "query_context_player_protection.rs"]
+mod player_protection;
 #[path = "query_context_restrictions.rs"]
 mod restrictions;
 
