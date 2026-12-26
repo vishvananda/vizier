@@ -1,0 +1,6 @@
+legal;
+$card.tapped = true;
+$mimic.zone = battlefield;
+$created_token_1.subtypes = ["Robot"];
+battlefield.objects = [$card, $mimic, $hound, $spare, $w1, $w2, $w3, $w4, $created_token_1];
+stack.objects = [];
