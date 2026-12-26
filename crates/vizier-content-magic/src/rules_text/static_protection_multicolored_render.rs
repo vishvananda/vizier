@@ -50,6 +50,7 @@ fn subtype_word(operands: &[RuleOperand], input: u16) -> Result<&str, RulesTextE
         Some(
             RuleOperand::You
             | RuleOperand::Source
+            | RuleOperand::ChosenPlayer
             | RuleOperand::SourcePower
             | RuleOperand::SourceToughness
             | RuleOperand::HostPower

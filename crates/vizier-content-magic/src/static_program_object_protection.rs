@@ -3,7 +3,9 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_rules::{ObjectNumber, ObjectPredicate, Operation, Program, ProgramKind, ValueType};
+use vizier_rules::{
+    ObjectNumber, ObjectPredicate, Operation, Program, ProgramKind, QueryKind, ValueType,
+};
 
 use super::{StaticOperation, StaticProgramError};
 use crate::Supertype;
@@ -103,7 +105,8 @@ pub fn protection_quality_is_supported_with_source(predicate: &ObjectPredicate) 
                     .all(protection_quality_is_supported_with_source)
         }
         ObjectPredicate::Not(member) => protection_quality_is_supported_with_source(member),
-        ObjectPredicate::SharesWithExiled { .. } => true,
+        // The chosen player is one that the source of the rule knows.
+        ObjectPredicate::SharesWithExiled { .. } | ObjectPredicate::ControlledBy(_) => true,
         ObjectPredicate::CardTypes(_)
         | ObjectPredicate::Subtype(_)
         | ObjectPredicate::Colors(_)
@@ -115,7 +118,6 @@ pub fn protection_quality_is_supported_with_source(predicate: &ObjectPredicate) 
         | ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
-        | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
@@ -180,8 +182,18 @@ pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, Stati
         return Err(StaticProgramError);
     }
     let mut words = Vec::with_capacity(reads.len());
+    let mut chosen = None;
     for operation in reads {
-        if let Operation::ConstSubtype { out, value } = operation
+        if let Operation::Query {
+            out,
+            kind: QueryKind::ChosenPlayer,
+            inputs,
+        } = operation
+            && source.is_some_and(|source| inputs.as_slice() == [source])
+            && chosen.is_none()
+        {
+            chosen = Some(*out);
+        } else if let Operation::ConstSubtype { out, value } = operation
             && out.value_type == ValueType::Subtype
             && !value.is_empty()
         {
@@ -198,6 +210,8 @@ pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, Stati
         .map(|input| {
             if Some(*input) == source {
                 Ok(crate::RuleOperand::Source)
+            } else if Some(*input) == chosen {
+                Ok(crate::RuleOperand::ChosenPlayer)
             } else if Some(*input) == you {
                 Ok(crate::RuleOperand::You)
             } else if let Some((_, value)) = words.iter().find(|(out, _)| out == input) {
@@ -233,6 +247,11 @@ fn shares_input_matches_source(
             operands.get(usize::from(*input)),
             Some(crate::RuleOperand::Word(_))
         ),
+        // Only the chosen player is a controller that the quality may name.
+        ObjectPredicate::ControlledBy(input) => matches!(
+            operands.get(usize::from(*input)),
+            Some(crate::RuleOperand::ChosenPlayer)
+        ),
         ObjectPredicate::ControlledByOpponentOf(input) => matches!(
             operands.get(usize::from(*input)),
             Some(crate::RuleOperand::You)
@@ -246,7 +265,6 @@ fn shares_input_matches_source(
         | ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
-        | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)

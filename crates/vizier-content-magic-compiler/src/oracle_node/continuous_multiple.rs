@@ -676,7 +676,15 @@ pub(super) fn protection_instance(
 ) -> Lowered<Change> {
     use super::NodeCapability;
     check_grant_room(lowering, scope, change)?;
-    let Some(quality) = super::super::keyword::granted_quality(word) else {
+    let Some(quality) = super::super::keyword::granted_quality(word)
+        // A grant would read the choice of the permanent that gains it.
+        .filter(|quality| {
+            !matches!(
+                quality,
+                ir::Protection::Players(ir::PlayerSet::One(ir::PlayerRef::Chosen))
+            )
+        })
+    else {
         return Err(lowering.refuse(
             "Change",
             change,

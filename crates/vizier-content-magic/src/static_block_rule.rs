@@ -25,6 +25,8 @@ pub enum RuleOperand {
     Word(String),
     /// The controller of the source of the rule.
     You,
+    /// The player chosen for the source of the rule (rule 607.2d).
+    ChosenPlayer,
     /// The source of the rule itself (rule 201.5).
     Source,
     SourcePower,

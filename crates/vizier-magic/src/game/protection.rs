@@ -315,9 +315,22 @@ pub(super) fn object_quality_holds(
 ) -> Result<bool, EngineFault> {
     let (source, role) = query.damage_source_reference(source)?;
     let you = quality_player(query, quality, grant_source);
+    // "The chosen player" is the one chosen for the object with the ability.
+    // Without a choice no source is that player's (rule 607.2d).
+    let chosen = quality
+        .operands
+        .contains(&RuleOperand::ChosenPlayer)
+        .then(|| grant_source.and_then(|bearer| query.chosen_player(bearer)));
+    if chosen == Some(None) {
+        return Ok(false);
+    }
+    let chosen = chosen.flatten();
     if matches!(role, ObjectRole::Emblem { .. }) {
         // No type, supertype, subtype or token status, and mana value 0.
         return quality_holds(&quality.predicate, colors, &|atom| {
+            if matches!(atom, ObjectPredicate::ControlledBy(_)) {
+                return Ok(chosen.is_some() && query.object_controller(&source) == chosen);
+            }
             if matches!(atom, ObjectPredicate::ControlledByOpponentOf(_)) {
                 return opposed(query, you, query.object_controller(&source));
             }
@@ -344,6 +357,9 @@ pub(super) fn object_quality_holds(
             RuleOperand::You => you
                 .map(PredicateInput::Player)
                 .ok_or(EngineFault::AbilityDefinition),
+            RuleOperand::ChosenPlayer => chosen
+                .map(PredicateInput::Player)
+                .ok_or(EngineFault::AbilityDefinition),
             RuleOperand::SourcePower
             | RuleOperand::SourceToughness
             | RuleOperand::HostPower
@@ -353,6 +369,12 @@ pub(super) fn object_quality_holds(
         })
         .collect::<Result<Vec<_>, _>>()?;
     quality_holds(&quality.predicate, colors, &|atom| {
+        if matches!(atom, ObjectPredicate::ControlledBy(_)) {
+            let player = query
+                .object_controller(&source)
+                .or_else(|| query.object_owner(&source));
+            return Ok(chosen.is_some() && player == chosen);
+        }
         // A source that no player controls counts for its owner (rule
         // 702.16k).
         if matches!(atom, ObjectPredicate::ControlledByOpponentOf(_)) {
@@ -423,6 +445,7 @@ fn token_quality_holds(
             Some(
                 RuleOperand::You
                 | RuleOperand::Source
+                | RuleOperand::ChosenPlayer
                 | RuleOperand::SourcePower
                 | RuleOperand::SourceToughness
                 | RuleOperand::HostPower
@@ -448,6 +471,9 @@ fn token_quality_holds(
             token_shares_with_exiled(query, token, *shared, &bearer)
         }
         ObjectPredicate::Token => Ok(true),
+        ObjectPredicate::ControlledBy(_) => {
+            Ok(grant_source.and_then(|bearer| query.chosen_player(bearer)) == Some(creator))
+        }
         ObjectPredicate::ControlledByOpponentOf(_) => opposed(
             query,
             quality_player(query, quality, grant_source),
@@ -473,7 +499,6 @@ fn token_quality_holds(
         | ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
-        | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)
@@ -564,11 +589,11 @@ fn quality_holds(
         | ObjectPredicate::State(vizier_rules::ObjectStateFact::RingBearer)
         | ObjectPredicate::CounterCount { kind: Some(_), .. }
         | ObjectPredicate::SharesWithExiled { .. }
+        | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_) => atom(predicate)?,
         ObjectPredicate::CompareInput { .. }
         | ObjectPredicate::ParityInput { .. }
         | ObjectPredicate::Keyword(_)
-        | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::OwnedBy(_)
         | ObjectPredicate::OwnedByOpponentOf(_)
         | ObjectPredicate::SameObject(_)

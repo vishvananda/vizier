@@ -57,6 +57,7 @@ fn rule(
             RuleOperand::Word(_)
             | RuleOperand::You
             | RuleOperand::Source
+            | RuleOperand::ChosenPlayer
             | RuleOperand::SourcePower
             | RuleOperand::SourceToughness
             | RuleOperand::HostPower
@@ -68,6 +69,7 @@ fn rule(
     let readable = operands.iter().all(|operand| match operand {
         RuleOperand::Word(_) | RuleOperand::You | RuleOperand::Source => true,
         RuleOperand::Number(_)
+        | RuleOperand::ChosenPlayer
         | RuleOperand::SourcePower
         | RuleOperand::SourceToughness
         | RuleOperand::HostPower

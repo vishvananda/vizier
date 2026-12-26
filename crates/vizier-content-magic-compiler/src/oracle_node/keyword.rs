@@ -389,6 +389,10 @@ pub(super) fn protection(
         ir::Protection::Players(ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)) => {
             Ok(vec![quality_part(recipient, opponent_protection())])
         }
+        ir::Protection::Players(ir::PlayerSet::One(ir::PlayerRef::Chosen)) => {
+            let program = chosen_player_protection(lowering)?;
+            Ok(vec![quality_part(recipient, program)])
+        }
         ir::Protection::Players(..) => Err(lowering.refuse(
             "Protection",
             quality,
@@ -502,6 +506,19 @@ fn object_protection(
     scope
         .emitter
         .push(Operation::EmitProtection { quality, inputs });
+    Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
+}
+
+/// Protection from the player chosen for the object that has the ability
+/// (rules 702.16k and 607.2d).
+fn chosen_player_protection(lowering: &mut Lowering) -> Lowered<Program> {
+    let mut scope = Scope::default();
+    scope.bindings.source = super::bindings::SourceBinding::Available;
+    let chosen = super::players::lower_player(lowering, &mut scope, &ir::PlayerRef::Chosen)?;
+    scope.emitter.push(Operation::EmitProtection {
+        quality: vizier_rules::ObjectPredicate::ControlledBy(0),
+        inputs: vec![chosen],
+    });
     Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
 }
 

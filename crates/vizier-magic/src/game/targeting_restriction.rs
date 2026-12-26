@@ -116,6 +116,7 @@ pub(super) fn described_prevents(
                 }
                 vizier_content_magic::RuleOperand::You => Ok(PredicateInput::Player(rule.you)),
                 vizier_content_magic::RuleOperand::Source
+                | vizier_content_magic::RuleOperand::ChosenPlayer
                 | vizier_content_magic::RuleOperand::SourcePower
                 | vizier_content_magic::RuleOperand::SourceToughness
                 | vizier_content_magic::RuleOperand::HostPower

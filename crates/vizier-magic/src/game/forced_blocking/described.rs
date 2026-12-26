@@ -67,7 +67,8 @@ fn timed(engine: &MagicEngine, members: &[ObjectId]) -> Vec<Requirement> {
                     RuleOperand::Word(word) => Some(BlockOperand::Word(word)),
                     RuleOperand::Number(number) => Some(BlockOperand::Number(number)),
                     RuleOperand::You => effect.controller.map(BlockOperand::Player),
-                    RuleOperand::SourcePower
+                    RuleOperand::ChosenPlayer
+                    | RuleOperand::SourcePower
                     | RuleOperand::SourceToughness
                     | RuleOperand::HostPower
                     | RuleOperand::HostToughness

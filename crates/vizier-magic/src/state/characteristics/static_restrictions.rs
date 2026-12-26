@@ -238,6 +238,7 @@ pub(crate) fn attach_only_to(
                     vizier_content_magic::RuleOperand::Word(word) => Some(word),
                     vizier_content_magic::RuleOperand::You
                     | vizier_content_magic::RuleOperand::Source
+                    | vizier_content_magic::RuleOperand::ChosenPlayer
                     | vizier_content_magic::RuleOperand::SourcePower
                     | vizier_content_magic::RuleOperand::SourceToughness
                     | vizier_content_magic::RuleOperand::HostPower
@@ -349,6 +350,7 @@ pub(crate) fn combat_participation_restrictions_for_player(
                         RuleOperand::Number(number) => Some(BlockOperand::Number(*number)),
                         // The decoder admits words and stated counts here.
                         RuleOperand::You
+                        | RuleOperand::ChosenPlayer
                         | RuleOperand::SourcePower
                         | RuleOperand::SourceToughness
                         | RuleOperand::HostPower
@@ -713,7 +715,9 @@ fn described_block(
                     )?)
                 }
                 // The decoder admits the source in a count rule alone.
-                RuleOperand::Source => return Err(CharacteristicError::UnknownEffectOperation),
+                RuleOperand::ChosenPlayer | RuleOperand::Source => {
+                    return Err(CharacteristicError::UnknownEffectOperation);
+                }
             })
         })
         .collect::<Result<Vec<_>, CharacteristicError>>()?;

@@ -372,6 +372,7 @@ impl CountRules {
                         Ok(Operand::Object(ObjectReference::Live(restriction.source)))
                     }
                     RuleOperand::Number(_)
+                    | RuleOperand::ChosenPlayer
                     | RuleOperand::SourcePower
                     | RuleOperand::SourceToughness
                     | RuleOperand::HostPower

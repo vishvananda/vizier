@@ -167,7 +167,7 @@ fn other_protection_qualities_and_recipients_refuse() {
     {
         let (type_line, text) = (
             "Enchantment",
-            "All creatures have protection from the chosen player.",
+            "All creatures have protection from creatures you control.",
         );
         refuses(type_line, text);
     }

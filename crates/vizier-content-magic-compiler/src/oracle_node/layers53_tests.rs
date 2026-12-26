@@ -366,10 +366,17 @@ fn protection_from_each_opponent_reads_the_controller() {
     let grant = "{T}, Sacrifice this creature: Target permanent you control gains protection \
                  from each of your opponents until end of turn.";
     compiles("Creature", grant).unwrap();
-    // A player that an entry chose is not a set of opponents.
+}
+
+#[test]
+fn protection_from_the_chosen_player_reads_the_entry_choice() {
     let chosen = "As this creature enters, choose a player.\nThis creature has protection from \
                   the chosen player.";
-    assert!(compiles("Creature", chosen).is_err());
+    compiles("Creature", chosen).unwrap();
+    // A permanent that gains the protection made no choice of its own.
+    let grant = "As this creature enters, choose a player.\n{T}: Target creature gains \
+                 protection from the chosen player until end of turn.";
+    assert!(compiles("Creature", grant).is_err());
 }
 
 #[test]

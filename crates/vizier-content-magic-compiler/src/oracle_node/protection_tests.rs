@@ -50,6 +50,7 @@ fn qualities(node: &crate::CompiledCard) -> Vec<(ObjectPredicate, Vec<String>)> 
                     .filter_map(|operand| match operand {
                         vizier_content_magic::RuleOperand::Word(word) => Some(word),
                         vizier_content_magic::RuleOperand::You
+                        | vizier_content_magic::RuleOperand::ChosenPlayer
                         | vizier_content_magic::RuleOperand::Source
                         | vizier_content_magic::RuleOperand::SourcePower
                         | vizier_content_magic::RuleOperand::SourceToughness
@@ -183,7 +184,6 @@ fn qualities_the_source_cannot_answer_refuse() {
     let rules = crate::default_ruleset().unwrap();
     let compiler = OracleGrammarCompiler::shared().unwrap();
     for (type_line, text) in [
-        ("Creature — Human", "Protection from the chosen player"),
         ("Creature — Human", "Protection from each of your opponents"),
         ("Creature — Human", "Protection from creatures with flying"),
         ("Creature — Human", "Protection from creatures you control"),
