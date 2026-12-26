@@ -447,7 +447,8 @@ fn requirements(
                     | LiveRule::CantBeBlockedByDescribed
                     | LiveRule::CantAttackController
                     | LiveRule::CantAttackControllerOrPlaneswalkers
-                    | LiveRule::AttacksCapturedPlayerIfAble,
+                    | LiveRule::AttacksCapturedPlayerIfAble
+                    | LiveRule::ShroudIgnoredByCapturedPlayer,
                     _,
                 )
                 | (
