@@ -61,3 +61,16 @@ fn a_record_of_removed_counters_stays_refused() {
                    permanent you controlled this turn, draw a card.";
     assert_eq!(puts(removed), None);
 }
+
+#[test]
+fn two_instructions_read_the_creature_that_the_equipped_creature_damaged() {
+    let rules = crate::default_ruleset().unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let text = "Whenever equipped creature deals damage to a creature, tap that creature. \
+                That creature doesn't untap during its controller's untap step for as long as \
+                this Equipment remains on the battlefield.\nEquip {2}";
+    let source = probe_source("Artifact — Equipment", text);
+    let (path, result) = grammar.compile_with_path(&source, &rules);
+    assert_eq!(path, CompilePath::Node, "{text}");
+    assert!(result.is_ok(), "{text}");
+}
