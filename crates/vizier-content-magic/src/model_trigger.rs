@@ -1263,6 +1263,12 @@ impl TriggerDefinition {
                 || (self.watches_counters() || self.event == TriggerEventKind::BecomesTarget)
                     && self.observation_condition
                         == Some(TriggerObservationCondition::FirstForObjectThisTurn)
+                // The targeting observer tests the cause first.
+                || self.event == TriggerEventKind::BecomesTarget
+                    && matches!(
+                        self.observation_condition,
+                        Some(TriggerObservationCondition::StackCause { .. })
+                    )
                 || self.watches_counters()
                     && matches!(
                         self.observation_condition,

@@ -2387,6 +2387,10 @@ impl RuntimeQueries for RulesQuery<'_> {
     fn target_controller(&self, target: &crate::state::TargetRef) -> Option<PlayerId> {
         match target {
             crate::state::TargetRef::Object(object) if self.object(*object).is_some() => {
+                // The controller of an ability on the stack (rule 113.8).
+                if let ObjectRole::StackAbility(ability) = &self.object(*object)?.role {
+                    return Some(ability.controller);
+                }
                 self.current_characteristics_shared(*object)
                     .ok()?
                     .controller
