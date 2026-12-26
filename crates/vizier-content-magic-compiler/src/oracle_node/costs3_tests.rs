@@ -130,9 +130,13 @@ fn a_reveal_of_x_cards_of_one_color_is_a_counted_cost() {
         "Creature — Human",
         "{1}, Reveal X white cards from your hand, Sacrifice this creature: You gain X life.",
     );
-    refuses(
+    lowers(
         "Creature — Human",
         "Reveal X creature cards from your hand: You gain X life.",
+    );
+    refuses(
+        "Creature — Human",
+        "Reveal X creature cards with power 4 or less from your hand: You gain X life.",
         NodeCapability::Engine("a counted cost of this object pool"),
     );
 }
