@@ -27,7 +27,8 @@ fn an_opponents_gain_becomes_the_same_loss() {
         crate::decode_static_restriction(&rule.program),
         Ok(crate::StaticRestriction::ReplaceLifeGain {
             each_player: false,
-            loses: true
+            loses: true,
+            own_effect: false
         })
     );
     let rules = crate::default_ruleset().unwrap();

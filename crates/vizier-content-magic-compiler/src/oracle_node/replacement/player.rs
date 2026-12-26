@@ -77,9 +77,13 @@ pub(super) fn lower(
             event_body: None,
         }));
     }
-    if matches!(kind, ir::ReplacedPlayerEvent::GainLife)
+    // "If a spell or ability would cause its controller to gain life" reads
+    // no lifelink gain, and only a loss in its place is run.
+    let own_effect = matches!(kind, ir::ReplacedPlayerEvent::GainLifeByEffect);
+    if (own_effect || matches!(kind, ir::ReplacedPlayerEvent::GainLife))
         && let Some(each_player) = others_of(recipients)
         && let Some(loses) = others_gain_body(body)
+        && (loses || !own_effect)
     {
         return Ok(NodeAbility::Static(super::super::NodeStatic {
             contribution: None,
@@ -87,7 +91,10 @@ pub(super) fn lower(
             zones: None,
             program: mechanic_cast::restriction(
                 RestrictionKind::ReplaceLifeGain,
-                &[i64::from(each_player), i64::from(loses)],
+                &[
+                    i64::from(each_player),
+                    i64::from(loses) + i64::from(own_effect),
+                ],
             ),
             grant: None,
             additional_costs: Vec::new(),

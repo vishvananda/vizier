@@ -62,7 +62,11 @@ pub(super) fn plan<'a>(
             let outcome = if replaces_gain(query, player)? {
                 Some(GainOutcome::Draw)
             } else {
-                others_outcome(query, player)?
+                first_outcome(
+                    query,
+                    player,
+                    super::counter_actor::resolving_controller(query),
+                )?
             };
             entry.insert(outcome);
         }
@@ -87,6 +91,7 @@ pub(super) fn plan_command(
         return Ok((plan(engine, plan_value)?, None));
     }
 
+    let cause = pending_cause(engine);
     let mut candidates = BTreeMap::new();
     let mut order = None;
     // The order of count rules has its own answers in the same history.
@@ -100,7 +105,7 @@ pub(super) fn plan_command(
         plan_value,
         |query, player, amount, occurrence| {
             if let std::collections::btree_map::Entry::Vacant(entry) = candidates.entry(player) {
-                entry.insert(options(query, player)?);
+                entry.insert(options(query, player, cause)?);
             }
             let options = &candidates[&player];
             let proposal = RuleReplacementProposal::LifeGain {
@@ -309,11 +314,14 @@ fn shifted(
 }
 
 /// What the rule of one permanent makes of a life gain of `player`, where the
-/// permanent has another controller or speaks of each player.
+/// permanent has another controller or speaks of each player. `cause` is the
+/// controller of the spell or ability whose instruction gives the life; it
+/// is empty for lifelink.
 fn source_outcome(
     query: RulesQuery<'_>,
     source: ObjectId,
     player: PlayerId,
+    cause: Option<PlayerId>,
 ) -> Result<Option<GainOutcome>, EngineFault> {
     if !query.pack.replaces_others_life_gain() {
         return Ok(None);
@@ -340,8 +348,13 @@ fn source_outcome(
         .filter_map(|ability| query.pack.catalog().ability(*ability))
         .flat_map(|ability| query.pack.ability_static_restrictions(ability))
         .find_map(|(_, restriction)| {
-            if let StaticRestriction::ReplaceLifeGain { each_player, loses } = restriction
+            if let StaticRestriction::ReplaceLifeGain {
+                each_player,
+                loses,
+                own_effect,
+            } = restriction
                 && (*each_player || opponent)
+                && (!*own_effect || cause == Some(player))
             {
                 Some(if *loses {
                     GainOutcome::Lose
@@ -354,16 +367,25 @@ fn source_outcome(
         }))
 }
 
-/// The first rule of another player's permanent that replaces a gain.
+/// The first rule of another player's permanent that replaces a lifelink
+/// gain.
 pub(super) fn others_outcome(
     query: RulesQuery<'_>,
     player: PlayerId,
+) -> Result<Option<GainOutcome>, EngineFault> {
+    first_outcome(query, player, None)
+}
+
+fn first_outcome(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    cause: Option<PlayerId>,
 ) -> Result<Option<GainOutcome>, EngineFault> {
     if !query.pack.replaces_others_life_gain() {
         return Ok(None);
     }
     for &source in query.battlefield_ability_sources(query.location(ZoneKind::Battlefield, None)) {
-        if let Some(outcome) = source_outcome(query, source, player)? {
+        if let Some(outcome) = source_outcome(query, source, player, cause)? {
             return Ok(Some(outcome));
         }
     }
@@ -374,12 +396,14 @@ pub(in crate::game) fn has_order_choice(
     query: RulesQuery<'_>,
     player: PlayerId,
 ) -> Result<bool, EngineFault> {
-    options(query, player).map(|options| options.len() > 1)
+    let cause = super::counter_actor::resolving_controller(query);
+    options(query, player, cause).map(|options| options.len() > 1)
 }
 
 fn options(
     query: RulesQuery<'_>,
     player: PlayerId,
+    cause: Option<PlayerId>,
 ) -> Result<Vec<PendingReplacementOption>, EngineFault> {
     let mut options = Vec::new();
     for &source in query.battlefield_ability_sources(query.location(ZoneKind::Battlefield, None)) {
@@ -391,7 +415,7 @@ fn options(
         )? {
             ReplacementChoiceKind::LifeGainWithDraw
         } else {
-            match source_outcome(query, source, player)? {
+            match source_outcome(query, source, player, cause)? {
                 Some(GainOutcome::Lose) => ReplacementChoiceKind::LifeGainAsLoss,
                 Some(GainOutcome::Nothing) => ReplacementChoiceKind::LifeGainPrevented,
                 Some(GainOutcome::Draw) | None => continue,
@@ -407,6 +431,12 @@ fn options(
         });
     }
     Ok(options)
+}
+
+/// The controller of the spell or ability whose instructions a plan of the
+/// pending stack object holds.
+fn pending_cause(engine: &MagicEngine) -> Option<PlayerId> {
+    pending_stack_object(engine).and_then(|object| engine.rules_query().controller(object))
 }
 
 pub(in crate::game) fn pending_stack_object(engine: &MagicEngine) -> Option<ObjectId> {
@@ -446,7 +476,8 @@ pub(super) fn validate(
     else {
         return Err(invalid);
     };
-    let expected = options(engine.rules_query(), *player)?;
+    let cause = pending_cause(engine);
+    let expected = options(engine.rules_query(), *player, cause)?;
     if cursor.subject != InFlightSubject::TurnBoundary
         || cursor.evaluation.is_some()
         || pending_stack_object(engine).is_none()

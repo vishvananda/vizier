@@ -581,10 +581,13 @@ pub enum StaticRestriction {
     /// The controller rolls one die more and ignores the lowest roll.
     RollExtraDie,
     /// The life gain of the controller's opponents, or of each player, does
-    /// not happen. With `loses`, that much life is lost instead.
+    /// not happen. With `loses`, that much life is lost instead. With
+    /// `own_effect`, the rule reads only a gain that a spell or ability of
+    /// the gaining player causes.
     ReplaceLifeGain {
         each_player: bool,
         loses: bool,
+        own_effect: bool,
     },
     /// Counters about to be put, or tokens about to be created, in another
     /// number or kind (rules 614.1a and 616.1).
@@ -1657,7 +1660,7 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         },
         Operation::ConstInt {
             out: second,
-            value: loses @ (0 | 1),
+            value: loses @ (0..=2),
         },
         Operation::EmitRestriction {
             kind: RestrictionKind::ReplaceLifeGain,
@@ -1669,7 +1672,8 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         return (inputs.as_slice() == [*first, *second]).then_some(
             StaticRestriction::ReplaceLifeGain {
                 each_player: *each_player == 1,
-                loses: *loses == 1,
+                loses: *loses != 0,
+                own_effect: *loses == 2,
             },
         );
     }
