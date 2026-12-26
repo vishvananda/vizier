@@ -1842,15 +1842,19 @@ fn evaluate_public_decision(
 ) -> Result<(), EvaluationError> {
     match (kind, inputs) {
         (ActionKind::ChooseTextWordSubstitution, [target, domain]) => {
-            let domain_value = int_value(registers, domain.index)?;
-            let domain = match domain_value {
+            let operand = int_value(registers, domain.index)?;
+            let ends = vizier_content_magic::TextWordDomain::ENDS_THIS_TURN;
+            let until_end_of_turn = operand >= ends;
+            let domain = match operand - if until_end_of_turn { ends } else { 0 } {
                 0 => vizier_content_magic::TextWordDomain::BasicLandType,
                 1 => vizier_content_magic::TextWordDomain::Color,
-                value => return Err(EvaluationError::InvalidTextWordDomain(value)),
+                2 => vizier_content_magic::TextWordDomain::ColorOrBasicLandType,
+                _ => return Err(EvaluationError::InvalidTextWordDomain(operand)),
             };
             effects.push(ProgramEffect::ChangeTextWords {
                 target: target_value(registers, target.index)?.clone(),
                 domain,
+                until_end_of_turn,
             });
         }
         (ActionKind::ChooseTappedState, [target]) => {

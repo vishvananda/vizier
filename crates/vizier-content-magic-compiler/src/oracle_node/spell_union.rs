@@ -77,6 +77,75 @@ fn single_operation(program: &ir::Program) -> Option<&ir::Operation> {
     Some(operation)
 }
 
+/// "Change the text of target permanent by replacing all instances of one
+/// color word with another or one basic land type with another": the two
+/// options differ only in the family of the words, so one request offers both.
+pub(super) fn either_word(announcement: &ir::Announcement, body: &ir::Program) -> Option<NodeBody> {
+    let target = single_target(announcement)?;
+    if !matches!(target.filter, ir::ObjectFilter::Any)
+        || !target_domain(
+            target,
+            &ir::ObjectKind::Permanent,
+            ir::EventZone::Battlefield,
+        )
+    {
+        return None;
+    }
+    let [
+        ir::Instruction::ChooseOne {
+            decider: ir::PlayerRef::AbilityController,
+            options,
+            offered: None,
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let [colors, lands] = options.as_slice() else {
+        return None;
+    };
+    let ends = word_change(colors, TextWordDomain::Color)?;
+    if word_change(lands, TextWordDomain::BasicLandType)? != ends {
+        return None;
+    }
+    let operand = TextWordDomain::ColorOrBasicLandType as i64
+        + if ends {
+            TextWordDomain::ENDS_THIS_TURN
+        } else {
+            0
+        };
+    Some(NodeBody {
+        targets: vec![crate::ability_spec::one(TargetSpecPredicate::Permanent)],
+        ..NodeBody::from_program(crate::compiler_effects::public_target_decision_program(
+            vizier_rules::ActionKind::ChooseTextWordSubstitution,
+            Some(operand),
+        ))
+    })
+}
+
+/// One option that changes words of this family on the target. The result
+/// says whether the change ends this turn.
+fn word_change(option: &ir::Program, family: TextWordDomain) -> Option<bool> {
+    let (domain, operation) = chosen_words(option)?;
+    let ir::Operation::CreateContinuousEffect {
+        source: ir::ObjectRef::Source,
+        affected: ir::EffectSubjects::Objects(objects),
+        duration,
+        evaluation: ir::EffectEvaluation::Snapshot,
+        changes,
+    } = operation
+    else {
+        return None;
+    };
+    if domain != family || !first_target(objects) || !word_roles(changes, family) {
+        return None;
+    }
+    if matches!(duration, ir::Duration::EndOfTurn) {
+        return Some(true);
+    }
+    matches!(duration, ir::Duration::Indefinite).then_some(false)
+}
+
 pub(crate) fn implied(modes: &[ir::Mode]) -> Option<Change> {
     let ((spell, spell_target), (permanent, permanent_target)) = spell_and_permanent(modes)?;
     if !matches!(spell_target.filter, ir::ObjectFilter::Any)

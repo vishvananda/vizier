@@ -590,7 +590,8 @@ impl Choice<'_> {
                     &request.color_options,
                 ),
             };
-        if request.domain != domain as i32
+        let either = mtg::TextWordDomain::ColorOrBasicLandType as i32;
+        if (request.domain != domain as i32 && request.domain != either)
             || from == to
             || !candidates.contains(&from)
             || !candidates.contains(&to)

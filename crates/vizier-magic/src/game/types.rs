@@ -835,7 +835,7 @@ impl PendingBasicLandTypeDecision {
 impl PendingTextWordDecision {
     #[must_use]
     pub fn choose(&self, substitution: crate::state::TextWordSubstitution) -> Option<MagicCommand> {
-        (substitution.domain() == self.domain && substitution.has_distinct_words()).then_some(
+        (self.domain.admits(substitution.domain()) && substitution.has_distinct_words()).then_some(
             MagicCommand::ChooseTextWordSubstitution {
                 decision_id: self.id,
                 decision_revision: self.expected_revision,

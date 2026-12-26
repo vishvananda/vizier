@@ -138,6 +138,7 @@ pub(super) fn calculate_hash(action: &InFlightAction) -> Hash256 {
             hash.tag(match domain {
                 vizier_content_magic::TextWordDomain::BasicLandType => 1,
                 vizier_content_magic::TextWordDomain::Color => 2,
+                vizier_content_magic::TextWordDomain::ColorOrBasicLandType => 3,
             });
         }
         InFlightStage::ManaAbilityChoice { lands } => {

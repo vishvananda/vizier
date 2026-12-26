@@ -1106,6 +1106,7 @@ pub(in crate::game) enum ProgramEffect {
     ChangeTextWords {
         target: TargetRef,
         domain: TextWordDomain,
+        until_end_of_turn: bool,
     },
     TapLandsControlledByTargetPlayer {
         target: TargetRef,

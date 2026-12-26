@@ -23,6 +23,16 @@ pub(super) fn encode_text_word_decision(value: &VisibleTextWordDecision) -> wire
                 .map(encode_color)
                 .collect(),
         ),
+        vizier_content_magic::TextWordDomain::ColorOrBasicLandType => (
+            vizier_content_magic::BasicLandType::ALL
+                .into_iter()
+                .map(encode_basic_land_type)
+                .collect(),
+            crate::state::Color::ALL
+                .into_iter()
+                .map(encode_color)
+                .collect(),
+        ),
     };
     wire::TypedDecision {
         decision_revision: value.revision.0,
@@ -73,6 +83,10 @@ pub(super) fn decode_text_word_decision(
         }
         vizier_content_magic::TextWordDomain::Color => {
             basic_land_type_options.is_empty() && color_options == crate::state::Color::ALL
+        }
+        vizier_content_magic::TextWordDomain::ColorOrBasicLandType => {
+            basic_land_type_options == vizier_content_magic::BasicLandType::ALL
+                && color_options == crate::state::Color::ALL
         }
     };
     if value.cancelable || !options_are_exact {

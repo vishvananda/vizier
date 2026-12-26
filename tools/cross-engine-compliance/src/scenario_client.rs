@@ -585,6 +585,7 @@ fn text_edit_prompt(
     let word = match decision.domain {
         TextWordDomain::Color => "color word",
         TextWordDomain::BasicLandType => "basic land type",
+        TextWordDomain::ColorOrBasicLandType => "color word or basic land type",
     };
     let phase = if replacement {
         "that replaces it"

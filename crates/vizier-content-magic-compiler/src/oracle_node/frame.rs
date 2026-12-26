@@ -1518,6 +1518,12 @@ fn lower_spell(
     {
         return Ok(body);
     }
+    if frame == Frame::Spell
+        && announcement.modes.is_none()
+        && let Some(body) = super::spell_union::either_word(announcement, program)
+    {
+        return Ok(body);
+    }
     // Rule 608.2d. A resolution choice shares its announced targets.
     // Only a complete instruction can own the continuation.
     if announcement.modes.is_none()

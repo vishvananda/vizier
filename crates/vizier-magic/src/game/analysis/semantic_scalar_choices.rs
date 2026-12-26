@@ -168,7 +168,7 @@ pub(super) fn command(
             } = &answer.kind
             {
                 if *target != context.handle(request.target)?
-                    || substitution.domain() != request.domain
+                    || !request.domain.admits(substitution.domain())
                     || !substitution.has_distinct_words()
                 {
                     return Err(SimulationError::InvalidAction);

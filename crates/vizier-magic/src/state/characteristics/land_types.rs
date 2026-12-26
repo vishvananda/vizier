@@ -1,6 +1,6 @@
 //! Basic-land type and word changes in characteristic derivation.
 use vizier_content_magic::{
-    AbilityDefId, BasicLandType, DefinitionCatalog, KeywordAbilityId, SubtypeId,
+    AbilityDefId, AbilityDefinition, BasicLandType, DefinitionCatalog, KeywordAbilityId, SubtypeId,
 };
 
 use super::{CharacteristicRules, CurrentCharacteristics, TextWordSubstitution};
@@ -68,7 +68,12 @@ pub(super) fn apply_basic_land_word(
             rules.basic_land_types.get(&to),
         )
     {
-        current.abilities.retain(|ability| ability != from_mana);
+        match catalog.ability(*from_mana) {
+            Some(basic) => current
+                .abilities
+                .retain(|ability| !is_same_mana_ability(catalog, *ability, basic)),
+            None => current.abilities.retain(|ability| ability != from_mana),
+        }
         if !current.abilities.contains(to_mana) {
             current.abilities.push(*to_mana);
             current.abilities.sort_unstable();
@@ -117,28 +122,40 @@ pub(super) fn grant_basic_land_mana(
         let Some(basic) = catalog.ability(*mana_ability) else {
             continue;
         };
-        let already_present = current.abilities.iter().any(|id| {
-            catalog.ability(*id).is_some_and(|ability| {
-                ability.kind == basic.kind
-                    && ability.active_zones == basic.active_zones
-                    && ability.activation == basic.activation
-                    && ability.additional_costs == basic.additional_costs
-                    && ability.targets == basic.targets
-                    && ability.mode_choice == basic.mode_choice
-                    && ability.programs.continuous.is_empty()
-                    && ability.programs.condition.is_none()
-                    && ability
-                        .programs
-                        .resolution
-                        .and_then(|id| catalog.program(id))
-                        == basic.programs.resolution.and_then(|id| catalog.program(id))
-            })
-        });
+        let already_present = current
+            .abilities
+            .iter()
+            .any(|id| is_same_mana_ability(catalog, *id, basic));
         if !already_present {
             current.abilities.push(*mana_ability);
         }
     }
     current.abilities.sort_unstable();
+}
+
+/// Whether this ability does what the intrinsic ability of a basic land type
+/// does. A basic land card prints that ability as reminder text, which
+/// compiles to a definition of its own.
+fn is_same_mana_ability(
+    catalog: &DefinitionCatalog,
+    id: AbilityDefId,
+    basic: &AbilityDefinition,
+) -> bool {
+    catalog.ability(id).is_some_and(|ability| {
+        ability.kind == basic.kind
+            && ability.active_zones == basic.active_zones
+            && ability.activation == basic.activation
+            && ability.additional_costs == basic.additional_costs
+            && ability.targets == basic.targets
+            && ability.mode_choice == basic.mode_choice
+            && ability.programs.continuous.is_empty()
+            && ability.programs.condition.is_none()
+            && ability
+                .programs
+                .resolution
+                .and_then(|id| catalog.program(id))
+                == basic.programs.resolution.and_then(|id| catalog.program(id))
+    })
 }
 
 /// Setting a land's subtype replaces land types and its intrinsic abilities

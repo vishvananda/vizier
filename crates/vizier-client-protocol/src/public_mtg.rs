@@ -892,9 +892,17 @@ fn validate_text_word_request(value: &mtg::TextWordSubstitutionRequest) -> Resul
         {
             Ok(())
         }
+        mtg::TextWordDomain::ColorOrBasicLandType
+            if value.basic_land_type_options == lands && value.color_options == colors =>
+        {
+            Ok(())
+        }
         mtg::TextWordDomain::Unspecified
         | mtg::TextWordDomain::BasicLandType
-        | mtg::TextWordDomain::Color => invalid(FrameErrorKind::InvalidShape, "text_word.options"),
+        | mtg::TextWordDomain::Color
+        | mtg::TextWordDomain::ColorOrBasicLandType => {
+            invalid(FrameErrorKind::InvalidShape, "text_word.options")
+        }
     }
 }
 

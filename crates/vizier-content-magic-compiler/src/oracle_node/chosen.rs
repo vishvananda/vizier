@@ -68,6 +68,7 @@ pub(crate) fn word_roles(changes: &[ir::Change], domain: TextWordDomain) -> bool
             "TheFirstChosenLandType",
             "TheSecondChosenLandType",
         ),
+        TextWordDomain::ColorOrBasicLandType => return false,
     };
     let is_role = |operand: &ir::Operand, name| {
         matches!(operand, ir::Operand::Vocabulary { family: word_family, form }

@@ -25,6 +25,7 @@ pub(super) fn begin(
         super::evaluator::ProgramEffect::ChangeTextWords {
             target: crate::state::TargetRef::Object(target),
             domain,
+            ..
         },
     ] = effects
     else {
@@ -49,6 +50,7 @@ pub(super) fn begin_ability(
     let Some(super::evaluator::ProgramEffect::ChangeTextWords {
         target: crate::state::TargetRef::Object(target),
         domain,
+        ..
     }) = effects.first()
     else {
         return None;
@@ -67,11 +69,21 @@ impl MagicEngine {
         &self,
         stack_object: ObjectId,
     ) -> Option<(PlayerId, ObjectId, TextWordDomain)> {
+        self.current_text_word_effect(stack_object)
+            .map(|(player, target, domain, _)| (player, target, domain))
+    }
+
+    /// The same choice, and whether the change ends this turn.
+    fn current_text_word_effect(
+        &self,
+        stack_object: ObjectId,
+    ) -> Option<(PlayerId, ObjectId, TextWordDomain, bool)> {
         let role = self.state.objects().get(stack_object)?.role.clone();
         let ObjectRole::Spell(spell) = role else {
             if let ObjectRole::StackAbility(ability) = role {
-                let (target, domain) = super::triggers::ability_text_word_choice(self, &ability)?;
-                return Some((ability.controller, target, domain));
+                let (target, domain, ends) =
+                    super::triggers::ability_text_word_choice(self, &ability)?;
+                return Some((ability.controller, target, domain, ends));
             }
             return None;
         };
@@ -115,8 +127,11 @@ impl MagicEngine {
                 super::evaluator::ProgramEffect::ChangeTextWords {
                     target: crate::state::TargetRef::Object(effect_target),
                     domain,
+                    until_end_of_turn,
                 },
-            ] if *effect_target == target => Some((spell.controller, target, *domain)),
+            ] if *effect_target == target => {
+                Some((spell.controller, target, *domain, *until_end_of_turn))
+            }
             _ => None,
         }
     }
@@ -228,7 +243,7 @@ impl MagicEngine {
             || in_flight.decision != decision_id
             || in_flight.decision_revision != decision_revision
             || in_flight.validate_fence_in(self).is_err()
-            || substitution.domain() != domain
+            || !domain.admits(substitution.domain())
             || !substitution.has_distinct_words()
             || !self.state.objects().get(target).is_some_and(|object| {
                 matches!(object.role, ObjectRole::Spell(_) | ObjectRole::Permanent(_))
@@ -265,6 +280,10 @@ impl MagicEngine {
                 else {
                     return faulted(EngineFault::EffectIdentity);
                 };
+                let Some((.., until_end_of_turn)) = self.current_text_word_effect(stack_object)
+                else {
+                    return faulted(EngineFault::InvalidResolutionEffect);
+                };
                 let mut effects = InstantResolutionEffects::default();
                 effects
                     .mutations
@@ -276,7 +295,7 @@ impl MagicEngine {
                     spell.controller,
                     spell.program,
                     target,
-                    substitution,
+                    (substitution, until_end_of_turn),
                 ));
                 self.finish_instant(meta, stack_object, effects)
             }
@@ -296,8 +315,17 @@ pub(super) fn text_substitution_effect(
     controller: PlayerId,
     program: vizier_content_magic::ProgramId,
     target: ObjectId,
-    substitution: TextWordSubstitution,
+    (substitution, until_end_of_turn): (TextWordSubstitution, bool),
 ) -> MagicEventKind {
+    let duration = if until_end_of_turn {
+        Duration::UntilEndOfTurn(crate::state::TurnIdRef {
+            game: engine.state.active_game_id(),
+            flow: engine.active_flow_id(),
+            turn: engine.active_flow().turn.turn,
+        })
+    } else {
+        Duration::Permanent
+    };
     let (operation, captures) = match substitution {
         TextWordSubstitution::BasicLandType { from, to } => (
             super::command::SUBSTITUTE_BASIC_LAND_TEXT_EFFECT,
@@ -328,7 +356,7 @@ pub(super) fn text_substitution_effect(
         ),
         controller: Some(controller),
         created_at: engine.state.next_timestamp,
-        duration: Duration::Permanent,
+        duration,
         program,
         kind: EffectKind::Continuous(ContinuousEffect {
             affected: locked_affected_set(engine.rules_query(), target),

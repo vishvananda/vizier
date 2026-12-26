@@ -790,6 +790,9 @@ pub(crate) const fn encode_text_word_domain(value: vizier_content_magic::TextWor
             wire::TextWordDomain::BasicLandType as i32
         }
         vizier_content_magic::TextWordDomain::Color => wire::TextWordDomain::Color as i32,
+        vizier_content_magic::TextWordDomain::ColorOrBasicLandType => {
+            wire::TextWordDomain::ColorOrBasicLandType as i32
+        }
     }
 }
 
@@ -804,6 +807,9 @@ pub(crate) fn decode_text_word_domain(
             Ok(vizier_content_magic::TextWordDomain::BasicLandType)
         }
         wire::TextWordDomain::Color => Ok(vizier_content_magic::TextWordDomain::Color),
+        wire::TextWordDomain::ColorOrBasicLandType => {
+            Ok(vizier_content_magic::TextWordDomain::ColorOrBasicLandType)
+        }
         wire::TextWordDomain::Unspecified => {
             Err(WireError::new(super::WireErrorKind::UnknownEnum, field))
         }

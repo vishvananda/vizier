@@ -1082,7 +1082,7 @@ impl MagicEngine {
 pub(super) fn ability_text_word_choice(
     engine: &MagicEngine,
     ability: &StackAbilityState,
-) -> Option<(ObjectId, vizier_content_magic::TextWordDomain)> {
+) -> Option<(ObjectId, vizier_content_magic::TextWordDomain, bool)> {
     let definition = engine.pack.catalog().ability(ability.definition)?;
     let context = ResolutionContext {
         applies: true,
@@ -1104,7 +1104,8 @@ pub(super) fn ability_text_word_choice(
         ProgramEffect::ChangeTextWords {
             target: TargetRef::Object(target),
             domain,
-        } => Some((*target, *domain)),
+            until_end_of_turn,
+        } => Some((*target, *domain, *until_end_of_turn)),
         _ => None,
     }
 }
@@ -1154,11 +1155,13 @@ pub(super) fn finish_text_word_choice_ability(
     } = resolve_or_fault!(engine.evaluate_ability_effects(&ability, definition, &context));
     let Some(ProgramEffect::ChangeTextWords {
         target: TargetRef::Object(effect_target),
+        until_end_of_turn,
         ..
     }) = effects.first()
     else {
         return faulted(EngineFault::InvalidResolutionEffect);
     };
+    let until_end_of_turn = *until_end_of_turn;
     if *effect_target != target {
         return faulted(EngineFault::InvalidResolutionEffect);
     }
@@ -1200,7 +1203,7 @@ pub(super) fn finish_text_word_choice_ability(
             ability.controller,
             selected_resolution_program(definition, &ability, &ability.choices),
             target,
-            substitution,
+            (substitution, until_end_of_turn),
         ),
     );
     engine.commit_with_state_based_plan(

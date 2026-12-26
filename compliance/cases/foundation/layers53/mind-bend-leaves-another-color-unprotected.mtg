@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.layers53.mind-bend-leaves-another-color-unprotected";
+case = "Protection from green does not stop a red spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "layers", "boundary:recipient-root-order", "persistence:resolution-choice"];
+covers = ["612.2", "702.16b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 8, red: 8 };
+  card oracle "d8377869-f8f7-4b4b-93ad-3ad3c4826b1a" as $bend { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $knight { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $top; }
+  zone B.library bottom_to_top { card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $other; }
+}
+
+actions {
+  A cast $bend targeting $knight hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $bend choice 0 = color_words black green;
+  A cast $bolt targeting $knight;
+}

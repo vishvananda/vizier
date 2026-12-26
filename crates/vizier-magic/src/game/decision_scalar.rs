@@ -41,24 +41,27 @@ fn substitutions(
         return Err(DecisionEnumerationError::Limit);
     }
     let mut choices = Vec::new();
-    match domain {
-        TextWordDomain::BasicLandType => {
-            for from in BasicLandType::ALL {
-                for to in BasicLandType::ALL {
-                    let choice = TextWordSubstitution::BasicLandType { from, to };
-                    if choice.has_distinct_words() {
-                        choices.push(choice);
-                    }
+    let (lands, colors) = match domain {
+        TextWordDomain::BasicLandType => (true, false),
+        TextWordDomain::Color => (false, true),
+        TextWordDomain::ColorOrBasicLandType => (true, true),
+    };
+    if lands {
+        for from in BasicLandType::ALL {
+            for to in BasicLandType::ALL {
+                let choice = TextWordSubstitution::BasicLandType { from, to };
+                if choice.has_distinct_words() {
+                    choices.push(choice);
                 }
             }
         }
-        TextWordDomain::Color => {
-            for from in Color::ALL {
-                for to in Color::ALL {
-                    let choice = TextWordSubstitution::Color { from, to };
-                    if choice.has_distinct_words() {
-                        choices.push(choice);
-                    }
+    }
+    if colors {
+        for from in Color::ALL {
+            for to in Color::ALL {
+                let choice = TextWordSubstitution::Color { from, to };
+                if choice.has_distinct_words() {
+                    choices.push(choice);
                 }
             }
         }

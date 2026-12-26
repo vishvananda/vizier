@@ -24,8 +24,13 @@ pub(crate) fn try_text_edit(
         .filter(|_| first.positional().count() == 1)
         .ok_or_else(|| ComplianceError::invalid("text edit needs one original word"))?;
     let first_is_valid = match (decision.domain, first.verb) {
-        (TextWordDomain::Color, ScriptVerb::Colors) => text_edit_color(from).is_some(),
-        (TextWordDomain::BasicLandType, ScriptVerb::Modes) => land_type(from).is_some(),
+        (TextWordDomain::Color | TextWordDomain::ColorOrBasicLandType, ScriptVerb::Colors) => {
+            text_edit_color(from).is_some()
+        }
+        (
+            TextWordDomain::BasicLandType | TextWordDomain::ColorOrBasicLandType,
+            ScriptVerb::Modes,
+        ) => land_type(from).is_some(),
         _ => false,
     };
     if !first_is_valid {
@@ -95,11 +100,17 @@ fn text_word_substitution(
     to: &str,
 ) -> Option<TextWordSubstitution> {
     match domain {
-        TextWordDomain::Color if verb == ScriptVerb::Colors => Some(TextWordSubstitution::Color {
-            from: text_edit_color(from)?,
-            to: text_edit_color(to)?,
-        }),
-        TextWordDomain::BasicLandType if verb == ScriptVerb::Modes => {
+        TextWordDomain::Color | TextWordDomain::ColorOrBasicLandType
+            if verb == ScriptVerb::Colors =>
+        {
+            Some(TextWordSubstitution::Color {
+                from: text_edit_color(from)?,
+                to: text_edit_color(to)?,
+            })
+        }
+        TextWordDomain::BasicLandType | TextWordDomain::ColorOrBasicLandType
+            if verb == ScriptVerb::Modes =>
+        {
             Some(TextWordSubstitution::BasicLandType {
                 from: land_type(from)?,
                 to: land_type(to)?,

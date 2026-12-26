@@ -63,6 +63,7 @@ fn public_object_decision_actions_emit_typed_effects() {
         ),
         Ok(vec![
             ProgramEffect::ChangeTextWords {
+                until_end_of_turn: false,
                 target: target_value.clone(),
                 domain: TextWordDomain::Color,
             },
