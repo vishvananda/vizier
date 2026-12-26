@@ -106,6 +106,9 @@ pub(super) fn target_groups(
                         vizier_content_magic::TargetChooser::DefendingPlayer
                     }
                     crate::TargetChooser::Random => vizier_content_magic::TargetChooser::Random,
+                    crate::TargetChooser::ControllerOfFirstTarget => {
+                        vizier_content_magic::TargetChooser::ControllerOfFirstTarget
+                    }
                 },
             })
         })

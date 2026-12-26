@@ -40,7 +40,24 @@ pub(super) fn named(
         | TargetChooser::AbilityControllerForEachOpponent
         | TargetChooser::AbilityControllerForEachPlayer
         | TargetChooser::OpponentChosenByAbilityController
-        | TargetChooser::Random => None,
+        | TargetChooser::Random
+        | TargetChooser::ControllerOfFirstTarget => None,
+    }
+}
+
+/// The player who controls the object that the announcement already holds for
+/// its first target. There is none before that target is chosen.
+pub(super) fn of_first_target(
+    engine: &MagicEngine,
+    choices: &crate::state::StackChoices,
+) -> Option<PlayerId> {
+    let first = choices
+        .target_groups
+        .iter()
+        .find(|group| group.restriction.0 == 1)?;
+    match first.targets.first()? {
+        crate::state::TargetRef::Object(object) => engine.rules_query().controller(*object),
+        crate::state::TargetRef::Player(_) | crate::state::TargetRef::Team(_) => None,
     }
 }
 

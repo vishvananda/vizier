@@ -117,6 +117,7 @@ pub(super) fn hash_ability_spec(hash: &mut CanonicalHasher, value: &crate::Abili
             crate::TargetChooser::EventObjectController => 6,
             crate::TargetChooser::DefendingPlayer => 7,
             crate::TargetChooser::Random => 8,
+            crate::TargetChooser::ControllerOfFirstTarget => 9,
         });
     }
     modes::hash_choice(hash, value.mode_choice.as_ref());
