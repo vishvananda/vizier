@@ -37,6 +37,9 @@ pub enum DurationEvent {
     /// exile, is cast from exile. An effect of an ability whose cost exiled
     /// its own card ends then (rules 400.7 and 611.2a).
     SourceCardCastFromExile,
+    /// A player planeswalks away from a plane (rule 701.31b). A planeswalk
+    /// away from a phenomenon alone does not count.
+    PlaneswalkAwayFromPlane,
 }
 
 impl DurationEvent {
@@ -47,6 +50,7 @@ impl DurationEvent {
             Self::Planeswalk => 1,
             Self::CreatureSpellCast => 2,
             Self::SourceCardCastFromExile => 3,
+            Self::PlaneswalkAwayFromPlane => 82,
         }
     }
 
@@ -56,6 +60,7 @@ impl DurationEvent {
             1 => Some(Self::Planeswalk),
             2 => Some(Self::CreatureSpellCast),
             3 => Some(Self::SourceCardCastFromExile),
+            82 => Some(Self::PlaneswalkAwayFromPlane),
             _ => None,
         }
     }

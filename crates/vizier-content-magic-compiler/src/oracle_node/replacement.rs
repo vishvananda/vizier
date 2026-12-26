@@ -2085,6 +2085,9 @@ pub fn create(
     if let Some((result, _)) = scope.arrival_grant.as_ref() {
         return arrival_departure::lower(lowering, scope, *result, event, limit, duration, body);
     }
+    if super::planar_rules::planeswalk_by_die(scope, event, limit, duration, body) {
+        return Ok(());
+    }
     if arrival_departure::damaged_exile(lowering, scope, event, limit, duration, body)? {
         return Ok(());
     }

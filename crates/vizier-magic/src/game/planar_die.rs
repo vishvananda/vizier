@@ -30,6 +30,15 @@ pub(in crate::game) const fn face(index: u64) -> u64 {
     }
 }
 
+/// Whether an effect of the game states this rule of the planar die. Work: one
+/// pass over the effects, only as the die is rolled or its planeswalking
+/// ability resolves.
+fn holds(query: RulesQuery<'_>, rule: crate::state::RuleTag) -> bool {
+    query.effects().any(|(_, effect)| {
+        matches!(&effect.kind, crate::state::EffectKind::Query(stated) if stated.query == rule)
+    })
+}
+
 /// The record of a roll of `player`, and of the chaos that ensues (rule
 /// 901.9b).
 pub(in crate::game) fn roll_events(
@@ -44,6 +53,11 @@ pub(in crate::game) fn roll_events(
         amount,
         object: None,
         other: None,
+    };
+    let face = if face == BLANK && holds(query, crate::state::BLANK_PLANAR_ROLLS_ARE_CHAOS) {
+        CHAOS
+    } else {
+        face
     };
     let mut events = vec![performed(PerformedKeywordAction::RollPlanarDie, face)];
     if face == CHAOS && super::variant_deck::chaos_can_ensue(query, player) {
@@ -155,7 +169,11 @@ fn resolution(
     let mut plan = super::command::BoundaryPlan::default();
     plan.before
         .push(super::resolve::start_resolving(engine, object));
-    let requests = super::variant_deck::planeswalk(query, player)?;
+    // "If a player would planeswalk as a result of rolling the planar die,
+    // chaos ensues instead" (rule 614.1a).
+    let chaos = holds(query, crate::state::PLANESWALK_BY_DIE_IS_CHAOS);
+    let mut requests = Vec::new();
+    super::variant_deck::planar_action(query, player, chaos, (&mut plan.before, &mut requests))?;
     if !requests.is_empty() {
         plan.zone_change_batches.push(requests);
     }

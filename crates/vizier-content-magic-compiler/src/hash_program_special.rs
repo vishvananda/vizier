@@ -1090,6 +1090,10 @@ pub(super) fn hash_combat_effect(hash: &mut CanonicalHasher, effect: &crate::Eff
             hash.bytes(b"rule-exile-damaged-permanents-v1");
         } else if *rule == vizier_rules::CapturedRuleKind::ExileOwnedCardsInsteadOfGraveyard {
             hash.bytes(b"rule-exile-owned-cards-v1");
+        } else if *rule == vizier_rules::CapturedRuleKind::PlaneswalkByDieIsChaos {
+            hash.bytes(b"rule-planeswalk-by-die-is-chaos-v1");
+        } else if *rule == vizier_rules::CapturedRuleKind::BlankPlanarRollsAreChaos {
+            hash.bytes(b"rule-blank-planar-rolls-are-chaos-v1");
         } else {
             hash.tag(match rule {
             vizier_rules::CapturedRuleKind::AttackIfAble if implicit_end_of_turn => 61,
@@ -1120,7 +1124,7 @@ pub(super) fn hash_combat_effect(hash: &mut CanonicalHasher, effect: &crate::Eff
             vizier_rules::CapturedRuleKind::CantAttack => {
                 crate::semantic_tag::objects::EFFECT_CREATE_ATTACK_PROHIBITION
             }
-            vizier_rules::CapturedRuleKind::AssignsNoCombatDamage | vizier_rules::CapturedRuleKind::CantRegenerate | vizier_rules::CapturedRuleKind::PlayerLifeTotalLocked | vizier_rules::CapturedRuleKind::PlayerProtectionFromEverything | vizier_rules::CapturedRuleKind::CastSpellsAsThoughFlash | vizier_rules::CapturedRuleKind::CantBlockSource | vizier_rules::CapturedRuleKind::Goad | vizier_rules::CapturedRuleKind::Detain | vizier_rules::CapturedRuleKind::MustBeBlockedIfAble | vizier_rules::CapturedRuleKind::MustBeBlockedByAllAble | vizier_rules::CapturedRuleKind::BlockIfAble | vizier_rules::CapturedRuleKind::ExileDyingCreatures | vizier_rules::CapturedRuleKind::ExileDyingOpposingCreatures | vizier_rules::CapturedRuleKind::ExilePermanentsDamagedBySourceInsteadOfDying | vizier_rules::CapturedRuleKind::ExileOwnedCardsInsteadOfGraveyard | vizier_rules::CapturedRuleKind::LastingGoad => unreachable!("handled above"),
+            vizier_rules::CapturedRuleKind::AssignsNoCombatDamage | vizier_rules::CapturedRuleKind::CantRegenerate | vizier_rules::CapturedRuleKind::PlayerLifeTotalLocked | vizier_rules::CapturedRuleKind::PlayerProtectionFromEverything | vizier_rules::CapturedRuleKind::CastSpellsAsThoughFlash | vizier_rules::CapturedRuleKind::CantBlockSource | vizier_rules::CapturedRuleKind::Goad | vizier_rules::CapturedRuleKind::Detain | vizier_rules::CapturedRuleKind::MustBeBlockedIfAble | vizier_rules::CapturedRuleKind::MustBeBlockedByAllAble | vizier_rules::CapturedRuleKind::BlockIfAble | vizier_rules::CapturedRuleKind::ExileDyingCreatures | vizier_rules::CapturedRuleKind::ExileDyingOpposingCreatures | vizier_rules::CapturedRuleKind::ExilePermanentsDamagedBySourceInsteadOfDying | vizier_rules::CapturedRuleKind::ExileOwnedCardsInsteadOfGraveyard | vizier_rules::CapturedRuleKind::LastingGoad | vizier_rules::CapturedRuleKind::PlaneswalkByDieIsChaos | vizier_rules::CapturedRuleKind::BlankPlanarRollsAreChaos => unreachable!("handled above"),
         });
         }
         super::hash_effect_recipient(hash, *recipient);

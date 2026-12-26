@@ -164,6 +164,9 @@ pub(in crate::rules_text) fn append_duration_words(
         DurationKind::UntilOccurrence(vizier_rules::DurationEvent::SourceCardCastFromExile) => {
             output.text("this card is cast from exile");
         }
+        DurationKind::UntilOccurrence(vizier_rules::DurationEvent::PlaneswalkAwayFromPlane) => {
+            output.text("a player planeswalks away from a plane");
+        }
         DurationKind::UntilNextStep {
             player: vizier_rules::DurationPlayer::EffectController,
             step: vizier_rules::DurationStep::Upkeep,

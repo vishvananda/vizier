@@ -191,18 +191,36 @@ fn scheme_ability_waits(query: RulesQuery<'_>, waiting: &[ObservedTrigger]) -> b
 
 /// Whether the plane card is a phenomenon (rule 312).
 fn is_phenomenon(query: RulesQuery<'_>, id: ObjectId) -> bool {
-    let phenomenon = query
-        .pack
-        .catalog()
-        .registries
-        .card_types
-        .id_for("Phenomenon");
     query
         .object(id)
         .and_then(|object| plane(query.pack, object))
-        .and_then(|definition| query.pack.default_face(definition))
+        .is_some_and(|definition| phenomenon_card(query.pack, definition))
+}
+
+fn phenomenon_card(pack: &crate::CardPack, definition: CardDefId) -> bool {
+    let phenomenon = pack.catalog().registries.card_types.id_for("Phenomenon");
+    pack.default_face(definition)
         .zip(phenomenon)
         .is_some_and(|(face, phenomenon)| face.type_line.card_types.contains(&phenomenon))
+}
+
+/// Whether this move takes a face-up plane card, not a phenomenon, from the
+/// shared command zone: a player planeswalks away from a plane (rule
+/// 701.31b).
+pub(in crate::game) fn leaves_a_face_up_plane(
+    state: &MagicState,
+    pack: &crate::CardPack,
+    transition: &crate::state::ZoneTransition,
+) -> bool {
+    let shared_command = super::query::active_game(state)
+        .regions
+        .get(transition.from.location.region)
+        .is_some_and(|region| {
+            region.kind == ZoneKind::Command && matches!(region.scope, RegionScope::Shared)
+        });
+    shared_command
+        && plane(pack, &transition.last_known.object)
+            .is_some_and(|definition| !phenomenon_card(pack, definition))
 }
 
 /// Rule 704.6f: the planar controller planeswalks away from a face-up

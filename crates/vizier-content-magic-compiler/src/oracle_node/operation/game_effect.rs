@@ -11,7 +11,7 @@ use vizier_rules::{ActionKind, Capability, Operation};
 
 use crate::oracle_node::bindings::{Resolution, Scope};
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability, Refused};
-use crate::oracle_node::continuous;
+use crate::oracle_node::{continuous, planar_rules};
 
 fn refuse(lowering: &mut Lowering, operation: &ir::Operation, gap: &'static str) -> Refused {
     lowering.refuse("Operation", operation, NodeCapability::Engine(gap))
@@ -52,7 +52,11 @@ pub(super) fn lower(
             "no timed replacement of the mana type outside its printed pair"
         }
         "CardsCantEnterTheBattlefieldFromExile" => "no entry prohibition of cards from exile",
-        "PlanarDieBlanksRollsAreChaos" => "no planar deck",
+        "PlanarDieBlanksRollsAreChaos" => {
+            return planar_rules::blank_rolls_are_chaos(
+                lowering, scope, operation, operands, until,
+            );
+        }
         "SchemesCantBeSetInMotion" => "no scheme deck",
         _ => "game rule of this form",
     };
