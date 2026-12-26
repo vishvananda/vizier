@@ -21,11 +21,6 @@ fn assert_node(type_line: &str, text: &str) {
         .unwrap_or_else(|error| panic!("catalog {text}: {error:?}"));
 }
 
-fn assert_refused(type_line: &str, text: &str, gap: &str) {
-    let audits = audit(type_line, text);
-    assert!(format!("{audits:?}").contains(gap), "{text}: {audits:?}");
-}
-
 #[test]
 fn a_later_instruction_reads_the_recorded_moves() {
     for text in [
@@ -57,15 +52,14 @@ fn a_shuffle_counts_the_cards_that_it_takes_in() {
     );
 }
 
-/// The exiled card has returned, and the zone test of the text asks for
-/// where it was.
+/// The exiled card has returned. The test of the text asks where the first
+/// move put it, not where it is.
 #[test]
-fn a_zone_test_of_a_departed_card_stays_refused() {
-    assert_refused(
+fn a_zone_test_reads_where_a_move_put_a_card() {
+    assert_node(
         "Sorcery",
         "Exile target creature you control, then return that card to the battlefield under \
          its owner's control. If a Pirate was exiled this way, draw a card.",
-        "zone condition in a predicate of this reader",
     );
 }
 
@@ -83,16 +77,14 @@ fn those_objects_are_what_an_earlier_instruction_recorded() {
     );
 }
 
-/// The text looks in one graveyard for the destroyed cards, which the
-/// instruction does not keep.
+/// The text looks in one graveyard for the destroyed cards.
 #[test]
-fn an_action_on_destroyed_objects_in_an_unnamed_zone_stays_refused() {
-    assert_refused(
+fn an_action_on_destroyed_objects_reads_the_zone_of_their_owner() {
+    assert_node(
         "Sorcery",
         "Destroy all enchantments.\nThreshold — If there are seven or more cards in your \
          graveyard, instead destroy all enchantments, then return all cards in your graveyard \
          destroyed this way to the battlefield.",
-        "zone condition in a predicate of this reader",
     );
 }
 

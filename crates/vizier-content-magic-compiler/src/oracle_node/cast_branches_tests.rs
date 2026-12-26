@@ -108,14 +108,13 @@ fn counted_spell_cost_change_keeps_the_count_in_the_condition_program() {
             "{text}"
         );
     }
-    // A count that reads the caster of each spell has no reader, and a
-    // guard around a count has no second program.
-    for text in [
-        "Each artifact spell costs {1} more to cast for each artifact its controller controls.",
-        "During your turn, spells you cast cost {1} less to cast for each creature you control with power 4 or greater.",
-    ] {
-        assert!(refused("Creature — Human Ally", text, &[]), "{text}");
-    }
+    // A turn condition is a fact of the restriction, not a second program.
+    let guarded = "During your turn, spells you cast cost {1} less to cast for each creature you control with power 4 or greater.";
+    assert!(!refused("Creature — Human Ally", guarded, &[]));
+    // A count that reads the caster of each spell has no reader.
+    let caster =
+        "Each artifact spell costs {1} more to cast for each artifact its controller controls.";
+    assert!(refused("Creature — Human Ally", caster, &[]));
 }
 
 #[test]

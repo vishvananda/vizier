@@ -723,7 +723,7 @@ mod tests {
     }
 
     #[test]
-    fn count_does_not_hide_an_attacker_restriction_or_an_unbound_source() {
+    fn a_named_source_attacks_beside_a_counted_restricted_group() {
         let mut event = declaration(BatchPer::Whole, 3, AttackDefenders::Any);
         let EventSpec::Batch {
             event: inner,
@@ -738,7 +738,17 @@ mod tests {
             unreachable!()
         };
         *attackers = Filter::CardType(CardType::Artifact);
-        assert!(lower(&mut Lowering::default(), &event).is_err());
+        // The source is no artifact of the count, so three others attack.
+        let trigger = lower(&mut Lowering::default(), &event).unwrap();
+        assert_eq!(trigger.spec.subject, TriggerSubject::SimultaneousMatching);
+        assert!(trigger.spec.object_filter.is_some());
+        assert_eq!(
+            trigger.spec.observation_condition,
+            Some(TriggerObservationCondition::DeclaredAttackersBeside {
+                others: 3,
+                host: false,
+            })
+        );
     }
 
     #[test]

@@ -564,8 +564,9 @@ fn an_exchange_without_an_engine_form_stays_refused() {
             "Exchange control of target noncreature spell and target creature.",
         ),
         (
-            "Creature — Treefolk",
-            "{T}: Exchange your life total with this creature's toughness.",
+            "Enchantment",
+            "When this enchantment enters, choose two target creatures. For as long as this \
+             enchantment remains on the battlefield, exchange the text boxes of those creatures.",
         ),
     ] {
         refused(type_line, "{1}", text);
