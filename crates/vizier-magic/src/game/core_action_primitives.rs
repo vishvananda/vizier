@@ -261,7 +261,7 @@ pub(super) fn plan(
             super::soulbond::plan(game, source, partner, *controller, sink.mutations)?;
         }
         CoreActionEffect::Renown { target, amount } => {
-            super::counter_designation::plan(engine, target, *amount, (crate::state::RENOWNED_DESIGNATION, crate::state::RuleTag(702_112)), sink.mutations)?;
+            super::counter_designation::plan(engine, target, *amount, (crate::state::RENOWNED_DESIGNATION, crate::state::RuleTag(702_112), crate::state::TypedValue::Bool(true)), sink.mutations)?;
         }
         CoreActionEffect::ClearObjectStatus { target, status } => {
             super::suspect::remove_status(engine, target, *status, sink.mutations)?;

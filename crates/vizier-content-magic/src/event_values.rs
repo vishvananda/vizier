@@ -454,7 +454,6 @@ fn listed_event_values(
         | TriggerEventKind::Mutates
         | TriggerEventKind::Specializes
         | TriggerEventKind::AttractionVisited
-        | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::StateTrigger
         | TriggerEventKind::CombatBlock
         | TriggerEventKind::BecomesUntapped
@@ -472,6 +471,14 @@ fn listed_event_values(
             [TriggerCapture::ActivatedStackAbility] => OBJECT,
             _ => NONE,
         },
+        // The X of the monstrosity (rule 701.37c).
+        TriggerEventKind::BecomesMonstrous => {
+            if captures.is_empty() {
+                AMOUNT
+            } else {
+                NONE
+            }
+        }
         TriggerEventKind::PlayerAction(action) => {
             if action.has_amount() && captures.is_empty() {
                 AMOUNT

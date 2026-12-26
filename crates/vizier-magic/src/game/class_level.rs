@@ -57,7 +57,7 @@ pub(super) fn observes_event(kind: &MagicEventKind) -> bool {
         MagicEventKind::ObjectDesignationsChanged { before, after, .. } => {
             crate::state::class_level::designated_level(before)
                 != crate::state::class_level::designated_level(after)
-                || super::monstrosity::acquired(before, after)
+                || super::monstrosity::acquired(before, after).is_some()
         }
         MagicEventKind::CardsDrawn { cards, .. } => !cards.transitions.is_empty(),
         _ => false,
@@ -90,7 +90,8 @@ pub(super) fn collect_triggers(
                 before,
                 after,
             } => {
-                if super::monstrosity::acquired(before, after) {
+                if let Some(x) = super::monstrosity::acquired(before, after) {
+                    let first = output.len();
                     observe(
                         query,
                         *object,
@@ -100,6 +101,7 @@ pub(super) fn collect_triggers(
                         event.sequence,
                         output,
                     )?;
+                    super::monstrosity::store_x(x, &mut output[first..]);
                 }
                 let old = crate::state::class_level::designated_level(before);
                 let new = crate::state::class_level::designated_level(after);

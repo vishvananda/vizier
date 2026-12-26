@@ -1025,6 +1025,13 @@ fn lower_triggered(
     {
         return grant;
     }
+    // The X of "becomes monstrous" is the number that the event keeps.
+    let named = super::monstrosity_x::as_event_amount(trigger.as_ref().ok(), announcement, body);
+    let (announcement, body) = named
+        .as_ref()
+        .map_or((announcement, body), |(announcement, body)| {
+            (announcement, body)
+        });
     super::emblem::detach_source(lowering.origin, &mut trigger);
     // The capture of the event's card replaces the observed object, so
     // only a condition that reads neither can keep it.

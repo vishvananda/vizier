@@ -183,6 +183,12 @@ pub(super) fn validate(
                         && value.source
                             == crate::state::RulesSource::Rule(crate::state::room_doors::ROOM_RULE))
                     || value.kind == INTEGER
+                    || (value.kind == MONSTROUS
+                        && level.get() >= 0
+                        && value.slot == 0
+                        && value.duration == Duration::Permanent
+                        && value.source
+                            == crate::state::RulesSource::Rule(crate::state::RuleTag(70137)))
                     || (value.kind == crate::state::CHOSEN_ANCHOR_WORD_DESIGNATION
                         && value.slot == 0
                         && value.duration == Duration::Permanent)
@@ -305,12 +311,6 @@ pub(super) fn validate(
                         && matches!(value.duration, Duration::WhileSource(_))
                         && value.source
                             == crate::state::RulesSource::Rule(crate::game::suspect::RULE))
-                    || (value.kind == MONSTROUS
-                        && *prepared
-                        && value.slot == 0
-                        && value.duration == Duration::Permanent
-                        && value.source
-                            == crate::state::RulesSource::Rule(crate::state::RuleTag(70137)))
                     || (value.kind == crate::game::freerunning::ENTITLEMENT
                         && *prepared
                         && value.slot == 0

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.sets53.death-kiss-refuses-more-than-x-targets";
+case = "Death Kiss takes no more targets than the X of its monstrosity";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["701.37c", "115.6"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 3 };
+  card oracle "42410e81-f4a6-4501-82e4-6e745934976c" as $kiss { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $kiss ability printed 2 choosing { variable x = 1; };
+  A choose for $kiss choice 0 = [$a, $b];
+}

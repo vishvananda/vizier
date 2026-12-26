@@ -10,7 +10,7 @@ pub(super) fn plan(
     query: RulesQuery<'_>,
     target: &TargetRef,
     amount: i64,
-    designation: (DesignationKindId, RuleTag),
+    designation: (DesignationKindId, RuleTag, TypedValue),
     mutations: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
     if amount < 0 {
@@ -52,7 +52,7 @@ struct Hooks<'a, 'b> {
     query: RulesQuery<'a>,
     target: &'b TargetRef,
     amount: i64,
-    designation: (DesignationKindId, RuleTag),
+    designation: (DesignationKindId, RuleTag, TypedValue),
     before: Vec<DesignationState>,
     mutations: &'b mut Vec<MagicEventKind>,
 }
@@ -80,7 +80,7 @@ impl CounterDesignationHooks for Hooks<'_, '_> {
             id,
             kind: self.designation.0,
             slot: 0,
-            value: TypedValue::Bool(true),
+            value: self.designation.2.clone(),
             source: RulesSource::Rule(self.designation.1),
             created_at: self.query.next_timestamp(),
             duration: Duration::Permanent,

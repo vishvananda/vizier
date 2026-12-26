@@ -12,7 +12,11 @@ fn plan(
         query,
         target,
         amount,
-        (RENOWNED_DESIGNATION, RuleTag(702_112)),
+        (
+            RENOWNED_DESIGNATION,
+            RuleTag(702_112),
+            crate::state::TypedValue::Bool(true),
+        ),
         mutations,
     )
 }

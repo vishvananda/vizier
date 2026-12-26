@@ -2087,6 +2087,10 @@ pub(super) fn event_amount(
         || (single && unconditional && counts_a_counter_change(spec))
         || watches_damage_throughout(trigger)
         || (single
+            && unconditional
+            && spec.event == TriggerEventKind::BecomesMonstrous
+            && trigger.captures.is_none())
+        || (single
             && spec.event == TriggerEventKind::Damage
             && (event_subject::Role::of(trigger) == event_subject::Role::DamageDealer
                 || matches!(

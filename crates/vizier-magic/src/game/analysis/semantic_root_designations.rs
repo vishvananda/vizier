@@ -253,6 +253,9 @@ pub(super) fn root_designations(
                     && designation.source == SemanticCostSource::Rule(crate::game::kicker_record::RULE))
                     || (designation.kind == crate::state::CAST_X_DESIGNATION && designation.slot == 0 && designation.duration == Duration::Permanent && designation.source == SemanticCostSource::Rule(crate::game::kicker_record::CAST_X_RULE))
                     || (designation.kind == crate::state::room_doors::ROOM_DOORS_DESIGNATION && (0..=3).contains(&level.get()) && designation.slot == 0 && designation.duration == Duration::Permanent && designation.source == SemanticCostSource::Rule(crate::state::room_doors::ROOM_RULE)) || designation.kind == INTEGER
+                    || (designation.kind == MONSTROUS && level.get() >= 0 && designation.slot == 0
+                        && designation.duration == Duration::Permanent
+                        && designation.source == SemanticCostSource::Rule(crate::state::RuleTag(70137)))
                     || (designation.kind == crate::state::CHOSEN_ANCHOR_WORD_DESIGNATION
                         && designation.slot == 0 && designation.duration == Duration::Permanent)
                     || (designation.kind == crate::game::casting_mana::MARKER
@@ -338,9 +341,6 @@ pub(super) fn root_designations(
                         || (designation.kind == crate::state::SUSPECTED_DESIGNATION && *prepared && designation.slot == 0
                             && matches!(designation.duration, Duration::WhileSource(_))
                             && designation.source == SemanticCostSource::Rule(crate::game::suspect::RULE))
-                        || (designation.kind == MONSTROUS && *prepared && designation.slot == 0
-                            && designation.duration == Duration::Permanent
-                            && designation.source == SemanticCostSource::Rule(crate::state::RuleTag(70137)))
                 }
                 TypedValue::Object(reference) => {
                     crate::game::analysis::semantic_designations::combat_opponent(designation)

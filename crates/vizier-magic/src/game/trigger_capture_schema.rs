@@ -647,7 +647,6 @@ fn matches_event(
         | TriggerEventKind::AnyCountersPlaced
         | TriggerEventKind::CounterPlaced(_)
         | TriggerEventKind::ClassLevel(_)
-        | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::SagaChapter(_)
         | TriggerEventKind::DungeonRoomEntered(_)
         | TriggerEventKind::EvidenceCollected
@@ -661,6 +660,8 @@ fn matches_event(
         | TriggerEventKind::Mutates
         | TriggerEventKind::Specializes
         | TriggerEventKind::AttractionVisited => values.is_empty(),
+        // The X of the monstrosity, for an ability that reads it.
+        TriggerEventKind::BecomesMonstrous => matches!(values, [] | [Integer(_)]),
         // An act supplies its number to a program that reads it.
         TriggerEventKind::PlayerAction(action) => {
             values.is_empty() || action.has_amount() && matches!(values, [Integer(_)])

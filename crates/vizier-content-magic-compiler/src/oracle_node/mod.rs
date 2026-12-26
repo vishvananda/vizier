@@ -438,6 +438,7 @@ mod mechanics45_tests;
 mod mechanics47_tests;
 mod meld;
 mod mill_walk;
+mod monstrosity_x;
 #[cfg(test)]
 mod move_counters_tests;
 mod move_results;

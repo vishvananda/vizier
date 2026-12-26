@@ -790,3 +790,11 @@ fn the_cards_of_this_way_are_those_that_the_move_put_there() {
         "Destroy all enchantments.\nThreshold — If there are seven or more cards in your graveyard, instead destroy all enchantments, then return all cards in your graveyard destroyed this way to the battlefield.",
     );
 }
+
+#[test]
+fn the_x_of_a_monstrosity_is_the_amount_of_the_event() {
+    accepts(
+        "Creature — Hydra",
+        "{X}{X}{G}: Monstrosity X. (If this creature isn't monstrous, put X +1/+1 counters on it and it becomes monstrous.)\nWhen this creature becomes monstrous, create X X/X green Hydra creature tokens.",
+    );
+}
