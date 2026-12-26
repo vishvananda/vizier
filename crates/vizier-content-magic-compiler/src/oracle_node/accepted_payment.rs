@@ -1791,7 +1791,11 @@ fn size_of(scope: &mut Scope, objects: Register) -> Register {
     size
 }
 
-fn at_least(scope: &mut Scope, objects: Register, count: Register) -> Register {
+pub(in crate::oracle_node) fn at_least(
+    scope: &mut Scope,
+    objects: Register,
+    count: Register,
+) -> Register {
     let size = size_of(scope, objects);
     compare_at_least(scope, size, count)
 }
