@@ -11,7 +11,7 @@ use super::context::{Lowered, Lowering, NodeCapability, PathStep};
 
 mod counter_count;
 pub(in crate::oracle_node) mod number_functions;
-mod object_property;
+pub(super) mod object_property;
 mod player_number;
 mod presence;
 mod record_numbers;
@@ -737,6 +737,11 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
                 NodeCapability::Engine("an X that this program does not hold"),
             )
         }),
+        ir::Expr::ObjectProperty { .. } | ir::Expr::Earlier { .. }
+            if let Some(read) = super::cost_options::witness_read(lowering, scope, expr) =>
+        {
+            read
+        }
         ir::Expr::ObjectProperty {
             object,
             property,
@@ -1711,6 +1716,7 @@ fn may_be_negative(scope: &Scope, expr: &ir::Expr) -> bool {
             ..
         } | ir::Expr::Subtract(..)
     ) || matches!(expr, ir::Expr::Constant(n) if *n < 0)
+        || super::cost_options::witness_may_be_negative(scope, expr)
 }
 
 /// Clamp only the final amount for nonnegative effects (rule 107.1b).

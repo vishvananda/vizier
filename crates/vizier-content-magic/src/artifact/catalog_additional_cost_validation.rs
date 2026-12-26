@@ -77,14 +77,24 @@ pub(super) fn validate_additional_costs(
                 }
             }
             AdditionalCostDefinition::Behold {
-                subtype,
+                quality,
                 or_pay,
                 grants_flash,
                 hand_only,
                 exiled,
             } => {
-                require_id(*subtype, catalog.registries.subtypes.entries().len())?;
-                if *grants_flash && (or_pay.is_some() || *hand_only)
+                let plain = match quality {
+                    crate::BeholdQuality::Subtype(subtype) => {
+                        require_id(*subtype, catalog.registries.subtypes.entries().len())?;
+                        true
+                    }
+                    // These forms have no other part.
+                    crate::BeholdQuality::Creature | crate::BeholdQuality::CreatureOrWarped => {
+                        or_pay.is_none() && !*grants_flash && !*hand_only && !*exiled
+                    }
+                };
+                if !plain
+                    || *grants_flash && (or_pay.is_some() || *hand_only)
                     || *exiled && (or_pay.is_some() || *grants_flash || *hand_only)
                 {
                     return Err(ArtifactError::InvalidReference);

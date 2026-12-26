@@ -101,7 +101,7 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
                 hash.u32(u32::from(*amount));
             }
             crate::AdditionalCostDefinition::Behold {
-                subtype,
+                quality,
                 or_pay,
                 grants_flash,
                 hand_only,
@@ -114,8 +114,14 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
                 if *hand_only {
                     hash.tag(53);
                 }
-                hash.tag(29);
-                hash.u32(subtype.index());
+                match quality {
+                    crate::BeholdQuality::Subtype(subtype) => {
+                        hash.tag(29);
+                        hash.u32(subtype.index());
+                    }
+                    crate::BeholdQuality::Creature => hash.tag(106),
+                    crate::BeholdQuality::CreatureOrWarped => hash.tag(107),
+                }
                 hash.bool(or_pay.is_some());
                 if let Some(amount) = or_pay {
                     hash.u32(u32::from(*amount));

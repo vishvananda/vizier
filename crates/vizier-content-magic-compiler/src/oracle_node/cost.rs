@@ -10,7 +10,7 @@
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 use oracle_ir_grammar::model::mtg_types::{CardType, SubType};
-use vizier_content_magic::{NumberQuery, RegionCardType, RevealedCard};
+use vizier_content_magic::{BeholdQuality, NumberQuery, RegionCardType, RevealedCard};
 
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
@@ -2479,7 +2479,7 @@ fn behold(
     hand_only: bool,
 ) -> AdditionalCostSpec {
     AdditionalCostSpec::Extension(AdditionalCostExtension::Behold {
-        subtype: subtype.to_owned(),
+        quality: BeholdQuality::Subtype(subtype.to_owned()),
         or_pay,
         grants_flash,
         hand_only,
@@ -2610,7 +2610,7 @@ pub(super) fn behold_and_exile(what: &ir::Operand) -> Option<AdditionalCostSpec>
     let subtype = beheld_subtype(what)?;
     Some(AdditionalCostSpec::Extension(
         AdditionalCostExtension::Behold {
-            subtype: subtype.to_owned(),
+            quality: BeholdQuality::Subtype(subtype.to_owned()),
             or_pay: None,
             grants_flash: false,
             hand_only: false,

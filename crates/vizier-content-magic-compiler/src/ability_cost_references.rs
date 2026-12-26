@@ -4,6 +4,7 @@ use crate::ability_spec::PermanentAlternativeSpec as PermanentAlternative;
 use crate::{
     AdditionalCostExtension as Extension, AdditionalCostSpec, GrantedKeyword, PermanentType,
 };
+use vizier_content_magic::BeholdQuality;
 fn alternative_predicate(
     permanent: Option<&PermanentAlternative>,
 ) -> Option<&crate::TargetSpecPredicate> {
@@ -63,7 +64,11 @@ pub(super) fn permanent_types(cost: &AdditionalCostSpec) -> Vec<PermanentType> {
             Extension::Blight(_)
             | Extension::BlightX
             | Extension::SacrificeAttachedCreature
-            | Extension::TapCreaturesTotalPower { .. },
+            | Extension::TapCreaturesTotalPower { .. }
+            | Extension::Behold {
+                quality: BeholdQuality::Creature | BeholdQuality::CreatureOrWarped,
+                ..
+            },
         ) => {
             vec![crate::PermanentType::Creature]
         }
@@ -82,7 +87,10 @@ pub(super) fn permanent_types(cost: &AdditionalCostSpec) -> Vec<PermanentType> {
             | Extension::EachOtherPlayerGainsLife(_)
             | Extension::MoveLibraryTop { .. }
             | Extension::PayPlayerCounters { .. }
-            | Extension::Behold { .. }
+            | Extension::Behold {
+                quality: BeholdQuality::Subtype(_),
+                ..
+            }
             | Extension::SacrificeTokenSubtype(_)
             | Extension::ExileCardsFromYourGraveyard { .. }
             | Extension::ExileXCardsFromYourGraveyard
@@ -114,14 +122,22 @@ pub(super) fn token_subtype(cost: &AdditionalCostSpec) -> Option<&str> {
     match cost {
         AdditionalCostSpec::Extension(Extension::Counted { each, .. }) => token_subtype(each),
         AdditionalCostSpec::Extension(
-            Extension::Behold { subtype, .. } | Extension::SacrificeTokenSubtype(subtype),
+            Extension::Behold {
+                quality: BeholdQuality::Subtype(subtype),
+                ..
+            }
+            | Extension::SacrificeTokenSubtype(subtype),
         ) => Some(subtype.as_str()),
         AdditionalCostSpec::PutSourceCounters { .. }
         | AdditionalCostSpec::RemoveSourceCounters { .. }
         | AdditionalCostSpec::RemoveCounters { .. }
         | AdditionalCostSpec::Sacrifice(_)
         | AdditionalCostSpec::Extension(
-            Extension::CollectEvidence(_)
+            Extension::Behold {
+                quality: BeholdQuality::Creature | BeholdQuality::CreatureOrWarped,
+                ..
+            }
+            | Extension::CollectEvidence(_)
             | Extension::Flash(_)
             | Extension::Waterbend(_)
             | Extension::DiscardHand

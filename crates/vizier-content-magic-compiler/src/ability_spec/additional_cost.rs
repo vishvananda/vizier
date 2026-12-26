@@ -27,7 +27,7 @@ pub enum AdditionalCostExtension {
     /// CR 701.59: exile a graveyard subset whose total mana value reaches the threshold.
     /// CR 701.4 witness, optional mana alternative and conditional flash.
     Behold {
-        subtype: String,
+        quality: vizier_content_magic::BeholdQuality<String>,
         or_pay: Option<u16>,
         grants_flash: bool,
         /// "Reveal a card from your hand": no permanent can be chosen.

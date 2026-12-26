@@ -269,14 +269,14 @@ fn behold_keeps_bargain_tag_and_operand_boundaries_distinct() {
         AdditionalCostDefinition::SacrificeArtifactEnchantmentOrToken,
         AdditionalCostDefinition::SacrificeCreaturePowerAtLeast(2),
         AdditionalCostDefinition::Behold {
-            subtype: crate::SubtypeId::from_index(7),
+            quality: crate::BeholdQuality::Subtype(crate::SubtypeId::from_index(7)),
             or_pay: Some(2),
             grants_flash: false,
             hand_only: false,
             exiled: false,
         },
         AdditionalCostDefinition::Behold {
-            subtype: crate::SubtypeId::from_index(9),
+            quality: crate::BeholdQuality::Subtype(crate::SubtypeId::from_index(9)),
             or_pay: None,
             grants_flash: true,
             hand_only: false,
@@ -495,10 +495,7 @@ fn merged_attachment_tags_preserve_count_subtype_and_capture_meanings() {
         ),
         (CharacteristicCount::SourceControllerHandSize, 55),
         (CharacteristicCount::OtherCreaturesSharingCreatureType, 58),
-        (
-            CharacteristicCount::OtherControlledCreaturesSharingName,
-            59,
-        ),
+        (CharacteristicCount::OtherControlledCreaturesSharingName, 59),
         (CharacteristicCount::AttachedEquipment, 60),
     ] {
         assert_eq!(count.runtime_tag(), tag);

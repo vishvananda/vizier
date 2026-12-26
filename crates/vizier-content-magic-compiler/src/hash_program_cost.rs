@@ -60,7 +60,7 @@ pub(in crate::hash) fn hash(hash: &mut CanonicalHasher, costs: &[Cost]) {
                 hash.u32(u32::from(*minimum));
             }
             Cost::Extension(Extension::Behold {
-                subtype,
+                quality,
                 or_pay,
                 grants_flash,
                 hand_only,
@@ -73,8 +73,14 @@ pub(in crate::hash) fn hash(hash: &mut CanonicalHasher, costs: &[Cost]) {
                 if *hand_only {
                     hash.tag(55);
                 }
-                hash.tag(29);
-                hash.bytes(subtype.as_bytes());
+                match quality {
+                    vizier_content_magic::BeholdQuality::Subtype(subtype) => {
+                        hash.tag(29);
+                        hash.bytes(subtype.as_bytes());
+                    }
+                    vizier_content_magic::BeholdQuality::Creature => hash.tag(106),
+                    vizier_content_magic::BeholdQuality::CreatureOrWarped => hash.tag(107),
+                }
                 hash.bool(or_pay.is_some());
                 if let Some(amount) = or_pay {
                     hash.u32(u32::from(*amount));

@@ -154,7 +154,7 @@ pub(super) fn lower(
 /// The power or the mana value of the card that the casting cost revealed. A
 /// card that left the hand answers with its last known information (rule
 /// 608.2h). An earlier instruction that can reveal another card refuses.
-pub(super) fn revealed(
+pub(in crate::oracle_node) fn revealed(
     lowering: &mut Lowering,
     scope: &mut Scope,
     expr: &ir::Expr,

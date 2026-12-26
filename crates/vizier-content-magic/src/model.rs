@@ -55,7 +55,7 @@ pub use activation::{
     ActivationManaCost, ActivationTiming,
 };
 pub use additional_cost::{
-    AdditionalCostDefinition, CostAmount, DiscardAlternative, LibraryTopDestination,
+    AdditionalCostDefinition, BeholdQuality, CostAmount, DiscardAlternative, LibraryTopDestination,
     ObjectlessAlternative, PermanentAlternative, RevealedCard,
 };
 pub use casting::{CardCastingRestriction, MutateDefinition, VariableMaximum};
