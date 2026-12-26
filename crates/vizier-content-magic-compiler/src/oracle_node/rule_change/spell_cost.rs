@@ -207,6 +207,11 @@ pub(in crate::oracle_node) fn caster(players: &ir::PlayerSet) -> Option<SpellCos
             Some(SpellCostPayer::Opponent)
         }
         ir::PlayerSet::OthersThan(ir::PlayerRef::Active) => Some(SpellCostPayer::Nonactive),
+        ir::PlayerSet::One(ir::PlayerRef::EnchantedBy(object))
+            if matches!(object.as_ref(), ir::ObjectRef::Source) =>
+        {
+            Some(SpellCostPayer::SourceAttachedPlayer)
+        }
         ir::PlayerSet::One(..)
         | ir::PlayerSet::OpponentsOf(..)
         | ir::PlayerSet::OthersThan(..)
@@ -586,12 +591,53 @@ fn counted_reduction(
     })))
 }
 
+/// "Spells with the chosen name enchanted player casts": the syntax states
+/// the player as a term of the filter. The player is the payer of the rule,
+/// and the other terms describe the spell.
+fn attached_caster(
+    players: &ir::PlayerSet,
+    spells: &ir::ObjectFilter,
+) -> Option<(ir::PlayerSet, ir::ObjectFilter)> {
+    let ir::PlayerSet::All = players else {
+        return None;
+    };
+    let ir::ObjectFilter::AllOf(terms) = spells else {
+        return None;
+    };
+    let (place, by) = terms.iter().enumerate().find_map(|(place, term)| {
+        let ir::ObjectFilter::Cast {
+            by: Some(by),
+            from: None,
+        } = term
+        else {
+            return None;
+        };
+        matches!(
+            by,
+            ir::PlayerSet::One(ir::PlayerRef::EnchantedBy(object))
+                if matches!(object.as_ref(), ir::ObjectRef::Source)
+        )
+        .then_some((place, by.clone()))
+    })?;
+    let mut rest = terms.clone();
+    rest.remove(place);
+    let rest = match <[ir::ObjectFilter; 1]>::try_from(rest) {
+        Ok([only]) => only,
+        Err(rest) => ir::ObjectFilter::AllOf(rest),
+    };
+    Some((by, rest))
+}
+
 pub(in crate::oracle_node) fn spell_cost(
     lowering: &mut Lowering,
     players: &ir::PlayerSet,
     spells: &ir::ObjectFilter,
     modifier: &ir::SpellCostModifier,
 ) -> Lowered<Program> {
+    let attached = attached_caster(players, spells);
+    let (players, spells) = attached
+        .as_ref()
+        .map_or((players, spells), |(by, rest)| (by, rest));
     let controller = matches!(
         players,
         ir::PlayerSet::One(ir::PlayerRef::AbilityController)

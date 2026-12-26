@@ -63,6 +63,9 @@ pub(super) fn matches(
         SpellCostPayer::SourceController => actor == controller,
         SpellCostPayer::Opponent => opponents(engine, controller, actor),
         SpellCostPayer::Nonactive => engine.active_player() != Some(actor),
+        SpellCostPayer::SourceAttachedPlayer => {
+            engine.rules_query().attached_player(filter.source) == Some(actor)
+        }
     };
     if !pays || !class_holds(engine, activation, filter.class) {
         return false;

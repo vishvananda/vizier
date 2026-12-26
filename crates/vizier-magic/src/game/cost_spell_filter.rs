@@ -115,6 +115,9 @@ fn payer_applies(engine: &MagicEngine, filter: &Filter<'_>, caster: Option<Playe
         SpellCostPayer::Nonactive => {
             caster.is_some_and(|player| engine.active_player() != Some(player))
         }
+        SpellCostPayer::SourceAttachedPlayer => {
+            caster.is_some() && engine.rules_query().attached_player(filter.source) == caster
+        }
     }
 }
 

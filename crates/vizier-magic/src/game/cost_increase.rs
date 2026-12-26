@@ -1008,6 +1008,10 @@ impl MagicEngine {
                 SpellCostPayer::Nonactive => {
                     caster.is_some_and(|player| self.active_player() != Some(player))
                 }
+                SpellCostPayer::SourceAttachedPlayer => {
+                    caster.is_some()
+                        && self.rules_query().attached_player(modifier_source) == caster
+                }
             };
             return applies
                 && self.spell_types_match(&characteristics.type_line, card_types) != exclude;

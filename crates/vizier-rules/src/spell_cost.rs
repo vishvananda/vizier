@@ -10,6 +10,9 @@ pub enum SpellCostPayer {
     Opponent,
     /// A player whose turn it is not: "except during its controller's turn".
     Nonactive,
+    /// The player that the source of the rule is attached to (rule 303.4):
+    /// "spells enchanted player casts".
+    SourceAttachedPlayer,
 }
 
 impl SpellCostPayer {
@@ -21,6 +24,7 @@ impl SpellCostPayer {
             Self::SourceController => 1,
             Self::Opponent => 2,
             Self::Nonactive => 3,
+            Self::SourceAttachedPlayer => 4,
         }
     }
 
@@ -32,6 +36,7 @@ impl SpellCostPayer {
             Self::SourceController => 2,
             Self::Opponent => 3,
             Self::Nonactive => 4,
+            Self::SourceAttachedPlayer => 5,
         }
     }
 
@@ -42,6 +47,7 @@ impl SpellCostPayer {
             2 => Some(Self::SourceController),
             3 => Some(Self::Opponent),
             4 => Some(Self::Nonactive),
+            5 => Some(Self::SourceAttachedPlayer),
             _ => None,
         }
     }

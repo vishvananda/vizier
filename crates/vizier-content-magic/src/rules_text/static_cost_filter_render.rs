@@ -27,6 +27,7 @@ pub(super) fn filtered_spell_adjustment(
         crate::SpellCostPayer::SourceController => output.text(" you cast"),
         crate::SpellCostPayer::Opponent => output.text(" your opponents cast"),
         crate::SpellCostPayer::Nonactive => output.text(" cast on other players' turns"),
+        crate::SpellCostPayer::SourceAttachedPlayer => output.text(" enchanted player casts"),
     }
     if let Some(predicate) = predicate {
         output.text(" that ");
@@ -377,6 +378,7 @@ pub(super) fn activation_adjustment(
         crate::SpellCostPayer::SourceController => output.text(" you activate"),
         crate::SpellCostPayer::Opponent => output.text(" your opponents activate"),
         crate::SpellCostPayer::Nonactive => output.text(" activated on other players' turns"),
+        crate::SpellCostPayer::SourceAttachedPlayer => output.text(" enchanted player activates"),
     }
     if let Some(predicate) = predicate {
         output.text(" of objects that ");
