@@ -116,6 +116,13 @@
       "ruleset_hash": "b767a80220ec864945f054ce23b158c8e7236cb94aa167dd4c9225cb53a5f4f9"
     },
     {
+      "oracle_id": "13822dcf-0639-4852-9a7f-e1d55719e82c",
+      "structured_import_hash": "5e3ed272cd43de932e1cc16ba30e0455d5bb875643538605fe5e075f0b18fdc4",
+      "catalog_hash": "2c92f52c87d006512c5fb109703034884e20d45435487724c60254ffc3b5142d",
+      "semantic_catalog_hash": "98aac0a88101f35bd4b2c792ce278a7651659ad4d0ccd450f4cab576fbc7a0df",
+      "ruleset_hash": "300bb7f77f9a4b6bb78476ce8f7ada7c2fab31872b246c7549579f493b5d0631"
+    },
+    {
       "oracle_id": "1576f031-57ca-4894-b461-8ea57b6cefdc",
       "structured_import_hash": "2578641151a61063c99c06009ca97d3c1238539b4ec8ec1a12884f177e508b5c",
       "catalog_hash": "14f469d917c59d49356a2d0f354917eba50a59c173d9da465b7c1576684cb2db",
@@ -366,6 +373,13 @@
       "catalog_hash": "16ec29d5f8512d1d51d5ab5720b6fae2d895d99650069592e476ffbda09170a0",
       "semantic_catalog_hash": "71a97b8494de469d33f8e23b5c892f47ebc448c986c8e4154cd336a288c68245",
       "ruleset_hash": "45c2c6b56869d07598997c0aab66835d8cb81f75c9330855bf8166e38806790b"
+    },
+    {
+      "oracle_id": "44b12ccc-81cb-4ec1-891e-4bf706e53aa4",
+      "structured_import_hash": "0ce8c19bb6a51c47c5a97f38875feb49a1cc8289bec2581c41ed281e66a84e34",
+      "catalog_hash": "4535901233b469f389ae11dffcd577107c944adea313096f56d58c23f75b1b0e",
+      "semantic_catalog_hash": "8a879d26231c018b5c34a3a2966dde2b6b568a7d3d05601eb235f3248b3f262d",
+      "ruleset_hash": "625ea8c5d88b62920407dfb52368265c50e1f471ca5473ac9bb5576639499d3c"
     },
     {
       "oracle_id": "4502b24f-604b-4e36-9168-31c1a1ab4dab",
@@ -849,6 +863,13 @@
       "catalog_hash": "3afa1a358c86729eec11408e35fe3261347b01a192021efcebd18386d892c8b9",
       "semantic_catalog_hash": "64f8d81fcfd349bc2ff9de6a4cd9f85f54655ea17bb42e29a208b85cbf519998",
       "ruleset_hash": "6dd2551fa08293ae7bcb78c96774ff527f0f2e8af8e4bd47f8dd5fd205985e2d"
+    },
+    {
+      "oracle_id": "9294d4d3-0df0-4070-9261-06f15b758a0d",
+      "structured_import_hash": "723d3f0a38a1061293feda797f8c8ff991360f80dd5b6d65474036ec68072bc0",
+      "catalog_hash": "0baa8359483e82732502888451ae38729186a93c6d3c910f29245d85a17229cb",
+      "semantic_catalog_hash": "3452c66c1aa7e860526ed21e2b264047abb8430ee40778bd935eb27c9d25acad",
+      "ruleset_hash": "c9c384aab774cf97ae06b5a0c4c50169ef14033335f1b6c9b0b70ff690cb62f7"
     },
     {
       "oracle_id": "947a2665-2f4d-4193-8768-118f85334549",
@@ -1467,6 +1488,13 @@
       "ruleset_hash": "ab53532b0d4b1d4b02762cd5c843b0854bcdeef9ad9f815e4476eff8d26cb122"
     },
     {
+      "oracle_id": "f90174b3-effc-4c81-8cb0-856a0646516d",
+      "structured_import_hash": "26a8b07c60366e61e742e5145ffec2e957f1008c83e63c85c6cbe8f3d323d665",
+      "catalog_hash": "7362838d061de8faebb1e132866e0430eec98dd092ca1afebd2276275586f56f",
+      "semantic_catalog_hash": "a7bb3773719a38f34dd1facdda19f5216f7217bc39d0e31ff48fd033df5efe51",
+      "ruleset_hash": "9098be6ea4c8f3d6ce2e573c3fb5ba1c4b3c7ce4d5b2f247d1147b7c33565e4a"
+    },
+    {
       "oracle_id": "f91ef713-5289-4901-9291-0a5afe6f997b",
       "structured_import_hash": "08c0edbc6a028584da57017bc8b8140b27a72e205d2828adab3c5f08bbc6033d",
       "catalog_hash": "e561cd1171868405f7e50ef528bcb068754fe103aceb9b2dcc3329a863704ce4",
@@ -1751,6 +1779,27 @@
       }
     ],
     "uses": [
+      {
+        "subject": {
+          "oracle_id": "13822dcf-0639-4852-9a7f-e1d55719e82c",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.miracle.mana",
+        "carrier_hash": "2c92f52c87d006512c5fb109703034884e20d45435487724c60254ffc3b5142d",
+        "location": "cost.miracle",
+        "span": {
+          "start": 144,
+          "end": 158,
+          "text": "Miracle {X}{R}"
+        }
+      },
       {
         "subject": {
           "oracle_id": "1e77cf90-ac51-4ac7-b123-be04aabe1688",

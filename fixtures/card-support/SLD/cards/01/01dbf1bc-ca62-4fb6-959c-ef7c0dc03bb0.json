@@ -6,7 +6,20 @@
     "1889"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.counter_removed",
+    "foundation.scenario_faults2.counted_counters_order_other"
+  ],
+  "set_cases": [
+    "set.SOC.benevolent-hydra",
+    "set.SOC.benevolent-hydra-activate",
+    "set.SOC.benevolent-hydra-land",
+    "set.SOC.benevolent-hydra-nocounter",
+    "set.SOC.benevolent-hydra-partner",
+    "set.SOC.benevolent-hydra-second",
+    "set.SOC.benevolent-hydra-self",
+    "set.SOC.benevolent-hydra-tapped",
+    "set.SOC.benevolent-hydra-theirs"
+  ]
 }

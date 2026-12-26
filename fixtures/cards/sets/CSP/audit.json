@@ -8,8 +8,8 @@
   },
   "card_count": 155,
   "status_counts": {
-    "parsed": 128,
-    "unsupported": 27
+    "parsed": 129,
+    "unsupported": 26
   },
   "cards": [
     {
@@ -178,19 +178,9 @@
     {
       "name": "Braid of Fire",
       "oracle_id": "796009b3-73b5-42c0-a490-66f12be5a42e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::playeraction at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that a player performs]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Brooding Saurian",
@@ -647,9 +637,10 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::playeraction at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that a player performs]",
+          "ability_clause": "ability::mechanic at abilities[{number}].ability [engine:an upkeep action without a test of each repetition]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "timing:upkeep"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -1411,9 +1402,10 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::playeraction at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that a player performs]",
+          "ability_clause": "ability::mechanic at abilities[{number}].ability [engine:an upkeep action without a test of each repetition]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "timing:upkeep"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
@@ -1520,23 +1512,20 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::playeraction at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that a player performs]",
+      "normalized_template": "ability::mechanic at abilities[{number}].ability [engine:an upkeep action without a test of each repetition]",
       "semantic_fragments": [
-        "ability:activated"
+        "ability:activated",
+        "timing:upkeep"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
-      "complete_unlock_count": 3,
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
       "prerequisite_reuse": 1,
       "new_primitives": 1,
       "exceptional_interactions": 0,
-      "score": 3295,
+      "score": 2195,
       "blocked_cards": [
-        {
-          "name": "Braid of Fire",
-          "oracle_id": "796009b3-73b5-42c0-a490-66f12be5a42e"
-        },
         {
           "name": "Karplusan Minotaur",
           "oracle_id": "b3122a15-c7ab-40f1-9632-f5fbc4484c59"
@@ -1547,10 +1536,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Braid of Fire",
-          "oracle_id": "796009b3-73b5-42c0-a490-66f12be5a42e"
-        },
         {
           "name": "Karplusan Minotaur",
           "oracle_id": "b3122a15-c7ab-40f1-9632-f5fbc4484c59"
@@ -2209,7 +2194,6 @@
         "condition::objectmatches at abilities[{number}].body.instructions[{number}] [engine:branch for a source that is attached to nothing]",
         "condition::wascastfrom at abilities[{number}].condition [engine:no read of the zone a spell was cast from]",
         "costpart::objectaction at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that acts on objects]",
-        "costpart::playeraction at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that a player performs]",
         "costpart::singleplayerscards at abilities[{number}].ability.cost.parts[{number}] [engine:a cost part that puts cards into a library]",
         "distinctproperty::manavalues at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects.filter [engine:shared number]",
         "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.amount.add[{number}] [engine:counters of a source that no reference holds]",
@@ -2223,9 +2207,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 17,
-      "complete_unlock_count": 14,
-      "score": 15716,
+      "blocked_count": 14,
+      "complete_unlock_count": 11,
+      "score": 12415,
       "blocked_cards": [
         {
           "name": "Balduvian Fallen",
@@ -2236,11 +2220,6 @@
           "name": "Balduvian Warlord",
           "oracle_id": "f73d1525-ab0b-4772-9dfa-66e1c84c3ea4",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Braid of Fire",
-          "oracle_id": "796009b3-73b5-42c0-a490-66f12be5a42e",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Counterbalance",
@@ -2273,11 +2252,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Karplusan Minotaur",
-          "oracle_id": "b3122a15-c7ab-40f1-9632-f5fbc4484c59",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Lightning Storm",
           "oracle_id": "2c0fceb6-d92d-4f4a-85a2-0af5be5bba81",
           "remaining_blocker_count": 1
@@ -2306,18 +2280,9 @@
           "name": "Vexing Sphinx",
           "oracle_id": "c2affd47-2404-44b0-a571-e64e948130eb",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Wall of Shards",
-          "oracle_id": "8fab68ad-169d-46d3-93c4-5bdee4eea2ce",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Braid of Fire",
-          "oracle_id": "796009b3-73b5-42c0-a490-66f12be5a42e"
-        },
         {
           "name": "Counterbalance",
           "oracle_id": "088dfd02-c0e0-41d1-9923-efe023fb2ad1"
@@ -2343,10 +2308,6 @@
           "oracle_id": "43fbfeec-bcaf-48b8-befe-b7346fec5a3a"
         },
         {
-          "name": "Karplusan Minotaur",
-          "oracle_id": "b3122a15-c7ab-40f1-9632-f5fbc4484c59"
-        },
-        {
           "name": "Panglacial Wurm",
           "oracle_id": "49d4aef7-d2d1-4f66-bc2a-79ec8cc96565"
         },
@@ -2365,10 +2326,6 @@
         {
           "name": "Vexing Sphinx",
           "oracle_id": "c2affd47-2404-44b0-a571-e64e948130eb"
-        },
-        {
-          "name": "Wall of Shards",
-          "oracle_id": "8fab68ad-169d-46d3-93c4-5bdee4eea2ce"
         }
       ]
     },
@@ -2439,6 +2396,59 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
+        "timing:upkeep"
+      ],
+      "ability_clauses": [
+        "ability::mechanic at abilities[{number}].ability [engine:an upkeep action without a test of each repetition]",
+        "ability::mechanic at abilities[{number}].ability [engine:upkeep counters anywhere but on the source]",
+        "objectevent::cumulativeupkeeppaid at abilities[{number}].event.object [engine:cumulative upkeep payment observer]"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 4,
+      "complete_unlock_count": 3,
+      "score": 3403,
+      "blocked_cards": [
+        {
+          "name": "Balduvian Fallen",
+          "oracle_id": "3f60a7ce-c714-4e87-a2d9-3710f2d610fa",
+          "remaining_blocker_count": 2
+        },
+        {
+          "name": "Karplusan Minotaur",
+          "oracle_id": "b3122a15-c7ab-40f1-9632-f5fbc4484c59",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sheltering Ancient",
+          "oracle_id": "4554ce06-4992-4689-8a40-558a1545b968",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Wall of Shards",
+          "oracle_id": "8fab68ad-169d-46d3-93c4-5bdee4eea2ce",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Karplusan Minotaur",
+          "oracle_id": "b3122a15-c7ab-40f1-9632-f5fbc4484c59"
+        },
+        {
+          "name": "Sheltering Ancient",
+          "oracle_id": "4554ce06-4992-4689-8a40-558a1545b968"
+        },
+        {
+          "name": "Wall of Shards",
+          "oracle_id": "8fab68ad-169d-46d3-93c4-5bdee4eea2ce"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
         "action:exile"
       ],
       "ability_clauses": [
@@ -2473,40 +2483,6 @@
         {
           "name": "Void Maw",
           "oracle_id": "ad2a1b07-58f5-44c2-92e0-464ea2d45e7e"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "timing:upkeep"
-      ],
-      "ability_clauses": [
-        "ability::mechanic at abilities[{number}].ability [engine:upkeep counters anywhere but on the source]",
-        "objectevent::cumulativeupkeeppaid at abilities[{number}].event.object [engine:cumulative upkeep payment observer]"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
-      "blocked_cards": [
-        {
-          "name": "Balduvian Fallen",
-          "oracle_id": "3f60a7ce-c714-4e87-a2d9-3710f2d610fa",
-          "remaining_blocker_count": 2
-        },
-        {
-          "name": "Sheltering Ancient",
-          "oracle_id": "4554ce06-4992-4689-8a40-558a1545b968",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sheltering Ancient",
-          "oracle_id": "4554ce06-4992-4689-8a40-558a1545b968"
         }
       ]
     },

@@ -6,7 +6,23 @@
     "31"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.shared_proofs.festival_only_in_an_opponents_upkeep"
+  ],
+  "set_cases": [
+    "set.CMM.wake-the-dead",
+    "set.CMM.wake-the-dead-artifact",
+    "set.CMM.wake-the-dead-before",
+    "set.CMM.wake-the-dead-exiled",
+    "set.CMM.wake-the-dead-field",
+    "set.CMM.wake-the-dead-legal",
+    "set.CMM.wake-the-dead-main-phase",
+    "set.CMM.wake-the-dead-one",
+    "set.CMM.wake-the-dead-opponent",
+    "set.CMM.wake-the-dead-own-combat",
+    "set.CMM.wake-the-dead-too-few",
+    "set.CMM.wake-the-dead-too-many"
+  ]
 }

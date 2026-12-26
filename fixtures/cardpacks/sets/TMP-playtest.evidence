@@ -4,6 +4,13 @@
   "base_ruleset_hash": "eedbf554d8326aaa380ebf7ad5cd833e3f5a979a67a78a295a0e7664e6202f0b",
   "cards": [
     {
+      "oracle_id": "0004ebd0-dfd6-4276-b4a6-de0003e94237",
+      "structured_import_hash": "471882bed43881785520e30795fe98a0a164c1431c4e27ee3ea0203ad99c041c",
+      "catalog_hash": "eb81d0e38d1eedfac2deb74e48aa04c17d3d264b9c353bca5a1823aa1edd5f1a",
+      "semantic_catalog_hash": "08599782d63553a0f62741dc6723d360d446d1c3879ac86b338c9968775ff818",
+      "ruleset_hash": "0a179da28d1731b0ce277fec1f17327a946b119379e1885e52f70ab76344190f"
+    },
+    {
       "oracle_id": "00ad27a1-9162-408d-ac75-970e45d7e06c",
       "structured_import_hash": "158e6ee5e5128eaca9cda1a2ca2432433f74332d4128d05b33e422a33859c0e6",
       "catalog_hash": "4f69179c58b28fe2d155f26fa7cd7d8eef15244b681033f9d2260927034c75c4",
@@ -1544,6 +1551,13 @@
       "ruleset_hash": "d3fe03c8386e40b0a9c5c83c3104377c6b0faa4eedd17d42475f70aa15be4a49"
     },
     {
+      "oracle_id": "b24063f7-157f-47c0-919a-33856d53b902",
+      "structured_import_hash": "264bc1ea7d9f3a9d805a3d656a803b4c9b7ace41967d13a3e3679d8ac80b6359",
+      "catalog_hash": "e666bdb3701a86d7653306eda95370c60b880fb43420581e9a8a9cf8a0a5687e",
+      "semantic_catalog_hash": "056f640dc8f16f98629a51af8dcf0f6957a8e2c0a2ba2b6c475ea0ee6210b3d8",
+      "ruleset_hash": "261ceedc7e9038abe9e0fa8f18a14dad970a0a81f16e8ece131efab1ac612084"
+    },
+    {
       "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
       "structured_import_hash": "84e2accd1ac0dce09f0aa51354e9f8c7bb661d6cb4e7e36d6ea8aea5365f5306",
       "catalog_hash": "4bb61def82c18e0d8dcfb3e2658570c0078ada9c21ca5f97000ccbf8fb734f2f",
@@ -2575,6 +2589,27 @@
           "start": 0,
           "end": 11,
           "text": "Buyback {5}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "b24063f7-157f-47c0-919a-33856d53b902",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 0,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.buyback",
+        "carrier_hash": "e666bdb3701a86d7653306eda95370c60b880fb43420581e9a8a9cf8a0a5687e",
+        "location": "cost.buyback",
+        "span": {
+          "start": 0,
+          "end": 11,
+          "text": "Buyback {2}"
         }
       },
       {

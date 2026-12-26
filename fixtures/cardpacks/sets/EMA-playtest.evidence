@@ -18,6 +18,13 @@
       "ruleset_hash": "1d8b693f36ef175ad13ad0aab5c8ffeb4af00eabab793746e38578ef881094ff"
     },
     {
+      "oracle_id": "018107d1-ebf7-4657-bc91-c8374af55cc5",
+      "structured_import_hash": "1c284c2127782a6068f5b36052712f65a4f65e4fdf067c5b7c2b8807679bb5d7",
+      "catalog_hash": "91471280420e7252f5afcde5f15307383a1518d474f25b507881ef911b3798cd",
+      "semantic_catalog_hash": "79382c4cd50f44f2e01b29bd4862a2254cdc0ed829aac364f8d619311412e0cc",
+      "ruleset_hash": "41bf5ff30c7a9b63c0b5d9333768579ba5c193b6dc77b48ad8cd6bea02534126"
+    },
+    {
       "oracle_id": "019aa6a6-7be8-4c3d-8f3e-4ccce2b9c3d3",
       "structured_import_hash": "e00e1ed1bd15c02d1f0a028b5af14572115d25b82359b6f8d990fd42dbbc9e60",
       "catalog_hash": "5cc7116c5fd20928e2dfcc5df8880a449674f307c3160e94bf92a9728487ba67",
@@ -1912,6 +1919,27 @@
       }
     ],
     "uses": [
+      {
+        "subject": {
+          "oracle_id": "018107d1-ebf7-4657-bc91-c8374af55cc5",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.flashback.mana",
+        "carrier_hash": "91471280420e7252f5afcde5f15307383a1518d474f25b507881ef911b3798cd",
+        "location": "cost.flashback",
+        "span": {
+          "start": 100,
+          "end": 133,
+          "text": "Flashback—Sacrifice a creature."
+        }
+      },
       {
         "subject": {
           "oracle_id": "3d6fa57a-aa53-4b5c-b8af-a7612c823117",

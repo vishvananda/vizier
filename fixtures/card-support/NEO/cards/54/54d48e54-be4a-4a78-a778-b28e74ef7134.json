@@ -6,7 +6,18 @@
     "243"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.discarding_player.multi",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.SOC.containment-construct",
+    "set.SOC.containment-construct-accept-cast",
+    "set.SOC.containment-construct-decline",
+    "set.SOC.containment-construct-decline-cast",
+    "set.SOC.containment-construct-next-turn",
+    "set.SOC.containment-construct-other-exiled",
+    "set.SOC.containment-construct-this-turn"
+  ]
 }

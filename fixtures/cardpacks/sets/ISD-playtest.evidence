@@ -865,6 +865,13 @@
       "ruleset_hash": "c298d8d46c211199a46f059d5a8fe451cf1e31f459e4510ef1f5d9db17515af7"
     },
     {
+      "oracle_id": "8ab99b5e-c9e0-45c2-8df2-864ab0ad1caf",
+      "structured_import_hash": "d830fe0719c68054cf3f4804b70e3d0a68bbdadda79b1322dc75179aa8ef5cdd",
+      "catalog_hash": "e6b1dc25b69c0c982aff8c94385038e4dbe8c3552afece4849ef007016b28711",
+      "semantic_catalog_hash": "d759313b4f7a746d1acc240df2eaf7d26d2361d87985ef41dd9bac1f00c730cb",
+      "ruleset_hash": "f8006e37529d3b160061f6d2ebe141e1e02b36dff003e531c2d5677986ef1301"
+    },
+    {
       "oracle_id": "8b3526c4-efc8-42be-a0ab-de10c4cc986d",
       "structured_import_hash": "ade31a42489c069b3417edf6a8ccce498670f07b1f249c7cc139ef21e62b1bb1",
       "catalog_hash": "9217457feb56fccf559cb33937c73a2b5ad285e027a76930b188fc2c0a925539",
@@ -1514,6 +1521,13 @@
       "catalog_hash": "51156267da0be0395872e59cae93fab4f6b2b4bcf99db90c1dc94e40c1b9ec06",
       "semantic_catalog_hash": "debccf870a92a19231ff078266b7cbf1dc739e8aebd8ba84f42fe700c9a7fcd0",
       "ruleset_hash": "ac5aa5230bfdbbdcd483233caa727a8173552cfcc1e748c8835a74ee88214088"
+    },
+    {
+      "oracle_id": "e2375f13-fd45-4087-abd1-c884acc6c736",
+      "structured_import_hash": "6fed4e8faf744ff3b01ffec7b6630ccda2f101d38d5aece2827b81bfecfef2df",
+      "catalog_hash": "ad3e9209a7732485f505e38ae20156435588057f94ea2b48349a935a758cf5cf",
+      "semantic_catalog_hash": "cbf17d6b7ab2aa91e01192418266817b416e30f883bc1acf3fc827b153b2224b",
+      "ruleset_hash": "8083527f7b76a4a7904ae88f45f5a9471d2955ed42bba94750782420e744f0d9"
     },
     {
       "oracle_id": "e2fe1847-4003-41c5-a64b-03afd888b81e",
@@ -2400,6 +2414,27 @@
           "start": 94,
           "end": 110,
           "text": "Flashback {6}{B}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "e2375f13-fd45-4087-abd1-c884acc6c736",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 1,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.flashback.mana",
+        "carrier_hash": "ad3e9209a7732485f505e38ae20156435588057f94ea2b48349a935a758cf5cf",
+        "location": "cost.flashback",
+        "span": {
+          "start": 95,
+          "end": 114,
+          "text": "Flashback {5}{G}{G}"
         }
       },
       {

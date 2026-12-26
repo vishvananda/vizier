@@ -2499,7 +2499,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem ability kind]",
+          "ability_clause": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem static rule]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2636,34 +2636,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem ability kind]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Wrenn and Realmbreaker",
-          "oracle_id": "4566fb92-448e-4b3f-9045-9d74323c35d1"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Wrenn and Realmbreaker",
-          "oracle_id": "4566fb92-448e-4b3f-9045-9d74323c35d1"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem granted ability beside another change]",
       "semantic_fragments": [
         "ability:activated"
@@ -2686,6 +2658,34 @@
         {
           "name": "Invasion of New Phyrexia // Teferi Akosa of Zhalfir",
           "oracle_id": "480ea052-87d7-4fea-ac97-b6121b78f863"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "ability::static at abilities[{number}].abilities[{number}] [engine:emblem static rule]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Wrenn and Realmbreaker",
+          "oracle_id": "4566fb92-448e-4b3f-9045-9d74323c35d1"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Wrenn and Realmbreaker",
+          "oracle_id": "4566fb92-448e-4b3f-9045-9d74323c35d1"
         }
       ]
     },
@@ -3842,8 +3842,8 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::static at abilities[{number}].abilities[{number}] [engine:emblem ability kind]",
         "ability::static at abilities[{number}].abilities[{number}] [engine:emblem granted ability beside another change]",
+        "ability::static at abilities[{number}].abilities[{number}] [engine:emblem static rule]",
         "ability::triggered at abilities[{number}] [engine:modal trigger mode that reads an event value]",
         "ability::triggered at abilities[{number}].ability.abilities[{number}] [engine:backup grant of an ability with a companion]",
         "attackdefenders::objects at abilities[{number}].body.instructions[{number}].condition.filter [engine:atom for an attacker of a described permanent]",

@@ -7,7 +7,14 @@
     "365"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.event_triggers.each_damaged_creature",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.BLC.unnatural-growth",
+    "set.BLC.unnatural-growth-next",
+    "set.BLC.unnatural-growth-two"
+  ]
 }

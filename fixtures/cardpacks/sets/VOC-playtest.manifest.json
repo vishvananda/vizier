@@ -1,20 +1,32 @@
 {
-  "-10": {
+  "-12": {
     "name": "Wolf Token",
     "cost": "",
     "type": "Token Creature — Wolf",
     "rules_text": ""
   },
-  "-9": {
+  "-11": {
+    "name": "Vampire Token",
+    "cost": "",
+    "type": "Token Creature — Vampire",
+    "rules_text": ""
+  },
+  "-10": {
     "name": "Treasure Token",
     "cost": "",
     "type": "Token Artifact — Treasure",
     "rules_text": ""
   },
-  "-8": {
+  "-9": {
     "name": "Thopter Token",
     "cost": "",
     "type": "Token Artifact Creature — Thopter",
+    "rules_text": ""
+  },
+  "-8": {
+    "name": "Spirit Token",
+    "cost": "",
+    "type": "Token Creature — Spirit",
     "rules_text": ""
   },
   "-7": {
@@ -30,7 +42,7 @@
     "rules_text": ""
   },
   "-5": {
-    "name": "Spirit Token",
+    "name": "Copy Token",
     "cost": "",
     "type": "Token Creature — Spirit",
     "rules_text": ""
@@ -168,642 +180,678 @@
     "rules_text": "Attacking Vampires you control have deathtouch and lifelink.\nWhenever a Vampire you control dies, you may pay 2 life. If you do, draw a card."
   },
   "18": {
+    "name": "Verity Circle",
+    "cost": "2U",
+    "type": "Enchantment",
+    "rules_text": "Whenever a creature an opponent controls becomes tapped, if it isn't being declared as an attacker, you may draw a card.\n{4}{U}: Tap target creature without flying."
+  },
+  "19": {
+    "name": "Donal, Herald of Wings",
+    "cost": "2UU",
+    "type": "Legendary Creature — Human Wizard",
+    "rules_text": "Whenever you cast a nonlegendary creature spell with flying, you may copy it, except the copy is a 1/1 Spirit in addition to its other types. Do this only once each turn."
+  },
+  "20": {
     "name": "Fell the Mighty",
     "cost": "4W",
     "type": "Sorcery",
     "rules_text": "Destroy all creatures with power greater than target creature's power."
   },
-  "19": {
+  "21": {
     "name": "Sky Diamond",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "This artifact enters tapped.\n{T}: Add {U}."
   },
-  "20": {
+  "22": {
     "name": "Ethereal Investigator",
     "cost": "3U",
     "type": "Creature — Spirit",
     "rules_text": "Flying\nWhen this creature enters, investigate X times, where X is the number of opponents you have.\nWhenever you draw your second card each turn, create a 1/1 white Spirit creature token with flying."
   },
-  "21": {
+  "23": {
     "name": "Exotic Orchard",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add one mana of any color that a land an opponent controls could produce."
   },
-  "22": {
+  "24": {
     "name": "Damnable Pact",
     "cost": "XBB",
     "type": "Sorcery",
     "rules_text": "Target player draws X cards and loses X life."
   },
-  "23": {
+  "25": {
     "name": "Blood Artist",
     "cost": "1B",
     "type": "Creature — Vampire",
     "rules_text": "Whenever this creature or another creature dies, target player loses 1 life and you gain 1 life."
   },
-  "24": {
+  "26": {
     "name": "Rakish Heir",
     "cost": "2R",
     "type": "Creature — Vampire",
     "rules_text": "Whenever a Vampire you control deals combat damage to a player, put a +1/+1 counter on it."
   },
-  "25": {
+  "27": {
     "name": "Imprisoned in the Moon",
     "cost": "2U",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant creature, land, or planeswalker\nEnchanted permanent is a colorless land with \"{T}: Add {C}\" and loses all other card types and abilities."
   },
-  "26": {
+  "28": {
     "name": "Necropolis Regent",
     "cost": "3BBB",
     "type": "Creature — Vampire",
     "rules_text": "Flying\nWhenever a creature you control deals combat damage to a player, put that many +1/+1 counters on it."
   },
-  "27": {
+  "29": {
     "name": "Vandalblast",
     "cost": "R",
     "type": "Sorcery",
     "rules_text": "Destroy target artifact you don't control.\nOverload {4}{R}"
   },
-  "28": {
+  "30": {
     "name": "Rhoda, Geist Avenger",
     "cost": "3W",
     "type": "Legendary Creature — Human Soldier",
     "rules_text": "Partner with Timin, Youthful Geist\nVigilance\nWhenever a creature an opponent controls becomes tapped, if it isn't being declared as an attacker, put a +1/+1 counter on Rhoda."
   },
-  "29": {
+  "31": {
     "name": "Falkenrath Noble",
     "cost": "3B",
     "type": "Creature — Vampire Noble",
     "rules_text": "Flying\nWhenever this creature or another creature dies, target player loses 1 life and you gain 1 life."
   },
-  "30": {
+  "32": {
     "name": "Kami of the Crescent Moon",
     "cost": "UU",
     "type": "Legendary Creature — Spirit",
     "rules_text": "At the beginning of each player's draw step, that player draws an additional card."
   },
-  "31": {
+  "33": {
     "name": "Smoldering Marsh",
     "cost": "",
     "type": "Land — Swamp Mountain",
     "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {B} or {R}.)"
   },
-  "32": {
+  "34": {
     "name": "Underworld Connections",
     "cost": "1BB",
     "type": "Enchantment — Aura",
     "rules_text": "Enchant land\nEnchanted land has \"{T}, Pay 1 life: Draw a card.\""
   },
-  "33": {
+  "35": {
     "name": "Rakdos Signet",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{1}, {T}: Add {B}{R}."
   },
-  "34": {
+  "36": {
     "name": "Stromkirk Occultist",
     "cost": "2R",
     "type": "Creature — Vampire Horror",
     "rules_text": "Trample\nWhenever this creature deals combat damage to a player, exile the top card of your library. Until end of turn, you may play that card.\nMadness {1}{R}"
   },
-  "35": {
+  "37": {
+    "name": "Flood of Tears",
+    "cost": "4UU",
+    "type": "Sorcery",
+    "rules_text": "Return all nonland permanents to their owners' hands. If you return four or more nontoken permanents you control this way, you may put a permanent card from your hand onto the battlefield."
+  },
+  "38": {
     "name": "Benevolent Offering",
     "cost": "3W",
     "type": "Instant",
     "rules_text": "Choose an opponent. You and that player each create three 1/1 white Spirit creature tokens with flying.\nChoose an opponent. You gain 2 life for each creature you control and that player gains 2 life for each creature they control."
   },
-  "36": {
+  "39": {
     "name": "Crimson Honor Guard",
     "cost": "3RR",
     "type": "Creature — Vampire Knight",
     "rules_text": "Trample\nAt the beginning of each player's end step, this creature deals 4 damage to that player unless they control a commander."
   },
-  "37": {
+  "40": {
+    "name": "Glass-Cast Heart",
+    "cost": "2B",
+    "type": "Artifact",
+    "rules_text": "Whenever one or more Vampires you control attack, create a Blood token.\n{B}, {T}, Pay 1 life: Create a 1/1 white and black Vampire creature token with lifelink.\n{B}{B}, {T}, Sacrifice this artifact and thirteen Blood tokens: Each opponent loses 13 life and you gain 13 life."
+  },
+  "41": {
     "name": "Geist of Saint Traft",
     "cost": "1WU",
     "type": "Legendary Creature — Spirit Cleric",
     "rules_text": "Hexproof\nWhenever Geist of Saint Traft attacks, create a 4/4 white Angel creature token with flying that's tapped and attacking. Exile that token at end of combat."
   },
-  "38": {
+  "42": {
     "name": "Port Town",
     "cost": "",
     "type": "Land",
     "rules_text": "As this land enters, you may reveal a Plains or Island card from your hand. If you don't, this land enters tapped.\n{T}: Add {W} or {U}."
   },
-  "39": {
+  "43": {
+    "name": "Predators' Hour",
+    "cost": "1B",
+    "type": "Sorcery",
+    "rules_text": "Until end of turn, creatures you control gain menace and \"Whenever this creature deals combat damage to a player, exile the top card of that player's library face down. You may look at and play that card for as long as it remains exiled, and you may spend mana as though it were mana of any color to cast that spell.\""
+  },
+  "44": {
     "name": "Field of Souls",
     "cost": "2WW",
     "type": "Enchantment",
     "rules_text": "Whenever a nontoken creature is put into your graveyard from the battlefield, create a 1/1 white Spirit creature token with flying."
   },
-  "40": {
+  "45": {
     "name": "Kirtar's Wrath",
     "cost": "4WW",
     "type": "Sorcery",
     "rules_text": "Destroy all creatures. They can't be regenerated.\nThreshold — If there are seven or more cards in your graveyard, instead destroy all creatures, then create two 1/1 white Spirit creature tokens with flying. Creatures destroyed this way can't be regenerated."
   },
-  "41": {
+  "46": {
     "name": "Moorland Haunt",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{W}{U}, {T}, Exile a creature card from your graveyard: Create a 1/1 white Spirit creature token with flying."
   },
-  "42": {
+  "47": {
     "name": "Prairie Stream",
     "cost": "",
     "type": "Land — Plains Island",
     "rules_text": "This land enters tapped unless you control two or more basic lands.\n({T}: Add {W} or {U}.)"
   },
-  "43": {
+  "48": {
     "name": "Scion of Opulence",
     "cost": "2R",
     "type": "Creature — Vampire Noble",
     "rules_text": "Whenever this creature or another nontoken Vampire you control dies, create a Treasure token.\n{R}, Sacrifice two artifacts: Exile the top card of your library. You may play that card this turn."
   },
-  "44": {
+  "49": {
     "name": "Feed the Swarm",
     "cost": "1B",
     "type": "Sorcery",
     "rules_text": "Destroy target creature or enchantment an opponent controls. You lose life equal to that permanent's mana value."
   },
-  "45": {
+  "50": {
     "name": "Unclaimed Territory",
     "cost": "",
     "type": "Land",
     "rules_text": "As this land enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type."
   },
-  "46": {
+  "51": {
     "name": "Hallowed Spiritkeeper",
     "cost": "1WW",
     "type": "Creature — Avatar",
     "rules_text": "Vigilance\nWhen this creature dies, create X 1/1 white Spirit creature tokens with flying, where X is the number of creature cards in your graveyard."
   },
-  "47": {
+  "52": {
     "name": "Dovin, Grand Arbiter",
     "cost": "1WU",
     "type": "Legendary Planeswalker — Dovin",
     "rules_text": "+1: Until end of turn, whenever a creature you control deals combat damage to a player, put a loyalty counter on Dovin.\n−1: Create a 1/1 colorless Thopter artifact creature token with flying. You gain 1 life.\n−7: Look at the top ten cards of your library. Put three of them into your hand and the rest on the bottom of your library in a random order."
   },
-  "48": {
+  "53": {
     "name": "Stromkirk Captain",
     "cost": "1BR",
     "type": "Creature — Vampire Soldier",
     "rules_text": "First strike\nOther Vampire creatures you control get +1/+1 and have first strike."
   },
-  "49": {
+  "54": {
     "name": "Foreboding Ruins",
     "cost": "",
     "type": "Land",
     "rules_text": "As this land enters, you may reveal a Swamp or Mountain card from your hand. If you don't, this land enters tapped.\n{T}: Add {B} or {R}."
   },
-  "50": {
+  "55": {
     "name": "Disorder in the Court",
     "cost": "XWU",
     "type": "Instant",
     "rules_text": "Exile X target creatures, then investigate X times. Return the exiled cards to the battlefield tapped under their owners' control at the beginning of the next end step."
   },
-  "51": {
+  "56": {
     "name": "Champion of Dusk",
     "cost": "3BB",
     "type": "Creature — Vampire Knight",
     "rules_text": "When this creature enters, you draw X cards and you lose X life, where X is the number of Vampires you control."
   },
-  "52": {
+  "57": {
     "name": "Promise of Bunrei",
     "cost": "2W",
     "type": "Enchantment",
     "rules_text": "When a creature you control dies, sacrifice this enchantment. If you do, create four 1/1 colorless Spirit creature tokens."
   },
-  "53": {
+  "58": {
     "name": "Stromkirk Condemned",
     "cost": "BB",
     "type": "Creature — Vampire Horror",
     "rules_text": "Discard a card: Vampires you control get +1/+1 until end of turn. Activate only once each turn."
   },
-  "54": {
+  "59": {
     "name": "Sire of the Storm",
     "cost": "4UU",
     "type": "Creature — Spirit",
     "rules_text": "Flying\nWhenever you cast a Spirit or Arcane spell, you may draw a card."
   },
-  "55": {
+  "60": {
     "name": "Sol Ring",
     "cost": "1",
     "type": "Artifact",
     "rules_text": "{T}: Add {C}{C}."
   },
-  "56": {
+  "61": {
     "name": "Drogskol Reinforcements",
     "cost": "3W",
     "type": "Creature — Spirit Soldier",
     "rules_text": "Melee\nOther Spirits you control have melee.\nPrevent all noncombat damage that would be dealt to Spirits you control."
   },
-  "57": {
+  "62": {
     "name": "Occult Epiphany",
     "cost": "XU",
     "type": "Instant",
     "rules_text": "Draw X cards, then discard X cards. Create a 1/1 white Spirit creature token with flying for each card type among cards discarded this way."
   },
-  "58": {
+  "63": {
     "name": "Nirkana Revenant",
     "cost": "4BB",
     "type": "Creature — Vampire Shade",
     "rules_text": "Whenever you tap a Swamp for mana, add an additional {B}.\n{B}: This creature gets +1/+1 until end of turn."
   },
-  "59": {
+  "64": {
     "name": "Hanged Executioner",
     "cost": "2W",
     "type": "Creature — Spirit",
     "rules_text": "Flying\nWhen this creature enters, create a 1/1 white Spirit creature token with flying.\n{3}{W}, Exile this creature: Exile target creature."
   },
-  "60": {
+  "65": {
     "name": "Storm of Souls",
     "cost": "4WW",
     "type": "Sorcery",
     "rules_text": "Return all creature cards from your graveyard to the battlefield. Each of them is a 1/1 Spirit with flying in addition to its other types. Exile Storm of Souls."
   },
-  "61": {
+  "66": {
     "name": "Millicent, Restless Revenant",
     "cost": "5WU",
     "type": "Legendary Creature — Spirit Soldier",
     "rules_text": "Affinity for Spirits\nFlying\nWhenever Millicent or another nontoken Spirit you control dies or deals combat damage to a player, create a 1/1 white Spirit creature token with flying."
   },
-  "62": {
+  "67": {
     "name": "Priest of the Blessed Graf",
     "cost": "2W",
     "type": "Creature — Human Cleric",
     "rules_text": "At the beginning of your end step, create X 1/1 white Spirit creature tokens with flying, where X is the number of opponents who control more lands than you."
   },
-  "63": {
+  "68": {
     "name": "Windborn Muse",
     "cost": "3W",
     "type": "Creature — Spirit",
     "rules_text": "Flying\nCreatures can't attack you unless their controller pays {2} for each creature they control that's attacking you."
   },
-  "64": {
+  "69": {
     "name": "Skycloud Expanse",
     "cost": "",
     "type": "Land",
     "rules_text": "{1}, {T}: Add {W}{U}."
   },
-  "65": {
+  "70": {
     "name": "Ancient Craving",
     "cost": "3B",
     "type": "Sorcery",
     "rules_text": "You draw three cards and you lose 3 life."
   },
-  "66": {
+  "71": {
     "name": "Shacklegeist",
     "cost": "1U",
     "type": "Creature — Spirit",
     "rules_text": "Flying\nThis creature can block only creatures with flying.\nTap two untapped Spirits you control: Tap target creature you don't control."
   },
-  "67": {
+  "72": {
     "name": "Blasphemous Act",
     "cost": "8R",
     "type": "Sorcery",
     "rules_text": "This spell costs {1} less to cast for each creature on the battlefield.\nBlasphemous Act deals 13 damage to each creature."
   },
-  "68": {
+  "73": {
     "name": "Temple of Malice",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {B} or {R}."
   },
-  "69": {
+  "74": {
     "name": "Knight of the White Orchid",
     "cost": "WW",
     "type": "Creature — Human Knight",
     "rules_text": "First strike\nWhen this creature enters, if an opponent controls more lands than you, you may search your library for a Plains card, put it onto the battlefield, then shuffle."
   },
-  "70": {
+  "75": {
     "name": "Night's Whisper",
     "cost": "1B",
     "type": "Sorcery",
     "rules_text": "You draw two cards and lose 2 life."
   },
-  "71": {
+  "76": {
     "name": "Malakir Bloodwitch",
     "cost": "3BB",
     "type": "Creature — Vampire Shaman",
     "rules_text": "Flying, protection from white\nWhen this creature enters, each opponent loses life equal to the number of Vampires you control. You gain life equal to the life lost this way."
   },
-  "72": {
+  "77": {
     "name": "Stensia Masquerade",
     "cost": "2R",
     "type": "Enchantment",
     "rules_text": "Attacking creatures you control have first strike.\nWhenever a Vampire you control deals combat damage to a player, put a +1/+1 counter on it.\nMadness {2}{R}"
   },
-  "73": {
+  "78": {
     "name": "Temple of Enlightenment",
     "cost": "",
     "type": "Land",
     "rules_text": "This land enters tapped.\nWhen this land enters, scry 1.\n{T}: Add {W} or {U}."
   },
-  "74": {
+  "79": {
     "name": "Karmic Guide",
     "cost": "3WW",
     "type": "Creature — Angel Spirit",
     "rules_text": "Flying, protection from black\nEcho {3}{W}{W}\nWhen this creature enters, return target creature card from your graveyard to the battlefield."
   },
-  "75": {
+  "80": {
     "name": "Patron of the Vein",
     "cost": "4BB",
     "type": "Creature — Vampire Shaman",
     "rules_text": "Flying\nWhen this creature enters, destroy target creature an opponent controls.\nWhenever a creature an opponent controls dies, exile it and put a +1/+1 counter on each Vampire you control."
   },
-  "76": {
+  "81": {
     "name": "Anje's Ravager",
     "cost": "2R",
     "type": "Creature — Vampire Berserker",
     "rules_text": "This creature attacks each combat if able.\nWhenever this creature attacks, discard your hand, then draw three cards.\nMadness {1}{R}"
   },
-  "77": {
+  "82": {
     "name": "Marble Diamond",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "This artifact enters tapped.\n{T}: Add {W}."
   },
-  "78": {
+  "83": {
     "name": "Imperious Mindbreaker",
     "cost": "1UU",
     "type": "Creature — Human Wizard",
     "rules_text": "Soulbond\nAs long as Imperious Mindbreaker is paired with another creature, each of those creatures has \"Whenever this creature attacks, each opponent mills cards equal to its toughness.\""
   },
-  "79": {
+  "84": {
     "name": "Dark Impostor",
     "cost": "2B",
     "type": "Creature — Vampire Assassin",
     "rules_text": "{4}{B}{B}: Exile target creature and put a +1/+1 counter on this creature.\nThis creature has all activated abilities of all creature cards exiled with it."
   },
-  "80": {
+  "85": {
     "name": "Fire Diamond",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "This artifact enters tapped.\n{T}: Add {R}."
   },
-  "81": {
+  "86": {
     "name": "Olivia's Wrath",
     "cost": "4B",
     "type": "Sorcery",
     "rules_text": "Each non-Vampire creature gets -X/-X until end of turn, where X is the number of Vampires you control."
   },
-  "82": {
+  "87": {
     "name": "Angel of Flight Alabaster",
     "cost": "4W",
     "type": "Creature — Angel",
     "rules_text": "Flying\nAt the beginning of your upkeep, return target Spirit card from your graveyard to your hand."
   },
-  "83": {
+  "88": {
     "name": "Supreme Phantom",
     "cost": "1U",
     "type": "Creature — Spirit",
     "rules_text": "Flying\nOther Spirits you control get +1/+1."
   },
-  "84": {
+  "89": {
     "name": "Bygone Bishop",
     "cost": "2W",
     "type": "Creature — Spirit Cleric",
     "rules_text": "Flying\nWhenever you cast a creature spell with mana value 3 or less, investigate."
   },
-  "85": {
+  "90": {
+    "name": "Sudden Salvation",
+    "cost": "2WW",
+    "type": "Instant",
+    "rules_text": "Choose up to three target permanent cards in graveyards that were put there from the battlefield this turn. Return them to the battlefield tapped under their owners' control. You draw a card for each opponent who controls one or more of those permanents."
+  },
+  "91": {
     "name": "Bloodsworn Steward",
     "cost": "2RR",
     "type": "Creature — Vampire Knight",
     "rules_text": "Flying\nCommander creatures you control get +2/+2 and have haste."
   },
-  "86": {
+  "92": {
     "name": "Butcher of Malakir",
     "cost": "5BB",
     "type": "Creature — Vampire Warrior",
     "rules_text": "Flying\nWhenever this creature or another creature you control dies, each opponent sacrifices a creature of their choice."
   },
-  "87": {
+  "93": {
     "name": "Spectral Sailor",
     "cost": "U",
     "type": "Creature — Spirit Pirate",
     "rules_text": "Flash, Flying\n{3}{U}: Draw a card."
   },
-  "88": {
+  "94": {
     "name": "Spectral Arcanist",
     "cost": "3U",
     "type": "Creature — Spirit Wizard",
     "rules_text": "Flying\nWhen this creature enters, you may cast an instant or sorcery spell with mana value less than or equal to the number of Spirits you control from a graveyard without paying its mana cost. If that spell would be put into a graveyard, exile it instead."
   },
-  "89": {
+  "95": {
     "name": "Distant Melody",
     "cost": "3U",
     "type": "Sorcery",
     "rules_text": "Choose a creature type. Draw a card for each permanent you control of that type."
   },
-  "90": {
+  "96": {
     "name": "Mob Rule",
     "cost": "4RR",
     "type": "Sorcery",
     "rules_text": "Choose one —\n• Gain control of all creatures with power 4 or greater until end of turn. Untap those creatures. They gain haste until end of turn.\n• Gain control of all creatures with power 3 or less until end of turn. Untap those creatures. They gain haste until end of turn."
   },
-  "91": {
+  "97": {
     "name": "Umbris, Fear Manifest",
     "cost": "3UB",
     "type": "Legendary Creature — Nightmare Horror",
     "rules_text": "Umbris gets +1/+1 for each card your opponents own in exile.\nWhenever Umbris or another Nightmare or Horror you control enters, target opponent exiles cards from the top of their library until they exile a land card."
   },
-  "92": {
+  "98": {
     "name": "Sanctum Seeker",
     "cost": "2BB",
     "type": "Creature — Vampire Knight",
     "rules_text": "Whenever a Vampire you control attacks, each opponent loses 1 life and you gain 1 life."
   },
-  "93": {
+  "99": {
     "name": "Twilight Drover",
     "cost": "2W",
     "type": "Creature — Spirit",
     "rules_text": "Whenever a creature token leaves the battlefield, put a +1/+1 counter on this creature.\n{2}{W}, Remove a +1/+1 counter from this creature: Create two 1/1 white Spirit creature tokens with flying."
   },
-  "94": {
+  "100": {
     "name": "Swords to Plowshares",
     "cost": "W",
     "type": "Instant",
     "rules_text": "Exile target creature. Its controller gains life equal to its power."
   },
-  "95": {
+  "101": {
     "name": "Tainted Peak",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}.\n{T}: Add {B} or {R}. Activate only if you control a Swamp."
   },
-  "96": {
+  "102": {
     "name": "Mentor of the Meek",
     "cost": "2W",
     "type": "Creature — Human Soldier",
     "rules_text": "Whenever another creature you control with power 2 or less enters, you may pay {1}. If you do, draw a card."
   },
-  "97": {
+  "103": {
     "name": "Thundering Mightmare",
     "cost": "4G",
     "type": "Creature — Horse Spirit",
     "rules_text": "Soulbond\nAs long as Thundering Mightmare is paired with another creature, each of those creatures has \"Whenever an opponent casts a spell, put a +1/+1 counter on this creature.\""
   },
-  "98": {
+  "104": {
     "name": "Drogskol Captain",
     "cost": "1WU",
     "type": "Creature — Spirit Soldier",
     "rules_text": "Flying\nOther Spirit creatures you control get +1/+1 and have hexproof."
   },
-  "99": {
+  "105": {
     "name": "Remorseful Cleric",
     "cost": "1W",
     "type": "Creature — Spirit Cleric",
     "rules_text": "Flying\nSacrifice this creature: Exile target player's graveyard."
   },
-  "100": {
+  "106": {
     "name": "Indulgent Aristocrat",
     "cost": "B",
     "type": "Creature — Vampire Noble",
     "rules_text": "Lifelink\n{2}, Sacrifice a creature: Put a +1/+1 counter on each Vampire you control."
   },
-  "101": {
+  "107": {
     "name": "Custodi Soulbinders",
     "cost": "3W",
     "type": "Creature — Human Cleric",
     "rules_text": "This creature enters with X +1/+1 counters on it, where X is the number of other creatures on the battlefield.\n{2}{W}, Remove a +1/+1 counter from this creature: Create a 1/1 white Spirit creature token with flying."
   },
-  "102": {
+  "108": {
     "name": "Swiftfoot Boots",
     "cost": "2",
     "type": "Artifact — Equipment",
     "rules_text": "Equipped creature has hexproof and haste.\nEquip {1}"
   },
-  "103": {
+  "109": {
     "name": "Urge to Feed",
     "cost": "BB",
     "type": "Instant",
     "rules_text": "Target creature gets -3/-3 until end of turn. You may tap any number of untapped Vampire creatures you control. If you do, put a +1/+1 counter on each of those Vampires."
   },
-  "104": {
+  "110": {
     "name": "Azorius Locket",
     "cost": "3",
     "type": "Artifact",
     "rules_text": "{T}: Add {W} or {U}.\n{W/U}{W/U}{W/U}{W/U}, {T}, Sacrifice this artifact: Draw two cards."
   },
-  "105": {
+  "111": {
     "name": "Nebelgast Herald",
     "cost": "2U",
     "type": "Creature — Spirit",
     "rules_text": "Flash, Flying\nWhenever this creature or another Spirit you control enters, tap target creature an opponent controls."
   },
-  "106": {
+  "112": {
     "name": "Temple of the False God",
     "cost": "",
     "type": "Land",
     "rules_text": "{T}: Add {C}{C}. Activate only if you control five or more lands."
   },
-  "107": {
+  "113": {
     "name": "Mirage Phalanx",
     "cost": "4RR",
     "type": "Creature — Human Soldier",
     "rules_text": "Soulbond\nAs long as Mirage Phalanx is paired with another creature, each of those creatures has \"At the beginning of combat on your turn, create a token that's a copy of this creature, except it has haste and loses soulbond. Exile it at end of combat.\""
   },
-  "108": {
+  "114": {
     "name": "Spectral Shepherd",
     "cost": "2W",
     "type": "Creature — Spirit",
     "rules_text": "Flying\n{1}{U}: Return target Spirit you control to its owner's hand."
   },
-  "109": {
+  "115": {
     "name": "Cordial Vampire",
     "cost": "BB",
     "type": "Creature — Vampire",
     "rules_text": "Whenever this creature or another creature dies, put a +1/+1 counter on each Vampire you control."
   },
-  "110": {
+  "116": {
     "name": "Oyobi, Who Split the Heavens",
     "cost": "6W",
     "type": "Legendary Creature — Spirit",
     "rules_text": "Flying\nWhenever you cast a Spirit or Arcane spell, create a 3/3 white Spirit creature token with flying."
   },
-  "111": {
+  "117": {
     "name": "Arterial Alchemy",
     "cost": "2R",
     "type": "Enchantment",
     "rules_text": "When this enchantment enters, create a Blood token for each opponent you have.\nBlood tokens you control are Equipment in addition to their other types and have \"Equipped creature gets +2/+0\" and equip {2}."
   },
-  "112": {
+  "118": {
     "name": "Azorius Signet",
     "cost": "2",
     "type": "Artifact",
     "rules_text": "{1}, {T}: Add {W}{U}."
   },
-  "113": {
+  "119": {
     "name": "Markov Enforcer",
     "cost": "4RR",
     "type": "Creature — Vampire Soldier",
     "rules_text": "Whenever this creature or another Vampire you control enters, this creature fights up to one target creature an opponent controls.\nWhenever a creature dealt damage by this creature this turn dies, create a Blood token."
   },
-  "114": {
+  "120": {
     "name": "Haunted Library",
     "cost": "1W",
     "type": "Enchantment",
     "rules_text": "Whenever a creature an opponent controls dies, you may pay {1}. If you do, create a 1/1 white Spirit creature token with flying."
   },
-  "115": {
+  "121": {
     "name": "Ghostly Prison",
     "cost": "2W",
     "type": "Enchantment",
     "rules_text": "Creatures can't attack you unless their controller pays {2} for each creature they control that's attacking you."
   },
-  "116": {
+  "122": {
     "name": "Vampiric Dragon",
     "cost": "6BR",
     "type": "Creature — Vampire Dragon",
     "rules_text": "Flying\nWhenever a creature dealt damage by this creature this turn dies, put a +1/+1 counter on this creature.\n{1}{R}: This creature deals 1 damage to target creature."
   },
-  "117": {
+  "123": {
     "name": "Breath of the Sleepless",
     "cost": "3U",
     "type": "Enchantment",
     "rules_text": "You may cast Spirit spells as though they had flash.\nWhenever you cast a creature spell during an opponent's turn, tap up to one target creature."
   },
-  "118": {
+  "124": {
     "name": "Crush Contraband",
     "cost": "3W",
     "type": "Instant",
     "rules_text": "Choose one or both —\n• Exile target artifact.\n• Exile target enchantment."
   },
-  "119": {
+  "125": {
     "name": "Rattlechains",
     "cost": "1U",
     "type": "Creature — Spirit",
     "rules_text": "Flash, Flying\nWhen this creature enters, target Spirit gains hexproof until end of turn.\nYou may cast Spirit spells as though they had flash."
   },
-  "120": {
+  "126": {
     "name": "Bloodline Necromancer",
     "cost": "4B",
     "type": "Creature — Vampire Wizard",
     "rules_text": "Lifelink\nWhen this creature enters, you may return target Vampire or Wizard creature card from your graveyard to the battlefield."
   },
-  "121": {
+  "127": {
     "name": "Laurine, the Diversion",
     "cost": "2R",
     "type": "Legendary Creature — Human Rogue",
     "rules_text": "Partner with Kamber, the Plunderer\nFirst strike\n{2}, Sacrifice an artifact or creature: Goad target creature."
   },
-  "122": {
+  "128": {
     "name": "Bloodtracker",
     "cost": "3B",
     "type": "Creature — Vampire Wizard",
     "rules_text": "Flying\n{B}, Pay 2 life: Put a +1/+1 counter on this creature.\nWhen this creature leaves the battlefield, draw a card for each +1/+1 counter on it."
   },
-  "123": {
+  "129": {
     "name": "Ghostly Pilferer",
     "cost": "1U",
     "type": "Creature — Spirit Rogue",
     "rules_text": "Whenever this creature becomes untapped, you may pay {2}. If you do, draw a card.\nWhenever an opponent casts a spell from anywhere other than their hand, draw a card.\nDiscard a card: This creature can't be blocked this turn."
   },
-  "124": {
+  "130": {
     "name": "Vampire Nighthawk",
     "cost": "1BB",
     "type": "Creature — Vampire Shaman",
