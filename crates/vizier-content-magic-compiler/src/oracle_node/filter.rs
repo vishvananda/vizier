@@ -550,6 +550,7 @@ pub(super) fn lower_performed(
     let reads = Reads {
         computed: true,
         source: true,
+        names: true,
         ..Reads::default()
     };
     lower_reading(lowering, scope, reads, filter)
