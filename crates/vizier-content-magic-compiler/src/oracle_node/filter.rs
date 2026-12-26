@@ -955,8 +955,8 @@ pub fn lower_reading(
     finish(lowering, filter, predicate, inputs)
 }
 
-/// The filter of a target. Its candidates are present, so it can ask about
-/// their places in the current combat.
+/// The filter of a target or of a rule about present objects. It can ask
+/// about their places in the current combat.
 pub fn lower_target_reading(
     lowering: &mut Lowering,
     scope: &mut Scope,

@@ -348,3 +348,17 @@ fn a_cast_offers_the_cards_that_were_exiled_this_way() {
     let text = "Exile the top six cards of your library. You may cast up to two sorcery spells with mana value 3 or less from among them without paying their mana costs. Put the exiled cards not cast this way on the bottom of your library in a random order.";
     assert!(compiled("Sorcery", text).is_some());
 }
+
+/// A rule about damage and a static change apply to present objects, so they
+/// can ask which creatures block which (rule 509.1g).
+#[test]
+fn a_rule_about_present_objects_reads_the_sides_of_a_block() {
+    for text in [
+        "Prevent all combat damage that would be dealt to this creature by creatures blocking it.",
+        "Creatures blocking or blocked by this creature have lifelink.",
+    ] {
+        assert!(compiled("Creature — Beast", text).is_some(), "{text}");
+    }
+    let triggered = "Whenever a creature blocking this creature dies, draw a card.";
+    assert!(compiled("Creature — Beast", triggered).is_none());
+}
