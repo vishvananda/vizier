@@ -17,6 +17,27 @@ pub(crate) fn turn_history(expr: &Expr) -> Option<&EventSpec> {
     Some(event.as_ref())
 }
 
+/// The event of "it happened in this combat".
+pub(super) fn history_at_least_one_combat(condition: &Condition) -> Option<&EventSpec> {
+    let Condition::Compare {
+        left:
+            Expr::EventHistory {
+                event,
+                window: ir::HistoryWindow::ThisCombat,
+                measure: ir::HistoryMeasure::Occurrences,
+            },
+        test:
+            ir::NumberTest::Compare {
+                comparison: ir::Comparison::GreaterOrEqual,
+                value: Expr::Constant(1),
+            },
+    } = condition
+    else {
+        return None;
+    };
+    Some(event.as_ref())
+}
+
 pub(crate) fn history_at_least_one(condition: &Condition) -> Option<&EventSpec> {
     let Condition::Compare {
         left,

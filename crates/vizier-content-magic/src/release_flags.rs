@@ -5,7 +5,7 @@
 
 use vizier_rules::{
     ActionKind, CapturedRuleKind, HistoryEvent, ObjectPredicate, ObjectStateFact, Operation,
-    PlayWindow, PlayerFact, ProhibitedAct, QueryKind, RestrictionKind, SpellFrequency,
+    PairAct, PlayWindow, PlayerFact, ProhibitedAct, QueryKind, RestrictionKind, SpellFrequency,
     StandingSpan,
 };
 
@@ -93,6 +93,26 @@ fn asks_mana_sources(operation: &Operation) -> bool {
 
 /// Whether the program reads the creatures that convoked a spell: a test of
 /// each candidate, or the count of them.
+/// Whether an operation asks what a creature did in the present combat.
+fn asks_combat_acts(operation: &Operation) -> bool {
+    if let Operation::CountMoves { moves, .. } = operation {
+        return moves.event == HistoryEvent::CombatAttack;
+    }
+    matches!(operation, Operation::SelectMatching { predicate, .. }
+            | Operation::SelectEntering { predicate, .. }
+        if asks_combat(predicate))
+}
+
+fn asks_combat(predicate: &ObjectPredicate) -> bool {
+    matches!(
+        predicate,
+        ObjectPredicate::ActedWith {
+            act: PairAct::BlocksThisCombat | PairAct::AttacksThisCombat,
+            ..
+        }
+    ) || predicate.children().iter().any(asks_combat)
+}
+
 fn asks_convokers(operations: &[Operation]) -> bool {
     let tests = |operation: &Operation| {
         let Operation::SelectMatching { predicate, .. } = operation else {
@@ -177,7 +197,8 @@ const OBJECT_ACTS: u32 = 1 << 0;
 /// `PlayerAction` with a bit here has a tag above 29.
 const GAME_TOTALS: u32 = 1 << 30;
 
-/// In `player_actions`: an ability asks what happened to one object this turn.
+/// In `player_actions`: an ability asks what happened to one object this turn
+/// or in this combat.
 const OBJECT_HAPPENINGS: u32 = 1 << 31;
 
 const REPLACEABLE_DRAWS: u32 = 1 << 0;
@@ -453,7 +474,8 @@ impl ReleaseFlags {
                     ..
                 }
             )
-        }) {
+        }) || any_operation(operations, &asks_combat_acts)
+        {
             self.player_actions |= OBJECT_HAPPENINGS;
         }
         self.set(
@@ -527,6 +549,9 @@ impl ReleaseFlags {
             crate::cipher_program::is_epic_trigger(catalog, ability),
         );
         self.set(MOVES, targets_read_arrival(ability));
+        if a_target_or_trigger_tests(ability, asks_combat) {
+            self.player_actions |= OBJECT_HAPPENINGS;
+        }
         self.set(DEPARTURE_OBSERVERS, observes_departure(ability));
         self.set(TRIGGER_RULES, ability.trigger_rule.is_some());
         self.set(GUARDED_STATICS, guards_static(ability));

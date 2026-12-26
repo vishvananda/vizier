@@ -348,6 +348,7 @@ pub(super) fn observation(
             }
             player(*value, players)?;
         }
+        HistoryObservationKind::CombatEnded => {}
         HistoryObservationKind::Departed {
             old,
             snapshot: captured,

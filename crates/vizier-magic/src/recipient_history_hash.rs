@@ -193,6 +193,7 @@ fn observation(hash: &mut CanonicalHasher, value: &StreamHistoryObservation) {
             hash.u64(ending.0);
             hash.value(player);
         }
+        HistoryObservationKind::CombatEnded => hash.tag(22),
         HistoryObservationKind::Departed { old, snapshot } => {
             hash.tag(6);
             reference(hash, *old);

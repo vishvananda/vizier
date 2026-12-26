@@ -808,8 +808,12 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         ir::Expr::EventHistory {
             event,
             measure: ir::HistoryMeasure::Occurrences,
-            window: ir::HistoryWindow::ThisTurn,
-        } => turn_occurrences(lowering, scope, expr, event),
+            window: window @ (ir::HistoryWindow::ThisTurn | ir::HistoryWindow::ThisCombat),
+        } if matches!(window, ir::HistoryWindow::ThisTurn)
+            || super::filtered_history::combat_attacks::takes(event) =>
+        {
+            occurrences(lowering, scope, expr, event, window)
+        }
         ir::Expr::EventHistory {
             event,
             measure: measure @ (ir::HistoryMeasure::Property(..) | ir::HistoryMeasure::Distinct(_)),
@@ -2464,6 +2468,20 @@ fn count_distinct(
     })?;
     scope.emitter.require(Capability::StateQuery);
     Ok(query_int(scope, query, player))
+}
+
+/// A count of the events of this turn, or of the attacks of this combat.
+fn occurrences(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+    event: &ir::EventSpec,
+    window: &ir::HistoryWindow,
+) -> Lowered<Register> {
+    if matches!(window, ir::HistoryWindow::ThisCombat) {
+        return super::filtered_history::combat_attacks::count(lowering, scope, expr, event);
+    }
+    turn_occurrences(lowering, scope, expr, event)
 }
 
 fn turn_occurrences(

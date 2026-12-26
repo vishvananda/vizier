@@ -50,6 +50,7 @@ pub(super) fn check_record_bounds(records: &[wire::HistoryRecord]) -> Result<()>
                     | Kind::Discarded(_)
                     | Kind::NonlandPermanentLeft(_)
                     | Kind::SpellWarped(_)
+                    | Kind::CombatEnded(_)
                     | Kind::NonlandPermanentEnteredController(_),
                 )
                 | None => 1,
@@ -171,6 +172,7 @@ fn encode(value: &StreamHistoryObservation) -> wire::HistoryObservation {
                     player: player.0,
                 })
             }
+            HistoryObservationKind::CombatEnded => Kind::CombatEnded(true),
             HistoryObservationKind::Departed { old, snapshot } => {
                 Kind::Departed(wire::HistoryDeparture {
                     old: Some(encode_reference(*old)),
@@ -309,6 +311,10 @@ fn decode(value: wire::HistoryObservation) -> Result<StreamHistoryObservation> {
                 ending: HistoryTurnHandle(value.ending),
                 player: PlayerId(value.player),
             },
+            Kind::CombatEnded(true) => HistoryObservationKind::CombatEnded,
+            Kind::CombatEnded(false) => {
+                return Err(Error::InvalidField("observation.combat_ended"));
+            }
             Kind::Departed(value) => HistoryObservationKind::Departed {
                 old: decode_reference(required(value.old, "departed.old")?)?,
                 snapshot: decode_reference(required(value.snapshot, "departed.snapshot")?)?,

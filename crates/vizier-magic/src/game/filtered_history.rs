@@ -561,7 +561,7 @@ pub(super) fn count(
     let mut kindred = false;
     let mut facts = super::turn_history::this_turn(query);
     while let Some(kind) = facts.next() {
-        let HistoryFactKind::Moved { object, change } = kind else {
+        let Some((object, change)) = counted_record(moves.event, kind) else {
             continue;
         };
         if !selects(moves.event, looks_back, change) {
@@ -579,7 +579,7 @@ pub(super) fn count(
         // A permanent spell is also named by the permanent it became. The
         // successor test keeps the scan of later facts to that one spell.
         let named = spell.is_some_and(|spell| {
-            object.as_ref().is_some_and(|object| {
+            object.is_some_and(|object| {
                 let id = if let ObjectReference::Live(id) = object {
                     Some(*id)
                 } else {
@@ -592,7 +592,7 @@ pub(super) fn count(
             })
         });
         if let Some(predicate) = predicate {
-            let subject = subject(query, object.as_ref(), change, inputs, &facts);
+            let subject = subject(query, object, change, inputs, &facts);
             let recorded = Recorded { query, change };
             if !predicate_holds(&recorded, &subject, predicate, inputs, substitutions).ok()? {
                 if named {
@@ -726,6 +726,30 @@ pub(super) fn cast_earlier(
     Some(false)
 }
 
+/// The record that a count of `event` reads in this fact, with the object it
+/// is about: a move, or a declaration as an attacker in this combat.
+fn counted_record(
+    event: HistoryEvent,
+    kind: &HistoryFactKind,
+) -> Option<(Option<&ObjectReference>, &HistoryMove)> {
+    if event == HistoryEvent::CombatAttack {
+        let HistoryFactKind::Paired {
+            act: PairAct::AttacksThisCombat,
+            actor,
+            actor_face,
+            ..
+        } = kind
+        else {
+            return None;
+        };
+        return Some((Some(actor), actor_face.as_ref()));
+    }
+    let HistoryFactKind::Moved { object, change } = kind else {
+        return None;
+    };
+    Some((object.as_ref(), change.as_ref()))
+}
+
 /// Whether the query reads this fact.
 fn selects(event: HistoryEvent, looks_back: bool, change: &HistoryMove) -> bool {
     match event {
@@ -747,6 +771,8 @@ fn selects(event: HistoryEvent, looks_back: bool, change: &HistoryMove) -> bool 
                 && change.to == Some(HistoryZone::Battlefield)
         }
         HistoryEvent::Attack => change.attacked,
+        // The record of a declaration in this combat is read by itself.
+        HistoryEvent::CombatAttack => true,
         HistoryEvent::Sacrifice => change.sacrificed,
         HistoryEvent::DamageTaken => false,
         HistoryEvent::DamageDealt {
@@ -828,7 +854,14 @@ fn subject<'a>(
     inputs: &[PredicateInput<'_>],
     later: &(impl Iterator<Item = &'a HistoryFactKind> + Clone),
 ) -> ObjectReference {
-    let id = |reference: &ObjectReference| query.reference_object(reference).map(|row| row.id);
+    // An input can name an object that has left, by the identity it had then
+    // (rule 608.2h).
+    let id = |reference: &ObjectReference| {
+        if let ObjectReference::Live(id) = reference {
+            return Some(*id);
+        }
+        query.reference_object(reference).map(|row| row.id)
+    };
     let recorded = object.and_then(id);
     let cast = change.to == Some(HistoryZone::Stack);
     let became = |object| resolved_permanent(query, object, later.clone());

@@ -73,6 +73,9 @@ pub enum HistoryEvent {
     /// A permanent's first declaration as an attacker this turn. A permanent
     /// put onto the battlefield attacking never attacked (rule 508.4).
     Attack,
+    /// A declaration as an attacker in the present combat (rule 508.1). The
+    /// record goes as the combat ends.
+    CombatAttack,
     /// Damage dealt to an object, by any source (rule 120.3). The record
     /// keeps the recipient's identity, so the predicate names one object.
     DamageTaken,
@@ -228,6 +231,7 @@ impl HistoryMoveQuery {
         match self.event {
             HistoryEvent::Creation
             | HistoryEvent::Attack
+            | HistoryEvent::CombatAttack
             | HistoryEvent::DamageTaken
             | HistoryEvent::DamageDealt { .. }
             | HistoryEvent::Sacrifice => true,
@@ -276,6 +280,7 @@ impl HistoryMoveQuery {
             HistoryEvent::Move { from, to, except } => (1, zone(from), zone(to), zone(except)),
             HistoryEvent::Creation => (2, 0, 0, 0),
             HistoryEvent::Attack => (3, 0, 0, 0),
+            HistoryEvent::CombatAttack => (7, 0, 0, 0),
             HistoryEvent::DamageTaken => (4, 0, 0, 0),
             HistoryEvent::Sacrifice => (5, 0, 0, 0),
             HistoryEvent::DamageDealt { combat, source, to } => {
@@ -351,6 +356,7 @@ impl HistoryMoveQuery {
             3 => HistoryEvent::Attack,
             4 => HistoryEvent::DamageTaken,
             5 => HistoryEvent::Sacrifice,
+            7 => HistoryEvent::CombatAttack,
             6 => HistoryEvent::DamageDealt {
                 combat: match from {
                     0 => None,

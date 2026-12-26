@@ -85,6 +85,8 @@ pub enum HistoryObservationKind<R = ObjectReference, T = TurnId> {
     AbilityCostTapped { permanent: Option<R>, source: R },
     /// A new turn began; `HistoryObservation::turn` names that new turn.
     TurnBegan { ending: T, player: PlayerId },
+    /// A combat ended (rule 511.3). The facts of that combat go.
+    CombatEnded,
     /// This exact incarnation left its zone. A permitted snapshot can retain
     /// references under the shared policy; the successor gets no old facts.
     Departed { old: R, snapshot: R },
@@ -123,6 +125,7 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
             .iter()
             .any(|observation| match &observation.kind {
                 HistoryObservationKind::TurnBegan { .. }
+                | HistoryObservationKind::CombatEnded
                 | HistoryObservationKind::Departed { .. } => true,
                 // A new total of the game replaces the one before it.
                 HistoryObservationKind::Tallied { tally, .. } => tally.is_game_total(),
@@ -305,6 +308,7 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                     }
                 }
                 HistoryObservationKind::TurnBegan { .. }
+                | HistoryObservationKind::CombatEnded
                 | HistoryObservationKind::Departed { .. } => unreachable!("filtered above"),
             };
             push_fact(&mut added, observation.fact(kind));
@@ -552,6 +556,10 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
                 });
                 return Ok(());
             }
+            HistoryObservationKind::CombatEnded => {
+                self.forget_combat(&observation.flow);
+                return Ok(());
+            }
             HistoryObservationKind::Departed { old, snapshot } => {
                 if old == snapshot {
                     return Err(HistoryObservationError::UnchangedIncarnation);
@@ -562,6 +570,26 @@ impl<R: Clone + Eq, T: Clone + Eq, F: Clone + Eq> RulesHistory<R, T, F> {
         };
         self.record(observation.fact(kind));
         Ok(())
+    }
+}
+
+impl<R: Clone, T: Clone, F: Clone + Eq> RulesHistory<R, T, F> {
+    /// Drops what happened in the combat of `flow` that ended. One pass over
+    /// the facts, and no copy when no fact of a combat is there.
+    fn forget_combat(&mut self, flow: &F) {
+        let of_combat = |fact: &HistoryFact<R, T, F>| {
+            fact.flow == *flow
+                && matches!(
+                    fact.kind,
+                    HistoryFactKind::Paired {
+                        act: PairAct::BlocksThisCombat | PairAct::AttacksThisCombat,
+                        ..
+                    }
+                )
+        };
+        if self.facts.iter().any(of_combat) {
+            Arc::make_mut(&mut self.facts).retain(|fact| !of_combat(fact));
+        }
     }
 }
 
@@ -707,6 +735,7 @@ impl<R, T, F> HistoryObservation<R, T, F> {
                     player: *player,
                 }
             }
+            HistoryObservationKind::CombatEnded => HistoryObservationKind::CombatEnded,
             HistoryObservationKind::Departed { old, snapshot } => {
                 HistoryObservationKind::Departed {
                     old: reference(old)?,

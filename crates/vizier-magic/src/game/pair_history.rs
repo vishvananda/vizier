@@ -16,8 +16,9 @@ use super::turn_history::GameObservations;
 use super::{EngineFault, filtered_history};
 use crate::CardPack;
 use crate::state::{
-    CharacteristicRules, DesignationState, HistoryObservation, HistoryObservationKind, MagicState,
-    ObjectReference, RulesSource, StackAbilityState, TypedValue,
+    AttackOrigin, CharacteristicRules, CombatStage, CombatState, DesignationState,
+    HistoryObservation, HistoryObservationKind, MagicEventKind, MagicState, ObjectReference,
+    RulesSource, StackAbilityState, TypedValue,
 };
 
 /// The query of the current rules flow of `game`, if the pack records acts.
@@ -84,6 +85,10 @@ pub(super) fn blocks(
             (&marker.source, &marker.value)
         {
             push(query, game, PairAct::Blocks, (blocker, attacker), facts)?;
+            if pack.watches_object_happenings() {
+                let act = PairAct::BlocksThisCombat;
+                push(query, game, act, (blocker, attacker), facts)?;
+            }
         }
     }
     Ok(())
@@ -129,4 +134,52 @@ pub(super) fn damaged(
         return Ok(());
     };
     push(query, game, PairAct::Damages, (source, recipient), facts)
+}
+
+const fn declares(before: &CombatState, after: &CombatState) -> bool {
+    !matches!(before.stage, CombatStage::AttackersDeclared)
+        && matches!(after.stage, CombatStage::AttackersDeclared)
+}
+
+/// Whether this change of the combat is an attack declaration.
+pub(super) fn declares_attacks(
+    before: &Option<Box<CombatState>>,
+    after: &Option<Box<CombatState>>,
+) -> bool {
+    matches!((before, after), (Some(before), Some(after)) if declares(before, after))
+}
+
+/// Each creature that this attack declaration names attacks in this combat
+/// (rule 508.1), also one that attacked in an earlier combat of the turn.
+pub(super) fn declared(
+    state: &MagicState,
+    pack: &CardPack,
+    rules: &CharacteristicRules,
+    event: &MagicEventKind,
+    facts: &mut GameObservations,
+) -> Result<(), EngineFault> {
+    let MagicEventKind::CombatChanged {
+        game,
+        before: Some(before),
+        after: Some(after),
+        ..
+    } = event
+    else {
+        return Ok(());
+    };
+    if !pack.watches_object_happenings() || !declares(before, after) {
+        return Ok(());
+    }
+    let Some(query) = query(state, pack, rules, *game)? else {
+        return Ok(());
+    };
+    for assignment in &after.attackers {
+        if assignment.origin != AttackOrigin::Declared {
+            continue;
+        }
+        let attacker = ObjectReference::Live(assignment.attacker);
+        let act = PairAct::AttacksThisCombat;
+        push(query, *game, act, (&attacker, &attacker), facts)?;
+    }
+    Ok(())
 }

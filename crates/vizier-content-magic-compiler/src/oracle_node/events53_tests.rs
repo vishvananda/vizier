@@ -574,3 +574,39 @@ fn a_watcher_of_deaths_can_follow_damage_of_its_own_resolution() {
     );
     assert!(!destroyed.is_empty());
 }
+
+#[test]
+fn a_block_and_an_attack_of_this_combat_are_read() {
+    for (type_line, text) in [
+        (
+            "Instant",
+            "Destroy target blocking creature. Creatures that were blocked by that creature this \
+             combat gain trample until end of turn.",
+        ),
+        (
+            "Creature — Wall",
+            "When this creature dies during combat, it deals 6 damage to each creature it blocked \
+             this combat.",
+        ),
+        (
+            "Creature — Fish Pirate",
+            "Whenever you attack, if a Pirate and a Vehicle attacked this combat, draw three \
+             cards, then discard two cards.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+    // Whom a creature attacked in this combat has no record.
+    let attacked_you = refusals(
+        "Creature — Angel Soldier",
+        "Flying\nWhenever you attack with two or more creatures, draw a card.\nWhenever another \
+         player attacks with two or more creatures, they draw a card if none of those creatures \
+         attacked you.",
+    );
+    assert!(
+        attacked_you
+            .iter()
+            .any(|refusal| refusal.contains("history of a combat or of the game")),
+        "{attacked_you:?}"
+    );
+}

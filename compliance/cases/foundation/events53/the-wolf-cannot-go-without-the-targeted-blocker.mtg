@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.events53.the_wolf_cannot_go_without_the_targeted_blocker";
+case = "The creature that Tolsimir names must block the Wolf";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["509.1c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al3 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al4 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al5 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al6 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl3 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl4 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl5 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl6 { owner = B; } }
+  card oracle "0e9c7380-7584-43e6-8c31-5d1bb1685fe0" as $tolsimir { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa5e6894-8c97-46f8-a0fd-07c6db51e9a7" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$tolsimir, $wolf] at B hold;
+  A choose for $tolsimir choice 0 = [$wall];
+  A pass priority;
+  B pass priority;
+  B block [$bears -> $wolf];
+}

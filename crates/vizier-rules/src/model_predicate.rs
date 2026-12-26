@@ -400,6 +400,11 @@ pub enum PairAct {
     Saddles,
     /// A permanent deals damage to another object (rule 120.3).
     Damages,
+    /// A creature blocks an attacking creature in the present combat.
+    BlocksThisCombat,
+    /// A creature is declared as an attacker in the present combat (rule
+    /// 508.1). It acts on itself.
+    AttacksThisCombat,
 }
 
 impl PairAct {
@@ -410,6 +415,8 @@ impl PairAct {
             Self::Crews => 2,
             Self::Saddles => 3,
             Self::Damages => 4,
+            Self::BlocksThisCombat => 5,
+            Self::AttacksThisCombat => 6,
         }
     }
 
@@ -420,6 +427,8 @@ impl PairAct {
             2 => Some(Self::Crews),
             3 => Some(Self::Saddles),
             4 => Some(Self::Damages),
+            5 => Some(Self::BlocksThisCombat),
+            6 => Some(Self::AttacksThisCombat),
             _ => None,
         }
     }

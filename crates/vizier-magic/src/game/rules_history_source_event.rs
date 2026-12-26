@@ -54,6 +54,9 @@ pub(super) fn records_history(event: &MagicEventKind) -> bool {
         | MagicEventKind::ObjectCreated { .. }
         | MagicEventKind::ZoneChanged(_) => true,
         MagicEventKind::TurnChanged { before, after, .. } => before.turn != after.turn,
+        MagicEventKind::CombatChanged { before, after, .. } => {
+            after.is_none() || super::pair_history::declares_attacks(before, after)
+        }
         MagicEventKind::LifeChanged { before, after, .. } => after != before,
         MagicEventKind::PermanentChanged { before, after, .. } => {
             super::filtered_history::declares_attacker(before, after)
@@ -139,7 +142,6 @@ pub(super) fn records_history(event: &MagicEventKind) -> bool {
         | MagicEventKind::RelationCreated(_)
         | MagicEventKind::RelationRemoved { .. }
         | MagicEventKind::PriorityChanged { .. }
-        | MagicEventKind::CombatChanged { .. }
         | MagicEventKind::PendingTriggersChanged { .. }
         | MagicEventKind::StackResolvingChanged { .. }
         | MagicEventKind::FlowStatusChanged { .. }

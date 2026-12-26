@@ -2072,6 +2072,9 @@ fn candidate_record(condition: &ir::Condition) -> Result<Record<'_>, &'static st
     if super::turn_history::has_dealt_damage(condition) {
         return Ok(Record::Fact(ObjectStateFact::HasDealtDamage));
     }
+    if let Some(event) = super::turn_history::history_at_least_one_combat(condition) {
+        return history::combat_record(event);
+    }
     let Some(event) = super::turn_history::history_at_least_one(condition) else {
         return Err("candidate condition other than an event of this turn");
     };

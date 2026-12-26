@@ -6,7 +6,7 @@
 //! Work: constant.
 
 use oracle_ir_grammar::model::ir;
-use vizier_rules::{ObjectPredicate, ObjectStateFact};
+use vizier_rules::{ObjectPredicate, ObjectStateFact, PairAct, PairRole};
 
 use super::{Input, Inputs};
 use crate::oracle_node::bindings::Scope;
@@ -74,9 +74,9 @@ pub(super) fn history(
         && let ir::ObjectHistory::Blocked | ir::ObjectHistory::WasBlocked = event
     {
         let role = if matches!(event, ir::ObjectHistory::Blocked) {
-            vizier_rules::PairRole::Actor
+            PairRole::Actor
         } else {
-            vizier_rules::PairRole::Object
+            PairRole::Object
         };
         return Ok(blocked(role));
     }
@@ -153,12 +153,44 @@ fn fact(arrivals: bool, event: &ir::ObjectHistory) -> Result<ObjectStateFact, &'
 }
 
 /// The candidate took this side of a block this turn.
-pub(super) fn blocked(role: vizier_rules::PairRole) -> ObjectPredicate {
+pub(super) fn blocked(role: PairRole) -> ObjectPredicate {
     ObjectPredicate::ActedWith {
-        act: vizier_rules::PairAct::Blocks,
+        act: PairAct::Blocks,
         role,
         partner: Box::new(super::attacks::any_creature()),
     }
+}
+
+/// "Attacked this combat", "was blocked by it this combat": the record of the
+/// present combat that states this of the candidate.
+pub(super) fn combat_record(event: &ir::EventSpec) -> Result<super::Record<'_>, &'static str> {
+    use ir::{EventSpec as E, ObjectEvent as O, ObjectFilter as F, ObjectRef as R};
+    let gap = "history of a combat or of the game";
+    if matches!(
+        event,
+        E::Object {
+            event: O::Attacks,
+            objects: F::SameObject(R::Candidate),
+        }
+    ) {
+        let act = PairAct::AttacksThisCombat;
+        return Ok(super::acted(act, PairRole::Actor, None));
+    }
+    let E::Pair {
+        event: pair @ (ir::PairEvent::Blocks | ir::PairEvent::BecomesBlockedBy),
+        objects,
+        others,
+    } = event
+    else {
+        return Err(gap);
+    };
+    let super::Record::Acted(mut acts) = super::pair_record(*pair, objects, others)? else {
+        return Err(gap);
+    };
+    for act in &mut acts {
+        act.kind = PairAct::BlocksThisCombat;
+    }
+    Ok(super::Record::Acted(acts))
 }
 
 /// "If it was blocked this turn": a test of one object. The reading states
@@ -181,5 +213,5 @@ pub(in crate::oracle_node) fn became_blocked(filter: &ir::ObjectFilter) -> Optio
         objects,
         ir::ObjectFilter::SameObject(ir::ObjectRef::Candidate)
     )
-    .then(|| blocked(vizier_rules::PairRole::Object))
+    .then(|| blocked(PairRole::Object))
 }

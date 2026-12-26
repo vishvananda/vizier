@@ -177,6 +177,22 @@ fn observe_into(
         }
         return Ok(facts);
     }
+    if let MagicEventKind::CombatChanged {
+        game,
+        flow,
+        after: None,
+        ..
+    } = event
+    {
+        if pack.watches_object_happenings()
+            && let Some(context) = state.active_or_enclosing_flow(*game)
+        {
+            let turn = context.flow().turn.turn;
+            let ended = observation(*flow, turn, HistoryObservationKind::CombatEnded);
+            facts.push(*game, ended);
+        }
+        return Ok(facts);
+    }
     match event {
         MagicEventKind::LifeChanged {
             game,
@@ -248,6 +264,7 @@ fn observe_into(
         }
         _ => {}
     }
+    super::pair_history::declared(state, pack, rules, event, &mut facts)?;
     if pack.tracks_player_acts() {
         super::player_facts::looks(state, event, &mut facts);
         super::player_facts::turn_parts(state, event, &mut facts);

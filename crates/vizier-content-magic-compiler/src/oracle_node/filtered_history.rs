@@ -91,6 +91,9 @@ pub(super) fn count(
     emit(lowering, scope, &refused, counted, reduction, None)
 }
 
+#[path = "filtered_history/combat_attacks.rs"]
+pub(super) mod combat_attacks;
+
 /// The place of the spell in `spell` among this turn's casts of `spells` by
 /// `by`, counted from one (rule 601.2i). Zero is a spell that is not one of
 /// them. The order of the casts is a fact of the record, so a later cast does
@@ -693,7 +696,7 @@ const fn zones(event: HistoryEvent) -> (Option<HistoryZone>, Option<HistoryZone>
         HistoryEvent::DamageTaken | HistoryEvent::DamageDealt { .. } => (None, None),
         // A replaced sacrifice can arrive elsewhere than a graveyard.
         HistoryEvent::Sacrifice => (Some(HistoryZone::Battlefield), None),
-        HistoryEvent::Attack => (
+        HistoryEvent::Attack | HistoryEvent::CombatAttack => (
             Some(HistoryZone::Battlefield),
             Some(HistoryZone::Battlefield),
         ),
