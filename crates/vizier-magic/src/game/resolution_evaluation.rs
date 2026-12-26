@@ -1762,6 +1762,18 @@ fn stage_public_action(
     {
         return explore::step(view, object, evaluation, cause, explorer).map(Some);
     }
+    if let [
+        super::evaluator::ProgramEffect::CoreAction(super::evaluator::CoreActionEffect::Connive {
+            creature: crate::state::TargetRef::Object(creature),
+            player,
+            count: 1..,
+        }),
+    ] = effects
+    {
+        let connive = vizier_content_magic::ReplacedAction::Connive;
+        let subject = (*creature, *player);
+        return crate::game::action_replacement::step(view, object, cause, connive, subject);
+    }
     Ok(None)
 }
 
