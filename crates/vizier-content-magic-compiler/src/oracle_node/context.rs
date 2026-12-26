@@ -308,6 +308,9 @@ pub struct Lowering<'a> {
     pub(super) affected_is_source: bool,
     /// The current spell reads the answer that it keeps as it was cast.
     pub(super) held_condition: bool,
+    /// The body of the trigger that lowers reads the dealer of its damage, so
+    /// its watch keeps it.
+    pub(super) keeps_dealer: bool,
     /// An instruction of an enclosing list follows the current one.
     pub(super) follows: bool,
     /// The current instruction is followed only by instructions that cannot

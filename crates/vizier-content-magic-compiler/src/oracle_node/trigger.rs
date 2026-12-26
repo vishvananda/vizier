@@ -1510,7 +1510,7 @@ fn source_from_controller_graveyard(
         && own_source(objects)
 }
 
-fn is_source(objects: &ir::ObjectFilter) -> bool {
+pub(super) fn is_source(objects: &ir::ObjectFilter) -> bool {
     matches!(named_object(objects), Some(ir::ObjectRef::Source))
 }
 
