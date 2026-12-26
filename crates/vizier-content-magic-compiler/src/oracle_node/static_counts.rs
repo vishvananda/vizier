@@ -22,6 +22,8 @@ pub(super) struct Pump {
 enum PumpMeasure {
     Count(Measure),
     Counters(crate::CounterKind, crate::ability_spec::CounterCountSource),
+    /// The counters of each affected object itself (rule 613.4c).
+    OwnCounters(crate::CounterKind),
     HalfBasicLands(crate::BasicLandType),
 }
 
@@ -92,6 +94,18 @@ fn measure(expr: &ir::Expr) -> Option<PumpMeasure> {
         return Some(PumpMeasure::Count(Measure::Subject(
             CharacteristicCount::OwnManaSymbols(color),
         )));
+    }
+    if let ir::Expr::CountCounters {
+        recipients,
+        kind: Some(kind),
+        information: ir::Information::CurrentOrLastKnown,
+    } = expr
+        && matches!(
+            recipients.as_ref(),
+            ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Affected))
+        )
+    {
+        return super::super::vocabulary::resolved_counter(kind).map(PumpMeasure::OwnCounters);
     }
     if let Some((counter, source)) = super::super::values::static_counter_measure(expr) {
         return Some(PumpMeasure::Counters(counter, source));
@@ -383,6 +397,7 @@ pub(super) fn combine(
                             | CharacteristicCount::OtherControlledCreaturesSharingName
                             | CharacteristicCount::AttachedEquipment,
                     )) | PumpMeasure::Counters(_, crate::ability_spec::CounterCountSource::Source)
+                        | PumpMeasure::OwnCounters(_)
                 ))
                 && selected.permanent_types == [PermanentType::Creature] =>
         {
@@ -431,6 +446,7 @@ pub(super) fn combine(
             Measure::Source(_) | Measure::Subject(_) | Measure::OtherControlledSubtype(_),
         )
         | PumpMeasure::Counters(..)
+        | PumpMeasure::OwnCounters(_)
         | PumpMeasure::HalfBasicLands(_) => {}
     }
     let program = match &pump.measure {
@@ -441,6 +457,13 @@ pub(super) fn combine(
                 pump.toughness,
                 *counter,
                 *source,
+            )
+        }
+        PumpMeasure::OwnCounters(counter) => {
+            crate::compiler_static::static_power_toughness_by_own_counter_program(
+                pump.power,
+                pump.toughness,
+                *counter,
             )
         }
         PumpMeasure::HalfBasicLands(land) =>

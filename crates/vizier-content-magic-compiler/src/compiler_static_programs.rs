@@ -62,6 +62,33 @@ pub(crate) fn static_power_toughness_by_counter_program(
     counter: crate::CounterKind,
     count_source: crate::ability_spec::CounterCountSource,
 ) -> Program {
+    let kind = match count_source {
+        crate::ability_spec::CounterCountSource::Source => {
+            ContributionKind::ModifyPowerToughnessBySourceCounters
+        }
+        crate::ability_spec::CounterCountSource::Opponents => {
+            ContributionKind::ModifyPowerToughnessByOpponentCounters
+        }
+    };
+    counter_scaled_program(power, toughness, counter, kind)
+}
+
+/// The same modifier scaled by each affected object's own counters.
+pub(crate) fn static_power_toughness_by_own_counter_program(
+    power: i64,
+    toughness: i64,
+    counter: crate::CounterKind,
+) -> Program {
+    let kind = ContributionKind::ModifyPowerToughnessByOwnCounters;
+    counter_scaled_program(power, toughness, counter, kind)
+}
+
+fn counter_scaled_program(
+    power: i64,
+    toughness: i64,
+    counter: crate::CounterKind,
+    kind: ContributionKind,
+) -> Program {
     let counter_register = Register::new(0, ValueType::Int);
     let power_register = Register::new(1, ValueType::Int);
     let toughness_register = Register::new(2, ValueType::Int);
@@ -86,14 +113,7 @@ pub(crate) fn static_power_toughness_by_counter_program(
                 value: toughness,
             },
             Operation::EmitContribution {
-                kind: match count_source {
-                    crate::ability_spec::CounterCountSource::Source => {
-                        ContributionKind::ModifyPowerToughnessBySourceCounters
-                    }
-                    crate::ability_spec::CounterCountSource::Opponents => {
-                        ContributionKind::ModifyPowerToughnessByOpponentCounters
-                    }
-                },
+                kind,
                 inputs: vec![counter_register, power_register, toughness_register],
             },
             Operation::Return,

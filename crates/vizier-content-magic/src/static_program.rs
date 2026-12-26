@@ -877,6 +877,13 @@ fn decode_source_counter_power_toughness_program(
                 toughness: *toughness,
             }
         }
+        ContributionKind::ModifyPowerToughnessByOwnCounters => {
+            StaticOperation::ModifyPowerToughnessByOwnCounters {
+                counter,
+                power: *power,
+                toughness: *toughness,
+            }
+        }
         ContributionKind::ModifyPowerToughnessByOpponentCounters => {
             StaticOperation::ModifyPowerToughnessByOpponentCounters {
                 counter,

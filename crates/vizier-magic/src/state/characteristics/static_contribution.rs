@@ -1008,7 +1008,7 @@ fn apply_source_counter_power_toughness(
             counter,
             power,
             toughness,
-        } => apply_source_counter_modifier(state, current, source, *counter, *power, *toughness),
+        } => apply_object_counter_modifier(state, current, source, *counter, *power, *toughness),
         _ => unreachable!("only source-counter modifiers call this helper"),
     }
 }
@@ -1089,17 +1089,19 @@ fn apply_power_toughness_modifier(
     Ok(true)
 }
 
-fn apply_source_counter_modifier(
+/// Scale the modifier by the counters of one object: the source of the
+/// ability, or the affected object itself.
+pub(super) fn apply_object_counter_modifier(
     state: &MagicState,
     current: &mut CurrentCharacteristics,
-    source: ObjectId,
+    holder: ObjectId,
     counter: vizier_content_magic::CounterKind,
     power: i64,
     toughness: i64,
 ) -> Result<bool, CharacteristicError> {
     let count = state
         .objects()
-        .get(source)
+        .get(holder)
         .ok_or(CharacteristicError::UnknownObject)?
         .counters
         .get(&crate::game::source_counter::kind_id(counter))

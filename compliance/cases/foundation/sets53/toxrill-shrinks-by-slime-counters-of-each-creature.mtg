@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.sets53.toxrill_shrinks_by_slime_counters_of_each_creature";
+case = "Toxrill gives each creature you do not control -1/-1 for each slime counter on it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["613.4c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "c71b2325-bde6-4364-a93b-8477ffeb25d8" as $toxrill { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = battlefield; controlled_since = before_current_turn; counters = {"slime": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; zone = battlefield; controlled_since = before_current_turn; counters = {"slime": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; zone = battlefield; controlled_since = before_current_turn; counters = {"slime": 2, "+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $none { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third { owner = C; zone = battlefield; controlled_since = before_current_turn; counters = {"slime": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $am; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bm; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cf; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $cm; }
+}
+
+actions {
+  A pass priority;
+}

@@ -798,3 +798,15 @@ fn the_x_of_a_monstrosity_is_the_amount_of_the_event() {
         "{X}{X}{G}: Monstrosity X. (If this creature isn't monstrous, put X +1/+1 counters on it and it becomes monstrous.)\nWhen this creature becomes monstrous, create X X/X green Hydra creature tokens.",
     );
 }
+
+#[test]
+fn a_static_modifier_reads_the_counters_of_each_affected_creature() {
+    accepts(
+        "Creature — Beast",
+        "Each creature you control gets +1/+1 for each +1/+1 counter on it.",
+    );
+    accepts(
+        "Creature — Beast",
+        "Creatures you don't control get -1/-1 for each slime counter on them.",
+    );
+}

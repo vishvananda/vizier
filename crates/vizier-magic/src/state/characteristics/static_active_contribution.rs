@@ -189,6 +189,16 @@ fn apply_active_contribution(
                 &contribution.operation,
             );
         }
+        // Only the object's own counters are read.
+        StaticOperation::ModifyPowerToughnessByOwnCounters {
+            counter,
+            power,
+            toughness,
+        } if phase == Phase::Modifier => {
+            return apply_object_counter_modifier(
+                state, current, object, *counter, *power, *toughness,
+            );
+        }
         StaticOperation::ModifyPowerToughnessByOpponentCounters {
             counter,
             power,
