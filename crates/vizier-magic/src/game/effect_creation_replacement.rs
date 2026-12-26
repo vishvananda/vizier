@@ -5,6 +5,10 @@ pub(super) struct ReplacementEffectRequest<'a> {
     pub definition: vizier_content_magic::AbilityDefId,
     pub duration: &'a vizier_rules::DurationKind,
     pub captures: &'a [ProgramCapture],
+    /// The player whose draw is replaced, when it is not the controller.
+    pub drawer: Option<PlayerId>,
+    /// The announced target that the event body names.
+    pub target: Option<&'a TargetRef>,
 }
 
 fn replacement_effect_event<'a>(
@@ -28,15 +32,24 @@ fn replacement_effect_event<'a>(
         return Err(EngineFault::InvalidResolutionEffect);
     };
     // A next draw of an ability with an event body runs that body.
-    if owner.programs.event_body.is_some()
-        && vizier_content_magic::is_outside_game_card_draw_replacement(program)
+    let runs_body = owner.programs.event_body.is_some();
+    if !runs_body && (request.drawer.is_some() || request.target.is_some()) {
+        return Err(EngineFault::InvalidResolutionEffect);
+    }
+    // A drawer or a target belongs only to a replacement that runs a body.
+    if runs_body
+        && (request.drawer.is_some()
+            || request.target.is_some()
+            || vizier_content_magic::is_outside_game_card_draw_replacement(program))
     {
         return Ok(MagicEventKind::EffectCreated(Box::new(EffectState {
             id: effect_id,
             game: engine.address().game,
             flow: Some(engine.active_flow_id()),
             source: RulesSource::Object(source.clone()),
-            controller: Some(controller),
+            // The record watches the draws of this player, who also
+            // performs the body.
+            controller: Some(request.drawer.unwrap_or(controller)),
             created_at: engine.next_timestamp(),
             duration: effect_duration(engine, duration.clone(), source, controller),
             program: program_id,
@@ -46,7 +59,9 @@ fn replacement_effect_event<'a>(
                 priority: NEXT_DRAW_BODY_CLASS,
                 remaining: Some(CheckedI64::new(1)),
             }),
-            captured: vec![TypedValue::AbilityDefinition(definition)],
+            captured: std::iter::once(TypedValue::AbilityDefinition(definition))
+                .chain(request.target.map(target_record).transpose()?)
+                .collect(),
         })));
     }
     match vizier_content_magic::decode_created_replacement(program)
@@ -244,6 +259,15 @@ pub(super) fn push_replacement_effect<'a>(
     Ok(())
 }
 
+/// The kept value of the target that an event body names.
+fn target_record(target: &TargetRef) -> Result<TypedValue, EngineFault> {
+    Ok(match target {
+        TargetRef::Player(player) => TypedValue::Player(*player),
+        TargetRef::Object(object) => TypedValue::Object(ObjectReference::Live(*object)),
+        TargetRef::Team(_) => return Err(EngineFault::UnsupportedTeamTarget),
+    })
+}
+
 pub(super) fn push_replacement_effect_for_ability<'a>(
     engine: impl Into<RulesQuery<'a>>,
     effect_ids: &mut std::vec::IntoIter<EffectId>,
@@ -251,6 +275,7 @@ pub(super) fn push_replacement_effect_for_ability<'a>(
     definition: vizier_content_magic::AbilityDefId,
     duration: &vizier_rules::DurationKind,
     captures: &[ProgramCapture],
+    (drawer, target): (Option<PlayerId>, Option<&TargetRef>),
     mutations: &mut Vec<MagicEventKind>,
 ) -> Result<(), EngineFault> {
     if definition != ability.definition {
@@ -266,6 +291,8 @@ pub(super) fn push_replacement_effect_for_ability<'a>(
             definition,
             duration,
             captures,
+            drawer,
+            target,
         },
         mutations,
     )

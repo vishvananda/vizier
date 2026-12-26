@@ -1725,8 +1725,17 @@ fn push_ordinary_created_effect(
             ability: definition,
             duration,
             captures,
+            drawer,
+            target,
         } => push_replacement_effect_for_ability(
-            engine, effect_ids, ability, definition, &duration, &captures, mutations,
+            engine,
+            effect_ids,
+            ability,
+            definition,
+            &duration,
+            &captures,
+            (drawer, target.as_ref()),
+            mutations,
         )?,
         ProgramEffect::RestrictObjectUntap { target, duration } => {
             let TargetRef::Object(target) = target else {

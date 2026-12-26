@@ -2037,7 +2037,7 @@ pub fn create(
         return Ok(());
     }
     if create_next_draw_replacement(scope, event, limit, duration, body)
-        || event_body::next_draw(lowering, scope, event, limit, duration, body)
+        || event_body::next_draw(lowering, scope, event, limit, duration, body)?
     {
         return Ok(());
     }

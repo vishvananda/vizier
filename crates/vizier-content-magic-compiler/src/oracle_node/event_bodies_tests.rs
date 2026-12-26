@@ -161,7 +161,7 @@ fn a_program_takes_the_place_of_a_draw() {
 }
 
 /// The next draw of a resolution runs the rest of its text as the event body
-/// of the ability that created the replacement. A body with a target has none.
+/// of the ability that created the replacement.
 #[test]
 fn the_next_draw_of_a_resolution_runs_a_body() {
     let rules = crate::default_ruleset().unwrap();
@@ -176,8 +176,17 @@ fn the_next_draw_of_a_resolution_runs_a_body() {
             "{text}"
         );
     }
-    let text = "{1}: The next time you would draw a card this turn, this enchantment deals 2 damage to any target instead.";
-    let result = compiler.compile(&probe_source("Enchantment", text), &rules);
+    // The body can name the target of the creating ability, and another
+    // player can be the one who draws.
+    for text in [
+        "{1}: The next time you would draw a card this turn, this enchantment deals 2 damage to any target instead.",
+        "At the beginning of each opponent's upkeep, the next time they would draw a card this turn, instead they exile the top card of their library. They may play it this turn.",
+    ] {
+        lowered_body("Enchantment", text);
+    }
+    // A replacement that lasts has no lowering here.
+    let text = "Until end of turn, if target player would draw a card, instead that player skips that draw and you draw a card.";
+    let result = compiler.compile(&probe_source("Instant", text), &rules);
     assert!(!result.is_ok_and(|card| {
         card.abilities
             .iter()

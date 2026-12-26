@@ -471,7 +471,15 @@ pub(super) fn exports_player(program: &vizier_rules::Program) -> bool {
         .iter()
         .any(|capture| capture.value_type == ValueType::Player)
         && program.operations.iter().any(|operation| {
-            matches!(
+            // A replaced draw of a named player keeps no capture.
+            !matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::CreateReplacementEffect,
+                    inputs,
+                    ..
+                } if inputs.len() > 2
+            ) && matches!(
                 operation,
                 Operation::ApplyAction {
                     kind: ActionKind::CreateReplacementEffect

@@ -1,7 +1,7 @@
 //! A replacement that runs a body in place of an event (rule 614.1a).
 
 use oracle_ir_grammar::model::ir;
-use oracle_ir_grammar::model::visit::{Visitor, Walk};
+use oracle_ir_grammar::model::visit::{Visitor, VisitorMut, Walk, WalkMut};
 use vizier_rules::{
     ActionKind, Capability, DamageChange, DrawRule, DrawRuleStep, DurationKind, Operation,
     ProtectedPlayers, RestrictionKind, ValueType,
@@ -169,34 +169,77 @@ pub(super) fn next_draw(
     limit: &ir::ReplacementLimit,
     duration: &ir::Duration,
     body: &ir::Program,
-) -> bool {
+) -> Lowered<bool> {
     let ir::ReplacementEvent::Player {
         event: ir::ReplacedPlayerEvent::Draw,
         players,
     } = event
     else {
-        return false;
+        return Ok(false);
     };
-    if !players::is_controller(players)
-        || !matches!(limit, ir::ReplacementLimit::NextOccurrence)
+    // The controller's draw, or the draw of the one player that the text
+    // names.
+    let ir::PlayerSet::One(drawer) = players else {
+        return Ok(false);
+    };
+    if !matches!(limit, ir::ReplacementLimit::NextOccurrence)
         || !matches!(duration, ir::Duration::EndOfTurn)
-        || scope.created_replacement_frame != Some(true)
+        // A spell has its own programs for a replaced draw.
+        || scope.created_replacement_frame == Some(false)
         || !scope.final_step
         || scope.extent != Extent::Whole
-        || scope.bindings.announces()
         || !scope.emitter.body_is_empty()
         || !scope.emitter.has_no_captures()
         || scope.effect_body.is_some()
     {
-        return false;
+        return Ok(false);
     }
-    let Some((false, rest)) = replacing(ProtectedPlayers::Controller, body) else {
-        return false;
+    let protected = if matches!(drawer, ir::PlayerRef::AbilityController) {
+        ProtectedPlayers::Controller
+    } else {
+        ProtectedPlayers::None
     };
-    let Some(lowered) = lowering.trial(|lowering| own_draw(lowering, rest)) else {
-        return false;
+    let Some((false, mut rest)) = replacing(protected, body) else {
+        return Ok(false);
     };
+    // Another drawer performs the body, as its "you". A body that also
+    // names the controller of the ability has no lowering.
+    if protected != ProtectedPlayers::Controller {
+        let mut performer = AsPerformer::default();
+        let mut performed = ir::Program { instructions: rest };
+        performed.walk_mut(&mut performer);
+        if performer.names_controller {
+            return Ok(false);
+        }
+        rest = performed.instructions;
+    }
+    // The body can name the one target that the ability announced. The
+    // effect keeps it.
+    lowering.rider_target = RiderTarget::Open;
+    let lowered = lowering.trial(|lowering| own_draw(lowering, rest));
+    let named = std::mem::take(&mut lowering.rider_target);
+    let Some(mut lowered) = lowered else {
+        return Ok(false);
+    };
+    let target = match named {
+        RiderTarget::Named(slot) => {
+            let Some(target) = scope.bindings.sole_target(slot) else {
+                return Ok(false);
+            };
+            lowered.rider_target = Some(slot);
+            Some(target.register)
+        }
+        RiderTarget::Open | RiderTarget::Closed => None,
+    };
+    if target.is_none() && scope.bindings.announces() {
+        return Ok(false);
+    }
     scope.effect_body = Some(Box::new(lowered));
+    let drawer = if protected == ProtectedPlayers::Controller && target.is_none() {
+        None
+    } else {
+        Some(players::lower_player(lowering, scope, drawer)?)
+    };
     let _player = scope.controller();
     let ability = scope.ability();
     let duration = scope.emitter.register(ValueType::Duration);
@@ -207,13 +250,34 @@ pub(super) fn next_draw(
     scope
         .emitter
         .require(Capability::CoreAction(ActionKind::CreateReplacementEffect));
+    let inputs = [Some(ability), Some(duration), drawer, target]
+        .into_iter()
+        .flatten()
+        .gather();
     scope.emitter.push(Operation::ApplyAction {
         kind: ActionKind::CreateReplacementEffect,
-        inputs: vec![ability, duration],
+        inputs,
         continuation_slot: None,
         item_bound: 1,
     });
-    true
+    Ok(true)
+}
+
+/// In the body that the drawing player performs, "they" is its "you".
+#[derive(Default)]
+struct AsPerformer {
+    names_controller: bool,
+}
+
+impl VisitorMut for AsPerformer {
+    fn player_ref_end(&mut self, player: &mut ir::PlayerRef) {
+        if matches!(player, ir::PlayerRef::EventSubject) {
+            *player = ir::PlayerRef::AbilityController;
+        } else if matches!(player, ir::PlayerRef::AbilityController) {
+            // Also each name that this visitor wrote: it visits each once.
+            self.names_controller = true;
+        }
+    }
 }
 
 /// The body in place of the controller's own draw. It may not draw itself,

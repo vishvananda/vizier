@@ -184,6 +184,7 @@ pub fn interception_captures_match<O, T, I, E, V, C>(
     captured: &[TypedValue<V, C>],
 ) -> bool {
     interception_layout(kind).is_some_and(|layout| layout_matches(layout, captured))
+        || next_draw_body_with_target(kind, captured)
         || super::regeneration_receipt::rider(kind, captured).is_some()
         || chosen_source_damage_effect(kind, captured)
 }
@@ -213,6 +214,25 @@ pub(in crate::state) fn interception_shape_valid<O, T, I, E, V, C>(
         }
     }
     interception_layout(kind).is_none() || interception_captures_match(kind, captured)
+}
+
+/// A created replacement of a draw whose body names a target keeps it after
+/// the ability.
+fn next_draw_body_with_target<O, T, I, E, V, C>(
+    kind: &EffectKind<O, T, I, E>,
+    captured: &[TypedValue<V, C>],
+) -> bool {
+    matches!(
+        kind,
+        EffectKind::Replacement(value)
+            if value.priority == super::NEXT_DRAW_BODY_CLASS && value.predicate.is_none()
+    ) && matches!(
+        captured,
+        [
+            TypedValue::AbilityDefinition(_),
+            TypedValue::Player(_) | TypedValue::Object(_)
+        ]
+    )
 }
 
 /// A created damage effect on a chosen source also holds the kind and the

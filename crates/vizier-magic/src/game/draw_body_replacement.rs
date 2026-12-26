@@ -36,7 +36,9 @@ pub(super) fn plan(
         let Some((id, effect)) = next(engine, instruction.player, &used) else {
             continue;
         };
-        let [TypedValue::AbilityDefinition(ability)] = effect.captured.as_slice() else {
+        // The ability, and the target that its body names.
+        let [TypedValue::AbilityDefinition(ability), named @ ..] = effect.captured.as_slice()
+        else {
             return Err(EngineFault::InvalidResolutionEffect);
         };
         let RulesSource::Object(source) = &effect.source else {
@@ -51,12 +53,9 @@ pub(super) fn plan(
             effect: id,
             before: Box::new(effect.clone()),
         });
-        event_body::record(
-            query,
-            &mut records,
-            vec![body],
-            &[TypedValue::Integer(GameInt::new(instruction.count - 1))],
-        )?;
+        let mut values = vec![TypedValue::Integer(GameInt::new(instruction.count - 1))];
+        values.extend(named.iter().cloned());
+        event_body::record(query, &mut records, vec![body], &values)?;
         instruction.count = 0;
     }
     plan.draws.retain(|instruction| instruction.count > 0);

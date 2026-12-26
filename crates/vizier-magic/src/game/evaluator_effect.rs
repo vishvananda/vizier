@@ -1285,6 +1285,10 @@ pub(in crate::game) enum ProgramEffect {
         ability: AbilityDefId,
         duration: DurationKind,
         captures: Vec<ProgramCapture>,
+        /// The player whose draw is replaced, when it is not the controller.
+        drawer: Option<PlayerId>,
+        /// The announced target that the event body names.
+        target: Option<TargetRef>,
     },
     RestrictObjectUntap {
         target: TargetRef,

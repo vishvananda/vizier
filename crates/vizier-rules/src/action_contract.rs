@@ -94,6 +94,7 @@ impl ProgramAction for ActionKind {
                 | Self::CopyTargetSpell
                 | Self::CopyStackObjectForEach
                 | Self::OfferPlays
+                | Self::CreateReplacementEffect
         )
     }
     fn optional_inputs(self) -> &'static [ValueType] {
@@ -105,6 +106,9 @@ impl ProgramAction for ActionKind {
             | Self::ProduceColoredMana
             | Self::CombatTargetPaymentChoice
             | Self::DiscardHand => &[ValueType::Int],
+            // The player whose draw is replaced, and the target that the
+            // body names.
+            Self::CreateReplacementEffect => &[ValueType::Player, ValueType::Target],
             // The greatest mana value of an offered spell and its subtype.
             Self::OfferPlays => &[ValueType::Int, ValueType::Subtype],
             Self::RelocateObject => &[ValueType::Object, ValueType::ObjectSet, ValueType::Player],

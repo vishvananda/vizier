@@ -12,6 +12,8 @@ pub(super) fn plan_created_replacement_effect(
         ability,
         duration,
         captures,
+        drawer,
+        target,
     } = effect
     else {
         return Err(EngineFault::InvalidResolutionEffect);
@@ -27,6 +29,8 @@ pub(super) fn plan_created_replacement_effect(
             definition: *ability,
             duration,
             captures,
+            drawer: *drawer,
+            target: target.as_ref(),
         },
         &mut plan.mutations,
     )

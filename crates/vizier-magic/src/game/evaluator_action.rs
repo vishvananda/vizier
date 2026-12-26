@@ -1517,12 +1517,27 @@ fn evaluate_effect_action(
         (ActionKind::Unearth, [_, _, _, _]) => {
             return evaluate_unearth(inputs, registers, effects);
         }
-        (ActionKind::CreateReplacementEffect, [ability, duration]) => {
+        (ActionKind::CreateReplacementEffect, [ability, duration, operands @ ..]) => {
             if invalid_captures.is_empty() {
+                let (drawer, target) = match operands {
+                    [] => (None, None),
+                    [drawer] => (Some(player_value(registers, drawer.index)?), None),
+                    [drawer, target] => (
+                        Some(player_value(registers, drawer.index)?),
+                        Some(target_value(registers, target.index)?.clone()),
+                    ),
+                    [_, _, _, ..] => {
+                        return Err(EvaluationError::InvalidActionCount(
+                            i64::try_from(operands.len()).unwrap_or(i64::MAX),
+                        ));
+                    }
+                };
                 effects.push(ProgramEffect::CreateReplacementEffect {
                     ability: ability_value(registers, ability.index)?,
                     duration: duration_value(registers, duration.index)?,
                     captures: program_captures(captures)?,
+                    drawer,
+                    target,
                 });
             }
         }
