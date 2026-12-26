@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.events53.goldbug_and_a_bear_attack_and_draw_nothing";
+case = "A Bear is not the Human that Goldbug has to attack beside";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["508.1m", "603.2c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al1 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al2 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al3 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al4 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al5 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al6 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl1 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl2 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl3 { owner = B; } }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "d1960749-c11e-4ac4-97cb-f37d7875d479" as $goldbug { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $partner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $one { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $two { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $one;
+  A cast $two;
+  A attack [$goldbug, $partner] at B;
+}

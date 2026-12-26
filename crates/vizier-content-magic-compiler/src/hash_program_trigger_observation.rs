@@ -17,6 +17,11 @@ pub(super) fn hash(
             hash.tag(20);
             hash.i64(*threshold);
         }
+        crate::TriggerObservationCondition::DeclaredAttackersBeside { others, host } => {
+            hash.tag(231);
+            hash.i64(i64::from(*others));
+            hash.i64(i64::from(*host));
+        }
         crate::TriggerObservationCondition::DeclaredAttackers {
             minimum,
             with_source,

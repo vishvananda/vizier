@@ -1196,6 +1196,7 @@ pub(super) fn spell_cast_matches(
             | vizier_content_magic::TriggerObservationCondition::SourceSaddled
             | vizier_content_magic::TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_)
             | vizier_content_magic::TriggerObservationCondition::DeclaredAttackers { .. }
+            | vizier_content_magic::TriggerObservationCondition::DeclaredAttackersBeside { .. }
             | vizier_content_magic::TriggerObservationCondition::AttackGroup { .. }
             | vizier_content_magic::TriggerObservationCondition::ControllerControlsCreaturePowerAtLeast(_)
             | vizier_content_magic::TriggerObservationCondition::SourceHasKeyword(_)

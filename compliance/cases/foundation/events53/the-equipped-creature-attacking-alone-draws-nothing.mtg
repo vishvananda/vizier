@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events53.the_equipped_creature_attacking_alone_draws_nothing";
+case = "The equipped creature alone is not the equipped creature and another creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["603.2c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al1 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al2 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al3 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al4 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al5 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $al6 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl1 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl2 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bl3 { owner = B; } }
+  mana A = { colorless: 3, white: 2 };
+  mana B = {};
+  card oracle "bb7cebb7-a979-4879-b834-deab13f2a22c" as $lens { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $lens ability printed 3 targeting $mine;
+  A attack [$mine] at B;
+}

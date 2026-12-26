@@ -177,6 +177,12 @@ fn declaration(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTr
         if matches!(parts.as_slice(),
             [ir::ObjectFilter::CardType(CardType::Creature),
              ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController))]));
+    if let Some((count, including)) = batch
+        && let Some(trigger) =
+            attackers_beside(lowering, attackers, by.as_ref(), (count, including))
+    {
+        return trigger;
+    }
     let subject = if let Some((count, including)) = batch {
         let minimum = minimum_attackers(count).ok_or_else(|| {
             lowering.refuse(
@@ -257,6 +263,59 @@ fn declaration(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTr
         }
     }
     Ok(trigger)
+}
+
+/// "Whenever this creature and at least one Human attack" and "equipped
+/// creature and at least one other creature attack": the named creature is
+/// declared, and so are enough other described ones (rules 508.1m and
+/// 603.2c). `None` for a declaration that counts the source among the
+/// described creatures, which the other arms read.
+fn attackers_beside(
+    lowering: &mut Lowering,
+    attackers: &ir::ObjectFilter,
+    by: Option<&ir::PlayerSet>,
+    (count, including): (Option<&(ir::Comparison, ir::Expr)>, Option<&ir::ObjectRef>),
+) -> Option<Lowered<NodeTrigger>> {
+    let including = including?;
+    let is_host = |object: &ir::ObjectRef| {
+        matches!(object, ir::ObjectRef::AttachedTo(source)
+            if matches!(source.as_ref(), ir::ObjectRef::Source))
+    };
+    let host = is_host(including) && lowering.host_type() == Some(crate::PermanentType::Creature);
+    if !host
+        && !(matches!(including, ir::ObjectRef::Source)
+            && !all_attackers(attackers)
+            && !names_source(attackers))
+    {
+        return None;
+    }
+    let counted = u16::try_from(minimum_attackers(count)?).ok()?;
+    // A filter that names the host counts it: "equipped creature and at
+    // least one other creature" is two of the host and the creatures.
+    let named = |part: &ir::ObjectFilter| {
+        host && matches!(part, ir::ObjectFilter::SameObject(object) if is_host(object))
+    };
+    let (described, others) = if let ir::ObjectFilter::AnyOf(parts) = attackers
+        && parts.iter().any(named)
+    {
+        let [first, second] = parts.as_slice() else {
+            return None;
+        };
+        let rest = if named(first) { second } else { first };
+        (rest, counted.checked_sub(1)?)
+    } else {
+        (attackers, counted)
+    };
+    if others == 0 {
+        return None;
+    }
+    Some(
+        group_declaration(lowering, described, by, others, false).map(|mut trigger| {
+            trigger.spec.observation_condition =
+                Some(TriggerObservationCondition::DeclaredAttackersBeside { others, host });
+            trigger
+        }),
+    )
 }
 
 /// "Whenever you attack with two or more creatures with flying": one trigger

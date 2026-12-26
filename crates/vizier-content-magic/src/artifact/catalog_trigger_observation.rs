@@ -25,6 +25,12 @@ pub(super) fn encode(
         TriggerObservationCondition::PermanentSet(condition) => {
             super::super::permanent_condition::encode(encoder, condition)
         }
+        TriggerObservationCondition::DeclaredAttackersBeside { others, host } => {
+            encoder.u8(231);
+            encoder.u32(u32::from(*others));
+            encoder.bool(*host);
+            Ok(())
+        }
         TriggerObservationCondition::DeclaredAttackers {
             minimum,
             with_source,
@@ -213,6 +219,10 @@ pub(super) fn decode(
         )),
         20 => Ok(TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(decoder.i64()?)),
         21 => Ok(TriggerObservationCondition::SpellCastOutsideHand),
+        231 => Ok(TriggerObservationCondition::DeclaredAttackersBeside {
+            others: u16::try_from(decoder.u32()?).map_err(|_| ArtifactError::InvalidReference)?,
+            host: decoder.bool()?,
+        }),
         201 => Ok(TriggerObservationCondition::DeclaredAttackers {
             minimum: u16::try_from(decoder.u32()?).map_err(|_| ArtifactError::InvalidReference)?,
             with_source: decoder.bool()?,

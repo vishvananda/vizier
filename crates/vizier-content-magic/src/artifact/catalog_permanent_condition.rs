@@ -1128,6 +1128,7 @@ pub(super) fn validate_trigger(
     }
     // The subject admission owns the group and its predicate.
     if let crate::TriggerObservationCondition::DeclaredAttackers { .. }
+    | crate::TriggerObservationCondition::DeclaredAttackersBeside { .. }
     | crate::TriggerObservationCondition::AttackGroup { .. } = condition
     {
         return (ability.kind == crate::AbilityKind::Triggered

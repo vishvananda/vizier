@@ -30,6 +30,7 @@ pub(super) fn matches(
             | TriggerObservationCondition::SourceSaddled
             | TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_)
             | TriggerObservationCondition::DeclaredAttackers { .. }
+            | TriggerObservationCondition::DeclaredAttackersBeside { .. }
             | TriggerObservationCondition::AttackGroup { .. }
             | TriggerObservationCondition::ControllerControlsCreaturePowerAtLeast(_)
             | TriggerObservationCondition::SourceHasKeyword(_)

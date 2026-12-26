@@ -663,3 +663,30 @@ fn an_equipped_creature_becoming_blocked_by_a_creature_is_read() {
     );
     assert!(!unattached.is_empty());
 }
+
+#[test]
+fn an_attacker_beside_a_counted_group_is_read() {
+    for (type_line, text) in [
+        (
+            "Artifact — Equipment",
+            "Whenever equipped creature and at least one other creature attack, draw a card.",
+        ),
+        (
+            "Legendary Creature — Zombie",
+            "Whenever this creature and at least two Zombies attack, this creature gains \
+             indestructible until end of turn.",
+        ),
+        (
+            "Legendary Creature — Robot",
+            "Whenever this creature and at least one Human attack, draw a card.",
+        ),
+    ] {
+        assert_eq!(refusals(type_line, text), Vec::<String>::new(), "{text}");
+    }
+    // A creature has no equipped creature.
+    let unattached = refusals(
+        "Creature — Human",
+        "Whenever equipped creature and at least one other creature attack, draw a card.",
+    );
+    assert!(!unattached.is_empty());
+}

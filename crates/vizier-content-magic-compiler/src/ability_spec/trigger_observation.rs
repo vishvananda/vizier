@@ -62,6 +62,12 @@ pub enum TriggerObservationCondition {
         minimum: u16,
         with_source: bool,
     },
+    /// The source, or the creature it is attached to, attacks beside at
+    /// least `others` other described creatures.
+    DeclaredAttackersBeside {
+        others: u16,
+        host: bool,
+    },
     /// One trigger for each attacked player or planeswalker of one
     /// declaration that at least `minimum` described creatures attack.
     AttackGroup {
@@ -139,6 +145,7 @@ impl TriggerObservationCondition {
             | Self::SourceSaddled
             | Self::DeclaredAttackersTotalPowerAtLeast(_)
             | Self::DeclaredAttackers { .. }
+            | Self::DeclaredAttackersBeside { .. }
             | Self::AttackGroup { .. }
             | Self::ControllerControlsCreaturePowerAtLeast(_)
             | Self::SourceHasKeyword(_)
@@ -208,6 +215,7 @@ impl TriggerObservationCondition {
             | Self::SourceSaddled
             | Self::DeclaredAttackersTotalPowerAtLeast(_)
             | Self::DeclaredAttackers { .. }
+            | Self::DeclaredAttackersBeside { .. }
             | Self::AttackGroup { .. }
             | Self::ControllerControlsCreaturePowerAtLeast(_)
             | Self::SourceHasKeyword(_)
@@ -270,6 +278,7 @@ impl TriggerObservationCondition {
             | Self::SourceSaddled
             | Self::DeclaredAttackersTotalPowerAtLeast(_)
             | Self::DeclaredAttackers { .. }
+            | Self::DeclaredAttackersBeside { .. }
             | Self::AttackGroup { .. }
             | Self::ControllerControlsCreaturePowerAtLeast(_)
             | Self::SourceHasKeyword(_)

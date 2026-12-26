@@ -17,6 +17,14 @@ pub(super) fn lower(
                 *threshold,
             ),
         ),
+        crate::TriggerObservationCondition::DeclaredAttackersBeside { others, host } => {
+            Ok(
+                vizier_content_magic::TriggerObservationCondition::DeclaredAttackersBeside {
+                    others: *others,
+                    host: *host,
+                },
+            )
+        }
         crate::TriggerObservationCondition::DeclaredAttackers {
             minimum,
             with_source,

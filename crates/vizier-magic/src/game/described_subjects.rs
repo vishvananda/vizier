@@ -180,6 +180,18 @@ impl<'a> Watcher<'a> {
         Ok(())
     }
 
+    /// The source, or with `host` the permanent that it is attached to.
+    fn named_attacker(&self, host: bool) -> Option<ObjectId> {
+        let ObjectReference::Live(source) = &self.source else {
+            return None;
+        };
+        if host {
+            self.query.attached_object(*source)
+        } else {
+            Some(*source)
+        }
+    }
+
     /// One trigger for a declaration of attackers with enough described
     /// creatures, the source among them when the trigger asks for it (rules
     /// 508.1m and 603.2c). The characteristics are those after the
@@ -190,23 +202,37 @@ impl<'a> Watcher<'a> {
         caused_by: EventSeq,
         output: &mut Vec<ObservedTrigger>,
     ) -> Result<(), EngineFault> {
-        let (minimum, with_source) = if let Some(TriggerObservationCondition::DeclaredAttackers {
-            minimum,
-            with_source,
-        }) = self
+        let condition = self
             .ability
             .trigger
             .as_ref()
-            .and_then(|trigger| trigger.observation_condition.as_ref())
+            .and_then(|trigger| trigger.observation_condition.as_ref());
+        // The creature that has to attack beside the described ones.
+        let mut beside = None;
+        let (minimum, with_source) = if let Some(TriggerObservationCondition::DeclaredAttackers {
+            minimum,
+            with_source,
+        }) = condition
         {
             (usize::from(*minimum), *with_source)
+        } else if let Some(TriggerObservationCondition::DeclaredAttackersBeside { others, host }) =
+            condition
+        {
+            let Some(named) = self
+                .named_attacker(*host)
+                .filter(|named| attackers.contains(named))
+            else {
+                return Ok(());
+            };
+            beside = Some(named);
+            (usize::from(*others), false)
         } else {
             (1, false)
         };
         let described = attackers
             .iter()
             .copied()
-            .filter(|attacker| self.describes(*attacker))
+            .filter(|attacker| Some(*attacker) != beside && self.describes(*attacker))
             .collect::<Vec<_>>();
         let source_described = matches!(
             &self.source,

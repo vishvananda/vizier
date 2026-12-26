@@ -545,6 +545,9 @@ fn valid_event_group(trigger: &crate::TriggerDefinition) -> bool {
                 crate::TriggerObservationCondition::DeclaredAttackers { minimum, .. }
                 | crate::TriggerObservationCondition::AttackGroup { minimum, .. },
             ) => *minimum > 0,
+            Some(crate::TriggerObservationCondition::DeclaredAttackersBeside {
+                others, ..
+            }) => *others > 0,
             Some(_) => false,
         }
         && matches!(

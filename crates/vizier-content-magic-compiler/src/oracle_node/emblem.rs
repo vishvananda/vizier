@@ -454,6 +454,7 @@ fn unsupported_event(spec: &TriggerSpec) -> Option<&'static str> {
             | TriggerObservationCondition::ControllerControlsCreaturePowerAtLeast(_)
             | TriggerObservationCondition::DeclaredAttackersTotalPowerAtLeast(_)
             | TriggerObservationCondition::DeclaredAttackers { .. }
+            | TriggerObservationCondition::DeclaredAttackersBeside { .. }
             | TriggerObservationCondition::AttackGroup { .. }
             | TriggerObservationCondition::SourceHasKeyword(_)
             | TriggerObservationCondition::OnlyOnceEachTurn

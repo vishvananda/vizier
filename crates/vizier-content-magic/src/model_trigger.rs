@@ -1145,6 +1145,13 @@ pub enum TriggerObservationCondition {
         minimum: u16,
         with_source: bool,
     },
+    /// One declaration of attackers that has the source, or with `host` the
+    /// creature that the source is attached to, and at least `others` other
+    /// creatures that the object filter describes (rules 508.1m and 603.2c).
+    DeclaredAttackersBeside {
+        others: u16,
+        host: bool,
+    },
     /// One declaration of attackers, grouped by what is attacked: one
     /// trigger for each attacked player or planeswalker that at least
     /// `minimum` creatures of the trigger's object filter attack (rules
