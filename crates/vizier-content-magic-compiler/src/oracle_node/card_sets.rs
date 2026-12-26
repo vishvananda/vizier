@@ -498,7 +498,17 @@ fn exclude(
     let chosen = chosen_cards(scope, excluding)
         .map(|(cards, _)| cards)
         .or_else(|| {
-            let (result, _) = super::move_results::arrival_source(excluding)?;
+            // The cards as they were seen name what a move took, before and
+            // after it.
+            let result = if let ir::ObjectSet::Transition {
+                result,
+                phase: ir::ObjectPhase::Before,
+            } = excluding
+            {
+                result.0
+            } else {
+                super::move_results::arrival_source(excluding)?.0
+            };
             scope.card_sets.placed.get(&result).copied()
         });
     let excluded = if let Some(chosen) = chosen {
