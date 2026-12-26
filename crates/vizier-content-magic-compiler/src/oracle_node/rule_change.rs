@@ -2671,6 +2671,13 @@ pub(super) fn player_static(
     if let Some(program) = super::own_ability_mana::rule(lowering, players, rule) {
         return Ok(program);
     }
+    if let ir::PlayerRule::RevealDraws {
+        first_during: Some(turns),
+        optional: false,
+    } = rule
+    {
+        return super::player_rule::reveal_first_draw(lowering, players, rule, turns);
+    }
     if matches!(rule, ir::PlayerRule::SpendColorAs { .. }) {
         return spend_color_as(lowering, players, rule);
     }

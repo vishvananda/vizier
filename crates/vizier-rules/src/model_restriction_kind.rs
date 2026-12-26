@@ -31,6 +31,10 @@ tagged_kinds! {
         CantPhaseOut = 213,
         OptionalSkipTurnWhileTapped = 11,
         OptionalSkipDrawDuringDrawStep = 12,
+        /// The controller reveals the first card they draw each turn.
+        RevealFirstDrawEachTurn = 185,
+        /// The same, on the controller's own turns.
+        RevealFirstDrawOnOwnTurns = 186,
         MaximumHandSize = 13,
         DiscardMayTopdeck = 14,
         CantLoseForLifeTotal = 15,
@@ -528,6 +532,8 @@ impl RestrictionKind {
             | Self::PlayersSkipUntapSteps
             | Self::OptionalSkipTurnWhileTapped
             | Self::OptionalSkipDrawDuringDrawStep
+            | Self::RevealFirstDrawEachTurn
+            | Self::RevealFirstDrawOnOwnTurns
             | Self::DiscardMayTopdeck
             | Self::ControllerHasHexproof
             | Self::ControllerIgnoresOpponentsHexproof

@@ -19,8 +19,13 @@ pub(super) fn active(state: &MagicState, source: &ObjectReference, ability: Abil
     {
         return false;
     }
+    // The card is the source of its own miracle trigger, or the card that a
+    // linked ability of a permanent saw and captured (rule 701.20a).
+    let shown = crate::state::TypedValue::Object(source.clone());
     game.flows.iter().any(|(_,flow)| flow.pending_triggers.iter().any(|trigger|
-        matches!(&trigger.origin, PendingTriggerOrigin::Card { ability: definition, source: captured, .. } if *definition == ability && captured == source)))
+        matches!(&trigger.origin, PendingTriggerOrigin::Card { ability: definition, source: origin, .. }
+            if *definition == ability && (origin == source || trigger.captured.contains(&shown)))))
         || state.objects().iter().any(|(_,object)| matches!(&object.role,
-            ObjectRole::StackAbility(stack) if stack.definition == ability && stack.source == *source))
+            ObjectRole::StackAbility(stack) if stack.definition == ability
+                && (stack.source == *source || stack.captured.contains(&shown))))
 }

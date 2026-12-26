@@ -1616,6 +1616,7 @@ fn lower_face<'e>(
         }
     }
     join_prohibition_displays(&lowered, source, &mut ranges, &mut displays)?;
+    join_reveal_displays(&lowered, &mut ranges, &mut displays)?;
     split_protection_tail(&lowered, &mut displays);
     let hexproof: Vec<_> = parsed.abilities.iter().map(hexproof_kind).collect();
     split_hexproof_displays(&hexproof, &lines, &source.name, &mut displays, &ranges);
@@ -3185,6 +3186,49 @@ fn join_prohibition_displays(
                 }
             }
         }
+    }
+    Ok(())
+}
+
+/// "Reveal the first card you draw each turn. Whenever you reveal ..." is one
+/// printed line of linked abilities (rule 607.2). Each linked trigger is
+/// attributed the whole line, which the reveal rule then shares.
+fn join_reveal_displays(
+    lowered: &[NodeAbility],
+    ranges: &mut [Option<std::ops::Range<usize>>],
+    displays: &mut [SourceDisplay],
+) -> Result<(), FaceRefusal> {
+    let count = lowered.len().min(ranges.len()).min(displays.len());
+    let reveals = |ability: &NodeAbility| {
+        matches!(ability, NodeAbility::Static(node) if matches!(
+            vizier_content_magic::decode_static_restriction(&node.program),
+            Ok(vizier_content_magic::StaticRestriction::RevealFirstDraw { .. })
+        ))
+    };
+    let linked = |ability: &NodeAbility| {
+        matches!(ability, NodeAbility::Triggered(triggered)
+            if triggered.trigger.spec.event
+                == crate::TriggerEventKind::PlayerAction(crate::PlayerAction::RevealFirstDraw))
+    };
+    for first in 0..count {
+        if !reveals(&lowered[first]) {
+            continue;
+        }
+        let Some(whole) = ranges.get(first + 1).filter(|_| first + 1 < count) else {
+            return Err(FaceRefusal::Attribution);
+        };
+        let Some(whole) = whole.clone() else {
+            return Err(FaceRefusal::Attribution);
+        };
+        if !linked(&lowered[first + 1])
+            || !ranges[first]
+                .as_ref()
+                .is_some_and(|own| whole.start <= own.start && own.end <= whole.end)
+        {
+            return Err(FaceRefusal::Attribution);
+        }
+        ranges[first] = Some(whole);
+        displays[first] = displays[first + 1].clone();
     }
     Ok(())
 }

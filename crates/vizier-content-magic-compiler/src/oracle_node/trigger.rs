@@ -2623,7 +2623,7 @@ mod subject;
 use subject::{SubjectView, refuse_subject, subject, zone_subject};
 pub(super) use subject::{last_known, retention_gap};
 
-mod batch;
+pub(in crate::oracle_node) mod batch;
 pub(super) fn once_each_turn_group(
     lowering: &mut Lowering,
     event: &ir::EventSpec,

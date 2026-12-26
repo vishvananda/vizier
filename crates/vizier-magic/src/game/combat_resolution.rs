@@ -1117,6 +1117,7 @@ impl MagicEngine {
                 | StaticRestriction::CantPhaseIn
                 | StaticRestriction::CantPhaseOut
                 | StaticRestriction::OptionalSkipTurnWhileTapped
+                | StaticRestriction::RevealFirstDraw { .. }
                 | StaticRestriction::OptionalSkipDrawDuringDrawStep
                 | StaticRestriction::SkipDrawDuringDrawStep
                 | StaticRestriction::OptionalSkipDrawStepGainLife { .. }

@@ -47,7 +47,18 @@ pub(super) fn stage(
         after.drew_in_draw_step =
             turn.step == Some(StepKind::Draw) && turn.player.active() == Some(player);
     }
-    stage_boundary_events(
+    // The first card that the player draws in this turn (rule 121.2: each
+    // card of an instruction is drawn in its own occurrence).
+    let first = (before.cards_drawn.get() == 0)
+        .then(|| {
+            cards
+                .transitions
+                .first()
+                .and_then(|transition| transition.successors.first())
+                .map(|successor| successor.object.id)
+        })
+        .flatten();
+    let mut events = stage_boundary_events(
         transaction,
         context,
         cause,
@@ -61,5 +72,19 @@ pub(super) fn stage(
             },
             event,
         ],
-    )
+    )?;
+    if let Some(card) = first
+        && context.pack.reveals_first_draws()
+        && let Some(last) = events.last().map(|event| event.sequence)
+    {
+        events.extend(crate::game::first_draw_reveal::stage(
+            transaction,
+            context,
+            CauseRef::Event(last),
+            Some(last),
+            player,
+            card,
+        )?);
+    }
+    Ok(events)
 }

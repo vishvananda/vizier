@@ -679,6 +679,10 @@ fn matches_event(
         // The X of the monstrosity, for an ability that reads it.
         TriggerEventKind::BecomesMonstrous => matches!(values, [] | [Integer(_)]),
         // An act supplies its number to a program that reads it.
+        // The revealed card, which the reveal shows while the ability waits.
+        TriggerEventKind::PlayerAction(vizier_content_magic::PlayerAction::RevealFirstDraw) => {
+            matches!(values, [Object(_)])
+        }
         TriggerEventKind::PlayerAction(action) => {
             values.is_empty() || action.has_amount() && matches!(values, [Integer(_)])
         }

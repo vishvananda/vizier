@@ -524,6 +524,31 @@ pub(super) fn attached_controller_prohibition(
     ))
 }
 
+/// "Reveal the first card you draw each turn", or each of your turns (rule
+/// 607.2). No other player and no other draw is revealed.
+pub(super) fn reveal_first_draw(
+    lowering: &mut Lowering,
+    players: &ir::PlayerSet,
+    rule: &ir::PlayerRule,
+    turns: &ir::PlayerSet,
+) -> Lowered<Program> {
+    let you =
+        |set: &ir::PlayerSet| matches!(set, ir::PlayerSet::One(ir::PlayerRef::AbilityController));
+    let kind = if matches!(turns, ir::PlayerSet::All) {
+        Some(RestrictionKind::RevealFirstDrawEachTurn)
+    } else {
+        you(turns).then_some(RestrictionKind::RevealFirstDrawOnOwnTurns)
+    };
+    if let Some(kind) = kind.filter(|_| you(players) && lowering.battlefield_only()) {
+        return Ok(super::mechanic_cast::restriction(kind, &[]));
+    }
+    Err(lowering.refuse(
+        "PlayerRule",
+        rule,
+        NodeCapability::Engine("no draw reveals the card of this player set"),
+    ))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
