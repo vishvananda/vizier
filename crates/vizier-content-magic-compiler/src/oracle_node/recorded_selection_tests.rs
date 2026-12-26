@@ -140,10 +140,12 @@ fn a_selection_and_an_affected_set_cannot_supply_each_other() {
     for objects in [
         ir::ObjectSet::Affected(ir::ResultId(7)),
         ir::ObjectSet::Selected(ir::ResultId(8)),
-        ir::ObjectSet::Recorded(ir::ResultId(8)),
     ] {
         assert!(objects::lower_objects(&mut Lowering::default(), &mut scope, &objects).is_err());
     }
+    // "Those permanents" names what an effect took (rules 608.2c and 611.2c).
+    let recorded = ir::ObjectSet::Recorded(ir::ResultId(8));
+    objects::lower_objects(&mut Lowering::default(), &mut scope, &recorded).unwrap();
 }
 
 #[test]
