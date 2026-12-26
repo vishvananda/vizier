@@ -45,7 +45,9 @@ pub(super) struct Receipt {
 
 #[derive(Debug, Clone, Copy)]
 enum Did {
-    /// The instruction cannot fail (rules 111.1 and 701.25d).
+    /// The instruction cannot fail: a creation, a surveil, an amass, a
+    /// connive or a shuffle of the controller's library (rules 111.1, 701.24
+    /// and 701.25d).
     Always,
     /// `cards` is a move that only cards can make. `zone` is the public zone
     /// that the instruction puts the objects into. A face-up exile has its
@@ -452,6 +454,15 @@ fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
     }
     if matches!(operation, ir::Operation::Destroy { .. }) {
         return Some(Did::Destroy);
+    }
+    // No effect stops a shuffle, and a search that finds nothing is followed
+    // by one (rule 701.23b).
+    if let ir::Operation::Shuffle {
+        players,
+        excluding: None,
+    } = operation
+    {
+        return you(players).then_some(Did::Always);
     }
     // A sought card moves from its owner's library to that player's hand,
     // and a later "that card" names it there.
