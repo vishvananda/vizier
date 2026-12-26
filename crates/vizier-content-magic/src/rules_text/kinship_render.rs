@@ -220,7 +220,9 @@ fn mill(
                     maximum,
                 },
             ],
-        ) if i64::from(*maximum) == *value => (*out, *value, select, operations.as_slice()),
+        ) if *maximum == vizier_rules::MAXIMUM_BOUNDED_ITEMS => {
+            (*out, *value, select, operations.as_slice())
+        }
         (Some((out, value)), [select, each]) => (out, value, select, std::slice::from_ref(each)),
         _ => return Err(invalid()),
     };
@@ -235,8 +237,8 @@ fn mill(
     };
     if *a != player
         || *b != player
-        || inputs.as_slice() != [*library, amount]
-        || i64::from(*maximum) != value
+        || inputs.as_slice() != [*library, amount, player]
+        || *maximum != vizier_rules::MAXIMUM_BOUNDED_ITEMS
         || value <= 0
     {
         return Err(invalid());

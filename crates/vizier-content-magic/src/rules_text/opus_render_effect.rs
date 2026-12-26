@@ -134,10 +134,10 @@ fn mill(
         || target != player
         || player != owner
         || *value < 0
-        || u16::try_from(*value).ok() != Some(*maximum)
+        || *maximum != vizier_rules::MAXIMUM_BOUNDED_ITEMS
         || maximum != batch
         || batch != each
-        || inputs != &[*library, *amount]
+        || inputs != &[*library, *amount, *player]
         || collection != cards
         || input != item
         || movement != &[*object_target, *grave, *player]

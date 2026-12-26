@@ -73,6 +73,7 @@ fn moves_top_cards(operations: &[Operation], player: Register, amount: Register)
         player,
         amount,
         MAXIMUM_BOUNDED_ITEMS,
+        Some(player),
         |_| registers.next().expect("three move registers"),
     )
     .iter()

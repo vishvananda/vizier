@@ -22,6 +22,9 @@ fn query_consumers_cannot_access_the_match_or_replace_the_flow_context() {
                 mod cost_query_regions {{
                     pub(crate) struct CostQueryRegions;
                 }}
+                pub(crate) mod in_flight {{
+                    pub(crate) struct RuleReplacementSelection;
+                }}
                 mod query {{
                     mod context {{
                         type MagicState = ();

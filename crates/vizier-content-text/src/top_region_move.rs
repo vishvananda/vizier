@@ -17,6 +17,8 @@ pub fn program(
     validate_target: bool,
     regions: [RegionKind; 2],
 ) -> Program {
+    // A move from a library to a graveyard is a mill (rule 701.17a).
+    let mill = regions == [RegionKind::Library, RegionKind::Graveyard];
     let count_value = match amount {
         crate::IntegerOperand::Constant(value) => u16::try_from(value).expect("admitted count"),
         crate::IntegerOperand::Parameter => vizier_rules::MAXIMUM_BOUNDED_ITEMS,
@@ -71,7 +73,12 @@ pub fn program(
         [library, graveyard],
         target,
         scalar,
-        count_value,
+        if mill {
+            vizier_rules::MAXIMUM_BOUNDED_ITEMS
+        } else {
+            count_value
+        },
+        mill.then_some(target),
         |value_type| Register::new(indices.next().expect("register index"), value_type),
     ));
     operations.push(Operation::Return);
@@ -93,12 +100,16 @@ pub fn program(
     }
 }
 
-/// Select a bounded prefix using an already lowered amount and move it simultaneously.
+/// Select a bounded prefix using an already lowered amount and move it
+/// simultaneously. A mill names its `miller` on the selection, so that the
+/// rules that replace the number are asked; then `maximum` is no bound of the
+/// amount.
 pub fn move_operations(
     [from, to]: [Register; 2],
     player: Register,
     amount: Register,
     maximum: u16,
+    miller: Option<Register>,
     mut register: impl FnMut(ValueType) -> Register,
 ) -> [Operation; 2] {
     let cards = register(ValueType::ObjectSet);
@@ -108,7 +119,7 @@ pub fn move_operations(
         Operation::Select {
             out: cards,
             selector: SelectorKind::TopObjectsInRegion,
-            inputs: vec![from, amount],
+            inputs: [from, amount].into_iter().chain(miller).collect(),
             maximum,
         },
         Operation::Simultaneous {

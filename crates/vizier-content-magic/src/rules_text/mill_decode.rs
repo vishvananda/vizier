@@ -161,9 +161,9 @@ pub(super) fn controller_mill_count(program: &Program) -> Result<u16, RulesTextE
         || player.value_type != ValueType::Player
         || *library_owner != *player
         || *graveyard_owner != *player
-        || selected.as_slice() != [*library, *count]
-        || *maximum != count_value
-        || *simultaneous_maximum != count_value
+        || selected.as_slice() != [*library, *count, *player]
+        || *maximum != vizier_rules::MAXIMUM_BOUNDED_ITEMS
+        || *simultaneous_maximum != vizier_rules::MAXIMUM_BOUNDED_ITEMS
         || count_value == 0
         || !matches!(
             operations.as_slice(),
@@ -174,7 +174,7 @@ pub(super) fn controller_mill_count(program: &Program) -> Result<u16, RulesTextE
                 authority: IterationAuthority::FiniteCollection,
                 operations: nested,
             }] if *collection == *cards
-                && *foreach_maximum == count_value
+                && *foreach_maximum == vizier_rules::MAXIMUM_BOUNDED_ITEMS
                 && matches!(
                     nested.as_slice(),
                     [

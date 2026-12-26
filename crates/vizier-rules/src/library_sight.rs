@@ -145,7 +145,8 @@ impl Sight {
 
     fn select(&mut self, out: Register, selector: SelectorKind, inputs: &[Register]) {
         let viewers = if selector == SelectorKind::TopObjectsInRegion
-            && let [region, count] = inputs
+            // A mill names its miller after the two operands of a look.
+            && let [region, count, ..] = inputs
         {
             let owner = self.libraries.get(&region.index);
             Some(

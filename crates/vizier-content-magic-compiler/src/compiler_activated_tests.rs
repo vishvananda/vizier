@@ -641,7 +641,7 @@ fn hand_inspection_compiles_without_card_identity() {
                     operation,
                     Operation::Select {
                         selector: vizier_rules::SelectorKind::TopObjectsInRegion,
-                        maximum: 2,
+                        maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
                         ..
                     }
                 )
@@ -652,7 +652,15 @@ fn hand_inspection_compiles_without_card_identity() {
             .program
             .operations
             .iter()
-            .any(|operation| { matches!(operation, Operation::Simultaneous { maximum: 2, .. }) })
+            .any(|operation| {
+                matches!(
+                    operation,
+                    Operation::Simultaneous {
+                        maximum: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+                        ..
+                    }
+                )
+            })
     );
     assert!(crate::compile_oracle_fixture(
             r#"{"oracle_id":"00000000-0000-4000-8000-000000000165","name":"Near Mill","layout":"normal","mana_cost":"{2}","type_line":"Artifact","oracle_text":"{2}, {T}: Target player discards the top two cards of their library."}"#,

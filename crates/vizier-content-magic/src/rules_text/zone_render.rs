@@ -714,7 +714,7 @@ pub(super) fn decode_mill_target_player(program: &Program) -> Result<i64, RulesT
                 selector: SelectorKind::TopObjectsInRegion,
                 inputs,
                 maximum,
-            } if inputs.first() == Some(&library) && inputs.len() == 2 => {
+            } if matches!(inputs.as_slice(), [from, _, miller] if *from == library && *miller == *player) => {
                 Some((*out, inputs[1], *maximum))
             }
             _ => None,
@@ -723,8 +723,8 @@ pub(super) fn decode_mill_target_player(program: &Program) -> Result<i64, RulesT
             "top cards of target library",
         ))?;
     let count = constant_int(program, count_register)?;
-    if count <= 0 || i64::from(maximum) != count {
-        return invalid("bounded positive mill count");
+    if count <= 0 || maximum != vizier_rules::MAXIMUM_BOUNDED_ITEMS {
+        return invalid("positive mill count");
     }
     if !moves_collection_to_region(program, cards, graveyard, *player, maximum) {
         return invalid("simultaneous mill zone moves");
