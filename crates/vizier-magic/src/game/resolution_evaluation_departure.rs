@@ -91,7 +91,12 @@ pub(in crate::game) fn concede(
     // A payment instruction can wait on a player who does not control the
     // resolving object. Its controller's departure ends the resolution; its
     // payer's departure answers "not paid" when the request refreshes (CR
-    // 800.4a and 800.4f).
+    // 800.4a and 800.4f). The question of an entry that the controller
+    // answers ends with them too.
+    let entry_question = matches!(
+        evaluation.requests.front(),
+        Some(EvaluationRequest::EntryInteger(_))
+    );
     let instruction_payment = matches!(
         evaluation.requests.front(),
         Some(EvaluationRequest::ManaPayment(request))
@@ -103,7 +108,7 @@ pub(in crate::game) fn concede(
         evaluation.requests.front(),
         Some(EvaluationRequest::OutsideCard(_))
     );
-    if (instruction_payment || outside)
+    if (instruction_payment || outside || entry_question)
         && cursor.address == engine.state.active_flow_address()
         && engine.rules_query().controller(cursor.subject.object()) == Some(meta.player)
     {
