@@ -1,6 +1,6 @@
 compliance = 5;
-id = "flow54.slaughter-the-strong-asks-again-after-a-player-leaves";
-case = "An answer that no longer passes when a player leaves is asked again";
+id = "flow54.slaughter-the-strong-keeps-an-answer-after-a-player-leaves";
+case = "An answer stays when a player leaves and the powers change";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
@@ -33,6 +33,5 @@ actions {
   A cast $spell;
   A choose for $spell choice 0 = [$giant, $b1, $b2];
   B concede;
-  A choose for $spell choice 0 = [$b1, $b2];
   C choose for $spell choice 0 = [$cgiant];
 }
