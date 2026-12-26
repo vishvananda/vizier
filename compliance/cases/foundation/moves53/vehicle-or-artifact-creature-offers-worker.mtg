@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.moves53.vehicle_or_artifact_creature_offers_worker";
+case = "An artifact creature spell is cast from among the exiled cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["601.3e", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4884ad6c-2290-44fc-ab9e-6e6b75b2d69a" as $san { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a0;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1;
+    card oracle "a188fe7e-68de-4c7c-806c-bfe8fc7b44bf" as $needle;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "6d9af084-cd5d-4242-b0f0-24a36d0a75d4" as $worker;
+    card oracle "49136bdc-bc50-49a2-999a-1ef9c16ea130" as $copter;
+  }
+}
+
+actions {
+  A attack [$san] at B;
+  A choose for $san choice 0 = $worker;
+  A payment auto;
+  A pass priority; B pass priority;
+}

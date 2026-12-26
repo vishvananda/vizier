@@ -478,3 +478,19 @@ fn a_trigger_watches_the_activation_of_a_named_keyword_ability() {
         assert_eq!(trigger.subject, subject, "{text}");
     }
 }
+
+#[test]
+fn an_offer_tests_the_richer_conditions_on_the_face() {
+    let offered = |values: &str| {
+        card(
+            "Sorcery",
+            &format!(
+                "You may cast an instant or sorcery spell with mana value {values} from your \
+                 hand without paying its mana cost."
+            ),
+        )
+    };
+    assert!(offered("1 or 2").is_some());
+    // Values that do not follow each other are no range.
+    assert!(offered("1 or 3").is_none());
+}

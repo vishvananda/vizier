@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.moves53.offer_of_mana_value_one_or_two_refuses_three";
+case = "Chapter I cannot cast a sorcery with mana value 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["601.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "0eff910a-712d-4652-8b3b-9eddf63eb891" as $saga { owner = A; zone = hand; }
+  card oracle "f34b9bc4-7bfe-47fd-ba23-4eeeb46026eb" as $two { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $three { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1;
+  }
+}
+
+actions {
+  A cast $saga;
+  A choose for $saga choice 0 = 1;
+  A pass priority; B pass priority;
+  A choose for $saga choice 0 = $three;
+}

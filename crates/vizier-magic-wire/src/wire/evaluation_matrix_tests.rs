@@ -624,6 +624,8 @@ fn offer_face() -> vizier_rules::OfferFace {
         exact_value: true,
         transformed: false,
         minimum_value: 1,
+        types: vizier_rules::FaceTypes::SubtypeOrEvery,
+        nonlegendary: true,
     }
 }
 

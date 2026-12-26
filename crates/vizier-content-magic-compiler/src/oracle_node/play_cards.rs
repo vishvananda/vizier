@@ -10,11 +10,11 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
-use vizier_content_magic::{PermanentType, RegionCardType};
+use vizier_content_magic::{PermanentType, RegionCardType, Supertype};
 use vizier_rules::{
-    ActionKind, Capability, EntryTerm, GrantMana, IntegerComparison, MAXIMUM_BOUNDED_ITEMS,
-    MAXIMUM_OFFERED_PLAYS, ObjectNumber, ObjectPredicate, OfferFace, OfferTerms, OfferedPart,
-    OfferedParts, Operation, QueryKind, Register, SelectorKind, ValueType,
+    ActionKind, Capability, EntryTerm, FaceTypes, GrantMana, IntegerComparison,
+    MAXIMUM_BOUNDED_ITEMS, MAXIMUM_OFFERED_PLAYS, ObjectNumber, ObjectPredicate, OfferFace,
+    OfferTerms, OfferedPart, OfferedParts, Operation, QueryKind, Register, SelectorKind, ValueType,
 };
 
 use super::bindings::{Extent, Scope};
@@ -785,6 +785,45 @@ impl SpellCondition {
         Some(())
     }
 
+    /// "A Vehicle or artifact creature spell", "a Hero or noncreature spell":
+    /// one subtype, or card types that the face must all have or lack.
+    fn subtype_or_types(
+        &mut self,
+        members: &[ObjectPredicate],
+        inputs: &[filter::Input],
+    ) -> Option<()> {
+        let [ObjectPredicate::Subtype(input), types] = members else {
+            return None;
+        };
+        if self.subtype.is_some() || self.face.card_types != 0 || self.face.excluded_types != 0 {
+            return None;
+        }
+        let filter::Input::Subtype(word) = inputs.get(usize::from(*input))? else {
+            return None;
+        };
+        let conditions = if matches!(types, ObjectPredicate::All(_)) {
+            types.children()
+        } else {
+            std::slice::from_ref(types)
+        };
+        for condition in conditions {
+            if let ObjectPredicate::CardTypes(types) = condition
+                && types.is_power_of_two()
+            {
+                self.face.card_types |= types;
+            } else if let ObjectPredicate::Not(inner) = condition
+                && let ObjectPredicate::CardTypes(types) = inner.as_ref()
+            {
+                self.face.excluded_types |= types;
+            } else {
+                return None;
+            }
+        }
+        self.face.types = FaceTypes::SubtypeOrEvery;
+        self.subtype = Some(word.clone());
+        Some(())
+    }
+
     fn add_member(&mut self, member: &ObjectPredicate, inputs: &[filter::Input]) -> Option<()> {
         let register = |input: u16| match inputs.get(usize::from(input))? {
             filter::Input::Register(register) => Some(*register),
@@ -814,10 +853,11 @@ impl SpellCondition {
                 };
                 self.subtype = Some(word.clone());
             }
-            ObjectPredicate::Any(_) if self.maximum.is_none() => {
-                let (least, most) = value_range(member.children())?;
-                self.face.minimum_value = least;
-                self.maximum = Some(Bound::Printed(i64::from(most)));
+            ObjectPredicate::Not(inner)
+                if matches!(inner.as_ref(), ObjectPredicate::Supertype(tag)
+                    if *tag == Supertype::Legendary.runtime_tag()) =>
+            {
+                self.face.nonlegendary = true;
             }
             ObjectPredicate::Not(inner) => {
                 let ObjectPredicate::CardTypes(types) = inner.as_ref() else {
@@ -864,8 +904,19 @@ impl SpellCondition {
                     | IntegerComparison::GreaterThanOrEqual => return None,
                 });
             }
+            any @ ObjectPredicate::Any(_) => {
+                let members = any.children();
+                if let Some((least, most)) = value_range(members) {
+                    if self.maximum.is_some() {
+                        return None;
+                    }
+                    self.face.minimum_value = least;
+                    self.maximum = Some(Bound::Printed(i64::from(most)));
+                } else {
+                    self.subtype_or_types(members, inputs)?;
+                }
+            }
             ObjectPredicate::All(_)
-            | ObjectPredicate::Any(_)
             | ObjectPredicate::CardTypes(_)
             | ObjectPredicate::Supertype(_)
             | ObjectPredicate::Subtype(_)
