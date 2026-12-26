@@ -4,9 +4,9 @@
 //! keep the same facts.
 
 use vizier_rules::{
-    ActionKind, CapturedRuleKind, HistoryEvent, ObjectPredicate, ObjectStateFact, Operation,
-    PairAct, PlayWindow, PlayerFact, ProhibitedAct, QueryKind, RestrictionKind, SpellFrequency,
-    StandingSpan,
+    ActionKind, CapturedRuleKind, DamageParty, HistoryEvent, ObjectPredicate, ObjectStateFact,
+    Operation, PairAct, PlayWindow, PlayerFact, ProhibitedAct, QueryKind, RestrictionKind,
+    SpellFrequency, StandingSpan,
 };
 
 use crate::{
@@ -113,22 +113,32 @@ fn asks_combat(predicate: &ObjectPredicate) -> bool {
 
 /// Whether the operation tests how an object was cast.
 fn asks_cast_origin(operation: &Operation) -> bool {
-    let predicate = if let Operation::SelectMatching { predicate, .. }
-    | Operation::SelectEntering { predicate, .. } = operation
-    {
-        predicate
-    } else if let Operation::EmitProhibition {
+    if let Operation::EmitDamageRule { rule } = operation {
+        return rule.events.iter().any(|event| {
+            std::iter::once(&event.source)
+                .chain(&event.objects)
+                .any(|party| {
+                    matches!(party, DamageParty::Described { predicate, .. }
+                        if reads_cast_origin(predicate))
+                })
+        });
+    }
+    if let Operation::SelectMatching { predicate, .. }
+    | Operation::SelectEntering { predicate, .. }
+    | Operation::EmitProhibition {
         predicate: Some(predicate),
         ..
     } = operation
     {
-        predicate
-    } else {
-        return false;
-    };
-    let mut asks = false;
-    predicate.visit(&mut |node| asks |= matches!(node, ObjectPredicate::CastFrom { .. }));
-    asks
+        return reads_cast_origin(predicate);
+    }
+    false
+}
+
+fn reads_cast_origin(predicate: &ObjectPredicate) -> bool {
+    let mut reads = false;
+    predicate.visit(&mut |node| reads |= matches!(node, ObjectPredicate::CastFrom { .. }));
+    reads
 }
 
 /// Whether the program reads the creatures that convoked a spell: a test of
