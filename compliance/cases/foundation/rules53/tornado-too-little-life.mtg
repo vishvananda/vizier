@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules53.tornado-too-little-life";
+case = "Tornado cannot be activated for more life than the payer has";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:rules53", "boundary:recipient-root-order"];
+covers = ["118.3", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  player A { life = 5; }
+  player B { life = 20; }
+  mana B = {};
+  card oracle "dd283473-6423-4a1f-b5a3-77234cdce643" as $tornado { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"velocity": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $tornado ability printed 2 targeting $bear;
+}
