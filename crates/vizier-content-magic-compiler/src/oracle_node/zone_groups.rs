@@ -68,6 +68,11 @@ pub(super) fn note_group(scope: &mut Scope, target: &ir::TargetSpec) {
     {
         scope.bindings.ability_slots.insert(target.slot.0);
     }
+    if matches!(&target.kind, ir::TargetKind::Object(domain)
+        if domain.kind == ir::ObjectKind::Any && domain.zones == [ir::EventZone::Stack])
+    {
+        scope.bindings.spell_or_ability_slots.insert(target.slot.0);
+    }
     if card_target(target) {
         scope.bindings.card_groups.insert(target.slot.0);
     }

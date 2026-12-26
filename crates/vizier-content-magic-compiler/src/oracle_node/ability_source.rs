@@ -33,7 +33,11 @@ pub(super) fn note(scope: &mut Scope, result: u32, operation: &ir::Operation) {
     } else {
         return;
     };
-    if !scope.bindings.ability_slots.contains(&slot) {
+    // A countered spell has no permanent behind it, so the set of one that
+    // can be a spell is then empty.
+    if !scope.bindings.ability_slots.contains(&slot)
+        && !scope.bindings.spell_or_ability_slots.contains(&slot)
+    {
         return;
     }
     scope.countered_abilities.insert(result, slot);

@@ -524,3 +524,21 @@ fn counters_are_distributed_beside_other_instructions() {
         "{found}"
     );
 }
+
+/// Rules 115.1 and 701.6a: "spell or ability" is one target of any stack
+/// object. The grammar keeps no restriction on the new target of Silver
+/// Wyvern, so two equal bodies stay refused.
+#[test]
+fn a_spell_or_ability_is_one_target() {
+    let text = "Counter target spell or ability an opponent controls that targets a land you \
+                control. If a permanent's ability is countered this way, destroy that \
+                permanent.\nDraw two cards.";
+    compile("Instant", text).unwrap_or_else(|error| panic!("{error}"));
+    let text = "{U}: Change the target of target spell or ability that targets only this \
+                creature. The new target must be a creature.";
+    let found = compile("Creature — Drake", text).expect_err(text);
+    assert!(
+        found.contains("one target slot over two kinds of object"),
+        "{found}"
+    );
+}
