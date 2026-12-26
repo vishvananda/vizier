@@ -344,6 +344,10 @@ impl SemanticNames {
         if ability.needs_implicit_creature_type() {
             self.card_types.insert("Creature".to_owned());
         }
+        // A card that gains suspend gets haste as it is cast (702.62a).
+        if ability.mechanic_id == "internal.gained_suspend" {
+            self.keywords.insert("Haste".to_owned());
+        }
         self.subtypes
             .extend(ability.referenced_subtypes().map(str::to_owned));
         self.supertypes

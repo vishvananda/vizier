@@ -3,7 +3,7 @@ use crate::{AbilitySpec, EffectSpec, LibraryTopAction};
 use std::collections::BTreeSet;
 use vizier_rules::{
     ActionKind, CONTINUATION_VERSION, Capability, IR_VERSION, Operation, Program, ProgramKind,
-    Register, ValueType,
+    Register, ResolveInstead, SpellChange, ValueType,
 };
 
 pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
@@ -59,7 +59,8 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
     })
 }
 
-/// An effect can plot a card directly without a plot cost on the spell.
+/// An effect can plot a card directly without a plot cost on the spell: a
+/// card of the library, a card in exile, or a resolved spell.
 pub(super) fn plots_a_card(ability: &crate::CompiledAbility) -> bool {
     // An effect after "if you do" stands in a branch of its program.
     vizier_content_magic::any_operation(&ability.program.operations, &|op| {
@@ -69,7 +70,8 @@ pub(super) fn plots_a_card(ability: &crate::CompiledAbility) -> bool {
                 kind: ActionKind::PlotLibraryTop | ActionKind::PlotExiledCards,
                 ..
             }
-        )
+        ) || matches!(op, Operation::ChangeSpell { changes, .. }
+            if changes.contains(&SpellChange::ResolvesInstead(ResolveInstead::Plotted)))
     })
 }
 

@@ -22,7 +22,7 @@ enum Given {
     Plotted,
 }
 
-fn suspend(ability: &ir::Ability) -> bool {
+pub(super) fn suspend(ability: &ir::Ability) -> bool {
     if let ir::Ability::WithPresentation { ability, .. } = ability {
         return suspend(ability);
     }
@@ -143,7 +143,11 @@ fn give(
 
 /// The upkeep ability that the card gains, defined once by the ability that
 /// gives it. One printed ability has one hidden ordinal.
-fn companion(lowering: &mut Lowering, scope: &mut Scope, operation: &ir::Operation) -> Lowered<()> {
+pub(super) fn companion(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+) -> Lowered<()> {
     let role = PartRole::Named(GAINED_SUSPEND);
     if scope.continuous_grants.iter().any(|held| held.role == role) {
         return Ok(());

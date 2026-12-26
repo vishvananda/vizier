@@ -6,8 +6,8 @@ use crate::program_predicate::{decode_predicate, encode_predicate};
 use crate::program_tags::unknown;
 use crate::{CodecError, Decoder, Encoder, encode_vec};
 use vizier_rules::{
-    CastOrigin, CounterKind, KeywordCast, NextSpell, ProhibitedPlayers, SpellAbility,
-    SpellAffinity, SpellChange, SpellFrequency, StandingSpan, StandingSpells,
+    CastOrigin, CounterKind, KeywordCast, NextSpell, ProhibitedPlayers, ResolveInstead,
+    SpellAbility, SpellAffinity, SpellChange, SpellFrequency, StandingSpan, StandingSpells,
 };
 
 pub(super) fn encode_next_spell<E: From<CodecError>>(
@@ -102,6 +102,11 @@ pub(super) fn encode_spell_changes<E: From<CodecError>>(
                 encoder.u8(cast.tag());
                 encoder.u8(u8::from(*increase));
                 encoder.u32(*amount);
+            }
+            SpellChange::ResolvesInstead(ResolveInstead::Plotted) => encoder.u8(1),
+            SpellChange::ResolvesInstead(ResolveInstead::Suspended(counters)) => {
+                encoder.u8(2);
+                encoder.u16(*counters);
             }
         }
         Ok(())
@@ -203,6 +208,11 @@ pub(super) fn decode_spell_change<E: From<CodecError>>(
                     .ok_or_else(|| unknown::<E>("counter_kind", tag))?,
             }
         }
+        11 => SpellChange::ResolvesInstead(match decoder.u8()? {
+            1 => ResolveInstead::Plotted,
+            2 => ResolveInstead::Suspended(decoder.u16()?),
+            tag => return Err(unknown::<E>("resolve_instead", tag)),
+        }),
         tag => return Err(unknown::<E>("spell_change", tag)),
     })
 }

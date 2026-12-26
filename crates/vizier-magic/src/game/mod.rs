@@ -958,6 +958,7 @@ mod resolve;
 #[cfg(test)]
 mod resolve_empty_spell_tests;
 mod resolve_targets;
+mod resolves_instead;
 mod return_target_and_auras;
 mod sacrifice;
 mod saddle;

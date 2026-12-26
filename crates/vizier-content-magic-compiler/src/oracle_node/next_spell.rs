@@ -407,7 +407,7 @@ pub(super) fn described(
 
 /// The one spell that the effect changes directly: the spell of a cast
 /// trigger, or an announced target spell.
-fn changed_spell(
+pub(super) fn changed_spell(
     lowering: &mut Lowering,
     scope: &mut Scope,
     object: &ir::ObjectRef,
