@@ -395,3 +395,17 @@ fn the_card_of_a_temporary_exile_can_be_permitted() {
          mana of any type can be spent to cast that spell.",
     );
 }
+
+#[test]
+fn the_controller_chooses_how_the_creatures_of_opponents_block() {
+    lowers(
+        "Creature \u{2014} Orc Warrior",
+        "{3}{R/W}{R/W}: Creatures your opponents control block this turn if able, and you \
+         choose how those creatures block.",
+    );
+    refuses(
+        "Instant",
+        "You choose which creatures attack this turn.",
+        NodeCapability::Engine("no other player makes this decision"),
+    );
+}

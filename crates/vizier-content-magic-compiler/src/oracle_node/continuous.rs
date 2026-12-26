@@ -510,43 +510,80 @@ pub fn create(
 mod conditional_grant;
 use conditional_grant::conditional_ability_grant;
 
+/// "You choose which creatures block and how", or how the creatures of
+/// your opponents block. The declaration of your own creatures is yours
+/// already, so both name one player for every block (rule 509.1).
+fn chooses_blocks(decision: &ir::GameDecision) -> bool {
+    match decision {
+        ir::GameDecision::WhichCreaturesBlock => true,
+        ir::GameDecision::HowCreaturesBlock(blockers) => matches!(
+            blockers,
+            ir::ObjectFilter::AllOf(members) if matches!(
+                members.as_slice(),
+                [
+                    ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Creature),
+                    ir::ObjectFilter::ControlledBy(ir::PlayerSet::OpponentsOf(
+                        ir::PlayerRef::AbilityController
+                    )),
+                ]
+            )
+        ),
+        ir::GameDecision::WhichCreaturesAttack
+        | ir::GameDecision::HowPlayersVote
+        | ir::GameDecision::CombatDamageOf(_)
+        | ir::GameDecision::SearchesOf(_) => false,
+    }
+}
+
+/// The controller is the player making the declaration, including when
+/// another player controls the creatures that can block.
+fn control_of_blocks(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    effect: &Effect<'_>,
+) -> Lowered<()> {
+    if !matches!(effect.source, ir::ObjectRef::Source)
+        || !matches!(
+            effect.affected,
+            ir::EffectSubjects::Players(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+        )
+        || !matches!(effect.evaluation, ir::EffectEvaluation::LiveObjects)
+        || !matches!(
+            effect.duration,
+            ir::Duration::EndOfCombat | ir::Duration::EndOfTurn
+        )
+    {
+        return Err(lowering.refuse(
+            "Change",
+            &effect.changes[0],
+            NodeCapability::Engine("control of blocks only by you until end of combat"),
+        ));
+    }
+    let controller = scope.controller();
+    let subject = objects::as_target(scope, controller);
+    apply_rule(
+        scope,
+        CapturedRuleKind::ControlBlockers,
+        subject,
+        if matches!(effect.duration, ir::Duration::EndOfTurn) {
+            DurationKind::UntilEndOfTurn
+        } else {
+            DurationKind::UntilEndOfCombat
+        },
+    );
+    Ok(())
+}
+
 fn ordinary_effect(
     lowering: &mut Lowering,
     scope: &mut Scope,
     operation: &ir::Operation,
     effect: &Effect<'_>,
 ) -> Lowered<()> {
-    // The controller is the player making the declaration, including when
-    // another player controls the creatures that can block.
-    if matches!(
-        effect.changes,
-        [ir::Change::PlayerRule(ir::PlayerRule::Decides(
-            ir::GameDecision::WhichCreaturesBlock
-        ))]
-    ) {
-        if !matches!(effect.source, ir::ObjectRef::Source)
-            || !matches!(
-                effect.affected,
-                ir::EffectSubjects::Players(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
-            )
-            || !matches!(effect.evaluation, ir::EffectEvaluation::LiveObjects)
-            || !matches!(effect.duration, ir::Duration::EndOfCombat)
-        {
-            return Err(lowering.refuse(
-                "Change",
-                &effect.changes[0],
-                NodeCapability::Engine("control of blocks only by you until end of combat"),
-            ));
-        }
-        let controller = scope.controller();
-        let subject = objects::as_target(scope, controller);
-        apply_rule(
-            scope,
-            CapturedRuleKind::ControlBlockers,
-            subject,
-            DurationKind::UntilEndOfCombat,
-        );
-        return Ok(());
+    if let [ir::Change::PlayerRule(ir::PlayerRule::Decides(decision))] = effect.changes
+        && chooses_blocks(decision)
+    {
+        return control_of_blocks(lowering, scope, effect);
     }
     if matches!(effect.source, ir::ObjectRef::Source)
         && matches!(

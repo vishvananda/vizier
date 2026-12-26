@@ -40,7 +40,7 @@ fn block_controller_rule_refuses_other_subjects_and_lifetimes() {
     let original = serde_json::to_value(operation()).unwrap();
     for (field, value) in [
         ("affected", serde_json::json!({"Players":{"kind":"All"}})),
-        ("duration", serde_json::json!("EndOfTurn")),
+        ("duration", serde_json::json!("Indefinite")),
         ("evaluation", serde_json::json!("Snapshot")),
         ("source", serde_json::json!({"kind":"EventSubject"})),
     ] {
