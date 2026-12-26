@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.moves53.tutelage_stops_for_colorless_cards";
+case = "Sphinx's Tutelage does not mill again for two colorless cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["701.17a"];
+
+state {
+  mana A = { white: 6, blue: 6, black: 6, red: 6, green: 6, colorless: 9 };
+  mana B = {};
+  card oracle "158db438-52ba-4c30-b7bf-d1c4f76da917" as $tutelage { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $draw; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $two; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $one; }
+}
+
+actions {
+  A activate $tutelage ability printed 2;
+  A choose for $created_ability_1 choice 0 = $draw;
+  A choose for $tutelage choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

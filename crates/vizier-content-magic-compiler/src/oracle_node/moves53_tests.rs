@@ -146,3 +146,11 @@ fn the_cards_that_each_opponent_milled_are_one_set() {
          Cyberman artifact creatures.",
     );
 }
+
+#[test]
+fn a_description_of_described_milled_cards_asks_for_both() {
+    verified(
+        "Target opponent mills two cards. If two nonland cards that share a color were milled \
+         this way, repeat this process.",
+    );
+}

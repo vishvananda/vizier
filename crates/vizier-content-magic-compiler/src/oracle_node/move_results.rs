@@ -572,6 +572,18 @@ pub(super) fn matching(
     else {
         return None;
     };
+    // A description of described cards asks for both.
+    let both;
+    let (source, filter) = if let ir::ObjectSet::Matching {
+        objects: source,
+        filter: inner,
+    } = source.as_ref()
+    {
+        both = ir::ObjectFilter::AllOf(vec![inner.clone(), filter.clone()]);
+        (source, &both)
+    } else {
+        (source, filter)
+    };
     let (result, named) =
         arrival_source(source).or_else(|| Some((milled_record(scope, source)?, None)))?;
     let producer = *scope.batch_moves.get(&result)?;
