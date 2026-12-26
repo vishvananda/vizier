@@ -183,6 +183,22 @@ pub(super) fn current_library_choice(
     Some((player, candidates))
 }
 
+/// Find the recorded card again on a copy, where the finish of the choice asks
+/// the question of its entry. `None` is an ability with no such choice.
+pub(super) fn replay_library(
+    view: &MagicEngine,
+    copy: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    stack_object: ObjectId,
+    found: &[ObjectId],
+) -> Option<MagicOutcome> {
+    current_library_choice(view, stack_object)?;
+    let [card] = found else {
+        return None;
+    };
+    Some(finish(copy, meta, stack_object, Some(*card)))
+}
+
 pub(super) fn current_object_choice(
     engine: &MagicEngine,
     stack_object: ObjectId,
