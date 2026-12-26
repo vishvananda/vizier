@@ -93,15 +93,13 @@ fn enters_tapped_from_rules(
     object: ObjectId,
     controller: PlayerId,
     copy: Option<&CopyState>,
-    (abilities, face_down): (&[vizier_content_magic::AbilityDefId], bool),
+    abilities: &[vizier_content_magic::AbilityDefId],
 ) -> Result<bool, EngineFault> {
-    let rule_entry_tap = if face_down {
-        super::entry_restriction::EntryTap::Neither
-    } else {
-        entry_view
-            .rules_query()
-            .entry_tap_selected_face(object, controller, copy, None)?
-    };
+    // The preview shows a face-down spell as the 2/2 that enters (rules
+    // 614.12 and 708.2a).
+    let rule_entry_tap = entry_view
+        .rules_query()
+        .entry_tap_selected_face(object, controller, copy, None)?;
 
     // A face-down permanent has here only the abilities that it was given.
     let own_entry_tapped = entry_view
@@ -444,7 +442,7 @@ impl MagicEngine {
             object,
             controller,
             copy.as_ref(),
-            (&abilities, face_down),
+            &abilities,
         ) {
             Ok(value) => value,
             Err(error) => return faulted(error),

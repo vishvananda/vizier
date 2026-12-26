@@ -98,6 +98,9 @@ impl RulesQuery<'_> {
         match entrant {
             crate::game::entry_restriction::Entrant::Move { object, copy, face } => self
                 .with_prospective_entry(&self.entry_request(object, controller, copy, face), read),
+            crate::game::entry_restriction::Entrant::Planned(request) => {
+                self.with_prospective_entry(request, read)
+            }
             crate::game::entry_restriction::Entrant::Created(planned) => {
                 self.with_prospective_created_permanent(planned, read)
             }

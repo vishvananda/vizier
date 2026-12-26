@@ -6,6 +6,7 @@ use vizier_core::{ObjectId, PlayerId};
 
 use super::command::{BoundaryPlan, faulted, rejected};
 use super::core_action_plan::CoreActionSink;
+use super::entry_restriction::Entrant;
 use super::mana::spend_mana;
 use super::query::RulesQuery;
 use super::{
@@ -207,7 +208,7 @@ fn plan_entry(
         });
         // A card that leaves exile turns face up unless its move says how it
         // arrives.
-        requests.push(
+        let entering = |tapped| {
             ZoneChangeRequest::move_to(
                 object,
                 engine.address().game,
@@ -215,8 +216,12 @@ fn plan_entry(
                 RegionPlacement::Top,
                 super::actions::permanent(controller, engine.next_timestamp(), tapped),
             )
-            .with_face_down(Some(rule)),
-        );
+            .with_face_down(Some(rule))
+        };
+        // A rule about entering tapped reads the face-down permanent (rules
+        // 614.12 and 708.2a).
+        let tap = engine.entry_tap_by_rule(controller, Entrant::Planned(&entering(tapped)))?;
+        requests.push(entering(tap.apply(tapped)));
     }
     Ok(())
 }

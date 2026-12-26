@@ -6,7 +6,7 @@ use super::EngineFault;
 use super::evaluator::{PredicateInput, predicate_holds};
 use super::query::RulesQuery;
 use super::turn::LiveStaticRestriction;
-use crate::state::{CopyState, ObjectReference, ObjectState, ZoneChangeBatch};
+use crate::state::{CopyState, ObjectReference, ObjectState, ZoneChangeBatch, ZoneChangeRequest};
 
 /// What live entry rules say about whether a permanent enters tapped
 /// (rule 614.1d).
@@ -38,6 +38,8 @@ pub(super) enum Entrant<'a> {
         copy: Option<&'a CopyState>,
         face: Option<FaceDefId>,
     },
+    /// A planned move that says what enters, as a manifested card does.
+    Planned(&'a ZoneChangeRequest),
     /// A planned new object: a token or a conjured card.
     Created(&'a ObjectState),
     /// The permanent that two exiled cards become when they leave exile.
