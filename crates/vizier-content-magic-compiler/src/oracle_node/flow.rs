@@ -2014,7 +2014,7 @@ fn lower_optional(
     {
         return super::search::lower_optional(lowering, scope, instruction, body);
     }
-    if super::card_choice::asked_by(body) {
+    if super::card_choice::asked_by(body) || accepted_payment::planeswalks(body) {
         return offered(lowering, scope, decider, body);
     }
     optional::trigger(lowering, scope, instruction, body)
@@ -2031,7 +2031,10 @@ pub(super) fn offered(
     let player = lowering.field("decider", |lowering| {
         super::players::lower_player(lowering, scope, decider)
     })?;
-    let seen = accepted_payment::top_card_offer_test(lowering, scope, player, decider, body)?;
+    let seen = match accepted_payment::planeswalk_offer_test(scope, player, body) {
+        Some(can) => Some(can),
+        None => accepted_payment::top_card_offer_test(lowering, scope, player, decider, body)?,
+    };
     let offer = |lowering: &mut Lowering, scope: &mut Scope| {
         let accepted = accepted_payment::ask(scope, player);
         let operations = branch(lowering, scope, "body", body)?;

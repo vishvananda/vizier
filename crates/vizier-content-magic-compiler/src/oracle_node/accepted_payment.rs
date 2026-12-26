@@ -1307,6 +1307,44 @@ fn library_size(scope: &mut Scope, player: Register) -> Register {
     size
 }
 
+/// Whether the whole action of an offer is that the ability's controller
+/// planeswalks.
+pub(super) fn planeswalks(body: &ir::Program) -> bool {
+    matches!(
+        body.instructions.as_slice(),
+        [ir::Instruction::Effect {
+            operation: ir::Operation::Keyword {
+                actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                action: ir::KeywordAction::Planeswalk,
+            },
+            ..
+        }]
+    )
+}
+
+/// Only the planar controller of a Planechase game can planeswalk, so no
+/// other player is asked (rules 608.2d and 701.31a).
+pub(super) fn planeswalk_offer_test(
+    scope: &mut Scope,
+    player: Register,
+    body: &ir::Program,
+) -> Option<Register> {
+    planeswalks(body).then(|| {
+        let tag = scope
+            .emitter
+            .constant(i64::from(PlayerFact::MayPlaneswalk.tag()));
+        let can = scope.emitter.register(ValueType::Int);
+        scope.emitter.require(Capability::StateQuery);
+        scope.emitter.push(Operation::Query {
+            out: can,
+            kind: QueryKind::PlayerFact,
+            inputs: vec![player, tag],
+        });
+        let one = scope.emitter.constant(1);
+        compare_at_least(scope, can, one)
+    })
+}
+
 /// The test of an offer whose whole action is to move the top card of the
 /// decider's library if it matches: the decider looked at that card, so one
 /// that does not match leaves nothing to ask (rule 608.2d).

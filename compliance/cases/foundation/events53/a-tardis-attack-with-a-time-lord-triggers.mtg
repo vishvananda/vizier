@@ -5,7 +5,7 @@ rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
 tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
-covers = ["205.3m", "603.4", "702.85a"];
+covers = ["205.3m", "603.4", "702.85a", "608.2d", "701.31a"];
 
 state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
@@ -28,7 +28,6 @@ actions {
   A attack [$card] at B hold;
   A pass priority;
   B pass priority;
-  A choose for $card choice 0 = false;
   A pass priority;
   B pass priority;
   B block [];

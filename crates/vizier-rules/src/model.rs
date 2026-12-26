@@ -725,6 +725,9 @@ tagged_kinds! {
         UnspentRedMana = 143,
         UnspentGreenMana = 144,
         UnspentColorlessMana = 145,
+        /// One if this player can planeswalk: they are the planar controller
+        /// of a Planechase game (rule 701.31a).
+        MayPlaneswalk = 148,
     }
 }
 

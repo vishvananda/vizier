@@ -363,6 +363,11 @@ pub(in crate::game) fn chaos_can_ensue(query: RulesQuery<'_>, player: PlayerId) 
     planar_controller(query) == Some(player) && planechase(query)
 }
 
+/// Whether `player` can planeswalk (rule 701.31a).
+pub(in crate::game) fn may_planeswalk(query: RulesQuery<'_>, player: PlayerId) -> bool {
+    planar_controller(query) == Some(player) && planechase(query)
+}
+
 /// Performs a planeswalk or makes chaos ensue for `player`.
 pub(in crate::game) fn planar_action(
     query: RulesQuery<'_>,

@@ -139,6 +139,11 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
                 &query.player(player)?.designations,
             ));
         }
+        PlayerFact::MayPlaneswalk => {
+            return Some(i64::from(super::variant_deck::may_planeswalk(
+                query, player,
+            )));
+        }
         PlayerFact::Night => {
             let designation = query.active_game().day_night;
             return Some(i64::from(designation == crate::state::DayNight::Night));
