@@ -119,8 +119,7 @@ pub fn related_predicate_is_supported(
         return matches!(
             held(*input),
             Some(
-                RuleOperand::ChosenPlayer
-                    | RuleOperand::SourcePower
+                RuleOperand::SourcePower
                     | RuleOperand::SourceToughness
                     | RuleOperand::HostPower
                     | RuleOperand::HostToughness
