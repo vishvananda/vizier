@@ -379,11 +379,150 @@ fn selection(before: &[(usize, usize, &Operation)], order: usize) -> Option<Stag
 /// The position itself proves the condition of each branch that holds it.
 #[must_use]
 pub fn staged_choice(program: &Program, position: &ChoicePosition) -> Option<StagedChoice> {
-    rebuild(program, position).ok()
+    rebuild(program, position, Pause::Choice).ok()
+}
+
+/// Every proposal of the program, in order, and every effect that a permanent
+/// has as it enters. A permanent that a proposal puts onto the battlefield can
+/// ask a question (rule 614.12a). The result is `None` as for
+/// `waiting_positions`.
+#[must_use]
+pub fn entry_positions(program: &Program) -> Option<Vec<ChoicePosition>> {
+    let mut found = Vec::new();
+    collect(
+        &program.operations,
+        &enters,
+        true,
+        &mut Vec::new(),
+        &mut found,
+    )
+    .then_some(found)
+}
+
+/// The number in `positions` at which the entry of proposal `wait` begins. The
+/// effects that the permanent has as it enters stand before its proposal and
+/// are one step with it (rule 611.2e). They are not completed effects.
+#[must_use]
+pub fn entry_start(program: &Program, positions: &[ChoicePosition], wait: usize) -> Option<usize> {
+    let mut start = wait;
+    while let Some(earlier) = start.checked_sub(1) {
+        let (effect, later) = (positions.get(earlier)?, positions.get(start)?);
+        let block = *effect.blocks(program)?.last()?;
+        let joined = effect.branches == later.branches
+            && block.get(effect.at).is_some_and(arrival_effect)
+            && block
+                .get(effect.at + 1..later.at)
+                .is_some_and(|between| between.iter().all(read_only));
+        if !joined {
+            break;
+        }
+        start = earlier;
+    }
+    Some(start)
+}
+
+/// `staged_choice` for a position in `entry_positions`. The result is also
+/// `None` if each earlier instruction only reads the state, because a rebuild
+/// from the start reaches such a proposal.
+#[must_use]
+pub fn staged_entry(program: &Program, position: &ChoicePosition) -> Option<StagedChoice> {
+    let split = split(program, position)?;
+    if split
+        .before
+        .iter()
+        .all(|(_, _, operation)| read_only(operation) || holds_only_reads(operation))
+    {
+        return None;
+    }
+    rebuild(program, position, Pause::Entry).ok()
+}
+
+/// What the resolution waits for at a position.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Pause {
+    /// A choice of the instruction itself.
+    Choice,
+    /// A question about a permanent that the instruction puts onto the
+    /// battlefield.
+    Entry,
+}
+
+impl Pause {
+    fn holds(self, operation: &Operation) -> bool {
+        match self {
+            Self::Choice => waits(operation),
+            Self::Entry => enters(operation),
+        }
+    }
+}
+
+/// Whether the instruction makes an effect that a permanent has as it enters
+/// (rule 611.2e).
+const fn arrival_effect(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::ApplyAction {
+            kind: ActionKind::EntryContinuousEffect,
+            ..
+        }
+    )
+}
+
+/// Whether an entry begins at this instruction.
+fn enters(operation: &Operation) -> bool {
+    arrival_effect(operation) || proposes(operation)
+}
+
+/// Whether the resolution proposes an event at this instruction. A group of
+/// simultaneous events is one proposal (rule 608.2e).
+fn proposes(operation: &Operation) -> bool {
+    matches!(
+        operation,
+        Operation::ProposeEvent { .. } | Operation::ProposeEventWithResult { .. }
+    ) || matches!(operation, Operation::Simultaneous { operations, .. }
+        if operations.iter().any(|inner| proposes(inner) || holds(inner, &proposes)))
+}
+
+/// Whether every instruction in each block of the operation only reads.
+fn holds_only_reads(operation: &Operation) -> bool {
+    let blocks = blocks(operation);
+    !blocks.is_empty()
+        && blocks.into_iter().all(|block| {
+            block
+                .iter()
+                .all(|inner| read_only(inner) || holds_only_reads(inner))
+        })
+}
+
+/// Refuse an instruction that does not wait in this way, and completed
+/// instructions that a rebuild cannot start past.
+fn waits_here(
+    choice: &Operation,
+    before: &[(usize, usize, &Operation)],
+    pause: Pause,
+) -> Result<(), StagedGap> {
+    if !pause.holds(choice)
+        || pause == Pause::Choice && !crate::register_flow::blocks(choice).is_empty()
+    {
+        return Err(StagedGap::Position);
+    }
+    if !before.iter().all(|(_, _, operation)| finishes(operation)) {
+        return Err(StagedGap::Stop);
+    }
+    if restarts_from_the_start(choice)
+        && !before.iter().all(|(_, _, operation)| read_only(operation))
+    {
+        return Err(StagedGap::Position);
+    }
+    Ok(())
 }
 
 /// `staged_choice` with the condition that refuses the position.
-fn rebuild(program: &Program, position: &ChoicePosition) -> Result<StagedChoice, StagedGap> {
+fn rebuild(
+    program: &Program,
+    position: &ChoicePosition,
+    pause: Pause,
+) -> Result<StagedChoice, StagedGap> {
     let Split {
         levels,
         before,
@@ -397,17 +536,7 @@ fn rebuild(program: &Program, position: &ChoicePosition) -> Result<StagedChoice,
         return Err(StagedGap::CompletedCapture);
     }
     let choice = remaining.first().ok_or(StagedGap::Position)?;
-    if !(suspends(choice) || is_draw(choice)) || !crate::register_flow::blocks(choice).is_empty() {
-        return Err(StagedGap::Position);
-    }
-    if !before.iter().all(|(_, _, operation)| finishes(operation)) {
-        return Err(StagedGap::Stop);
-    }
-    if restarts_from_the_start(choice)
-        && !before.iter().all(|(_, _, operation)| read_only(operation))
-    {
-        return Err(StagedGap::Position);
-    }
+    waits_here(choice, &before, pause)?;
     // A later effect takes every captured value, so the rebuild captures
     // them again. It cannot repeat a capture in a completed block, or one
     // that holds the result of a completed instruction. The record of the
@@ -623,7 +752,9 @@ fn rebuild(program: &Program, position: &ChoicePosition) -> Result<StagedChoice,
                     .iter()
                     .take_while(|(_, _, later)| !removes_read_target(operation, later))
                     .all(|(_, _, later)| keeps_controllers(later));
-            if gave_away {
+            // An entry question reports a resolution that the engine already
+            // runs with that player, so its rebuild takes the same one.
+            if gave_away && pause == Pause::Choice {
                 return Err(StagedGap::ChangedController);
             }
             recordable(&before, register)?;
@@ -1395,7 +1526,7 @@ pub fn staged_gap(program: &Program) -> Option<StagedGap> {
                 | Operation::Fail { .. } => StagedGap::Position,
             });
         }
-        if let Err(gap) = rebuild(program, position) {
+        if let Err(gap) = rebuild(program, position, Pause::Choice) {
             return Some(gap);
         }
     }

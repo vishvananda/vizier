@@ -1,8 +1,8 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use super::{
-    ChoiceBranch, ChoicePosition, StagedAnswer, StagedGap, StagedSelection, staged_choice,
-    staged_gap, staged_sequence, waiting_positions,
+    ChoiceBranch, ChoicePosition, StagedAnswer, StagedGap, StagedSelection, entry_positions,
+    entry_start, staged_choice, staged_entry, staged_gap, staged_sequence, waiting_positions,
 };
 use crate::{
     ActionKind, DecisionKind, IR_VERSION, Operation, Program, ProgramKind, ProposalKind, QueryKind,
@@ -57,6 +57,44 @@ fn number(out: Register, value: i64) -> Operation {
 
 fn discard(player: Register) -> Operation {
     act(ActionKind::DiscardChosen, vec![player, COUNT], true)
+}
+
+/// "Return it to the battlefield. It's a Zombie in addition to its other
+/// types." The effect is a part of the entry, and an earlier effect is not.
+#[test]
+fn an_entry_begins_at_the_effects_that_the_permanent_has_as_it_enters() {
+    let moved = Register::new(5, ValueType::ObjectSet);
+    let arrival = || act(ActionKind::EntryContinuousEffect, vec![TARGET], false);
+    let zone_move = Operation::ProposeEventWithResult {
+        out: moved,
+        kind: ProposalKind::ZoneMove,
+        inputs: Vec::new(),
+    };
+    let start = |operations: Vec<Operation>| {
+        let program = program(operations);
+        let positions = entry_positions(&program).unwrap();
+        let start = entry_start(&program, &positions, positions.len() - 1).unwrap();
+        let position = positions[start].clone();
+        let staged = staged_entry(&program, &position).is_some();
+        (position.at, staged)
+    };
+
+    // Only reads precede the entry, so the program runs from its start.
+    let alone = vec![validate(), arrival(), number(COUNT, 1), zone_move.clone()];
+    assert_eq!(start(alone), (1, false));
+    let two = vec![validate(), arrival(), arrival(), zone_move.clone()];
+    assert_eq!(start(two), (1, false));
+
+    let after_an_effect = vec![
+        validate(),
+        act(ActionKind::DestroyObject, vec![TARGET, OWNER], false),
+        arrival(),
+        zone_move.clone(),
+    ];
+    assert_eq!(start(after_an_effect), (2, true));
+    // The effect belongs to the move that follows it, not to a later one.
+    let earlier_entry = vec![validate(), arrival(), zone_move.clone(), zone_move];
+    assert_eq!(start(earlier_entry), (3, true));
 }
 
 /// Destroy a permanent, then the controller discards a card.

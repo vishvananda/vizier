@@ -484,7 +484,7 @@ fn moved_by_this_resolution(
     ))
 }
 
-/// The program replay starts before the moves of this resolution, so it cannot
+/// A replay from the start runs before the moves of this resolution, so it cannot
 /// rebuild a copy question for a card that one of them moved. Refuse it rather
 /// than open a decision that no answer can pass.
 pub(super) fn refuse_unreplayable(
@@ -493,7 +493,10 @@ pub(super) fn refuse_unreplayable(
     request: &EntryIntegerInstruction,
     answers: &[Option<ObjectId>],
 ) -> Result<(), EngineFault> {
-    if request.recorded.is_some() || offer(view, request, answers)?.is_none() {
+    if request.recorded.is_some()
+        || offer(view, request, answers)?.is_none()
+        || super::staged_prefix::starts_past_effects(view, evaluation)
+    {
         return Ok(());
     }
     for entrant in entrants(view, &request.mutations)? {
