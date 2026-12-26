@@ -1,5 +1,5 @@
-//! Which phase follows each phase, with added phases (CR 500.8) and skipped
-//! steps, phases and turns (CR 500.11, 614.10).
+//! Which phase follows each phase, with added phases and steps (CR 500.8,
+//! 500.9) and skipped steps, phases and turns (CR 500.11, 614.10).
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_core::PlayerId;
@@ -185,7 +185,9 @@ pub(in crate::game) fn add_phases(
             &[PhaseKind::PostcombatMain, PhaseKind::Combat]
         }
         AddedPhaseSet::CombatAfterMain if in_main_phase => &[PhaseKind::Combat],
-        AddedPhaseSet::CombatAndMain | AddedPhaseSet::CombatAfterMain => &[],
+        // The entry stands for an end step; `leave_end_step` takes it.
+        AddedPhaseSet::End if turn.step == Some(StepKind::End) => &[PhaseKind::Ending],
+        AddedPhaseSet::CombatAndMain | AddedPhaseSet::CombatAfterMain | AddedPhaseSet::End => &[],
     };
     for phase in added {
         turn.schedule_mut().extra_phases.push_front(PhaseGrant {
@@ -226,6 +228,38 @@ impl MagicEngine {
 
     pub(super) fn enter_end_step(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
         self.leave_phase(meta, PhaseKind::Ending, false)
+    }
+
+    /// Ends an end step: an added end step follows (CR 500.9), and else the
+    /// turn goes on to its cleanup step.
+    pub(super) fn leave_end_step(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
+        let added = self.active_flow().turn.schedule().and_then(|schedule| {
+            schedule
+                .extra_phases
+                .iter()
+                .position(|grant| grant.phase == PhaseKind::Ending)
+        });
+        let Some(added) = added else {
+            return self.advance_turn(meta);
+        };
+        let holder = self.priority_starter();
+        let before_turn = self.active_flow().turn.clone();
+        let mut scheduled = before_turn.clone();
+        if let Some(schedule) = scheduled.schedule.as_deref_mut() {
+            schedule.extra_phases.remove(added);
+            scheduled.normalize_schedule();
+        }
+        let after_turn = match with_part(&scheduled, PhaseKind::Ending, Some(StepKind::End)) {
+            Ok(value) => value,
+            Err(code) => return faulted(code),
+        };
+        let mut mutations = Vec::new();
+        let transition = self.push_turn_transition(&mut mutations, before_turn, after_turn);
+        if let Err(error) = self.append_scheduled_boundary(&transition, &mut mutations) {
+            return faulted(error);
+        }
+        mutations.push(self.priority_after_passes(holder));
+        self.commit(meta, RulesSource::Rule(RuleTag(24)), mutations)
     }
 
     /// Ends the current phase and starts the next one. `skipped_draw` uses the

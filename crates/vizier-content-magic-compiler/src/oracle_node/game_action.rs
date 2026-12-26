@@ -241,6 +241,7 @@ pub(super) fn add_phases(
         (AddedPhases::CombatAndMain, Some(TurnPartAnchor::AfterCurrentMainPhase)) => {
             AddedPhaseSet::CombatAndMain
         }
+        (AddedPhases::End, Some(TurnPartAnchor::AfterCurrentStep)) => AddedPhaseSet::End,
         (AddedPhases::Beginning | AddedPhases::Upkeep | AddedPhases::End, _) => {
             return Err(lowering.refuse(
                 "Operation",
