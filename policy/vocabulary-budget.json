@@ -10,6 +10,14 @@
   },
   "growth": [
     {
+      "vocabulary": "QueryKind",
+      "variant": "OpponentsCardsDrawnThisTurn",
+      "operation": "Count the cards that the opponents of a player drew this turn (rule 121.2).",
+      "consumers": [
+        "A cost reduction counts the draws of all opponents. PlayerCardsDrawnThisTurn reads one player, and the condition program of a cost count only reads, so it cannot loop over players."
+      ]
+    },
+    {
       "vocabulary": "SelectorKind",
       "variant": "ObjectsThatMayBeGivenUp",
       "operation": "Keep the permanents and hand cards that the resolving spell or ability can make their player sacrifice or discard (rules 101.2 and 118.3).",

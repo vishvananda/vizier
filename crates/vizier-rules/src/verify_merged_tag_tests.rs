@@ -457,6 +457,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::GiftRecipient, 64),
         (QueryKind::ModeChooser, 143),
         (QueryKind::OpponentsDamageThisTurn, 65),
+        (QueryKind::OpponentsCardsDrawnThisTurn, 123),
         (QueryKind::ControlledCreatureDistinctPowerCount, 66),
         (QueryKind::ObjectIsSuspected, 67),
         (QueryKind::SpellManaSpent, 68),

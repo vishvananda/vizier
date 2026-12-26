@@ -2558,11 +2558,20 @@ fn turn_occurrences(
         objects: None,
     } = event
     {
-        let input = lowering.field("event", |lowering| {
-            super::players::lower_single_player(lowering, scope, players)
-        })?;
+        // The opponents of a player draw apart, so their draws are added.
+        let (kind, player) = if let ir::PlayerSet::OpponentsOf(player) = players {
+            let player = lowering.field("event", |lowering| {
+                super::players::lower_player(lowering, scope, player)
+            })?;
+            (QueryKind::OpponentsCardsDrawnThisTurn, player)
+        } else {
+            let player = lowering.field("event", |lowering| {
+                super::players::lower_single_player(lowering, scope, players)
+            })?;
+            (QueryKind::PlayerCardsDrawnThisTurn, player)
+        };
         scope.emitter.require(Capability::StateQuery);
-        return Ok(query_int(scope, QueryKind::PlayerCardsDrawnThisTurn, input));
+        return Ok(query_int(scope, kind, player));
     }
     super::filtered_history::count(
         lowering,

@@ -301,6 +301,10 @@ impl RuntimeQueries for Queries<'_> {
     fn player_life_total(&self, player: PlayerId) -> Option<i64> {
         self.query.player_life_total(player)
     }
+    fn opponents_cards_drawn_this_turn(&self, player: PlayerId) -> Option<i64> {
+        self.query.opponents_cards_drawn_this_turn(player)
+    }
+
     fn opponents_damage_this_turn(&self, player: PlayerId) -> Option<i64> {
         self.query.opponents_damage_this_turn(player)
     }

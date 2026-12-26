@@ -1008,6 +1008,9 @@ pub(in crate::game) trait RuntimeQueries {
     fn opponents_damage_this_turn(&self, _player: PlayerId) -> Option<i64> {
         None
     }
+    fn opponents_cards_drawn_this_turn(&self, _player: PlayerId) -> Option<i64> {
+        None
+    }
     fn player_damage_this_turn(&self, player: PlayerId) -> Option<i64>;
     fn player_damage_by_permanent_type_this_turn(
         &self,

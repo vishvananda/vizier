@@ -212,6 +212,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         | QueryKind::ControlledPermanentColorCount
         | QueryKind::ControlledBasicLandTypeCount
         | QueryKind::OpponentsDamageThisTurn
+        | QueryKind::OpponentsCardsDrawnThisTurn
         | QueryKind::PlayerDamageThisTurn
         | QueryKind::PlayerLifeGainedThisTurn
         | QueryKind::PlayerGraveyardCardTypeCount
