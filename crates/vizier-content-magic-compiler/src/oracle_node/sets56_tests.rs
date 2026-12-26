@@ -42,3 +42,15 @@ fn a_number_of_an_earlier_target_bounds_a_later_one() {
         "When this creature enters, you may exchange control of target creature you control and target creature with power greater than or equal to that creature's power an opponent controls.",
     );
 }
+
+#[test]
+fn one_effect_takes_a_player_and_the_targets_of_slots() {
+    accepts(
+        "Creature — Werewolf",
+        "Whenever this creature attacks, it deals 1 damage to each of up to one target creature, up to one target player, and/or up to one target planeswalker.",
+    );
+    accepts(
+        "Legendary Creature — Human Warrior",
+        "Whenever Node Probe attacks, if it's modified, you may have it deal damage equal to its power to you and any target.",
+    );
+}

@@ -679,10 +679,12 @@ fn target_and_controller(parts: &[ir::Recipients]) -> Option<[&ir::Recipients; 2
 
 /// Each part is one recipient and its amount, all dealt at once.
 /// Each union of recipients as its members, which all take the part's amount.
-/// The damage is dealt once to each recipient, so a union lowers only when no
-/// recipient can be in two members: at most one member is a set of objects,
-/// and each other member names players. A target that can be a permanent and
-/// a set of objects also lower: the set leaves the target out.
+/// A player that the ability names and the targets of slots are each a
+/// recipient of its own, also when a target is that player (rule 601.2c).
+/// Elsewhere the damage is dealt once to each recipient, so a union lowers
+/// only when no recipient can be in two members: at most one member is a set
+/// of objects, and each other member names players. A target that can be a
+/// permanent and a set of objects also lower: the set leaves the target out.
 fn flattened<'parts>(
     lowering: &mut Lowering,
     scope: &Scope,
@@ -716,7 +718,8 @@ fn flattened<'parts>(
             .iter()
             .filter(|member| matches!(member, ir::Recipients::Objects(_)))
             .count();
-        if players + objects != members.len() || players > 1 || objects > 1 {
+        if !of_slots(members) && (players + objects != members.len() || players > 1 || objects > 1)
+        {
             let gap = NodeCapability::Engine("one effect on a union of recipients");
             return Err(lowering.refuse("Recipients", recipients, gap));
         }
@@ -725,6 +728,24 @@ fn flattened<'parts>(
         }
     }
     Ok(flat)
+}
+
+/// "To you and any target", "to each of up to one target creature, up to one
+/// target player, and/or up to one target planeswalker": every member is the
+/// targets of a slot or one named player, and one at least is a slot.
+fn of_slots(members: &[ir::Recipients]) -> bool {
+    let slot = |member: &ir::Recipients| {
+        matches!(
+            member,
+            ir::Recipients::Targets(_)
+                | ir::Recipients::Objects(ir::ObjectSet::Targets(_))
+                | ir::Recipients::Players(ir::PlayerSet::Targets(_))
+        )
+    };
+    members.iter().any(slot)
+        && members.iter().all(|member| {
+            slot(member) || matches!(member, ir::Recipients::Players(ir::PlayerSet::One(_)))
+        })
 }
 
 /// Whether the recipient can only be a player.
@@ -890,6 +911,13 @@ fn part_recipient(
     scope: &mut Scope,
     recipients: &ir::Recipients,
 ) -> Lowered<PartRecipient> {
+    // "Up to one target player": the announced player, or nothing.
+    if let ir::Recipients::Players(ir::PlayerSet::Targets(slot)) = recipients
+        && let Some((bound_slot, targets, maximum)) = scope.bindings.player_targets
+        && slot.0 == bound_slot
+    {
+        return Ok(PartRecipient::Targets(targets, maximum));
+    }
     if let ir::Recipients::Players(set) = recipients {
         if matches!(set, ir::PlayerSet::One(..) | ir::PlayerSet::Targets(..)) {
             return players::lower_single_player(lowering, scope, set).map(PartRecipient::One);

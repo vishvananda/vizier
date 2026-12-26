@@ -97,8 +97,8 @@ fn a_spell_can_exile_itself_before_its_last_instruction() {
 }
 
 /// A target that can be a permanent and the creatures of its controller take
-/// damage at once, and the set leaves the target out. Two single recipients
-/// that can be one player stay refused.
+/// damage at once, and the set leaves the target out. "You and any target"
+/// are two recipients of one effect.
 #[test]
 fn a_target_and_the_creatures_of_its_controller_are_damaged_once() {
     assert_node(
@@ -106,10 +106,8 @@ fn a_target_and_the_creatures_of_its_controller_are_damaged_once() {
         "Node Probe deals 4 damage to target player or planeswalker and each creature that \
          player or that planeswalker's controller controls.",
     );
-    let text = "Node Probe deals 4 damage to you and any target.";
-    let audits = super::tests::audit("Sorcery", text);
-    assert!(
-        format!("{audits:?}").contains("one effect on a union of recipients"),
-        "{audits:?}"
+    assert_node(
+        "Sorcery",
+        "Node Probe deals 4 damage to you and any target.",
     );
 }
