@@ -8,8 +8,8 @@
   },
   "card_count": 276,
   "status_counts": {
-    "parsed": 259,
-    "unsupported": 17
+    "parsed": 260,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -1853,19 +1853,9 @@
     {
       "name": "Temur Battlecrier",
       "oracle_id": "fadf984c-c224-432a-87b9-b34f929b8409",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::conditional at abilities[{number}] [engine:condition around an ability that is not a static change]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Temur Devotee",
@@ -2247,34 +2237,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::conditional at abilities[{number}] [engine:condition around an ability that is not a static change]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Temur Battlecrier",
-          "oracle_id": "fadf984c-c224-432a-87b9-b34f929b8409"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Temur Battlecrier",
-          "oracle_id": "fadf984c-c224-432a-87b9-b34f929b8409"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::conditional at abilities[{number}] [engine:guarded graveyard land permission]",
       "semantic_fragments": [
         "ability:activated"
@@ -2301,7 +2263,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::compare at abilities[{number}].ability.ability.intervening_if [engine:operand that a condition program does not take]",
       "semantic_fragments": [
@@ -2329,7 +2291,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "counterkind::named at abilities[{number}].ability.ability.body.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
       "semantic_fragments": [
@@ -2357,7 +2319,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:several counter kinds on one entry]",
       "semantic_fragments": [
@@ -2385,7 +2347,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.events[{number}] [engine:targeting observer for this description of its targets]",
       "semantic_fragments": [
@@ -2416,7 +2378,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].limits.modifiers.amount [engine:a property of a target that is no permanent or card]",
       "semantic_fragments": [
@@ -2447,7 +2409,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger body ability]",
       "semantic_fragments": [
@@ -2478,7 +2440,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger event]",
       "semantic_fragments": [
@@ -2509,7 +2471,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::damagedby at abilities[{number}].body.instructions[{number}].operation.players [engine:players that an object damaged, for this instruction]",
       "semantic_fragments": [
@@ -2542,7 +2504,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::add at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:arithmetic on the announced x in a target bound]",
       "semantic_fragments": [
@@ -2568,7 +2530,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
       "semantic_fragments": [
@@ -2591,7 +2553,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::suspend at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects.filter.not [engine:suspend ability that an effect gives]",
       "semantic_fragments": [
@@ -2614,7 +2576,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object of a move that places counters]",
       "semantic_fragments": [
@@ -2637,7 +2599,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2663,7 +2625,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -2686,7 +2648,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2714,7 +2676,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::putchosencounters at abilities[{number}].body.instructions[{number}].operation [engine:a random counter choice other than among missing kinds]",
       "semantic_fragments": [
@@ -2745,7 +2707,6 @@
       ],
       "ability_clauses": [
         "ability::casting at abilities[{number}] [engine:conditional casting rule of this form]",
-        "ability::conditional at abilities[{number}] [engine:condition around an ability that is not a static change]",
         "ability::conditional at abilities[{number}] [engine:guarded graveyard land permission]",
         "condition::compare at abilities[{number}].ability.ability.intervening_if [engine:operand that a condition program does not take]",
         "counterkind::named at abilities[{number}].ability.ability.body.instructions[{number}].operation.placements[{number}].kind [engine:counter kind]",
@@ -2759,9 +2720,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 10,
-      "score": 11112,
+      "blocked_count": 10,
+      "complete_unlock_count": 9,
+      "score": 10011,
       "blocked_cards": [
         {
           "name": "Call the Spirit Dragons",
@@ -2809,11 +2770,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Temur Battlecrier",
-          "oracle_id": "fadf984c-c224-432a-87b9-b34f929b8409",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Warden of the Grove",
           "oracle_id": "13bf8103-3db3-4ee6-a6bb-441aabfd9e41",
           "remaining_blocker_count": 0
@@ -2851,10 +2807,6 @@
         {
           "name": "Taigam, Master Opportunist",
           "oracle_id": "49f2cbc3-bd03-48e6-b1c4-d7f315b8579d"
-        },
-        {
-          "name": "Temur Battlecrier",
-          "oracle_id": "fadf984c-c224-432a-87b9-b34f929b8409"
         },
         {
           "name": "Warden of the Grove",

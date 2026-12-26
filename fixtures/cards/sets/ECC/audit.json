@@ -8,8 +8,8 @@
   },
   "card_count": 153,
   "status_counts": {
-    "parsed": 143,
-    "unsupported": 10
+    "parsed": 144,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -1146,22 +1146,9 @@
     {
       "name": "Tree of Perdition",
       "oracle_id": "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:life-change"
-          ],
-          "likely_primitives": [
-            "ProposalKind::LifeChange"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Unclaimed Territory",
@@ -1376,37 +1363,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:life-change"
-      ],
-      "likely_primitives": [
-        "ProposalKind::LifeChange"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Tree of Perdition",
-          "oracle_id": "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tree of Perdition",
-          "oracle_id": "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
         "ability:activated"
@@ -1433,7 +1389,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from the triggering event]",
       "semantic_fragments": [
@@ -1459,7 +1415,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countersremoved at abilities[{number}].body.instructions[{number}].operation.amount [engine:no receipt of how many counters this removal took]",
       "semantic_fragments": [
@@ -1482,7 +1438,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.then.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -1510,7 +1466,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playersdo at abilities[{number}].body.instructions[{number}].operation [engine:no possibility test of this once-each-turn action]",
       "semantic_fragments": [
@@ -1533,7 +1489,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
       "semantic_fragments": [
@@ -1556,7 +1512,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
       "semantic_fragments": [
@@ -1705,36 +1661,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "proposal:life-change"
-      ],
-      "ability_clauses": [
-        "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::LifeChange"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Tree of Perdition",
-          "oracle_id": "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tree of Perdition",
-          "oracle_id": "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
@@ -1758,7 +1684,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"

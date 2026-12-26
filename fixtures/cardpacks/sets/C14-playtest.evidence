@@ -1705,6 +1705,13 @@
       "ruleset_hash": "dc4482ffaf045b05a32f73840fee848ae296ae5487224279ad95c534894c811d"
     },
     {
+      "oracle_id": "cfc9a2f9-92fa-4608-b98d-f9763c89fc40",
+      "structured_import_hash": "f1fb12cf3c80789ca4cd2c995b256d194fc8649d48a05893bd0ad3d993d237b5",
+      "catalog_hash": "1773322b17d7b9c7e7057e1ea1139c7e53e47f647f2b258fc67338189ae6aa0c",
+      "semantic_catalog_hash": "30af3a3d84c7c6fc54ac88f434b66cfc09d2ab53b6cf765fc2f0cf0969d2265e",
+      "ruleset_hash": "9f7b46592e1b6f7dcfeb4538a7290475387f9f17d5b016de9f4897b1f148342b"
+    },
+    {
       "oracle_id": "cfdd5dc6-593e-495a-8cfe-3a56b3c4c7df",
       "structured_import_hash": "11e2cc322333dd4672020599d179701543a7282437b150f66ec515a64ec731bb",
       "catalog_hash": "40613a7bd3c5a1e9a45b763d633eac7d1e6cb6a27c4a0f1e583c2013a3f64020",
@@ -2638,6 +2645,27 @@
           "start": 0,
           "end": 13,
           "text": "Kicker {1}{U}"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "cfc9a2f9-92fa-4608-b98d-f9763c89fc40",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 3,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.commander",
+        "carrier_hash": "1773322b17d7b9c7e7057e1ea1139c7e53e47f647f2b258fc67338189ae6aa0c",
+        "location": "deck-restriction.can-be-commander",
+        "span": {
+          "start": 294,
+          "end": 345,
+          "text": "Ob Nixilis of the Black Oath can be your commander."
         }
       },
       {

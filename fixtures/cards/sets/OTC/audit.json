@@ -8,8 +8,8 @@
   },
   "card_count": 306,
   "status_counts": {
-    "parsed": 279,
-    "unsupported": 27
+    "parsed": 280,
+    "unsupported": 26
   },
   "cards": [
     {
@@ -1051,24 +1051,9 @@
     {
       "name": "Hostage Taker",
       "oracle_id": "c5c2d209-e3ef-4b0d-85f5-e7402dcf09eb",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Hour of Promise",
@@ -3130,39 +3115,6 @@
     {
       "rank": 22,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Hostage Taker",
-          "oracle_id": "c5c2d209-e3ef-4b0d-85f5-e7402dcf09eb"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hostage Taker",
-          "oracle_id": "c5c2d209-e3ef-4b0d-85f5-e7402dcf09eb"
-        }
-      ]
-    },
-    {
-      "rank": 23,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
         "ability:activated",
@@ -3192,7 +3144,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -3218,7 +3170,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedfor at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countplayers.matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -3244,7 +3196,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
       "semantic_fragments": [
@@ -3267,7 +3219,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -3290,7 +3242,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].body.instructions[{number}].operation.cards.anyof[{number}] [engine:identity of the source in a predicate of this reader]",
       "semantic_fragments": [
@@ -3313,7 +3265,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3336,7 +3288,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -3359,7 +3311,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -3385,7 +3337,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyeach at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no copy of each of several objects that are chosen at resolution]",
       "semantic_fragments": [
@@ -3408,7 +3360,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachplayer at abilities[{number}].body.instructions[{number}].operation [engine:no action that each player of a set takes as itself]",
       "semantic_fragments": [
@@ -3735,37 +3687,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Hostage Taker",
-          "oracle_id": "c5c2d209-e3ef-4b0d-85f5-e7402dcf09eb",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hostage Taker",
-          "oracle_id": "c5c2d209-e3ef-4b0d-85f5-e7402dcf09eb"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "proposal:zone-move"
       ],
       "ability_clauses": [
@@ -3793,7 +3714,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -3823,7 +3744,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "scope:each-player"
@@ -3850,7 +3771,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"

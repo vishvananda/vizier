@@ -8,8 +8,8 @@
   },
   "card_count": 274,
   "status_counts": {
-    "parsed": 265,
-    "unsupported": 9
+    "parsed": 267,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -791,24 +791,9 @@
     {
       "name": "Hostage Taker",
       "oracle_id": "c5c2d209-e3ef-4b0d-85f5-e7402dcf09eb",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Huatli's Snubhorn",
@@ -1568,19 +1553,9 @@
     {
       "name": "Siren's Ruse",
       "oracle_id": "58a55d14-b03b-4648-b168-ad35ff088b19",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::shared at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter.allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Skittering Heartstopper",
@@ -2190,67 +2165,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Hostage Taker",
-          "oracle_id": "c5c2d209-e3ef-4b0d-85f5-e7402dcf09eb"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hostage Taker",
-          "oracle_id": "c5c2d209-e3ef-4b0d-85f5-e7402dcf09eb"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter.allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Siren's Ruse",
-          "oracle_id": "58a55d14-b03b-4648-b168-ad35ff088b19"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Siren's Ruse",
-          "oracle_id": "58a55d14-b03b-4648-b168-ad35ff088b19"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
         "ability:activated"
@@ -2277,7 +2191,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
       "semantic_fragments": [
@@ -2305,7 +2219,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::damagedby at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter [engine:recipients of an earlier damage instruction]",
       "semantic_fragments": [
@@ -2333,7 +2247,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2359,7 +2273,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2382,7 +2296,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unpaid at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that were not paid]",
       "semantic_fragments": [
@@ -2405,7 +2319,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::batchoptionalpayments at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:optional payments by several players outside damage unless paid]",
       "semantic_fragments": [
@@ -2434,7 +2348,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -2460,7 +2374,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}].distribute [engine:a division over targets of a later slot or another object]",
       "semantic_fragments": [
@@ -2497,23 +2411,17 @@
         "objectfilter::inzone at abilities[{number}].changes[{number}].activate.inzone [engine:zone condition in a predicate of this reader]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "objectset::unpaid at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that were not paid]",
-        "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",
-        "zonescope::shared at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter.allof[{number}].inzone [engine:zone condition in a predicate of this reader]"
+        "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 4,
-      "score": 4506,
+      "blocked_count": 4,
+      "complete_unlock_count": 3,
+      "score": 3405,
       "blocked_cards": [
         {
           "name": "Ashes of the Abhorrent",
           "oracle_id": "a75d5b54-5cc9-49c4-8e8c-3bef22d4c01c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Siren's Ruse",
-          "oracle_id": "58a55d14-b03b-4648-b168-ad35ff088b19",
           "remaining_blocker_count": 0
         },
         {
@@ -2536,10 +2444,6 @@
         {
           "name": "Ashes of the Abhorrent",
           "oracle_id": "a75d5b54-5cc9-49c4-8e8c-3bef22d4c01c"
-        },
-        {
-          "name": "Siren's Ruse",
-          "oracle_id": "58a55d14-b03b-4648-b168-ad35ff088b19"
         },
         {
           "name": "Sorcerous Spyglass",
@@ -2600,37 +2504,6 @@
     },
     {
       "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Hostage Taker",
-          "oracle_id": "c5c2d209-e3ef-4b0d-85f5-e7402dcf09eb",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hostage Taker",
-          "oracle_id": "c5c2d209-e3ef-4b0d-85f5-e7402dcf09eb"
-        }
-      ]
-    },
-    {
-      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "action:damage"

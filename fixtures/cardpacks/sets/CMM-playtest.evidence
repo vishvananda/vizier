@@ -1404,6 +1404,13 @@
       "ruleset_hash": "347a700c1167390af4af6f57233fc477803fdf5870adc5eea0d1ff587c7e81c1"
     },
     {
+      "oracle_id": "4eec6838-3565-407f-8941-ce9421402f0b",
+      "structured_import_hash": "bc49a8603f43af6132430baa2636666a66501fc7065be876a535139580d81348",
+      "catalog_hash": "44debd5f1af89454f2a3c54dc0e8b9c97dc75a9a1df31f224cd478a1f1b10fd3",
+      "semantic_catalog_hash": "e8c24e24101d88fb07686b0ddda0f49c6796a8032bc50700d21b1002afa7c5a2",
+      "ruleset_hash": "15f46701ca31046aea5799c5f72427584fc410b5876338d04fa193439f988ca0"
+    },
+    {
       "oracle_id": "4f66d82a-492f-4638-9f77-190d4a33ad7f",
       "structured_import_hash": "b498f433fac981047d91eef1dbc241b4ddd718c34928a09f5135dc3ea44bf1cd",
       "catalog_hash": "5be2a40e7b6875adff08624085e3e546d391c2007f16abb963618ce9752885f4",
@@ -2902,6 +2909,13 @@
       "ruleset_hash": "6a23c6ff236230b3dbe281f6b9f0f61ed6a93556f6a2dac8d1b3a5328eec6c9e"
     },
     {
+      "oracle_id": "a3055ae8-990d-495a-9cb5-971407990cfa",
+      "structured_import_hash": "39cf7bcc03baabd116fb1d25552cb5d0b8a2bbbe8c6bd5ca544346767497b33e",
+      "catalog_hash": "1bc03b1008e6048e3edde4a9cd620bb0f463ac2273be05b8737566f56a53f2d3",
+      "semantic_catalog_hash": "6aa8d125a6629a92411bdc4a80435870660da14e60917367e8f922505540fccb",
+      "ruleset_hash": "930fae6a038234680aaf8a4dee0942dda79af1f812245838f1bf5786cccd6146"
+    },
+    {
       "oracle_id": "a3292406-3f49-42d6-a547-e43dd5797f84",
       "structured_import_hash": "fcd4c33e0d4a78c7fcd33f844be74c8af92d94f8b98e83aaaa40ba052d3b3744",
       "catalog_hash": "650e23901a1faf8c15d0aebb18c9850737bd6239499eee50c18b17831f9a1b27",
@@ -3754,6 +3768,13 @@
       "catalog_hash": "8ad0236fdba94984a9a44ed61cc3d3522988e39bc58b830fa4dc1011bb6a69f2",
       "semantic_catalog_hash": "d7a3df5589cdac5cd4e4f19ce9360589bd5647341deeb9a93318f9447dd192ba",
       "ruleset_hash": "9209ba753eb59f28ddab9e22202b2eda7948be51122b01793cec2397977faf81"
+    },
+    {
+      "oracle_id": "cfc9a2f9-92fa-4608-b98d-f9763c89fc40",
+      "structured_import_hash": "3e390d77260c521f11ebcdb83fd70f5f1b31d4c630c0318b6fcf2a00efdc29d7",
+      "catalog_hash": "9b5ea1b2da51a95fe46e382973e45ba81c9aed84fbb6fab3e1b58fdb7e02a26c",
+      "semantic_catalog_hash": "30af3a3d84c7c6fc54ac88f434b66cfc09d2ab53b6cf765fc2f0cf0969d2265e",
+      "ruleset_hash": "9f7b46592e1b6f7dcfeb4538a7290475387f9f17d5b016de9f4897b1f148342b"
     },
     {
       "oracle_id": "cfdd5dc6-593e-495a-8cfe-3a56b3c4c7df",
@@ -5158,6 +5179,27 @@
           "start": 213,
           "end": 220,
           "text": "Partner"
+        }
+      },
+      {
+        "subject": {
+          "oracle_id": "cfc9a2f9-92fa-4608-b98d-f9763c89fc40",
+          "binding": {
+            "kind": "frame",
+            "card": 0,
+            "face": 0,
+            "face_index": 0,
+            "clause_index": 3,
+            "occurrence": 0
+          }
+        },
+        "syntax": "mtg.frame.deck-permission.commander",
+        "carrier_hash": "9b5ea1b2da51a95fe46e382973e45ba81c9aed84fbb6fab3e1b58fdb7e02a26c",
+        "location": "deck-restriction.can-be-commander",
+        "span": {
+          "start": 294,
+          "end": 345,
+          "text": "Ob Nixilis of the Black Oath can be your commander."
         }
       },
       {

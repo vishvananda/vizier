@@ -8,8 +8,8 @@
   },
   "card_count": 208,
   "status_counts": {
-    "parsed": 199,
-    "unsupported": 9
+    "parsed": 200,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -1442,22 +1442,9 @@
     {
       "name": "Tree of Perdition",
       "oracle_id": "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:life-change"
-          ],
-          "likely_primitives": [
-            "ProposalKind::LifeChange"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Turn Aside",
@@ -1712,37 +1699,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:life-change"
-      ],
-      "likely_primitives": [
-        "ProposalKind::LifeChange"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Tree of Perdition",
-          "oracle_id": "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tree of Perdition",
-          "oracle_id": "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::pickfromhand at abilities[{number}].ability.body.instructions[{number}].operation[{number}] [engine:one discard of the cards that several choices from a hand take]",
       "semantic_fragments": [
         "ability:activated",
@@ -1774,7 +1730,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}] [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
@@ -1807,7 +1763,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1830,7 +1786,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no extra turn after the next turn]",
       "semantic_fragments": [
@@ -1853,7 +1809,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -1876,7 +1832,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].changes[{number}] [engine:offered cost of an ability outside the battlefield]",
       "semantic_fragments": [
@@ -2037,36 +1993,6 @@
         {
           "name": "Conduit of Storms // Conduit of Emrakul",
           "oracle_id": "1c4cf7c9-9dc5-49da-8d43-1ecd41c74ad3"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:life-change"
-      ],
-      "ability_clauses": [
-        "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::LifeChange"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Tree of Perdition",
-          "oracle_id": "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tree of Perdition",
-          "oracle_id": "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29"
         }
       ]
     }

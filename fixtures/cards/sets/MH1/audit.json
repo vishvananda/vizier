@@ -8,8 +8,8 @@
   },
   "card_count": 255,
   "status_counts": {
-    "parsed": 247,
-    "unsupported": 8
+    "parsed": 248,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -211,19 +211,9 @@
     {
       "name": "Collected Conjuring",
       "oracle_id": "a0a79e9e-38cb-45d8-a7ec-7cf10ef7e5fc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Collector Ouphe",
@@ -2030,34 +2020,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Collected Conjuring",
-          "oracle_id": "a0a79e9e-38cb-45d8-a7ec-7cf10ef7e5fc"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Collected Conjuring",
-          "oracle_id": "a0a79e9e-38cb-45d8-a7ec-7cf10ef7e5fc"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: declaration",
       "semantic_fragments": [
         "ability:activated"
@@ -2084,7 +2046,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
       "semantic_fragments": [
@@ -2107,7 +2069,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::any at abilities[{number}].event.abilities [engine:test of an observed activated ability]",
       "semantic_fragments": [
@@ -2130,7 +2092,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2153,7 +2115,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].ability.unpaid.body.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
       "semantic_fragments": [
@@ -2176,7 +2138,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::setx at abilities[{number}].body.instructions[{number}].operation [engine:no x that an effect gives to a spell or ability]",
       "semantic_fragments": [
@@ -2199,7 +2161,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].ability.unpaid.body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -2235,7 +2197,6 @@
         "ability::static at abilities[{number}].ability.abilities[{number}] [engine:emblem static selector]",
         "condition::objectmatches at abilities[{number}].intervening_if [engine:intervening condition of this observed event]",
         "objectfilter::any at abilities[{number}].event.abilities [engine:test of an observed activated ability]",
-        "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation [engine:condition on a spell cast during a resolution]",
         "objectref::eventstackobject at abilities[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectset::inzone at abilities[{number}].ability.unpaid.body.instructions[{number}].operation.objects [engine:a set that an earlier instruction chose or recorded, which no receipt holds]",
         "operation::setx at abilities[{number}].body.instructions[{number}].operation [engine:no x that an effect gives to a spell or ability]",
@@ -2244,15 +2205,10 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 8,
-      "complete_unlock_count": 8,
-      "score": 8812,
+      "blocked_count": 7,
+      "complete_unlock_count": 7,
+      "score": 7711,
       "blocked_cards": [
-        {
-          "name": "Collected Conjuring",
-          "oracle_id": "a0a79e9e-38cb-45d8-a7ec-7cf10ef7e5fc",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Hogaak, Arisen Necropolis",
           "oracle_id": "97acd977-164d-49d5-b3a1-72e0d75c9016",
@@ -2290,10 +2246,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Collected Conjuring",
-          "oracle_id": "a0a79e9e-38cb-45d8-a7ec-7cf10ef7e5fc"
-        },
         {
           "name": "Hogaak, Arisen Necropolis",
           "oracle_id": "97acd977-164d-49d5-b3a1-72e0d75c9016"

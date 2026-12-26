@@ -8,8 +8,8 @@
   },
   "card_count": 158,
   "status_counts": {
-    "parsed": 146,
-    "unsupported": 12
+    "parsed": 147,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -223,19 +223,9 @@
     {
       "name": "Curse of Echoes",
       "oracle_id": "c99bac4b-7eec-4fdf-b344-0cf9639ff073",
-      "status": "unsupported",
-      "provisional_route": "D",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}] [engine:another effect beside a copy of an observed spell]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "D"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Curse of Exhaustion",
@@ -1536,34 +1526,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}] [engine:another effect beside a copy of an observed spell]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Curse of Echoes",
-          "oracle_id": "c99bac4b-7eec-4fdf-b344-0cf9639ff073"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Curse of Echoes",
-          "oracle_id": "c99bac4b-7eec-4fdf-b344-0cf9639ff073"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]",
       "semantic_fragments": [
         "ability:activated"
@@ -1590,7 +1552,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1613,7 +1575,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:optional triggered search for this quality]",
       "semantic_fragments": [
@@ -1650,23 +1612,17 @@
         "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:library move sequence across steps]",
         "operation::search at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:optional triggered search for this quality]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
-        "program at abilities[{number}] [engine:another effect beside a copy of an observed spell]",
         "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]"
       ],
       "likely_primitives": [],
-      "provisional_route": "D",
-      "blocked_count": 8,
-      "complete_unlock_count": 8,
-      "score": 8809,
+      "provisional_route": "B",
+      "blocked_count": 7,
+      "complete_unlock_count": 7,
+      "score": 7708,
       "blocked_cards": [
         {
           "name": "Counterlash",
           "oracle_id": "16de96d0-a58e-42a7-9a13-45358542a246",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Curse of Echoes",
-          "oracle_id": "c99bac4b-7eec-4fdf-b344-0cf9639ff073",
           "remaining_blocker_count": 0
         },
         {
@@ -1704,10 +1660,6 @@
         {
           "name": "Counterlash",
           "oracle_id": "16de96d0-a58e-42a7-9a13-45358542a246"
-        },
-        {
-          "name": "Curse of Echoes",
-          "oracle_id": "c99bac4b-7eec-4fdf-b344-0cf9639ff073"
         },
         {
           "name": "Curse of Misfortunes",

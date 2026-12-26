@@ -8,8 +8,8 @@
   },
   "card_count": 303,
   "status_counts": {
-    "parsed": 284,
-    "unsupported": 19
+    "parsed": 285,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -1241,21 +1241,8 @@
       "name": "Master Warcraft",
       "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da",
       "status": "unsupported",
-      "provisional_route": "C",
+      "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "change::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:control of blocks only by you until end of combat]",
-          "semantic_fragments": [
-            "ability:activated",
-            "duration:end-of-combat",
-            "timing:end-of-combat"
-          ],
-          "likely_primitives": [
-            "DurationKind::UntilEndOfCombat"
-          ],
-          "provisional_route": "C"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
@@ -2138,28 +2125,9 @@
     {
       "name": "Trench Gorger",
       "oracle_id": "a5e37c6e-ae42-4c98-ba20-840ea3c4a6ab",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].power.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].toughness.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tribute to the Wild",
@@ -2635,6 +2603,34 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Master Warcraft",
+          "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Master Warcraft",
+          "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:library search has no single place]",
       "semantic_fragments": [
         "ability:activated"
@@ -2661,7 +2657,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:new targets within a sequence]",
       "semantic_fragments": [
@@ -2692,7 +2688,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::optionaladditional at abilities[{number}].changes[{number}] [engine:no static offers a spell an optional additional cost]",
       "semantic_fragments": [
@@ -2721,7 +2717,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
@@ -2750,33 +2746,6 @@
           "oracle_id": "55123455-d435-46d4-b0cd-0c1614343be2"
         }
       ]
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "change::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:control of blocks only by you until end of combat]",
-      "semantic_fragments": [
-        "ability:activated",
-        "duration:end-of-combat",
-        "timing:end-of-combat"
-      ],
-      "likely_primitives": [
-        "DurationKind::UntilEndOfCombat"
-      ],
-      "provisional_route": "C",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Master Warcraft",
-          "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da"
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 13,
@@ -2951,29 +2920,6 @@
     {
       "rank": 20,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Master Warcraft",
-          "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no attack prohibition of a player]",
       "semantic_fragments": [
         "ability:activated"
@@ -2995,7 +2941,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
       "semantic_fragments": [
@@ -3018,7 +2964,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].affected.objects.zone.filter.controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -3041,7 +2987,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -3067,7 +3013,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:counters that follow a card between zones]",
       "semantic_fragments": [
@@ -3085,52 +3031,6 @@
         {
           "name": "Skullbriar, the Walking Grave",
           "oracle_id": "088ac883-6f44-4046-bf19-81c7fd952e55"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].power.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Trench Gorger",
-          "oracle_id": "a5e37c6e-ae42-4c98-ba20-840ea3c4a6ab"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 27,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].toughness.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Trench Gorger",
-          "oracle_id": "a5e37c6e-ae42-4c98-ba20-840ea3c4a6ab"
         }
       ],
       "unlocked_cards": []
@@ -3157,15 +3057,13 @@
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no attack prohibition of a player]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
         "playerset::matching at abilities[{number}].affected.objects.zone.filter.controlledby [engine:object predicate for this set of controllers]",
-        "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:counters that follow a card between zones]",
-        "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].power.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
-        "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].toughness.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]"
+        "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:counters that follow a card between zones]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 13,
+      "blocked_count": 12,
       "complete_unlock_count": 10,
-      "score": 11317,
+      "score": 11215,
       "blocked_cards": [
         {
           "name": "Angelic Arbiter",
@@ -3195,7 +3093,7 @@
         {
           "name": "Master Warcraft",
           "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Nezumi Graverobber // Nighteyes the Desecrator",
@@ -3226,11 +3124,6 @@
           "name": "Stranglehold",
           "oracle_id": "b66c6e3a-daed-43a3-95d6-4f9d6223bbf1",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Trench Gorger",
-          "oracle_id": "a5e37c6e-ae42-4c98-ba20-840ea3c4a6ab",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -3245,6 +3138,10 @@
         {
           "name": "Jötun Grunt",
           "oracle_id": "43fbfeec-bcaf-48b8-befe-b7346fec5a3a"
+        },
+        {
+          "name": "Master Warcraft",
+          "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da"
         },
         {
           "name": "Nezumi Graverobber // Nighteyes the Desecrator",
@@ -3269,10 +3166,6 @@
         {
           "name": "Stranglehold",
           "oracle_id": "b66c6e3a-daed-43a3-95d6-4f9d6223bbf1"
-        },
-        {
-          "name": "Trench Gorger",
-          "oracle_id": "a5e37c6e-ae42-4c98-ba20-840ea3c4a6ab"
         }
       ]
     },
@@ -3462,32 +3355,6 @@
         {
           "name": "Conundrum Sphinx",
           "oracle_id": "fb1bd39c-c870-4f63-9e4f-32c94ac46555",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
-      "semantic_fragments": [
-        "ability:activated",
-        "duration:end-of-combat",
-        "timing:end-of-combat"
-      ],
-      "ability_clauses": [
-        "change::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:control of blocks only by you until end of combat]"
-      ],
-      "likely_primitives": [
-        "DurationKind::UntilEndOfCombat"
-      ],
-      "provisional_route": "C",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Master Warcraft",
-          "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da",
           "remaining_blocker_count": 1
         }
       ],

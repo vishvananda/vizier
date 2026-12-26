@@ -6,7 +6,19 @@
     "51"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.CMM.yennett-cryptic-sovereign",
+    "set.CMM.yennett-cryptic-sovereign-companion",
+    "set.CMM.yennett-cryptic-sovereign-creature",
+    "set.CMM.yennett-cryptic-sovereign-declined",
+    "set.CMM.yennett-cryptic-sovereign-even",
+    "set.CMM.yennett-cryptic-sovereign-ground",
+    "set.CMM.yennett-cryptic-sovereign-one-blocker",
+    "set.CMM.yennett-cryptic-sovereign-two-flyers"
+  ]
 }

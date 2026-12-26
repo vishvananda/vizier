@@ -8,8 +8,8 @@
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 274,
-    "unsupported": 12
+    "parsed": 275,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -1777,19 +1777,9 @@
     {
       "name": "Steel of the Godhead",
       "oracle_id": "90d2e092-6eb8-4d13-bdad-19e7325a8b36",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::conditional at abilities[{number}] [engine:conditional attached blocking restriction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Strip Bare",
@@ -2192,34 +2182,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::conditional at abilities[{number}] [engine:conditional attached blocking restriction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Steel of the Godhead",
-          "oracle_id": "90d2e092-6eb8-4d13-bdad-19e7325a8b36"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Steel of the Godhead",
-          "oracle_id": "90d2e092-6eb8-4d13-bdad-19e7325a8b36"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::unique at abilities[{number}].ability [engine:rule that one or two cards print]",
       "semantic_fragments": [
         "ability:activated"
@@ -2246,7 +2208,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
       "semantic_fragments": [
@@ -2274,7 +2236,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no zone change replacement but a new destination]",
       "semantic_fragments": [
@@ -2302,7 +2264,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::damage at abilities[{number}].body.body.instructions[{number}].operation.players.one.controllerof [engine:an object of this damage event at its observer]",
       "semantic_fragments": [
@@ -2335,7 +2297,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::attacheach at abilities[{number}].body.instructions[{number}].operation.action [engine:choice of the attachment host]",
       "semantic_fragments": [
@@ -2363,7 +2325,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice outside the resolution of a stack object]",
       "semantic_fragments": [
@@ -2394,7 +2356,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no extra turn without an untap step]",
       "semantic_fragments": [
@@ -2428,7 +2390,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no reorder of a graveyard]",
       "semantic_fragments": [
@@ -2456,7 +2418,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosencolor at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:chosen color that no choice of this face records]",
       "semantic_fragments": [
@@ -2479,7 +2441,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from another target]",
       "semantic_fragments": [
@@ -2505,7 +2467,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:choice of several values]",
       "semantic_fragments": [
@@ -2531,7 +2493,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
       "semantic_fragments": [
@@ -2557,7 +2519,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no instruction that empties a mana pool]",
       "semantic_fragments": [
@@ -2580,7 +2542,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choice by each player of a loop]",
       "semantic_fragments": [
@@ -2613,7 +2575,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::conditional at abilities[{number}] [engine:conditional attached blocking restriction]",
         "ability::unique at abilities[{number}].ability [engine:rule that one or two cards print]",
         "change::chosencolor at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:chosen color that no choice of this face records]",
         "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
@@ -2624,9 +2585,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 6,
-      "score": 6808,
+      "blocked_count": 7,
+      "complete_unlock_count": 5,
+      "score": 5707,
       "blocked_cards": [
         {
           "name": "Everlasting Torment",
@@ -2652,11 +2613,6 @@
           "name": "Prismwake Merrow",
           "oracle_id": "7d5126a9-ab81-4de6-817d-3b4b84c7ca5f",
           "remaining_blocker_count": 1
-        },
-        {
-          "name": "Steel of the Godhead",
-          "oracle_id": "90d2e092-6eb8-4d13-bdad-19e7325a8b36",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Wheel of Sun and Moon",
@@ -2685,10 +2641,6 @@
         {
           "name": "Illuminated Folio",
           "oracle_id": "0440f85f-8128-4399-9a3d-51f39e196c96"
-        },
-        {
-          "name": "Steel of the Godhead",
-          "oracle_id": "90d2e092-6eb8-4d13-bdad-19e7325a8b36"
         },
         {
           "name": "Wheel of Sun and Moon",

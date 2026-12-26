@@ -1261,21 +1261,8 @@
       "name": "Master Warcraft",
       "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da",
       "status": "unsupported",
-      "provisional_route": "C",
+      "provisional_route": "B",
       "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "change::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:control of blocks only by you until end of combat]",
-          "semantic_fragments": [
-            "ability:activated",
-            "duration:end-of-combat",
-            "timing:end-of-combat"
-          ],
-          "likely_primitives": [
-            "DurationKind::UntilEndOfCombat"
-          ],
-          "provisional_route": "C"
-        },
         {
           "gap_kind": "unsupported_syntax",
           "ability_clause": "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
@@ -2781,6 +2768,34 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Master Warcraft",
+          "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Master Warcraft",
+          "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da"
+        }
+      ]
+    },
+    {
+      "rank": 13,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].body.instructions[{number}].operation [engine:library search has no single place]",
       "semantic_fragments": [
         "ability:activated"
@@ -2807,7 +2822,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::optionaladditional at abilities[{number}].changes[{number}] [engine:no static offers a spell an optional additional cost]",
       "semantic_fragments": [
@@ -2834,33 +2849,6 @@
           "oracle_id": "e4e6ffab-3f0c-43f8-b1c3-b59c7fcb095d"
         }
       ]
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "change::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:control of blocks only by you until end of combat]",
-      "semantic_fragments": [
-        "ability:activated",
-        "duration:end-of-combat",
-        "timing:end-of-combat"
-      ],
-      "likely_primitives": [
-        "DurationKind::UntilEndOfCombat"
-      ],
-      "provisional_route": "C",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Master Warcraft",
-          "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da"
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 15,
@@ -3354,29 +3342,6 @@
     {
       "rank": 36,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Master Warcraft",
-          "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 37,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
         "ability:activated"
@@ -3398,7 +3363,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::if at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -3460,8 +3425,8 @@
       "likely_primitives": [],
       "provisional_route": "D",
       "blocked_count": 14,
-      "complete_unlock_count": 13,
-      "score": 14428,
+      "complete_unlock_count": 14,
+      "score": 15428,
       "blocked_cards": [
         {
           "name": "Auratouched Mage",
@@ -3496,7 +3461,7 @@
         {
           "name": "Master Warcraft",
           "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Mindleech Mass",
@@ -3558,6 +3523,10 @@
         {
           "name": "Golgari Brownscale",
           "oracle_id": "34242c44-a987-412c-9652-5242b9b5200c"
+        },
+        {
+          "name": "Master Warcraft",
+          "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da"
         },
         {
           "name": "Mindleech Mass",
@@ -3788,32 +3757,6 @@
           "oracle_id": "fe8b7835-a9b2-4a8d-964a-471430f1d143"
         }
       ]
-    },
-    {
-      "rank": 8,
-      "semantic_fragments": [
-        "ability:activated",
-        "duration:end-of-combat",
-        "timing:end-of-combat"
-      ],
-      "ability_clauses": [
-        "change::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:control of blocks only by you until end of combat]"
-      ],
-      "likely_primitives": [
-        "DurationKind::UntilEndOfCombat"
-      ],
-      "provisional_route": "C",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Master Warcraft",
-          "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

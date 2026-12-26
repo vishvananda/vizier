@@ -6,7 +6,18 @@
     "165"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_library_reorder_entry_boundary",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.C21.sunbird-s-invocation",
+    "set.C21.sunbird-s-invocation-allowed",
+    "set.C21.sunbird-s-invocation-decline",
+    "set.C21.sunbird-s-invocation-one",
+    "set.C21.sunbird-s-invocation-over",
+    "set.C21.sunbird-s-invocation-theirs",
+    "set.C21.sunbird-s-invocation-unrevealed"
+  ]
 }

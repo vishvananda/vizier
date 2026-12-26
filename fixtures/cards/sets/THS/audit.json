@@ -1059,33 +1059,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:damage",
-            "proposal:damage"
-          ],
-          "likely_primitives": [
-            "EffectPrimitive::DealDamage",
-            "ProposalKind::Damage"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.sources [engine:this action on a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "targetspec at abilities[{number}].announcement.targets[{number}].distribute [engine:a division over targets of a later slot or another object]",
+          "ability_clause": "program at abilities[{number}] [binding:target division]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -1850,6 +1824,37 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}] [binding:target division]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Polukranos, World Eater",
+          "oracle_id": "ecbf5560-853a-43a9-bf70-ac8d403b0ce8"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Polukranos, World Eater",
+          "oracle_id": "ecbf5560-853a-43a9-bf70-ac8d403b0ce8"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::activated at abilities[{number}] [engine:mana choice outside a mana ability]",
       "semantic_fragments": [
         "ability:activated"
@@ -1866,34 +1871,6 @@
         {
           "name": "Xenagos, the Reveler",
           "oracle_id": "942a318e-90eb-4f10-bb30-2e10f5cc922a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage",
-        "proposal:damage"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Polukranos, World Eater",
-          "oracle_id": "ecbf5560-853a-43a9-bf70-ac8d403b0ce8"
         }
       ],
       "unlocked_cards": []
@@ -2043,58 +2020,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.sources [engine:this action on a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Polukranos, World Eater",
-          "oracle_id": "ecbf5560-853a-43a9-bf70-ac8d403b0ce8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}].distribute [engine:a division over targets of a later slot or another object]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Polukranos, World Eater",
-          "oracle_id": "ecbf5560-853a-43a9-bf70-ac8d403b0ce8"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2152,6 +2077,42 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.anyof[{number}] [engine:one object of a group of targets]",
+        "program at abilities[{number}] [binding:target division]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 1,
+      "score": 1202,
+      "blocked_cards": [
+        {
+          "name": "Polukranos, World Eater",
+          "oracle_id": "ecbf5560-853a-43a9-bf70-ac8d403b0ce8",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Rescue from the Underworld",
+          "oracle_id": "7217ea53-3685-48d6-9df1-58a551f8c979",
+          "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Polukranos, World Eater",
+          "oracle_id": "ecbf5560-853a-43a9-bf70-ac8d403b0ce8"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
@@ -2179,65 +2140,7 @@
       ]
     },
     {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.zone.filter.anyof[{number}] [engine:one object of a group of targets]",
-        "objectset::targets at abilities[{number}].body.instructions[{number}].operation.sources [engine:this action on a group of targets]",
-        "targetspec at abilities[{number}].announcement.targets[{number}].distribute [engine:a division over targets of a later slot or another object]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 203,
-      "blocked_cards": [
-        {
-          "name": "Polukranos, World Eater",
-          "oracle_id": "ecbf5560-853a-43a9-bf70-ac8d403b0ce8",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Rescue from the Underworld",
-          "oracle_id": "7217ea53-3685-48d6-9df1-58a551f8c979",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:damage"
-      ],
-      "ability_clauses": [
-        "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]"
-      ],
-      "likely_primitives": [
-        "EffectPrimitive::DealDamage",
-        "ProposalKind::Damage"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Polukranos, World Eater",
-          "oracle_id": "ecbf5560-853a-43a9-bf70-ac8d403b0ce8",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:exile"
