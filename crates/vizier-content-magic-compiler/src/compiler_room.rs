@@ -83,8 +83,17 @@ pub(super) fn has_room_faces(card: &crate::NormalizedCard) -> bool {
             .all(|face| face.type_line.subtypes.iter().any(|name| name == "Room"))
 }
 
+/// Every internal companion has a higher number: the first counts down from
+/// the top of the range, and the later grants of one ability from its eighth.
+const PRINTED_ORDINALS: u32 = u32::MAX / 16;
+
+/// Numbers the abilities of both doors in one row. An internal companion, such
+/// as an ability that a door grants, keeps its number: the ability that
+/// supplies it names that number (rules 709.5e and 613.1f).
 pub(super) fn assign_ordinals(abilities: &mut [crate::CompiledAbility]) {
     for (ordinal, ability) in abilities.iter_mut().enumerate() {
-        ability.ordinal = u32::try_from(ordinal).expect("bounded card abilities");
+        if ability.ordinal < PRINTED_ORDINALS {
+            ability.ordinal = u32::try_from(ordinal).expect("bounded card abilities");
+        }
     }
 }
