@@ -358,7 +358,7 @@ fn read_cast_spell(body: &NodeBody) -> Option<vizier_rules::Register> {
 /// An intervening "if" that reads the mana spent on the triggering spell
 /// needs the trigger to keep that number. The number is then the one integer
 /// of the trigger, so the body may read no other.
-pub(super) fn condition_spell_payment(
+pub(super) fn condition_payment(
     lowering: &mut Lowering,
     ability: &ir::Ability,
     trigger: &mut trigger::NodeTrigger,

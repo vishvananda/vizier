@@ -1180,14 +1180,9 @@ fn lower_triggered(
     if named.is_some() {
         trigger.captures = named;
     }
-    captures::condition_spell_payment(
-        lowering,
-        ability,
-        &mut trigger,
-        &mut body,
-        condition.as_ref(),
-    )?;
-    captures::check_damage_watch_condition(lowering, ability, &trigger, condition.as_ref())?;
+    let test = condition.as_ref();
+    captures::condition_payment(lowering, ability, &mut trigger, &mut body, test)?;
+    captures::check_damage_watch_condition(lowering, ability, &trigger, test)?;
     frame.finish_trigger(lowering, ability, &mut body.program)?;
     captures::entry_damage(lowering, ability, &mut trigger, &body, conditional)?;
     if let Some(modes) = &mut body.modes {
@@ -1204,14 +1199,7 @@ fn lower_triggered(
     let announced = !announcement.targets.is_empty();
     super::group_trigger::check(lowering, ability, &trigger, announced, &body)?;
     super::event_condition::restore(lowering, ability, &mut trigger, held)?;
-    event_roles::check_event(
-        lowering,
-        ability,
-        &trigger,
-        &body,
-        condition.as_ref(),
-        limited,
-    )?;
+    event_roles::check_event(lowering, ability, &trigger, &body, test, limited)?;
     Ok(NodeAbility::Triggered(Box::new(NodeTriggered {
         condition,
         trigger,
