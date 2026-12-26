@@ -804,7 +804,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "Each player sacrifices an enchantment": give one player only permanents of another kind. Nothing happens to them, and that proves the printed kind without a further case.
 - A **spell** with "for each opponent, ... up to one target ... that player controls" refuses the normal cast line in every form (`illegal_target_decision`). This form works: `A begin_cast $card;`, then one line for each
   opponent in turn order, `A choose for $card choice 0 = [$x];` and `A choose for $card choice 1 = [$y];`, with `[]` for none, then the passes (and `A payment auto;` before them if lands must pay). The refused cases
-  (a permanent of the caster, of another kind, two of one player) use the same form and end at the bad line; their partner is a short legal case that ends at the last `choose` line. `begin_cast` does not ask for kicker.
+  (a permanent of the caster, of another kind, two of one player) use the same form and end at the bad line; their partner is a short legal case that ends at the last `choose` line (`stack.objects = [$card];`); a case that resolves the spell differs in too many statements (`L7-partner`). `begin_cast` does not ask for kicker.
 - Phyrexian mana ({R/P}): automatic payment takes mana or life differently on the two boundaries. Pay by hand, or give exactly the lands so that only one way is left, and state `A.life`.
 - An illegal block can be refused because of another keyword of the attacker (menace, flying). Take an attacker without evasion of its own.
 - The refused action belongs to the player who could take it otherwise. "Until the end of **your** next turn, you may play that card": in the turn after that, **A** tries to cast the card, after B has passed. If B tries it,
@@ -934,7 +934,8 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - Exploit: `choice 0 = $x;`, or `[]` to sacrifice nothing. Show one time that the player declines and nothing happens. Fabricate and endure: `true` puts the counters, `false` makes the token. Station: `choosing { sacrifice = $crew; }`. Blight as a cost: `choosing { sacrifice = $creature; }`.
 - Freerunning: `mode_group 1 = [mode 2]` pays the freerunning cost. The refused partner is an attack by a creature that is no Assassin.
 - "You may choose not to untap": `choice 0 = tap;` keeps it tapped, `choice 0 = untap;` untaps it.
-- "Choose a number between 0 and 7", "put up to X counters", "create up to N tokens": `choice 0 = N;` is the number itself. `cancel decision;` declines a "you may choose". (Only "remove up to N counters" may have a list that starts with zero.)
+- "Put up to X counters", "create up to N tokens": `choice 0 = N;` is the number itself. **"Choose a number between 0 and N" as a spell or ability resolves** (*Expel the Interlopers*, *By Invitation Only*) is a list that starts with zero: `choice 0 = 1;`
+  is the number 0, `choice 0 = 4;` the number 3, and N + 2 is refused. Show it with a case for zero and a case for N. "Choose odd or even": `1` is even, `2` is odd. "Choose creature or land" (*Winding Way*): the word, `choice 0 = Creature;`. `cancel decision;` declines a "you may choose". (Only "remove up to N counters" may have a list that starts with zero.)
 - "Sacrifices two lands or takes 5 damage" (*Worms of the Earth*): `[]` takes the damage, `cancel decision;` does neither.
 - *Camouflage*: one `choose` line for each creature of a pile, `[]` closes the pile, one pile for each attacker.
 - Several prevention effects at once: one `choose for $source choice 0 = 1;` for each source.
