@@ -521,11 +521,19 @@ pub(super) fn discard(
     if (super::super::targeted_players::is_group(scope, players)
         || super::super::targeted_players::is_tested(players))
         && !random
-        && let ir::Expr::Constant(n) = amount
-        && let Some(count) = u16::try_from(*n)
-            .ok()
-            .filter(|count| (1..=MAXIMUM_BOUNDED_ITEMS).contains(count))
+        && !values::reads_actor(amount)
+        && !matches!(amount, ir::Expr::Constant(n) if *n <= 0 || *n > i64::from(MAXIMUM_BOUNDED_ITEMS))
     {
+        // One number for all of them is read before any card moves (rule
+        // 608.2h).
+        let count = if let ir::Expr::Constant(n) = amount {
+            each_player_choice::Bound::Fixed(u16::try_from(*n).unwrap_or(MAXIMUM_BOUNDED_ITEMS))
+        } else {
+            let value = lowering.field("amount", |lowering| {
+                values::lower_int(lowering, scope, amount)
+            })?;
+            each_player_choice::Bound::Read(value)
+        };
         return lowering.field("players", |lowering| {
             super::super::targeted_players::discard(lowering, scope, players, count)
         });

@@ -13,6 +13,7 @@ use vizier_rules::{
 
 use super::bindings::{Resolution, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
+use super::each_player_choice::Bound;
 use super::flow::accepted_payment::{self, Taken};
 use super::{objects, players, receipt};
 
@@ -149,7 +150,7 @@ pub(super) fn discard(
     lowering: &mut Lowering,
     scope: &mut Scope,
     players: &ir::PlayerSet,
-    count: u16,
+    count: Bound,
 ) -> Lowered<()> {
     let waits = matches!(
         scope.resolution,
@@ -180,7 +181,14 @@ pub(super) fn discard(
         players::Timing::TurnOrder,
         Some(set),
         |scope, item| {
-            lowered = accepted_payment::forced_discard(lowering, scope, item, (count, cards));
+            lowered = match count {
+                Bound::Fixed(count) => {
+                    accepted_payment::forced_discard(lowering, scope, item, (count, cards))
+                }
+                Bound::Read(count) => {
+                    accepted_payment::counted_discard(lowering, scope, item, (count, cards))
+                }
+            };
         },
     );
     lowered?;

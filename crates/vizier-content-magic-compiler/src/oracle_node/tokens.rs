@@ -55,7 +55,9 @@ pub fn create(
     // One instruction creates the tokens of all its players in one event
     // (rule 608.2f). The proposals of the whole program commit together, and
     // among other effects a batch holds them.
-    let several = !matches!(players, ir::PlayerSet::One(_) | ir::PlayerSet::Targets(_));
+    // A group of player targets is several players too.
+    let several = !matches!(players, ir::PlayerSet::One(_) | ir::PlayerSet::Targets(_))
+        || super::targeted_players::is_group(scope, players);
     let among = !super::player_loop::alone(scope);
     if several && among && !super::player_loop::batches_among_effects(scope) {
         return Err(lowering.refuse(
