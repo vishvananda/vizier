@@ -27,7 +27,7 @@ pub(super) fn damage_mana_keeps_amount_without_changing_other_combat_capture_sha
                     player: PlayerId(2),
                     amount,
                 }],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             })
             .collect(),
         prevention: Vec::new(),

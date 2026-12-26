@@ -329,7 +329,7 @@ pub(in crate::game) fn proves_offered_casts(
                 )
             };
             let in_passes = program.operations.iter().any(|operation| {
-                vizier_rules::choice_prefix::loop_body(operation).is_some_and(|block| offers(block))
+                vizier_rules::choice_prefix::loop_body(operation).is_some_and(offers)
             });
             offers(&program.operations)
                 && above.iter().all(|&spell| {

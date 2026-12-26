@@ -94,7 +94,7 @@ fn damage_event(
             deathtouch: false,
             infect: None,
             recipients: vec![recipient],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         }],
         prevention: Vec::new(),
     }
@@ -260,7 +260,7 @@ fn static_life_floor_caps_simultaneous_damage_at_one_life() {
                     player: PlayerId(1),
                     amount: 2_i64.into(),
                 }],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             })
             .collect(),
         prevention: Vec::new(),

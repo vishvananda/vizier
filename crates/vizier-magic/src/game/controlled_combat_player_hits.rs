@@ -198,7 +198,7 @@ mod tests {
             deathtouch: false,
             infect: None,
             recipients: vec![recipient],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         };
         let player = DamageRecipient::Player {
             game: engine.state.active_game_id(),
@@ -261,7 +261,7 @@ mod tests {
             deathtouch: false,
             infect: None,
             recipients,
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         };
         let damage = DamageEvent {
             results: Vec::new(),

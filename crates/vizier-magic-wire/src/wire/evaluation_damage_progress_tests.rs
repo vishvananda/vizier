@@ -19,7 +19,7 @@ fn fixture() -> DamagePreventionProgress {
                 player: PlayerId(1),
                 amount: 2_i64.into(),
             }],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         }],
         prevention: vec![],
     });

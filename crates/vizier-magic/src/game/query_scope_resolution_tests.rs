@@ -14,7 +14,7 @@ fn damage(source: ObjectReference, recipient: DamageRecipient) -> DamageEvent {
             deathtouch: false,
             infect: None,
             recipients: vec![recipient],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         }],
         prevention: Vec::new(),
     }

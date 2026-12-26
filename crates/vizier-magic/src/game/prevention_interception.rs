@@ -260,7 +260,7 @@ mod tests {
                 deathtouch: false,
                 infect: None,
                 recipients: vec![player, player],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             }],
             prevention: vec![],
             results: vec![],

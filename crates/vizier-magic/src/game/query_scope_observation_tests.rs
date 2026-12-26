@@ -53,7 +53,7 @@ fn damage(assignments: impl IntoIterator<Item = (ObjectId, DamageRecipient)>) ->
                 deathtouch: false,
                 infect: None,
                 recipients: vec![recipient],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             })
             .collect(),
         prevention: Vec::new(),

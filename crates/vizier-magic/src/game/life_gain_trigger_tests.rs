@@ -88,7 +88,7 @@ pub(in crate::game) fn simultaneous_lifelink_sources_produce_separate_gains() {
                     player: PlayerId(2),
                     amount: amount.into(),
                 }],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             })
             .collect(),
         prevention: Vec::new(),

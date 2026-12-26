@@ -273,7 +273,7 @@ fn assert_rule_event_filters(engine: &MagicEngine) {
             player: B,
             amount: 1.into(),
         }],
-        exceptions: Default::default(),
+        exceptions: crate::state::DamageExceptions::default(),
     };
     let observe = |event: &crate::state::CommittedEvent| {
         initiative::after_event(
@@ -510,7 +510,7 @@ fn combat_transfer(engine: &mut MagicEngine, driver: &mut Driver) {
                 player: B,
                 amount: 1.into(),
             }],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         }],
         prevention: vec![],
     });

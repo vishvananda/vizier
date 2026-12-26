@@ -153,7 +153,7 @@ mod tests {
                     player: b,
                     amount: GameInt::new(3),
                 }],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             }],
             prevention: vec![],
             results: vec![],
@@ -250,7 +250,7 @@ mod tests {
                 player,
                 amount: GameInt::new(3),
             }],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         };
         let event = DamageEvent {
             assignments: vec![hit(own, b), hit(own, b), hit(other, a)],

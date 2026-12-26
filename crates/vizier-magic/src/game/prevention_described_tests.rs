@@ -105,7 +105,7 @@ fn damage_past_the_shield(unrelated: usize) -> usize {
             player: A,
             amount: 2.into(),
         }],
-        exceptions: Default::default(),
+        exceptions: crate::state::DamageExceptions::default(),
     };
     let proposal = DamageEvent {
         results: Vec::new(),

@@ -208,7 +208,7 @@ fn assert_damage_contract(engine: &MagicEngine, bearer: ObjectId) {
                 deathtouch: false,
                 infect: None,
                 recipients: vec![recipient],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             }],
             prevention: Vec::new(),
         };
@@ -321,7 +321,7 @@ fn assert_cipher_count(engine: &MagicEngine, bearer: ObjectId, count: usize) {
                 player: PlayerId(2),
                 amount: 2.into(),
             }],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         }],
         prevention: Vec::new(),
     };

@@ -35,7 +35,7 @@ pub(in crate::game) fn damage_triggers_follow_current_abilities_after_transform_
                 player: PlayerId(2),
                 amount: CheckedI64::new(4),
             }],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         }],
         prevention: Vec::new(),
     };

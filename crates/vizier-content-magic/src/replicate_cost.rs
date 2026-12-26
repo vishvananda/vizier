@@ -17,11 +17,10 @@ pub(crate) fn valid_payment_parts(ability: &crate::AbilityDefinition) -> bool {
     let elected = ability.trigger.as_ref().is_some_and(|trigger| {
         matches!(
             trigger.captures.as_slice(),
-            [crate::TriggerCapture::ReplicatePayments(
-                ReplicateCost::Mana(_)
-            )] | [crate::TriggerCapture::SquadPayments(
-                crate::SquadCost::Mana(_)
-            )]
+            [
+                crate::TriggerCapture::ReplicatePayments(ReplicateCost::Mana(_))
+                    | crate::TriggerCapture::SquadPayments(crate::SquadCost::Mana(_))
+            ]
         )
     });
     elected

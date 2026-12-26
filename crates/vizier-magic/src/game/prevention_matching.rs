@@ -580,7 +580,7 @@ pub(in crate::game) fn assert_source_combat_prevention_matches_source_not_recipi
                         amount: 2_i64.into(),
                     },
                 ],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             },
             DamageSourceAssignment {
                 source: ObjectReference::Live(other_source),
@@ -591,7 +591,7 @@ pub(in crate::game) fn assert_source_combat_prevention_matches_source_not_recipi
                     object: target,
                     amount: 4_i64.into(),
                 }],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             },
             DamageSourceAssignment {
                 source: ObjectReference::Live(source),
@@ -602,7 +602,7 @@ pub(in crate::game) fn assert_source_combat_prevention_matches_source_not_recipi
                     object: target,
                     amount: 5_i64.into(),
                 }],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             },
         ],
         prevention: Vec::new(),
@@ -646,7 +646,7 @@ fn chosen_source_shields_keep_partial_budgets_on_exact_incarnations() {
                     player,
                     amount: amount.into(),
                 }],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             })
             .collect(),
         prevention: Vec::new(),

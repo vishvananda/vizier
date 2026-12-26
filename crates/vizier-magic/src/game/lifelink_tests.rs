@@ -35,7 +35,7 @@ pub(super) fn assert_lifelink_behavior() {
                     amount: 2.into(),
                 },
             ],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         }],
         prevention: Vec::new(),
     };
@@ -56,7 +56,7 @@ pub(super) fn assert_lifelink_behavior() {
                 player: PlayerId(1),
                 amount: 2.into(),
             }],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         }],
         prevention: Vec::new(),
     };

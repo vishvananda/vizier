@@ -560,8 +560,10 @@ pub(super) fn resume(
     let Some(choice) = choices.get(progress.chosen.len()).cloned() else {
         return faulted(EngineFault::InvalidInFlightCursor);
     };
-    let answer = match choice.clone() {
-        EntryValueChoice::Payment(payment) => payment_answer(engine, in_flight, payment, &command),
+    let answer = match &choice {
+        EntryValueChoice::Payment(payment) => {
+            payment_answer(engine, in_flight, payment.clone(), &command)
+        }
         EntryValueChoice::CopySource => copy_answer(engine, in_flight, &command),
         EntryValueChoice::CopyHost => host_answer(engine, in_flight, &command),
         EntryValueChoice::Value(_) | EntryValueChoice::DifferentBasicLandType => {

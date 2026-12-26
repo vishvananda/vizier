@@ -624,7 +624,7 @@ fn graveyard_rules(
     let printed = object
         .representation
         .card_like()
-        .and_then(|card| card.card_definition())
+        .and_then(crate::state::CardLikeRepresentation::card_definition)
         .and_then(|definition| query.pack.default_face(definition))
         .is_some_and(|face| {
             face.abilities

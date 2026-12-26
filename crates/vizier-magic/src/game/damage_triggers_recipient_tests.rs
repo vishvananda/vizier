@@ -31,7 +31,7 @@ pub(in crate::game) fn source_damage_triggers_once_per_event_only_for_positive_r
                 object: subject,
                 amount: GameInt::new(1),
             }],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         })
         .collect();
     let mut damage = DamageEvent {
@@ -139,7 +139,7 @@ fn received_damage_captures_one_positive_total_for_the_source_only() {
         deathtouch: false,
         infect: None,
         recipients,
-        exceptions: Default::default(),
+        exceptions: crate::state::DamageExceptions::default(),
     };
     let damage = DamageEvent {
         results: Vec::new(),

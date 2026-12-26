@@ -261,7 +261,7 @@ fn stages() -> Vec<InFlightStage> {
                         object: id(22),
                         amount: CheckedI64::new(2),
                     }],
-                    exceptions: Default::default(),
+                    exceptions: crate::state::DamageExceptions::default(),
                 }],
                 prevention: Vec::new(),
             },

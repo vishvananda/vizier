@@ -32,7 +32,7 @@ pub(super) fn rewritten(program: &ir::Program) -> Option<ir::Program> {
             rest = after;
         }
     }
-    found.then(|| ir::Program { instructions })
+    found.then_some(ir::Program { instructions })
 }
 
 fn choice(first: &ir::Instruction, second: &ir::Instruction) -> Option<ir::Instruction> {

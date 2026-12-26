@@ -499,7 +499,7 @@ mod tests {
                 deathtouch: false,
                 infect,
                 recipients: Vec::new(),
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             }],
             prevention: Vec::new(),
         };

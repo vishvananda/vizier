@@ -108,7 +108,7 @@ impl RulesQuery<'_> {
                 deathtouch,
                 infect: None,
                 recipients: vec![damage],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             });
         }
         Ok(())

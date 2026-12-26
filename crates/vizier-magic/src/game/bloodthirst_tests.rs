@@ -88,7 +88,7 @@ fn committed_damage(
                     player,
                     amount: amount.into(),
                 }],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             }],
             prevention: Vec::new(),
         })],

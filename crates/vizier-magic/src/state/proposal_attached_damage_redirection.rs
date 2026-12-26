@@ -38,7 +38,7 @@ pub(super) mod tests {
                     object,
                     amount: 1_i64.into(),
                 }],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             }],
             prevention: Vec::new(),
         };

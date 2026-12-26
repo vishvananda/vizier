@@ -180,7 +180,7 @@ fn damage_event(
                 deathtouch: false,
                 infect: None,
                 recipients,
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             }],
             prevention: Vec::new(),
         }),

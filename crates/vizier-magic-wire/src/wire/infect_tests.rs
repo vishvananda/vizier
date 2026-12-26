@@ -28,7 +28,7 @@ pub(super) fn infect_damage_event_and_progress_round_trip() {
                     amount: 3.into(),
                 },
             ],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         }],
         prevention: vec![],
     };
@@ -76,7 +76,7 @@ pub(super) fn infect_wire_rejects_duplicate_and_unassigned_creature_recipients()
                 object: target,
                 amount: 1.into(),
             }],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         }],
         prevention: vec![],
     };

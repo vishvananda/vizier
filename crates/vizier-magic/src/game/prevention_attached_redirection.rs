@@ -272,7 +272,7 @@ pub(super) mod tests {
                     object: attached,
                     amount: 3_i64.into(),
                 }],
-                exceptions: Default::default(),
+                exceptions: crate::state::DamageExceptions::default(),
             }],
             prevention: Vec::new(),
         };
@@ -309,7 +309,7 @@ pub(super) mod tests {
                             object: attached,
                             amount: 3_i64.into(),
                         }],
-                        exceptions: Default::default(),
+                        exceptions: crate::state::DamageExceptions::default(),
                     })
                     .collect(),
                 prevention: Vec::new(),

@@ -1493,7 +1493,7 @@ impl RulesQuery<'_> {
                 player: reflected_player,
                 amount: reflected,
             }],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         });
         mutations.push(MagicEventKind::EffectRemoved {
             effect: before.id,

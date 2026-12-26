@@ -51,7 +51,7 @@ pub(crate) fn prohibition_applies_to_both_players_ordered_changes_lifelink_and_r
                 player: PlayerId(1),
                 amount: 2.into(),
             }],
-            exceptions: Default::default(),
+            exceptions: crate::state::DamageExceptions::default(),
         }],
         prevention: vec![],
     };

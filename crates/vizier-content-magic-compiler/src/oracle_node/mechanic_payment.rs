@@ -118,11 +118,11 @@ pub(super) fn kicker(
 }
 
 /// The parts that one payment of the ability's cost takes beside its mana.
-fn paid_by(mut node: NodeAbility, parts: Vec<AdditionalCostSpec>) -> NodeAbility {
+fn paid_by(mut node: NodeAbility, parts: &[AdditionalCostSpec]) -> NodeAbility {
     if let NodeAbility::Group(group) = &mut node {
         for part in &mut group.parts {
             if let NodeAbility::Triggered(trigger) = &mut part.ability {
-                trigger.body.additional_costs.clone_from(&parts);
+                trigger.body.additional_costs = parts.to_vec();
             }
         }
     }
@@ -247,7 +247,7 @@ pub(super) fn replicate(
             None,
             Some(PaymentCapture::Replicate(cost)),
         ),
-        parts,
+        &parts,
     ))
 }
 
@@ -313,7 +313,7 @@ pub(super) fn squad(
         "keyword.squad",
         "squad",
     );
-    Ok(paid_by(node, parts))
+    Ok(paid_by(node, &parts))
 }
 
 pub(super) fn offspring(
