@@ -132,6 +132,92 @@ pub const SCHEDULED_REFERENCE_CAPTURE: u16 = 65_480;
 /// the cards that an earlier move put into exile. The scheduled program
 /// receives these objects and no other capture (rule 603.7c).
 pub const SCHEDULED_SET_CAPTURE: u16 = 65_479;
+
+/// The first tag of the captures that have a meaning of their own. A capture
+/// that a program only counts up to take stays below it.
+pub const FIRST_RESERVED_CAPTURE: u16 = 65_420;
+
+/// Every named capture of this crate is in the reserved range.
+const _: () = {
+    let named = [
+        SELECTED_OBJECTS_CAPTURE,
+        FIRST_RESULT_CAPTURE,
+        REPEAT_COUNT_CAPTURE,
+        PERFORMED_SACRIFICES_CAPTURE,
+        SACRIFICED_OBJECTS_CAPTURE,
+        DISCARDED_COUNT_CAPTURE,
+        DISCARDED_CARDS_CAPTURE,
+        REFLEXIVE_VALUE_CAPTURE_BASE,
+        REFLEXIVE_OBJECT_CAPTURE,
+        REFLEXIVE_PLAYER_CAPTURE,
+        GATHERED_PLAYERS_CAPTURE,
+        GATHERED_OBJECTS_CAPTURE,
+        GATHERED_DISCARDS_CAPTURE,
+        GATHERED_AMOUNT_CAPTURE,
+        GATHERED_STEP_CAPTURE,
+        TALLIED_PLAYERS_CAPTURE,
+        PILE_CHOSEN_CAPTURE,
+        PILE_OTHER_CAPTURE,
+        PILE_FACES_CAPTURE,
+        PERFORMED_DAMAGE_CAPTURE,
+        PERFORMED_LIFE_LOSS_CAPTURE,
+        PERFORMED_LIFE_GAIN_CAPTURE,
+        PERFORMED_DRAWS_CAPTURE,
+        PERFORMED_ENTRIES_CAPTURE,
+        PERFORMED_DAMAGED_CAPTURE,
+        PERFORMED_LIBRARY_ARRIVALS_CAPTURE,
+        PERFORMED_HAND_ARRIVALS_CAPTURE,
+        PERFORMED_ARRIVALS_CAPTURE,
+        PERFORMED_DEPARTURES_CAPTURE,
+        PERFORMED_ARRIVALS_FROM_CAPTURE,
+        PERFORMED_DEPARTURES_FROM_CAPTURE,
+        SCHEDULED_REFERENCE_CAPTURE,
+        SCHEDULED_SET_CAPTURE,
+        crate::CLASH_WIN_CAPTURE,
+        crate::ENTRY_OFFER_CAPTURE,
+        crate::CHOSEN_DAMAGE_SOURCE_CAPTURE,
+        crate::UNSELECTED_OBJECTS_CAPTURE,
+        crate::VOTE_OBJECTS_CAPTURE,
+        crate::VOTE_OPTIONS_CAPTURE,
+        crate::VOTE_FIRST_VOTERS_CAPTURE,
+        crate::VOTE_SECOND_VOTERS_CAPTURE,
+        crate::VOTE_FIRST_COUNT_CAPTURE,
+        crate::VOTE_SECOND_COUNT_CAPTURE,
+        crate::DAMAGE_SOURCE_CAPTURE,
+        crate::CREATED_OBJECTS_CAPTURE,
+        crate::DIE_RESULT_CAPTURE,
+        crate::DIE_LOW_CAPTURE,
+        crate::DIE_ODD_CAPTURE,
+        crate::DIE_DIFFERENT_CAPTURE,
+    ];
+    let mut index = 0;
+    while index < named.len() {
+        assert!(named[index] >= FIRST_RESERVED_CAPTURE);
+        index += 1;
+    }
+};
+
+/// A tag for one more capture of a program that holds `captures`: the one
+/// after the greatest, or the lowest free one when that number is in the range
+/// of the named captures. Tag 0 stays for
+/// the source.
+///
+/// Work: one visit of each capture for the greatest, then at most one more
+/// for each tag that is taken.
+#[must_use]
+pub fn next_capture_tag(captures: &[crate::CaptureSpec]) -> u16 {
+    let next = captures
+        .iter()
+        .map(|capture| capture.tag)
+        .max()
+        .map_or(0, |tag| tag.saturating_add(1));
+    if next < FIRST_RESERVED_CAPTURE {
+        return next;
+    }
+    (1..FIRST_RESERVED_CAPTURE)
+        .find(|tag| captures.iter().all(|capture| capture.tag != *tag))
+        .unwrap_or(next)
+}
 pub(crate) const fn contract() -> ActionContract {
     ActionContract {
         inputs: &[ValueType::Player, ValueType::ObjectSet, ValueType::Int],

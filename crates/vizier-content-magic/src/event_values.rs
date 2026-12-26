@@ -24,6 +24,13 @@ pub const EVENT_OBJECT_CAPTURE: u16 = 65_491;
 pub const EVENT_AMOUNT_CAPTURE: u16 = 65_492;
 pub const EVENT_DEALER_CAPTURE: u16 = 65_493;
 
+const _: () = assert!(
+    EVENT_PLAYER_CAPTURE >= vizier_rules::FIRST_RESERVED_CAPTURE
+        && EVENT_OBJECT_CAPTURE >= vizier_rules::FIRST_RESERVED_CAPTURE
+        && EVENT_AMOUNT_CAPTURE >= vizier_rules::FIRST_RESERVED_CAPTURE
+        && EVENT_DEALER_CAPTURE >= vizier_rules::FIRST_RESERVED_CAPTURE
+);
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EventRole {
     Player,

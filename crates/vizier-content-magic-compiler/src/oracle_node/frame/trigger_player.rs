@@ -198,13 +198,7 @@ pub(super) fn bind_controller(lowering: &mut Lowering, body: &mut NodeBody) -> L
     if vizier_content_magic::trigger_controller_parameter(&body.program) == Some(*controller) {
         return Ok(());
     }
-    let tag = body
-        .program
-        .captures
-        .iter()
-        .map(|capture| capture.tag)
-        .max()
-        .map_or(0, |tag| tag + 1);
+    let tag = vizier_rules::next_capture_tag(&body.program.captures);
     body.program.captures.push(vizier_rules::CaptureSpec {
         tag,
         kind: vizier_rules::CaptureKind::ControllerAtCreation,

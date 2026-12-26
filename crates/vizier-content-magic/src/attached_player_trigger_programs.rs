@@ -8,12 +8,7 @@ use vizier_rules::{
 /// Bind a player parameter to the controller retained when the trigger was created.
 pub fn bind_controller(program: &mut Program, controller: Register) {
     debug_assert_eq!(controller.value_type, ValueType::Player);
-    let tag = program
-        .captures
-        .iter()
-        .map(|c| c.tag)
-        .max()
-        .map_or(0, |tag| tag + 1);
+    let tag = vizier_rules::next_capture_tag(&program.captures);
     program.captures.push(CaptureSpec {
         tag,
         kind: CaptureKind::ControllerAtCreation,
