@@ -588,7 +588,9 @@ fn source_independent_captured_rule(effect: &crate::SemanticEffectState) -> bool
             | crate::game::player_rule_effect::PLAYER_STATIC_RULE
             | rule_query_effect::EXILE_DYING_CREATURES
             | rule_query_effect::EXILE_DYING_OPPOSING_CREATURES
-            | rule_query_effect::EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD,
+            | rule_query_effect::EXILE_OWNED_CARDS_INSTEAD_OF_GRAVEYARD
+            | crate::state::PLANESWALK_BY_DIE_IS_CHAOS
+            | crate::state::BLANK_PLANAR_ROLLS_ARE_CHAOS,
         ) => {
             matches!(effect.captured.as_slice(), [TypedValue::Player(_)])
         }
@@ -625,7 +627,10 @@ fn source_independent_captured_rule(effect: &crate::SemanticEffectState) -> bool
                 query.query,
                 rule_query_effect::PLAYER_LIFE_TOTAL_LOCKED
                     | rule_query_effect::PLAYER_PROTECTION_FROM_EVERYTHING
-            ) && matches!(effect.duration, Duration::UntilNextTurn { .. })))
+                    | crate::state::PLANESWALK_BY_DIE_IS_CHAOS
+            ) && matches!(effect.duration, Duration::UntilNextTurn { .. }))
+            || (query.query == crate::state::BLANK_PLANAR_ROLLS_ARE_CHAOS
+                && matches!(effect.duration, Duration::UntilOccurrence { .. })))
 }
 
 impl MagicEngine {

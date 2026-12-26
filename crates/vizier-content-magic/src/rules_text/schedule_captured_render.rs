@@ -334,7 +334,9 @@ fn append_rule_immediate(
         | CapturedRuleKind::ExileDyingOpposingCreatures
         | CapturedRuleKind::ExilePermanentsDamagedBySourceInsteadOfDying
         | CapturedRuleKind::ExileOwnedCardsInsteadOfGraveyard
-        | CapturedRuleKind::LastingGoad => {
+        | CapturedRuleKind::LastingGoad
+        | CapturedRuleKind::PlaneswalkByDieIsChaos
+        | CapturedRuleKind::BlankPlanarRollsAreChaos => {
             return Err(invalid("unsupported captured rule rendering"));
         }
         CapturedRuleKind::ControlBlockers => return Err(invalid("schedule.captured_rule")),

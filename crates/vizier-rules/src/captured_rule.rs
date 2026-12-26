@@ -45,6 +45,11 @@ pub enum CapturedRuleKind {
     /// The captured creature is goaded by the rule's controller for the
     /// duration that the effect states (rule 701.15a).
     LastingGoad,
+    /// A planeswalk that a roll of the planar die would cause is chaos
+    /// instead (rule 901.8). The captured player created the rule.
+    PlaneswalkByDieIsChaos,
+    /// Each blank roll of the planar die is a chaos roll (rule 901.9).
+    BlankPlanarRollsAreChaos,
 }
 
 impl CapturedRuleKind {
@@ -76,6 +81,8 @@ impl CapturedRuleKind {
             Self::ExilePermanentsDamagedBySourceInsteadOfDying => 35,
             Self::ExileOwnedCardsInsteadOfGraveyard => 36,
             Self::LastingGoad => 27,
+            Self::PlaneswalkByDieIsChaos => 116,
+            Self::BlankPlanarRollsAreChaos => 117,
         }
     }
 
@@ -107,6 +114,8 @@ impl CapturedRuleKind {
             34 => Some(Self::ExileDyingOpposingCreatures),
             35 => Some(Self::ExilePermanentsDamagedBySourceInsteadOfDying),
             36 => Some(Self::ExileOwnedCardsInsteadOfGraveyard),
+            116 => Some(Self::PlaneswalkByDieIsChaos),
+            117 => Some(Self::BlankPlanarRollsAreChaos),
             _ => None,
         }
     }

@@ -266,6 +266,19 @@ pub(super) fn create<'a>(
             }
             (RuleQueryKind::Permission, CAST_SPELLS_AS_THOUGH_FLASH)
         }
+        CapturedRuleKind::PlaneswalkByDieIsChaos | CapturedRuleKind::BlankPlanarRollsAreChaos => {
+            if !matches!(&request.subject, Subject::Player(_)) {
+                return Err(EngineFault::InvalidResolutionEffect);
+            }
+            (
+                RuleQueryKind::Restriction,
+                if request.rule == CapturedRuleKind::PlaneswalkByDieIsChaos {
+                    crate::state::PLANESWALK_BY_DIE_IS_CHAOS
+                } else {
+                    crate::state::BLANK_PLANAR_ROLLS_ARE_CHAOS
+                },
+            )
+        }
         CapturedRuleKind::PlayerLifeTotalLocked => {
             if !matches!(&request.subject, Subject::Player(_)) {
                 return Err(EngineFault::InvalidResolutionEffect);

@@ -1446,6 +1446,7 @@ mod events54_tests;
 mod forms43_tests;
 #[cfg(test)]
 mod moves53_tests;
+mod planar_rules;
 mod prior_casts;
 #[cfg(test)]
 mod rules51_tests;
