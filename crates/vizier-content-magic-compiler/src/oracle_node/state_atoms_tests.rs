@@ -63,6 +63,11 @@ fn each_supported_state_is_one_atom() {
         (S::Kicked, ObjectStateFact::Kicked),
         (S::KickedTwice, ObjectStateFact::KickedTwice),
         (S::Goaded, ObjectStateFact::Goaded),
+        (S::PowerAboveBase, ObjectStateFact::PowerAboveBase),
+        (
+            S::PowerDiffersFromBase,
+            ObjectStateFact::PowerDiffersFromBase,
+        ),
     ] {
         let lowered = filter::lower_filter(
             &mut Lowering::default(),
@@ -102,7 +107,7 @@ fn each_supported_state_is_one_atom() {
         "{:?}",
         lowered.predicate
     );
-    for state in [S::HasAdventure, S::PowerAboveBase] {
+    for state in [S::HasAdventure, S::Harnessed] {
         assert!(
             filter::lower_filter(
                 &mut Lowering::default(),
