@@ -156,6 +156,56 @@ fn bind_cycling_cost(
     Ok(())
 }
 
+/// The shared placement planner pays from a live permanent controlled by the
+/// payer. Other authorities and coupled source costs need their own
+/// payment-order proof.
+fn check_source_counter_payment(
+    lowering: &mut Lowering,
+    cost: &NodeActivation,
+    printed_cost: &ir::Cost,
+    authority: ActivationAuthority,
+) -> Lowered<()> {
+    let source_counter_changes = cost
+        .additional_costs
+        .iter()
+        .filter(|cost| {
+            matches!(
+                cost,
+                AdditionalCostSpec::PutSourceCounters { .. }
+                    | AdditionalCostSpec::RemoveSourceCounters { .. }
+            )
+        })
+        .count();
+    if source_counter_changes > 0
+        && (authority != ActivationAuthority::Controller
+            || source_counter_changes != 1
+            || cost.loyalty_cost.is_some()
+            // One X bounds the mana and the removal together (107.3i). A
+            // placement has no number that X states.
+            || has_variable_mana(cost)
+                && !cost.additional_costs.iter().any(|part| {
+                    matches!(
+                        part,
+                        AdditionalCostSpec::RemoveSourceCounters {
+                            count: crate::NumberExpr::Variable(crate::NumberVariable::ChosenX),
+                            ..
+                        }
+                    )
+                })
+            || cost.dynamic_mana_cost.is_some()
+            || cost.source_disposition != ActivationSourceDisposition::None
+            || cost.source_counter_cost.is_some())
+    {
+        let gap = if cost.source_disposition == ActivationSourceDisposition::None {
+            NodeCapability::Slot("source counter payment context")
+        } else {
+            NodeCapability::Engine("counters taken from a source that the same cost moves")
+        };
+        return Err(lowering.refuse("Cost", printed_cost, gap));
+    }
+    Ok(())
+}
+
 /// The activation frame checks that X is consumed by the target count
 /// or the resolution program. Standalone costs have no such binding.
 pub(super) fn with_variable_mana(
@@ -328,47 +378,7 @@ pub(super) fn with_variable_mana(
             NodeCapability::Binding("controller paying the attached object's mana cost"),
         ));
     }
-    // The shared placement planner pays from a live permanent controlled by
-    // the payer. Other authorities and coupled source costs need their own
-    // payment-order proof.
-    let source_counter_changes = cost
-        .additional_costs
-        .iter()
-        .filter(|cost| {
-            matches!(
-                cost,
-                AdditionalCostSpec::PutSourceCounters { .. }
-                    | AdditionalCostSpec::RemoveSourceCounters { .. }
-            )
-        })
-        .count();
-    if source_counter_changes > 0
-        && (authority != ActivationAuthority::Controller
-            || source_counter_changes != 1
-            || cost.loyalty_cost.is_some()
-            // One X bounds the mana and the removal together (107.3i). A
-            // placement has no number that X states.
-            || has_variable_mana(&cost)
-                && !cost.additional_costs.iter().any(|part| {
-                    matches!(
-                        part,
-                        AdditionalCostSpec::RemoveSourceCounters {
-                            count: crate::NumberExpr::Variable(crate::NumberVariable::ChosenX),
-                            ..
-                        }
-                    )
-                })
-            || cost.dynamic_mana_cost.is_some()
-            || cost.source_disposition != ActivationSourceDisposition::None
-            || cost.source_counter_cost.is_some())
-    {
-        let gap = if cost.source_disposition == ActivationSourceDisposition::None {
-            NodeCapability::Slot("source counter payment context")
-        } else {
-            NodeCapability::Engine("counters taken from a source that the same cost moves")
-        };
-        return Err(lowering.refuse("Cost", printed_cost, gap));
-    }
+    check_source_counter_payment(lowering, &cost, printed_cost, authority)?;
     // Loyalty abilities share the permanent's activation limit, even
     // when the player chooses a different ability (rule 606.3).
     let tracking = if cost.loyalty_cost.is_some() {
