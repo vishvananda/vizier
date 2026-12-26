@@ -18,7 +18,7 @@ use crate::state::{
 };
 use std::collections::{BTreeMap, BTreeSet};
 use vizier_content_magic::{
-    AbilityDefId, DevourQuality, EntryExiledCards, EntryProducer, EntryReader,
+    AbilityDefId, AbilityDefinition, DevourQuality, EntryExiledCards, EntryProducer, EntryReader,
 };
 use vizier_core::{ObjectId, PlayerId};
 #[path = "devour_sacrifices.rs"]
@@ -53,6 +53,19 @@ fn instances(engine: &MagicEngine, abilities: &[AbilityDefId]) -> Vec<EntryTake>
                 .map(|multiplier| EntryTake::Amplify { multiplier }),
         )
         .collect()
+}
+
+/// Whether a token that the ability creates asks for a devour sacrifice as
+/// it enters (rule 702.82a). Such a resolution runs on the cursor, which can
+/// wait for the answer. The work is linear in the abilities of the tokens.
+pub(super) fn creates_devourer(engine: &MagicEngine, definition: &AbilityDefinition) -> bool {
+    definition.token_definitions.iter().any(|token| {
+        engine
+            .pack
+            .catalog()
+            .token(*token)
+            .is_some_and(|token| !instances(engine, &token.abilities).is_empty())
+    })
 }
 
 fn spell_abilities(
