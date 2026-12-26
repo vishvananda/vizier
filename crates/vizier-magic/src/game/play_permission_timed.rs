@@ -61,13 +61,13 @@ fn recorded(engine: &MagicEngine, player: PlayerId, card: ObjectId, source: &Rul
 }
 
 /// The rows of the rules of `player` that name the zone of `card`.
-pub(super) fn rows<'a>(
-    engine: &'a MagicEngine,
+pub(super) fn rows(
+    engine: &MagicEngine,
     player: PlayerId,
     card: ObjectId,
     zone: PlayZone,
     applies: impl Fn(&StaticPlayPermission<'_>, PlayPermissionCards) -> bool,
-) -> Vec<Live<'a>> {
+) -> Vec<Live<'_>> {
     let query = engine.rules_query();
     let pack = &engine.pack;
     let catalog = pack.catalog();

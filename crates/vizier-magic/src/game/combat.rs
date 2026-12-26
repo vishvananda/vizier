@@ -544,17 +544,18 @@ impl MagicEngine {
             if !super::life_paid_mana::can_pay_life(&*self, payer, charge.life.into()) {
                 return rejected(CommandRejection::CannotPay);
             }
-            if payment.is_none() && charge.generic > 0 {
-                if !super::combat_declaration_payment::is_free(self, payer, charge.generic) {
-                    return super::combat_declaration_payment::suspend(
-                        self,
-                        meta,
-                        None,
-                        Some(super::MagicCommand::DeclareBlockers {
-                            blocks: blocks.to_vec(),
-                        }),
-                    );
-                }
+            if payment.is_none()
+                && charge.generic > 0
+                && !super::combat_declaration_payment::is_free(self, payer, charge.generic)
+            {
+                return super::combat_declaration_payment::suspend(
+                    self,
+                    meta,
+                    None,
+                    Some(super::MagicCommand::DeclareBlockers {
+                        blocks: blocks.to_vec(),
+                    }),
+                );
             }
             payment = match super::combat_declaration_payment::with_life(
                 self,
@@ -728,7 +729,7 @@ impl MagicEngine {
             blocker,
         )
         .unwrap_or(u32::MAX);
-        let blocked = attackers
+        let attacking_players = attackers
             .iter()
             .filter_map(|attacker| self.controller(*attacker))
             .collect::<BTreeSet<_>>();
@@ -738,7 +739,7 @@ impl MagicEngine {
             self.pack.catalog(),
             &self.characteristic_rules,
             blocker,
-            &blocked,
+            &attacking_players,
         )
         .unwrap_or_else(|_| CombatCharge::of(CombatCostUnit::GenericMana, u32::MAX));
         CombatCharge::of(
