@@ -12,6 +12,7 @@ use oracle_ir_grammar::model::mtg_types::{CardType, SubType};
 
 use super::{Need, Terms, moved_cards, public_domain, same_player};
 use crate::oracle_node::bindings::Scope;
+use crate::oracle_node::event_subject::Role;
 
 /// What one instruction of a cost asks before it can be carried out.
 pub(super) enum Requirement<'a> {
@@ -761,6 +762,14 @@ fn moved_object<'a>(scope: &Scope, object: &ir::ObjectRef) -> Option<Requirement
     }
     if super::lone_target(scope, object) {
         return Some(Requirement::Nothing);
+    }
+    // "Put it on the bottom": the spell that was cast is still on the stack
+    // (rules 400.7 and 608.2d).
+    if matches!(object, ir::ObjectRef::EventSubject) && scope.subject_role == Role::CastSpell {
+        return Some(one_of(ir::ObjectSet::InZone {
+            objects: Box::new(ir::ObjectSet::One(object.clone())),
+            zone: ir::EventZone::Stack,
+        }));
     }
     let ir::ObjectRef::Target { slot, index } = object else {
         return None;

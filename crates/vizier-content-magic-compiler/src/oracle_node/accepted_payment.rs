@@ -1290,6 +1290,19 @@ fn candidates(
         if let Some((players, filter)) = crate::oracle_node::object_domain::graveyard(objects) {
             return objects::graveyard_cards(lowering, scope, players, filter);
         }
+        // The spell of the event, while it is still on the stack.
+        if let ir::ObjectSet::InZone {
+            objects: spell,
+            zone: ir::EventZone::Stack,
+        } = objects
+            && let ir::ObjectSet::One(spell @ ir::ObjectRef::EventSubject) = spell.as_ref()
+        {
+            let spell = crate::oracle_node::objects::lower_object(lowering, scope, spell)?;
+            if let Some(spell) = objects::singleton(scope, spell) {
+                let stack = movement::resolve_region(scope, RegionKind::Stack, None);
+                return Ok(still_in(scope, spell, stack));
+            }
+        }
         // Cards of the hand of a player that the effect names.
         if let ir::ObjectSet::Zone {
             kind: ir::ObjectKind::Card,

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.entries53.neera_declines_and_the_spell_resolves";
+case = "Neera, Wild Mage leaves the spell on the stack when its controller declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "payment"];
+covers = ["118.12", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  card oracle "88fb1dd1-60fb-4f51-ac4d-30b43156a474" as $neera { owner = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under { owner = A; zone = library; }
+}
+
+actions {
+  A cast $shock choosing { target_group 1 = [B]; };
+  A choose for $neera choice 0 = false;
+  A pass priority; B pass priority;
+}
