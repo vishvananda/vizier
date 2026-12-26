@@ -59,7 +59,10 @@ fn graveyard_mill_observer(ability: &AbilityDefinition) -> bool {
     ability.active_zones.zones == [AbilityZone::Graveyard]
         && ability.trigger.as_ref().is_some_and(|trigger| {
             trigger.observes(TriggerEventKind::ZoneChange)
-                && trigger.zone_change_reason == ZoneChangeReasonFilter::Mill
+                && matches!(
+                    trigger.zone_change_reason,
+                    ZoneChangeReasonFilter::Mill | ZoneChangeReasonFilter::MillByEachPlayer
+                )
                 && trigger.subject != TriggerSubject::Source
         })
 }

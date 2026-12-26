@@ -318,6 +318,7 @@ pub(super) fn decode_trigger(
             6 => crate::ZoneChangeReasonFilter::ExploitedBySource,
             7 => crate::ZoneChangeReasonFilter::Cycling,
             8 => crate::ZoneChangeReasonFilter::Mill,
+            9 => crate::ZoneChangeReasonFilter::MillByEachPlayer,
             tag => return Err(unknown("zone-change reason filter", tag)),
         },
         object_filter: decoder.option(decode_target_predicate)?,

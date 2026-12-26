@@ -106,11 +106,10 @@ fn member_event(lowering: &mut Lowering, member: &ir::EventSpec) -> Lowered<Node
         ir::EventSpec::AnyOf(events) => origins(lowering, member, events),
         // The cards of one mill move at the same time.
         ir::EventSpec::Player {
-            event: ir::PlayerEvent::MillsCard | ir::PlayerEvent::Mills,
+            event: event @ (ir::PlayerEvent::MillsCard | ir::PlayerEvent::Mills),
             players,
             objects,
-            ..
-        } => super::moves::milled(lowering, players, objects.as_ref()),
+        } => super::moves::milled(lowering, *event, players, objects.as_ref()),
         // The engine joins the events of the tokens of one change.
         ir::EventSpec::Player {
             event: ir::PlayerEvent::EntersUnderControl,

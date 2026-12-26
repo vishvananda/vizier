@@ -1233,7 +1233,7 @@ fn alternatives(
     // other event observes its change: "or mills one or more cards".
     let mut unbound_members = false;
     for next in lowered {
-        let unbound_mill = next.spec.zone_change_reason == ZoneChangeReasonFilter::Mill
+        let unbound_mill = next.spec.zone_change_reason == ZoneChangeReasonFilter::MillByEachPlayer
             && next.captures.as_ref().is_some_and(Vec::is_empty);
         unbound_members |= unbound_mill;
         if next.captures.is_some() && !unbound_mill {
@@ -2084,7 +2084,7 @@ fn player_event_trigger(
         player_event,
         ir::PlayerEvent::MillsCard | ir::PlayerEvent::Mills
     ) {
-        let trigger = moves::milled(lowering, players, objects)?;
+        let trigger = moves::milled(lowering, player_event, players, objects)?;
         // "Mills one or more cards" is one occurrence for each player.
         return if player_event == ir::PlayerEvent::Mills {
             batch::grouped(lowering, event, trigger)
