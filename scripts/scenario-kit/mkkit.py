@@ -39,8 +39,9 @@ GIVES = {r"\bsuspected\b": r"\b[Ss]uspect\b", r"\bfreerunning\b": r"(?m)^Freerun
          r"\brenowned\b": r"(?m)^Renown", r"\bexerted\b": r"\bexert this", r"turned face up": r"(?m)^(?:Morph|Megamorph|Disguise)\b", r"\bforetold\b": r"(?m)^Foretell",
          r"\bplotted\b": r"(?m)^Plot\b", r"\bsaddled\b": r"(?m)^Saddle\b", r"\bexplores\b": r"\bexplores\b", r"\bspell was warped\b": r"(?m)^Warp\b"}    # a word that a card asks for: what a card that gives it prints
 CANTRIP = Path(os.path.expanduser(HOST.get("cantrip") or "/nonexistent"))
-TOOL = ("scn", "twin.py", "engine.py", "lint.py", "test_scn.py")
+TOOL = ("scn", "twin.py", "engine.py", "lint.py", "test_scn.py", "answer-forms.md")
 HELPERS = 400
+POWER_NINE = ("Ancestral Recall", "Black Lotus", "Mox Emerald", "Mox Jet", "Mox Pearl", "Mox Ruby", "Mox Sapphire", "Time Walk", "Timetwister")
 
 
 def sha(path):
@@ -158,6 +159,9 @@ def main():
     for text in {text for text in prints.values() if " named " in text}:
         rest = re.findall(r" named ([^.\n]+)", text)
         partners += [o for n, o in by_print.items() if (f" named {n}" in text or any(f"{w}{n}" in part for part in rest for w in (" and ", " or ", ", "))) and (o in listed or o in verified)]
+    # "Conjure the Power Nine": the pack needs these nine cards
+    if any("the Power Nine" in text for text in prints.values()):
+        partners += [o for o in map(by_print.get, POWER_NINE) if o in listed or o in verified]
     # "Create a Black Lotus token": the token is a copy of a card, so the pack needs that card
     for text in prints.values():
         for n in re.findall(r"\b[Cc]reates? (?:(?:[a-z]+|X) ){1,3}([A-Z][^.\n]*?) tokens?\b", text):    # any count: "ten", "that many tapped"

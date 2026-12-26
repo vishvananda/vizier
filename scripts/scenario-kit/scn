@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """scn -- show, run, check and park card scenarios. Run it through the `scn` file of a task directory.
 
-Writer   show CARD | helper WORD... | like WORD... | rule NUMBER-or-WORDS | run CARD-or-CASE | trace CASE | seeds CASE | check [CARD]
+Writer   show CARD | helper WORD... | like WORD... | form WORD... | rule NUMBER-or-WORDS | run CARD-or-CASE | trace CASE | seeds CASE | check [CARD]
          park CASE --kind K --rule N --note TEXT | status
 Reader   ask CARD | answer CARD | review CARD | verdict CARD ok|problem TEXT
 Lead     collect | reveal CASE | accept CARD TEXT | unpark CASE TEXT | renew [TASK...] (run it with the new kit)
@@ -15,6 +15,7 @@ import difflib
 import fcntl
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -210,6 +211,13 @@ state {{
   mana B = {{}};
   card oracle "{card['oracle_id']}" as $card {{ {'owner = A; zone = hand;' if T.is_spell(faces[0]) or T.is_spell(row) else 'owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;'} }}
 }}""")
+    text = "\n".join(f.get("oracle_text") or "" for f in faces)
+    for name in {row["name"], row["name"].split(",")[0]}:
+        text = text.replace(name, "this")
+    fits = near(text)
+    if fits:
+        print("\nAnswer forms that may fit this card. `./scn form WORD...` finds more")
+        print("\n".join("  " + f.replace("\n", "\n  ") for f in fits))
     for s in card.get("similar", [])[:2]:
         print(f"\nA verified case of a similar card ({s["why"]}). Old cases use names and `compliance = 3`; you use Oracle IDs and 5")
         print("  " + s["mtg"].strip().replace("\n", "\n  "))
@@ -245,6 +253,36 @@ def compact(value):
 def required(v):
     """The rule of the pilot: a part is required if more than half of today's verified cards prove it (depth.md)."""
     return v.get("kind") in USED or v.get("kind") == "amount" or v["kind"] == "limit" and (v["key"].split(":")[-1] in LIMITS or ":step-" in v["key"])
+
+
+def forms():
+    """The entries of answer-forms.md: how a script answers one wording of a card."""
+    path = KIT / "answer-forms.md"
+    return [f.rstrip() for f in re.split(r"(?m)^(?=- )", path.read_text())[1:]] if path.exists() else []
+
+
+def phrases(text):
+    """The words of a text, and each two and three words that follow each other."""
+    w = re.findall(r"[a-z][a-z'’-]+|\{[^}]+\}|[+-]\d/[+-]\d", text.lower())
+    return {" ".join(w[i:i + n]) for n in (1, 2, 3) for i in range(len(w) - n + 1)}
+
+
+def near(text, limit=5):
+    """The answer forms whose words are nearest to a card text. A rare phrase counts more than a common word."""
+    entries = [(f, phrases(f)) for f in forms()]
+    often = collections.Counter(p for _, has in entries for p in has)
+    asked = phrases(re.sub(r"\([^)]*\)", "", text))
+    score = lambda has: sum(math.log(len(entries) / often[p]) * (1 + 2 * p.count(" ")) for p in asked & has if often[p] < max(2, len(entries) / 8)) / math.sqrt(40 + len(has))
+    ranked = sorted(((score(has), n, f) for n, (f, has) in enumerate(entries)), key=lambda x: (-x[0], x[1]))
+    return [f for value, _, f in ranked[:limit] if value >= 6]
+
+
+def form(words):
+    """All answer forms that have all words, the shortest first."""
+    found = sorted((f for f in forms() if all(w.lower() in f.lower() for w in words)), key=len)
+    print("\n".join(found[:15]) or "no form has all these words. Use fewer words: a word of the card, a keyword, a finding (C6-spare) or a part of an error message")
+    if len(found) > 15:
+        print(f"... {len(found) - 15} more. Add a word.")
 
 
 def helper(words):
@@ -1205,8 +1243,8 @@ def main(argv):
             plain.append(x)
     if command in ("collect", "renew"):
         return {"collect": collect, "renew": renew}[command](plain)
-    if command in ("helper", "like"):
-        return {"helper": helper, "like": like}[command](plain)
+    if command in ("helper", "like", "form"):
+        return {"helper": helper, "like": like, "form": form}[command](plain)
     task = Task(os.environ.get("SCN_TASK") or Path.cwd())
     joined = " ".join(plain)
     if command == "rule":
