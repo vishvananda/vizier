@@ -90,14 +90,20 @@ fn counter_payment_occurrence_round_trips_only_for_a_resolving_spell() {
         mode_position: Some(2),
         ..Default::default()
     };
-    let decoded = semantic_pending_payment(message.clone()).unwrap();
-    assert_eq!(decoded.mode_position, Some(2));
-    let round_trip = encode_pending_payment(&decoded).unwrap().encode_to_vec();
-    assert_eq!(
-        semantic_pending_payment(proto::PendingPayment::decode(round_trip.as_slice()).unwrap())
-            .unwrap(),
-        decoded
-    );
+    // A resolving spell or a resolving ability can be at one of its modes
+    // (rule 700.2).
+    for kind in [2, 3] {
+        let mut message = message.clone();
+        message.subject_kind = kind;
+        let decoded = semantic_pending_payment(message).unwrap();
+        assert_eq!(decoded.mode_position, Some(2));
+        let round_trip = encode_pending_payment(&decoded).unwrap().encode_to_vec();
+        assert_eq!(
+            semantic_pending_payment(proto::PendingPayment::decode(round_trip.as_slice()).unwrap())
+                .unwrap(),
+            decoded
+        );
+    }
     for position in [0, 65] {
         let mut invalid = message.clone();
         invalid.mode_position = Some(position);
@@ -106,7 +112,7 @@ fn counter_payment_occurrence_round_trips_only_for_a_resolving_spell() {
             WireErrorKind::OutOfRange
         );
     }
-    for (kind, instruction_payment) in [(1, false), (3, false), (2, true)] {
+    for (kind, instruction_payment) in [(1, false), (9, false), (2, true), (3, true)] {
         let mut invalid = message.clone();
         invalid.subject_kind = kind;
         invalid.instruction_payment = instruction_payment;
