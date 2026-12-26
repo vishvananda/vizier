@@ -580,8 +580,19 @@ fn emit(
     // only there has its own card there.
     let own = matches!(cards, ir::ObjectSet::One(ir::ObjectRef::Source))
         && lowering.zones.as_deref() == Some(&[crate::AbilityZone::Graveyard]);
+    // "You may cast this card for as long as it remains exiled", after an
+    // ability that exiled its own card: an ability that works in exile has no
+    // later object of its card there.
+    let exiled_self = matches!(cards, ir::ObjectSet::One(ir::ObjectRef::Source))
+        && while_exiled_self(effect.duration)
+        && lowering
+            .zones
+            .as_deref()
+            .is_some_and(|zones| !zones.contains(&crate::AbilityZone::Exile));
     let source = if let Some(owned) = owner {
         Source::Fixed { set: owned.cards }
+    } else if exiled_self {
+        Source::ExiledSelf
     } else if own {
         Source::OwnGraveyard
     } else {
@@ -682,6 +693,7 @@ fn emit(
         Source::Arrived { .. }
         | Source::Exiled(_)
         | Source::Joined(_)
+        | Source::ExiledSelf
         | Source::OwnGraveyard
         | Source::Milled(_)
         | Source::Looked { .. }
@@ -809,6 +821,8 @@ enum Source {
     /// The cards of several exiles of this program together: the result of
     /// the last one.
     Joined(u32),
+    /// The card of the source, which the ability moved to exile.
+    ExiledSelf,
     /// Announced cards of the controller's graveyard.
     OwnGraveyard,
     /// The arrivals of the controller's mill of this instruction.
@@ -848,6 +862,7 @@ impl Source {
             Self::Exiled(_)
             | Self::Joined(_)
             | Self::Offered(_)
+            | Self::ExiledSelf
             | Self::Arrived { .. }
             | Self::Looked { .. }
             | Self::Own { .. }
@@ -1128,6 +1143,7 @@ fn joined_source(scope: &mut Scope, parts: &[ir::ObjectSet]) -> Result<Source, &
         last = match card_source(scope, part)? {
             Source::Exiled(result) | Source::Arrived { result, .. } => Some(result),
             Source::Joined(_)
+            | Source::ExiledSelf
             | Source::Offered(_)
             | Source::OwnGraveyard
             | Source::Milled(_)
@@ -1191,19 +1207,17 @@ fn card_set(
     }
     // A spell that was not countered into exile left no card there.
     if let Source::Countered { spell, .. } = source {
-        let exile = super::movement::resolve_region(scope, RegionKind::Exile, None);
-        let card = scope.emitter.register(ValueType::Object);
-        scope.emitter.require(vizier_rules::Capability::StateQuery);
-        scope.emitter.push(Operation::Query {
-            out: card,
-            kind: vizier_rules::QueryKind::ImmediateSuccessorInRegion,
-            inputs: vec![spell, exile],
-        });
-        let out = scope.emitter.register(ValueType::ObjectSet);
-        scope
-            .emitter
-            .push(Operation::AsObjectSet { out, input: card });
-        return Ok(out);
+        return Ok(exiled_successor(scope, spell));
+    }
+    if matches!(source, Source::ExiledSelf) {
+        return match scope.source_object() {
+            Some(object) => Ok(exiled_successor(scope, object)),
+            None => Err(lowering.refuse(
+                "ObjectSet",
+                cards,
+                NodeCapability::Engine("move arrivals that a permission cannot name"),
+            )),
+        };
     }
     if matches!(source, Source::EventCard)
         && let Objects::Set(set, _) = lowering.field("cards", |lowering| {
@@ -1262,6 +1276,33 @@ fn card_set(
         .emitter
         .push(Operation::AsObjectSet { out, input: object });
     Ok(out)
+}
+
+/// "For as long as it remains exiled" of the source card. The permission is
+/// over that one object, which ends it (rule 400.7).
+fn while_exiled_self(duration: &ir::Duration) -> bool {
+    matches!(
+        duration,
+        ir::Duration::Indefinite | ir::Duration::WhileExiled(ir::ObjectRef::Source)
+    )
+}
+
+/// The card that `object` became in exile, as a set. It is empty when the
+/// object did not move there or has left (rule 400.7).
+fn exiled_successor(scope: &mut Scope, object: Register) -> Register {
+    let exile = super::movement::resolve_region(scope, RegionKind::Exile, None);
+    let card = scope.emitter.register(ValueType::Object);
+    scope.emitter.require(vizier_rules::Capability::StateQuery);
+    scope.emitter.push(Operation::Query {
+        out: card,
+        kind: vizier_rules::QueryKind::ImmediateSuccessorInRegion,
+        inputs: vec![object, exile],
+    });
+    let out = scope.emitter.register(ValueType::ObjectSet);
+    scope
+        .emitter
+        .push(Operation::AsObjectSet { out, input: card });
+    out
 }
 
 /// Whose turns a deadline of a grant counts: "you" is the controller of the
@@ -1335,6 +1376,9 @@ fn duration(
     }
     // "For as long as it remains exiled" of the card of a pass: the permission
     // is over that object, which ends it (rule 400.7).
+    if matches!(source, Source::ExiledSelf) {
+        return while_exiled_self(duration).then_some(DurationKind::Permanent);
+    }
     if matches!(source, Source::Fixed { .. }) {
         return matches!(
             duration,

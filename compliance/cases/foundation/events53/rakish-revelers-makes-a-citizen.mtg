@@ -1,0 +1,17 @@
+compliance = 5;
+id = "foundation.events53.rakish-revelers-makes-a-citizen";
+case = "Rakish Revelers creates a Citizen token as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Rakish Revelers"];
+covers = ["603.6a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "7db1402e-a434-45d2-9d21-9e0faeeaff10" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

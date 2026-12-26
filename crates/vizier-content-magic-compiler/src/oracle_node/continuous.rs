@@ -2397,6 +2397,16 @@ pub(super) fn lower_duration(
         ir::Duration::UntilEvent(event) => super::duration::occurrence(event)
             .map(DurationKind::UntilOccurrence)
             .ok_or_else(|| lowering.refuse("Duration", duration, LATER_EVENT)),
+        // The effect ends by the card that the ability exiled from the hand;
+        // of another source no card in exile is known.
+        ir::Duration::UntilCast(ir::ObjectRef::Source)
+            if contribution == Some(Resolution::Activated)
+                && lowering.zones.as_deref() == Some(&[crate::AbilityZone::Hand]) =>
+        {
+            Ok(DurationKind::UntilOccurrence(
+                vizier_rules::DurationEvent::SourceCardCastFromExile,
+            ))
+        }
         ir::Duration::UntilCast(..) => Err(lowering.refuse("Duration", duration, LATER_EVENT)),
         // Every engine duration starts as the effect is created.
         ir::Duration::DuringNextTurn(..) => Err(lowering.refuse(

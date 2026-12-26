@@ -3,8 +3,8 @@
 use super::MagicEngine;
 use crate::state::MagicCost as _;
 use crate::state::{
-    CastMethod, LastKnownId, ObjectReference, ObjectRole, ObjectState, SpellState,
-    StackAbilityKind, StackAbilityState, VisibilityScope,
+    CastMethod, EffectKind, LastKnownId, ObjectReference, ObjectRole, ObjectState, RuleQueryKind,
+    RulesSource, SpellState, StackAbilityKind, StackAbilityState, VisibilityScope,
 };
 use vizier_content_magic::{ActivationSourceDisposition, AdditionalCostDefinition};
 
@@ -61,6 +61,39 @@ impl MagicEngine {
                 announcement.game == snapshot.game
                     && announcement.visibility == VisibilityScope::Public
                     && selects(&announcement.object)
+            })
+            || self.exiled_source_has_a_permission(id)
+    }
+
+    /// The permission to cast the card from exile names the hand object that
+    /// it was, after the ability that exiled it has left the stack. Only a
+    /// card with such a cost is disclosed this way.
+    fn exiled_source_has_a_permission(&self, id: LastKnownId) -> bool {
+        let exiles_itself = self
+            .printed_hand_snapshot(id)
+            .and_then(|snapshot| {
+                let card = self.rules_query().last_known(id)?;
+                let face = card.object.representation.card_like()?.face.face;
+                Some((snapshot, self.pack.catalog().face(face)?))
+            })
+            .is_some_and(|(_, face)| {
+                face.abilities.iter().any(|ability| {
+                    self.pack
+                        .catalog()
+                        .ability(*ability)
+                        .and_then(|definition| definition.activation.as_ref())
+                        .is_some_and(|activation| {
+                            activation.source_disposition == ActivationSourceDisposition::Exile
+                        })
+                })
+            });
+        exiles_itself
+            && self.rules_query().effects().any(|(_, effect)| {
+                effect.source == RulesSource::Object(ObjectReference::LastKnown(id))
+                    && matches!(
+                        &effect.kind,
+                        EffectKind::Query(query) if query.kind == RuleQueryKind::Permission
+                    )
             })
     }
 

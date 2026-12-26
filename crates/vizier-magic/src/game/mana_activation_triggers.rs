@@ -43,8 +43,26 @@ pub(super) fn collect(
             .map_err(|_| EngineFault::ZoneTriggerRegion)?;
         let reference = activation_reference(query, events, observation.activation.source)
             .ok_or(EngineFault::Characteristics)?;
+        let shape = activation_shape(query, observation.activation, &reference);
+        // The grant of the ability can end with the event that it paid for, as
+        // a grant that lasts until the card is cast from exile does. Any other
+        // ability that the source does not have is a fault.
         let (activated, taps_source, is_mana_ability, tracking) =
-            activation_shape(query, observation.activation, &reference)?;
+            if matches!(shape, Err(EngineFault::ManaAbilityShape))
+                && super::duration_occurrence::ended_a_grant_to(
+                    events,
+                    observation.activation.source,
+                )
+            {
+                (
+                    activation_characteristics(query, &reference)?,
+                    tap_event(events, observation.activation.source).is_some(),
+                    true,
+                    ActivationTracking::None,
+                )
+            } else {
+                shape?
+            };
         let Some(caused_by) = activation_event(
             events,
             query.address().game,

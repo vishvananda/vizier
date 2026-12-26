@@ -247,7 +247,13 @@ pub(super) fn push_continuous_effect<'a>(
                         return Err(EngineFault::InvalidResolutionEffect);
                     }
                 }
-                if contributions.len() > 1 {
+                if let Some(card) = super::duration_occurrence::exiled_source(
+                    engine,
+                    &effect.duration,
+                    context.duration_source,
+                ) {
+                    effect.source = RulesSource::Object(card);
+                } else if contributions.len() > 1 {
                     effect.source = RulesSource::Object(context.duration_source.clone());
                 }
                 // Rule-query contributions cannot join characteristic parts,
