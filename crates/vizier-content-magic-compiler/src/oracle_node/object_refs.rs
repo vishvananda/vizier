@@ -251,6 +251,12 @@ pub fn lower_object(
                 .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object));
             Ok(as_target(scope, recipient))
         }
+        ir::ObjectRef::EventSubject if lowering.replaced_actor => {
+            let actor = *scope
+                .event_subject
+                .get_or_insert_with(|| scope.emitter.parameter(ValueType::Target));
+            Ok(actor)
+        }
         ir::ObjectRef::EventSubject | ir::ObjectRef::Damage(ir::DamageSubject::Recipient)
             if lowering.replaced_recipient =>
         {

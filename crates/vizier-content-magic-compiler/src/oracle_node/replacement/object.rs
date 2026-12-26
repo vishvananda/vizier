@@ -7,6 +7,14 @@ pub(super) fn lower(
     event: &ir::ReplacementEvent,
     body: &ir::Program,
 ) -> Lowered<NodeAbility> {
+    if let ir::ReplacementEvent::Object {
+        event: ir::ReplacedObjectEvent::Explores,
+        objects,
+    } = event
+    {
+        let explore = vizier_content_magic::ReplacedAction::Explore;
+        return super::action::lower(lowering, explore, event, objects, body);
+    }
     if let Some(counter) = untap_counter_guard(event) {
         return untap_replacement(lowering, event, body, counter);
     }

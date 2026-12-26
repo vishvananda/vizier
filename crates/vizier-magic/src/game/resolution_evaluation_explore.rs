@@ -1,5 +1,6 @@
 //! Resolve the typed explore action and retain its optional top-card choice.
 
+use vizier_content_magic::ReplacedAction;
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{ActionKind, Operation};
 
@@ -203,6 +204,12 @@ pub(super) fn step(
         return Err(EngineFault::InvalidResolutionEffect);
     }
     let mut plan = super::resolution_prefix(view, object);
+    let explore = ReplacedAction::Explore;
+    if let Some(step) =
+        crate::game::action_replacement::step(view, object, cause, explore, (*explorer, player))?
+    {
+        return Ok(step);
+    }
     // Abilities wait until the resolution ends, so the fact can go with the
     // first boundary of the process (rule 701.44b).
     plan.after.push(MagicEventKind::KeywordActionPerformed {

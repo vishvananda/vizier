@@ -1,0 +1,31 @@
+//! Accepted readings and near misses of replaced keyword actions.
+use super::{CompilePath, tests::probe_source};
+
+fn compiles(type_line: &str, text: &str) -> Result<crate::CompiledCard, String> {
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let source = probe_source(type_line, text);
+    let (path, result) = grammar.compile_with_path(&source, &rules);
+    if path == CompilePath::Node {
+        result.map_err(|refusal| format!("{refusal:?}"))
+    } else {
+        Err(format!("{path:?}: {result:?}"))
+    }
+}
+
+/// Rule 614.1a. Only an action of any creature of yours has a body in its
+/// place.
+#[test]
+fn a_replaced_exploration_is_of_your_creatures() {
+    for text in [
+        "If a creature you control would explore, instead it explores, then it explores again.",
+        "If a creature you control would explore, instead you scry 1, then that creature \
+         explores.",
+    ] {
+        compiles("Enchantment", text).unwrap();
+    }
+    let tribe = "If a Merfolk you control would explore, instead you scry 1, then that \
+                 creature explores.";
+    let refusal = compiles("Enchantment", tribe).unwrap_err();
+    assert!(refusal.contains("but of your creatures"), "{refusal}");
+}

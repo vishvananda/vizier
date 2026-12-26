@@ -30,6 +30,15 @@ pub(super) struct BodyRule {
 }
 
 impl BodyRule {
+    /// The permanent that states the rule, while it is where it was.
+    pub(super) fn source_id(&self) -> Option<ObjectId> {
+        if let ObjectReference::Live(source) = self.source {
+            Some(source)
+        } else {
+            None
+        }
+    }
+
     /// The body of an effect that `ability` created. The source may have left
     /// its zone, as a spell that has resolved has.
     pub(super) fn created(
@@ -452,6 +461,9 @@ pub(super) fn applied_rules(query: RulesQuery<'_>) -> Vec<ObjectId> {
     ability
         .captured
         .iter()
+        // The first value is of the replaced event itself: an amount, or the
+        // object that would act.
+        .skip(1)
         .filter_map(|value| {
             if let TypedValue::Object(ObjectReference::Live(source)) = value {
                 Some(*source)

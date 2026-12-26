@@ -42,6 +42,7 @@ pub(super) fn covers_each_damage(grouping: &ir::DamageGrouping) -> bool {
     }
 }
 
+mod action;
 mod battlefield;
 mod battlefield_entry;
 mod count;

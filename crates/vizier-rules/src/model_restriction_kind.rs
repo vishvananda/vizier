@@ -218,6 +218,9 @@ tagged_kinds! {
         /// The ability's event body runs in place of its controller losing the
         /// game (rule 614.1a).
         ReplaceGameLossWithBody = 161,
+        /// The ability's event body runs in place of a keyword action of a
+        /// creature of its controller (rule 614.1a).
+        ReplaceKeywordActionWithBody = 195,
         /// The object is goaded by the source's controller (rule 701.15).
         Goaded = 171,
         /// The object blocks each combat if able (rule 509.1c).
@@ -430,7 +433,8 @@ impl RestrictionKind {
             | Self::DrawLimitPerTurn
             | Self::OpponentDiscardToBattlefield
             | Self::KeywordCostOffer
-            | Self::PlayRider => &[ValueType::Int, ValueType::Int],
+            | Self::PlayRider
+            | Self::ReplaceKeywordActionWithBody => &[ValueType::Int, ValueType::Int],
             Self::CantBlockAttackerPowerAtLeastUnlessPaid
             | Self::CantBlockSourceControllersCreaturesUnlessPaid
             | Self::CantBlockAttackerColorPowerAtLeast
