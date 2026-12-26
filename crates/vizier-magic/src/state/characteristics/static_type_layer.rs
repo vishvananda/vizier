@@ -26,7 +26,9 @@ impl<'a> Continuations<'a> {
         &mut self,
         contributions: &mut Vec<MatchingStaticContribution<'a>>,
     ) {
-        contributions.retain(|contribution| !lingering_removal(contribution));
+        contributions.retain(|contribution| {
+            !lingering_removal(contribution) && !self.ability_removals.contains(contribution)
+        });
         if !self.ability_removals.is_empty() {
             contributions.append(&mut self.ability_removals);
             contributions.sort_by_key(MatchingStaticContribution::order_key);
@@ -268,9 +270,21 @@ pub(super) fn apply_static<'a>(
             _ => {}
         }
     }
-    // The base value of the same ability applies to this object even when
-    // the type change takes it out of the described set (rule 613.6).
+    // The base value of the same ability, and its removal of abilities, apply
+    // to this object even when the type change takes it out of the described
+    // set (rule 613.6).
     for base in contributions {
+        if matches!(
+            base.operation,
+            StaticOperation::RemoveAllAbilities {
+                continues_until_end_of_turn_after_source_leaves: false,
+            }
+        ) && base.source == contribution.source
+            && base.source_ability == contribution.source_ability
+            && !continuations.ability_removals.contains(base)
+        {
+            continuations.ability_removals.push(base.clone());
+        }
         if matches!(
             base.operation,
             StaticOperation::SetBasePowerToughnessToManaValue
