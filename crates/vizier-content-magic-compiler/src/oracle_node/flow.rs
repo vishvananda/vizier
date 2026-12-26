@@ -2356,6 +2356,8 @@ fn payment(
         // The sacrifice stage chooses from a predicate. The object of the
         // event is a payment in the program.
         && !sacrifices_the_event_object(scope, pair.cost)
+        // Its cost names one counter kind.
+        && !removes_an_unnamed_kind(pair.cost)
         // The stage runs one consequence and holds one payment. Another
         // offer pays in the program.
         && pair.otherwise.instructions.is_empty()
@@ -2422,6 +2424,14 @@ fn sacrifices_the_event_object(scope: &Scope, cost: &ir::Cost) -> bool {
             ..
         }]
     ) && !super::objects::is_source(scope, &ir::ObjectRef::EventSubject)
+}
+
+fn removes_an_unnamed_kind(cost: &ir::Cost) -> bool {
+    matches!(
+        cost.parts.as_slice(),
+        [ir::CostPart::RemoveCounters { removals }]
+            if removals.iter().any(|removal| removal.kind.is_none())
+    )
 }
 
 fn removes_every_counter(cost: &ir::Cost) -> bool {

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TMT.leatherhead-swamp-stalker";
+case = "Leatherhead enters with one hexproof counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Leatherhead, Swamp Stalker"];
+covers = ["122.1", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "ee9b606a-a1fe-43c8-84d0-9bf7b012cc75" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}
