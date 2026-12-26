@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers53.a-returned-primal-clay-chooses-its-profile";
+case = "Primal Clay that Zombify returns is the 1/6 Wall that its controller chooses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["614.1c", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4l; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4l; }
+  mana A = { white: 4, black: 8, blue: 8, colorless: 10 };
+  card oracle "dccf2ca8-8c87-41c9-8373-351859396d05" as $card { owner = A; controller = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $z { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $z targeting $card hold;
+  A pass priority; B pass priority;
+  A choose for $z choice 0 = 3;
+}

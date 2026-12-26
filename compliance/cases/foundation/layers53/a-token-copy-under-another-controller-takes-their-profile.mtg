@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.layers53.a-token-copy-under-another-controller-takes-their-profile";
+case = "Parallel Evolution of a Primal Plasma token gives its controller, not the caster, the choice of the new token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["614.12a", "707.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4l; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4l; }
+  mana B = { blue: 6, colorless: 10 };
+  card oracle "540c5225-845e-4498-baae-0fbb836c1f38" as $card { owner = B; controller = B; zone = hand; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $cc { owner = B; controller = B; zone = hand; }
+  card oracle "963cfdbe-775c-4267-a617-66f10e9d7f4f" as $pe { owner = A; controller = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B cast $card hold;
+  B pass priority; A pass priority;
+  B choose for $card choice 0 = 1;
+  B cast $cc targeting $card hold;
+  B pass priority; A pass priority;
+  B choose for $cc choice 0 = 2;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $pe hold;
+  A pass priority; B pass priority;
+  B choose for $pe choice 0 = 3;
+}

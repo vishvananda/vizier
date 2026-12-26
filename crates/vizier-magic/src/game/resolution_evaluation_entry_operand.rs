@@ -405,6 +405,33 @@ impl EntryOperand<'_> {
         Ok(())
     }
 
+    /// Put the chosen profile over the copiable values that enter. A card
+    /// that is no copy enters with its own values and that profile.
+    pub(super) fn take_profile(
+        &mut self,
+        view: &MagicEngine,
+        ordinal: i64,
+    ) -> Result<(), EngineFault> {
+        let object = self.object();
+        let copy = match self {
+            Self::Move(request) => {
+                let ZoneDestination::Move { copy, .. } = &mut request.destination else {
+                    return Err(EngineFault::InvalidInFlightChoices);
+                };
+                copy
+            }
+            Self::Created(created) => {
+                let Representation::CardLike(card) = &mut created.representation else {
+                    return Err(EngineFault::InvalidInFlightChoices);
+                };
+                &mut card.copy
+            }
+            Self::Meld(_) => return Err(EngineFault::UnsupportedSpellProgram),
+        };
+        crate::game::entry_characteristics::take_entry_profile(view, object, copy, ordinal)
+            .ok_or(EngineFault::Characteristics)
+    }
+
     pub(super) fn answer(
         mut self,
         view: &MagicEngine,
