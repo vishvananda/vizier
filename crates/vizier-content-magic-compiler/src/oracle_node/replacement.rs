@@ -60,6 +60,7 @@ mod entry_program;
 mod entry_result;
 mod entry_selection;
 mod escape;
+mod gain_rule;
 pub(super) use escape::as_it_escapes;
 mod event_body;
 mod gaps;
@@ -2047,6 +2048,9 @@ pub fn create(
         return Ok(());
     }
     if departure::created(scope, event, limit, duration, body) {
+        return Ok(());
+    }
+    if gain_rule::created(lowering, scope, event, limit, duration, body)? {
         return Ok(());
     }
     if destruction_replacement(scope, event, limit, duration, body) {
