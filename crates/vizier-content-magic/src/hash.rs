@@ -1169,6 +1169,7 @@ const fn ability_trait_tag(value: AbilityTrait) -> u8 {
         AbilityTrait::ChosenXEqualsOpponentGraveyardArtifactOrCreatureCount => 13,
         AbilityTrait::DistributesChosenXAmongTargets => 14,
         AbilityTrait::DistributesCountAmongTargets => 26,
+        AbilityTrait::DistributesUpToCountAmongTargets => 33,
         AbilityTrait::ModesTargetDifferentPlayers => 27,
         AbilityTrait::OptionalResolution => 15,
         AbilityTrait::XNotZero => 28,

@@ -1256,6 +1256,7 @@ fn grouped_target_request() -> mtg::TypedDecision {
                             .collect(),
                         prompt: format!("Group {group_id}"),
                         division_total: None,
+                        division_at_most: false,
                     })
                     .collect(),
             },

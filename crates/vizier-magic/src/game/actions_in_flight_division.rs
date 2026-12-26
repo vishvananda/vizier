@@ -8,6 +8,7 @@ pub(super) fn validate_target_division(
     choices: &StackChoices,
     total: i64,
     allow_empty: bool,
+    at_most: bool,
 ) -> Result<(), EngineFault> {
     let divided = crate::state::TargetOccurrenceId(DIVIDED_TARGET_GROUP);
     let group = choices
@@ -32,7 +33,8 @@ pub(super) fn validate_target_division(
             sum.checked_add(share.ok_or(EngineFault::InvalidInFlightChoices)?)
                 .map_err(|_| EngineFault::InvalidInFlightChoices)
         })?;
-    if allocated.get() != total && !(allow_empty && group.targets.is_empty()) {
+    let short = at_most && allocated.get() < total;
+    if allocated.get() != total && !short && !(allow_empty && group.targets.is_empty()) {
         return Err(EngineFault::InvalidInFlightChoices);
     }
     Ok(())
@@ -78,16 +80,16 @@ mod division_tests {
             ],
             ..StackChoices::default()
         };
-        assert!(validate_target_division(&choices, 6, true).is_ok());
+        assert!(validate_target_division(&choices, 6, true, false).is_ok());
         let mut duplicate = choices.clone();
         duplicate.divisions[1].target_index = 0;
-        assert!(validate_target_division(&duplicate, 6, true).is_err());
+        assert!(validate_target_division(&duplicate, 6, true, false).is_err());
         let mut wrong_group = choices.clone();
         wrong_group.divisions[1].occurrence = TargetOccurrenceId(2);
-        assert!(validate_target_division(&wrong_group, 6, true).is_err());
+        assert!(validate_target_division(&wrong_group, 6, true, false).is_err());
         let mut overflow = choices;
         overflow.divisions[0].amount = CheckedI64::new(i64::MAX);
-        assert!(validate_target_division(&overflow, i64::MAX, true).is_err());
+        assert!(validate_target_division(&overflow, i64::MAX, true, false).is_err());
     }
 
     pub(super) fn empty_damage_targets_do_not_relax_counter_division_totals() {
@@ -99,8 +101,8 @@ mod division_tests {
             }],
             ..StackChoices::default()
         };
-        assert!(validate_target_division(&choices, 6, true).is_ok());
-        assert!(validate_target_division(&choices, 6, false).is_err());
-        assert!(validate_target_division(&choices, 0, false).is_ok());
+        assert!(validate_target_division(&choices, 6, true, false).is_ok());
+        assert!(validate_target_division(&choices, 6, false, false).is_err());
+        assert!(validate_target_division(&choices, 0, false, false).is_ok());
     }
 }

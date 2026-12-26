@@ -1342,12 +1342,25 @@ impl MagicEngine {
         choices: &StackChoices,
     ) -> Result<(), EngineFault> {
         if let Some((_, total, allow_empty)) = self.announced_division_contract(subject, choices)? {
-            validate_target_division(choices, total, allow_empty)
+            let at_most = self.divides_at_most(subject);
+            validate_target_division(choices, total, allow_empty, at_most)
         } else if choices.divisions.is_empty() {
             Ok(())
         } else {
             Err(EngineFault::InvalidInFlightChoices)
         }
+    }
+
+    /// Whether the shares of this ability need not add up to the number.
+    pub(in crate::game) fn divides_at_most(
+        &self,
+        subject: super::super::in_flight::InFlightSubject,
+    ) -> bool {
+        self.ability_for_subject(subject).is_some_and(|ability| {
+            ability
+                .traits
+                .contains(&vizier_content_magic::AbilityTrait::DistributesUpToCountAmongTargets)
+        })
     }
 
     /// Shared choice metadata for announcement validation and authoring.
@@ -1369,10 +1382,13 @@ impl MagicEngine {
                 .ok_or(EngineFault::InvalidInFlightChoices)?
                 .get();
             (total, false)
-        } else if ability
-            .traits
-            .contains(&vizier_content_magic::AbilityTrait::DistributesCountAmongTargets)
-        {
+        } else if ability.traits.iter().any(|value| {
+            matches!(
+                value,
+                vizier_content_magic::AbilityTrait::DistributesCountAmongTargets
+                    | vizier_content_magic::AbilityTrait::DistributesUpToCountAmongTargets
+            )
+        }) {
             // The group offers at most as many targets as the counted
             // number, which is the number that is divided.
             let total = self

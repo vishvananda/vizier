@@ -205,6 +205,8 @@ pub(super) fn pending_targets(
                 division_total: division
                     .filter(|(id, _)| *id == group.id)
                     .map(|(_, total)| total),
+                division_at_most: division.is_some_and(|(id, _)| id == group.id)
+                    && engine.divides_at_most(cursor.subject),
             })
         })
         .collect::<Result<_, SimulationError>>()?;

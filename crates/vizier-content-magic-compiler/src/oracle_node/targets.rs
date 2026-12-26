@@ -931,6 +931,7 @@ fn target_count(
     exact: &mut Option<crate::TargetSpecPredicateInput>,
 ) -> Lowered<(u16, u16, TargetCountBinding)> {
     if let Some(total) = &target.distribute {
+        let (total, _) = super::target_division::stated_total(total);
         // "N damage divided among X targets": the chosen X is the number of
         // targets, and each takes at least one (rule 601.2d).
         if count_x

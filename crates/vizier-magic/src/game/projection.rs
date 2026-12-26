@@ -790,6 +790,7 @@ impl MagicEngine {
                     relations: Vec::new(),
                     prompt: "Choose an opponent".to_owned(),
                     division_total: None,
+                    division_at_most: false,
                 }],
             });
         }
@@ -869,6 +870,9 @@ impl MagicEngine {
                 division_total: division
                     .filter(|(id, _)| *id == group.id)
                     .map(|(_, total)| total),
+                division_at_most: distribution.is_none()
+                    && division.is_some_and(|(id, _)| id == group.id)
+                    && self.divides_at_most(in_flight.subject),
             })
             .collect::<Vec<_>>();
         let options: Vec<VisibleTarget> = groups

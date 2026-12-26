@@ -328,6 +328,7 @@ fn decision_envelope() -> ServerEnvelope {
                                 candidate_partitions: Vec::new(),
                                 relations: Vec::new(),
                                 division_total: None,
+                                division_at_most: false,
                                 candidates: vec![mtg::ViewerTarget {
                                     kind: Some(mtg::viewer_target::Kind::Player(core::PlayerId {
                                         value: 2,

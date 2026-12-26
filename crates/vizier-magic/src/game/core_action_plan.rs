@@ -1204,7 +1204,7 @@ pub(super) fn announced_shares(
             applied.push((target.clone(), share));
         }
     }
-    if total != vizier_content_magic::COUNTED_DIVISION_TOTAL && allocated != total {
+    if !vizier_content_magic::counted_division(total) && allocated != total {
         return Err(EngineFault::InvalidResolutionEffect);
     }
     Ok(applied)

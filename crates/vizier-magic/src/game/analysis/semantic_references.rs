@@ -920,6 +920,8 @@ pub struct SemanticPendingTargetGroup {
     /// What the chosen targets must hold together.
     pub relations: Vec<crate::game::TargetGroupRelation<SemanticReferenceTarget>>,
     pub division_total: Option<i64>,
+    /// The shares may add up to less than `division_total`.
+    pub division_at_most: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

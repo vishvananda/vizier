@@ -1269,6 +1269,7 @@ pub(super) fn encode_target_group(value: &TargetGroupRequest) -> wire::TargetGro
         relations: value.relations.iter().map(encode_viewer_relation).collect(),
         prompt: value.prompt.clone(),
         division_total: value.division_total,
+        division_at_most: value.division_at_most,
     }
 }
 
@@ -1337,6 +1338,7 @@ pub(super) fn decode_target_group(
             .collect::<Result<_, _>>()?,
         prompt: value.prompt,
         division_total: value.division_total,
+        division_at_most: value.division_at_most,
     })
 }
 

@@ -1010,6 +1010,8 @@ message PendingTargetGroup {
   bool allow_repeated = 5;
   repeated Target legal_targets = 6;
   optional sint64 division_total = 7;
+  // The shares may add up to less than division_total.
+  bool division_at_most = 187;
   repeated PendingTargetPartition candidate_partitions = 8;
   repeated PendingTargetRelation relations = 9;
 }

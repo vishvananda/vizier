@@ -118,6 +118,8 @@ impl MagicEngine {
                         division_total: division
                             .filter(|(id, _)| *id == group.id)
                             .map(|(_, total)| total),
+                        division_at_most: division.is_some_and(|(id, _)| id == group.id)
+                            && self.divides_at_most(subject),
                         candidates: group
                             .legal_targets
                             .into_iter()

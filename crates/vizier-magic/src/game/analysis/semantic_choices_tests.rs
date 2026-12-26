@@ -210,6 +210,7 @@ fn semantic_prefixes_preserve_bindings_without_ui_order_or_occurrence_fences() {
             candidates: vec![VisibleTarget::Handle(spell), VisibleTarget::Handle(land)],
             prompt: String::new(),
             division_total: None,
+            division_at_most: false,
         }],
     });
     let first = answers(&context, 2).unwrap();

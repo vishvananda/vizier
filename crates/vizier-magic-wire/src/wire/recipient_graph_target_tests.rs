@@ -40,6 +40,7 @@ fn pending_targets_require_schema_37_and_checked_candidates() {
                 kind: Some(proto::target::Kind::Player(2)),
             }],
             division_total: None,
+            division_at_most: false,
         }],
         announcement: Some(announcement),
         ability_ordinal: None,
