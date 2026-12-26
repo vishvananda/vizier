@@ -223,6 +223,19 @@ pub(super) fn note_paid_discard(scope: &mut Scope, result: u32, mark: Mark) {
     record(scope, result, effects, total, false);
 }
 
+/// Note the move of a whole graveyard, which the shuffle after it performs.
+pub(super) fn note_library_transfer(scope: &mut Scope, result: u32, mark: Mark) {
+    let Some(emitted) = scope.emitter.emitted_since(mark) else {
+        return;
+    };
+    let mut effects = Vec::new();
+    for emitted in emitted {
+        changes(emitted, &mut effects);
+    }
+    let total = vizier_rules::PERFORMED_LIBRARY_ARRIVALS_CAPTURE;
+    record(scope, result, effects, total, false);
+}
+
 fn record(scope: &mut Scope, result: u32, effects: Vec<Operation>, total: u16, one: bool) {
     if effects.is_empty() {
         return;

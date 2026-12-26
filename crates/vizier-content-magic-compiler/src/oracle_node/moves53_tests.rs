@@ -163,3 +163,11 @@ fn a_search_reads_the_name_of_a_card_chosen_from_a_hand() {
          name as the chosen card and exile them. Then that player shuffles.",
     );
 }
+
+#[test]
+fn that_many_counts_the_cards_of_a_shuffled_graveyard() {
+    verified(
+        "Shuffle all cards from your graveyard into your library. Target player mills that \
+         many cards.",
+    );
+}

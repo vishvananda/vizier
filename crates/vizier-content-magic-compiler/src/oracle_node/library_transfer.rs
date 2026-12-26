@@ -32,6 +32,8 @@ pub(super) enum LibraryTransfer {
         cards: Register,
         owner: Register,
         library: Library,
+        /// The result of the move instruction, for a later "that many".
+        result: Option<u32>,
     },
     Shuffled,
 }
@@ -68,6 +70,7 @@ pub(super) fn begin(
             cards,
             owner,
             library,
+            result: scope.result.filter(|result| *result != u32::MAX),
         });
         Ok(())
     }))
@@ -83,6 +86,7 @@ pub(super) fn finish(
         cards,
         owner,
         library,
+        result,
     }) = scope.library_transfer
     else {
         return None;
@@ -95,6 +99,7 @@ pub(super) fn finish(
         )));
     }
     let region = movement::resolve_region(scope, RegionKind::Library, Some(owner));
+    let mark = scope.emitter.mark();
     let moved = movement::move_batch(
         lowering,
         scope,
@@ -103,6 +108,11 @@ pub(super) fn finish(
         owner,
     );
     Some(moved.map(|()| {
+        // The cards move here, so the instruction that names them performed
+        // this much.
+        if let Some(result) = result {
+            super::performed::note_library_transfer(scope, result, mark);
+        }
         operation::apply(scope, ActionKind::ShuffleLibrary, vec![owner], 1);
         scope.library_transfer = Some(LibraryTransfer::Shuffled);
     }))
