@@ -1136,3 +1136,44 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - Cipher: `A choose for $card choice 0 = $att;` encodes, `= [];` does not. On combat damage `A choose for $att choice 0 = 1;` casts the copy and `= [];` declines it; `= false;` is refused. The copy then needs a pair of passes.
 - "Add X mana in any combination of" two colors, all of one color (*Calciform Pools*): `producing blue;` and then `A choose for $card choice 0 = 1;` with the number X. A land that pays the {1} of its own ability by its colorless ability is a trap: let it start tapped.
 - A refused mix for "X mana of any one color" (*Haruspex*): the script ends with the line `producing green white;`.
+- "Gets +1/-1 or -1/+1 until end of turn" (*Endling*, *Brightling*): `A choose for $card choice 0 = 1;` for +1/-1 and `= 2;` for -1/+1.
+- "The next time you would draw a card this turn, … instead" that was activated twice, and then two draws (*Words of War*): `A choose for $card choice 0 = ordered [1, 2];` right after the cast that draws. `= 1;` and `= true;` are refused.
+- A check has no fact for what an Aura or Equipment is attached to: show it by power, toughness or an ability of the creature. If an effect has ended, pay for its activation with something that stays visible (a sacrificed permanent, a tapped land), because nothing else shows that it was activated.
+- "As an additional cost to cast this spell, you may exile any number of … cards from your hand. This spell costs {2} less" (the *March* cards): the number of exiled cards is a second variable, also when it is zero: `A cast $card choosing { variable x = 4; variable y = 1; exile = $g1; target_group 1 = [$t]; };`. Without it the run says "cast must name every number that it announces".
+- "Target opponent chooses a number" (*Choice of Damnations*): the answer is the number plus one, `B choose for $card choice 0 = 4;` means 3.
+- Two or more cards that a player discards as a spell resolves are one list (*Bite of the Black Rose*, *Cabal Conditioning*): `B choose for $card choice 0 = [$h1, $h2];`. If a list is refused, write one line for each card (*Ozai's Cruelty*).
+- Will of the council, council's dilemma: one line for each player in turn order from the caster, `A choose for $card choice 0 = 1;` for the first printed word and `= 2;` for the second.
+- "Creatures can't attack you or planeswalkers you control unless their controller pays 2 life for each" (*Sivitri, Dragon Master*): no payment line; `B attack [$b1 -> A, $b2 -> $walker] at A;` takes the life by itself. With too little life the attack is refused (`illegal_attacker`).
+- "Each other player may copy that spell and may choose new targets" (*Curse of Echoes*): for each player in turn order `B choose for $card choice 0 = true;` and then the target, `B choose for $card choice 0 = C;`; `= false;` declines.
+- A `choose` line for the new target of a copy resolves only the copy; the first spell or ability needs its own passes.
+- A loyalty ability with too few counters is refused with `activation_limit`.
+- A bargained *Beseech the Mirror* that finds a card which cannot be cast (a land, a mana value above 4) still asks: `A choose for $card choice 0 = [];`. A creature spell that is cast from it needs one more pair of passes.
+- Daybound, nightbound and disturb: `face = back` in the card line of the state starts a permanent on its other face; a disturb cast is `A cast $card face back targeting $host;`.
+- "For each player, choose friend or foe" (*Regna's Sanction*, *Virtus's Maneuver*, *Pir's Whim*): the caster answers for each player in turn order, `A choose for $card choice 0 = true;` is friend and `= false;` is foe. Then each friend or foe answers the own choice.
+- "Search your library for a basic land card and a Shrine card" (*Aang's Journey*): one line for each kind, with `[]` for none; one list with both is refused.
+- "You may cast up to two … from among them" (*Collected Conjuring*): one line for each spell. The spells stay on the stack and need their own passes; after the second cast nothing is asked any more.
+- "You may cast the exiled card" when it cannot be cast is asked too (*Discover the Impossible*): answer `[]`.
+- "An opponent chooses one of those piles" (*Truth or Tale*): `A choose for $card choice 0 = [$c1, $c2];` makes the pile, `= B;` names the opponent, then `B choose for $card choice 0 = 1;` or `= 2;`.
+- "Choose a number" without a range (*Void*): the answer is the number plus one, `A choose for $card choice 0 = 3;` means 2.
+- "Any number of target creatures controlled by different players" (*Chaos Mutation*): one group of targets for each player, with the number 65536 + the place of the player: `target_group 65537 = [$mine]; target_group 65538 = [$crab];`.
+- Freerunning (*Chain Assassination*): `mode_group 1 = [mode 2]` casts for the freerunning cost, a plain cast pays the mana cost; `mode 1` is refused.
+- "Replicate—Tap an untapped … you control" (*Exterminate!*, *Psionic Ritual*): `choosing { choice 0 = 2; sacrifice = $dalek; sacrifice = $dalek2; };`: the number of copies and each permanent that is tapped.
+- Spree with targets (*One Last Job*): the numbers of the groups count only the chosen modes, so modes 2 and 3 use the groups 1 and 2.
+- "Can't attack unless you sacrifice a land" (*Exalted Dragon*): `A attack [$card] at B;` and then `A choose for $card choice 0 = [$forest];`, with the brackets. With one land nothing is asked. The run then stops in the declare attackers step, so the passes and the `B block [];` line must be written.
+- "Puts it into their library second from the top or on the bottom" (*Trickster's Stratagem*): `B choose for $card choice 0 = 1;` is second from the top, `= 2;` is the bottom.
+- "Can't block creatures you control unless their controller pays 1 life" (*Heat Wave*): the `block` line pays the life, there is no payment line.
+- "You may put it on the bottom of your library. If you do, reveal cards until …" (*Neera, Wild Mage*): `A choose for $card choice 0 = true;` or `= false;`, then `= $hit;` casts the revealed card and `= [];` does not.
+- "You choose how those creatures block" (*Brutal Hordechief*): the controller of the ability writes the block line, `A block [$cub -> $m1, $small -> $card];`; the same line by the defending player is refused (`not_defending_player`).
+- "As this enchantment enters, choose Island or Swamp" (*Roots of Life*): `A choose for $card choice 0 = 2;` is Island and `= 3;` is Swamp, the places in the list Plains, Island, Swamp, Mountain, Forest.
+- "You may tap three untapped creatures you control. If you do, copy that spell" (*Aziza, Mage Tower Captain*): `A choose for $card choice 0 = true;`, then `= [$m1, $m2, $m3];`, then the new target `= $bear;`.
+- "Gains your choice of flying, vigilance, or lifelink" and "+2/-2 or -2/+2" (*Multiform Wonder*): `A activate` without `hold`, then `A choose for $card choice 0 = N;` with the printed place, and no pass between.
+- "Search your library for a basic Forest card and a basic Plains card" (*Yasharn, Implacable Earth*): one line for each kind, `A choose for $card choice 0 = $f;` and then `= $p;`; a list with both is refused. A refused case about a wrong card must therefore answer with one card, or it is refused for its form.
+- Squad with a discard as the cost: `choosing { choice 0 = 2; discard = $d1; discard = $d2; }`.
+- Dredge as a replacement of a draw: `A choose for $gravecard choice 0 = true;` or `= false;`.
+- The numbers of created tokens (`$created_token_1`) count only the tokens that still exist at the end: a token that died or was sacrificed has no number, and the others move up.
+- "The exiled card's owner may cast that card without paying its mana cost" (*Spell Queller*): `B choose for $card choice 0 = $giant;` casts it, `= [];` declines; then both players pass for the spell.
+- "Council's dilemma: each player votes for feather or quill" (*Messenger Jays*): one line for each player in turn order, `A choose for $card choice 0 = 1;` with the printed place.
+- Cascade that another card gives (*Yidris, Maelstrom Wielder*): the spell that has cascade is named, `A choose for $spell choice 0 = $hit;`, then the target of the found card, `A choose for $hit choice 0 = B;`.
+- "They return a land they control to its owner's hand" (*Confounding Conundrum*): `B play $l2;`, one pass of each player for the trigger, then `B choose for $card choice 0 = $old;`. The `play` line alone does not resolve the trigger.
+- "As this enchantment enters, choose black or red" (*Mangara's Equity*): `A choose for $card choice 0 = 3;` is black and `= 4;` is red, the places in the list white, blue, black, red, green.
+- "Can't be cast during your first, second, or third turns of the game" (*Spider-Man 2099*): as for *Serra Avenger*; the legal partner casts another creature with the same mana in the same turn.
