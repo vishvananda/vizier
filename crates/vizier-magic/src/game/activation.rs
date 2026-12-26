@@ -325,6 +325,8 @@ impl MagicEngine {
             && !self.subject_requires_cost_choice(subject)
         {
             self.finish_activation_with_sources(meta, activation, &choices, &[], None, false)
+        } else if self.mana_color_is_missing(activation, &choices) {
+            rejected(CommandRejection::IllegalManaAbilityDecision)
         } else {
             self.suspend_subject_for_payment(meta, subject, &choices)
         }
@@ -1091,13 +1093,21 @@ impl MagicEngine {
             self.in_flight = suspended;
             return faulted(EngineFault::ManaAbilityShape);
         }
+        // X is zero: no mana is added, so no color is asked.
+        let selected_mana_kind = selected_mana_kind.or_else(|| {
+            mana_kind_choices
+                .first()
+                .copied()
+                .filter(|_| removes_no_counter(choices))
+        });
+        let selected = ManaAbilityActivation {
+            mana_kind: selected_mana_kind,
+            ..selected
+        };
         if !mana_kind_choices.is_empty() && selected_mana_kind.is_none() {
             if let Some(suspended) = suspended {
                 self.in_flight = Some(suspended);
-                return self.pending_payment().map_or_else(
-                    || faulted(EngineFault::PaymentProjection),
-                    MagicOutcome::SuspendedPayment,
-                );
+                return rejected(CommandRejection::IllegalManaAbilityDecision);
             }
             return self.suspend_subject_for_payment(
                 meta,
@@ -1696,6 +1706,29 @@ fn source_cost_reference(
     Ok(Some(ObjectReference::LastKnown(LastKnownId::from_index(
         index,
     ))))
+}
+
+/// Whether the activation removes X counters and X is zero.
+fn removes_no_counter(choices: &StackChoices) -> bool {
+    choices
+        .variables
+        .get(&crate::state::VariableId(0))
+        .is_some_and(|amount| amount.get() == 0)
+}
+
+impl MagicEngine {
+    /// Whether an announced mana ability still has to name its color. A
+    /// payment of its cost names none, so it could never end.
+    pub(super) fn mana_color_is_missing(
+        &self,
+        activation: AbilityActivation,
+        choices: &StackChoices,
+    ) -> bool {
+        !removes_no_counter(choices)
+            && !self
+                .effective_mana_ability_kind_choices(activation.source, activation.ability_ordinal)
+                .is_empty()
+    }
 }
 
 #[cfg(test)]

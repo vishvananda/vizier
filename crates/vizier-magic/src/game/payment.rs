@@ -103,6 +103,15 @@ impl MagicEngine {
     ) -> MagicOutcome {
         let timing_choices = super::paid_flash::timing_choices(self, subject, choices);
         let choices = timing_choices.as_ref();
+        if let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject
+            && self
+                .in_flight
+                .as_ref()
+                .is_some_and(|cursor| cursor.mana_ability.is_none())
+            && self.mana_color_is_missing(activation, choices)
+        {
+            return rejected(CommandRejection::IllegalManaAbilityDecision);
+        }
         let mut in_flight = if let Some(value) = self.in_flight.take() {
             // Target resumption validates the complete fence before it can
             // transition into payment, so only the handoff identity remains.
