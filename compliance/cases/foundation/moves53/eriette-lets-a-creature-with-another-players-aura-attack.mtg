@@ -11,9 +11,10 @@ state {
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   card oracle "f43f5855-f297-4433-984b-18263b734cfc" as $eriette { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
   card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
-  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; controller = A; zone = battlefield; attached_to = $bear; }
+  card oracle "e52eb1a6-fff1-4a47-b434-31a74d76231c" as $aura { owner = A; zone = hand; }
 }
 
 actions {
+  A cast $aura targeting $bear;
   A attack [$bear] at B;
 }
