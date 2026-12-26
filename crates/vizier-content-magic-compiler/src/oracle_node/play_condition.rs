@@ -45,6 +45,13 @@ pub(super) fn read(
     let ir::Condition::Compare { left, test } = condition else {
         return Ok(None);
     };
+    if cast_a_spell(left, test) {
+        return Ok(Some(GatedWindow {
+            window: PlayWindow::CastSpell,
+            predicate: None,
+            words: Vec::new(),
+        }));
+    }
     let ir::NumberTest::Compare {
         comparison: ir::Comparison::GreaterOrEqual,
         value: ir::Expr::Constant(least),
@@ -94,6 +101,40 @@ pub(super) fn read(
         predicate: Some(predicate),
         words,
     }))
+}
+
+/// "You've cast another spell this turn." The card in exile is not cast, so
+/// each spell that its owner cast is another one.
+fn cast_a_spell(counted: &ir::Expr, test: &ir::NumberTest) -> bool {
+    let ir::Expr::EventHistory {
+        event,
+        window: ir::HistoryWindow::ThisTurn,
+        measure: ir::HistoryMeasure::Occurrences,
+    } = counted
+    else {
+        return false;
+    };
+    let ir::EventSpec::Spell {
+        event: ir::SpellEvent::Cast,
+        players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+        spells,
+    } = event.as_ref()
+    else {
+        return false;
+    };
+    let another = matches!(
+        spells,
+        ir::ObjectFilter::Not(named)
+            if matches!(named.as_ref(), ir::ObjectFilter::SameObject(ir::ObjectRef::Source))
+    );
+    another
+        && matches!(
+            test,
+            ir::NumberTest::Compare {
+                comparison: ir::Comparison::GreaterOrEqual,
+                value: ir::Expr::Constant(1),
+            }
+        )
 }
 
 /// "You attacked with this creature this turn."

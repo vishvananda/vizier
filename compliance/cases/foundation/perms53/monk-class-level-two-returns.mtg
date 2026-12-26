@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.perms53.monk_class_level_two_returns";
+case = "Monk Class returns a nonland permanent as it becomes level 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["716.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, blue: 1 };
+  card oracle "65b28ec7-1099-4f9d-8d57-2ffd8a5b0e91" as $monk { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; zone = library; }
+}
+
+actions {
+  A activate $monk ability printed 2;
+  A choose for $monk choice 0 = [$bear];
+  A pass priority;
+  B pass priority;
+}

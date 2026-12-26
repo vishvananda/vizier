@@ -277,6 +277,7 @@ mod events_tests;
 mod exile_links_tests;
 mod exile_record;
 mod exiled_card;
+mod exiled_permission;
 mod filter;
 #[cfg(test)]
 mod filter_facts_tests;

@@ -258,6 +258,9 @@ pub enum PlayWindow {
     /// "You may play it if you control a Kavu": while the permitted player
     /// controls a permanent that satisfies the predicate of the grant.
     Controls,
+    /// "As long as you've cast another spell this turn": once the permitted
+    /// player cast a spell this turn.
+    CastSpell,
 }
 
 /// The largest count of attackers that a permission window can name.
@@ -269,7 +272,7 @@ impl PlayWindow {
     pub const fn is_gated(self) -> bool {
         match self {
             Self::AnyTurn | Self::OwnTurn => false,
-            Self::Attacked(_) | Self::AttackedWithSource | Self::Controls => true,
+            Self::Attacked(_) | Self::AttackedWithSource | Self::Controls | Self::CastSpell => true,
         }
     }
 
@@ -281,6 +284,7 @@ impl PlayWindow {
             Self::OwnTurn => 2,
             Self::AttackedWithSource => 5,
             Self::Controls => 7,
+            Self::CastSpell => 28,
             Self::Attacked(count) => {
                 if count == 0 || count > MAXIMUM_WINDOW_ATTACKERS {
                     return 0;
@@ -292,7 +296,7 @@ impl PlayWindow {
             // The first two windows have the tags 1 and 2, and 3 and 4 with
             // the life payment.
             Self::AnyTurn | Self::OwnTurn => code + if life { 2 } else { 0 },
-            Self::Attacked(_) | Self::AttackedWithSource | Self::Controls => {
+            Self::Attacked(_) | Self::AttackedWithSource | Self::Controls | Self::CastSpell => {
                 code + if life { 1 } else { 0 }
             }
         }
@@ -307,7 +311,8 @@ impl PlayWindow {
             5 | 6 => (Self::AttackedWithSource, tag == 6),
             7 | 8 => (Self::Controls, tag == 8),
             10..=27 => (Self::Attacked((tag - 8) / 2), tag % 2 == 1),
-            0 | 9 | 28.. => return None,
+            28 | 29 => (Self::CastSpell, tag == 29),
+            0 | 9 | 30.. => return None,
         })
     }
 }
@@ -384,7 +389,9 @@ impl PlayPermission {
                             PlayWindow::OwnTurn => false,
                             // A use count would be spent through a closed
                             // window.
-                            PlayWindow::AttackedWithSource | PlayWindow::Controls => {
+                            PlayWindow::AttackedWithSource
+                            | PlayWindow::Controls
+                            | PlayWindow::CastSpell => {
                                 matches!(self.frequency, PlayFrequency::Unlimited)
                             }
                             PlayWindow::Attacked(count) => {
