@@ -1,0 +1,29 @@
+compliance = 5;
+id = "flow54.stick-together-refuses-a-second-cleric";
+case = "Two Clerics and a creature of several types leave no role for one Cleric";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Stick Together", "Changeling Outcast", "boundary:recipient-root-order"];
+covers = ["700.8d"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 6, blue: 6, black: 6, green: 6, colorless: 6 };
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $cleric { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a61ef0cc-1da9-49f9-b0dc-01cf9f6205be" as $changeling { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f3fad295-1af2-4ecc-8546-b121ad6be27b" as $cleric2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4abda0ad-0a2b-4bd9-81c7-56329e62311d" as $spell { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib { owner = B; }
+  }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib { owner = A; }
+  }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = [$cleric, $changeling, $cleric2];
+}

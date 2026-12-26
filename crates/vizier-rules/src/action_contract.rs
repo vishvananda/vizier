@@ -198,14 +198,12 @@ impl ProgramAction for ActionKind {
     }
 
     fn operands_agree(self, inputs: &[Register], constants: &BTreeMap<u16, i64>) -> bool {
-        match self {
-            Self::BindLibrarySelection => {
-                crate::library_selection_operands::agree(inputs, constants)
-            }
-            Self::PlayersObjectSelection => {
-                crate::players_selection_contract::agree(inputs, constants)
-            }
-            _ => true,
+        if self == Self::BindLibrarySelection {
+            crate::library_selection_operands::agree(inputs, constants)
+        } else if self == Self::PlayersObjectSelection {
+            crate::players_selection_contract::agree(inputs, constants)
+        } else {
+            true
         }
     }
     fn alternate_inputs(self, kind: ProgramKind) -> &'static [ValueType] {
