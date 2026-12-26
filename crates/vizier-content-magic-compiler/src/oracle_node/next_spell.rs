@@ -517,7 +517,7 @@ fn granted_ability(
 
 /// The triggered ability of the keyword, linked to the ability that grants
 /// it. Two grants of one keyword share the linked ability.
-fn link_trigger(
+pub(super) fn link_trigger(
     lowering: &mut Lowering,
     scope: &mut Scope,
     ability: &ir::Ability,

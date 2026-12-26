@@ -8,8 +8,8 @@
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    NextSpell, Operation, ProhibitedPlayers, Register, SpellChange, SpellFrequency, StandingSpan,
-    StandingSpells,
+    NextSpell, Operation, ProhibitedPlayers, Register, SpellAbility, SpellChange, SpellFrequency,
+    StandingSpan, StandingSpells,
 };
 
 use super::bindings::{Resolution, Scope};
@@ -233,7 +233,14 @@ pub(super) fn each_spell(
     if family != "SpellEffect" {
         return None;
     }
+    // Each cast of such a spell has the trigger (rules 702.40b and 702.85c).
+    let trigger = match (form.as_str(), operands.as_slice()) {
+        ("Cascade", []) => Some((SpellAbility::Cascade, ir::Mechanic::Cascade)),
+        ("Storm", []) => Some((SpellAbility::Storm, ir::Mechanic::Storm)),
+        _ => None,
+    };
     let (change, amount) = match (form.as_str(), operands.as_slice()) {
+        ("Cascade" | "Storm", []) => (SpellChange::GrantAbility(trigger.as_ref()?.0.clone()), None),
         ("CantBeCountered", []) => (SpellChange::CantBeCountered, None),
         ("DecreaseManaCost", [reduction]) => (generic_reduction(reduction)?, None),
         ("DecreaseManaCostX", [ir::Operand::List(symbols), ir::Operand::Number(amount)])
@@ -280,6 +287,17 @@ pub(super) fn each_spell(
             "spell rule over spells that another player can cast",
         )));
     };
+    if let Some((_, mechanic)) = trigger {
+        let granted = ir::Ability::Mechanic {
+            mechanic,
+            cost: None,
+            amount: None,
+            filter: None,
+        };
+        if let Err(refused) = next_spell::link_trigger(lowering, scope, &granted, mechanic) {
+            return Some(Err(refused));
+        }
+    }
     Some(state_rule(
         lowering,
         scope,

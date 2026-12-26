@@ -301,3 +301,11 @@ fn an_attack_lets_its_controller_look_at_and_play_the_top_card() {
         "Whenever this Vehicle attacks, create a Treasure token. Until end of turn, you may look at the top card of your library any time, and you may play lands and cast spells from the top of your library.",
     );
 }
+
+#[test]
+fn a_resolved_rule_gives_the_spells_of_a_turn_cascade() {
+    lowers(
+        "Creature \u{2014} Ogre Wizard",
+        "Whenever this creature deals combat damage to a player, as you cast spells from your hand this turn, they gain cascade. (When you cast the spell, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)",
+    );
+}

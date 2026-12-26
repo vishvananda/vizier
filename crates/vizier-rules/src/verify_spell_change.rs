@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 
 use super::{VerificationError, VerificationErrorKind};
 use crate::{
-    MAXIMUM_SPELL_CHANGES, NextSpell, ProgramKind, ProhibitedPlayers, Register, SpellChange,
-    SpellFrequency, StandingSpan, StandingSpells, ValueType,
+    MAXIMUM_SPELL_CHANGES, NextSpell, ProgramKind, ProhibitedPlayers, Register, SpellAbility,
+    SpellChange, SpellFrequency, StandingSpan, StandingSpells, ValueType,
 };
 
 /// A resolving effect changes one spell, waits for the next spell of one
@@ -138,7 +138,8 @@ fn verify_standing(
 }
 
 /// Whether the engine reads this rule that a resolution states: what each
-/// cast spell costs, or that the described spells can't be countered. A rule
+/// cast spell costs, a trigger that each cast spell gains, or that the
+/// described spells can't be countered. A rule
 /// about each spell that a player controls only keeps them from a counter.
 fn timed_rule(standing: StandingSpells, changes: &[SpellChange]) -> bool {
     let read = changes.iter().all(|change| {
@@ -149,6 +150,7 @@ fn timed_rule(standing: StandingSpells, changes: &[SpellChange]) -> bool {
                 | SpellChange::ReduceGenericRead
                 | SpellChange::CantBeCountered
                 | SpellChange::AsThoughFlash
+                | SpellChange::GrantAbility(SpellAbility::Cascade | SpellAbility::Storm)
         )
     });
     // A permission to cast does not read the zone of the spell.

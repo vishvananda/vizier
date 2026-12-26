@@ -784,11 +784,15 @@ pub(super) fn bind(
         accepts(query, caster, (&announced, *object), next, words)
     })?;
     for (id, record, _) in accepted {
-        // A rule about each spell stays for the next one.
+        // A rule about each spell stays for the next one. It gives this cast
+        // the trigger that it links.
         if declared(query, record)
             .and_then(|declared| declared.next)
             .is_some_and(|next| next.standing.is_some())
         {
+            if let [_, _, TypedValue::AbilityDefinition(ability)] = record.captured.as_slice() {
+                granted.push(*ability);
+            }
             continue;
         }
         match record.captured.as_slice() {
