@@ -408,7 +408,8 @@ fn validate_designations_at(
 
 /// Whether an immutable snapshot names an object that left after it was taken.
 /// That later move ends the live link of a card that the host had in exile,
-/// and of a source of the mana that paid for the host (rule 106.3).
+/// of a source of the mana that paid for the host (rule 106.3), and of the
+/// object that the host chose as it entered.
 fn was_live_when_observed(
     state: &MagicState,
     game: GameInstanceId,
@@ -422,7 +423,8 @@ fn was_live_when_observed(
     };
     let exiled = super::exile_record::entry_rule(designation.kind).is_some();
     let paid = designation.kind == crate::game::casting_mana::MARKER;
-    (exiled || paid)
+    let chosen = designation.kind == super::CHOSEN_OBJECT_DESIGNATION;
+    (exiled || paid || chosen)
         && state
             .last_known
             .latest_for(*named)
@@ -431,6 +433,7 @@ fn was_live_when_observed(
                 known.game == game
                     && known.observed_at >= observed_at
                     && (paid
+                        || chosen
                         || (!known.object.is_token()
                             && state
                                 .instances
