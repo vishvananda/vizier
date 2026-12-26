@@ -337,6 +337,12 @@ pub enum PerformedKeywordAction {
     /// CR 901.9: a roll of the planar die. The amount is the face: 0 blank,
     /// 1 the Planeswalker symbol, 2 the chaos symbol.
     RollPlanarDie,
+    /// CR 701.50b: the object connived.
+    Connive,
+    /// CR 701.14a: the object fought.
+    Fight,
+    /// CR 702.100b: the object evolved.
+    Evolve,
 }
 
 impl PerformedKeywordAction {
@@ -370,6 +376,9 @@ impl PerformedKeywordAction {
             Self::UsePlayPermission => 83,
             Self::PlayLandElsewhere => 103,
             Self::RollPlanarDie => 105,
+            Self::Connive => 125,
+            Self::Fight => 126,
+            Self::Evolve => 127,
         }
     }
 
@@ -403,6 +412,9 @@ impl PerformedKeywordAction {
             83 => Some(Self::UsePlayPermission),
             103 => Some(Self::PlayLandElsewhere),
             105 => Some(Self::RollPlanarDie),
+            125 => Some(Self::Connive),
+            126 => Some(Self::Fight),
+            127 => Some(Self::Evolve),
             _ => None,
         }
     }

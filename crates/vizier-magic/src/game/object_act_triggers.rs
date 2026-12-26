@@ -22,10 +22,11 @@ use vizier_content_magic::{
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::ValueType;
 
-use super::EngineFault;
+use super::evaluator::RuntimeQueries;
 use super::query::RulesQuery;
 use super::query_environment::RulesEnvironment;
 use super::triggers::ObservedTrigger;
+use super::{EngineFault, MagicEngine};
 use crate::CardPack;
 use crate::state::{
     CommittedEvent, DesignationState, LastKnownState, MagicEventKind, MagicState, ObjectReference,
@@ -290,6 +291,62 @@ fn matches(
     }
 }
 
+/// The record that `object` did the keyword action `action`, for its watchers.
+/// Its controller is the player, also as it last existed (CR 608.2h).
+pub(super) fn performed(
+    engine: &MagicEngine,
+    action: PerformedKeywordAction,
+    object: ObjectId,
+) -> Option<MagicEventKind> {
+    let query = engine.rules_query();
+    let mut reference = ObjectReference::Live(object);
+    query.resume_information_reference(&mut reference)?;
+    Some(MagicEventKind::KeywordActionPerformed {
+        game: engine.state.active_game_id(),
+        player: query.object_controller(&reference)?,
+        action,
+        amount: 0,
+        object: Some(object),
+        other: None,
+    })
+}
+
+/// The act of one permanent that a performed keyword action names.
+fn sole_act(action: PerformedKeywordAction) -> Option<ObjectAct> {
+    match action {
+        PerformedKeywordAction::Explore => Some(ObjectAct::Explores),
+        PerformedKeywordAction::Connive => Some(ObjectAct::Connives),
+        PerformedKeywordAction::Fight => Some(ObjectAct::Fights),
+        PerformedKeywordAction::Evolve => Some(ObjectAct::Evolves),
+        PerformedKeywordAction::Scry
+        | PerformedKeywordAction::Proliferate
+        | PerformedKeywordAction::RollDie
+        | PerformedKeywordAction::RollHighestNatural
+        | PerformedKeywordAction::RingTempts
+        | PerformedKeywordAction::SearchLibrary
+        | PerformedKeywordAction::ManifestDread
+        | PerformedKeywordAction::Clash
+        | PerformedKeywordAction::WinClash
+        | PerformedKeywordAction::PayCumulativeUpkeep
+        | PerformedKeywordAction::DeclineCumulativeUpkeep
+        | PerformedKeywordAction::BottomWhileScry
+        | PerformedKeywordAction::Crew
+        | PerformedKeywordAction::Saddle
+        | PerformedKeywordAction::Enlist
+        | PerformedKeywordAction::ChaosEnsues
+        | PerformedKeywordAction::GiveGift
+        | PerformedKeywordAction::Discover
+        | PerformedKeywordAction::VisitAttraction
+        | PerformedKeywordAction::Counter
+        | PerformedKeywordAction::PlayLandFromExile
+        | PerformedKeywordAction::PlayLandElsewhere
+        | PerformedKeywordAction::LoseNoncreatureToOpponent
+        | PerformedKeywordAction::LoseCreatureSpellToOpponent
+        | PerformedKeywordAction::UsePlayPermission
+        | PerformedKeywordAction::RollPlanarDie => None,
+    }
+}
+
 fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
     let mut acts = SmallVec::new();
     match kind {
@@ -307,10 +364,11 @@ fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
         }
         MagicEventKind::ZoneChanged(batch) => moved(batch, &mut acts),
         MagicEventKind::KeywordActionPerformed {
-            action: PerformedKeywordAction::Explore,
-            object: Some(explorer),
+            action,
+            object: Some(actor),
+            other: None,
             ..
-        } => acts.push(Act::new(ObjectAct::Explores, *explorer, *explorer)),
+        } => acts.extend(sole_act(*action).map(|act| Act::new(act, *actor, *actor))),
         MagicEventKind::ObjectDesignationsChanged {
             object,
             before,
@@ -335,7 +393,10 @@ fn acts(kind: &MagicEventKind) -> SmallVec<[Act<'_>; 2]> {
                 PerformedKeywordAction::Crew => Some(ObjectAct::Crews),
                 PerformedKeywordAction::Saddle => Some(ObjectAct::Saddles),
                 PerformedKeywordAction::Enlist => Some(ObjectAct::Enlists),
-                PerformedKeywordAction::Scry
+                PerformedKeywordAction::Connive
+                | PerformedKeywordAction::Fight
+                | PerformedKeywordAction::Evolve
+                | PerformedKeywordAction::Scry
                 | PerformedKeywordAction::Proliferate
                 | PerformedKeywordAction::RollDie
                 | PerformedKeywordAction::RollHighestNatural

@@ -261,6 +261,7 @@ impl MagicEngine {
             }
             match effect {
                 ProgramEffect::Fight { first, second } => {
+                    mutations.extend(super::super::fight::fought(self, &first, &second));
                     source_assignments.extend(super::super::fight::assignments(
                         self.rules_query(),
                         &first,
@@ -438,6 +439,7 @@ impl MagicEngine {
             super::super::stored_integer::note_paid_mana_kind(self, ability, &mut mutations)?;
         }
         stage_before_requests(before_requests, &mut mutations, &mut source_plan);
+        mutations.extend(super::super::evolve_act::evolved(self, ability, &mutations));
         finalize::mutations(self, turn_after, &mut mutations);
         let damage_source =
             super::super::combat_partition::captured_unblocked_attachment(self, ability)

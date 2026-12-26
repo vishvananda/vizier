@@ -359,16 +359,12 @@ fn an_observer_of_one_permanent_act_lowers() {
     for text in [
         "Whenever a creature you control explores, you gain 3 life.",
         "Whenever a creature you control becomes renowned, draw a card.",
+        "Whenever a creature you control connives, draw a card.",
+        "Whenever a creature you control fights, draw a card.",
     ] {
         admitted("Enchantment", text);
     }
-    assert!(
-        compile(
-            "Enchantment",
-            "Whenever a creature you control connives, draw a card."
-        )
-        .is_err()
-    );
+    assert!(compile("Creature", "Whenever this creature trains, draw a card.").is_err());
 }
 
 /// Rule 615.12: a static ability that forbids prevention is one rule, about
