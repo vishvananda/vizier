@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.entries54.tekuthal_takes_three_counters_for_an_indestructible_counter";
+case = "Tekuthal gets an indestructible counter for three counters of two other permanents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "proliferate"];
+covers = ["122.1b", "602.2b"];
+
+state {
+  mana A = { blue: 2, colorless: 1 };
+  card oracle "4716ab91-30e6-4c63-8389-a9db8f9414d8" as $tekuthal { owner = A; zone = battlefield; };
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $book { owner = A; zone = battlefield; counters = {"charge": 2}; };
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $shelf { owner = A; zone = battlefield; counters = {"charge": 1}; };
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $third;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions {
+  A activate $tekuthal ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+}

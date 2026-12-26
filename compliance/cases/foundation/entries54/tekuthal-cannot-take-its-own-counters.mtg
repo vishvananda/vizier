@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.entries54.tekuthal_cannot_take_its_own_counters";
+case = "The counters on Tekuthal itself do not pay for its indestructible counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "proliferate"];
+covers = ["602.2b", "118.3"];
+
+state {
+  mana A = { blue: 2, colorless: 1 };
+  card oracle "4716ab91-30e6-4c63-8389-a9db8f9414d8" as $tekuthal { owner = A; zone = battlefield; counters = {"charge": 3}; };
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $book { owner = A; zone = battlefield; counters = {"charge": 2}; };
+}
+
+actions {
+  A activate $tekuthal ability printed 3;
+}
