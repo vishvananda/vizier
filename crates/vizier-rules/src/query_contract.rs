@@ -350,6 +350,11 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
             ValueType::ObjectSet,
             Some(Capability::StateQuery),
         ),
+        QueryKind::AttachableToHost => (
+            &[ValueType::ObjectSet, ValueType::ObjectSet],
+            ValueType::ObjectSet,
+            Some(Capability::StateQuery),
+        ),
         QueryKind::StackCopiesOfCards | QueryKind::CounterableCount => (
             &[ValueType::ObjectSet],
             ValueType::Int,

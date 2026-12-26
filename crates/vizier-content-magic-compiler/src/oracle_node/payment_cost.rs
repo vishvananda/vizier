@@ -1193,6 +1193,7 @@ fn own_hand<'a>(
     let cards = card_choice::domain(objects)?;
     if matches!(destination, ir::MovementDestination::Battlefield { .. })
         && card_choice::can_choose_aura(cards)
+        && !crate::oracle_node::movement::attaches(destination)
     {
         return None;
     }

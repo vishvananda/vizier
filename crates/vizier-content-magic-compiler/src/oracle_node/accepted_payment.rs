@@ -1010,7 +1010,14 @@ fn prepare<'c, 'a>(
         }
         Cost::HandCards { filter, count, act } => {
             let needed = scope.emitter.constant(i64::from(*count));
-            let hand = hand_test(lowering, scope, player, filter, needed)?;
+            let mut hand = hand_test(lowering, scope, player, filter, needed)?;
+            if let Act::Move(destination) = act
+                && let Some(cards) =
+                    movement::offered(lowering, scope, destination, hand.candidates)
+            {
+                hand.candidates = cards?;
+                hand.hidden = Some(at_least(scope, hand.candidates, needed));
+            }
             Prepared {
                 offered: Some(hand.offered),
                 hidden: hand.hidden,

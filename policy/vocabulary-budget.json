@@ -1396,6 +1396,15 @@
         "\"Where X is the number of times this creature has mutated\" (`values/object_property.rs`).",
         "No query reads the arrangement of the components of a permanent, and the count is no counter."
       ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "AttachableToHost",
+      "operation": "Keep the cards of a set that would enter the battlefield attached to a permanent (rule 303.4i).",
+      "consumers": [
+        "\"You may put an Aura card from your hand onto the battlefield attached to it. If you don't, ...\" offers only Auras that can be attached, so the payment is made only when one enters (`movement/attached.rs`).",
+        "No card filter reads the permanent that the card would enchant, and the attach move reports nothing after it."
+      ]
     }
   ]
 }

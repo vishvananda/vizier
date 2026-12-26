@@ -548,6 +548,10 @@ tagged_kinds! {
         /// The number of spells on the stack that are copies of a member of a
         /// set of cards (rule 707.12).
         StackCopiesOfCards = 251,
+        /// The members of a set of cards that would enter the battlefield
+        /// attached to a permanent, under their owners' control (rule
+        /// 303.4i).
+        AttachableToHost = 198,
         /// The player this many seats after a player. Turn order goes to the
         /// left (rules 101.4 and 103.1), so one seat after is the player to
         /// the left and minus one is the player to the right. A player who

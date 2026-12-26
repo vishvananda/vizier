@@ -115,6 +115,16 @@ pub(in crate::game) trait RuntimeQueries {
         None
     }
 
+    /// The cards of this set that would enter the battlefield attached to
+    /// the permanent.
+    fn attachable_cards(
+        &self,
+        _cards: &[ObjectReference],
+        _host: &ObjectReference,
+    ) -> Option<Vec<ObjectReference>> {
+        None
+    }
+
     /// The cards that `player` may choose from outside the game (rule
     /// 400.11): those of the pool that satisfy the predicate, then the cards
     /// of `also`.

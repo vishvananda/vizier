@@ -391,3 +391,22 @@ fn each_creature_and_player_gets_a_shield() {
     )
     .unwrap();
 }
+
+/// An Aura can leave the hand only onto a permanent that the effect names.
+#[test]
+fn an_aura_payment_names_its_host() {
+    let ability = |entry: &str| {
+        compiles(
+            "Creature — Elemental Spirit",
+            &format!(
+                "{{X}}{{W/B}}{{W/B}}: Return this card from your graveyard to the \
+                 battlefield. You may put an Aura card with mana value X or less from \
+                 your hand onto the battlefield{entry}. If you don't, exile this \
+                 creature."
+            ),
+        )
+    };
+    ability(" attached to it").unwrap();
+    // A free choice of a host is not asked for.
+    assert!(ability("").is_err());
+}
