@@ -66,9 +66,24 @@ pub(super) fn lower(
         Some(operand) => (operand, None),
         None => (PreventionRider::Body, rider),
     };
-    // Only prevention has an instruction that follows it (rule 615.5).
+    // Only prevention has an instruction that follows it (rule 615.5), and a
+    // cancellation that says what happens to the one recipient instead.
     let prevents = matches!(outcome, Outcome::Change(change) if change.prevents());
-    if !prevents && !matches!(rider, PreventionRider::None) {
+    let instead = if matches!(outcome, Outcome::Change(DamageChange::Cancel)) {
+        body_rider
+            .as_ref()
+            .and_then(|rider| destroys_recipient(rider.rest, &recipients))
+    } else {
+        None
+    };
+    let body_rider = match (&instead, body_rider) {
+        (Some(rest), Some(rider)) => Some(Rider {
+            prevented: rider.prevented,
+            rest,
+        }),
+        (_, other) => other,
+    };
+    if !prevents && instead.is_none() && !matches!(rider, PreventionRider::None) {
         return Ok(false);
     }
     // Damage that can't be prevented has no shield to spend, so the rider that
@@ -418,6 +433,37 @@ fn body_parts(body: &ir::Program) -> Option<(Outcome<'_>, Option<Rider<'_>>)> {
         rest,
     });
     Some((outcome, rider))
+}
+
+/// "... destroy that creature instead": the damaged creature of an effect
+/// that names one object is that object, so the body names it.
+fn destroys_recipient(
+    rest: &[ir::Instruction],
+    recipients: &Recipients<'_>,
+) -> Option<Vec<ir::Instruction>> {
+    let Recipients::Bound(Bound::Object(recipient)) = recipients else {
+        return None;
+    };
+    let [
+        ir::Instruction::Effect {
+            result,
+            operation:
+                ir::Operation::Destroy {
+                    objects: ir::ObjectSet::One(ir::ObjectRef::EventSubject),
+                    regeneration,
+                },
+        },
+    ] = rest
+    else {
+        return None;
+    };
+    Some(vec![ir::Instruction::Effect {
+        result: result.clone(),
+        operation: ir::Operation::Destroy {
+            objects: ir::ObjectSet::One((*recipient).clone()),
+            regeneration: *regeneration,
+        },
+    }])
 }
 
 /// "That much damage plus X", where the number is not printed.

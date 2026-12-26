@@ -470,3 +470,11 @@ fn counters_of_each_kind_on_the_source_are_read() {
                 enters with a counter of that kind on it.";
     compiles("Creature — Dinosaur", text).unwrap();
 }
+
+/// A cancellation that destroys the one damaged creature.
+#[test]
+fn a_next_damage_that_destroys_instead_is_read() {
+    let text = "{B}, Sacrifice this creature: The next time damage would be dealt to \
+                target creature this turn, destroy that creature instead.";
+    compiles("Creature — Goblin Berserker", text).unwrap();
+}

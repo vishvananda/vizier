@@ -1130,6 +1130,20 @@ pub(super) fn body_rider(
     }))
 }
 
+/// Whether the effect cancels damage and then runs its body.
+pub(super) fn cancels_for_body(
+    query: &RulesQuery<'_>,
+    effect: &EffectState,
+) -> Result<bool, EngineFault> {
+    if !has_body(effect) {
+        return Ok(false);
+    }
+    Ok(matches!(
+        decode(query, effect)?.outcome,
+        Outcome::Change(DamageChange::Cancel)
+    ))
+}
+
 /// Whether the effect runs a body. It reads only the rider operand.
 pub(in crate::game) fn has_body(effect: &EffectState) -> bool {
     is_general(effect)

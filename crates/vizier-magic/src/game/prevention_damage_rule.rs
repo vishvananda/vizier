@@ -252,14 +252,30 @@ fn record_effect_bodies(
             .checked_add(result.prevented.get())
             .ok_or(EngineFault::ProgramEvaluation)?;
     }
-    for (effect, amount) in prevented {
-        if amount <= 0 {
+    // An effect that cancels damage prevents nothing: its body runs for each
+    // event that it applied to.
+    for interception in &progress.consumed {
+        let (DamageInterception::Effect(effect)
+        | DamageInterception::EffectForObject { effect, .. }) = interception
+        else {
             continue;
+        };
+        if query
+            .effect(*effect)
+            .map(|state| super::described::cancels_for_body(&query, state))
+            .transpose()?
+            .unwrap_or(false)
+        {
+            prevented.insert(*effect, 0);
         }
+    }
+    for (effect, amount) in prevented {
         let Some(effect) = query.effect(effect) else {
             continue;
         };
-        if !super::described::has_body(effect) {
+        if !super::described::has_body(effect)
+            || (amount <= 0 && !super::described::cancels_for_body(&query, effect)?)
+        {
             continue;
         }
         let Some(rider) = super::described::body_rider(&query, effect)? else {

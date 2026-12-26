@@ -76,7 +76,7 @@ fn a_created_redirection_protects_the_object_of_its_trigger() {
     compiles("Creature — Cleric", entered).unwrap();
     let destroyed = "When this creature enters, the next time damage would be dealt \
                      to target creature this turn, destroy that creature instead.";
-    assert!(compiles("Creature — Cleric", destroyed).is_err());
+    compiles("Creature — Cleric", destroyed).unwrap();
 }
 
 #[test]
