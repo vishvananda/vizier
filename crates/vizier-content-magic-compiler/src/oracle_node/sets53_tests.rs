@@ -679,3 +679,11 @@ fn two_static_sentences_share_one_printed_line() {
         "Lifelink, hexproof from instants\nAs long as your life total is greater than your starting life total, Node Probe gets +1/+1 and has menace. Node Probe gets an additional +5/+5 as long as your life total is at least 10 greater than your starting life total.",
     );
 }
+
+#[test]
+fn a_later_slot_of_any_targets_takes_its_part_of_the_damage() {
+    accepts(
+        "Legendary Creature",
+        "Flying\nWhenever Node Probe attacks, it deals 4 damage to any target and 3 damage to each of up to two other targets.",
+    );
+}

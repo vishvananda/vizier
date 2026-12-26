@@ -40,7 +40,8 @@ pub(super) fn announce(
         permanent,
     } = *shape;
     if any_target_group(scope, target, (minimum, maximum), count_binding) {
-        let targets = if minimum == 0 {
+        // A later slot is read by its group, which may hold no target.
+        let targets = if minimum == 0 && position == 1 {
             // The sole target group may be absent when zero targets were chosen.
             let ability = scope.ability();
             let targets = scope.emitter.register(ValueType::TargetSet);
@@ -160,8 +161,8 @@ fn any_target_group(
             count_binding,
             TargetCountBinding::Fixed | TargetCountBinding::ExactlyChosenX
         )
-        && target.slot.0 == 0
         && !scope.bindings.has_groups()
+        && scope.bindings.mixed_targets.is_none()
 }
 
 /// The one group of players that a body reads. It can follow groups of

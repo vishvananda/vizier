@@ -851,6 +851,17 @@ fn damage_parts(
                 });
                 bound = bound.saturating_add(size);
             }
+            PartRecipient::Targets(set, size) => {
+                let item = scope.emitter.register(ValueType::Target);
+                operations.push(Operation::ForEach {
+                    collection: set,
+                    item,
+                    maximum: size,
+                    authority: vizier_rules::IterationAuthority::FiniteCollection,
+                    operations: vec![proposal(item)],
+                });
+                bound = bound.saturating_add(size);
+            }
         }
     }
     scope.emitter.require(Capability::DamageProposal);
@@ -870,6 +881,8 @@ enum PartRecipient {
     One(Register),
     Players(players::Visited),
     Objects(Register, u16),
+    /// A group of "any targets", with its bound.
+    Targets(Register, u16),
 }
 
 fn part_recipient(
@@ -885,6 +898,13 @@ fn part_recipient(
             players::visited_players(lowering, scope, set)
         })?;
         return Ok(PartRecipient::Players(visited));
+    }
+    // Each legal member of a group of "any targets" takes the part.
+    if let ir::Recipients::Targets(slot) = recipients
+        && let Some((bound_slot, targets, maximum)) = scope.bindings.mixed_targets
+        && slot.0 == bound_slot
+    {
+        return Ok(PartRecipient::Targets(targets, maximum));
     }
     // "Up to one target creature": each legal permanent of the announced
     // group takes the part (rule 608.2b).

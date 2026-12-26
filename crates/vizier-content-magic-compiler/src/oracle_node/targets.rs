@@ -680,7 +680,11 @@ fn announced(
     });
     modes?;
     let targets = targets?;
-    if scope.bindings.mixed_targets.is_some() && targets.len() != 1 {
+    // An absent first group is read as all targets of the ability.
+    let sole = scope.bindings.mixed_targets.is_some_and(|(slot, ..)| {
+        slot == 0 && targets.first().is_some_and(|spec| spec.minimum == 0)
+    });
+    if sole && targets.len() != 1 {
         return Err(lowering.refuse(
             "Announcement",
             announcement,
