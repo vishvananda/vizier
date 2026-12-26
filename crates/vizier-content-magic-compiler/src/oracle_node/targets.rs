@@ -1452,6 +1452,9 @@ fn lower_target(
         super::zone_groups::note_player_graveyard(scope, target);
         return Ok(spec);
     }
+    if position == 1 {
+        scope.first_target_of_opponent = target_chooser::one_of_opponent(target);
+    }
     let mut chooser = TargetChooser::AbilityController;
     let mut limit = None;
     let mut exact = None;

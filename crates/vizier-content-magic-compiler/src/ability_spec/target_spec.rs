@@ -61,6 +61,9 @@ pub enum TargetChooser {
     /// Nobody chooses: the game draws one of the legal targets as the ability
     /// is put on the stack ("chosen at random", rules 601.2c and 603.3d).
     Random,
+    /// The player who controls the object that the controller chose for the
+    /// first target: "that opponent chooses" (rules 115.1 and 601.2c).
+    ControllerOfFirstTarget,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

@@ -62,7 +62,8 @@ impl Binding {
             | TargetChooser::EventPlayer
             | TargetChooser::EventObjectController
             | TargetChooser::DefendingPlayer
-            | TargetChooser::Random => return Err(invalid()),
+            | TargetChooser::Random
+            | TargetChooser::ControllerOfFirstTarget => return Err(invalid()),
         };
         if !group.distinct
             || (group.maximum_source_counter.is_some()
