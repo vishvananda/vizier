@@ -578,3 +578,7 @@ impl PlayPermission {
         Some(permission)
     }
 }
+
+#[cfg(test)]
+#[path = "play_permission_code_tests.rs"]
+mod code_tests;
