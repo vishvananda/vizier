@@ -377,3 +377,14 @@ fn a_departed_permanent_keeps_its_identity() {
     let blocking = "Whenever a blocking creature an opponent controls dies, draw a card.";
     assert!(compiled("Creature — Advisor", blocking).is_none());
 }
+
+/// A static change of a later layer selects by what is attached to each
+/// object, read through the layers before abilities.
+/// A change of types cannot, as the attachments are read after it.
+#[test]
+fn a_static_change_selects_by_what_is_attached() {
+    let text = "Other creatures you control that are enchanted by Auras you control have base power and toughness 4/4 and have flying.";
+    assert!(compiled("Creature — Archon", text).is_some());
+    let types = "Creatures you control that are enchanted by Auras you control are artifacts in addition to their other types.";
+    assert!(compiled("Creature — Archon", types).is_none());
+}
