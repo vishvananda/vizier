@@ -115,7 +115,9 @@ def plain_costs(row):
     """The mana cost without hybrid symbols, in each way to pay it: the copy has a plain cost, and the first way that lets the full copy pass is right."""
     parts = re.findall(r"\{([^}]+)\}", row.get("mana_cost") or "")
     ways = [[c for c in sym.split("/") if c in COLOR or c.isdigit()] or [sym] for sym in parts]
-    out = ("".join(sorted("{%s}" % c for c in way)) for way in itertools.islice(itertools.product(*ways), 4096))
+    same = [tuple(w[min(i, len(w) - 1)] for w in ways) for i in range(max(map(len, ways), default=0))]   # each half everywhere: with five
+    every = itertools.chain(same, itertools.islice(itertools.product(*ways), 4096))                      # {2/W} symbols it is not among the first 12
+    out = ("".join(sorted("{%s}" % c for c in way)) for way in every)
     return list(dict.fromkeys(out))[:12] if any(len(w) > 1 for w in ways) else [row.get("mana_cost")]
 
 

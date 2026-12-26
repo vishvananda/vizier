@@ -791,7 +791,8 @@ actions {
         king = {"name": "King Darien XLVIII", "type_line": "Legendary Creature — Human Soldier"}
         expect("copy", "a name with a number is written in full", twin.rename("Put a counter on King Darien.\nSacrifice King Darien XLVIII: Draw a card.", king), "on ZqKing Darien XLVIII.", "Sacrifice ZqKing Darien XLVIII:", absent=("XLVIII XLVIII",))
         expect("copy", "the copy has no hybrid cost, so its explanation goes", twin.rename("({U/R} can be paid with either {U} or {R}.)\nDraw a card.", {"name": "X", "type_line": "Instant"}), "Draw a card.", absent=("can be paid",))
-        expect("copy", "a hybrid cost becomes each plain cost", " ".join(twin.plain_costs({"mana_cost": "{X}{G/U}{G/U}"})), "{G}{G}{X} {G}{U}{X} {U}{U}{X}")
+        expect("copy", "a hybrid cost becomes each plain cost", " ".join(twin.plain_costs({"mana_cost": "{X}{G/U}{G/U}"})), "{G}{G}{X} {U}{U}{X} {G}{U}{X}")
+        expect("copy", "five symbols such as {2/W} can be paid with one mana of each color", " ".join(twin.plain_costs({"mana_cost": "{2/W}{2/U}{2/B}{2/R}{2/G}"})), "{B}{G}{R}{U}{W}")
         expect("targets", "one more target than the printed number", " / ".join(left for key, left in twin.amounts("Tap up to two target creatures.") if key == "targets"), "Tap up to three target creatures.")
         expect("prevent", "a shield that prevents one more damage", " / ".join(left for key, left in twin.amounts("{R}: Prevent the next 1 damage that would be dealt to this creature this turn.") if key == "prevent"),
                "Prevent the next 2 damage")
