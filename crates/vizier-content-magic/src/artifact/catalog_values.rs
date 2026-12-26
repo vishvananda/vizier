@@ -468,6 +468,11 @@ fn encode_target_inputs(
             crate::TargetPredicateInput::EventPlayer => encoder.u8(6),
             crate::TargetPredicateInput::EventAmount => encoder.u8(7),
             crate::TargetPredicateInput::SourceTimesKicked => encoder.u8(12),
+            crate::TargetPredicateInput::ScaledX { times, plus } => {
+                encoder.u8(14);
+                encoder.u8(*times);
+                encoder.u8(*plus);
+            }
             crate::TargetPredicateInput::SourceSuccessor => encoder.u8(8),
             crate::TargetPredicateInput::EventSuccessor => encoder.u8(13),
             crate::TargetPredicateInput::DefendingPlayer => encoder.u8(9),
@@ -497,6 +502,10 @@ fn decode_target_inputs(
         6 => Ok(crate::TargetPredicateInput::EventPlayer),
         7 => Ok(crate::TargetPredicateInput::EventAmount),
         12 => Ok(crate::TargetPredicateInput::SourceTimesKicked),
+        14 => Ok(crate::TargetPredicateInput::ScaledX {
+            times: decoder.u8()?,
+            plus: decoder.u8()?,
+        }),
         8 => Ok(crate::TargetPredicateInput::SourceSuccessor),
         13 => Ok(crate::TargetPredicateInput::EventSuccessor),
         9 => Ok(crate::TargetPredicateInput::DefendingPlayer),
@@ -523,6 +532,7 @@ fn encode_standard_target_predicate(
                 crate::TargetPredicateInput::ChosenX
                     | crate::TargetPredicateInput::Counted { .. }
                     | crate::TargetPredicateInput::SourceTimesKicked
+                    | crate::TargetPredicateInput::ScaledX { .. }
                     | crate::TargetPredicateInput::EventAmount
             ) || matches!(inner.as_ref(), super::TargetPredicate::UpToCount { .. })
             {
@@ -886,6 +896,7 @@ pub(super) fn decode_target_predicate(
             crate::TargetPredicateInput::ChosenX
                 | crate::TargetPredicateInput::Counted { .. }
                 | crate::TargetPredicateInput::SourceTimesKicked
+                | crate::TargetPredicateInput::ScaledX { .. }
                 | crate::TargetPredicateInput::EventAmount
         ) {
             return Err(ArtifactError::InvalidReference);

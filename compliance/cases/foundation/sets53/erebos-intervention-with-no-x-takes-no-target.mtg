@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.sets53.erebos_intervention_with_no_x_takes_no_target";
+case = "Erebos Intervention with X of 0 has no target and exiles nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["107.3a", "601.2c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 8, red: 8, black: 8, blue: 8, colorless: 8 };
+  card oracle "e078585e-7058-4746-a884-3c9a14630a1b" as $s { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = A.graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g2 { owner = B; zone = B.graveyard; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $g3 { owner = B; zone = B.graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; }
+}
+
+actions {
+  A cast $s choosing { mode_group 1 = [mode 2]; variable x = 0; target_group 1 = []; };
+}

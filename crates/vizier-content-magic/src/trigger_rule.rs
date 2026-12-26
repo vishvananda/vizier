@@ -100,6 +100,7 @@ pub(crate) fn valid(ability: &AbilityDefinition, catalog: &DefinitionCatalog) ->
             | TargetPredicateInput::ActivePlayer
             | TargetPredicateInput::EventObject(_)
             | TargetPredicateInput::SourceTimesKicked
+            | TargetPredicateInput::ScaledX { .. }
             | TargetPredicateInput::EventAmount => false,
         });
     marked && ability.kind == AbilityKind::Static && subtypes_known

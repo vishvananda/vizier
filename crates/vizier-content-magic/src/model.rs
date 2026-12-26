@@ -870,6 +870,12 @@ pub enum TargetPredicateInput {
     /// last known (rules 702.33d and 400.7d). Only a count of targets reads
     /// it.
     SourceTimesKicked,
+    /// "Twice X": the announced X times a printed factor, plus a printed
+    /// number (rules 107.3a and 601.2c). Only a count of targets reads it.
+    ScaledX {
+        times: u8,
+        plus: u8,
+    },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

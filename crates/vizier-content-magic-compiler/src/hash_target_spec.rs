@@ -25,6 +25,11 @@ fn hash_inputs(hash: &mut CanonicalHasher, inputs: &[crate::TargetSpecPredicateI
             crate::TargetSpecPredicateInput::EventPlayer => hash.tag(6),
             crate::TargetSpecPredicateInput::EventAmount => hash.tag(7),
             crate::TargetSpecPredicateInput::SourceTimesKicked => hash.tag(12),
+            crate::TargetSpecPredicateInput::ScaledX { times, plus } => {
+                hash.tag(14);
+                hash.tag(*times);
+                hash.tag(*plus);
+            }
             crate::TargetSpecPredicateInput::SourceSuccessor => hash.tag(8),
             crate::TargetSpecPredicateInput::EventSuccessor => hash.tag(13),
             crate::TargetSpecPredicateInput::DefendingPlayer => hash.tag(9),

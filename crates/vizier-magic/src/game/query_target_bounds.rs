@@ -86,6 +86,7 @@ pub(super) fn read(
             | TargetPredicateInput::ActivePlayer
             | TargetPredicateInput::EventPlayer
             | TargetPredicateInput::SourceTimesKicked
+            | TargetPredicateInput::ScaledX { .. }
             | TargetPredicateInput::Subtype(_) => None,
         })
         .collect::<Vec<_>>();
@@ -179,6 +180,7 @@ fn computed(input: &TargetPredicateInput) -> bool {
         | TargetPredicateInput::ActivePlayer
         | TargetPredicateInput::EventPlayer
         | TargetPredicateInput::SourceTimesKicked
+        | TargetPredicateInput::ScaledX { .. }
         | TargetPredicateInput::Subtype(_) => false,
     }
 }

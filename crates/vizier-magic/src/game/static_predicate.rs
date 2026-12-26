@@ -89,6 +89,7 @@ pub(crate) fn selector_predicate_holds(
                 | TargetPredicateInput::ActivePlayer
                 | TargetPredicateInput::EventObject(_)
                 | TargetPredicateInput::SourceTimesKicked
+                | TargetPredicateInput::ScaledX { .. }
                 | TargetPredicateInput::EventAmount => {
                     return Err(CharacteristicError::ConditionProgram);
                 }

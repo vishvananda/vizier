@@ -151,6 +151,7 @@ pub(crate) fn values(
                 | TargetPredicateInput::ActivePlayer
                 | TargetPredicateInput::EventObject(_)
                 | TargetPredicateInput::SourceTimesKicked
+                | TargetPredicateInput::ScaledX { .. }
                 | TargetPredicateInput::EventAmount => None,
             })
             .collect::<Option<Vec<_>>>()?;
