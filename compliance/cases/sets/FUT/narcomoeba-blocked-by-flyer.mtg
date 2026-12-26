@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FUT.narcomoeba-blocked-by-flyer";
+case = "A creature with flying can block Narcomoeba";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Narcomoeba"];
+covers = ["702.9b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dc65bb62-4ba2-4ec1-b3b9-9c51e64cbfc8" as $narco { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$narco] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$guard -> $narco];
+}
