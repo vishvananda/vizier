@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.events55.cards_of_other_players_are_not_revealed";
+case = "Only the card that the controller of Rowen draws is revealed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events55", "persistence:events55-cards-of-other-players-are-not-revealed"];
+covers = ["607.2", "121.2"];
+
+state {
+  player C { life = 20; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al3 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al4 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al5 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl3 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl4 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl5 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $cl1 { owner = C; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $cl2 { owner = C; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $cl3 { owner = C; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $cl4 { owner = C; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $cl5 { owner = C; } }
+  mana A = { red: 3, white: 3, green: 3, colorless: 6 };
+  mana B = {};
+  card oracle "eb44f5eb-1c6a-49f0-9751-23d167bf8288" as $rowen { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fc8032e9-c83a-4cf9-92e1-b1d2d9642695" as $bell { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $bell ability 1 hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

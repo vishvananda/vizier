@@ -400,6 +400,13 @@ pub(super) fn detach(trigger: Option<&mut NodeTrigger>) -> Option<Held> {
     held.iter().any(Option::is_some).then_some(held)
 }
 
+/// The observer of a revealed first draw reads no condition as the card is
+/// drawn, so a trigger with one would never be answered.
+fn reveal_reads_a_condition(spec: &TriggerSpec, event_condition: bool) -> bool {
+    spec.event == TriggerEventKind::PlayerAction(crate::PlayerAction::RevealFirstDraw)
+        && (event_condition || spec.observation_condition.is_some())
+}
+
 /// Put the event conditions back on the bound trigger.
 pub(super) fn restore(
     lowering: &mut Lowering,
@@ -407,6 +414,16 @@ pub(super) fn restore(
     trigger: &mut NodeTrigger,
     held: Option<Held>,
 ) -> Lowered<()> {
+    if std::iter::once(&trigger.spec)
+        .chain(&trigger.alternatives)
+        .any(|spec| reveal_reads_a_condition(spec, held.is_some()))
+    {
+        return Err(lowering.refuse(
+            "Ability",
+            ability,
+            NodeCapability::Engine("condition read as a first draw is revealed"),
+        ));
+    }
     let Some(held) = held else {
         return Ok(());
     };
@@ -451,4 +468,23 @@ pub(super) fn restore(
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_revealed_first_draw_takes_no_condition_of_its_event() {
+        let mut spec = trigger::spec(
+            TriggerEventKind::PlayerAction(crate::PlayerAction::RevealFirstDraw),
+            TriggerSubject::Any,
+        );
+        assert!(!reveal_reads_a_condition(&spec, false));
+        assert!(reveal_reads_a_condition(&spec, true));
+        spec.observation_condition = Some(TriggerObservationCondition::OnlyOnceEachTurn);
+        assert!(reveal_reads_a_condition(&spec, false));
+        spec.event = TriggerEventKind::DrawCard;
+        assert!(!reveal_reads_a_condition(&spec, true));
+    }
 }
