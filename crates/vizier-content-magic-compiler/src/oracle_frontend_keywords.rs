@@ -233,9 +233,7 @@ fn validate_keyword(
         ),
         "Plot" => (
             crate::compiler_keywords::has_intrinsic_origin(origins, keyword, None)
-                || abilities
-                    .iter()
-                    .any(crate::compiler_plot::plots_library_card),
+                || abilities.iter().any(crate::compiler_plot::plots_a_card),
             "Plot has no admitted AST casting action or plotted-card effect",
         ),
         "Sunburst" => (
