@@ -2539,9 +2539,15 @@ fn fight(
     // Recheck it in its own slot even when the first is targeted.
     if let ir::ObjectRef::Target { slot, index: 0 } = second
         && let Some(group) = scope.bindings.group(slot.0)
-        && group.permanent
         && group.maximum == 1
     {
+        if !group.permanent {
+            return Err(lowering.refuse(
+                "ObjectRef",
+                second,
+                NodeCapability::Engine("a fight with a target that is no permanent"),
+            ));
+        }
         let first = fighter(lowering, scope, "first", first)?;
         let item = scope.emitter.register(ValueType::Target);
         scope.emitter.open_block();
