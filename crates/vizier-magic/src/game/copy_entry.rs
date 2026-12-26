@@ -190,7 +190,9 @@ pub(super) fn applied_rule(
         let Some(rule) = engine.pack.copy_entry(ability) else {
             continue;
         };
-        if replacement_values(engine, &rule, original, source).as_ref() != Some(&copy.copiable) {
+        if !replacement_values(engine, &rule, original, source).is_some_and(|values| {
+            super::entry_characteristics::holds_values(engine, &values, &copy.copiable)
+        }) {
             continue;
         }
         if let Some(program) = rule.condition

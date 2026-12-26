@@ -41,7 +41,7 @@ pub(in crate::game::analysis) fn pending_entry_values(
         | InFlightSubject::TriggerPlacement(_)
         | InFlightSubject::OpeningHand => return Ok(None),
     };
-    let host_copy = host_copy(engine, cursor, progress);
+    let spell_copy = spell_copy(engine, cursor, progress);
     if engine.boundary_work.is_some()
         || (cursor.meta.origin != CommandOrigin::Player && !effect_entry)
         || (cursor.evaluation.is_some()
@@ -54,7 +54,7 @@ pub(in crate::game::analysis) fn pending_entry_values(
         || !cursor.object_group_selections.is_empty()
         || !cursor.discard_placement_selections.is_empty()
         || !cursor.rule_replacement_selections.is_empty()
-        || (progress.copy.is_some() && host_copy.is_none())
+        || (progress.copy.is_some() && spell_copy.is_none())
         || (!progress.designations.is_empty() && !effect_entry)
         || (!progress.chosen.is_empty()
             && engine.decision_authority(cursor.decision_player) != Some(context.view.viewer))
@@ -99,7 +99,7 @@ pub(in crate::game::analysis) fn pending_entry_values(
         land_play,
         land_face: land_play.then_some(cursor.cast_face).flatten(),
         land_copy: copied
-            .or(host_copy)
+            .or(spell_copy)
             .map(|source| context.bound_object(source))
             .transpose()?,
         spell: context.bound_object(object)?,
@@ -109,10 +109,10 @@ pub(in crate::game::analysis) fn pending_entry_values(
     }))
 }
 
-/// The object that the Aura copy of a resolving spell copies, while the
-/// entry asks what that copy enchants. Its controller chose the object, so the
-/// root derives the copy from it again.
-fn host_copy(
+/// The object that the copy of a resolving spell copies, while the entry asks
+/// a question of that copy. Its controller chose the object, so the root
+/// derives the copy from it again.
+fn spell_copy(
     engine: &MagicEngine,
     cursor: &InFlightAction,
     progress: &EntryValueProgress,
@@ -127,9 +127,9 @@ fn host_copy(
     if source == object || !progress.copy_sources.is_empty() {
         return None;
     }
-    crate::game::copy_entry::player_hosts(engine, object, cursor.decision_player, copy)
-        .ok()?
-        .map(|_| source)
+    let derived =
+        crate::game::copy_entry::prepared_copy(engine, object, cursor.decision_player, &[source])?;
+    (derived == *copy).then_some(source)
 }
 
 fn encode_choice(
