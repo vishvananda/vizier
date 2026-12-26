@@ -270,7 +270,8 @@ fn clause(
             | EntryValueKind::ColorExceptBlue
             | EntryValueKind::ColorExceptBlack
             | EntryValueKind::ColorExceptRed
-            | EntryValueKind::ColorExceptGreen => return Err(INVALID),
+            | EntryValueKind::ColorExceptGreen
+            | EntryValueKind::ControllingOpponent => return Err(INVALID),
         },
         ObjectPredicate::Keyword(tag) => {
             let keyword = crate::GrantedKeyword::from_runtime_tag(*tag).ok_or(INVALID)?;

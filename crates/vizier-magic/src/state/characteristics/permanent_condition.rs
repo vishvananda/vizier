@@ -677,6 +677,8 @@ pub(crate) fn entry_choice<'a>(
             crate::state::CHOSEN_PLAYER_DESIGNATION
         }
         EntryValueKind::AnchorWords { .. } => crate::state::CHOSEN_ANCHOR_WORD_DESIGNATION,
+        // The choice gives control and records no value.
+        EntryValueKind::ControllingOpponent => return None,
     };
     chosen_value_from_object(state, object, designation, 0)
 }

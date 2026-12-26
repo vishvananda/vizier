@@ -297,7 +297,7 @@ fn value_answer(
                 decision_revision,
                 groups,
             },
-            EntryValueKind::Opponent,
+            EntryValueKind::Opponent | EntryValueKind::ControllingOpponent,
         ) => super::player_choice::selected_player(groups)
             .filter(|player| opponents(engine, in_flight.decision_player).contains(player))
             .map(|player| (*decision_id, *decision_revision, TypedValue::Player(player))),
@@ -554,6 +554,22 @@ fn answered_host(choices: &[EntryValueChoice], chosen: &[Option<TypedValue>]) ->
     }
 }
 
+/// The player that the answers give control of the entering permanent.
+pub(super) fn answered_controller(
+    choices: &[EntryValueChoice],
+    chosen: &[Option<TypedValue>],
+) -> Option<PlayerId> {
+    let (_, answer) = choices
+        .iter()
+        .zip(chosen)
+        .find(|(choice, _)| choice.kind() == Some(EntryValueKind::ControllingOpponent))?;
+    if let Some(TypedValue::Player(player)) = answer {
+        Some(*player)
+    } else {
+        None
+    }
+}
+
 /// No object declines the copy.
 fn copy_group(candidates: &[ObjectId]) -> PendingTargetGroup {
     PendingTargetGroup {
@@ -734,6 +750,9 @@ pub(super) fn advance(
         if let Err(error) = take_profile(engine, choices, &chosen, progress.copy.as_mut()) {
             return faulted(error);
         }
+        // The permanent enters under the control of the chosen player (rule
+        // 614.12a).
+        let controller = answered_controller(choices, &chosen).unwrap_or(in_flight.decision_player);
         let designations = match stored_values(
             engine,
             choices,
@@ -792,7 +811,7 @@ pub(super) fn advance(
             return engine.commit_permanent_entry_hosted(
                 meta,
                 object,
-                in_flight.decision_player,
+                controller,
                 designations,
                 progress.copy.take(),
                 host,
@@ -801,7 +820,7 @@ pub(super) fn advance(
         return engine.commit_permanent_entry(
             meta,
             object,
-            in_flight.decision_player,
+            controller,
             designations,
             progress.copy.take(),
         );
@@ -879,17 +898,19 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
     }
     let kind = choice.kind()?;
     Some(match kind {
-        EntryValueKind::Opponent => MagicOutcome::Suspended(PendingTargetDecision {
-            id: in_flight.decision,
-            player: in_flight.decision_player,
-            authority,
-            spell: in_flight.subject.object(),
-            expected_revision: in_flight.decision_revision,
-            groups: vec![super::player_choice::pending_group(&opponents(
-                engine,
-                in_flight.decision_player,
-            ))],
-        }),
+        EntryValueKind::Opponent | EntryValueKind::ControllingOpponent => {
+            MagicOutcome::Suspended(PendingTargetDecision {
+                id: in_flight.decision,
+                player: in_flight.decision_player,
+                authority,
+                spell: in_flight.subject.object(),
+                expected_revision: in_flight.decision_revision,
+                groups: vec![super::player_choice::pending_group(&opponents(
+                    engine,
+                    in_flight.decision_player,
+                ))],
+            })
+        }
         EntryValueKind::Color
         | EntryValueKind::ColorExceptWhite
         | EntryValueKind::ColorExceptBlue
@@ -1003,7 +1024,8 @@ impl MagicEngine {
             | EntryValueKind::CreatureType
             | EntryValueKind::Listed(ListedTypes::Tribes)
             | EntryValueKind::AnchorWords { .. }
-            | EntryValueKind::CardName(_) => None,
+            | EntryValueKind::CardName(_)
+            | EntryValueKind::ControllingOpponent => None,
         }
     }
 }
@@ -1084,13 +1106,19 @@ pub(super) fn stored_values(
             continue;
         }
         let domain = choice.kind().ok_or(EngineFault::ProgramEvaluation)?;
+        // The commit reads the new controller from the answer itself.
+        if domain == EntryValueKind::ControllingOpponent {
+            continue;
+        }
         let rule = if domain == EntryValueKind::BasicLandType {
             RuleTag(47)
         } else {
             RuleTag(48)
         };
         let (kind, slot) = match domain {
-            EntryValueKind::Opponent | EntryValueKind::Player => {
+            EntryValueKind::Opponent
+            | EntryValueKind::Player
+            | EntryValueKind::ControllingOpponent => {
                 (CHOSEN_PLAYER_DESIGNATION, &mut opponent_slot)
             }
             EntryValueKind::AnchorWords { .. } => {

@@ -734,8 +734,13 @@ impl MagicEngine {
                 Some(candidates.clone())
             }
             super::in_flight::InFlightStage::EntryValues(_)
-                if super::entry_values::current_kind(self, in_flight)
-                    == Some(vizier_content_magic::EntryValueKind::Opponent) =>
+                if matches!(
+                    super::entry_values::current_kind(self, in_flight),
+                    Some(
+                        vizier_content_magic::EntryValueKind::Opponent
+                            | vizier_content_magic::EntryValueKind::ControllingOpponent
+                    )
+                ) =>
             {
                 Some(super::entry_values::opponents(
                     self,

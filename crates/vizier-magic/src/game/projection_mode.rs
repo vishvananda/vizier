@@ -404,6 +404,7 @@ fn entry_value_prompt(engine: &MagicEngine, in_flight: &InFlightAction) -> Optio
                     | vizier_content_magic::EntryValueKind::AnchorWords { .. }
                     | vizier_content_magic::EntryValueKind::Listed(_)
                     | vizier_content_magic::EntryValueKind::Player
+                    | vizier_content_magic::EntryValueKind::ControllingOpponent
                     | vizier_content_magic::EntryValueKind::CardName(_) => "Choose a type",
                 },
                 false,
@@ -454,6 +455,7 @@ fn entry_value_prompt(engine: &MagicEngine, in_flight: &InFlightAction) -> Optio
         vizier_content_magic::EntryValueKind::BasicLandType
         | vizier_content_magic::EntryValueKind::Player
         | vizier_content_magic::EntryValueKind::Opponent
+        | vizier_content_magic::EntryValueKind::ControllingOpponent
         | vizier_content_magic::EntryValueKind::CardName(_) => return None,
     })
 }

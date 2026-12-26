@@ -62,3 +62,20 @@ fn hand_cards_enter_face_down_as_five_five_artifact_creatures() {
                  They're 4/4 artifact creatures.";
     assert!(compiles("Sorcery", other).is_err());
 }
+
+#[test]
+fn an_opponent_of_your_choice_is_asked_as_the_permanent_enters() {
+    let text = "This enchantment enters under the control of an opponent of your choice.";
+    let card = compiles("Enchantment", text).unwrap();
+    assert!(card.abilities.iter().any(|ability| {
+        ability
+            .program
+            .operations
+            .contains(&vizier_rules::Operation::ConstEntryValueDomain {
+                out: vizier_rules::Register::new(0, vizier_rules::ValueType::EntryValueDomain),
+                value: crate::EntryValueKind::ControllingOpponent,
+            })
+    }));
+    let text = "This creature enters under the control of a player of your choice.";
+    assert!(compiles("Creature — Human", text).is_err());
+}
