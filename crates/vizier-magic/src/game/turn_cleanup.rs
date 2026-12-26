@@ -54,20 +54,22 @@ fn plan(
         }) || super::triggers::has_printed_watcher(&engine.rules_query())?);
     // A trigger can wait here only after an effect ended the turn (724.1f).
     let waiting = !engine.active_flow().pending_triggers.is_empty();
-    if scheduled.observed.is_empty() && !watches_control && !waiting {
+    let requests = super::hand_size::cleanup_zone_changes(engine, cleanup)?;
+    // A discard of the hand size can trigger too (rules 514.1 and 514.3a).
+    let unscheduled = scheduled.observed.is_empty();
+    if unscheduled && !watches_control && !waiting && requests.is_empty() {
         return Ok(None);
     }
     engine.cleanup_turn_facts(&transition, &mut events);
-    if !scheduled.observed.is_empty() {
+    if !unscheduled {
         engine.append_scheduled_boundary(&transition, &mut events)?;
     }
-    let requests = super::hand_size::cleanup_zone_changes(engine, cleanup)?;
     let plan = BoundaryPlan {
         before: events,
         zone_change_batches: vec![requests],
         ..BoundaryPlan::default()
     };
-    if watches_control
+    if unscheduled
         && !waiting
         && !engine.rule_boundary_would_trigger(CLEANUP_PRIORITY_RULE, plan.clone())?
     {
