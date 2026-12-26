@@ -43,3 +43,24 @@ fn each_recipient_gets_its_own_number_of_counters() {
     let text = "When this creature enters, for each creature you control with power greater than that creature's base power, put a number of +1/+1 counters on that creature equal to the difference.";
     compile("Creature — Bear", text).unwrap_or_else(|error| panic!("{text}: {error}"));
 }
+
+/// The cards of a search that stay out of the shuffle stay where they are
+/// (CR 701.24c). A search of a second zone is still refused.
+#[test]
+fn a_shuffle_leaves_found_cards_out() {
+    for (type_line, text) in [
+        (
+            "Creature — Bear",
+            "{1}{B}: Target player searches their library for a card, then shuffles and puts that card on top.",
+        ),
+        (
+            "Sorcery",
+            "Search your library for up to four creature cards with different powers and reveal them. An opponent chooses two of those cards. Shuffle the chosen cards into your library and put the rest into your hand.",
+        ),
+    ] {
+        compile(type_line, text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+    let text = "Search your library and graveyard for up to four creature cards with different names that each have mana value 3 or less and reveal them. An opponent chooses two of those cards. Shuffle the chosen cards into your library and put the rest onto the battlefield.";
+    let found = compile("Sorcery", text).expect_err(text);
+    assert!(found.contains("leaves named cards out"), "{found}");
+}

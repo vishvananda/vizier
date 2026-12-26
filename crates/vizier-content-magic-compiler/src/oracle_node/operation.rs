@@ -2284,6 +2284,9 @@ fn shuffle(
     {
         return Ok(());
     }
+    if let Some(result) = super::shuffle_left_out::lower(lowering, scope, players, excluding) {
+        return result;
+    }
     if scope.search_single.is_some() {
         return super::search::shuffle_single(lowering, scope, operation, players, excluding);
     }

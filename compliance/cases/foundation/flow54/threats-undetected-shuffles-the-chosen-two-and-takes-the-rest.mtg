@@ -1,0 +1,30 @@
+compliance = 5;
+id = "flow54.threats-undetected-shuffles-the-chosen-two-and-takes-the-rest";
+case = "The opponent chooses two of the four cards; those stay in the library and the others go to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Threats Undetected", "boundary:recipient-root-order"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 6, blue: 6, black: 6, green: 6, colorless: 6 };
+  card oracle "24108160-e72b-4451-b1b1-b2b3ac3ede85" as $threats { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; }
+    card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; }
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; }
+    card oracle "70dbe8a9-505d-41c2-9b5b-a991d13ab459" as $alara { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib { owner = B; }
+  }
+}
+
+actions {
+  A cast $threats;
+  A choose for $threats choice 0 = [$bears, $wolf, $thopter, $alara];
+  A choose for $threats choice 0 = B;
+  B choose for $threats choice 0 = [$bears, $wolf];
+}
