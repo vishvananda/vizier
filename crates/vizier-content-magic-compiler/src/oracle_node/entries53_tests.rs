@@ -494,3 +494,12 @@ fn an_added_scry_card_is_read() {
     let text = "If you would scry a number of cards, scry that many cards plus one instead.";
     compiles("Creature — Merfolk Cleric", text).unwrap();
 }
+
+/// The two halves of one rule about creatures that reach a graveyard.
+#[test]
+fn a_dying_creature_or_a_card_from_elsewhere_is_exiled() {
+    let text = "If a nontoken creature an opponent owns would die or a creature card not on \
+                the battlefield would be put into an opponent's graveyard, exile that card \
+                instead.";
+    compiles("Legendary Creature — Orc Soldier", text).unwrap();
+}

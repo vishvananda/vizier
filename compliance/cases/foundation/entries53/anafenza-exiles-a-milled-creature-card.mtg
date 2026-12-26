@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.entries53.anafenza_exiles_a_milled_creature_card";
+case = "A creature card that an opponent mills goes to exile and another card does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["614.1a", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "ebfafabc-5255-4024-be59-7403bdb16ee4" as $anafenza { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "446a9d7e-9c1a-4e83-8342-2ed5acae2eed" as $scour { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bolt; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $scour targeting B;
+  A pass priority;
+  B pass priority;
+}
