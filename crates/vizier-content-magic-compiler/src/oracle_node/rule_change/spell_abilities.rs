@@ -56,6 +56,7 @@ fn changes(abilities: &ir::Operand) -> Option<Vec<SpellChange>> {
             "Improvise" => SpellChange::GrantAbility(SpellAbility::Improvise),
             "Cascade" => SpellChange::GrantAbility(SpellAbility::Cascade),
             "Storm" => SpellChange::GrantAbility(SpellAbility::Storm),
+            "Demonstrate" => SpellChange::GrantAbility(SpellAbility::Demonstrate),
             _ => return None,
         };
         if changes.contains(&change) && !change.grants_trigger() {
@@ -270,6 +271,8 @@ fn granted(lowering: &mut Lowering, changes: &[ir::Change]) -> Option<Lowered<Ve
             SpellAbility::Cascade
         } else if matches!(mechanic, ir::Mechanic::Storm) {
             SpellAbility::Storm
+        } else if matches!(mechanic, ir::Mechanic::Demonstrate) {
+            SpellAbility::Demonstrate
         } else if matches!(mechanic, ir::Mechanic::Replicate) {
             SpellAbility::Replicate
         } else if matches!(mechanic, ir::Mechanic::Emerge) {

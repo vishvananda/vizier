@@ -704,7 +704,8 @@ fn hash_spell_ability(hash: &mut CanonicalHasher, ability: &crate::SpellAbility)
         | crate::SpellAbility::Storm
         | crate::SpellAbility::Delve
         | crate::SpellAbility::Replicate
-        | crate::SpellAbility::Emerge => {}
+        | crate::SpellAbility::Emerge
+        | crate::SpellAbility::Demonstrate => {}
     }
 }
 

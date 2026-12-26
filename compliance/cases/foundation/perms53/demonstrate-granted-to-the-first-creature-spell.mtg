@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.perms53.demonstrate_granted_to_the_first_creature_spell";
+case = "The first nonlegendary creature spell of the turn has demonstrate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["702.144a", "601.2i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7c39639e-c611-46ee-beda-aef466170ba2" as $elda { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Al1 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Al2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Bl1 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Bl2 { owner = B; }
+  }
+}
+
+actions {
+  A cast $bear hold;
+  A pass priority;
+  B pass priority;
+  A choose for $bear choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

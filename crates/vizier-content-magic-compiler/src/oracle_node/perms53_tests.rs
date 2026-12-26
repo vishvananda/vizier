@@ -275,3 +275,8 @@ fn an_offer_reads_what_its_terms_say_the_spell_must_be() {
         NodeCapability::Engine("condition on a spell cast during a resolution"),
     );
 }
+
+#[test]
+fn a_static_rule_gives_spells_demonstrate() {
+    lowers("Creature", "Creature spells you cast have demonstrate.");
+}

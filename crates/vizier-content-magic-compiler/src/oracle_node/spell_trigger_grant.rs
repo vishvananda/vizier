@@ -1,5 +1,6 @@
-//! A static rule that gives spells a cascade or a storm links the triggered
-//! ability of that keyword to itself (rules 611.3, 702.40b and 702.85c). The
+//! A static rule that gives spells a cascade, a storm, a replicate or a
+//! demonstrate links the triggered ability of that keyword to itself (rules
+//! 611.3, 702.40b, 702.85c and 702.144a). The
 //! engine collects one instance for each grant as a spell is cast.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
@@ -26,6 +27,7 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
                 SpellChange::GrantAbility(SpellAbility::Cascade) => ir::Mechanic::Cascade,
                 SpellChange::GrantAbility(SpellAbility::Storm) => ir::Mechanic::Storm,
                 SpellChange::GrantAbility(SpellAbility::Replicate) => ir::Mechanic::Replicate,
+                SpellChange::GrantAbility(SpellAbility::Demonstrate) => ir::Mechanic::Demonstrate,
                 SpellChange::GrantAbility(
                     SpellAbility::Convoke
                     | SpellAbility::Improvise

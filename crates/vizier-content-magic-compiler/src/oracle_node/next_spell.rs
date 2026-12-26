@@ -503,6 +503,8 @@ fn granted_ability(
         SpellAbility::Cascade
     } else if matches!(mechanic, ir::Mechanic::Storm) {
         SpellAbility::Storm
+    } else if matches!(mechanic, ir::Mechanic::Demonstrate) {
+        SpellAbility::Demonstrate
     } else {
         return Err(refused(lowering));
     };
