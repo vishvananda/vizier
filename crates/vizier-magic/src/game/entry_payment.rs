@@ -99,6 +99,9 @@ pub(super) struct Settlement {
 /// commits.
 const ENTRY_SACRIFICE_RULE: RuleTag = RuleTag(614_122);
 
+/// Marks that the controller applies the tapped effect last.
+const ENTRY_TAPPED_LAST_RULE: RuleTag = RuleTag(616_101);
+
 /// Each chosen place among the candidates is one digit of this base.
 const SACRIFICE_BASE: i64 = 4096;
 
@@ -226,7 +229,7 @@ pub(super) fn options(
         EntryPayment::Reveal(subtypes) => {
             u32::try_from(revealable(engine, player, entrant, subtypes).len()).unwrap_or(u32::MAX)
         }
-        EntryPayment::Free => 1,
+        EntryPayment::TappedLast | EntryPayment::Free => 1,
         EntryPayment::Objects(objects) => {
             let by = (player, entrant, &reserved.moved);
             u32::try_from(object_payment::candidates(engine, by, &objects).len())
@@ -253,7 +256,9 @@ pub(super) fn skips(
 ) -> bool {
     match choice.clone() {
         EntryValueChoice::Payment(
-            payment @ (EntryPayment::Life(_) | EntryPayment::Sacrifice { .. }),
+            payment @ (EntryPayment::Life(_)
+            | EntryPayment::Sacrifice { .. }
+            | EntryPayment::TappedLast),
         ) => options(engine, player, entrant, payment, reserved) == 0,
         EntryValueChoice::Payment(EntryPayment::Objects(objects)) => {
             object_payment::skips(engine, (player, entrant, &reserved.moved), &objects)
@@ -341,6 +346,7 @@ pub(super) fn admits(
                 || match payment {
                     EntryPayment::Life(_)
                     | EntryPayment::Free
+                    | EntryPayment::TappedLast
                     | EntryPayment::Objects(_)
                     | EntryPayment::Sacrifice { .. } => false,
                     EntryPayment::Reveal(_) => hand_is_hidden(engine, player),
@@ -426,6 +432,7 @@ pub(super) fn labels(
     let ways: Vec<(u32, String)> = match payment {
         EntryPayment::Life(amount) => vec![(1, format!("Pay {amount} life"))],
         EntryPayment::Free => vec![(1, "Accept".to_owned())],
+        EntryPayment::TappedLast => vec![(1, "Enter tapped".to_owned())],
         EntryPayment::Objects(objects) => {
             let by = (player, entrant, &reserved.moved);
             return object_payment::labels(engine, by, &objects);
@@ -493,6 +500,15 @@ pub(super) fn accepted(
             created_at: engine.state.next_timestamp,
             duration: Duration::Permanent,
         },
+        EntryPayment::TappedLast => DesignationState {
+            id: DesignationOccurrenceId(engine.state.next_transaction.0),
+            kind: CHOSEN_INTEGER_DESIGNATION,
+            slot,
+            value,
+            source: RulesSource::Rule(ENTRY_TAPPED_LAST_RULE),
+            created_at: engine.state.next_timestamp,
+            duration: Duration::Permanent,
+        },
         EntryPayment::Reveal(_) => DesignationState {
             id: DesignationOccurrenceId(engine.state.next_transaction.0),
             kind: CHOSEN_INTEGER_DESIGNATION,
@@ -512,6 +528,7 @@ fn records(designation: &DesignationState, payment: &EntryPayment) -> bool {
                 && designation.source == RulesSource::Rule(ENTRY_OBJECTS_RULE)
         }
         EntryPayment::Life(_) => super::entry_life_payment::paid(designation).is_some(),
+        EntryPayment::TappedLast => designation.source == RulesSource::Rule(ENTRY_TAPPED_LAST_RULE),
         EntryPayment::Reveal(_) => {
             designation.kind == CHOSEN_INTEGER_DESIGNATION
                 && designation.source == RulesSource::Rule(ENTRY_REVEAL_RULE)
@@ -536,6 +553,14 @@ pub(super) fn settle(
     moved: &BTreeSet<ObjectId>,
 ) -> Result<Settlement, EngineFault> {
     let mut settlement = Settlement::default();
+    // No ability asks this question: the entry rules do.
+    if let Some(index) = designations
+        .iter()
+        .position(|record| records(record, &EntryPayment::TappedLast))
+    {
+        designations.remove(index);
+        settlement.tapped = true;
+    }
     // Offers share one slot numbering across the programs, as their records do.
     let mut slot = 0_u16;
     for program in engine.pack.entry_programs(abilities) {
@@ -559,7 +584,10 @@ pub(super) fn settle(
                 settlement.to_graveyard |= match payment {
                     EntryPayment::Sacrifice { .. } => true,
                     EntryPayment::Objects(objects) => objects.otherwise_graveyard,
-                    EntryPayment::Life(_) | EntryPayment::Free | EntryPayment::Reveal(_) => false,
+                    EntryPayment::Life(_)
+                    | EntryPayment::Free
+                    | EntryPayment::TappedLast
+                    | EntryPayment::Reveal(_) => false,
                 };
             }
             slot = slot
@@ -613,6 +641,7 @@ fn take(
             settlement.to_graveyard |= picked.len() < usize::from(count);
             settlement.sacrifices.extend(picked);
         }
+        EntryPayment::TappedLast => settlement.tapped = true,
         EntryPayment::Life(_) => {
             settlement.life = settlement.life.saturating_add(value.get());
         }

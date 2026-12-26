@@ -194,6 +194,33 @@ impl RulesQuery<'_> {
         controller: PlayerId,
         entrant: Entrant<'_>,
     ) -> Result<EntryTap, EngineFault> {
+        self.entry_tap_of_rules(controller, entrant, true)
+    }
+
+    /// Whether a rule says untapped about a permanent that something else says
+    /// tapped about: a rule, or its own abilities as `own_tapped` reads them.
+    /// Its controller then chooses which applies last (rule 616.1e).
+    pub(super) fn entry_tap_order_open(
+        &self,
+        controller: PlayerId,
+        entrant: Entrant<'_>,
+        own_tapped: impl FnOnce() -> Result<bool, EngineFault>,
+    ) -> Result<bool, EngineFault> {
+        Ok(
+            self.entry_tap_by_rule(controller, entrant)? == EntryTap::Untapped
+                && (own_tapped()?
+                    || self.entry_tap_of_rules(controller, entrant, false)? == EntryTap::Tapped),
+        )
+    }
+
+    /// The rules that say tapped, and with `with_untapped` those that say
+    /// untapped, which then answer first.
+    fn entry_tap_of_rules(
+        &self,
+        controller: PlayerId,
+        entrant: Entrant<'_>,
+        with_untapped: bool,
+    ) -> Result<EntryTap, EngineFault> {
         let restrictions = self.live_static_restrictions()?;
         let mut any_tapped = false;
         let mut asked = Vec::new();
@@ -205,6 +232,9 @@ impl RulesQuery<'_> {
             if let StaticRestriction::Prohibition { act, predicate, .. } = &live.restriction
                 && let Some((untapped, opponents_only, controller_only)) = entry_act(*act)
             {
+                if untapped && !with_untapped {
+                    continue;
+                }
                 if opponents_only
                     && !self.opponent_of_rule(live.fixed_player, live.source, controller)?
                 {
