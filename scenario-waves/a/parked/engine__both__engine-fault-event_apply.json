@@ -1,6 +1,6 @@
 {
  "key": "engine/both/engine-fault-event_apply",
- "cards": 6,
+ "cards": 5,
  "rows": [
   {
    "key": "engine/both/engine-fault-event_apply",
@@ -68,23 +68,6 @@
    "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; engine fault: event_apply",
    "check_sha": "0c7cd6af8513bd12",
    "mtg_sha": "51ab2ac82046183a",
-   "state": "open"
-  },
-  {
-   "key": "engine/both/engine-fault-event_apply",
-   "kind": "engine",
-   "card": "64ebdd6f-acde-4aab-a86b-2798bad5f70c",
-   "name": "Machine God's Effigy",
-   "case": "set.BRC.machine-god-s-effigy",
-   "task": "A634",
-   "kit": "K15",
-   "catalog_hash": "d10554ca350f4c078962d4428ec9829c1b02b79ea6835c4704d71b763a152bad",
-   "boundary": "both",
-   "rule": "707.2",
-   "note": "An Effigy that entered as a copy of Prodigal Sorcerer has the copied ping and must be able to use it at once as a noncreature artifact, dealing 1 damage; the engine stops with event_apply on the activation, and the player view fails export (IncompleteKnowledge) as soon as the copied creature has an ability of its own.",
-   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 3: Graph(IncompleteKnowledge); native stage: None; context: Some(\"recipient graph battlefield: IncompleteKnowledge\")",
-   "check_sha": "a384eb5b9c4883a5",
-   "mtg_sha": "c65c1c363e49aa09",
    "state": "open"
   },
   {

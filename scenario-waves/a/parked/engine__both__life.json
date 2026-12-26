@@ -1,6 +1,6 @@
 {
  "key": "engine/both/life",
- "cards": 4,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/both/life",
@@ -51,23 +51,6 @@
    "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=20); observed TypedValue(kind='integer', value=19); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=20); observed TypedValue(kind='integer', value=19); ",
    "check_sha": "6193fa65306f437f",
    "mtg_sha": "6688883d21be282c",
-   "state": "open"
-  },
-  {
-   "key": "engine/both/life",
-   "kind": "engine",
-   "card": "13da5255-2fc5-43a4-a44c-13a5d9ff77c3",
-   "name": "Temporal Extortion",
-   "case": "set.PLC.temporal-extortion-both",
-   "task": "A675",
-   "kit": "K15",
-   "catalog_hash": "e7f9ade1d18b6744b5e54aa4cf1ac10ee2c39219755204e76e4715562aa9ad50",
-   "boundary": "both",
-   "rule": "101.4",
-   "note": "Temporal Extortion ruling 2007-02-01 and APNAP order: after the active player pays half their life, the remaining players still get the option. The engine asks nobody after A pays (the trigger is done, spell countered), so the missing line 'B choose for $card choice 0 = true;' is refused with no pending object choice; B stays at 15 instead of 7. The line was taken out of the case.",
-   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=7); observed TypedValue(kind='integer', value=15); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=7); observed TypedValue(kind='integer', value=15); ",
-   "check_sha": "701510e6888425f8",
-   "mtg_sha": "9e94b22671a2a440",
    "state": "open"
   }
  ]
