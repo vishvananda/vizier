@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.moves53.parker_luck_one_target_gains_hexproof";
+case = "A target that is illegal on resolution reveals no card, and the other takes their own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["608.2b", "702.11c", "701.20b"];
+
+state {
+  turn { number = 3; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "03d1a4e9-3ebc-491f-8741-5d933b500abf" as $luck { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = B; controller = B; zone = battlefield; }
+  card oracle "489a60f1-83f8-465b-918f-7d63d4f76d14" as $calm { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b2; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A choose for $luck choice 0 = [A, B];
+  A pass priority;
+  B cast $calm;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+}
