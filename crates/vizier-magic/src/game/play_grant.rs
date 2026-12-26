@@ -229,8 +229,8 @@ pub(super) fn create<'a>(
     Ok(())
 }
 
-/// The card, if it is where the grant names it. A graveyard permission is
-/// for the player's own cards: the offers read no other graveyard.
+/// The card, if it is where the grant names it. A graveyard is the one of the
+/// card's owner, who need not be the permitted player.
 fn card_in_zone(
     engine: RulesQuery<'_>,
     reference: &ObjectReference,
@@ -245,7 +245,7 @@ fn card_in_zone(
     }
     let location = match requested.zone {
         PlayZone::Exile => engine.location(ZoneKind::Exile, None),
-        PlayZone::Graveyard => engine.location(ZoneKind::Graveyard, Some(requested.player)),
+        PlayZone::Graveyard => engine.location(ZoneKind::Graveyard, engine.owner(object)),
         PlayZone::LibraryTop => return None,
     };
     if row.location != location {
@@ -427,7 +427,8 @@ fn spend_staged_cast(
         return Vec::new();
     };
     let exiled = spell.cast_from == engine.location(ZoneKind::Exile, None);
-    let buried = spell.cast_from == engine.location(ZoneKind::Graveyard, Some(spell.controller));
+    let buried =
+        spell.cast_from == engine.location(ZoneKind::Graveyard, engine.owner(request.object));
     let uses = match spell.cast_via {
         crate::state::CastMethod::Normal => exiled || buried,
         // An offered cost takes the place of the mana cost of a cast that
@@ -461,6 +462,24 @@ pub(super) fn names(engine: &MagicEngine, player: PlayerId, object: ObjectId) ->
     grants(engine.rules_query(), player, object)
         .next()
         .is_some()
+}
+
+/// The cards of the graveyards of other players that a grant names for
+/// `player`. A game without a grant costs one pass over the effects.
+pub(super) fn in_other_graveyards(
+    engine: &MagicEngine,
+    player: PlayerId,
+) -> impl Iterator<Item = ObjectId> + '_ {
+    let granting = engine.rules_query().effects().any(|(_, effect)| {
+        matches!(&effect.kind, EffectKind::Query(rule) if rule.query == PLAY_GRANTED_CARD)
+    });
+    engine
+        .players()
+        .into_iter()
+        .filter(move |&other| granting && other != player)
+        .flat_map(move |other| engine.objects_in(engine.location(ZoneKind::Graveyard, Some(other))))
+        .copied()
+        .filter(move |&object| names(engine, player, object))
 }
 
 /// Whether a grant lets `player` cast the announced face of this card.

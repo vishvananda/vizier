@@ -121,7 +121,8 @@ fn allows_by(
         return false;
     }
     let exiled = card.location == query.location(ZoneKind::Exile, None);
-    if !exiled && card.location != query.location(ZoneKind::Graveyard, Some(player)) {
+    // A grant can name a card of the graveyard of any player.
+    if !exiled && card.location != query.location(ZoneKind::Graveyard, query.owner(object)) {
         return false;
     }
     let casting = matches!(used, Use::Cast(_));
