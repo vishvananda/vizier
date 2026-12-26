@@ -2355,6 +2355,7 @@ pub fn lower_single_recipient(
             .bindings
             .target(slot.0, *index)
             .map(|target| target.register)
+            .or_else(|| super::fixed_group::member(scope, slot.0, *index))
             .ok_or_else(|| {
                 let gap = NodeCapability::Engine("a target that this frame does not hold");
                 lowering.refuse("Recipients", recipients, gap)

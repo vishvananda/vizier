@@ -911,3 +911,12 @@ fn a_division_takes_x_targets() {
          planeswalkers.",
     );
 }
+
+#[test]
+fn a_body_reads_each_member_of_a_printed_number_of_targets() {
+    accepts(
+        "Sorcery",
+        "Node Probe deals 1 damage to any target, 2 damage to another target, and 3 damage to a \
+         third target.",
+    );
+}
