@@ -1,0 +1,34 @@
+compliance = 5;
+id = "foundation.perms53.convoke_next_spell_draws_once";
+case = "Only the next spell has convoke and lets Kasla draw";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["702.51a", "611.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b2d4ce3c-00b1-4a72-b652-4c129475080f" as $kasla { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3d175a59-c1b4-43b8-8a1f-f7cbcefe130e" as $wand { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Al1 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Al2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Bl1 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $Bl2 { owner = B; }
+  }
+}
+
+actions {
+  A activate $wand ability printed 3;
+  A cast $orn;
+  A choose for $kasla choice 0 = ordered [$Al2];
+  A pass priority;
+  B pass priority;
+  A cast $second;
+}

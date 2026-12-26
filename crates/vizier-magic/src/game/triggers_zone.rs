@@ -224,6 +224,14 @@ pub(super) fn collect_in_flow(
         return Ok(());
     }
     let observations = observations()?;
+    // A batch casts at most one spell.
+    let query = observations
+        .iter()
+        .find_map(|observed| match observed.reference {
+            ObjectReference::Live(spell) if observation::is_spell_cast(observed) => Some(spell),
+            ObjectReference::Live(_) | ObjectReference::LastKnown(_) => None,
+        })
+        .map_or(query, |spell| query.of_casting(spell));
     let rules = Rules::zone_change(query, departure_limits.trigger_rules.as_ref())?;
     grouped::collect(
         query,

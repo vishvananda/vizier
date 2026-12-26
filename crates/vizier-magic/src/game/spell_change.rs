@@ -892,7 +892,36 @@ pub(in crate::game) fn spell_has_change(
     spell: ObjectId,
     change: &SpellChange,
 ) -> Result<bool, EngineFault> {
-    Ok(changes_to(query, spell)?.contains(&change) || ruled(query, spell, change)?)
+    Ok(changes_to(query, spell)?.contains(&change)
+        || ruled(query, spell, change)?
+        || awaited_at_cast(query, spell, change)?)
+}
+
+/// Whether a record that awaited `spell` makes `change` to it, while the
+/// triggers of its cast are collected and `bind` has not committed yet.
+fn awaited_at_cast(
+    query: RulesQuery<'_>,
+    spell: ObjectId,
+    change: &SpellChange,
+) -> Result<bool, EngineFault> {
+    if query.cast_spell() != Some(spell) || records(query, AWAITED_SPELL_CHANGE).next().is_none() {
+        return Ok(false);
+    }
+    let Some(ObjectRole::Spell(state)) = query.object(spell).map(|object| &object.role) else {
+        return Ok(false);
+    };
+    let caster = state.controller;
+    let characteristics = query
+        .current_characteristics(spell)
+        .map_err(|_| EngineFault::Characteristics)?;
+    let announced =
+        cost_spell_filter::announced(query, spell, None, &characteristics, &BTreeMap::new())
+            .ok_or(EngineFault::Characteristics)?;
+    Ok(awaiting(query, caster, |next, words| {
+        accepts(query, caster, (&announced, spell), next, words)
+    })?
+    .iter()
+    .any(|(_, _, changes)| changes.contains(change)))
 }
 
 /// Whether a static rule makes `change` to the spell. A copy that is not cast

@@ -45,6 +45,10 @@ pub(in crate::game) struct RulesQuery<'a> {
     /// The payment of the activated ability whose program is read before the
     /// flow names it as the resolving one (rule 602.2b).
     activation_payment: Option<&'a crate::state::PaymentRecord>,
+    /// Set while the triggers of this spell's cast are collected. The
+    /// records that awaited the spell are bound only when the collection
+    /// commits, but their abilities are the spell's already (rule 601.2i).
+    cast_spell: Option<ObjectId>,
 }
 
 #[path = "query_ability_instances.rs"]
@@ -233,6 +237,7 @@ impl<'a> RulesQuery<'a> {
             announced_spell: None,
             entering_spell: None,
             activation_payment: None,
+            cast_spell: None,
         })
     }
 
@@ -272,6 +277,19 @@ impl<'a> RulesQuery<'a> {
             announced_spell: Some(spell),
             ..self
         }
+    }
+
+    /// The same flow, as the triggers of this spell's cast read it.
+    pub(in crate::game) fn of_casting(self, spell: ObjectId) -> Self {
+        Self {
+            cast_spell: Some(spell),
+            ..self
+        }
+    }
+
+    /// The spell whose cast triggers are being collected.
+    pub(in crate::game) fn cast_spell(&self) -> Option<ObjectId> {
+        self.cast_spell
     }
 
     /// The same flow, as the program of one stack ability reads the mana
