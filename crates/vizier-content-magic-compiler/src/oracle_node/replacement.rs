@@ -1083,25 +1083,37 @@ fn entry_change(lowering: &mut Lowering, change: &ir::EventChange) -> Lowered<No
 }
 
 /// Each copiable change contributes one operand to the bounded entry action.
-/// The action creates artifact creatures, so both card types are required.
+/// The action adds no card type, so each option must name exactly the card
+/// types of the face.
 fn entry_profiles(
     lowering: &mut Lowering,
     options: &[Vec<ir::Change>],
     change: &ir::EventChange,
 ) -> Lowered<NodeReplacement> {
     // The deployed action retains the entrant's copiable card types; it
-    // has no operands for adding them. Require both types on the face.
-    if lowering.origin != super::context::AbilityOrigin::Printed
-        || !lowering
-            .printed_face
-            .as_ref()
-            .is_some_and(super::context::PrintedFace::artifact_creature)
-    {
-        return Err(lowering.refuse(
+    // has no operands for adding them.
+    let refusal = |lowering: &mut Lowering| {
+        lowering.refuse(
             "EventChange",
             change,
             NodeCapability::Engine("no entry change that adds a card type the face lacks"),
-        ));
+        )
+    };
+    if lowering.origin != super::context::AbilityOrigin::Printed {
+        return Err(refusal(lowering));
+    }
+    let Some(face_types) = lowering
+        .printed_face
+        .as_ref()
+        .map(|face| face.card_types.clone())
+    else {
+        return Err(refusal(lowering));
+    };
+    if !options
+        .iter()
+        .all(|option| adds_exactly(option, &face_types))
+    {
+        return Err(refusal(lowering));
     }
     let profiles = options
         .iter()
@@ -1135,23 +1147,15 @@ fn entry_profile(
     lowering: &mut Lowering,
     changes: &[ir::Change],
 ) -> Option<crate::EntryCharacteristicsOptionSpec> {
-    use oracle_ir_grammar::model::mtg_types::CardType;
     let (mut stats, mut subtype) = (None, None);
-    let (mut artifact, mut creature) = (false, false);
     let mut keywords = Vec::new();
     for change in changes {
         let ir::Change::Copiable(parts) = change else {
             return None;
         };
         for part in parts {
-            if let ir::Change::AddCardType(kind) = part {
-                if matches!(kind, CardType::Artifact) && !artifact {
-                    artifact = true;
-                } else if matches!(kind, CardType::Creature) && !creature {
-                    creature = true;
-                } else {
-                    return None;
-                }
+            if let ir::Change::AddCardType(_) = part {
+                // `adds_exactly` compares these with the face.
             } else if let ir::Change::SetBasePowerToughness {
                 power: Some(ir::Expr::Constant(power)),
                 toughness: Some(ir::Expr::Constant(toughness)),
@@ -1178,12 +1182,46 @@ fn entry_profile(
         }
     }
     let (power, toughness) = stats?;
-    (artifact && creature).then_some(crate::EntryCharacteristicsOptionSpec {
+    Some(crate::EntryCharacteristicsOptionSpec {
         power,
         toughness,
         add_subtype: subtype,
         keywords,
     })
+}
+
+/// Whether the card types that an option adds are those of the face, each
+/// one time, with "creature" among them.
+fn adds_exactly(
+    changes: &[ir::Change],
+    face_types: &[oracle_ir_grammar::model::mtg_types::CardType],
+) -> bool {
+    use oracle_ir_grammar::model::mtg_types::CardType;
+    let added = changes
+        .iter()
+        .filter_map(|change| {
+            if let ir::Change::Copiable(parts) = change {
+                Some(parts)
+            } else {
+                None
+            }
+        })
+        .flatten()
+        .filter_map(|part| {
+            if let ir::Change::AddCardType(kind) = part {
+                Some(kind)
+            } else {
+                None
+            }
+        })
+        .collect::<Vec<_>>();
+    added.len() == face_types.len()
+        && face_types.iter().all(|kind| {
+            added
+                .iter()
+                .any(|other| std::mem::discriminant(*other) == std::mem::discriminant(kind))
+        })
+        && added.iter().any(|kind| matches!(kind, CardType::Creature))
 }
 
 /// The program of "enters tapped": the entering object becomes tapped.
@@ -2942,6 +2980,8 @@ mod entry_profile_tests {
 
     #[test]
     fn entry_characteristic_profiles_refuse_missing_and_duplicate_operands() {
+        use oracle_ir_grammar::model::mtg_types::CardType;
+
         let option: Vec<ir::Change> = serde_json::from_value(serde_json::json!([
             {"kind":"Copiable","args":[{"kind":"SetBasePowerToughness","args":{"power":{"kind":"Constant","args":3},"toughness":{"kind":"Constant","args":3}}}]},
             {"kind":"Copiable","args":[{"kind":"AddCardType","args":"Artifact"}]},
@@ -2961,9 +3001,12 @@ mod entry_profile_tests {
             .is_err()
         );
 
+        // The card types are compared with those of the face.
+        let face = [CardType::Artifact, CardType::Creature];
+        assert!(adds_exactly(&option, &face));
         let mut missing = option.clone();
         missing.pop();
-        assert!(entry_profile(&mut Lowering::default(), &missing).is_none());
+        assert!(!adds_exactly(&missing, &face));
         let mut duplicate = option.clone();
         duplicate.push(option[0].clone());
         assert!(entry_profile(&mut Lowering::default(), &duplicate).is_none());
