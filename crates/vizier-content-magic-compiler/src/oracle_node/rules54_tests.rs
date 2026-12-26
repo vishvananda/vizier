@@ -150,3 +150,12 @@ fn the_untap_symbol_is_a_payment_beside_a_resolution() {
          land instead.",
     );
 }
+
+#[test]
+fn a_payment_or_another_fact_gives_one_effect() {
+    accepted(
+        "Creature — Dinosaur",
+        "When this creature enters, you may reveal a Dinosaur card from your hand. If you do or \
+         if you control another Dinosaur, you gain 3 life.",
+    );
+}

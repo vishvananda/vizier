@@ -292,6 +292,10 @@ pub fn lower_at(
             then,
             otherwise,
         }) = instructions.get(index + 1)
+        && let either = super::either_paid::split(condition, result, then, otherwise)
+        && let (condition, otherwise) = either
+            .as_ref()
+            .map_or((condition, otherwise), |(paid, refused)| (paid, refused))
         && let Some(negated) = tests_payment(condition, result)
     {
         let pair = Payment {
