@@ -447,17 +447,7 @@ pub(crate) fn lower_trigger_mana_spent(
     expr: &ir::Expr,
     captured_payment: Option<Register>,
 ) -> Lowered<Register> {
-    if matches!(
-        expr,
-        ir::Expr::ManaSpent {
-            object: ir::ObjectRef::EventSubject,
-            filter: ir::SpentManaFilter {
-                colors: None,
-                snow: false
-            },
-            aggregation: ir::SpentManaAggregation::Count,
-        }
-    ) {
+    if spell_payment_measure(expr).is_some() {
         return captured_payment
             .filter(|value| value.value_type == ValueType::Int)
             .ok_or_else(|| {
@@ -1170,6 +1160,9 @@ fn subject_mana_spent(
     scope: &mut Scope,
     expr: &ir::Expr,
 ) -> Lowered<Register> {
+    if scope.subject_role == super::event_subject::Role::CastSpell {
+        keep_measure(lowering, expr)?;
+    }
     // The observed spell can leave the stack before resolution. Its
     // payment is an event fact, shared by every read of this expression.
     let payment = if scope.subject_role == super::event_subject::Role::CastSpell {
@@ -1182,6 +1175,62 @@ fn subject_mana_spent(
         None
     };
     lower_trigger_mana_spent(lowering, expr, payment)
+}
+
+/// Keep the one number of the payment that the ability reads, because the
+/// trigger captures one.
+fn keep_measure(lowering: &mut Lowering, expr: &ir::Expr) -> Lowered<()> {
+    let Some(measure) = spell_payment_measure(expr) else {
+        return Ok(());
+    };
+    if lowering
+        .spell_measure
+        .replace(measure)
+        .is_some_and(|other| other != measure)
+    {
+        return Err(lowering.refuse(
+            "Expr",
+            expr,
+            NodeCapability::Engine("two numbers of the payment of one triggering spell"),
+        ));
+    }
+    Ok(())
+}
+
+/// The number of the payment of the observed spell that the expression is:
+/// all its mana, its colored mana, or the colors of its mana (rule 601.2h).
+fn spell_payment_measure(expr: &ir::Expr) -> Option<crate::TriggerCapture> {
+    let ir::Expr::ManaSpent {
+        object: ir::ObjectRef::EventSubject,
+        filter: ir::SpentManaFilter {
+            colors,
+            snow: false,
+        },
+        aggregation,
+    } = expr
+    else {
+        return None;
+    };
+    let count = matches!(aggregation, ir::SpentManaAggregation::Count);
+    match colors {
+        None if count => Some(crate::TriggerCapture::SpellManaSpent),
+        None if matches!(aggregation, ir::SpentManaAggregation::DistinctColors) => {
+            Some(crate::TriggerCapture::SpellColorsSpent)
+        }
+        Some(colors) if count && each_color(colors) => {
+            Some(crate::TriggerCapture::SpellColoredManaSpent)
+        }
+        None | Some(_) => None,
+    }
+}
+
+/// Whether the list names each of the five colors one time.
+fn each_color(colors: &[ir::ManaColor]) -> bool {
+    use ir::ManaColor::{Black, Blue, Green, Red, White};
+    colors.len() == 5
+        && [White, Blue, Black, Red, Green]
+            .iter()
+            .all(|color| colors.contains(color))
 }
 
 /// A division by a printed number. Retain signed intermediates and the
@@ -2128,7 +2177,7 @@ pub(crate) fn control_count(
 
 #[test]
 fn trigger_mana_spent_reads_only_the_matching_event_payment_snapshot() {
-    use ir::SpentManaAggregation::{Count, DistinctColors, MaximumPerColor};
+    use ir::SpentManaAggregation::{Count, MaximumPerColor};
     let expr = |object, colors, snow, aggregation| ir::Expr::ManaSpent {
         object,
         filter: ir::SpentManaFilter { colors, snow },
@@ -2150,7 +2199,6 @@ fn trigger_mana_spent_reads_only_the_matching_event_payment_snapshot() {
             Count,
         ),
         expr(ir::ObjectRef::EventSubject, None, true, Count),
-        expr(ir::ObjectRef::EventSubject, None, false, DistinctColors),
         expr(ir::ObjectRef::EventSubject, None, false, MaximumPerColor),
     ] {
         assert!(

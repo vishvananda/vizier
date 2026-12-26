@@ -640,7 +640,7 @@ fn triggered_parameters(
                 } else if source_object_parameter == Some(*parameter)
                     || exploit_source
                     || definition.trigger.as_ref().is_some_and(|trigger| {
-                        trigger.captures == [vizier_content_magic::TriggerCapture::SpellManaSpent]
+                        matches!(trigger.captures.as_slice(), [capture] if capture.is_spell_payment())
                     })
                 {
                     ability.source.clone()

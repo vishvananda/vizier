@@ -29,6 +29,8 @@ pub(super) fn hash(hash: &mut CanonicalHasher, capture: TriggerCapture) {
         | TriggerCapture::ActivatedStackAbility
         | TriggerCapture::PaidCounterAmount
         | TriggerCapture::SpellManaSpent
+        | TriggerCapture::SpellColorsSpent
+        | TriggerCapture::SpellColoredManaSpent
         | TriggerCapture::ConspirePaid
         | TriggerCapture::SourceCastFromHand
         | TriggerCapture::SourceZoneChangeSuccessor

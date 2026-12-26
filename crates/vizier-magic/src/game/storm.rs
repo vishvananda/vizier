@@ -50,14 +50,14 @@ pub(super) fn cast_captures(
     {
         captures.push(TypedValue::Integer(prior_casts(query, *casts, caster)?));
     }
-    if ability.trigger.as_ref().is_some_and(|trigger| {
-        trigger.captures == [vizier_content_magic::TriggerCapture::SpellManaSpent]
-    }) {
-        captures.push(TypedValue::Integer(
-            super::mana_spent::source_payment(query, source)
-                .total()
-                .into(),
-        ));
+    if let Some(&[capture]) = ability
+        .trigger
+        .as_ref()
+        .map(|trigger| trigger.captures.as_slice())
+        && capture.is_spell_payment()
+    {
+        let payment = super::mana_spent::source_payment(query, source);
+        captures.push(TypedValue::Integer(payment.measure(capture).into()));
     }
     super::trigger_event_values::add_event_player(
         query.pack.catalog(),

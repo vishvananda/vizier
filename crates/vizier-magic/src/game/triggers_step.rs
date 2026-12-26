@@ -381,6 +381,8 @@ fn boundary_captures(
             | TriggerCapture::PriorSpellsCastThisTurn
             | TriggerCapture::PriorQualifiedCasts(_)
             | TriggerCapture::SpellManaSpent
+            | TriggerCapture::SpellColorsSpent
+            | TriggerCapture::SpellColoredManaSpent
             | TriggerCapture::DamageRecipientObject
             | TriggerCapture::AttackingPlayer
             | TriggerCapture::BattlefieldEntryActor

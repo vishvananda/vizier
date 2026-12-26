@@ -1,4 +1,5 @@
-//! Untap steps of other players (rule 502.3).
+//! Untap steps of other players (rule 502.3) and the mana spent on a spell
+//! that a trigger observed (rule 601.2h).
 use crate::gather::Gather as _;
 use crate::oracle_node::tests::audit;
 
@@ -40,4 +41,22 @@ fn a_rule_of_an_untap_step_binds_the_named_players() {
         )
         .is_empty()
     );
+}
+
+#[test]
+fn a_trigger_reads_one_number_of_the_payment_of_a_spell() {
+    for (type_line, text) in [
+        (
+            "Artifact",
+            "Whenever a player casts a spell, if no colored mana was spent to cast it, counter \
+             that spell.",
+        ),
+        (
+            "Creature — Avatar",
+            "Whenever you cast an instant or sorcery spell, creatures you control get +1/+0 \
+             until end of turn for each color of mana spent to cast that spell.",
+        ),
+    ] {
+        accepted(type_line, text);
+    }
 }

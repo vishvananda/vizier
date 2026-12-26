@@ -65,6 +65,27 @@ impl CastingMana {
         )
         .expect("at most five colors")
     }
+    /// The number that a capture of the payment of a spell names.
+    pub(super) fn measure(&self, capture: vizier_content_magic::TriggerCapture) -> i64 {
+        use vizier_content_magic::{ManaColor, TriggerCapture};
+        if capture == TriggerCapture::SpellColorsSpent {
+            self.colors()
+        } else if capture == TriggerCapture::SpellColoredManaSpent {
+            [
+                ManaColor::White,
+                ManaColor::Blue,
+                ManaColor::Black,
+                ManaColor::Red,
+                ManaColor::Green,
+            ]
+            .into_iter()
+            .map(|color| self.spent(Some(color)))
+            .sum()
+        } else {
+            self.total()
+        }
+    }
+
     pub(crate) fn total(&self) -> i64 {
         self.amounts.into_iter().fold(0_i64, i64::saturating_add)
     }

@@ -31,6 +31,8 @@ pub(super) fn hash(hash: &mut CanonicalHasher, capture: crate::TriggerCapture) {
         | TriggerCapture::GiftRecipient
         | TriggerCapture::PriorSpellsCastThisTurn
         | TriggerCapture::SpellManaSpent
+        | TriggerCapture::SpellColorsSpent
+        | TriggerCapture::SpellColoredManaSpent
         | TriggerCapture::ConspirePaid
         | TriggerCapture::SourceCastFromHand
         | TriggerCapture::ZoneChangePredecessor

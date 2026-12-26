@@ -44,7 +44,7 @@ pub(super) fn valid(ability: &AbilityDefinition, catalog: &DefinitionCatalog) ->
                 && super::valid_dynamic_resolution_staging(ability))
             || crate::public_object_selection::observed_actor(catalog, ability).is_some()
             || trigger.captures.is_empty()
-            || (trigger.captures == [crate::TriggerCapture::SpellManaSpent]
+            || (matches!(trigger.captures.as_slice(), [capture] if capture.is_spell_payment())
                 && trigger.event == crate::TriggerEventKind::SpellCast
                 // The cast observers of the battlefield and of graveyards
                 // both capture the payment (rule 113.6m).
