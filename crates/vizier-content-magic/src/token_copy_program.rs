@@ -21,6 +21,8 @@ pub enum CopyChange {
     SetCreatureTypes,
     /// The definition's creature types are added (205.1b).
     AddCreatureTypes,
+    /// The definition's artifact types replace the copied ones (205.1a).
+    SetArtifactTypes,
     SetColors,
     AddColors,
     /// The definition's power and toughness replace the copied ones.
@@ -47,6 +49,7 @@ impl CopyChange {
             Self::AddAbilities => 9,
             Self::SetName => 10,
             Self::SetCardTypes => 11,
+            Self::SetArtifactTypes => 41,
         }
     }
 
@@ -60,6 +63,7 @@ impl CopyChange {
             Self::AddCardTypes,
             Self::SetCreatureTypes,
             Self::AddCreatureTypes,
+            Self::SetArtifactTypes,
             Self::SetColors,
             Self::AddColors,
             Self::SetPowerToughness,
