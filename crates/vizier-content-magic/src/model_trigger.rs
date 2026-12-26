@@ -1086,6 +1086,8 @@ pub enum TriggerObservationCondition {
     SpellManaValueAtLeast(u32),
     SpellCardProperty(vizier_rules::CardProperty),
     PermanentSet(crate::PermanentSetCondition),
+    /// The observed spell is this cast of its caster in the current turn:
+    /// `0` is each cast but the first one, in this variant and in the next.
     SpellCastOrdinal(u32),
     QualifiedSpellCastOrdinal {
         qualifier: crate::SpellCastQualifier,

@@ -1137,7 +1137,7 @@ pub(super) fn spell_cast_matches(
             if let (Some(player), ObjectReference::Live(spell)) = (observation.controller, &observation.reference) {
                 super::super::cast_origin::qualifiers(query, *spell)?.any(|actual| actual == *qualifier)
                     && game.players.get(&player).is_some_and(|state| {
-                        super::spell_ordinal::observed_is_ordinal(
+                        super::spell_ordinal::observed_is_casters_ordinal(
                             state.turn_usage.qualified_spells_cast[qualifier.index()].get(),
                             *ordinal,
                         )
@@ -1175,7 +1175,7 @@ pub(super) fn spell_cast_matches(
         Some(vizier_content_magic::TriggerObservationCondition::SpellCastOrdinal(ordinal)) => {
             observation.controller.is_some_and(|player| {
                 game.players.get(&player).is_some_and(|state| {
-                    super::spell_ordinal::observed_is_ordinal(
+                    super::spell_ordinal::observed_is_casters_ordinal(
                         state.turn_usage.spells_cast.get(),
                         *ordinal,
                     )
