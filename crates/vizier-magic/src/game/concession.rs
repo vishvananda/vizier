@@ -99,6 +99,7 @@ pub(super) fn submit(engine: &mut MagicEngine, meta: MagicCommandMeta) -> MagicO
         && reask.is_none()
         && !rebuildable_committed_choice(engine, opening)
         && !departing_uncommitted_action(engine, meta.player)
+        && !asked_as_a_card_returns(engine, meta.player)
     {
         return rejected(CommandRejection::DecisionPending);
     }
@@ -191,6 +192,7 @@ fn departing_uncommitted_action(engine: &MagicEngine, player: vizier_core::Playe
             InFlightSubject::Cast(_)
                 | InFlightSubject::ActivatedAbility(_)
                 | InFlightSubject::SpecialAction(_)
+                | InFlightSubject::PlayLand(_)
         )
         && engine
             .idempotency
@@ -201,8 +203,21 @@ fn departing_uncommitted_action(engine: &MagicEngine, player: vizier_core::Playe
                     super::MagicCommand::CastSpell { .. }
                         | super::MagicCommand::ActivateAbility { .. }
                         | super::MagicCommand::TakeSpecialAction { .. }
+                        | super::MagicCommand::PlayLand { .. }
                 ) && is_uncommitted_choice(&stored.outcome)
             })
+}
+
+/// A card that returns from exile asks this player. The return reads only
+/// public state, so the boundary after the departure asks the other players
+/// again, without the cards that left (rules 610.3c and 800.4a).
+fn asked_as_a_card_returns(engine: &MagicEngine, player: vizier_core::PlayerId) -> bool {
+    engine.in_flight.as_ref().is_some_and(|cursor| {
+        matches!(
+            cursor.subject,
+            super::in_flight::InFlightSubject::ReturnEntry(_)
+        ) && cursor.decision_player == player
+    })
 }
 
 fn departure_plan(
