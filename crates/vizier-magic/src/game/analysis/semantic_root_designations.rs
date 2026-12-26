@@ -129,13 +129,10 @@ pub(super) fn install_current(
         // perpetual record rides that change with the values of the earlier
         // incarnation.
         if before.len() == row.designations.len()
-            && !row
-                .designations
-                .iter()
-                .any(|record| {
-                    deferred(record, graph)
-                        || crate::game::analysis::semantic_references::layered_row_admitted(record)
-                })
+            && !row.designations.iter().any(|record| {
+                deferred(record, graph)
+                    || crate::game::analysis::semantic_references::layered_row_admitted(record)
+            })
         {
             continue;
         }

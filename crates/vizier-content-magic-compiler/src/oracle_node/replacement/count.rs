@@ -35,6 +35,13 @@ pub(super) fn lower(
     {
         return milled(lowering, recipients, body);
     }
+    if let ir::ReplacementEvent::Player {
+        event: ir::ReplacedPlayerEvent::GetEnergy,
+        players: recipients,
+    } = event
+    {
+        return energy(lowering, recipients, body);
+    }
     let change = match body.instructions.as_slice() {
         [instruction] => modification(instruction),
         _ => None,
@@ -80,6 +87,53 @@ fn milled(
         players: Some(players(lowering, Some(recipients))?),
         permanents: false,
         counter: None,
+    };
+    Ok(program(Stated {
+        rule,
+        scope: Scope::default(),
+        predicate: None,
+        inputs: Vec::new(),
+        tokens: Vec::new(),
+        number: None,
+    }))
+}
+
+/// "If you would get {E}, you get twice that many instead" (rules 122.1 and
+/// 614.1a). Energy is counters on a player, so this is a rule of counters.
+fn energy(
+    lowering: &mut Lowering,
+    recipients: &ir::PlayerSet,
+    body: &ir::Program,
+) -> Lowered<NodeAbility> {
+    let change = if let [cancel, ir::Instruction::Effect { operation, .. }] =
+        body.instructions.as_slice()
+        && matches!(modification(cancel), Some(ir::EventChange::Cancel))
+        && let ir::Operation::Keyword {
+            actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            action: ir::KeywordAction::GainEnergy { amount },
+        } = operation
+        && matches!(
+            recipients,
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+        )
+        && let Some(change @ (CountChange::Times(_) | CountChange::Plus(_))) = amount_change(amount)
+    {
+        change
+    } else {
+        return Err(lowering.refuse(
+            "Program",
+            body,
+            NodeCapability::Engine("no energy replacement but a factor or an added number"),
+        ));
+    };
+    let rule = CountRule {
+        event: CountEvent::Counters,
+        change,
+        effect_only: false,
+        by: CountPlayers::Any,
+        players: Some(players(lowering, Some(recipients))?),
+        permanents: false,
+        counter: Some(vizier_rules::CounterKind::Energy.runtime_tag()),
     };
     Ok(program(Stated {
         rule,

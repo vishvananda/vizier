@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.entries53.refinery_ability_pays_the_doubled_energy";
+case = "The energy that Aether Refinery doubles can pay for its own token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["614.1a", "122.1", "118.12", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9e9cde32-0568-44bc-a00a-9709f15c1350" as $refinery { owner = A; zone = battlefield; }
+}
+
+actions {
+  A activate $refinery ability printed 2;
+  A choose for $refinery choice 0 = 3;
+}

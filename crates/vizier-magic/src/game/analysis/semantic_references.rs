@@ -137,8 +137,8 @@ use dungeon::venture_choice;
 pub use venture_choice::SemanticPendingVenture;
 #[path = "semantic_perpetual_rows.rs"]
 mod perpetual_rows;
-pub(in crate::game::analysis) use perpetual_rows::{concealed_records, layered_row_admitted};
 pub use perpetual_rows::perpetual_row_admitted;
+pub(in crate::game::analysis) use perpetual_rows::{concealed_records, layered_row_admitted};
 #[path = "semantic_visible_private.rs"]
 mod visible_private;
 use visible_private::{
