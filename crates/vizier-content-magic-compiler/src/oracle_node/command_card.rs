@@ -166,3 +166,49 @@ pub(super) fn abandon(
     });
     Ok(())
 }
+
+/// "At the beginning of the first upkeep" and "your first upkeep" of a
+/// conspiracy, as the upkeep trigger that triggers once. The card is in the
+/// command zone when the game starts (rule 315.2) and stays the same object,
+/// so the first upkeep that it sees is the first of the game. A permanent
+/// comes later and would count from its own entry; "each other player's
+/// first upkeep" is one use for each player. Both stay with the event, which
+/// has no observer.
+pub(super) fn first_upkeep(lowering: &Lowering, ability: &ir::Ability) -> Option<ir::Ability> {
+    let conspiracy = lowering.printed_face.as_ref().is_some_and(|face| {
+        face.card_types.iter().any(|kind| {
+            matches!(
+                kind,
+                oracle_ir_grammar::model::mtg_types::CardType::Conspiracy
+            )
+        })
+    });
+    let ir::Ability::Triggered {
+        event: ir::EventSpec::FirstEachGame(upkeep),
+        intervening_if,
+        limits,
+        announcement,
+        body,
+    } = ability
+    else {
+        return None;
+    };
+    let ir::EventSpec::Turn {
+        point: ir::TurnPoint::UpkeepBegins,
+        players: ir::PlayerSet::All | ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+    } = upkeep.as_ref()
+    else {
+        return None;
+    };
+    let unlimited = limits.total.is_none() && limits.per_turn.is_none();
+    (conspiracy && unlimited).then(|| ir::Ability::Triggered {
+        event: upkeep.as_ref().clone(),
+        intervening_if: intervening_if.clone(),
+        limits: ir::TriggerLimits {
+            per_turn: None,
+            total: Some(1),
+        },
+        announcement: announcement.clone(),
+        body: body.clone(),
+    })
+}

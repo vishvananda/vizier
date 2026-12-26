@@ -602,6 +602,8 @@ fn ability_frame(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<Node
         }
         ir::Ability::Activated { .. } => lower_activated(lowering, ability),
         ir::Ability::Triggered { .. } => {
+            let first = super::command_card::first_upkeep(lowering, ability);
+            let ability = first.as_ref().unwrap_or(ability);
             lowering.or_by_role(|lowering, by_role| lower_triggered(lowering, ability, by_role))
         }
         ir::Ability::Static { .. } => lower_static(lowering, ability),
