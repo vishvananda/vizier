@@ -1164,11 +1164,23 @@ pub(super) fn announced_shares(
     legal: &[crate::state::TargetRef],
 ) -> Result<Vec<(crate::state::TargetRef, i64)>, EngineFault> {
     let occurrence = crate::state::TargetOccurrenceId(u64::from(target_group));
-    let group = choices
+    let Some(group) = choices
         .target_groups
         .iter()
         .find(|group| group.occurrence == occurrence)
-        .ok_or(EngineFault::InvalidResolutionEffect)?;
+        .filter(|group| !group.targets.is_empty())
+    else {
+        // "Up to" targets that were not chosen: nothing is divided.
+        return if choices
+            .divisions
+            .iter()
+            .any(|division| division.occurrence == occurrence)
+        {
+            Err(EngineFault::InvalidResolutionEffect)
+        } else {
+            Ok(Vec::new())
+        };
+    };
     let mut shares = vec![None; group.targets.len()];
     for division in &choices.divisions {
         let index = usize::from(division.target_index);
