@@ -15,6 +15,11 @@ pub(super) fn discard_hands<'a>(
     let mut discards = Vec::new();
     for player in players {
         engine.player(*player).ok_or(EngineFault::DrawPlayer)?;
+        // A hand that the ability can't make its player discard stays (rule
+        // 101.2).
+        if !super::forbidden_change::can_discard(engine, *player) {
+            continue;
+        }
         let hand = engine.location(ZoneKind::Hand, Some(*player));
         for object in engine.objects_in(hand) {
             let owner = engine.owner(*object).ok_or(EngineFault::SpellOwner)?;
