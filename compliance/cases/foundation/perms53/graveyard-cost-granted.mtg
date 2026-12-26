@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.perms53.graveyard_cost_granted";
+case = "A permanent lets a creature be cast from the graveyard by exiling three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "graveyard-cast"];
+covers = ["601.2h", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 2 };
+  card oracle "0177b410-b559-491f-b393-ac3ed774653c" as $kotis { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $subject { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $f1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $f2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $f3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $subject choosing { exile = $f1; exile = $f2; exile = $f3; };
+}
