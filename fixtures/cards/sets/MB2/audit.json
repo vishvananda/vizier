@@ -8,8 +8,8 @@
   },
   "card_count": 264,
   "status_counts": {
-    "parsed": 231,
-    "unsupported": 33
+    "parsed": 232,
+    "unsupported": 32
   },
   "cards": [
     {
@@ -2007,19 +2007,9 @@
     {
       "name": "Teferi, Time Raveler",
       "oracle_id": "ae7604bb-4818-45a3-960c-cf3d83f15964",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Temporal Manipulation",
@@ -2949,34 +2939,6 @@
     {
       "rank": 19,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Teferi, Time Raveler",
-          "oracle_id": "ae7604bb-4818-45a3-960c-cf3d83f15964"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Teferi, Time Raveler",
-          "oracle_id": "ae7604bb-4818-45a3-960c-cf3d83f15964"
-        }
-      ]
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
       "semantic_fragments": [
         "ability:activated"
@@ -3003,7 +2965,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -3031,7 +2993,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:controller read before a control change]",
       "semantic_fragments": [
@@ -3059,7 +3021,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a card in a hand, which a view hides]",
       "semantic_fragments": [
@@ -3087,7 +3049,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::cantgainability at abilities[{number}].body.instructions[{number}].operation.changes [engine:prohibition on gaining a keyword]",
       "semantic_fragments": [
@@ -3115,7 +3077,7 @@
       ]
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "attackdefenders::playersandplaneswalkers at abilities[{number}].changes[{number}].rule.attack [engine:attack ban that protects these players]",
       "semantic_fragments": [
@@ -3138,7 +3100,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventchange::setcontroller at abilities[{number}].body.instructions[{number}].operation [engine:no choice of the controller as a permanent enters]",
       "semantic_fragments": [
@@ -3164,7 +3126,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spelltargeting at abilities[{number}].abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
       "semantic_fragments": [
@@ -3190,7 +3152,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.count [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -3213,7 +3175,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
       "semantic_fragments": [
@@ -3236,7 +3198,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::manacostis at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.filter.allof[{number}].anyof[{number}] [engine:exact printed mana cost]",
       "semantic_fragments": [
@@ -3259,7 +3221,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -3282,7 +3244,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::inzone at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on the cards of a sequence]",
       "semantic_fragments": [
@@ -3305,7 +3267,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.chapters[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3328,7 +3290,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:choice of a color or colorless]",
       "semantic_fragments": [
@@ -3354,7 +3316,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:player choice during a resolution]",
       "semantic_fragments": [
@@ -3380,7 +3342,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:protection from the source's chosen color in this position]",
       "semantic_fragments": [
@@ -3406,7 +3368,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
@@ -3429,7 +3391,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -3452,7 +3414,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -3475,7 +3437,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::performer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.players.one [engine:record of the player who performed a choice]",
       "semantic_fragments": [
@@ -3498,7 +3460,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:additional activation count of a turn]",
       "semantic_fragments": [
@@ -3521,7 +3483,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::grantkeyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no player hexproof from a quality]",
       "semantic_fragments": [
@@ -3544,7 +3506,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::each at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]",
       "semantic_fragments": [
@@ -3567,7 +3529,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::chosen at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.recipients [engine:recipient chosen on resolution]",
       "semantic_fragments": [
@@ -3624,7 +3586,6 @@
         "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:additional activation count of a turn]",
         "playerrule::blockerlimit at abilities[{number}].body.instructions[{number}].operation [engine:no limit on the number of blockers]",
         "playerrule::grantkeyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no player hexproof from a quality]",
-        "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
         "playerrule::specialaction at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
         "program at abilities[{number}].body [engine:controller read before a control change]",
@@ -3635,9 +3596,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 27,
-      "complete_unlock_count": 23,
-      "score": 25735,
+      "blocked_count": 26,
+      "complete_unlock_count": 22,
+      "score": 24634,
       "blocked_cards": [
         {
           "name": "Arcane Lighthouse",
@@ -3745,11 +3706,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Teferi, Time Raveler",
-          "oracle_id": "ae7604bb-4818-45a3-960c-cf3d83f15964",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Urza's Saga",
           "oracle_id": "4c6a0c30-b547-4eff-8ff4-0ca25803c076",
           "remaining_blocker_count": 0
@@ -3847,10 +3803,6 @@
         {
           "name": "Sigardian Evangel",
           "oracle_id": "a5550795-8cd3-4f29-a9df-02c48b124dbc"
-        },
-        {
-          "name": "Teferi, Time Raveler",
-          "oracle_id": "ae7604bb-4818-45a3-960c-cf3d83f15964"
         },
         {
           "name": "Urza's Saga",

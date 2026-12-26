@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 157,
-    "unsupported": 8
+    "parsed": 158,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -246,19 +246,9 @@
     {
       "name": "Djinn Illuminatus",
       "oracle_id": "d7dcf1be-2779-419d-8c90-03800f9e7ea2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Douse in Gloom",
@@ -1385,34 +1375,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Djinn Illuminatus",
-          "oracle_id": "d7dcf1be-2779-419d-8c90-03800f9e7ea2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Djinn Illuminatus",
-          "oracle_id": "d7dcf1be-2779-419d-8c90-03800f9e7ea2"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatdamage at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.changes [engine:mandatory combat damage assignment as though unblocked]",
       "semantic_fragments": [
         "ability:activated",
@@ -1444,7 +1406,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::conditional at abilities[{number}] [engine:condition that the host selector cannot hold]",
       "semantic_fragments": [
@@ -1467,7 +1429,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].toughness [engine:measure of the cards of an earlier move without an arrival record]",
       "semantic_fragments": [
@@ -1490,7 +1452,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].power [engine:new object of a move where this instruction reads it]",
       "semantic_fragments": [
@@ -1513,7 +1475,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::onstack at abilities[{number}].intervening_if.filter.allof[{number}] [engine:kind of a spell or ability on the stack as a filter]",
       "semantic_fragments": [
@@ -1536,7 +1498,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetsany at abilities[{number}].intervening_if.filter.allof[{number}] [engine:targets of an object that is not on the stack]",
       "semantic_fragments": [
@@ -1562,7 +1524,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedtocurrentorlastknown at abilities[{number}].body.instructions[{number}] [engine:a tap or untap choice beside another target]",
       "semantic_fragments": [
@@ -1605,14 +1567,13 @@
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].power [engine:new object of a move where this instruction reads it]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation.destination [engine:blocking entry]",
         "objectfilter::onstack at abilities[{number}].intervening_if.filter.allof[{number}] [engine:kind of a spell or ability on the stack as a filter]",
-        "objectref::source at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone [engine:the source as an object in this frame]",
-        "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]"
+        "objectref::source at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone [engine:the source as an object in this frame]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 4,
-      "score": 4607,
+      "blocked_count": 5,
+      "complete_unlock_count": 3,
+      "score": 3506,
       "blocked_cards": [
         {
           "name": "Aetherplasm",
@@ -1622,11 +1583,6 @@
         {
           "name": "Bioplasm",
           "oracle_id": "f39777be-39af-4a97-a70d-824d713bf145",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Djinn Illuminatus",
-          "oracle_id": "d7dcf1be-2779-419d-8c90-03800f9e7ea2",
           "remaining_blocker_count": 0
         },
         {
@@ -1653,10 +1609,6 @@
         {
           "name": "Bioplasm",
           "oracle_id": "f39777be-39af-4a97-a70d-824d713bf145"
-        },
-        {
-          "name": "Djinn Illuminatus",
-          "oracle_id": "d7dcf1be-2779-419d-8c90-03800f9e7ea2"
         },
         {
           "name": "Graven Dominator",

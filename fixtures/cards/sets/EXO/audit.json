@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 134,
-    "unsupported": 9
+    "parsed": 135,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -481,19 +481,9 @@
     {
       "name": "Memory Crystal",
       "oracle_id": "f5fd3141-6fd9-4491-9f29-7fd81209bd57",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change reads which keyword cost a spell is cast with]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Merfolk Looter",
@@ -1318,34 +1308,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change reads which keyword cost a spell is cast with]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Memory Crystal",
-          "oracle_id": "f5fd3141-6fd9-4491-9f29-7fd81209bd57"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Memory Crystal",
-          "oracle_id": "f5fd3141-6fd9-4491-9f29-7fd81209bd57"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::repeatedcostsunpaid at abilities[{number}].body.instructions[{number}].amount [engine:unpaid repetitions of a cost]",
       "semantic_fragments": [
         "ability:activated"
@@ -1367,7 +1329,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -1393,7 +1355,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::playerspayrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
       "semantic_fragments": [
@@ -1416,7 +1378,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a target chosen by a player other than its usual chooser]",
       "semantic_fragments": [
@@ -1456,14 +1418,13 @@
         "expr::repeatedcostsunpaid at abilities[{number}].body.instructions[{number}].amount [engine:unpaid repetitions of a cost]",
         "instruction::foreachobject at abilities[{number}].body.instructions[{number}] [engine:a decision inside a loop over objects]",
         "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:moving counters from several objects at once]",
-        "operation::playerspayrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
-        "playerrule::keywordcost at abilities[{number}].changes[{number}] [engine:no cost change reads which keyword cost a spell is cast with]"
+        "operation::playerspayrepeatedly at abilities[{number}].body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 6,
-      "score": 6607,
+      "blocked_count": 5,
+      "complete_unlock_count": 5,
+      "score": 5506,
       "blocked_cards": [
         {
           "name": "Fade Away",
@@ -1478,11 +1439,6 @@
         {
           "name": "Limited Resources",
           "oracle_id": "5b287dcc-f853-4df1-8ddf-5b8b2adc2873",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Memory Crystal",
-          "oracle_id": "f5fd3141-6fd9-4491-9f29-7fd81209bd57",
           "remaining_blocker_count": 0
         },
         {
@@ -1508,10 +1464,6 @@
         {
           "name": "Limited Resources",
           "oracle_id": "5b287dcc-f853-4df1-8ddf-5b8b2adc2873"
-        },
-        {
-          "name": "Memory Crystal",
-          "oracle_id": "f5fd3141-6fd9-4491-9f29-7fd81209bd57"
         },
         {
           "name": "Spike Cannibal",

@@ -8,8 +8,8 @@
   },
   "card_count": 273,
   "status_counts": {
-    "parsed": 246,
-    "unsupported": 27
+    "parsed": 247,
+    "unsupported": 26
   },
   "cards": [
     {
@@ -233,26 +233,12 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
+          "ability_clause": "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.filter.test.value [engine:history read after an earlier instruction]",
           "semantic_fragments": [
             "ability:activated"
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:card that an exile-until instruction stops at]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile"
-          ],
-          "provisional_route": "A"
         }
       ]
     },
@@ -717,19 +703,9 @@
     {
       "name": "Figure of Fable",
       "oracle_id": "5d4ea910-3b16-4f98-89be-c1b2cfff4bf0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "protection::players at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].grantkeyword.protection [engine:protection from a player]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Firdoch Core",
@@ -2512,6 +2488,34 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.filter.test.value [engine:history read after an earlier instruction]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Bre of Clan Stoutarm",
+          "oracle_id": "59384481-3ca0-49dd-b94f-d3680b336f1e"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Bre of Clan Stoutarm",
+          "oracle_id": "59384481-3ca0-49dd-b94f-d3680b336f1e"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].operation.cost [engine:fact that a graveyard card does not hold]",
       "semantic_fragments": [
         "ability:activated"
@@ -2538,7 +2542,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].affected.objects.zone.filter [engine:choice that no single entry choice of the face makes]",
       "semantic_fragments": [
@@ -2566,7 +2570,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -2594,7 +2598,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger with several events]",
       "semantic_fragments": [
@@ -2625,7 +2629,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
@@ -2653,7 +2657,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:a keyword action that this player cannot perform here]",
       "semantic_fragments": [
@@ -2681,7 +2685,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:blight continuation]",
       "semantic_fragments": [
@@ -2709,7 +2713,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:blight continuation]",
       "semantic_fragments": [
@@ -2737,7 +2741,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
       "semantic_fragments": [
@@ -2765,7 +2769,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: declaration",
       "semantic_fragments": [
@@ -2793,7 +2797,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -2826,7 +2830,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:no play permission reads this filter]",
       "semantic_fragments": [
@@ -2854,7 +2858,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "protection::objects at abilities[{number}].changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]",
       "semantic_fragments": [
@@ -2882,58 +2886,7 @@
       ]
     },
     {
-      "rank": 21,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "protection::players at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].grantkeyword.protection [engine:protection from a player]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Figure of Fable",
-          "oracle_id": "5d4ea910-3b16-4f98-89be-c1b2cfff4bf0"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Figure of Fable",
-          "oracle_id": "5d4ea910-3b16-4f98-89be-c1b2cfff4bf0"
-        }
-      ]
-    },
-    {
       "rank": 22,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Bre of Clan Stoutarm",
-          "oracle_id": "59384481-3ca0-49dd-b94f-d3680b336f1e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.amount [engine:a number that no event or instruction of this program supplies]",
       "semantic_fragments": [
@@ -2956,7 +2909,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:a number that no event or instruction of this program supplies]",
       "semantic_fragments": [
@@ -2979,7 +2932,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:a number that no event or instruction of this program supplies]",
       "semantic_fragments": [
@@ -3002,7 +2955,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.value.maximum[{number}].subtract[{number}] [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -3025,7 +2978,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].changes[{number}].filter.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
       "semantic_fragments": [
@@ -3048,7 +3001,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -3071,7 +3024,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::condition at abilities[{number}].ability.body.instructions[{number}].operation.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
       "semantic_fragments": [
@@ -3094,7 +3047,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].changes[{number}].filter.allof[{number}] [engine:exile arrival of a card]",
       "semantic_fragments": [
@@ -3122,35 +3075,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:card that an exile-until instruction stops at]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Bre of Clan Stoutarm",
-          "oracle_id": "59384481-3ca0-49dd-b94f-d3680b336f1e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3173,7 +3098,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
@@ -3196,7 +3121,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -3224,7 +3149,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -3247,7 +3172,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::firsteachturn at abilities[{number}].then[{number}].event [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -3280,12 +3205,12 @@
         "ability::activated at abilities[{number}] [engine:mana ability body]",
         "ability::triggered at abilities[{number}] [engine:objects of a grouped event]",
         "change::colorofmana at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:color of the mana that an ability produced]",
-        "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
         "condition::objectmatches at abilities[{number}].condition [engine:a static guard cannot read this while layers apply]",
         "cost at abilities[{number}].ability [engine:a behold cost of more than one object]",
         "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.amount [engine:a number that no event or instruction of this program supplies]",
         "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:a number that no event or instruction of this program supplies]",
         "expr::boundvalue at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness [engine:a number that no event or instruction of this program supplies]",
+        "expr::eventhistory at abilities[{number}].body.instructions[{number}].condition.filter.test.value [engine:history read after an earlier instruction]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.value.maximum[{number}].subtract[{number}] [engine:object of an instruction that records no receipt]",
         "numbertest::compare at abilities[{number}].changes[{number}].filter.allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::allof at abilities[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
@@ -3303,15 +3228,14 @@
         "oracle face assembly refused: declaration",
         "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:no play permission reads this filter]",
         "protection::objects at abilities[{number}].changes[{number}].grantkeyword.hexprooffrom [engine:hexproof from this quality]",
-        "protection::players at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.changes[{number}].grantkeyword.protection [engine:protection from a player]",
         "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement of the first event each turn]",
         "replacementevent::firsteachturn at abilities[{number}].then[{number}].event [engine:no replacement of the first event each turn]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 23,
+      "blocked_count": 22,
       "complete_unlock_count": 20,
-      "score": 22329,
+      "score": 22228,
       "blocked_cards": [
         {
           "name": "Bark of Doran",
@@ -3321,7 +3245,7 @@
         {
           "name": "Bre of Clan Stoutarm",
           "oracle_id": "59384481-3ca0-49dd-b94f-d3680b336f1e",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Brigid, Clachan's Heart // Brigid, Doun's Mind",
@@ -3341,11 +3265,6 @@
         {
           "name": "Dose of Dawnglow",
           "oracle_id": "f852bc33-e2f8-43be-9e6e-7badd1f894ef",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Figure of Fable",
-          "oracle_id": "5d4ea910-3b16-4f98-89be-c1b2cfff4bf0",
           "remaining_blocker_count": 0
         },
         {
@@ -3435,6 +3354,10 @@
           "oracle_id": "db3ba239-2239-4e9d-ad70-cff32ed24578"
         },
         {
+          "name": "Bre of Clan Stoutarm",
+          "oracle_id": "59384481-3ca0-49dd-b94f-d3680b336f1e"
+        },
+        {
           "name": "Brigid, Clachan's Heart // Brigid, Doun's Mind",
           "oracle_id": "60fc89a1-cc6f-4a32-84c3-09abf7a4a1df"
         },
@@ -3449,10 +3372,6 @@
         {
           "name": "Dose of Dawnglow",
           "oracle_id": "f852bc33-e2f8-43be-9e6e-7badd1f894ef"
-        },
-        {
-          "name": "Figure of Fable",
-          "oracle_id": "5d4ea910-3b16-4f98-89be-c1b2cfff4bf0"
         },
         {
           "name": "Foraging Wickermaw",
@@ -3520,7 +3439,6 @@
       ],
       "ability_clauses": [
         "objectfilter::history at abilities[{number}].changes[{number}].filter.allof[{number}] [engine:exile arrival of a card]",
-        "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:card that an exile-until instruction stops at]",
         "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission cards outside exile]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]"
       ],
@@ -3529,15 +3447,10 @@
         "RegionKind::Exile"
       ],
       "provisional_route": "A",
-      "blocked_count": 4,
+      "blocked_count": 3,
       "complete_unlock_count": 1,
-      "score": 1404,
+      "score": 1303,
       "blocked_cards": [
-        {
-          "name": "Bre of Clan Stoutarm",
-          "oracle_id": "59384481-3ca0-49dd-b94f-d3680b336f1e",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Dream Harvest",
           "oracle_id": "70b9497f-0dd6-4b66-9675-57c7041fe3c0",

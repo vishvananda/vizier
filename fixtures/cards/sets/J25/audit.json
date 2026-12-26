@@ -8,8 +8,8 @@
   },
   "card_count": 768,
   "status_counts": {
-    "parsed": 748,
-    "unsupported": 20
+    "parsed": 749,
+    "unsupported": 19
   },
   "cards": [
     {
@@ -949,7 +949,7 @@
       "name": "Cherished Hatchling",
       "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
@@ -962,15 +962,6 @@
             "EffectSpec::CreateToken"
           ],
           "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -5374,19 +5365,9 @@
     {
       "name": "Venerated Loxodon",
       "oracle_id": "d157a9df-59bc-40ad-b62b-43f973f14be1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::history at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:history of a combat or of the game]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Venomous Hierophant",
@@ -5879,34 +5860,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::history at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:history of a combat or of the game]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Venerated Loxodon",
-          "oracle_id": "d157a9df-59bc-40ad-b62b-43f973f14be1"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Venerated Loxodon",
-          "oracle_id": "d157a9df-59bc-40ad-b62b-43f973f14be1"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].operation [engine:token that enters blocking]",
       "semantic_fragments": [
         "ability:activated",
@@ -5936,6 +5889,37 @@
         {
           "name": "Brimaz, King of Oreskos",
           "oracle_id": "49471b65-be9d-4ded-b2e5-dfc81b306b54"
+        }
+      ]
+    },
+    {
+      "rank": 7,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger body ability]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Cherished Hatchling",
+          "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Cherished Hatchling",
+          "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b"
         }
       ]
     },
@@ -6409,32 +6393,6 @@
     {
       "rank": 27,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger body ability]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Cherished Hatchling",
-          "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment in a position that no payment stage takes]",
       "semantic_fragments": [
         "ability:activated"
@@ -6456,7 +6414,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -6479,7 +6437,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -6502,7 +6460,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -6525,7 +6483,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -6548,30 +6506,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Cherished Hatchling",
-          "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 34,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -6619,7 +6554,6 @@
         "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:instruction after an uncommitted move]",
         "objectfilter::abilityof at abilities[{number}].event.events[{number}].abilities [engine:test of the source of an observed activation]",
         "objectfilter::condition at abilities[{number}].ability.condition.filter.not [engine:candidate history of another event]",
-        "objectfilter::history at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:history of a combat or of the game]",
         "objectfilter::sameobject at abilities[{number}].event.events[{number}].objects [engine:trigger subscription that tests its subject with a predicate]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
         "objectref::source at abilities[{number}].body.instructions[{number}].operation.objects [engine:the source as an object in this frame]",
@@ -6633,15 +6567,14 @@
         "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
         "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
         "playerrule::cascadeput at abilities[{number}].ability.changes[{number}] [engine:cascade result on the battlefield]",
-        "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
         "program at abilities[{number}] [engine:another effect beside a copy of an observed spell]",
         "zonescope::shared at abilities[{number}].body.instructions[{number}].objects.zone.scope [engine:objects of another zone for this instruction]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 18,
-      "complete_unlock_count": 16,
-      "score": 17830,
+      "blocked_count": 16,
+      "complete_unlock_count": 15,
+      "score": 16628,
       "blocked_cards": [
         {
           "name": "Ainok Guide",
@@ -6662,11 +6595,6 @@
           "name": "Cavalier of Gales",
           "oracle_id": "08e2fead-53e9-445b-8fd1-c108bb09d81c",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Cherished Hatchling",
-          "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Combat Celebrant",
@@ -6721,11 +6649,6 @@
         {
           "name": "Ruthless Technomancer",
           "oracle_id": "4e58ad76-37c7-4531-b207-6890b39a2679",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Venerated Loxodon",
-          "oracle_id": "d157a9df-59bc-40ad-b62b-43f973f14be1",
           "remaining_blocker_count": 0
         },
         {
@@ -6792,10 +6715,6 @@
           "oracle_id": "4e58ad76-37c7-4531-b207-6890b39a2679"
         },
         {
-          "name": "Venerated Loxodon",
-          "oracle_id": "d157a9df-59bc-40ad-b62b-43f973f14be1"
-        },
-        {
           "name": "Whirlwind Denial",
           "oracle_id": "ba9e129d-a3cf-431c-93af-f2e4902d40a0"
         }
@@ -6818,8 +6737,8 @@
       ],
       "provisional_route": "A",
       "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
+      "complete_unlock_count": 2,
+      "score": 2202,
       "blocked_cards": [
         {
           "name": "Brimaz, King of Oreskos",
@@ -6829,13 +6748,17 @@
         {
           "name": "Cherished Hatchling",
           "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
         {
           "name": "Brimaz, King of Oreskos",
           "oracle_id": "49471b65-be9d-4ded-b2e5-dfc81b306b54"
+        },
+        {
+          "name": "Cherished Hatchling",
+          "oracle_id": "bd7111bc-9b8f-4c4b-b61c-7841a857ce6b"
         }
       ]
     },

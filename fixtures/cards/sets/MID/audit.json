@@ -58,7 +58,7 @@
       "name": "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury",
       "oracle_id": "f227ce07-7e96-4a36-ab7c-9be6e777d649",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
@@ -71,15 +71,6 @@
             "EffectSpec::CreateToken"
           ],
           "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -2487,6 +2478,37 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule but one for this turn]",
+      "semantic_fragments": [
+        "ability:activated",
+        "action:create-token"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury",
+          "oracle_id": "f227ce07-7e96-4a36-ab7c-9be6e777d649"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury",
+          "oracle_id": "f227ce07-7e96-4a36-ab7c-9be6e777d649"
+        }
+      ]
+    },
+    {
+      "rank": 8,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: declaration",
       "semantic_fragments": [
         "ability:activated"
@@ -2513,7 +2535,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::damagedby at abilities[{number}].ability.body.instructions[{number}].condition.left.countplayers.intersection[{number}] [engine:players that an object damaged, for this instruction]",
       "semantic_fragments": [
@@ -2546,7 +2568,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::increase at abilities[{number}] [engine:no cost program states this increase of a spell cost]",
       "semantic_fragments": [
@@ -2574,7 +2596,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2601,7 +2623,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::activated at abilities[{number}] [engine:minimum x that this ability does not enforce]",
       "semantic_fragments": [
@@ -2624,7 +2646,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::modified at abilities[{number}].ability [engine:keyword with an added condition]",
       "semantic_fragments": [
@@ -2647,7 +2669,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -2670,7 +2692,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::spell at abilities[{number}].event.events[{number}] [engine:observer of a copied spell alone]",
       "semantic_fragments": [
@@ -2693,7 +2715,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::noted at abilities[{number}].body.instructions[{number}].condition.test.value [engine:number that an instruction noted]",
       "semantic_fragments": [
@@ -2716,7 +2738,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no noted value of an entering permanent]",
       "semantic_fragments": [
@@ -2739,7 +2761,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "keywordfamily::disturb at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}] [engine:printed cost of a permanent or spell]",
       "semantic_fragments": [
@@ -2765,7 +2787,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "numbertest::compare at abilities[{number}].event.events[{number}].test [engine:trigger on other than one ordinal of a turn]",
       "semantic_fragments": [
@@ -2788,7 +2810,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::blockingobject at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:side of a block that a departed creature had]",
       "semantic_fragments": [
@@ -2811,7 +2833,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::hasactivatedability at abilities[{number}].body.instructions[{number}].operation.filter.anyof[{number}].allof[{number}] [engine:whether an object has a mana ability]",
       "semantic_fragments": [
@@ -2834,7 +2856,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -2857,7 +2879,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2883,7 +2905,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
@@ -2901,32 +2923,6 @@
         {
           "name": "Hallowed Respite",
           "oracle_id": "2d72454f-3d87-4acc-9f46-b8c579f44af8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 24,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule but one for this turn]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury",
-          "oracle_id": "f227ce07-7e96-4a36-ab7c-9be6e777d649"
         }
       ],
       "unlocked_cards": []
@@ -3031,29 +3027,6 @@
     {
       "rank": 29,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury",
-          "oracle_id": "f227ce07-7e96-4a36-ab7c-9be6e777d649"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 30,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::untapsduringuntapstepof at abilities[{number}].abilities[{number}].changes[{number}] [engine:untaps during another untap step]",
       "semantic_fragments": [
         "ability:activated",
@@ -3081,7 +3054,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::targets at abilities[{number}].body.instructions[{number}].operation.players [engine:one action by each player of a group of targets]",
       "semantic_fragments": [
@@ -3109,7 +3082,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -3132,7 +3105,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 33,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
       "semantic_fragments": [
@@ -3155,7 +3128,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -3208,22 +3181,16 @@
         "operation::reveal at abilities[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "oracle face assembly refused: declaration",
         "playerref::eventsubject at abilities[{number}].body.instructions[{number}].operation [engine:the player of this event at its observer]",
-        "playerrule::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:no timed spell timing rule of this form]",
         "replacementactive::battlefield at abilities[{number}].active [engine:no replacement that reads the pending amount]",
         "replacementevent::measured at abilities[{number}].event [engine:no replacement that reads the pending amount]",
         "spellcostmodifier::increase at abilities[{number}] [engine:no cost program states this increase of a spell cost]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
+      "blocked_count": 14,
       "complete_unlock_count": 14,
-      "score": 15524,
+      "score": 15423,
       "blocked_cards": [
-        {
-          "name": "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury",
-          "oracle_id": "f227ce07-7e96-4a36-ab7c-9be6e777d649",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Augur of Autumn",
           "oracle_id": "9e774188-caa1-4b62-b9cc-547f8e444b7f",
@@ -3358,6 +3325,46 @@
       "rank": 2,
       "semantic_fragments": [
         "ability:activated",
+        "action:create-token"
+      ],
+      "ability_clauses": [
+        "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:one chosen color for this effect in this position]",
+        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule but one for this turn]"
+      ],
+      "likely_primitives": [
+        "EffectSpec::CreateToken"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
+      "blocked_cards": [
+        {
+          "name": "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury",
+          "oracle_id": "f227ce07-7e96-4a36-ab7c-9be6e777d649",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Sungold Sentinel",
+          "oracle_id": "410f5067-3380-4afb-9881-4b3bf0268493",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury",
+          "oracle_id": "f227ce07-7e96-4a36-ab7c-9be6e777d649"
+        },
+        {
+          "name": "Sungold Sentinel",
+          "oracle_id": "410f5067-3380-4afb-9881-4b3bf0268493"
+        }
+      ]
+    },
+    {
+      "rank": 3,
+      "semantic_fragments": [
+        "ability:activated",
         "selection:target"
       ],
       "ability_clauses": [
@@ -3388,42 +3395,6 @@
         {
           "name": "Thraben Exorcism",
           "oracle_id": "b43e25d8-1c8b-4316-84f3-c4ec6f77092e"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "operation::createcontinuouseffect at abilities[{number}].ability.body.instructions[{number}].operation [engine:one chosen color for this effect in this position]",
-        "operation::createreplacement at abilities[{number}].body.instructions[{number}].operation [engine:no entry rule but one for this turn]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 1,
-      "score": 1202,
-      "blocked_cards": [
-        {
-          "name": "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury",
-          "oracle_id": "f227ce07-7e96-4a36-ab7c-9be6e777d649",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Sungold Sentinel",
-          "oracle_id": "410f5067-3380-4afb-9881-4b3bf0268493",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Sungold Sentinel",
-          "oracle_id": "410f5067-3380-4afb-9881-4b3bf0268493"
         }
       ]
     },

@@ -1565,7 +1565,7 @@
       "name": "Sidisi, Regent of the Mire",
       "oracle_id": "72074972-418d-4dce-83cf-ce8cf310fc42",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
@@ -1578,15 +1578,6 @@
             "TargetSpec"
           ],
           "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "numbertest::compare at abilities[{number}].cost.parts[{number}].allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         },
         {
           "gap_kind": "unsupported_syntax",
@@ -2625,29 +2616,6 @@
     {
       "rank": 16,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "numbertest::compare at abilities[{number}].cost.parts[{number}].allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Sidisi, Regent of the Mire",
-          "oracle_id": "72074972-418d-4dce-83cf-ce8cf310fc42"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object of a move that places counters]",
       "semantic_fragments": [
         "ability:activated"
@@ -2669,7 +2637,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2695,7 +2663,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -2718,7 +2686,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2746,7 +2714,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::putchosencounters at abilities[{number}].body.instructions[{number}].operation [engine:a random counter choice other than among missing kinds]",
       "semantic_fragments": [
@@ -2783,7 +2751,6 @@
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:several creations of attacking tokens in one event]",
         "keywordfamily::suspend at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects.filter.not [engine:suspend ability that an effect gives]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.destination [engine:several counter kinds on one entry]",
-        "numbertest::compare at abilities[{number}].cost.parts[{number}].allof[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectref::eventsubject at abilities[{number}].ability.ability.intervening_if.left.event.allof[{number}].not [engine:the event's object as an operand of this test]",
         "objectref::result at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.subject.one [engine:new object of a move that places counters]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:record of the objects that an earlier instruction affected]",
@@ -2792,9 +2759,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
+      "blocked_count": 11,
       "complete_unlock_count": 10,
-      "score": 11213,
+      "score": 11112,
       "blocked_cards": [
         {
           "name": "Call the Spirit Dragons",
@@ -2835,11 +2802,6 @@
           "name": "Sage of the Skies",
           "oracle_id": "cfc7cef7-0a95-49f8-970f-abff2cacd82d",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Sidisi, Regent of the Mire",
-          "oracle_id": "72074972-418d-4dce-83cf-ce8cf310fc42",
-          "remaining_blocker_count": 2
         },
         {
           "name": "Taigam, Master Opportunist",
@@ -2917,8 +2879,8 @@
       ],
       "provisional_route": "A",
       "blocked_count": 3,
-      "complete_unlock_count": 2,
-      "score": 2304,
+      "complete_unlock_count": 3,
+      "score": 3304,
       "blocked_cards": [
         {
           "name": "Dragonfire Blade",
@@ -2928,7 +2890,7 @@
         {
           "name": "Sidisi, Regent of the Mire",
           "oracle_id": "72074972-418d-4dce-83cf-ce8cf310fc42",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Surrak, Elusive Hunter",
@@ -2940,6 +2902,10 @@
         {
           "name": "Dragonfire Blade",
           "oracle_id": "e809b847-b712-4558-95ea-9bb7356cde91"
+        },
+        {
+          "name": "Sidisi, Regent of the Mire",
+          "oracle_id": "72074972-418d-4dce-83cf-ce8cf310fc42"
         },
         {
           "name": "Surrak, Elusive Hunter",

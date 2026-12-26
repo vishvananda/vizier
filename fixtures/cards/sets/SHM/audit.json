@@ -8,8 +8,8 @@
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 270,
-    "unsupported": 16
+    "parsed": 272,
+    "unsupported": 14
   },
   "cards": [
     {
@@ -952,28 +952,9 @@
     {
       "name": "Knollspine Invocation",
       "oracle_id": "a45fd5cc-0085-4d4f-872b-b9251e8706cf",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.amount [engine:an x that this program does not hold]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "numbertest::compare at abilities[{number}].cost.parts[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kulrath Knight",
@@ -1167,19 +1148,9 @@
     {
       "name": "Mossbridge Troll",
       "oracle_id": "87aa466e-7985-40ff-bef6-dcae35fe0106",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::object at abilities[{number}] [engine:no replacement of this destruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mountain",
@@ -2573,34 +2544,6 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::object at abilities[{number}] [engine:no replacement of this destruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mossbridge Troll",
-          "oracle_id": "87aa466e-7985-40ff-bef6-dcae35fe0106"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mossbridge Troll",
-          "oracle_id": "87aa466e-7985-40ff-bef6-dcae35fe0106"
-        }
-      ]
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "change::chosencolor at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:chosen color that no choice of this face records]",
       "semantic_fragments": [
         "ability:activated"
@@ -2622,30 +2565,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.amount [engine:an x that this program does not hold]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Knollspine Invocation",
-          "oracle_id": "a45fd5cc-0085-4d4f-872b-b9251e8706cf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound read from another target]",
       "semantic_fragments": [
@@ -2671,30 +2591,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "numbertest::compare at abilities[{number}].cost.parts[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Knollspine Invocation",
-          "oracle_id": "a45fd5cc-0085-4d4f-872b-b9251e8706cf"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:choice of several values]",
       "semantic_fragments": [
@@ -2720,7 +2617,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:control exchange of objects that are not announced targets or the source]",
       "semantic_fragments": [
@@ -2746,7 +2643,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no instruction that empties a mana pool]",
       "semantic_fragments": [
@@ -2769,7 +2666,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::withselections at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choice by each player of a loop]",
       "semantic_fragments": [
@@ -2806,20 +2703,17 @@
         "ability::unique at abilities[{number}].ability [engine:rule that one or two cards print]",
         "change::chosencolor at abilities[{number}].body.instructions[{number}].operation.changes[{number}] [engine:chosen color that no choice of this face records]",
         "costpart::constrained at abilities[{number}].cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
-        "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.amount [engine:an x that this program does not hold]",
         "instruction::effect at abilities[{number}] [engine:no zone change replacement but a new destination]",
-        "numbertest::compare at abilities[{number}].cost.parts[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "operation::attacheach at abilities[{number}].body.instructions[{number}].operation.action [engine:choice of the attachment host]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:no instruction that empties a mana pool]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no reorder of a graveyard]",
-        "playerrule::grantkeyword at abilities[{number}].ability.changes[{number}] [engine:player protection of this form]",
-        "replacementevent::object at abilities[{number}] [engine:no replacement of this destruction]"
+        "playerrule::grantkeyword at abilities[{number}].ability.changes[{number}] [engine:player protection of this form]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 9,
-      "score": 10112,
+      "blocked_count": 9,
+      "complete_unlock_count": 7,
+      "score": 7909,
       "blocked_cards": [
         {
           "name": "Everlasting Torment",
@@ -2839,16 +2733,6 @@
         {
           "name": "Illuminated Folio",
           "oracle_id": "0440f85f-8128-4399-9a3d-51f39e196c96",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Knollspine Invocation",
-          "oracle_id": "a45fd5cc-0085-4d4f-872b-b9251e8706cf",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mossbridge Troll",
-          "oracle_id": "87aa466e-7985-40ff-bef6-dcae35fe0106",
           "remaining_blocker_count": 0
         },
         {
@@ -2893,14 +2777,6 @@
         {
           "name": "Illuminated Folio",
           "oracle_id": "0440f85f-8128-4399-9a3d-51f39e196c96"
-        },
-        {
-          "name": "Knollspine Invocation",
-          "oracle_id": "a45fd5cc-0085-4d4f-872b-b9251e8706cf"
-        },
-        {
-          "name": "Mossbridge Troll",
-          "oracle_id": "87aa466e-7985-40ff-bef6-dcae35fe0106"
         },
         {
           "name": "Runed Halo",

@@ -8,8 +8,8 @@
   },
   "card_count": 183,
   "status_counts": {
-    "parsed": 180,
-    "unsupported": 3
+    "parsed": 181,
+    "unsupported": 2
   },
   "cards": [
     {
@@ -615,43 +615,9 @@
     {
       "name": "Kozilek, the Great Distortion",
       "oracle_id": "4c1c1537-e519-4e2f-9bc2-d34b289d4487",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.test.value [engine:target bound by an x that the ability does not announce]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "numbertest::compare at abilities[{number}].cost.parts[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Lead by Example",
@@ -1412,55 +1378,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.test.value [engine:target bound by an x that the ability does not announce]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kozilek, the Great Distortion",
-          "oracle_id": "4c1c1537-e519-4e2f-9bc2-d34b289d4487"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "numbertest::compare at abilities[{number}].cost.parts[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kozilek, the Great Distortion",
-          "oracle_id": "4c1c1537-e519-4e2f-9bc2-d34b289d4487"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.object [engine:record of an earlier object]",
       "semantic_fragments": [
         "ability:activated"
@@ -1480,32 +1397,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Kozilek, the Great Distortion",
-          "oracle_id": "4c1c1537-e519-4e2f-9bc2-d34b289d4487"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1516,25 +1407,19 @@
       ],
       "ability_clauses": [
         "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
-        "numbertest::compare at abilities[{number}].cost.parts[{number}].test [engine:computed bound in a filter that the engine evaluates alone]",
         "objectfilter::sharesnamewith at abilities[{number}].body.instructions[{number}].operation.castspell [engine:comparison with an object of an announcement or a rule]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.object [engine:record of an earlier object]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 2,
-      "score": 2304,
+      "score": 2203,
       "blocked_cards": [
         {
           "name": "Deceiver of Form",
           "oracle_id": "18c58328-518f-4228-bb1b-2433f3fb21f2",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kozilek, the Great Distortion",
-          "oracle_id": "4c1c1537-e519-4e2f-9bc2-d34b289d4487",
-          "remaining_blocker_count": 2
         },
         {
           "name": "Reflector Mage",
@@ -1552,32 +1437,6 @@
           "oracle_id": "5398362d-c45e-4d56-a622-8be1124730b9"
         }
       ]
-    },
-    {
-      "rank": 2,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.test.value [engine:target bound by an x that the ability does not announce]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 102,
-      "blocked_cards": [
-        {
-          "name": "Kozilek, the Great Distortion",
-          "oracle_id": "4c1c1537-e519-4e2f-9bc2-d34b289d4487",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
     }
   ]
 }

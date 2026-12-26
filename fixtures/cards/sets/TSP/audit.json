@@ -8,8 +8,8 @@
   },
   "card_count": 286,
   "status_counts": {
-    "parsed": 257,
-    "unsupported": 29
+    "parsed": 259,
+    "unsupported": 27
   },
   "cards": [
     {
@@ -1066,19 +1066,9 @@
     {
       "name": "Knight of the Holy Nimbus",
       "oracle_id": "4e92c705-19c2-42df-ad12-808d272c505e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::object at abilities[{number}].ability [engine:no replacement of this destruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Krosan Grip",
@@ -2209,28 +2199,9 @@
     {
       "name": "Trickbind",
       "oracle_id": "0c2abd2a-ca98-45d2-8dd1-984d2c0c266a",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::recorded at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:object recorded by an earlier instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Triskelavus",
@@ -2995,34 +2966,6 @@
     {
       "rank": 18,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::object at abilities[{number}].ability [engine:no replacement of this destruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Knight of the Holy Nimbus",
-          "oracle_id": "4e92c705-19c2-42df-ad12-808d272c505e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Knight of the Holy Nimbus",
-          "oracle_id": "4e92c705-19c2-42df-ad12-808d272c505e"
-        }
-      ]
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::reduce at abilities[{number}] [engine:counted amount of a spell cost change]",
       "semantic_fragments": [
         "ability:activated"
@@ -3049,7 +2992,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:no capture of both the departed permanent and its card]",
       "semantic_fragments": [
@@ -3077,7 +3020,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -3100,7 +3043,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
       "semantic_fragments": [
@@ -3123,7 +3066,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::move at abilities[{number}].cost.parts[{number}] [engine:an exile from any graveyard by more than card types]",
       "semantic_fragments": [
@@ -3151,7 +3094,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachturn at abilities[{number}].event [engine:count of the steps of a turn]",
       "semantic_fragments": [
@@ -3174,7 +3117,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::tappedformanaof at abilities[{number}].event [engine:mana kind in the mana event]",
       "semantic_fragments": [
@@ -3201,7 +3144,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].changes[{number}].power [engine:counter count of each affected object]",
       "semantic_fragments": [
@@ -3224,7 +3167,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].changes[{number}].toughness [engine:counter count of each affected object]",
       "semantic_fragments": [
@@ -3247,7 +3190,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::chooseone at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}] [engine:no offer of only the possible options of a resolution choice]",
       "semantic_fragments": [
@@ -3273,7 +3216,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::if at abilities[{number}].body.instructions[{number}] [engine:pregame action other than beginning the game on the battlefield]",
       "semantic_fragments": [
@@ -3296,7 +3239,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::history at abilities[{number}].announcement.targets[{number}].filter.allof[{number}] [engine:history of another turn or since one]",
       "semantic_fragments": [
@@ -3322,7 +3265,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -3345,30 +3288,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::recorded at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:object recorded by an earlier instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Trickbind",
-          "oracle_id": "0c2abd2a-ca98-45d2-8dd1-984d2c0c266a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 33,
+      "rank": 31,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -3394,30 +3314,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Trickbind",
-          "oracle_id": "0c2abd2a-ca98-45d2-8dd1-984d2c0c266a"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 35,
+      "rank": 32,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -3443,7 +3340,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::discardallbut at abilities[{number}].body.instructions[{number}] [engine:second joint choice]",
       "semantic_fragments": [
@@ -3471,7 +3368,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::sacrificeallbut at abilities[{number}].body.instructions[{number}] [engine:second joint choice]",
       "semantic_fragments": [
@@ -3499,7 +3396,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::one at abilities[{number}].body.instructions[{number}].operation [engine:phases added for another player]",
       "semantic_fragments": [
@@ -3522,7 +3419,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 39,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}] [engine:mana choice outside a mana ability]",
       "semantic_fragments": [
@@ -3545,7 +3442,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 37,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]",
       "semantic_fragments": [
@@ -3568,7 +3465,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].announcement.targets[{number}].filter.anyof[{number}].allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
@@ -3612,8 +3509,6 @@
         "instruction::if at abilities[{number}].body.instructions[{number}] [engine:pregame action other than beginning the game on the battlefield]",
         "instruction::optional at abilities[{number}].changes[{number}].grantability [engine:no zone change replacement but a new destination]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.players.one.controllerof [engine:the object of this event at its observer]",
-        "objectref::recorded at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.affected.objects.one [engine:object recorded by an earlier instruction]",
-        "objectset::recorded at abilities[{number}].ability.body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]",
         "objectset::take at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation.objects [engine:library move sequence across steps]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a reveal of a chosen number of cards as a payment]",
@@ -3622,15 +3517,14 @@
         "program at abilities[{number}] [engine:mana choice outside a mana ability]",
         "program at abilities[{number}] [engine:no capture of both the departed permanent and its card]",
         "program at abilities[{number}] [engine:program of this paid combat action]",
-        "replacementevent::object at abilities[{number}].ability [engine:no replacement of this destruction]",
         "spellcostmodifier::reduce at abilities[{number}] [engine:counted amount of a spell cost change]",
         "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 19,
-      "complete_unlock_count": 15,
-      "score": 16924,
+      "blocked_count": 17,
+      "complete_unlock_count": 13,
+      "score": 14721,
       "blocked_cards": [
         {
           "name": "Conflagrate",
@@ -3656,11 +3550,6 @@
           "name": "Jhoira's Timebug",
           "oracle_id": "afe11d79-1edd-4175-9cdd-11e475240e7a",
           "remaining_blocker_count": 2
-        },
-        {
-          "name": "Knight of the Holy Nimbus",
-          "oracle_id": "4e92c705-19c2-42df-ad12-808d272c505e",
-          "remaining_blocker_count": 0
         },
         {
           "name": "Lim-Dûl the Necromancer",
@@ -3708,11 +3597,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Trickbind",
-          "oracle_id": "0c2abd2a-ca98-45d2-8dd1-984d2c0c266a",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Truth or Tale",
           "oracle_id": "10674c2f-7920-4505-b8d5-e96f3da1cda3",
           "remaining_blocker_count": 0
@@ -3742,10 +3626,6 @@
           "oracle_id": "cf288b0a-a343-4ef7-ba02-4f83a6dabeaf"
         },
         {
-          "name": "Knight of the Holy Nimbus",
-          "oracle_id": "4e92c705-19c2-42df-ad12-808d272c505e"
-        },
-        {
           "name": "Lim-Dûl the Necromancer",
           "oracle_id": "820052b3-d217-4b30-acc4-fa5af7465e9e"
         },
@@ -3772,10 +3652,6 @@
         {
           "name": "Thick-Skinned Goblin",
           "oracle_id": "e7436973-9ac8-45b2-9d79-769bfacef4b9"
-        },
-        {
-          "name": "Trickbind",
-          "oracle_id": "0c2abd2a-ca98-45d2-8dd1-984d2c0c266a"
         },
         {
           "name": "Truth or Tale",

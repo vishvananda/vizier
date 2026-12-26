@@ -8,8 +8,8 @@
   },
   "card_count": 299,
   "status_counts": {
-    "parsed": 290,
-    "unsupported": 9
+    "parsed": 291,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -113,19 +113,9 @@
     {
       "name": "Alpine Moon",
       "oracle_id": "8b46b50c-f824-4c4e-86de-38065c6f9a64",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "subtypeedit::clear at abilities[{number}].changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Amulet of Safekeeping",
@@ -2367,34 +2357,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "subtypeedit::clear at abilities[{number}].changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Alpine Moon",
-          "oracle_id": "8b46b50c-f824-4c4e-86de-38065c6f9a64"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Alpine Moon",
-          "oracle_id": "8b46b50c-f824-4c4e-86de-38065c6f9a64"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
       "semantic_fragments": [
         "ability:activated",
@@ -2427,7 +2389,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::copyof at abilities[{number}].changes[{number}] [engine:copy that this static effect makes]",
       "semantic_fragments": [
@@ -2450,7 +2412,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::whileonbattlefield at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.duration [engine:duration that another object's departure ends]",
       "semantic_fragments": [
@@ -2473,7 +2435,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:removing all counters from a player]",
       "semantic_fragments": [
@@ -2497,7 +2459,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::targetabledespite at abilities[{number}].body.instructions[{number}].operation [engine:targeting despite a keyword]",
       "semantic_fragments": [
@@ -2523,7 +2485,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::targetabledespite at abilities[{number}].body.instructions[{number}].operation.changes [engine:targeting permission despite hexproof or shroud]",
       "semantic_fragments": [
@@ -2549,7 +2511,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no object chosen and linked as a permanent enters]",
       "semantic_fragments": [
@@ -2586,20 +2548,14 @@
         "duration::whileonbattlefield at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.duration [engine:duration that another object's departure ends]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
         "movementdestination::battlefield at abilities[{number}].body.instructions[{number}].operation.action.destination [engine:face down entry by a resolving move]",
-        "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]",
-        "subtypeedit::clear at abilities[{number}].changes[{number}].subtypes [engine:removal of every subtype of a card type that keeps the card type]"
+        "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of the cards that a look left]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 6,
-      "complete_unlock_count": 4,
-      "score": 4606,
+      "blocked_count": 5,
+      "complete_unlock_count": 3,
+      "score": 3505,
       "blocked_cards": [
-        {
-          "name": "Alpine Moon",
-          "oracle_id": "8b46b50c-f824-4c4e-86de-38065c6f9a64",
-          "remaining_blocker_count": 0
-        },
         {
           "name": "Metamorphic Alteration",
           "oracle_id": "2518a4f2-607f-41bb-9389-2009138d6b09",
@@ -2627,10 +2583,6 @@
         }
       ],
       "unlocked_cards": [
-        {
-          "name": "Alpine Moon",
-          "oracle_id": "8b46b50c-f824-4c4e-86de-38065c6f9a64"
-        },
         {
           "name": "Tezzeret, Cruel Machinist",
           "oracle_id": "e5a95145-dc29-4bfc-bb14-b7a269268366"

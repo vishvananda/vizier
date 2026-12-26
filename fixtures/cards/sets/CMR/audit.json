@@ -723,23 +723,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:card of a cost, a move or a linked exile as a filter operand]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:exile",
-            "proposal:zone-move",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "ProposalKind::ZoneMove",
-            "RegionKind::Exile",
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
+          "ability_clause": "program at abilities[{number}] [engine:departed permanent beside these targets]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -5846,6 +5830,37 @@
     {
       "rank": 36,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}] [engine:departed permanent beside these targets]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Colfenor, the Last Yew",
+          "oracle_id": "90dd050d-f58d-4590-9fc7-af624ee4a13f"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Colfenor, the Last Yew",
+          "oracle_id": "90dd050d-f58d-4590-9fc7-af624ee4a13f"
+        }
+      ]
+    },
+    {
+      "rank": 37,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:new targets within a sequence]",
       "semantic_fragments": [
         "ability:activated",
@@ -5875,7 +5890,7 @@
       ]
     },
     {
-      "rank": 37,
+      "rank": 38,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of scrying]",
       "semantic_fragments": [
@@ -5903,7 +5918,7 @@
       ]
     },
     {
-      "rank": 38,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::attackexception at abilities[{number}].changes[{number}].rule [engine:attack exception of this kind]",
       "semantic_fragments": [
@@ -5931,7 +5946,7 @@
       ]
     },
     {
-      "rank": 39,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].ability.changes[{number}].rule [engine:block only by every creature of the defending player]",
       "semantic_fragments": [
@@ -5959,7 +5974,7 @@
       ]
     },
     {
-      "rank": 40,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::increase at abilities[{number}].changes[{number}] [engine:no cost program states this increase of a spell cost]",
       "semantic_fragments": [
@@ -5985,36 +6000,6 @@
           "oracle_id": "ddf38a32-302a-4658-9eaf-b813ebe275c9"
         }
       ]
-    },
-    {
-      "rank": 41,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Colfenor, the Last Yew",
-          "oracle_id": "90dd050d-f58d-4590-9fc7-af624ee4a13f"
-        },
-        {
-          "name": "Ghost of Ramirez DePietro",
-          "oracle_id": "07fe0fb5-cf34-4ba4-a3f3-ac0cc919bf91"
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 42,
@@ -6831,36 +6816,6 @@
     {
       "rank": 76,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:card of a cost, a move or a linked exile as a filter operand]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:exile",
-        "proposal:zone-move",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Colfenor, the Last Yew",
-          "oracle_id": "90dd050d-f58d-4590-9fc7-af624ee4a13f"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 77,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
         "ability:activated"
@@ -6882,7 +6837,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 78,
+      "rank": 77,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -6908,7 +6863,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 79,
+      "rank": 78,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.event.events[{number}].sources [engine:a stored test that compares with a chosen target]",
       "semantic_fragments": [
@@ -6934,7 +6889,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 80,
+      "rank": 79,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::librarytops at abilities[{number}].body.instructions[{number}].operation.objects [engine:library tops of all players here]",
       "semantic_fragments": [
@@ -6958,7 +6913,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 81,
+      "rank": 80,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -6976,6 +6931,32 @@
         {
           "name": "Myriad Landscape",
           "oracle_id": "2549bc57-9ffb-4053-9f10-f2a5f792b845"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 81,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Ghost of Ramirez DePietro",
+          "oracle_id": "07fe0fb5-cf34-4ba4-a3f3-ac0cc919bf91"
         }
       ],
       "unlocked_cards": []
@@ -8020,6 +8001,7 @@
         "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
         "playerref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.controller [engine:one player of a group of targets]",
         "playerref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.players.one [engine:one player of a group of targets]",
+        "program at abilities[{number}] [engine:departed permanent beside these targets]",
         "program at abilities[{number}].body [engine:new targets within a sequence]",
         "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
         "targetspec at abilities[{number}].body.instructions[{number}].operation.announcement.targets[{number}] [engine:random target choice]"
@@ -8029,13 +8011,13 @@
       ],
       "provisional_route": "A",
       "blocked_count": 10,
-      "complete_unlock_count": 5,
-      "score": 6013,
+      "complete_unlock_count": 6,
+      "score": 7014,
       "blocked_cards": [
         {
           "name": "Colfenor, the Last Yew",
           "oracle_id": "90dd050d-f58d-4590-9fc7-af624ee4a13f",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Comet Storm",
@@ -8084,6 +8066,10 @@
         }
       ],
       "unlocked_cards": [
+        {
+          "name": "Colfenor, the Last Yew",
+          "oracle_id": "90dd050d-f58d-4590-9fc7-af624ee4a13f"
+        },
         {
           "name": "Comet Storm",
           "oracle_id": "9c2b262b-53c0-41a1-8f1a-0c336453d4bf"
@@ -8295,45 +8281,6 @@
       "rank": 8,
       "semantic_fragments": [
         "ability:activated",
-        "action:exile"
-      ],
-      "ability_clauses": [
-        "ability::exilessearchedcards at abilities[{number}] [engine:searched cards exiled for another player]",
-        "objectref::query at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].not [engine:card of a cost, a move or a linked exile as a filter operand]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]"
-      ],
-      "likely_primitives": [
-        "ProposalKind::ZoneMove",
-        "RegionKind::Exile",
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 3,
-      "complete_unlock_count": 0,
-      "score": 303,
-      "blocked_cards": [
-        {
-          "name": "Breeches, Brazen Plunderer",
-          "oracle_id": "eb77f7dc-e9e4-44ef-8616-9f4e737e8ca5",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Colfenor, the Last Yew",
-          "oracle_id": "90dd050d-f58d-4590-9fc7-af624ee4a13f",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Opposition Agent",
-          "oracle_id": "1f438b8f-fe23-4f3b-ab2e-f6c33676c462",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
-      "semantic_fragments": [
-        "ability:activated",
         "action:discard"
       ],
       "ability_clauses": [
@@ -8359,6 +8306,38 @@
           "name": "Wheel of Misfortune",
           "oracle_id": "10aff3f6-8347-4e1b-b8e7-c204c9e46657",
           "remaining_blocker_count": 5
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 9,
+      "semantic_fragments": [
+        "ability:activated",
+        "action:exile"
+      ],
+      "ability_clauses": [
+        "ability::exilessearchedcards at abilities[{number}] [engine:searched cards exiled for another player]",
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]"
+      ],
+      "likely_primitives": [
+        "ProposalKind::ZoneMove",
+        "RegionKind::Exile"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 0,
+      "score": 202,
+      "blocked_cards": [
+        {
+          "name": "Breeches, Brazen Plunderer",
+          "oracle_id": "eb77f7dc-e9e4-44ef-8616-9f4e737e8ca5",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Opposition Agent",
+          "oracle_id": "1f438b8f-fe23-4f3b-ab2e-f6c33676c462",
+          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": []

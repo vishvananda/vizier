@@ -8,8 +8,8 @@
   },
   "card_count": 268,
   "status_counts": {
-    "parsed": 259,
-    "unsupported": 9
+    "parsed": 261,
+    "unsupported": 7
   },
   "cards": [
     {
@@ -1779,19 +1779,9 @@
     {
       "name": "Thousand-Year Storm",
       "oracle_id": "dd4cf149-2fae-40e5-b50b-639f6bcec65e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::asof at abilities[{number}].body.instructions[{number}].operation [engine:number at an earlier moment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Torch Courier",
@@ -1873,19 +1863,9 @@
     {
       "name": "Venerated Loxodon",
       "oracle_id": "d157a9df-59bc-40ad-b62b-43f973f14be1",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::history at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:history of a combat or of the game]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Vernadi Shieldmate",
@@ -2025,62 +2005,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::asof at abilities[{number}].body.instructions[{number}].operation [engine:number at an earlier moment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Thousand-Year Storm",
-          "oracle_id": "dd4cf149-2fae-40e5-b50b-639f6bcec65e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Thousand-Year Storm",
-          "oracle_id": "dd4cf149-2fae-40e5-b50b-639f6bcec65e"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::history at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:history of a combat or of the game]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Venerated Loxodon",
-          "oracle_id": "d157a9df-59bc-40ad-b62b-43f973f14be1"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Venerated Loxodon",
-          "oracle_id": "d157a9df-59bc-40ad-b62b-43f973f14be1"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:players' own objects beyond one card pile or permanent group]",
       "semantic_fragments": [
         "ability:activated"
@@ -2107,7 +2031,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: printedline",
       "semantic_fragments": [
@@ -2135,7 +2059,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::surveilbonus at abilities[{number}].changes[{number}] [engine:no larger surveil]",
       "semantic_fragments": [
@@ -2163,7 +2087,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -2191,7 +2115,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
       "semantic_fragments": [
@@ -2218,7 +2142,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetableby at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:legal targets of a spell]",
       "semantic_fragments": [
@@ -2244,7 +2168,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::targetableby at abilities[{number}].intervening_if.left.countobjects.zone.filter.allof[{number}] [engine:legal targets of a spell]",
       "semantic_fragments": [
@@ -2270,7 +2194,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -2293,7 +2217,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -2316,7 +2240,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].ability.body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -2346,9 +2270,7 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "expr::asof at abilities[{number}].body.instructions[{number}].operation [engine:number at an earlier moment]",
         "objectfilter::allof at abilities[{number}].ability.event.zonechange [engine:graveyard event that tests its cards with this predicate]",
-        "objectfilter::history at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects.zone.filter.allof[{number}] [engine:history of a combat or of the game]",
         "objectref::query at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.one [engine:object of an instruction that records no receipt]",
         "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:players' own objects beyond one card pile or permanent group]",
@@ -2359,9 +2281,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 8,
-      "score": 8910,
+      "blocked_count": 7,
+      "complete_unlock_count": 6,
+      "score": 6708,
       "blocked_cards": [
         {
           "name": "Beamsplitter Mage",
@@ -2397,16 +2319,6 @@
           "name": "Plaguecrafter",
           "oracle_id": "2e3ee458-fa3f-4452-ab95-5a7fb5a0483b",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Thousand-Year Storm",
-          "oracle_id": "dd4cf149-2fae-40e5-b50b-639f6bcec65e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Venerated Loxodon",
-          "oracle_id": "d157a9df-59bc-40ad-b62b-43f973f14be1",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2433,14 +2345,6 @@
         {
           "name": "Plaguecrafter",
           "oracle_id": "2e3ee458-fa3f-4452-ab95-5a7fb5a0483b"
-        },
-        {
-          "name": "Thousand-Year Storm",
-          "oracle_id": "dd4cf149-2fae-40e5-b50b-639f6bcec65e"
-        },
-        {
-          "name": "Venerated Loxodon",
-          "oracle_id": "d157a9df-59bc-40ad-b62b-43f973f14be1"
         }
       ]
     },

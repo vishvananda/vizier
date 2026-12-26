@@ -8,8 +8,8 @@
   },
   "card_count": 517,
   "status_counts": {
-    "parsed": 504,
-    "unsupported": 13
+    "parsed": 505,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -3392,19 +3392,9 @@
     {
       "name": "Thousand-Year Storm",
       "oracle_id": "dd4cf149-2fae-40e5-b50b-639f6bcec65e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::asof at abilities[{number}].body.instructions[{number}].operation [engine:number at an earlier moment]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Thrashing Brontodon",
@@ -3873,34 +3863,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::asof at abilities[{number}].body.instructions[{number}].operation [engine:number at an earlier moment]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Thousand-Year Storm",
-          "oracle_id": "dd4cf149-2fae-40e5-b50b-639f6bcec65e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Thousand-Year Storm",
-          "oracle_id": "dd4cf149-2fae-40e5-b50b-639f6bcec65e"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.subtract[{number}] [engine:counters of the event's object as it was]",
       "semantic_fragments": [
         "ability:activated"
@@ -3927,7 +3889,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -3955,7 +3917,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::recorded at abilities[{number}].body.instructions[{number}].then.instructions[{number}].body.instructions[{number}].operation.objects.excluding.one [engine:object recorded by an earlier instruction]",
       "semantic_fragments": [
@@ -3983,7 +3945,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: printedline",
       "semantic_fragments": [
@@ -4011,7 +3973,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -4039,7 +4001,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].then[{number}].changes[{number}] [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -4067,7 +4029,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -4095,7 +4057,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -4123,7 +4085,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::targets at abilities[{number}].body.instructions[{number}].operation.recipients [engine:one recipient from a group of targets]",
       "semantic_fragments": [
@@ -4149,7 +4111,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}] [engine:a group of targets that can name a player]",
       "semantic_fragments": [
@@ -4184,7 +4146,6 @@
       "ability_clauses": [
         "costpart::removecounters at abilities[{number}].ability.changes[{number}] [engine:this component in an added cost of a permission]",
         "eventspec::filtered at abilities[{number}].event [engine:program condition beside this observation]",
-        "expr::asof at abilities[{number}].body.instructions[{number}].operation [engine:number at an earlier moment]",
         "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.destination.subtract[{number}] [engine:counters of the event's object as it was]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:steps of one player inside a player loop]",
@@ -4196,9 +4157,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 11,
-      "complete_unlock_count": 11,
-      "score": 12111,
+      "blocked_count": 10,
+      "complete_unlock_count": 10,
+      "score": 11010,
       "blocked_cards": [
         {
           "name": "Cat Collector",
@@ -4246,11 +4207,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Thousand-Year Storm",
-          "oracle_id": "dd4cf149-2fae-40e5-b50b-639f6bcec65e",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Tinybones, Bauble Burglar",
           "oracle_id": "fd335b2f-e6a2-45ac-949e-a67278b21cb6",
           "remaining_blocker_count": 0
@@ -4292,10 +4248,6 @@
         {
           "name": "Steel Hellkite",
           "oracle_id": "6e64f1e0-ddd6-4ee7-8797-086e234b02e8"
-        },
-        {
-          "name": "Thousand-Year Storm",
-          "oracle_id": "dd4cf149-2fae-40e5-b50b-639f6bcec65e"
         },
         {
           "name": "Tinybones, Bauble Burglar",

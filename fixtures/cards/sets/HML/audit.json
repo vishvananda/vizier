@@ -764,18 +764,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::target at abilities[{number}].body.instructions[{number}].operation.players.controllerof [engine:one object of a group of targets]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:difference from a set that is no zone]",
           "semantic_fragments": [
             "ability:activated"
@@ -1095,6 +1083,34 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:difference from a set that is no zone]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Retribution",
+          "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Retribution",
+          "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899"
+        }
+      ]
+    },
+    {
+      "rank": 5,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
       "semantic_fragments": [
         "ability:activated"
@@ -1121,7 +1137,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -1149,7 +1165,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation [engine:a payment as one step of another owner's sequence]",
       "semantic_fragments": [
@@ -1177,7 +1193,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:tap or untap within a sequence]",
       "semantic_fragments": [
@@ -1210,7 +1226,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::targetabledespite at abilities[{number}].body.instructions[{number}].operation.changes [engine:targeting permission despite hexproof or shroud]",
       "semantic_fragments": [
@@ -1241,7 +1257,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:activation condition of this form]",
       "semantic_fragments": [
@@ -1264,7 +1280,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::window at abilities[{number}].limits.condition [engine:no count of the combats or steps of a turn]",
       "semantic_fragments": [
@@ -1287,56 +1303,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.players.controllerof [engine:one object of a group of targets]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Retribution",
-          "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
       "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:difference from a set that is no zone]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Retribution",
-          "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger for an untap of the source with these operands]",
       "semantic_fragments": [
@@ -1366,7 +1333,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
       "semantic_fragments": [
@@ -1392,7 +1359,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -1418,7 +1385,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of two captured objects]",
       "semantic_fragments": [
@@ -1461,8 +1428,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 7,
-      "complete_unlock_count": 5,
-      "score": 5709,
+      "complete_unlock_count": 6,
+      "score": 6709,
       "blocked_cards": [
         {
           "name": "Apocalypse Chime",
@@ -1487,7 +1454,7 @@
         {
           "name": "Retribution",
           "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Rysorian Badger",
@@ -1514,6 +1481,10 @@
           "oracle_id": "06eb8b90-aad8-41c1-bbc5-85ded2fe76bc"
         },
         {
+          "name": "Retribution",
+          "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899"
+        },
+        {
           "name": "Rysorian Badger",
           "oracle_id": "cf9fc317-3184-4999-84ef-945a8842096e"
         },
@@ -1530,7 +1501,6 @@
         "selection:target"
       ],
       "ability_clauses": [
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.players.controllerof [engine:one object of a group of targets]",
         "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
         "rulechange::targetabledespite at abilities[{number}].body.instructions[{number}].operation.changes [engine:targeting permission despite hexproof or shroud]"
       ],
@@ -1538,9 +1508,9 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 3,
+      "blocked_count": 2,
       "complete_unlock_count": 1,
-      "score": 1303,
+      "score": 1202,
       "blocked_cards": [
         {
           "name": "Autumn Willow",
@@ -1551,11 +1521,6 @@
           "name": "Dwarven Sea Clan",
           "oracle_id": "55ae9711-65ac-4166-8a51-1deeb10a8904",
           "remaining_blocker_count": 3
-        },
-        {
-          "name": "Retribution",
-          "oracle_id": "2c7b0034-7eb5-4950-b6dc-8e1d07d26899",
-          "remaining_blocker_count": 1
         }
       ],
       "unlocked_cards": [
