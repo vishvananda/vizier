@@ -65,13 +65,25 @@ pub(in crate::oracle_node) fn lower(
     if rules.is_empty() {
         return None;
     }
-    if let Some((attackers, stated)) = sentence_attack_rule(&rules)
-        && let Some(creatures) = creatures_of(affected, attackers)
-    {
+    // A rule about the creatures of the players is a rule of those creatures.
+    // The other rules of the effect stay rules of the players.
+    let (of_creatures, of_players): (Vec<_>, Vec<_>) = rules.into_iter().partition(|rule| {
+        attack_rule(rule).is_some_and(|(attackers, _)| creatures_of(affected, attackers).is_some())
+    });
+    let stated = sentence_attack_rule(&of_creatures).map_or_else(
+        || {
+            of_creatures
+                .iter()
+                .filter_map(|rule| attack_rule(rule))
+                .collect()
+        },
+        |rule| vec![rule],
+    );
+    for (attackers, stated) in stated {
         let subjects = ir::EffectSubjects::Objects(ir::ObjectSet::Zone {
             scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
             kind: ir::ObjectKind::Permanent,
-            filter: creatures,
+            filter: creatures_of(affected, attackers)?,
         });
         let effect = Effect {
             source: effect.source,
@@ -80,13 +92,14 @@ pub(in crate::oracle_node) fn lower(
             duration: effect.duration,
             evaluation: effect.evaluation,
         };
-        return Some(super::live::create(
-            lowering,
-            scope,
-            operation,
-            &effect,
-            Stated::Rule(stated),
-        ));
+        if let Err(refused) =
+            super::live::create(lowering, scope, operation, &effect, Stated::Rule(stated))
+        {
+            return Some(Err(refused));
+        }
+    }
+    if of_players.is_empty() {
+        return Some(Ok(()));
     }
     Some(create(
         lowering,
@@ -94,7 +107,7 @@ pub(in crate::oracle_node) fn lower(
         operation,
         effect,
         (affected, None),
-        &rules,
+        &of_players,
     ))
 }
 
