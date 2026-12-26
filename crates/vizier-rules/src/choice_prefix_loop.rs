@@ -13,7 +13,7 @@ use super::{
 };
 use crate::register_flow::blocks;
 use crate::{
-    ActionKind, DIE_RESULT_CAPTURE, DISCARDED_CARDS_CAPTURE, DISCARDED_COUNT_CAPTURE,
+    ActionKind, CaptureSpec, DIE_RESULT_CAPTURE, DISCARDED_CARDS_CAPTURE, DISCARDED_COUNT_CAPTURE,
     GATHERED_AMOUNT_CAPTURE, GATHERED_DISCARDS_CAPTURE, GATHERED_OBJECTS_CAPTURE,
     GATHERED_PLAYERS_CAPTURE, GATHERED_STEP_CAPTURE, GATHERED_STEP_CAPTURES, Operation, Register,
     TALLIED_PLAYERS_CAPTURE, ValueType,
@@ -184,9 +184,11 @@ pub fn visit_captures(program: &crate::Program, position: &ChoicePosition) -> BT
     tags
 }
 
-/// The arrivals of the moves that a pass of a repeated process makes after
-/// the choice. A pause holds those of the pass before, which the pass writes
-/// again before it reads them (rule 608.2c).
+/// The arrivals of the moves that a pass of a repeated process makes from the
+/// choice on. A pause holds those of the pass before. One is dead only if
+/// neither the rest of this pass nor the start of the next reads it before the
+/// pass writes it again (rule 608.2c). The work is linear in the program for
+/// each such move.
 fn pass_arrivals(program: &crate::Program, position: &ChoicePosition, tags: &mut BTreeSet<u16>) {
     if !position.branches.is_empty()
         || !program
@@ -196,11 +198,58 @@ fn pass_arrivals(program: &crate::Program, position: &ChoicePosition, tags: &mut
     {
         return;
     }
+    let rest = program.operations.get(position.at..).unwrap_or_default();
+    // A process goes back to the instruction after its mark, or to the start.
+    let start = program
+        .operations
+        .iter()
+        .position(|operation| {
+            matches!(
+                operation,
+                Operation::ApplyAction {
+                    kind: ActionKind::ProcessStart,
+                    ..
+                }
+            )
+        })
+        .map_or(0, |mark| mark + 1);
+    let next = program.operations.get(start..).unwrap_or_default();
     let mut arrivals = Vec::new();
-    for operation in program.operations.iter().skip(position.at) {
+    for operation in rest {
         arrival_captures(operation, &program.captures, &mut arrivals);
     }
-    tags.extend(arrivals);
+    tags.extend(arrivals.into_iter().filter(|tag| {
+        !read_before_write(rest, *tag, &program.captures)
+            && !read_before_write(next, *tag, &program.captures)
+    }));
+}
+
+/// Whether an operation reads the capture before one of them writes it. A
+/// write in a block counts only inside that block.
+fn read_before_write(operations: &[Operation], tag: u16, declared: &[CaptureSpec]) -> bool {
+    for operation in operations {
+        let inner = blocks(operation);
+        if matches!(operation, Operation::LoadCapture { capture_tag, .. } if *capture_tag == tag)
+            || inner
+                .iter()
+                .any(|block| read_before_write(block, tag, declared))
+        {
+            return true;
+        }
+        let mut arrivals = Vec::new();
+        if inner.is_empty() {
+            arrival_captures(operation, declared, &mut arrivals);
+        }
+        if arrivals.contains(&tag)
+            || matches!(operation, Operation::Capture { capture_tag, .. } if *capture_tag == tag)
+            || written_captures(operation)
+                .iter()
+                .any(|capture| capture.tag == tag)
+        {
+            return false;
+        }
+    }
+    false
 }
 
 /// Whether no instruction after the loop reads a capture that the visits
