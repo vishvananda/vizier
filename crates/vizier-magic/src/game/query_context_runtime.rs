@@ -1044,6 +1044,11 @@ impl RuntimeQueries for RulesQuery<'_> {
         })
     }
 
+    fn same_object(&self, left: &ObjectReference, right: &ObjectReference) -> bool {
+        let id = |reference| self.reference_object(reference).map(|object| object.id);
+        left == right || id(left).is_some_and(|left| id(right) == Some(left))
+    }
+
     fn object_blocks(&self, blocker: &ObjectReference, attacker: &ObjectReference) -> Option<bool> {
         self.reference_object(blocker)?;
         let attacker = self.as_it_last_was(attacker)?;
