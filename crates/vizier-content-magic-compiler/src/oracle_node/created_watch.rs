@@ -33,7 +33,7 @@ use vizier_rules::{
 use crate::oracle_node::bindings::{Extent, Resolution, Scope};
 use crate::oracle_node::context::{AbilityOrigin, Lowered, Lowering, NodeCapability, Refused};
 use crate::oracle_node::frame::{self, NodeAbility, NodeTriggered};
-use crate::oracle_node::{group, group_trigger, objects};
+use crate::oracle_node::{damage_results, group, group_trigger, objects, performed};
 use crate::{
     TriggerCapture, TriggerControllerScope, TriggerEventKind, TriggerObservationCondition,
     TriggerSubject,
@@ -191,18 +191,20 @@ fn create(
     let damaged = take_damage_object(&mut event);
     let attacker = take_attacker(&mut event);
     let dealers = take_dealer_set(&mut event, scope);
+    let marked = take_damaged_set(&mut event);
     let named = departed
         .map(|departed| departed.object)
         .or_else(|| damaged.map(|(object, _)| object))
         .or(attacker);
     let damage = matches!(event, ir::EventSpec::Damage(_));
-    let one_object = named.is_some() || dealers.is_some();
+    let many = dealers.is_some() || marked.is_some();
+    let one_object = named.is_some() || many;
     // Damage moves no permanent before the resolution ends, so a watcher of
     // departures can follow it as a watcher of one object does (rule 704.3).
     let keeps = one_object || departure;
     let unchanged = check_creation(lowering, scope, operation, keeps, damage)?;
     // A watcher that fires once stands for the whole set (rule 603.7b).
-    if once && dealers.is_some() {
+    if once && many {
         return Err(refuse(
             lowering,
             operation,
@@ -279,7 +281,7 @@ fn create(
     {
         return Err(refuse(lowering, operation, "created trigger event"));
     }
-    let named_objects = fixed.is_some() || dealers.is_some();
+    let named_objects = fixed.is_some() || many;
     check_timing(
         lowering,
         scope,
@@ -316,7 +318,22 @@ fn create(
         group::PartRole::CreatedWatch(role),
     )));
     if let Some(set) = dealers {
-        return register_each(lowering, scope, &set, until);
+        let members = lowering.field("set", |lowering| {
+            objects::counted_set(lowering, scope, &set)
+        })?;
+        register_each(scope, members, until);
+        return Ok(());
+    }
+    if let Some(result) = marked {
+        let Some(members) = performed::damaged(scope, result) else {
+            return Err(refuse(
+                lowering,
+                operation,
+                "created trigger watched object",
+            ));
+        };
+        register_each(scope, members, until);
+        return Ok(());
     }
     // The subject of the registration is the object it watches. A watcher of
     // any object is given its controller, which names none.
@@ -333,13 +350,7 @@ fn create(
 /// One watcher for each member of a set, each with its own record: "whenever
 /// any of those creatures" triggers once for each of them (rule 603.2c), and
 /// a member that left is a new object (rule 400.7).
-fn register_each(
-    lowering: &mut Lowering,
-    scope: &mut Scope,
-    set: &ir::ObjectSet,
-    until: DurationKind,
-) -> Lowered<()> {
-    let members = lowering.field("set", |lowering| objects::counted_set(lowering, scope, set))?;
+fn register_each(scope: &mut Scope, members: Register, until: DurationKind) {
     let item = scope.emitter.register(ValueType::Object);
     scope.emitter.open_block();
     let subject = objects::as_target(scope, item);
@@ -352,7 +363,6 @@ fn register_each(
         authority: IterationAuthority::FiniteCollection,
         operations,
     });
-    Ok(())
 }
 
 /// Arm the created ability for `subject`.
@@ -416,6 +426,23 @@ fn watched(filter: &ir::ObjectFilter) -> Option<Watched> {
     } else {
         None
     }
+}
+
+/// "A creature dealt damage this way dies": drop the damage from the words
+/// about the object, and return the instruction that dealt it. The creation
+/// records each damaged object (rule 603.7c).
+fn take_damaged_set(event: &mut ir::EventSpec) -> Option<u32> {
+    let ir::EventSpec::ZoneChange {
+        objects,
+        from: Some(ir::EventZone::Battlefield),
+        to: ir::EventZone::Graveyard,
+    } = event
+    else {
+        return None;
+    };
+    let (result, rest) = damage_results::dealt(objects)?;
+    *objects = rest;
+    Some(result)
 }
 
 /// Replace the object that a departure names with any creature, and return
