@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.SOK.burning-eye-zubera";
+case = "Burning-Eye Zubera dealt 4 damage in one turn deals 3 damage to the opponent, while a second one with 2 damage from an earlier turn and 3 now does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Burning-Eye Zubera"];
+covers = ["603.4", "603.6c", "514.2", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  
+  card oracle "24bf8773-c8bb-494c-a0af-aef80f5b3d47" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "24bf8773-c8bb-494c-a0af-aef80f5b3d47" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s0 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bo { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l4; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl; }
+}
+
+actions {
+  A cast $s0 targeting $old;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $s1 targeting $card;
+  B pass priority;
+  A cast $s2 targeting $card;
+  A choose for $card choice 0 = B;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $bo targeting $old;
+}

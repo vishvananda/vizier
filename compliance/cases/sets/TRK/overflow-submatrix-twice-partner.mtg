@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.overflow-submatrix-twice-partner";
+case = "The same cast is legal when the first creature came from the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Overflow Submatrix"];
+covers = ["601.3", "614.1c", "122.1h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "523c244b-7292-40c7-8b12-27106fffe63f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = graveyard; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $construct { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $handmem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $handmem;
+  A cast $construct;
+}

@@ -1,0 +1,12 @@
+legal;
+$card.zone = A.graveyard;
+$spell.zone = exile;
+$inhand.zone = exile;
+$ingrave.zone = exile;
+$inlib.zone = exile;
+$keep.zone = B.hand;
+$other.zone = B.library;
+$mine.zone = A.hand;
+B.cards_drawn = 0;
+B.library.identity_epoch = 1;
+stack.objects = [];

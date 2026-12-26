@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CN2.wild-pair-vehicle";
+case = "A Vehicle card of total seven is not a creature card, so the search for the Crab finds nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Wild Pair"];
+covers = ["701.23b", "205.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4fdde84f-4103-4209-a296-60d1bf94af65" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $schooner; }
+}
+
+actions {
+  A cast $crab;
+  A choose for $card choice 0 = true;
+}

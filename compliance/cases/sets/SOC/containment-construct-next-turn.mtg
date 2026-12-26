@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOC.containment-construct-next-turn";
+case = "The exiled card cannot be cast in the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Containment Construct"];
+covers = ["514.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "54d48e54-be4a-4a78-a778-b28e74ef7134" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $tribe ability printed 1 hold choosing { discard = $shock; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+}

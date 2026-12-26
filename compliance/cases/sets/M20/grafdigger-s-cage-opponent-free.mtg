@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.M20.grafdigger-s-cage-opponent-free";
+case = "With the Cage in a graveyard the opponent may cast it by flashback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Grafdigger's Cage"];
+covers = ["702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "753cb2b2-24ce-484f-a2d0-be6fd2c67ebd" as $card { owner = A; zone = graveyard; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $tt { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A pass priority;
+  B cast $tt;
+}

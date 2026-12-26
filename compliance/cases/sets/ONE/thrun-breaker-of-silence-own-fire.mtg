@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ONE.thrun-breaker-of-silence-own-fire";
+case = "The controller of Thrun can target it with an ability of a nongreen source";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Thrun, Breaker of Silence"];
+covers = ["115.1", "601.2c", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "789b7af5-ac15-40b6-b5b7-f3fcdcfb52e1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $fire { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $strength { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $zap { owner = B; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $fire ability printed 1 targeting $card;
+  A cast $kill targeting $card;
+}

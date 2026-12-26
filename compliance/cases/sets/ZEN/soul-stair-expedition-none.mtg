@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ZEN.soul-stair-expedition-none";
+case = "No target may be chosen and nothing returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Soul Stair Expedition"];
+covers = ["115.6", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "24b11ede-26c8-40ed-b874-c0f6b21572c3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"quest": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; zone = A.graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c { owner = A; zone = A.graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = A.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; zone = B.graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gone { owner = A; zone = exile; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alive { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = []; };
+}

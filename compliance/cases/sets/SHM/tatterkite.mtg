@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SHM.tatterkite";
+case = "A +1/+1 counter is not put on Tatterkite, and a sweeper for creatures without flying misses it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Tatterkite"];
+covers = ["702.9a", "122.1", "101.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 2, colorless: 1 };
+  mana B = {};
+  card oracle "9505f124-f152-48ce-b0d3-097abdda8e3e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8170dcbb-9879-414c-819d-ea2658ff770c" as $holo { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $holo;
+  A choose for $holo choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A cast $fault choosing { variable x = 1; };
+}

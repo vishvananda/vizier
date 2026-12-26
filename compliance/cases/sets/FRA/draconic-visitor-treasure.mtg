@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FRA.draconic-visitor-treasure";
+case = "A noncreature artifact token of the controller becomes a Dragon creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Draconic Visitor"];
+covers = ["614.1a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6745e850-68f6-480b-a1e0-e06180dde169" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $inn;
+}

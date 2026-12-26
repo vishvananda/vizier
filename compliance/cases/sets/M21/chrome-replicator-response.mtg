@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M21.chrome-replicator-response";
+case = "The only namesake dies with the trigger on the stack and no token appears; a later copy then finds a pair and makes one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Chrome Replicator"];
+covers = ["603.4", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 10 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "f379fa0b-e9fc-4307-a574-a0c95e5e7f72" as $card { owner = A; zone = hand; }
+  card oracle "f379fa0b-e9fc-4307-a574-a0c95e5e7f72" as $later { owner = A; zone = hand; }
+  card oracle "f379fa0b-e9fc-4307-a574-a0c95e5e7f72" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $murder targeting $old hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A cast $later;
+}

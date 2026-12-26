@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.M12.sutured-ghoul";
+case = "Sutured Ghoul exiles a Hill Giant and a Fortress Crab, is a 4/9 and tramples over a Memnite";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Sutured Ghoul"];
+covers = ["614.12a", "604.3", "613.4a", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 3, colorless: 4 };
+  mana B = {};
+  card oracle "8b4715b0-63d9-4ff8-a667-21a762518687" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$giant, $crab];
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $card];
+  A assign combat_damage from $card = [$wall: 1, B: 3];
+}

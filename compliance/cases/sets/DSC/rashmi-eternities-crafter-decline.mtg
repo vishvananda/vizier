@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DSC.rashmi-eternities-crafter-decline";
+case = "A cheaper spell that the player does not cast goes to the hand, and the opponent's spell triggers nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Rashmi, Eternities Crafter"];
+covers = ["608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "01a79429-7d57-4a51-9815-a20905ed4707" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $next; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A pass priority;
+  B cast $bshock targeting A;
+  A cast $ogre;
+  A choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+}

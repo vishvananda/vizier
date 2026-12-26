@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BFZ.crumble-to-dust-namelegal";
+case = "The same search takes a card of the right name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Crumble to Dust"];
+covers = ["701.23a", "201.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "c13da0f4-917f-4e07-b484-21cb4bec4da6" as $card { owner = A; zone = hand; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $inhand { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $keep { owner = B; zone = hand; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $ingrave { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keepg { owner = B; zone = graveyard; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $mine { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $other; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $inlib; }
+}
+
+actions {
+  A cast $card targeting $land;
+  A choose for $card choice 0 = [$inhand];
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DIS.pride-of-the-clouds-forecast-twice";
+case = "A second forecast activation in the same turn is refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Pride of the Clouds"];
+covers = ["702.57b", "602.5b"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 2, blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "7d595158-73a8-4ebf-aac5-0b5193cef9b7" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A activate $card ability printed 3;
+}

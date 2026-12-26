@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.WHO.danny-pink-next-turn";
+case = "The first counter on the Bear in a later turn draws a card again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Danny Pink"];
+covers = ["702.134a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "92cda790-7907-47d1-8e5a-d3364c1e881f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d5; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e1; }
+}
+
+actions {
+  A attack [$card, $bear] at B hold;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card, $bear] at B hold;
+  A choose for $card choice 0 = $bear;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

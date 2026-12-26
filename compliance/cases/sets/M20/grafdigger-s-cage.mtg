@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.M20.grafdigger-s-cage";
+case = "Grafdigger's Cage of the opponent keeps creature cards in your graveyard and library off the battlefield, while an artifact from the graveyard, a land from the library and a creature from the hand enter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Grafdigger's Cage"];
+covers = ["101.2", "614.17", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 2, green: 2, colorless: 10 };
+  mana B = {};
+  card oracle "753cb2b2-24ce-484f-a2d0-be6fd2c67ebd" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f8b9dd54-0837-47f4-ad14-7a0322d46d5f" as $pod { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zomb { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "1a8072c9-e2b8-4173-af88-ed0dd64d10fe" as $ring { owner = A; zone = graveyard; }
+  card oracle "037e7fc9-3aa6-484c-a2c8-43009e45f1d8" as $shar { owner = A; zone = hand; }
+  card oracle "8ba2a7ad-a09b-4f52-9c76-c70510dc4feb" as $surge { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $lib; }
+}
+
+actions {
+  A cast $zomb targeting $dead;
+  A activate $pod ability printed 1 choosing { sacrifice = $food; };
+  A choose for $pod choice 0 = $lib;
+  A cast $shar;
+  A choose for $shar choice 0 = $ring;
+  A pass priority;
+  B pass priority;
+  A choose for $shar choice 0 = true;
+  A cast $surge choosing { mode_group 1 = [mode 1]; };
+  A choose for $surge choice 0 = [$land];
+}

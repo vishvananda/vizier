@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MIC.visions-of-glory-flashback-greatest";
+case = "With a commander of mana value three on the battlefield and one of six in the command zone the cost is six less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Visions of Glory"];
+covers = ["601.2f", "903.3", "118.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "ef47c447-bd7f-43c6-b4db-4a848c39820c" as $card { owner = A; zone = graveyard; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $big { owner = A; zone = command; commander = A; }
+}
+
+actions {
+  A cast $card;
+}

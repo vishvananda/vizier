@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.PC2.three-dreams-anthem";
+case = "An enchantment that is no Aura may not be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PC2", "Three Dreams"];
+covers = ["701.23a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "b3f9da94-c822-49b8-a1fc-be82189206af" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pac;
+    card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pac2;
+    card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy;
+    card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure;
+    card oracle "12ef651c-5a86-49c4-a512-292e9d135a76" as $anthem;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$pac, $holy, $anthem];
+}

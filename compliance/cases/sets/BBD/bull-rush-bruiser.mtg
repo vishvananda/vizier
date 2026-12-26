@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.BBD.bull-rush-bruiser";
+case = "With another Warrior the Bruiser strikes first and survives its blocker, and after that Warrior dies the next attack trades";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Bull-Rush Bruiser"];
+covers = ["508.3a", "603.4", "702.7b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d5a7412a-2258-4d3e-9e0f-a150cc69081e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$w1 -> $card];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $shock targeting $mine;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$w2 -> $card];
+}

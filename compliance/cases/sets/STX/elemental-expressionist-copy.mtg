@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.STX.elemental-expressionist-copy";
+case = "A copy of the instant triggers again, and each of the two instances makes its own token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Elemental Expressionist"];
+covers = ["707.10", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, colorless: 3};
+  mana B = {black: 2, colorless: 1};
+  card oracle "dfc45c58-821c-42f3-ab48-05b912748bdf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $e { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k { owner = B; zone = hand;  }
+}
+
+actions {
+  A cast $s targeting B hold;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A activate $e ability printed 2 hold targeting $s;
+  A pass priority;
+  B pass priority;
+  A choose for $e choice 0 = B;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $k targeting $bear;
+  A choose for $bear choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

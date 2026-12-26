@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.CLB.hardy-outlander-ends";
+case = "A tie in life totals counts, the bonus of six lets the other creature deal eight damage, and it is gone in the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Hardy Outlander"];
+covers = ["603.4", "514.2", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "d0a33e9b-dc1e-4643-b179-851f3c71a99d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $cmd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$cmd, $bear] at B hold;
+  A choose for $cmd choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.2X2.gifts-ungiven-five";
+case = "A fifth card with another name may not be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Gifts Ungiven"];
+covers = ["701.23a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "58aec411-167d-4709-8560-793eaaed62c5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $stays;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $stays2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+    card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle;
+  }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [B]; };
+  A choose for $card choice 0 = [$stays, $bears, $shock, $elf, $isle];
+}

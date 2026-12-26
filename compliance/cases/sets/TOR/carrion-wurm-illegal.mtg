@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.TOR.carrion-wurm-illegal";
+case = "A card in another player's graveyard cannot be exiled for the ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TOR", "Carrion Wurm"];
+covers = ["608.2c", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ed0cf504-c365-4486-92bc-c329b83b99d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a4 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$att] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $att];
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$a1, $a2, $b1];
+}

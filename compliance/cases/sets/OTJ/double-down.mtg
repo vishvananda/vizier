@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.OTJ.double-down";
+case = "An Assassin, a Mercenary, a Pirate, a Rogue and a Warlock spell are each copied into a token and a Grizzly Bears spell is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Double Down"];
+covers = ["603.2", "707.10", "608.3f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, red: 1, green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "60dd4233-ee50-42b8-88f5-ac5d105d83cd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $assassin { owner = A; zone = hand; }
+  card oracle "10736ea3-6253-44c3-8a1e-3b9a7f38f3cf" as $mercenary { owner = A; zone = hand; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $pirate { owner = A; zone = hand; }
+  card oracle "44c437ca-5d36-4bb3-9450-baf0c93ff4ce" as $rogue { owner = A; zone = hand; }
+  card oracle "17bcd92b-1826-4a36-9048-49e5e65a12fd" as $warlock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $assassin;
+  A cast $mercenary;
+  A cast $pirate;
+  A cast $rogue;
+  A cast $warlock;
+  A cast $bear;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DSK.unwanted-remake-indestructible";
+case = "The controller of an indestructible creature manifests dread although the creature stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Unwanted Remake"];
+covers = ["702.12b", "701.62a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "90aa9113-5148-486b-a1c6-b4230e6d3e41" as $card { owner = A; zone = hand; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $card targeting $victim;
+  B choose for $card choice 0 = $second;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TRK.federation-resupply";
+case = "From the hand it finds the Aura Lure, and from the graveyard with a returned creature it finds the Equipment Short Sword and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Federation Resupply"];
+covers = ["701.23a", "701.20a", "205.3h", "205.3g", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, colorless: 4};
+  mana B = {};
+  card oracle "4450d4e0-2825-4536-bb0f-f3a36f1f682c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal;
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+    card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship;
+    card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $aura;
+    card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $equip;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $aura;
+  A cast $card choosing { return = [$mine]; };
+  A choose for $card choice 0 = $equip;
+}

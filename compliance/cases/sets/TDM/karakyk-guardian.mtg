@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TDM.karakyk-guardian";
+case = "It attacks without tapping, tramples over a flying blocker, and having dealt damage it can be targeted by the opponent in a later turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Karakyk Guardian"];
+covers = ["702.9b", "702.20b", "702.19b", "702.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "41129dc1-be88-4198-94f9-032817a79bc7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$drake -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$drake: 2, B: 4];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B cast $shock targeting $card;
+}

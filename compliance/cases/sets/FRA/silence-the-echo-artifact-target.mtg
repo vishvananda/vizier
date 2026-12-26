@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FRA.silence-the-echo-artifact-target";
+case = "An artifact is not a creature or planeswalker to destroy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Silence the Echo"];
+
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "43654381-c55c-4d6d-abfd-12932ceb5a4a" as $card { owner = A; zone = hand; }
+  card oracle "43654381-c55c-4d6d-abfd-12932ceb5a4a" as $card2 { owner = A; zone = hand; }
+  card oracle "43654381-c55c-4d6d-abfd-12932ceb5a4a" as $card3 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mycreature { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $mywalker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $myring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $foe2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cda93cf5-da51-4117-b461-f4448aa2d16c" as $foewalker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $foering { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $foering choosing { sacrifice = $mycreature; };
+}

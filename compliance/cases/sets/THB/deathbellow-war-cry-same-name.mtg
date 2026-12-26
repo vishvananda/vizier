@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.THB.deathbellow-war-cry-same-name";
+case = "Deathbellow War Cry cannot find two cards with the same name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Deathbellow War Cry"];
+covers = ["701.23a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 5 };
+  mana B = {};
+  card oracle "947835a2-a72f-44e2-a183-99dcb019d6ff" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $felhide;
+    card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $felhide2;
+    card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $border;
+    card oracle "4cfd04b3-57bd-4860-8b47-57a0fd0a23fa" as $raging;
+    card oracle "017568ea-613f-4057-9a8d-61b087d6dc92" as $abom;
+    card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $nyx;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $core;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$felhide, $felhide2];
+}

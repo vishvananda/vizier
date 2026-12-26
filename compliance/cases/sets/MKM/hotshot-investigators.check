@@ -1,0 +1,9 @@
+legal;
+$mine.zone = A.hand;
+$theirs.zone = battlefield;
+$card.zone = battlefield;
+$second.zone = battlefield;
+battlefield.objects = [$card, $second, $theirs, $ring, $created_token_1];
+$created_token_1.subtypes = ["Clue"];
+$created_token_1.card_types = ["Artifact"];
+stack.objects = [];

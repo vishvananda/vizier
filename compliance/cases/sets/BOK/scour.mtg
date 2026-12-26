@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BOK.scour";
+case = "Scour exiles the target and the cards with its name from the graveyard, hand and library of its controller, who shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Scour"];
+covers = ["201.2a", "701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "f18622da-81f3-4854-a1bb-8d658751d8db" as $card { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $t { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $twin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $gy { owner = B; zone = graveyard; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $gyother { owner = B; zone = graveyard; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $hd { owner = B; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $hdother { owner = B; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $mine_gy { owner = A; zone = graveyard; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $mine_hd { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $lb; card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $lbother; }
+  zone A.library bottom_to_top { card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $mine_lib; }
+}
+
+actions {
+  A cast $card targeting $t;
+  A choose for $card choice 0 = [$hd, $lb];
+}

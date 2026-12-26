@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-graveyard-ability-sees-its-own-creature-die",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-graveyard-ability-sees-its-own-creature-die",
+   "kind": "engine",
+   "card": "4fb1d33f-a87d-46cf-a73e-882c3dbcb26f",
+   "name": "Furious Forebear",
+   "case": "set.TDM.furious-forebear-zone",
+   "task": "B989",
+   "kit": "B30",
+   "catalog_hash": "eab11086e64b93fae6574585b28dfe1a71e415a9635057910854c546744548af",
+   "boundary": "both",
+   "rule": "603.10a",
+   "note": "Forebear is on the battlefield and dies at the same time as another creature you control (Fault Line X=2). Its ability must not trigger (603.10a, ruling 2025-04-04), so it stays in the graveyard and {1}{W} stays unspent. The engine returns it to the hand and spends {1}{W}.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); ",
+   "check_sha": "625a21866fbfd129",
+   "mtg_sha": "55810c2baa84333a",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.TDM.furious-forebear-zone",
+  "mtg": "compliance = 5;\nid = \"set.TDM.furious-forebear-zone\";\ncase = \"Forebear does not trigger from the battlefield, from a hand, or when it dies together with another creature\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:TDM\", \"Furious Forebear\"];\ncovers = [\"603.6c\", \"603.10a\", \"113.6\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { black: 2, red: 3, white: 1, colorless: 4 };\n  mana B = {};\n  card oracle \"4fb1d33f-a87d-46cf-a73e-882c3dbcb26f\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"4fb1d33f-a87d-46cf-a73e-882c3dbcb26f\" as $held { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"938b4e2c-88d9-4637-bc00-e228920c9a78\" as $m1 { owner = A; zone = hand; }\n  card oracle \"ed743b88-0866-4f88-9f30-d49d2cf36b99\" as $line { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $m1 targeting $one;\n  A cast $line choosing { variable x = 2; };\n}\n",
+  "check": "legal;\n$card.zone = A.graveyard;\n$held.zone = A.hand;\n$one.zone = A.graveyard;\n$two.zone = A.graveyard;\nA.life = 18;\nstack.objects = [];\n"
+ }
+}

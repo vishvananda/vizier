@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.TRC.kes-evolving-telepath";
+case = "At A's end step Kes gets a third time counter and A draws three cards, and nothing happens at B's end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Kes, Evolving Telepath"];
+covers = ["513.1a", "122.1", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "714dcaf0-442b-4849-917a-7e6af2ea0210" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 2, "+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 3}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d12; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d11; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdraw; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+}

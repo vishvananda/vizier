@@ -1,0 +1,14 @@
+legal;
+$isle.zone = A.graveyard;
+$desert.zone = A.graveyard;
+$forest.zone = battlefield;
+$trop.zone = battlefield;
+$forest.tapped = true;
+$trop.tapped = true;
+$forest2.zone = A.library;
+$bears.zone = A.library;
+A.library.identity_epoch = 1;
+$card.zone = A.graveyard;
+stack.objects = [];
+A.mana[0].amount = absent;
+$fifth.zone = A.library;

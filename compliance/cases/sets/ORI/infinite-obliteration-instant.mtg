@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.ORI.infinite-obliteration-instant";
+case = "The name of an instant is not a creature card name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ORI", "Infinite Obliteration"];
+
+covers = ["201.4", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "3bea62dc-14cd-4cbc-b55d-3791c444bdc7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $hs { owner = B; zone = hand; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $ht { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ex { owner = B; zone = exile; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n4; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ls; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $al; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mm { owner = B; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sr { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = "Shock";
+}

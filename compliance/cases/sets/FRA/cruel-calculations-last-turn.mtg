@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.FRA.cruel-calculations-last-turn";
+case = "Cards that A milled in the previous turn do not count, only the four of this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Cruel Calculations"];
+covers = ["121.1", "500.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "69b96fe5-9733-4b43-bd66-075742e142d9" as $card { owner = A; zone = hand; }
+  card oracle "899415fd-4164-42a5-a0c7-eef1967c5ec5" as $flayed { owner = A; zone = hand; }
+  card oracle "c17d799f-adc9-4c41-87cf-b243b5ea3be1" as $riv { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a11; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a12; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a13; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a14; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+}
+
+actions {
+  A cast $flayed;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $riv ability printed 3 targeting A choosing { sacrifice = $riv; };
+  A cast $card targeting A;
+}

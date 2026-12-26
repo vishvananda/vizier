@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRC.bio-asset-allocator-three";
+case = "With three players one attack on B makes both B and C lose one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Bio-Asset Allocator"];
+covers = ["102.2", "119.3", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C]; }
+  player A { }
+  player B { }
+  player C { }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "1ca22ca0-eca3-4578-9746-47d443d5fb73" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$mem] at B;
+}

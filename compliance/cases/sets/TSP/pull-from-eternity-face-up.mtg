@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TSP.pull-from-eternity-face-up";
+case = "A face-up exiled card is a legal target beside a face-down one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Pull from Eternity"];
+covers = ["406.3", "702.143a", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {white: 1};
+  mana B = {colorless: 2};
+  card oracle "2903bd66-6948-445b-a18a-12e2ce1a86c3" as $card { owner = A; zone = hand; }
+  card oracle "38ece0fa-2c94-4eae-b6ab-74b783862f3e" as $doom { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $up { owner = B; zone = exile; }
+}
+
+actions {
+  B activate $doom ability printed 2;
+  B pass priority;
+  A cast $card targeting $up;
+}

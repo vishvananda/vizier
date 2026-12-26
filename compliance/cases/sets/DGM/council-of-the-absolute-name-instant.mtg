@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DGM.council-of-the-absolute-name-instant";
+case = "A noncreature nonland card name can be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Council of the Absolute"];
+covers = ["614.12a", "201.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "464d5db8-5da1-4ced-aebf-33b3b6cb5bb2" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = "Shock";
+}

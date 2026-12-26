@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FRA.solitary-cell-discard";
+case = "Discarding a legendary card draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Solitary Cell"];
+covers = ["602.2b", "118.3", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {  };
+  card oracle "66a22b35-3dc0-4a74-8474-e73293403de6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c1; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { discard = $isa; };
+}

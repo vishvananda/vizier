@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.IKO.memory-leak-self";
+case = "The caster cannot be the target, since only an opponent may be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Memory Leak"];
+covers = ["115.1", "102.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 2};
+  mana B = {};
+  card oracle "256d884f-5dea-4906-a53d-cf14d43e6bc8" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $ownh { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $hl { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hb { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $hs { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $gl { owner = B; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $gg { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = B; zone = exile; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $perm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting A;
+}

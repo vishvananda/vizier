@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PLC.frenetic-sliver-theirs";
+case = "A Sliver of the opponent has the ability too and its controller can use it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Frenetic Sliver"];
+seed = 1;
+covers = ["613.1f", "705.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b1af4207-e546-4bde-950b-3234dfffe278" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $ts { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $ts ability printed 1;
+  B choose for $ts choice 0 = true;
+}

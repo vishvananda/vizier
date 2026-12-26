@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ONE.bladegraft-aspirant";
+case = "Equipment spells and abilities of own Equipment that target the Aspirant cost one less and nothing else does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Bladegraft Aspirant"];
+covers = ["601.2f", "602.2b", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "644c785d-3061-44bc-9f78-bc939c565bf4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1f5b7f4c-a3d2-4472-80f5-8504562fc7fd" as $duo { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "394fae8f-3757-4e08-b97c-5d7c451f4e72" as $machete { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $late { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $machete;
+  A cast $splitter;
+  A activate $machete ability printed 2 targeting $card;
+  A activate $splitter ability printed 2 targeting $other;
+  A activate $duo ability printed 1 targeting $card;
+  A cast $late;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TRC.maturation-chamber-tapped";
+case = "A tapped Chamber cannot pay the tap symbol";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Maturation Chamber"];
+covers = ["602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "585511e1-4cca-4e70-963d-56f98ae49c29" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"charge": 2}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

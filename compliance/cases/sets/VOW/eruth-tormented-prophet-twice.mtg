@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.VOW.eruth-tormented-prophet-twice";
+case = "Each of two draws exiles two cards of its own, so four cards leave the library and the fifth stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Eruth, Tormented Prophet"];
+covers = ["614.6", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a0380b63-58ef-4545-beec-6ad307bbc21b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c5; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $c1; }
+}
+
+actions {
+  A cast $div;
+}

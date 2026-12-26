@@ -1,0 +1,10 @@
+legal;
+$card.tapped = true;
+A.counter["energy"] = 2;
+$mists.zone = A.graveyard;
+$seventh.zone = A.hand;
+$c1.zone = A.library;
+$c5.zone = A.library;
+A.library.identity_epoch = 1;
+A.cards_drawn = 1;
+stack.objects = [];

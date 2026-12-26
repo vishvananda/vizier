@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HML.aysen-highway-theirs-unblocked";
+case = "The white attacker of the opponent is not blocked and deals its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HML", "Aysen Highway"];
+covers = ["702.14c", "510.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "415bc26d-60fb-41ac-8006-7dd861671c14" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$lions] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [];
+}

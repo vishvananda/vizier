@@ -1,0 +1,12 @@
+legal;
+$card.tapped = true;
+$leg.zone = A.graveyard;
+$bear.zone = B.graveyard;
+$giant.zone = battlefield;
+B.life = 17;
+A.life = 20;
+A.cards_drawn = 1;
+$top.zone = A.hand;
+$second.zone = A.library;
+$seal.zone = B.graveyard;
+stack.objects = [];

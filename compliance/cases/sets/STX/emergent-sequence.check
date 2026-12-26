@@ -1,0 +1,14 @@
+legal;
+$bl.zone = battlefield;
+$isl.zone = battlefield;
+$isl.tapped = true;
+$isl.card_types = ["Land", "Creature"];
+$isl.subtypes = ["Island", "Fractal"];
+$isl.colors = [green, blue];
+$isl.counter["+1/+1"] = 2;
+$isl.power = 2;
+$isl.toughness = 2;
+$hl.counter["+1/+1"] = absent;
+A.library.identity_epoch = 1;
+$card.zone = A.graveyard;
+turn.number = 3;

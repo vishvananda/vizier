@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FDN.venom-connoisseur-second";
+case = "The second resolution gives every creature of its controller deathtouch, and the creatures of the opponent get none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Venom Connoisseur"];
+covers = ["608.2c", "702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "03ebc100-68ac-4d53-adc2-d537212f7d31" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1;
+  A cast $m2;
+  A attack [$mine, $wurm] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$c1 -> $mine, $theirs -> $wurm];
+}

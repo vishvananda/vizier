@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.RNA.emergency-powers";
+case = "Cast in its main phase, each player shuffles hand and graveyard away and draws seven, and only the caster then puts a permanent card of mana value seven onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Emergency Powers"];
+covers = ["608.2c", "701.24a", "121.1", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, blue: 1, colorless: 5};
+  mana B = {};
+  card oracle "9127ac59-4c7b-4652-b1e5-d82af47f2717" as $card { owner = A; zone = hand; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $golem { owner = A; zone = hand; }
+  card oracle "009a8e38-74d0-4b4a-b8ca-62c9f3183531" as $scaled { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gbear { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gforest { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bh1 { owner = B; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $bh2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bg1 { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bg2 { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m5;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $golem;
+}

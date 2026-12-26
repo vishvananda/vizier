@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.THS.psychic-intrusion-graveyard";
+case = "A nonland card from the graveyard is exiled and cast with black mana for its red cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THS", "Psychic Intrusion"];
+covers = ["406.2", "609.4b", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "fdb10291-b5e0-4da8-a103-8e7ac7f8177b" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bland { owner = B; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gshock { owner = B; zone = graveyard;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gforest { owner = B; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ex { owner = B; zone = exile;  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = $gshock;
+  A cast $gshock targeting B;
+}

@@ -1,0 +1,16 @@
+legal;
+$card.counter["+1/+1"] = 2;
+$card.counter["trample"] = 1;
+$card.power = 5;
+$card.toughness = 3;
+$card.colors = [];
+$card.damage = 2;
+$plain.counter["+1/+1"] = absent;
+$plain.counter["trample"] = absent;
+$plain.power = 3;
+$plain.toughness = 1;
+$plain.colors = [];
+$plain.zone = battlefield;
+$bbear.zone = B.graveyard;
+B.life = 17;
+A.mana[0].amount = absent;

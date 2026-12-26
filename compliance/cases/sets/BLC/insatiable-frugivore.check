@@ -1,0 +1,15 @@
+legal;
+$g1.zone = exile;
+$g6.zone = exile;
+$g7.zone = A.graveyard;
+$created_token_1.subtypes = ["Food"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.controller = A;
+$created_token_2.subtypes = ["Food"];
+$created_token_2.card_types = ["Artifact"];
+$created_token_2.controller = A;
+$created_token_3.subtypes = ["Food"];
+$created_token_3.card_types = ["Artifact"];
+$created_token_3.controller = A;
+battlefield.objects = [$card, $created_token_1, $created_token_2, $created_token_3];
+stack.objects = [];

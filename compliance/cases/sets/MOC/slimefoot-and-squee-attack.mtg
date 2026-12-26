@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MOC.slimefoot-and-squee-attack";
+case = "Attacking makes a Saproling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Slimefoot and Squee"];
+covers = ["508.1", "603.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  
+  mana B = {};
+  card oracle "5a6f4181-f5ad-4ecf-9566-e52870af14d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

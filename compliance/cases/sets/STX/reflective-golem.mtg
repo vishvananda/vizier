@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.STX.reflective-golem";
+case = "A paid instant and a paid sorcery that target only the Golem are copied with a new target, a declined payment copies nothing, and an Aura, a spell on another creature, a two target spell and a spell of the opponent ask nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Reflective Golem"];
+covers = ["603.2", "707.10", "707.10c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, white: 2, colorless: 6 };
+  mana B = { white: 1 };
+  card oracle "3c067dbb-934b-4ebb-a656-8541349a4b2a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $onbear { owner = A; zone = hand; }
+  card oracle "d2110083-b30f-43f1-9352-7536f5e19d3c" as $meteor { owner = A; zone = hand; }
+  card oracle "0544b707-ec67-43e3-a25d-fd7005ab673d" as $dward { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "8d98d674-6811-4d45-b22a-63792e272a2b" as $slash { owner = A; zone = hand; }
+  card oracle "957e8ded-90e7-4bc6-98c1-eb6af1fd0ce5" as $bward { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bward targeting $card;
+  A cast $holy targeting $card;
+  A cast $onbear targeting $bear;
+  A cast $meteor choosing { variable x = 1; target_group 1 = [$card, $bear2]; divisions 1 = [1, 1]; };
+  A cast $dward targeting $card hold;
+  A pass priority; B pass priority;
+  A payment cancel;
+  A pass priority; B pass priority;
+  A cast $shock targeting $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $slash targeting $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $crab;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

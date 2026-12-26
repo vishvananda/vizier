@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.OTC.vengeful-regrowth-their-graveyard";
+case = "A land card in the graveyard of B is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Vengeful Regrowth"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "c4d05f64-d1bb-4725-81ba-baf737f3066c" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $x { owner = A; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $extra { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; zone = graveyard; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $onfield { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$f, $theirs]; };
+}

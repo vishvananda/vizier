@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.VOW.anje-maid-of-dishonor";
+case = "Anje entering makes one Blood token, a later Vampire that turn makes none, and each sacrifice drains 2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Anje, Maid of Dishonor"];
+covers = ["603.2", "603.2h", "602.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 2, colorless: 7 };
+  mana B = {};
+  card oracle "1829f1dc-1fa9-4361-b318-d4dee280e6fd" as $card { owner = A; zone = hand; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $vamp { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $vamp;
+  A activate $card ability printed 2 choosing { sacrifice = $created_token_1; };
+  A activate $card ability printed 2 choosing { sacrifice = $vamp; };
+}

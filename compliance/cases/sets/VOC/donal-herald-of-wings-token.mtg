@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VOC.donal-herald-of-wings-token";
+case = "The copy of Wind Drake is a 1/1 blue Drake Spirit token with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Donal, Herald of Wings"];
+covers = ["707.2", "707.9b", "608.3f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1c9f2b6e-a0eb-493e-8c43-3a14f6d95a53" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $drake;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,61 @@
+compliance = 5;
+id = "set.CLB.sword-coast-sailor";
+case = "The commander cannot be blocked in the turn of a tied attack, and can be blocked in the next turn when its opponent has less life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Sword Coast Sailor"];
+covers = ["509.1b", "509.1c", "603.4", "514.2", "903.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "71248bf6-a6a2-440e-9313-a7abce05a84b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $cmd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $m1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2; }
+  zone C.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $n1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $n2; }
+}
+
+actions {
+  A cast $lure targeting $cmd;
+  A attack [$cmd] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A attack [$cmd] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [$bb -> $cmd];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $cmd choice 0 = [];
+}

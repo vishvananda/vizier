@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.OTC.arcane-bombardment-decline";
+case = "The first instant exiles the sorcery, the copy is declined, and a second instant of the turn and the opponent's instant trigger nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Arcane Bombardment"];
+covers = ["603.2", "608.2c", "601.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { red: 1 };
+  card oracle "1e36a42f-58e2-49bc-8c14-7f75e1d8ef98" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $old { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gbear { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bshock targeting A;
+  A cast $shock targeting B;
+  A choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+  A cast $bolt targeting B;
+}

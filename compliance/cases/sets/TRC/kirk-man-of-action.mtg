@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TRC.kirk-man-of-action";
+case = "Other creatures of A with one of the six types get +2/+2; Kirk, another creature and a Pilot of B do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Kirk, Man of Action"];
+covers = ["613.4c", "604.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "254177f2-5a03-4a29-8b98-248f6a41a351" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8802b7f0-1ed1-4872-9939-182afb8441ca" as $officer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30929713-47dc-40f0-883c-4bd41aa399d5" as $artificer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c51da69b-7fd7-43a3-be29-c44fc0c36130" as $doctor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14291205-1ac2-4804-b365-4f65377d5803" as $pilot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d2e233c-0173-417f-82a0-1e692a400ae1" as $scientist { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dfe8f77a-cc26-438b-92ae-2ca7a91f813b" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "557ce9d4-8fe3-4ffc-8e56-b9b73d58d41b" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$doctor] at B;
+}

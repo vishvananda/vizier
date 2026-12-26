@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BBD.rotfeaster-maggot-exile";
+case = "Rotfeaster Maggot cannot target a creature card in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Rotfeaster Maggot"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 4};
+  mana B = {};
+  
+  card oracle "67d0df0f-37d1-46da-b1c3-4fc9d1e3cc05" as $card { owner = A; zone = hand; }
+  card oracle "59edd0e7-37c2-45f9-9f9d-8002be459662" as $leo { owner = B; zone = graveyard; }
+  card oracle "b1d70845-869b-45f7-b4bf-1549bac51d58" as $nem { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $exl { owner = B; zone = exile; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $exl;
+}

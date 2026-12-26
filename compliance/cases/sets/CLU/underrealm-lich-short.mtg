@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLU.underrealm-lich-short";
+case = "With an empty library the replaced draw does not make its controller lose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Underrealm Lich"];
+covers = ["614.1a", "104.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "e1bce9c3-300c-4a9d-abe0-a1f02d3a1105" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mine;
+}

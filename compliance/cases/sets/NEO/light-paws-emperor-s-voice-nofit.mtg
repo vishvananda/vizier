@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NEO.light-paws-emperor-s-voice-nofit";
+case = "The search finds no Aura with the same name, a higher mana value or no Aura type, and still shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Light-Paws, Emperor's Voice"];
+covers = ["603.2", "701.23a", "701.24a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "1718a442-b878-4690-b608-a013de3d79fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol; card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pac; card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $dup; card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet; }
+}
+
+actions {
+  A cast $holy targeting $bear;
+  A choose for $card choice 0 = true;
+}

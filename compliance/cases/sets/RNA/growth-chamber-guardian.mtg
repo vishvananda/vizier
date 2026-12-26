@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RNA.growth-chamber-guardian";
+case = "Adapt puts two counters on it, and the search finds the other Guardian and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Growth-Chamber Guardian"];
+covers = ["701.46a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1a49ec1c-6150-4b46-b671-b7d6f4e301ae" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other; card oracle "1a49ec1c-6150-4b46-b671-b7d6f4e301ae" as $twin; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $twin;
+}

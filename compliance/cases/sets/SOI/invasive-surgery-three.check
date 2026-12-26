@@ -1,0 +1,9 @@
+legal;
+$card.zone = A.graveyard;
+$spell.zone = B.graveyard;
+$inhand.zone = B.hand;
+$ingrave.zone = B.graveyard;
+$inlib.zone = B.library;
+B.library.identity_epoch = 0;
+B.cards_drawn = 0;
+stack.objects = [];

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EXO.oath-of-mages-other";
+case = "In B's upkeep B chooses the player with more life and decides to deal the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Oath of Mages"];
+covers = ["503.1a", "603.3d", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 15; }
+  player B { life = 10; }
+  card oracle "2b749918-f425-4243-aabb-7350bb74403c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = A;
+  B pass priority;
+  A pass priority;
+  B choose for $card choice 0 = true;
+}

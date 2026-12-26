@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MRD.ogre-leadfoot";
+case = "An artifact creature that blocks is destroyed before damage, and the other blocker is not destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Ogre Leadfoot"];
+covers = ["509.3d", "603.2", "701.8a", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "17e00d6e-c57d-48ea-a1a1-0c1097083851" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $golem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$golem -> $card, $crab -> $card];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

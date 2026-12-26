@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIN.reach-the-horizon-none";
+case = "Reach the Horizon finds no nonbasic land without the Town type and no creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Reach the Horizon"];
+covers = ["701.23b", "205.4a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "14bc29ee-4f84-4e62-8ede-5741b99414c9" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop;
+    card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $gate;
+    card oracle "b66deeb5-7371-4f06-b10e-d65165bc07b2" as $desert;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+  }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.transporter-malfunction";
+case = "It deals 3 to a player, then is cast from the graveyard by returning an own creature, deals 3 to a creature and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Transporter Malfunction"];
+covers = ["601.2b", "608.2n", "120.3", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 4, colorless: 4};
+  mana B = {};
+  card oracle "6eb9865e-513c-43c6-81e1-6ad000e9c48e" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $myring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card targeting B;
+  A cast $card choosing { target_group 1 = [$crab]; return = [$mine]; };
+}

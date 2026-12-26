@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TMP.worthy-cause-bought";
+case = "Paying two more returns the card to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Worthy Cause"];
+covers = ["702.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 2};
+  mana B = {};
+  card oracle "b24063f7-157f-47c0-919a-33856d53b902" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; sacrifice = $wurm; };
+}

@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/two-prevention-effects-for-two-attackers-stop",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/two-prevention-effects-for-two-attackers-stop",
+   "kind": "engine",
+   "card": "39a9323d-dddc-42ac-929d-3f4fa7c87567",
+   "name": "Impulsive Maneuvers",
+   "case": "set.ODY.impulsive-maneuvers",
+   "task": "B996",
+   "kit": "B30",
+   "catalog_hash": "eb851d05a8ecc4ee5dd95e1007cfd8e66cd7684c17b6f12b26549108022d8fd8",
+   "boundary": "both",
+   "rule": "616.1",
+   "note": "Two attackers, two flips. When a flip is won the game stops after the block line with damage_interception_option (checkpoint invalid_domain) and no script line answers it (B choose for card or attacker gives no pending object choice). I think it is an engine fault: each effect changes only the damage of its own creature, so the damage should just be dealt. With both flips lost the script runs (B.life 20); 3000 seeds give neither 16 nor 10.",
+   "observed": "native: expected legal; adapter returned category 2; action 11: the script ends at a choice that no action answers (checkpoint: invalid_domain: damage_interception_option.kind)\nplayer-view: expected legal; adapter returned category 2; action 11: the script ends at a choice that no action answers (checkpoint: invalid_domain: damage_interception_option.kind)",
+   "check_sha": "be8967f16d9b6a04",
+   "mtg_sha": "c086c5503c1e18a4",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.ODY.impulsive-maneuvers",
+  "mtg": "compliance = 5;\nid = \"set.ODY.impulsive-maneuvers\";\ncase = \"Each attacking creature gets its own flip: the winner deals double combat damage and the combat damage of the loser is prevented\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:ODY\", \"Impulsive Maneuvers\"];\nseed = 1;\ncovers = [\"603.2\", \"705.2\", \"614.2\", \"615.1a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"39a9323d-dddc-42ac-929d-3f4fa7c87567\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"20e65887-c68c-4dc0-b74b-9ce093f40b06\" as $dino { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A attack [$bear, $dino] at B hold;\n  A choose for $card choice 0 = ordered [1, 2];\n  A pass priority;\n  B pass priority;\n  A choose for $card choice 0 = true;\n  A pass priority;\n  B pass priority;\n  A choose for $card choice 0 = true;\n  A pass priority;\n  B pass priority;\n  B block [];\n}\n",
+  "check": "legal;\nB.life = 16;\nstack.objects = [];\n"
+ }
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.THB.temple-thief-enchantment-creature";
+case = "An enchantment creature cannot block Temple Thief";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Temple Thief"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "493ecd11-e980-42da-a79e-cddd9a94cc7a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $nyx { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$nyx -> $card];
+}

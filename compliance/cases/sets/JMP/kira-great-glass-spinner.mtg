@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.JMP.kira-great-glass-spinner";
+case = "Your creatures counter the first spell or ability that targets each of them in a turn, also your own, while the creature of the opponent is not protected, and Kira flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Kira, Great Glass-Spinner"];
+covers = ["603.2c", "701.6a", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "60808c8f-5257-451b-a9b6-389ba51598d5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = B; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting $card;
+  A pass priority;
+  B activate $tim ability printed 1 targeting $mine;
+  A pass priority;
+  B cast $s3 targeting $mine;
+  A cast $s2 targeting $theirs;
+  A cast $fault choosing { variable x = 2; };
+}

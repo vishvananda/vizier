@@ -1,0 +1,62 @@
+{
+ "key": "grammar/both/up-to-n-cards-is-read-as-as-many-as-possible",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "grammar/both/up-to-n-cards-is-read-as-as-many-as-possible",
+   "kind": "grammar",
+   "card": "cae6d903-3fd6-422d-b21b-92201b78fa1b",
+   "name": "Fervent Mastery",
+   "case": "set.STX.fervent-mastery-full-cost",
+   "task": "B956",
+   "kit": "B30",
+   "catalog_hash": "8a74db6ee1c12f6ebbd2144ba29a458e08e89f9ab2257b23c24a74a4f7e959da",
+   "boundary": "both",
+   "rule": "608.2d",
+   "note": "The text says search for up to three cards, so the searcher may find one (or none). The AST has Search count AsManyAsCan 3 instead of UpTo 3, and the engine refuses a list with one card (and an empty list) as outside the pending choice. A list of three is accepted.",
+   "observed": "native: expected legal; adapter returned category 1; object-group answer is outside the pending choice\nplayer-view: expected legal; adapter returned category 1; object-group answer is outside the pending choice",
+   "check_sha": "a517e5994833b03a",
+   "mtg_sha": "521a9d7ebe559f35",
+   "state": "open"
+  },
+  {
+   "key": "grammar/both/up-to-n-cards-is-read-as-as-many-as-possible",
+   "kind": "grammar",
+   "card": "aa97eb3d-8b8d-418b-8615-839812d60fe0",
+   "name": "Reap Intellect",
+   "case": "set.DGM.reap-intellect-fewer",
+   "task": "B960",
+   "kit": "B30",
+   "catalog_hash": "cc430087cbf091564258a9ff600e287cc8ba6e3298b044be55ceb7755f170382",
+   "boundary": "both",
+   "rule": "608.2d",
+   "note": "The text says up to X cards, so the caster may choose fewer than X, also none. The AST says AsManyAsCan of the announced X and the engine refuses a shorter choice while more nonland cards are in the hand.",
+   "observed": "native: expected legal; adapter returned category 1; object-group answer is outside the pending choice\nplayer-view: expected legal; adapter returned category 1; object-group answer is outside the pending choice",
+   "check_sha": "118587c4c61573c8",
+   "mtg_sha": "95f7fb5586e67a4d",
+   "state": "open"
+  },
+  {
+   "key": "grammar/both/up-to-n-cards-is-read-as-as-many-as-possible",
+   "kind": "grammar",
+   "card": "aa97eb3d-8b8d-418b-8615-839812d60fe0",
+   "name": "Reap Intellect",
+   "case": "set.DGM.reap-intellect-none",
+   "task": "B960",
+   "kit": "B30",
+   "catalog_hash": "cc430087cbf091564258a9ff600e287cc8ba6e3298b044be55ceb7755f170382",
+   "boundary": "both",
+   "rule": "608.2d",
+   "note": "The text says up to X cards, so the caster may choose fewer than X, also none. The AST says AsManyAsCan of the announced X and the engine refuses a shorter choice while more nonland cards are in the hand.",
+   "observed": "native: expected legal; adapter returned category 1; object-group answer is outside the pending choice\nplayer-view: expected legal; adapter returned category 1; object-group answer is outside the pending choice",
+   "check_sha": "0ed66f469640c435",
+   "mtg_sha": "22a9d88e3a46c727",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.DGM.reap-intellect-none",
+  "mtg": "compliance = 5;\nid = \"set.DGM.reap-intellect-none\";\ncase = \"The caster may choose no card at all\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:DGM\", \"Reap Intellect\"];\ncovers = [\"107.3a\", \"608.2d\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 1, black: 1, colorless: 4 };\n  mana B = {};\n  card oracle \"aa97eb3d-8b8d-418b-8615-839812d60fe0\" as $card { owner = A; zone = hand;  }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $hbear { owner = B; zone = hand;  }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $hbear2 { owner = B; zone = hand;  }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $hshock { owner = B; zone = hand;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $hforest { owner = B; zone = hand;  }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $gbear { owner = B; zone = graveyard;  }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $gshock { owner = B; zone = graveyard;  }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $gcrab { owner = B; zone = graveyard;  }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $mine { owner = A; zone = graveyard;  }\n  zone B.library bottom_to_top { card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $lcrab; card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $lshock; card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $lbear; }\n  zone A.library bottom_to_top { card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $abear; }\n}\n\nactions {\n  A cast $card choosing { variable x = 2;\n  target_group 1 = [B];\n  };\n  A choose for $card choice 0 = [];\n}\n",
+  "check": "legal;\n$hshock.zone = B.hand;\n$hbear.zone = B.hand;\n$gbear.zone = B.graveyard;\n$lbear.zone = B.library;\n$card.zone = A.graveyard;\n"
+ }
+}

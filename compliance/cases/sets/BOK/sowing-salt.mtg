@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BOK.sowing-salt";
+case = "Sowing Salt exiles the target and the cards with its name from the graveyard, hand and library of its controller, who shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Sowing Salt"];
+covers = ["201.2a", "701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "131d2b70-959d-4814-b0c8-38031f141718" as $card { owner = A; zone = hand; }
+  card oracle "09a70ae8-3859-4a09-901d-dce063fa3b5f" as $t { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "09a70ae8-3859-4a09-901d-dce063fa3b5f" as $twin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "09a70ae8-3859-4a09-901d-dce063fa3b5f" as $gy { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gyother { owner = B; zone = graveyard; }
+  card oracle "09a70ae8-3859-4a09-901d-dce063fa3b5f" as $hd { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $hdother { owner = B; zone = hand; }
+  card oracle "09a70ae8-3859-4a09-901d-dce063fa3b5f" as $mine_gy { owner = A; zone = graveyard; }
+  card oracle "09a70ae8-3859-4a09-901d-dce063fa3b5f" as $mine_hd { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "09a70ae8-3859-4a09-901d-dce063fa3b5f" as $lb; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lbother; }
+  zone A.library bottom_to_top { card oracle "09a70ae8-3859-4a09-901d-dce063fa3b5f" as $mine_lib; }
+}
+
+actions {
+  A cast $card targeting $t;
+  A choose for $card choice 0 = [$hd, $lb];
+}

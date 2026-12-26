@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/a-play-permission-leaves-out-the-targeted-card",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/a-play-permission-leaves-out-the-targeted-card",
+   "kind": "grammar",
+   "card": "bfef4daa-b950-46ce-8c08-11f9983741cf",
+   "name": "Kotose, the Silent Spider",
+   "case": "set.NEO.kotose-the-silent-spider-target",
+   "task": "B988",
+   "kit": "B30",
+   "catalog_hash": "85e0ca15e819dc37004d876b9ddb7d6bc1ce38e08b4cf1771c0d1a92bf8f08c4",
+   "boundary": "both",
+   "rule": "406.1",
+   "note": "The exiled cards of the last sentence include the targeted card (ruling: play exactly one of the exiled cards), but the AST permission covers only the cards of the search result, so casting the targeted card is refused with not_in_hand.",
+   "observed": "native: expected legal; adapter returned category 1; not_in_hand\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 8, generation: 2 } })",
+   "check_sha": "eb263516c35e2fb6",
+   "mtg_sha": "caff09cd054dc265",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.NEO.kotose-the-silent-spider-target",
+  "mtg": "compliance = 5;\nid = \"set.NEO.kotose-the-silent-spider-target\";\ncase = \"The card that was the target is one of the exiled cards and can be cast\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:NEO\", \"Kotose, the Silent Spider\"];\ncovers = [\"406.1\", \"609.4b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 1, black: 1, colorless: 3 };\n  mana B = {};\n  card oracle \"bfef4daa-b950-46ce-8c08-11f9983741cf\" as $card { owner = A; zone = hand; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $gs { owner = B; zone = graveyard; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $gs2 { owner = B; zone = graveyard; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $hs { owner = B; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $hb { owner = B; zone = hand; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $old { owner = B; zone = exile; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $mine { owner = A; zone = graveyard; }\n  card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $gmount { owner = B; zone = graveyard; }\n  zone B.library bottom_to_top { card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $lb; card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $ls; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"938b4e2c-88d9-4637-bc00-e228920c9a78\" as $murder { owner = B; zone = hand; }\n  card oracle \"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = $gs;\n  A pass priority;\n  B pass priority;\n  A choose for $card choice 0 = [$hs, $ls];\n  A cast $gs targeting B;\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\n$hs.zone = exile;\n$ls.zone = exile;\n$gs.zone = B.graveyard;\nB.life = 18;\nB.library.identity_epoch = 1;\n"
+ }
+}

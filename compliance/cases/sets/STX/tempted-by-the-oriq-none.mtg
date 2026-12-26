@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.STX.tempted-by-the-oriq-none";
+case = "With one opponent a copy of Tempted by the Oriq may have no target and then takes nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Tempted by the Oriq"];
+covers = ["115.6", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 6, colorless: 2 };
+  mana B = {};
+  card oracle "304450b0-bde6-4d69-bcaf-fb9b9bae2e4b" as $c1 { owner = A; zone = hand; }
+  card oracle "304450b0-bde6-4d69-bcaf-fb9b9bae2e4b" as $c2 { owner = A; zone = hand; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zombie { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A begin_cast $c1;
+  A choose for $c1 choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A begin_cast $c2;
+  A choose for $c2 choice 0 = [$bear];
+  A pass priority;
+  B pass priority;
+}

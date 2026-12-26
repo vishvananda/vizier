@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.FUT.shapeshifter-s-marrow";
+case = "Your own upkeep reveals nothing, and in the upkeep of the opponent a revealed creature card goes to the graveyard and the enchantment becomes a copy of it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Shapeshifter's Marrow"];
+covers = ["603.2b", "701.20a", "707.2", "102.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a5a2d17d-5759-46fb-8e44-694bd3b72f5d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

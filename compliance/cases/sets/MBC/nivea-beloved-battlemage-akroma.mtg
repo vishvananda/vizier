@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MBC.nivea-beloved-battlemage-akroma";
+case = "Sacrificing Nivea makes the legendary Akroma, which attacks at once, stays untapped and deals six damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Nivea, Beloved Battlemage"];
+covers = ["602.2b", "111.10", "702.10b", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 5 };
+  mana B = {};
+  card oracle "2a5376aa-8996-476e-9ee8-1426b0944091" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$created_token_1] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

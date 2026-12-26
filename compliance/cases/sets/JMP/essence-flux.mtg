@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.JMP.essence-flux";
+case = "Essence Flux returns a Spirit under the control of its owner with a +1/+1 counter and a Bear without one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Essence Flux"];
+covers = ["115.1a", "400.7", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "64824ae5-efab-4b55-9d3c-b9c690bad857" as $card { owner = A; zone = hand; }
+  card oracle "64824ae5-efab-4b55-9d3c-b9c690bad857" as $card2 { owner = A; zone = hand; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $s { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A cast $card targeting $s;
+  A cast $card2 targeting $b;
+}

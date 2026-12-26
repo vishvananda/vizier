@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.VOC.sudden-salvation-discarded";
+case = "A creature card that was discarded this turn did not come from the battlefield and is refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Sudden Salvation"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "a5b0f351-5536-41ec-aa09-1e5344a0effb" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $sa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hb { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x4; }
+}
+
+actions {
+  A activate $sa ability printed 1 targeting $b1;
+  A activate $tr ability printed 1 choosing { discard = $hb; };
+  A cast $card choosing { target_group 1 = [$hb]; };
+}

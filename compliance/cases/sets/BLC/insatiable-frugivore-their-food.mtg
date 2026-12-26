@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BLC.insatiable-frugivore-their-food";
+case = "A Food of the opponent cannot be sacrificed, so the player cannot pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Insatiable Frugivore"];
+covers = ["701.21a", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4f31eea0-61b9-467d-8393-0ab9f1b6e882" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1389c9fa-fec2-4212-a7aa-6dfb318dc202" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 1; sacrifice = $theirs; };
+}

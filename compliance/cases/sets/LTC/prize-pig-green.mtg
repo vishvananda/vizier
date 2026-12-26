@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LTC.prize-pig-green";
+case = "Pig mana pays a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Prize Pig"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "14f55fc9-ec19-4b4a-b3de-d75898c19edf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a1f20695-6f08-4d5c-9fba-b0018bee298e" as $spr { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spr;
+}

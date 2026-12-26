@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FRA.rewrite-regrets-walker";
+case = "A returned planeswalker card named Jace is no Jace token, so a token is made for the counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Rewrite Regrets"];
+covers = ["606.3", "122.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "42565432-3a17-4274-87fc-016ab900e313" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting $walker;
+  A choose for $card choice 0 = $created_token_1;
+}

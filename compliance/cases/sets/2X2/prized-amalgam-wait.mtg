@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.2X2.prized-amalgam-wait";
+case = "Before the end step both Amalgams that triggered are still in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Prized Amalgam"];
+covers = ["603.7a", "603.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "8499b3ec-9a61-47a4-a880-e8230b41c81b" as $card { owner = A; zone = graveyard; }
+  card oracle "8499b3ec-9a61-47a4-a880-e8230b41c81b" as $card2 { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $z { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $z targeting $dead;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

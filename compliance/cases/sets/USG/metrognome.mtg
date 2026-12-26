@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.USG.metrognome";
+case = "Discarding Metrognome to an own cost makes nothing, and to a spell of the opponent makes four Gnomes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Metrognome"];
+covers = ["603.2", "113.6", "111.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {  };
+  mana B = { black: 1 };
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "57fe5c94-ee93-45c6-bf7e-89d177d0fe70" as $m1 { owner = A; zone = hand; }
+  card oracle "57fe5c94-ee93-45c6-bf7e-89d177d0fe70" as $m2 { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A activate $tribe ability printed 1 choosing { discard = $m1; };
+  B cast $crime targeting A;
+  A choose for $crime choice 0 = $m2;
+  B pass priority;
+  A pass priority;
+}

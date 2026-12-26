@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRK.zefram-cochrane-warp-pioneer-opp-turn";
+case = "No artifact spell from the top during the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Zefram Cochrane, Warp Pioneer"];
+covers = ["601.3", "102.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "fea67446-f413-4a8c-b79a-49172e798fff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $under; card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $top; }
+}
+
+actions {
+  B pass priority;
+  A cast $top;
+}

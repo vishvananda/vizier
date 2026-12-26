@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LTR.inherited-envelope";
+case = "Entering, the Envelope makes the Ring tempt its controller, who chooses a Ring-bearer that becomes legendary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Inherited Envelope"];
+covers = ["603.6a", "701.54a", "701.54c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {  };
+  card oracle "2f1ae834-f6b8-458c-ac0d-3510ddb85193" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a_bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $b_bear;
+}

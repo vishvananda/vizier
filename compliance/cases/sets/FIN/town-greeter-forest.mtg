@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIN.town-greeter-forest";
+case = "A land card that is no Town gains no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Town Greeter"];
+covers = ["603.6a", "701.17a", "608.2d", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "9dc61ef6-da22-42a8-b348-dfd5722deadf" as $card { owner = A; zone = hand; }
+  card oracle "564bdbdd-8392-4ee1-a132-1a17a67b2110" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "564bdbdd-8392-4ee1-a132-1a17a67b2110" as $fifth; card oracle "564bdbdd-8392-4ee1-a132-1a17a67b2110" as $town; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $land;
+}

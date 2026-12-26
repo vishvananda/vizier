@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.DSK.under-the-skin-instant";
+case = "An instant card is no permanent card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Under the Skin"];
+covers = ["701.62a", "701.40a", "708.2a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "8e121178-e9e3-43a5-a174-ecbe47d759f9" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $third { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; } card oracle "092f2c34-1f75-4998-b219-2cf1ca73656d" as $top { owner = A; } }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $myf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $old { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $top;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $shock;
+}

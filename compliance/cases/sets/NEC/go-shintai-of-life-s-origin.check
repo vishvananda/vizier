@@ -1,0 +1,12 @@
+legal;
+$card.tapped = true;
+$honden.zone = battlefield;
+$gbear.zone = A.graveyard;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.card_types = ["Enchantment", "Creature"];
+$created_token_1.subtypes = ["Shrine"];
+battlefield.objects = [$card, $honden, $field, $created_token_1];
+A.mana[0].amount = absent;
+stack.objects = [];

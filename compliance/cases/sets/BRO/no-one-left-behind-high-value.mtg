@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BRO.no-one-left-behind-high-value";
+case = "A card of mana value four does not give the reduction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "No One Left Behind"];
+covers = ["601.2f", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 1};
+  mana B = {};
+  card oracle "afe8fd01-f0c7-46a5-9e9c-e8b9599cd19a" as $card { owner = A; zone = hand; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $small { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $big { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $nc { owner = A; zone = graveyard; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $theirs { owner = B; zone = graveyard; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $gone { owner = A; zone = exile; }
+}
+
+actions {
+  A cast $card targeting $big;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TRK.david-and-carol-marcus-creators";
+case = "They enter and create exactly one tapped colorless Planet land token named New Planet";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "David and Carol Marcus, Creators"];
+covers = ["603.6a", "111.1", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "15885e58-76a9-49fa-ae67-a0482aacd81c" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

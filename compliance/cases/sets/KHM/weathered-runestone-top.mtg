@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KHM.weathered-runestone-top";
+case = "A spell cannot be cast from the top of a library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Weathered Runestone"];
+covers = ["101.2", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "4386ae4e-560a-4251-942c-0f84ba7448fa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34823a3-7bee-4e71-a3df-9b533c8ddf15" as $isu { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1; card oracle "2fcc69ff-8ab5-4e14-afe3-db892049a872" as $druid; }
+}
+
+actions {
+  A cast $druid;
+}

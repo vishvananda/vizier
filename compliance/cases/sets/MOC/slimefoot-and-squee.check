@@ -1,0 +1,13 @@
+legal;
+$card.zone = battlefield;
+$bear.zone = battlefield;
+$mem.zone = A.graveyard;
+$sap.zone = A.graveyard;
+$standing.zone = battlefield;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Saproling"];
+battlefield.objects = [$card, $bear, $standing, $created_token_1];
+A.mana[0].amount = absent;
+stack.objects = [];

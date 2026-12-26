@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.THB.thassa-s-oracle";
+case = "Devotion three looks at three of four cards, puts the chosen one on top and the other two below the fourth, without a win";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Thassa's Oracle"];
+covers = ["603.6a", "700.5", "701.20e", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4 };
+  mana B = {};
+  card oracle "1de1b591-a73f-4974-b507-8c63e07a0868" as $card { owner = A; zone = hand; }
+  card oracle "f0801029-bcf7-4bdb-84bf-e88dcaa9dc03" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $green { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f0801029-bcf7-4bdb-84bf-e88dcaa9dc03" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $m2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d4; card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $c3; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b2; card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $a1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $c3;
+  A cast $m1;
+  A cast $m2;
+}

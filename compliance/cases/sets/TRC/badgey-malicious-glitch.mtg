@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TRC.badgey-malicious-glitch";
+case = "Badgey tapped by a spell makes each of two opponents lose one life and its controller gain one, and other creatures becoming tapped do nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Badgey, Malicious Glitch"];
+covers = ["603.2", "119.3", "701.26a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "227fb13b-0a07-4937-9048-7cf02efbc8e3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e9db79fd-a5b6-4d59-9176-e713e2e9c708" as $wave { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $wave choosing { mode_group 1 = [mode 2];
+  };
+}

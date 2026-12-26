@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.BLB.jolly-gerbils";
+case = "A gift that its controller gives draws one card, while an unpromised gift and a gift from the opponent draw nothing more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Jolly Gerbils"];
+covers = ["702.174a", "702.174j", "603.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = { blue: 2 };
+  card oracle "8e22bf51-1b1b-459b-af78-91188b6e3f09" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "27905301-333e-4cdd-90cf-188159fcf8e9" as $w1 { owner = A; zone = hand; }
+  card oracle "27905301-333e-4cdd-90cf-188159fcf8e9" as $w2 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+  card oracle "f1993767-1d07-49c8-b8dc-04ec9840a999" as $pull { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $w1 choosing { choice 0 = B; target_group 1 = [$s1, $s2]; };
+  A cast $w2 choosing { choice 0 = false; target_group 1 = [$s3]; };
+  A cast $m hold;
+  A pass priority;
+  B cast $pull targeting $m choosing { choice 0 = A; };
+}

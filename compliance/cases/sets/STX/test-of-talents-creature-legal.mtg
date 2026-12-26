@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.STX.test-of-talents-creature-legal";
+case = "An instant spell is a legal target and nothing more is taken";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Test of Talents"];
+covers = ["115.1a", "601.2c", "701.23b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "d808262d-43ca-46f8-ab8b-b584773f9c58" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bad { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $good { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $good targeting A hold;
+  B pass priority;
+  A cast $card targeting $good;
+  A choose for $card choice 0 = [];
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.ZEN.lullmage-mentor-spell";
+case = "A counter by a spell of the controller also lets the Mentor make a token, and the player may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Lullmage Mentor"];
+covers = ["603.2", "603.5", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4 };
+  mana B = { red: 2 };
+  card oracle "752566b4-d3f5-4f10-b6f5-7185809f7a9d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $cs2 { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $cs targeting $shock;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B cast $shock2 targeting $card hold;
+  B pass priority;
+  A cast $cs2 targeting $shock2;
+  A choose for $card choice 0 = true;
+}

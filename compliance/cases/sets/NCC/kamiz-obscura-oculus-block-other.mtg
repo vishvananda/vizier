@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.NCC.kamiz-obscura-oculus-block-other";
+case = "Another attacker can still be blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Kamiz, Obscura Oculus"];
+covers = ["509.1a", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "49da6a78-f3b2-4691-975c-efbb644311f3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d; card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $top; }
+}
+
+actions {
+  A attack [$card, $mine, $mem] at B hold;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $junk;
+  A choose for $card choice 0 = $card;
+  B block [$theirs -> $mem];
+}

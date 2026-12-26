@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRC.kruge-genesis-seeker-ends";
+case = "The bonus is gone in the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Kruge, Genesis Seeker"];
+covers = ["514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "61cef71a-d38b-4b6f-8401-aa4fc861bf52" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5697e53-eb2f-482b-8b4a-1dad165ac16f" as $slinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A attack [$card, $slinger] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

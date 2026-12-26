@@ -1,0 +1,12 @@
+legal;
+A.cards_drawn = 5;
+$hero.zone = battlefield;
+$c2.zone = A.hand;
+$c5.zone = A.hand;
+$rest.zone = A.library;
+$goblin.zone = A.hand;
+$bear.zone = A.hand;
+$dead.zone = A.graveyard;
+A.mana[0].amount = absent;
+$card.zone = A.graveyard;
+stack.objects = [];

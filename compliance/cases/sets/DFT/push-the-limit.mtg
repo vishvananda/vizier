@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.DFT.push-the-limit";
+case = "Push the Limit returns Mounts and Vehicles, animates the own Vehicles, gives haste, and sacrifices only the returned cards at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Push the Limit"];
+covers = ["701.21a", "603.7b", "702.10b", "514.2", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "62e54c6d-d775-4597-bd4d-dc38460b33ec" as $card { owner = A; zone = hand; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $lagac { owner = A; zone = graveyard; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gbear { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $gring { owner = A; zone = graveyard; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $theirs { owner = B; zone = graveyard; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $gone { owner = A; zone = exile; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mem;
+  A cast $card;
+  A attack [$lagac, $ship, $old, $mem] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

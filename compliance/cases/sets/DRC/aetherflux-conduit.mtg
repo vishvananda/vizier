@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DRC.aetherflux-conduit";
+case = "Energy equals the mana spent: 4 for a Crab, 4 for a flashback of mana value 1, none for Memnite, 5 for X of 3; an opponent spell gives none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRC", "Aetherflux Conduit"];
+covers = ["107.14", "601.2h", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, red: 1, colorless: 9 };
+  mana B = { red: 1 };
+  card oracle "775617cd-7264-4365-94c4-ffae4eb9ec8b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = hand; }
+  card oracle "2f01c3d9-e0fc-4cdf-b4db-daeb8bb24bc3" as $geist { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "3428287b-cfd5-45bc-b5f9-1e3f5a425a68" as $spring { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; }
+}
+
+actions {
+  A cast $crab;
+  A cast $geist targeting B;
+  A cast $mem;
+  A cast $spring choosing { variable x = 3; };
+  A pass priority;
+  B cast $theirs targeting $crab;
+}

@@ -1,0 +1,16 @@
+legal;
+$card.zone = exile;
+$a_crea.zone = A.hand;
+$a_hand.zone = A.hand;
+$a_gy.zone = A.graveyard;
+$a_l1.zone = A.library;
+A.cards_drawn = 0;
+A.library.identity_epoch = 0;
+$b_crea.zone = B.hand;
+$b_hand.zone = B.hand;
+$b_gy.zone = B.hand;
+$b_l1.zone = B.hand;
+$b_l4.zone = B.hand;
+B.cards_drawn = 7;
+B.library.identity_epoch = 1;
+$a_land.zone = battlefield;

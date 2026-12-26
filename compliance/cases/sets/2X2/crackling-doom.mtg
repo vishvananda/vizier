@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.2X2.crackling-doom";
+case = "The opponent takes two damage and sacrifices the creature with the greatest power among its own creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Crackling Doom"];
+covers = ["120.3a", "701.21a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, black: 1 };
+  mana B = {};
+  card oracle "ee81f37b-2a81-46d7-8d2f-9091123846c4" as $card { owner = A; zone = hand;  }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $air { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = $giant;
+}

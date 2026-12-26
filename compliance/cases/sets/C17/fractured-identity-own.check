@@ -1,0 +1,8 @@
+legal;
+$t.zone = exile;
+$land.zone = battlefield;
+battlefield.objects = [$land, $created_token_1];
+$created_token_1.controller = B;
+$created_token_1.name = "Sol Ring";
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.tapped = false;

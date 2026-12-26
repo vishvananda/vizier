@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/the-creature-chosen-for-cipher-is-refused",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/the-creature-chosen-for-cipher-is-refused",
+   "kind": "engine",
+   "card": "7bbc5f3a-f8fb-47e8-837e-ce319bc489de",
+   "name": "Whispering Madness",
+   "case": "set.C16.whispering-madness",
+   "task": "B961",
+   "kit": "B30",
+   "catalog_hash": "8ac152bfba515361849d13204e0249d62d1f4b2e467b9bd527670d2b049b367a",
+   "boundary": "both",
+   "rule": "702.99a",
+   "note": "After both players discard and draw, cipher must let the caster exile the card encoded on a creature it controls. The object choice opens but every answer (the creature by name or number 1) is refused as illegal_object_decision and the player view ends with PlayerView export IncompleteKnowledge, also with empty hands and with two creatures. Last Thoughts takes the same answer and passes.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_object_decision\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 3: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 10, generation: 2 }), ObjectChoice { candidates: [EntityId { slot: 9, generation: 1 }], chosen: [] }, [])); context: Some(\"recipient graph missing continuation for a visib",
+   "check_sha": "10ff37bc5a073302",
+   "mtg_sha": "8cae06ce7519d764",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.C16.whispering-madness",
+  "mtg": "compliance = 5;\nid = \"set.C16.whispering-madness\";\ncase = \"Each player draws three for the greatest discard of three, and the encoded copy does it again on combat damage\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:C16\", \"Whispering Madness\"];\ncovers = [\"608.2c\", \"701.9a\", \"702.99a\", \"702.99c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {blue: 1, black: 1, colorless: 2};\n  mana B = {};\n  card oracle \"7bbc5f3a-f8fb-47e8-837e-ce319bc489de\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $ah1 { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bh1 { owner = B; zone = hand; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $bh2 { owner = B; zone = hand; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $bh3 { owner = B; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"075fd933-689c-4199-85bd-e7994d936145\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }\n  zone A.library bottom_to_top {\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a1;\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a2;\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a3;\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a4;\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a5;\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a6;\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a7;\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a8;\n  }\n  zone B.library bottom_to_top {\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b1;\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b2;\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b3;\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b4;\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b5;\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b6;\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b7;\n    card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b8;\n  }\n}\n\nactions {\n  A cast $card hold;\n  A pass priority; B pass priority;\n  A choose for $card choice 0 = $att;\n  A attack [$att] at B hold;\n  A pass priority; B pass priority;\n  B block [];\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A choose for $att choice 0 = 1;\n}\n",
+  "check": "legal;\nB.life = 18;\n$card.zone = exile;\n$ah1.zone = A.graveyard;\n$bh1.zone = B.graveyard;\n$bh2.zone = B.graveyard;\n$bh3.zone = B.graveyard;\nA.cards_drawn = 6;\nB.cards_drawn = 6;\n"
+ }
+}

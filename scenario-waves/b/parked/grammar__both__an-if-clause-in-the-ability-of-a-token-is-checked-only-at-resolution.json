@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/an-if-clause-in-the-ability-of-a-token-is-checked-only-at-resolution",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/an-if-clause-in-the-ability-of-a-token-is-checked-only-at-resolution",
+   "kind": "grammar",
+   "card": "3c0fe71c-bee1-41d3-aeb5-1723028eedde",
+   "name": "Face Yourself",
+   "case": "set.FRA.face-yourself",
+   "task": "B968",
+   "kit": "B30",
+   "catalog_hash": "fa3d5c8a8fb65d190dc5989f3ad49b21862e795047a5ad0b891bb374e65614ea",
+   "boundary": "both",
+   "rule": "603.4",
+   "note": "The token ability is 'At the beginning of the end step, if you don't control a planeswalker, sacrifice this token', an intervening if clause. The AST puts the condition inside the body, so the ability triggers while the controller has a planeswalker (trace step 4); removing the planeswalker in that step then sacrifices the token. By 603.4 it must not trigger and the token stays.",
+   "observed": "native: observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='created_token_1', key=None); \nplayer-view: observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='created_token_1', key=None); ",
+   "check_sha": "5b7b136a926eed28",
+   "mtg_sha": "53ecafa0cf9e6c76",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.FRA.face-yourself",
+  "mtg": "compliance = 5;\nid = \"set.FRA.face-yourself\";\ncase = \"With a planeswalker as the end step begins the token ability does not trigger, so removing the planeswalker in that step does not cost the token\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:FRA\", \"Face Yourself\"];\ncovers = [\"603.4\", \"707.2\", \"707.9a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {red: 2, colorless: 5};\n  mana B = {};\n  card oracle \"3c0fe71c-bee1-41d3-aeb5-1723028eedde\" as $card { owner = A; zone = hand; }\n  card oracle \"cc2b6e58-2d6f-495e-95f3-9496105c4cba\" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"loyalty\": 3}; }\n  card oracle \"6a462a69-3e42-41de-a3aa-a488d9f38d69\" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {\"+1/+1\": 1}; }\n  card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"4457ed35-7c10-48c8-9776-456485fdf070\" as $bolt { owner = B; zone = hand; }\n}\n\nactions {\n  A cast $card targeting B;\n  A attack [$created_token_1] at B;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B cast $bolt targeting $jace;\n}\n",
+  "check": "legal;\nB.life = 14;\n$jace.zone = A.graveyard;\n$created_token_1.zone = battlefield;\n$created_token_1.power = 6;\n$wurm.zone = battlefield;\nturn.active_player = A;\n"
+ }
+}

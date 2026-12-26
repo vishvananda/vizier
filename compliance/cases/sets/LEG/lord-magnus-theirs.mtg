@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LEG.lord-magnus-theirs";
+case = "The opponent blocks a plainswalker and a forestwalker of the player of Lord Magnus too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Lord Magnus"];
+covers = ["702.14c", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "59258149-1c18-421b-b940-d0aa29da572a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e7c07e41-3654-47da-afe3-88aae4c034b6" as $avengers { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "61652a2d-dfe6-4d4f-8fad-9de1960208cb" as $lynx { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $white { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $green { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$avengers, $lynx] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$c1 -> $avengers, $c2 -> $lynx];
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.UNF.step-right-up";
+case = "Step Right Up opens the top two Attractions and leaves the third one in the deck";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Step Right Up"];
+covers = ["701.51a", "717.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "aaf6b3ed-2396-46d7-a32d-7d24cc2eb449" as $card { owner = A; zone = hand; }
+  zone A.attraction_deck bottom_to_top { card oracle "2155f3d8-c876-42bc-b546-a476425a4133" as $third { owner = A; lights = [2, 6]; } card oracle "f104a6a2-1d98-48c7-90f8-eed94eab0ca0" as $second { owner = A; lights = [2, 6]; } card oracle "2155f3d8-c876-42bc-b546-a476425a4133" as $top { owner = A; lights = [2, 6]; } }
+}
+
+actions {
+  A cast $card;
+}

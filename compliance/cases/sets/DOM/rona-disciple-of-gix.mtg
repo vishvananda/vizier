@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DOM.rona-disciple-of-gix";
+case = "Rona exiles an artifact card from the graveyard on entering and its controller casts it from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Rona, Disciple of Gix"];
+covers = ["603.6a", "700.6", "601.3b", "406.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "409305b3-5373-4376-8096-c04a73184cef" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $old { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $old;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $old;
+}

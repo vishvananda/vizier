@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KLD.verdant-crescendo-graveyard";
+case = "Nissa is taken from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Verdant Crescendo"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "b184d12d-41d8-4a74-99b1-8c7fced212f8" as $card { owner = A; zone = hand; }
+  card oracle "5e2aff26-c9f0-4e4b-bc5e-b2cb46e04293" as $nissa { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$forest];
+  A choose for $card choice 0 = [$nissa];
+}

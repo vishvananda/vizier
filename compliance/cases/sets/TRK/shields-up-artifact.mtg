@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TRK.shields-up-artifact";
+case = "An artifact that is no creature gets indestructible and no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Shields Up!"];
+covers = ["702.12b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0e14940b-87e1-4139-8f30-3629b3ad3a59" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting $sol;
+  A cast $shatter targeting $sol;
+}

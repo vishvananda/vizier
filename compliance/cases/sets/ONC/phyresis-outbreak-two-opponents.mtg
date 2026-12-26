@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ONC.phyresis-outbreak-two-opponents";
+case = "Each opponent gets a poison counter and each creature is reduced by the counters of its own controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONC", "Phyresis Outbreak"];
+covers = ["102.2", "608.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { }
+  player B { counters = {"poison": 2}; }
+  player C { }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  mana C = {};
+  card oracle "47148b5d-3850-4614-822e-6ef2755996f8" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $cwurm { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

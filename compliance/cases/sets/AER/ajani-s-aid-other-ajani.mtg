@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AER.ajani-s-aid-other-ajani";
+case = "Another Ajani card is not found, and the searched library is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Ajani's Aid"];
+covers = ["701.23b", "201.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b3779fbe-7701-433b-afad-bebd6096a3c8" as $card { owner = A; zone = hand; }
+  card oracle "dfb5f660-fd8b-4b7b-934c-6a71cd182f15" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "dfb5f660-fd8b-4b7b-934c-6a71cd182f15" as $other; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+}

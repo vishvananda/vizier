@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.USG.metrognome-activate";
+case = "Four mana and the tap make one Gnome";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Metrognome"];
+covers = ["602.2b", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {  };
+  card oracle "57fe5c94-ee93-45c6-bf7e-89d177d0fe70" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.FRA.proft-consulting-detective";
+case = "A scry and a surveil each let the player pay two for a counter and a card, a later scry can be declined, and the scry of the opponent gives nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Proft, Consulting Detective"];
+covers = ["603.2", "701.22a", "701.25a", "118.12", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "45473bdb-b96f-4213-a46d-b2dbdf6b5e56" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "94a4f70a-8aac-412a-99f0-933e3ff87fe0" as $scry1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "58321467-41d6-4419-bcb2-cd3e60f677b3" as $surveil { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "94a4f70a-8aac-412a-99f0-933e3ff87fe0" as $scry2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "94a4f70a-8aac-412a-99f0-933e3ff87fe0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A activate $scry1 ability printed 1;
+  A choose for $scry1 choice 0 = [];
+  A pass priority; B pass priority;
+  A payment auto;
+  A activate $surveil ability printed 1;
+  A choose for $surveil choice 0 = 2;
+  A pass priority; B pass priority;
+  A payment auto;
+  A activate $scry2 ability printed 1;
+  A choose for $scry2 choice 0 = [];
+  A pass priority; B pass priority;
+  A payment cancel;
+  A pass priority;
+  B activate $theirs ability printed 1;
+  B choose for $theirs choice 0 = [];
+}

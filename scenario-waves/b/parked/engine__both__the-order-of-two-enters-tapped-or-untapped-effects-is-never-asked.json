@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/the-order-of-two-enters-tapped-or-untapped-effects-is-never-asked",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/the-order-of-two-enters-tapped-or-untapped-effects-is-never-asked",
+   "kind": "engine",
+   "card": "fd19a009-d1ab-4148-a829-3d4c3af1b0b2",
+   "name": "Archelos, Lagoon Mystic",
+   "case": "set.DMC.archelos-lagoon-mystic-tapped-land",
+   "task": "B978",
+   "kit": "B30",
+   "catalog_hash": "16b66efd7cf8fe62471b6b51e8d0dba48f65afd4ebfb805ad57f2db3a2194418",
+   "boundary": "both",
+   "rule": "616.1",
+   "note": "ENGINE FAULT by the ruling of 2020-11-10 (the kind is harness only because the script is refused). Two replacement effects apply to the land: its own text (tapped) and Archelos (untapped). Its controller chooses which one is applied first (616.1); the one that is applied last decides. The engine asks nothing and always lets the land enter untapped, so the player cannot let it enter tapped.",
+   "observed": "native: expected legal; adapter returned category 2; general choice action has no pending object choice\nplayer-view: expected legal; adapter returned category 2; general choice action has no pending object choice",
+   "check_sha": "10e39b40c149ee2c",
+   "mtg_sha": "430d308b899d9bf7",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/the-order-of-two-enters-tapped-or-untapped-effects-is-never-asked",
+   "kind": "engine",
+   "card": "e6e6e3d2-f2fb-46a1-8798-13a2f2efe8cc",
+   "name": "The Wandering Minstrel",
+   "case": "set.FIN.the-wandering-minstrel-choose-tapped",
+   "task": "B1001",
+   "kit": "B30",
+   "catalog_hash": "912b135d76b8dbce15d53895723086dc523aa0c3c12b5b6b4113e88afbbbfbbe",
+   "boundary": "both",
+   "rule": "616.1",
+   "note": "Engine fault: Gohn enters tapped by its own text and the Minstrel says lands enter untapped. By 616.1 and the ruling of 2025-06-06 the controller chooses the order, so it may enter tapped. The engine asks nothing and Gohn enters untapped, so the answer line that chooses the order is missing from the script.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='town', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='boolean', value=True); observed TypedValue(kind='boolean', value=False); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='town', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='boolean', value=True); observed TypedValue(kind='boolean', value=False); ",
+   "check_sha": "3e12292872b74276",
+   "mtg_sha": "8c91a0c15d101e10",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.FIN.the-wandering-minstrel-choose-tapped",
+  "mtg": "compliance = 5;\nid = \"set.FIN.the-wandering-minstrel-choose-tapped\";\ncase = \"Its controller applies the Minstrel first, so the land that enters tapped by its own text is tapped\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:FIN\", \"The Wandering Minstrel\"];\ncovers = [\"616.1\", \"616.1e\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"e6e6e3d2-f2fb-46a1-8798-13a2f2efe8cc\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"13fbd525-c9ee-4bd6-b269-94fb264024b6\" as $town { owner = A; zone = hand; }\n}\n\nactions {\n  A play $town;\n}\n",
+  "check": "legal;\n$town.tapped = true;\n"
+ }
+}

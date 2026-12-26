@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.USG.time-spiral-none";
+case = "The caster may untap no land at all";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Time Spiral"];
+covers = ["608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  card oracle "cac55e46-b730-4569-b92c-a4b5922fc20c" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_l8;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_l7;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_l6;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_l5;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_l4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_l3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_l2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a_l1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_l8;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_l7;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_l6;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_l5;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_l4;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_l3;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_l2;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b_l1;
+  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $x1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $x2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $x3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $x4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $x5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $x6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $x7 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $a_ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [];
+}

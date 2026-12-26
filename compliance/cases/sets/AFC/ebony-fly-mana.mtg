@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.AFC.ebony-fly-mana";
+case = "Ebony Fly taps for colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Ebony Fly"];
+covers = ["605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2a2f2d6c-3937-4e4b-9e4a-3480e0c787d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

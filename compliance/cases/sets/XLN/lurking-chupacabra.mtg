@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.XLN.lurking-chupacabra";
+case = "An explore of the opponent does nothing; an explore of its controller gives the chosen creature of the opponent -2/-2 and no other creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Lurking Chupacabra"];
+covers = ["603.2", "603.3d", "701.44a", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 1 };
+  card oracle "178e73f9-fc6e-4425-870e-45f96644010a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "021428b1-005c-40ed-9d47-fb5aa970598b" as $theirs { owner = B; zone = hand; }
+  card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa5e2575-51bb-448e-9aaf-0e0f5956ac98" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "021428b1-005c-40ed-9d47-fb5aa970598b" as $s1 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $keep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bbot; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bland; }
+}
+
+actions {
+  B cast $theirs;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $s1;
+  A choose for $card choice 0 = $giant;
+  A pass priority;
+  B pass priority;
+}

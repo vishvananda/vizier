@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.PCY.mungha-wurm";
+case = "The controller untaps one land of three in the untap step, two more by an ability later, and the opponent untaps both lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Mungha Wurm"];
+covers = ["502.3", "109.5", "701.26b"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = A; started_with = B; passed = [B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fe6ff20b-5e4d-44d5-b011-c6e512169294" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "6f377da9-7d7b-4407-8846-75a12b4dd72d" as $tender { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $x; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $y; }
+  zone B.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $z; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $w; }
+}
+
+actions {
+  A pass priority;
+  A choose for $card choice 0 = $l1;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $tender ability printed 2 choosing { target_group 1 = [$l2, $l3]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

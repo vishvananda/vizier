@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M15.stain-the-mind-own-graveyard";
+case = "A card in the graveyard of another player may not be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Stain the Mind"];
+covers = ["702.51a", "701.23b", "701.24a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 3};
+  mana B = {};
+  card oracle "1994d563-8726-49c9-a18a-6ba2604a8cb7" as $card { owner = A; zone = hand; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $helper { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gy { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $hand { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mygy { owner = A; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $other; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $l2; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = "Shock";
+  A choose for $card choice 0 = [$gy, $hand, $mygy];
+}

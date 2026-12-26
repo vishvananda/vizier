@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.40K.technomancer-noncreature";
+case = "An artifact card that is no creature card cannot be returned";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Technomancer"];
+covers = ["608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "3f97541e-34f3-4f7f-8ac2-7167b2ec9b33" as $card { owner = A; zone = hand; }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $golem { owner = A; zone = graveyard; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $myr { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $gone { owner = A; zone = exile; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $fourth; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble; card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $wall; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$bauble];
+}

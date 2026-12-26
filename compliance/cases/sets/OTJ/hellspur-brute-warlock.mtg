@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTJ.hellspur-brute-warlock";
+case = "A Warlock creature and a Rogue artifact reduce the Brute by two, the Bear of A and the Rogue of B do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Hellspur Brute"];
+covers = ["702.41a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "81e5c62c-5aed-41e2-8bd1-610022e880bd" as $card { owner = A; zone = hand; }
+  card oracle "17bcd92b-1826-4a36-9048-49e5e65a12fd" as $warlock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73ca14bb-0586-4716-8d4c-738a93950ed5" as $cloak { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

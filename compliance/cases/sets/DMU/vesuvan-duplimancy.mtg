@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.DMU.vesuvan-duplimancy";
+case = "Only the Aura on its own legendary creature gives a token copy that is not legendary; spells on a player, a creature or land of the wrong kind, two targets and a spell of the opponent give none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Vesuvan Duplimancy"];
+covers = ["603.2", "707.2", "707.9b", "704.5j", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, white: 2, black: 1, blue: 1, colorless: 5 };
+  mana B = { red: 1 };
+  card oracle "6058fab1-9878-42b7-93be-b0a5aa99bd6d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $face { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $onbear { owner = A; zone = hand; }
+  card oracle "63c1ac21-e3d8-40c2-8c09-3f31c52992ef" as $vind { owner = A; zone = hand; }
+  card oracle "68227969-39cf-42cf-b3b8-cf8a04647d7e" as $switch { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $face targeting B;
+  A cast $onbear targeting $bear;
+  A cast $vind targeting $land;
+  A cast $switch choosing { target_group 1 = [$crab, $theirs]; };
+  A pass priority;
+  B cast $bshock targeting $theirs;
+  A cast $holy targeting $dog;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LCI.queen-s-bay-paladin";
+case = "Entering returns the chosen Vampire card with a finality counter and its controller loses four life, its mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Queen's Bay Paladin"];
+covers = ["603.6a", "608.2h", "122.1b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 2, colorless: 3};
+  mana B = {};
+  card oracle "4e5e0b22-ee5a-4c19-be95-2f9bd50641bc" as $oli { owner = A; zone = graveyard; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $quag { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $bvamp { owner = B; zone = graveyard; }
+  card oracle "1adcf587-9035-4299-a2bd-62f805fdd897" as $xvamp { owner = A; zone = exile; }
+  card oracle "60b18d94-8ae5-4508-b4db-18f92c2d39fd" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $oli;
+  A pass priority; B pass priority;
+}

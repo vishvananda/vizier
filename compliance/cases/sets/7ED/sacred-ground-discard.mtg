@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.7ED.sacred-ground-discard";
+case = "A land card that the opponent makes its owner discard stays, while a land that the opponent then destroys comes back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:7ED", "Sacred Ground"];
+covers = ["603.2", "603.6c", "701.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 1, red: 1, colorless: 3 };
+  card oracle "b18e773c-611b-4c18-8b2d-8d3a7e5ddc93" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $kept { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = B; zone = hand; }
+  card oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $boom { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $crime targeting A;
+  A choose for $crime choice 0 = $land;
+  B cast $boom targeting $kept;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SNC.psychic-pickpocket-none";
+case = "Up to one target may be none, so nothing returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Psychic Pickpocket"];
+covers = ["115.6", "603.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "60ead8a5-11fb-4eeb-99bf-0caaf1de1731" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $junk { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d; card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $junk;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

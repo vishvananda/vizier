@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TDM.zurgo-thunder-s-decree";
+case = "Zurgo makes two tapped attacking Warrior tokens that stay through the end step, because they cannot be sacrificed then";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Zurgo, Thunder's Decree"];
+covers = ["702.181a", "701.21a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "393d0bf8-5f2e-4eaa-91a1-9132429a7371" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

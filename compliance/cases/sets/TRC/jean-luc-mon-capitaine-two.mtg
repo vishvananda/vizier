@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRC.jean-luc-mon-capitaine-two";
+case = "With only Jean-Luc and a Borg, a Faerie enters with two counters for Human and Officer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Jean-Luc, Mon Capitaine"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "3855cb66-2e29-4d4b-a752-214843b647ff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eecdf18b-7a85-4b29-9a8a-26ee40da9e7a" as $borg { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "11f77158-0240-4882-94a4-6bd6b3d94bcc" as $sprite { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sprite;
+}

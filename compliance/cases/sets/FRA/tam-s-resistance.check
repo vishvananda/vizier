@@ -1,0 +1,13 @@
+legal;
+$card.zone = A.graveyard;
+$bear.counter["+1/+1"] = 1;
+$bear.tapped = false;
+$other.tapped = true;
+$other.counter["+1/+1"] = absent;
+B.life = 15;
+A.mana[0].amount = absent;
+$created_token_1.counter["loyalty"] = 4;
+$created_token_1.subtypes = ["Jace"];
+$created_token_1.card_types = ["Planeswalker"];
+$created_token_1.colors = [blue];
+$created_token_1.name = "Jace Token";

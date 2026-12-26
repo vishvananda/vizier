@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TRK.pattern-buffer-preservation-third";
+case = "The third card of the library cannot be taken";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Pattern Buffer Preservation"];
+covers = ["608.2c", "701.20e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 1};
+  mana B = {};
+  card oracle "690d0d8f-48b9-40a6-b881-6f17ac19bf3b" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $third;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $third;
+}

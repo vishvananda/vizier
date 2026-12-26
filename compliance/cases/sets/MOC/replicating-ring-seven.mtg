@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOC.replicating-ring-seven";
+case = "With the seventh night counter nothing is removed and no token is made";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Replicating Ring"];
+covers = ["503.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1ff00f5b-4bf9-4724-8bb5-6b9a9eb0ec7f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"night": 6}; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $card ability printed 1 producing red;
+}

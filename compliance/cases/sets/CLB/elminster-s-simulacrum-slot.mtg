@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CLB.elminster-s-simulacrum-slot";
+case = "Elminster's Simulacrum cannot take a creature of the first opponent as the target for the second one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Elminster's Simulacrum"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "3bb32408-81d3-4d0c-8674-1a1c5e3feb3b" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A begin_cast $card;
+  A choose for $card choice 0 = [];
+  A choose for $card choice 1 = [$crab];
+}

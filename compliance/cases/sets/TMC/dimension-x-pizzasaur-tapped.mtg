@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TMC.dimension-x-pizzasaur-tapped";
+case = "A tapped Pizzasaur cannot pay the tap symbol";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Dimension X Pizzasaur"];
+covers = ["602.2b", "602.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "29a9aff7-184c-459d-8002-e0287d978764" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRC.v-x-child-of-the-collective-sword-partner";
+case = "The full cost is paid for an artifact that is no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Võx, Child of the Collective"];
+covers = ["603.6a", "702.125a", "601.2f", "611.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 9 };
+  mana B = {};
+  card oracle "7e58ea13-4041-4ef4-bc09-1e4bf79a842a" as $card { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $stone { owner = A; zone = hand; }
+  card oracle "dfe8f77a-cc26-438b-92ae-2ca7a91f813b" as $h1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $h1;
+  A cast $stone;
+}

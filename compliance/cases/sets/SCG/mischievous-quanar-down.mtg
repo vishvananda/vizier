@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SCG.mischievous-quanar-down";
+case = "The ability turns it face down into a 2/2";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Mischievous Quanar"];
+covers = ["702.37e", "708.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "30e3e48c-98dc-4d27-b7ea-e81d39f7d24e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

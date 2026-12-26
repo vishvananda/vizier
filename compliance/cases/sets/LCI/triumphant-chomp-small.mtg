@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LCI.triumphant-chomp-small";
+case = "A Dinosaur with power 1 still leaves 2 damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Triumphant Chomp"];
+covers = ["608.2h", "120.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1};
+  mana B = {};
+  card oracle "d417f574-38a4-405c-83bb-49c5cf542648" as $card { owner = A; zone = hand; }
+  card oracle "86cee7f0-0aac-46f1-8e4e-062fc398477e" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 2}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $target;
+}

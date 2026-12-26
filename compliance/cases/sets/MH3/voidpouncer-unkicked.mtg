@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH3.voidpouncer-unkicked";
+case = "The unkicked creature has no haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Voidpouncer"];
+covers = ["302.6", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "bb4ebe30-2501-48aa-879a-2402a9eb1be7" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = false; };
+  A attack [$card] at B;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TDC.eshki-temur-s-roar";
+case = "Creature spells of power three, five and six give counters, the last two draw, and the last deals five damage to the opponent, while a noncreature spell does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Eshki, Temur's Roar"];
+covers = ["603.2", "122.1a", "608.2h", "121.1", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 3, green: 3, white: 1, colorless: 7};
+  mana B = {};
+  card oracle "1b162dd3-3be6-406d-bf86-f7cc9eff098d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = hand; }
+  card oracle "220bfa3b-0e17-4350-a967-cfcf05b754ef" as $thoc { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $giant;
+  A cast $thoc;
+  A cast $wurm;
+}

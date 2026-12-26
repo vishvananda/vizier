@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MOR.bramblewood-paragon-theirs";
+case = "A countered creature of the opponent has no trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Bramblewood Paragon"];
+covers = ["702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "be455184-c57d-4504-8c34-3be42bc3f04b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $atk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $chump { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$atk] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$chump -> $atk, $small -> $atk];
+  B assign combat_damage from $atk = [$chump: 1, $small: 1, A: 2];
+}

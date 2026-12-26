@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.VOW.anje-maid-of-dishonor-blood";
+case = "The Blood token draws a card for one mana, a tap, a discard and itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Anje, Maid of Dishonor"];
+covers = ["111.10g", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1829f1dc-1fa9-4361-b318-d4dee280e6fd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $vamp { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; }
+}
+
+actions {
+  A cast $vamp;
+  A activate $created_token_1 ability printed 1 choosing { discard = $junk; };
+}

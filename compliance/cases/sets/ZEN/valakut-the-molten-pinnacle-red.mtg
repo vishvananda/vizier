@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ZEN.valakut-the-molten-pinnacle-red";
+case = "Valakut taps for red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Valakut, the Molten Pinnacle"];
+covers = ["605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1bc44216-4e06-4f66-89b7-5c327004604e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

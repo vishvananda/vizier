@@ -1,0 +1,28 @@
+{
+ "key": "harness/both/buyback-of-a-spell-with-a-target-chosen-by-an-opponent-has-no-form",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "harness/both/buyback-of-a-spell-with-a-target-chosen-by-an-opponent-has-no-form",
+   "kind": "harness",
+   "card": "23a60803-6b0f-48ee-aa3b-12a3c5fc62cf",
+   "name": "Evangelize",
+   "case": "set.TSP.evangelize-bought",
+   "task": "B970",
+   "kit": "B30",
+   "catalog_hash": "103c99629319ba60239532608f4d30d830b42435f52d3161093ea7e42507db30",
+   "boundary": "both",
+   "rule": "702.27a",
+   "note": "Buyback must be announceable as Evangelize is cast (601.2b), then the opponent chooses the target. 'cast ... choosing { choice 0 = true; }' is refused with 'targeted action requires explicit target-group choices', a target group of the caster is refused (illegal_target_decision), and 'begin_cast' takes no choosing and asks no buyback question (no payment buyback form), so the card goes to the graveyard.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); ",
+   "check_sha": "38332bed1677223a",
+   "mtg_sha": "5cafe3194015bc3d",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.TSP.evangelize-bought",
+  "mtg": "compliance = 5;\nid = \"set.TSP.evangelize-bought\";\ncase = \"With buyback paid the card returns to the hand and the caster controls the creature that the opponent chose\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:TSP\", \"Evangelize\"];\ncovers = [\"702.27a\", \"601.2b\", \"601.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {white: 3, colorless: 6};\n  mana B = {};\n  card oracle \"23a60803-6b0f-48ee-aa3b-12a3c5fc62cf\" as $card { owner = A; zone = hand; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A begin_cast $card;\n  B choose for $card choice 0 = $bear;\n  A payment auto;\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\n$bear.controller = A;\n$giant.controller = B;\n$card.zone = A.hand;\n"
+ }
+}

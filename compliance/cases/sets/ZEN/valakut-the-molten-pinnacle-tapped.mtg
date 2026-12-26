@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ZEN.valakut-the-molten-pinnacle-tapped";
+case = "Valakut enters the battlefield tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Valakut, the Molten Pinnacle"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1bc44216-4e06-4f66-89b7-5c327004604e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+}

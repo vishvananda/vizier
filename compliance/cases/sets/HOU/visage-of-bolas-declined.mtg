@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.HOU.visage-of-bolas-declined";
+case = "The controller may decline the search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Visage of Bolas"];
+covers = ["603.6a", "608.2c", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {  };
+  card oracle "21bb3c03-c1c0-40ec-8df4-8d0054c3742b" as $card { owner = A; zone = hand; }
+  card oracle "524b00ea-0372-40f9-a6a1-76a8497a1ea6" as $bolas { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "524b00ea-0372-40f9-a6a1-76a8497a1ea6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+}

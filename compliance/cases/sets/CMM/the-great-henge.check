@@ -1,0 +1,16 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+A.life = 22;
+B.life = 20;
+$cub.counter["+1/+1"] = 1;
+$big.counter["+1/+1"] = 1;
+$small.counter["+1/+1"] = absent;
+$created_token_1.counter["+1/+1"] = absent;
+$created_token_2.counter["+1/+1"] = absent;
+$bm.zone = battlefield;
+$bm.counter["+1/+1"] = absent;
+$l1.zone = A.hand;
+$l2.zone = A.library;
+turn.active_player = B;
+stack.objects = [];

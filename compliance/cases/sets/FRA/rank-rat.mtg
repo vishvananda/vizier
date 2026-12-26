@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FRA.rank-rat";
+case = "Rank Rat enters and each of two opponents discards a card of their choice while its controller discards nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Rank Rat"];
+covers = ["603.6a", "101.4", "701.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {black: 1, colorless: 1};
+  mana B = {};
+  mana C = {};
+  player A { }
+  player B { }
+  player C { }
+  card oracle "64e7ef06-ba30-4b19-9d44-ca77944cc930" as $card { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $own { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b2 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1 { owner = C; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c2 { owner = C; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = [$b2];
+  C choose for $card choice 0 = [$c1];
+}

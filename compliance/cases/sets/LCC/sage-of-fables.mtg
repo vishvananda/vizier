@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LCC.sage-of-fables";
+case = "Another Wizard of its controller enters with a counter, and removing it draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Sage of Fables"];
+covers = ["614.1c", "602.2b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 2, colorless: 4 };
+  mana B = { blue: 1, colorless: 3 };
+  card oracle "f53da056-97be-41ad-8cfc-0d92e17dcd7b" as $card { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "7f7c917b-f940-4f43-bafa-31f50a6d9d6f" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A cast $wizard;
+  A cast $bear;
+  A pass priority;
+  B cast $theirs;
+  A activate $card ability printed 2 choosing { sacrifice = $wizard; };
+}

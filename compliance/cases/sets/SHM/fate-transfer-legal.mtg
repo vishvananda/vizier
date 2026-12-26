@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SHM.fate-transfer-legal";
+case = "Two different creatures are legal targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Fate Transfer"];
+covers = ["115.3", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, colorless: 1};
+  mana B = {};
+  card oracle "7a07451f-70b3-4bfd-af54-6b4182369652" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $from { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $to { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"charge": 1}; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$from]; target_group 2 = [$to]; };
+}

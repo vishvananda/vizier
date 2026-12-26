@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOC.benevolent-hydra-second";
+case = "Counters that a second Hydra puts on this one get one more from the second Hydra only and none from itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Benevolent Hydra"];
+covers = ["614.1a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "01dbf1bc-ca62-4fb6-959c-ef7c0dc03bb0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "01dbf1bc-ca62-4fb6-959c-ef7c0dc03bb0" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A activate $other ability printed 3 targeting $card;
+}

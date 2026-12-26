@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.KLD.lost-legacy-mine";
+case = "A Grizzly Bears in the graveyard of the caster cannot be exiled, only the zones of the target are searched";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Lost Legacy"];
+
+covers = ["701.23a", "201.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "532f3f03-37af-46b6-bafb-031e9a3df056" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $hs { owner = B; zone = hand; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $ht { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ex { owner = B; zone = exile; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n4; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ls; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $al; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = "Grizzly Bears";
+  A choose for $card choice 0 = [$mine];
+}

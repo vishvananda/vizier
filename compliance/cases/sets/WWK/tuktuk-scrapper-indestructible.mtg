@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.WWK.tuktuk-scrapper-indestructible";
+case = "An indestructible artifact is not put into a graveyard, so no damage is dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Tuktuk Scrapper"];
+covers = ["702.12b", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, colorless: 3};
+  mana B = {};
+  card oracle "18fe834f-4417-4df8-a49c-98e9bf2f87d2" as $ky { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "18fe834f-4417-4df8-a49c-98e9bf2f87d2" as $bally { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $bring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $dmyr { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "85cf2403-b419-4364-8ac9-67dd1ceddf9e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $dmyr;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+}

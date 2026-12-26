@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AER.ajani-s-aid-graveyard";
+case = "From the graveyard alone the card comes to the hand without a shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Ajani's Aid"];
+covers = ["701.23a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "b3779fbe-7701-433b-afad-bebd6096a3c8" as $card { owner = A; zone = hand; }
+  card oracle "542423cb-fbfb-4a2f-9f6d-87b273a95e96" as $aj { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = $aj;
+}

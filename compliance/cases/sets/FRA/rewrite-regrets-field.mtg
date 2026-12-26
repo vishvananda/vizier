@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FRA.rewrite-regrets-field";
+case = "A creature on the battlefield is no card in your graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Rewrite Regrets"];
+covers = ["601.2c", "115.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "42565432-3a17-4274-87fc-016ab900e313" as $card { owner = A; zone = hand; }
+  card oracle "82cdd612-3322-4372-810f-1ff106ea8e6a" as $big { owner = A; zone = graveyard; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $seven { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $onfield { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold targeting $onfield;
+}

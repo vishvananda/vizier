@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH3.monstrous-vortex";
+case = "A vehicle spell and a creature spell with power 4 trigger nothing, and a creature spell with power 5 and mana value 5 discovers past a six to a five that goes to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Monstrous Vortex"];
+covers = ["603.2", "701.57a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 2, white: 1, colorless: 10 };
+  mana B = {};
+  card oracle "6e27956e-ba2f-41a9-8e39-ec54424591b6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78d9faff-2ad9-4cf9-a239-27c50435d007" as $car { owner = A; zone = hand; }
+  card oracle "e0965cd1-18fa-4ccc-8c5f-1414c6567d67" as $rider { owner = A; zone = hand; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $big { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $axe; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $six; }
+}
+
+actions {
+  A cast $car;
+  A cast $rider;
+  A cast $big;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

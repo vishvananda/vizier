@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TRK.khaaaaaaaaaaaannn";
+case = "With X 3 it deals 6, a survivor that dies later is exiled, with X 1 the lethal 2 exiles, and another creature dies normally";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Khaaaaaaaaaaaannn!"];
+covers = ["614.1a", "120.3", "608.2c", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2, black: 4, colorless: 6};
+  mana B = {};
+  card oracle "45b1a19b-6a0c-4534-9106-99c2e5fc30d6" as $card { owner = A; zone = hand; }
+  card oracle "45b1a19b-6a0c-4534-9106-99c2e5fc30d6" as $second { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill2 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $tough { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $weak { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$tough]; variable x = 3; };
+  A cast $second choosing { target_group 1 = [$weak]; variable x = 1; };
+  A cast $kill targeting $other;
+  A cast $kill2 targeting $tough;
+}

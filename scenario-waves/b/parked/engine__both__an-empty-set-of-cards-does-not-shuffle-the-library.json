@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/an-empty-set-of-cards-does-not-shuffle-the-library",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/an-empty-set-of-cards-does-not-shuffle-the-library",
+   "kind": "engine",
+   "card": "6512ddb8-0868-4d32-ab32-8a5250fc571b",
+   "name": "Rite of Renewal",
+   "case": "set.TDM.rite-of-renewal-none",
+   "task": "B969",
+   "kit": "B30",
+   "catalog_hash": "eea81b8899ac670cc3fafe42d1a829eded8c424d7d6be89e3c9368c4abb2c651",
+   "boundary": "both",
+   "rule": "701.24d",
+   "note": "Rite of Renewal cast with no card in either card target group and B as the target player: B's library must be shuffled although the set of cards is empty. The engine resolves the spell, but B.library.identity_epoch does not change to 1.",
+   "observed": "native: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_IDENTITY_EPOCH: 'ZONE_FACT_KIND_IDENTITY_EPOCH'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); \nplayer-view: FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_IDENTITY_EPOCH: 'ZONE_FACT_KIND_IDENTITY_EPOCH'>, subject=ZoneReference(kind='ZONE_KIND_LIBRARY', player='B', team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); ",
+   "check_sha": "51828c59a32f1c07",
+   "mtg_sha": "69425e982fc4384e",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.TDM.rite-of-renewal-none",
+  "mtg": "compliance = 5;\nid = \"set.TDM.rite-of-renewal-none\";\ncase = \"Rite of Renewal with no card targets still shuffles the library of the target player and exiles itself\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:TDM\", \"Rite of Renewal\"];\ncovers = [\"115.6\", \"701.24d\", \"608.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {green: 1, colorless: 3};\n  mana B = {};\n  card oracle \"6512ddb8-0868-4d32-ab32-8a5250fc571b\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; zone = graveyard; }\n  card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $ring { owner = A; zone = graveyard; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $spare { owner = A; zone = graveyard; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $shock { owner = A; zone = graveyard; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $onfield { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $exiled { owner = A; zone = exile; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $b1 { owner = B; zone = graveyard; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b2 { owner = B; zone = graveyard; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $b3 { owner = B; zone = graveyard; }\n  card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $b4 { owner = B; zone = graveyard; }\n  card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b5 { owner = B; zone = graveyard; }\n  card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $bx { owner = B; zone = exile; }\n  zone B.library bottom_to_top { card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $l1; card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $l2; }\n}\n\nactions {\n  A cast $card choosing { target_group 1 = []; target_group 2 = [B]; target_group 3 = []; };\n}\n",
+  "check": "legal;\n$bear.zone = A.graveyard;\n$ring.zone = A.graveyard;\n$b1.zone = B.graveyard;\n$b5.zone = B.graveyard;\nB.library.identity_epoch = 1;\n$card.zone = exile;\nstack.objects = [];\n"
+ }
+}

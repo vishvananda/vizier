@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.WHO.the-master-gallifrey-s-end-others";
+case = "The death of the token copy, of a nonartifact creature, of a noncreature artifact and of an artifact creature of B trigger nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Master, Gallifrey's End"];
+covers = ["603.2", "111.1", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 8, colorless: 5, red: 1};
+  mana B = {};
+  card oracle "e5e2e4ef-1d78-41eb-b634-1a90d4cb7125" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k2 { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k3 { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k4 { owner = A; zone = hand;  }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $sh { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $r { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $k targeting $g;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = B;
+  B choose for $card choice 0 = 2;
+  A cast $k2 targeting $created_token_1;
+  A cast $k3 targeting $b;
+  A cast $sh targeting $r;
+  A cast $k4 targeting $t;
+  A cast $m;
+}

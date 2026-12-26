@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CN2.ballot-broker-initial";
+case = "The first vote cannot be declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Ballot Broker"];
+covers = ["701.38a", "701.38d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "e8df915f-f509-4c6c-9261-a5a16c3f06c5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "189b7c2b-81df-41c3-94ae-6b32dbd48cec" as $elem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $elem;
+  A choose for $elem choice 0 = false;
+}

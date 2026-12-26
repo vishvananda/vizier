@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SCG.aphetto-runecaster";
+case = "Each creature turned face up offers one card, taken once and declined once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Aphetto Runecaster"];
+covers = ["603.2", "702.37e", "708.8", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 6 };
+  mana B = {};
+  card oracle "949eb86a-94b2-4c9f-8040-f4ad8e1a7e33" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $one { owner = A; zone = hand; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $two { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A activate $one ability printed 2;
+  A activate $two ability printed 2;
+  A activate $one ability printed 2;
+  A choose for $card choice 0 = true;
+  A activate $two ability printed 2;
+  A choose for $card choice 0 = false;
+}

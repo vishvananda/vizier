@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DFT.rise-from-the-wreck-fewer";
+case = "Only the Mount card is chosen and the other three targets stay empty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Rise from the Wreck"];
+covers = ["115.6", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 2};
+  mana B = {};
+  card oracle "8eeb83b4-dca1-497e-a6b7-0485807aeef3" as $card { owner = A; zone = hand; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = A; zone = graveyard; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $lagac { owner = A; zone = graveyard; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $extra { owner = A; zone = graveyard; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = []; target_group 2 = [$lagac]; target_group 3 = []; target_group 4 = []; };
+}

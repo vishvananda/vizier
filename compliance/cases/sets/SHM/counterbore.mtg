@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.SHM.counterbore";
+case = "Counterbore counters an instant and exiles it and every card of its name from its controller's graveyard, hand and library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Counterbore"];
+covers = ["701.6a", "201.2a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "1198ec53-9050-417d-812f-692e1378d346" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sp { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hb { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gb { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mh { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $l; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $lb; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $al; }
+}
+
+actions {
+  B cast $sp targeting A hold;
+  B pass priority;
+  A cast $card targeting $sp;
+  A choose for $card choice 0 = [$h, $l];
+}

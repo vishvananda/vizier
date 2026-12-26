@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRC.kes-evolving-telepath-nine";
+case = "Nine time counters draw nine cards and Kes is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Kes, Evolving Telepath"];
+covers = ["513.1a", "608.2c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "714dcaf0-442b-4849-917a-7e6af2ea0210" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 8, "+1/+1": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d12; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d11; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

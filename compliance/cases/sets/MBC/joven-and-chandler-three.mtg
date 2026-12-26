@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MBC.joven-and-chandler-three";
+case = "An artifact with mana value three gives three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Joven and Chandler"];
+covers = ["603.6c", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "11db8545-eca6-43f5-b9e8-f302acef53a5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5a682ec5-78e6-4238-b5c2-e94b7a8f8066" as $gate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $s1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting $gate;
+}

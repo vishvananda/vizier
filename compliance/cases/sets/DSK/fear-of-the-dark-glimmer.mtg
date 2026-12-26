@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DSK.fear-of-the-dark-glimmer";
+case = "With a Glimmer creature on the defending side one creature may block and no deathtouch kills it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Fear of the Dark"];
+covers = ["603.4", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9285cdf1-ad25-4aee-a865-1bf0cc905183" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "98e698ae-1a69-469c-9cfb-0e3fedeb71d4" as $gl { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $core { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$w1 -> $card];
+}

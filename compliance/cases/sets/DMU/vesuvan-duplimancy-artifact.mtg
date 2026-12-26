@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DMU.vesuvan-duplimancy-artifact";
+case = "A spell that exiles its own Sol Ring still gives a token copy of the artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Vesuvan Duplimancy"];
+covers = ["603.2", "603.10a", "608.2h", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "6058fab1-9878-42b7-93be-b0a5aa99bd6d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "dc9374df-134d-4d32-842e-991e2bfb2dc1" as $blow { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $blow targeting $ring;
+}

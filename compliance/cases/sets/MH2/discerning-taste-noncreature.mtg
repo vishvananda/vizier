@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH2.discerning-taste-noncreature";
+case = "Keeping the instant puts all three creature cards into the graveyard and gains three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Discerning Taste"];
+covers = ["608.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1896c513-ec48-4c8f-9acb-30bc6357fce2" as $card { owner = A; zone = hand; }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $old { owner = A; zone = A.graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $below;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $t4;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t3;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $t2;
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $t1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $t4;
+}

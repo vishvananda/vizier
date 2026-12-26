@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.USG.opal-titan-red";
+case = "After a red and green creature spell Opal Titan cannot be targeted by a red spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Opal Titan"];
+covers = ["702.16b", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {red: 2, green: 1};
+  
+  card oracle "ce06fe83-a8c5-46b7-b30c-b8189d217741" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5314e57b-107c-4478-9cdb-51d1732f9468" as $scar { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = B; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mu { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $scar;
+  B cast $sh targeting $card;
+}

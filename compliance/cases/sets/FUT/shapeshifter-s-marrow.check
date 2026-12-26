@@ -1,0 +1,13 @@
+legal;
+$mine.zone = A.hand;
+$giant.zone = B.graveyard;
+$card.name = "Hill Giant";
+$card.card_types = ["Creature"];
+$card.subtypes = ["Giant"];
+$card.colors = [red];
+$card.power = 3;
+$card.toughness = 3;
+$card.controller = A;
+turn.active_player = B;
+turn.step = upkeep;
+stack.objects = [];

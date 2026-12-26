@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MBS.melira-s-keepers-infect";
+case = "Infect damage puts no counters on Melira's Keepers and marks no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Melira's Keepers"];
+covers = ["122.1", "101.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6f2f4c31-74dc-4a52-96ad-94c3d51398d1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02d4fe7d-ade4-40b1-b323-73a52c440525" as $nim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$nim -> $card];
+}

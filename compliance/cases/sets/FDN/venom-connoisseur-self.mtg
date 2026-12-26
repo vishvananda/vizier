@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FDN.venom-connoisseur-self";
+case = "The Connoisseur entering does not count, so the Raging Goblin that enters after one other creature is the second and gets deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Venom Connoisseur"];
+covers = ["603.2", "603.6a", "702.2b", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "03ebc100-68ac-4d53-adc2-d537212f7d31" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $m1;
+  A cast $goblin;
+  A attack [$goblin] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$c1 -> $goblin];
+}

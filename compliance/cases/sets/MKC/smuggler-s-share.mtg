@@ -1,0 +1,86 @@
+compliance = 5;
+id = "set.MKC.smuggler-s-share";
+case = "At its own end step the Share draws two cards and makes two Treasures for two opponents who each drew and got two or more lands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Smuggler's Share"];
+covers = ["513.1a", "603.2", "608.2c", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { }
+  player B { }
+  player C { }
+  mana A = { blue: 2 };
+  mana B = { blue: 3 };
+  mana C = { blue: 2 };
+  card oracle "17b29350-4f37-4552-8192-4856b15345f9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $a1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $a2 { owner = A; zone = hand; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $as { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $b1 { owner = B; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $b2r { owner = B; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $b3 { owner = B; zone = hand; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $bs1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $bs2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2 { owner = B; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $c1 { owner = C; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $c2 { owner = C; zone = hand; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $cs1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $cs2 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cl1 { owner = C; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cl2 { owner = C; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x5; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $x6; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $y1; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $y2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $y3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $y4; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $y5; }
+  zone C.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $z1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $z2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $z3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $z4; }
+}
+
+actions {
+  A cast $a1;
+  A cast $a2;
+  A play $al1;
+  A activate $as ability printed 1;
+  A choose for $as choice 0 = true;
+  A choose for $as choice 0 = $al2;
+  A pass priority;
+  B cast $b1;
+  A pass priority;
+  B cast $b2r;
+  A pass priority;
+  B cast $b3;
+  A pass priority;
+  B activate $bs1 ability printed 1;
+  B choose for $bs1 choice 0 = true;
+  B choose for $bs1 choice 0 = $bl1;
+  A pass priority;
+  B activate $bs2 ability printed 1;
+  B choose for $bs2 choice 0 = true;
+  B choose for $bs2 choice 0 = $bl2;
+  A pass priority;
+  B pass priority;
+  C cast $c1;
+  A pass priority;
+  B pass priority;
+  C cast $c2;
+  A pass priority;
+  B pass priority;
+  C activate $cs1 ability printed 1;
+  C choose for $cs1 choice 0 = true;
+  C choose for $cs1 choice 0 = $cl1;
+  A pass priority;
+  B pass priority;
+  C activate $cs2 ability printed 1;
+  C choose for $cs2 choice 0 = true;
+  C choose for $cs2 choice 0 = $cl2;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

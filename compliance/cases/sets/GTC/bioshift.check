@@ -1,0 +1,9 @@
+legal;
+$from.counter["+1/+1"] = 1;
+$from.counter["charge"] = 2;
+$to.counter["+1/+1"] = 2;
+$to.counter["charge"] = absent;
+$mine.counter["+1/+1"] = absent;
+$mine_to.counter["+1/+1"] = 2;
+A.mana[0].amount = absent;
+$card.zone = A.graveyard;

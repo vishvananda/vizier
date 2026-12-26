@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FRA.hungering-puppetbeast-green";
+case = "The Heartwood pays for a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Hungering Puppetbeast"];
+covers = ["111.10", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {  };
+  card oracle "690ae865-87bd-46b2-8e65-c53bd80c1a18" as $card { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elves { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $elves;
+}

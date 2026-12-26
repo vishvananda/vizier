@@ -1,6 +1,6 @@
 {
  "key": "engine/both/a-spell-cast-without-mana-is-not-countered",
- "cards": 1,
+ "cards": 2,
  "rows": [
   {
    "key": "engine/both/a-spell-cast-without-mana-is-not-countered",
@@ -34,6 +34,23 @@
    "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='free', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='free', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
    "check_sha": "796db0d5f5ebb868",
    "mtg_sha": "b1e8c60a954b3d65",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-spell-cast-without-mana-is-not-countered",
+   "kind": "engine",
+   "card": "4514777d-0589-4631-978b-ff244167c176",
+   "name": "Vexing Bauble",
+   "case": "set.MH3.vexing-bauble",
+   "task": "B1007",
+   "kit": "B30",
+   "catalog_hash": "9fba8cb2ef97be46e8d28d96f3e37613367fa5e1e4bc517fe60e8b8e0578726b",
+   "boundary": "both",
+   "rule": "603.4",
+   "note": "A free spell (Memnite, also Urza's Bauble in a probe) cast with no mana spent must be countered by the Bauble trigger (603.4, 701.6a). The trigger goes on the stack and resolves, but the spell stays on the stack and then resolves instead of going to its owner's graveyard.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='mine', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='theirs', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='mine', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='theirs', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
+   "check_sha": "34b76db12094f8cd",
+   "mtg_sha": "cc60934f135e56e2",
    "state": "open"
   }
  ],

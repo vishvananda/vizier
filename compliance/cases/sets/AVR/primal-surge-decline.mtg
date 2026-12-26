@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AVR.primal-surge-decline";
+case = "A player who declines to put the second permanent card onto the battlefield leaves it in exile and the process ends";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Primal Surge"];
+covers = ["608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 8 };
+  mana B = {};
+  card oracle "44b12ccc-81cb-4ec1-891e-4bf706e53aa4" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $c_below;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c_third;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c_second;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c_first;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = false;
+}

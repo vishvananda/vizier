@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CMM.kaho-minamo-historian-no-instant";
+case = "A library without an instant card gives nothing to exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Kaho, Minamo Historian"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "395a7bd6-7c2d-448e-842c-ca53256d7008" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nobear; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $card;
+}

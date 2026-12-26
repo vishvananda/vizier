@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.ARB.cloven-casting";
+case = "A multicolored instant and a multicolored sorcery are copied for one mana each, a declined payment copies nothing, and a red instant, a multicolored creature spell and a multicolored instant of the opponent ask nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Cloven Casting"];
+covers = ["603.2", "707.10", "707.10c", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, black: 3, green: 1, white: 1, colorless: 2 };
+  mana B = { black: 1, red: 1 };
+  card oracle "2b08e5f7-c771-4e03-8560-15de6a8bec71" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; zone = hand; }
+  card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $term1 { owner = A; zone = hand; }
+  card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $term2 { owner = A; zone = hand; }
+  card oracle "d685799f-cc1a-40d6-9df6-d05b8b1f5b13" as $bore { owner = A; zone = hand; }
+  card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $bterm { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $wolf;
+  A pass priority;
+  B cast $bterm targeting $wolf;
+  A cast $term1 targeting $c1 hold;
+  A pass priority; B pass priority;
+  A payment cancel;
+  A pass priority; B pass priority;
+  A cast $term2 targeting $c2 hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $c3;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $bore targeting $c4 hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $c5;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

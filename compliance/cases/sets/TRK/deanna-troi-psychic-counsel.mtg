@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TRK.deanna-troi-psychic-counsel";
+case = "Creatures of A that enter after Deanna get one counter; Deanna, earlier creatures, artifacts and creatures of B get none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Deanna Troi, Psychic Counsel"];
+covers = ["614.1c", "614.12", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 3 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "cf612cbe-7af8-48fd-875e-a669e05cfb49" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $bears;
+  A cast $ring;
+  A pass priority;
+  B cast $raise;
+}

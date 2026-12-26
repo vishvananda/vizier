@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ARB.morbid-bloom-noncreature";
+case = "Morbid Bloom cannot target a card that is no creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Morbid Bloom"];
+covers = ["115.1a", "608.2h", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "aacec73f-9c60-4c3f-b323-6261eab342af" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $live { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gone { owner = A; zone = exile; }
+}
+
+actions {
+  A cast $card targeting $spell;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BOK.sowing-salt-artifact";
+case = "Sowing Salt cannot target a nonbasic permanent that is no land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Sowing Salt"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "131d2b70-959d-4814-b0c8-38031f141718" as $card { owner = A; zone = hand; }
+  card oracle "09a70ae8-3859-4a09-901d-dce063fa3b5f" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $bad { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bad;
+}

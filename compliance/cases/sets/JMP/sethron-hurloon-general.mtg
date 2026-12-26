@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.JMP.sethron-hurloon-general";
+case = "Sethron and a nontoken Minotaur each make a token, and the activation gives Minotaurs of A one power and haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Sethron, Hurloon General"];
+covers = ["603.6a", "602.2b", "702.10b", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, black: 1, green: 1, colorless: 8 };
+  mana B = {};
+  card oracle "561c1ce9-41e7-474a-9476-bb9a7d24f0d5" as $card { owner = A; zone = hand; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $bm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $fm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "10871545-1c44-4e31-a49a-5b16c3b5cac5" as $late { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $lb1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $lb2; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $la1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $la2; }
+}
+
+actions {
+  A cast $card;
+  A cast $bm;
+  A cast $bear;
+  A activate $card ability printed 2;
+  A attack [$card, $bm] at B;
+}

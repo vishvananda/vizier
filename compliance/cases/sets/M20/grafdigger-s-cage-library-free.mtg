@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M20.grafdigger-s-cage-library-free";
+case = "With the Cage in a graveyard Isu lets you cast the snow creature from the top of your library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Grafdigger's Cage"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "753cb2b2-24ce-484f-a2d0-be6fd2c67ebd" as $card { owner = A; zone = graveyard; }
+  card oracle "b34823a3-7bee-4e71-a3df-9b533c8ddf15" as $isu { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "73109353-51fa-43a1-93e0-b74536f372a5" as $top; }
+}
+
+actions {
+  A cast $top;
+}

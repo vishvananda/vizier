@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EXO.oath-of-mages-pick";
+case = "The opponent can be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Oath of Mages"];
+covers = ["115.1"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 10; }
+  player B { life = 11; }
+  card oracle "2b749918-f425-4243-aabb-7350bb74403c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = B;
+}

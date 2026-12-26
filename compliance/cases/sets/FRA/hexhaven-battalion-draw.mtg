@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FRA.hexhaven-battalion-draw";
+case = "A second Battalion puts two more loyalty counters on the same Jace, which then draws a card for three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Hexhaven Battalion"];
+covers = ["606.3", "701.69a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 4, colorless: 8};
+  mana B = {};
+  card oracle "158823ed-6015-437a-82b0-8dadb1e9aab2" as $card { owner = A; zone = hand; }
+  card oracle "158823ed-6015-437a-82b0-8dadb1e9aab2" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_4;
+  A cast $second;
+  A choose for $second choice 0 = $created_token_4;
+  A activate $created_token_4 ability printed 2;
+}

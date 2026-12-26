@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.LCC.bronzebeak-foragers";
+case = "It exiles one nonland permanent of each opponent, X must be the mana value to put such a card into its owner's graveyard and gain X life, and the other card returns when it leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Bronzebeak Foragers"];
+covers = ["603.6a", "610.3", "406.6", "602.2b", "107.3a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { white: 3, colorless: 9 };
+  mana B = {};
+  mana C = {};
+  player A { }
+  player B { }
+  player C { }
+  card oracle "0f5f6f3e-1b3c-43e2-b11d-bd454366845c" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cland { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$bear];
+  A choose for $card choice 1 = [$giant];
+  A pass priority; B pass priority; C pass priority;
+  A activate $card ability printed 2 choosing { variable x = 2; target_group 1 = [$bear]; };
+  A activate $card ability printed 2 choosing { variable x = 4; target_group 1 = [$giant]; };
+}

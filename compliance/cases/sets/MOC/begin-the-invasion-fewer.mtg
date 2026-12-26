@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MOC.begin-the-invasion-fewer";
+case = "Begin the Invasion with X of 3 may find a single battle card and leave the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Begin the Invasion"];
+covers = ["107.3a", "701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4feca1da-dcc8-440c-8933-bab91782b015" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3" as $dom;
+    card oracle "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3" as $dom2;
+    card oracle "b5fe62f0-d914-4789-afd3-3831dcdbed7b" as $sha;
+    card oracle "12ef651c-5a86-49c4-a512-292e9d135a76" as $anthem;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw;
+  }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A choose for $card choice 0 = [$sha];
+  A choose for $sha choice 0 = [];
+}

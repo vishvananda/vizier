@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.JMP.sethron-hurloon-general-token";
+case = "The token of Sethron does not make a further token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JMP", "Sethron, Hurloon General"];
+covers = ["603.2", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "561c1ce9-41e7-474a-9476-bb9a7d24f0d5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "03a9ac3f-f6e4-4ade-9770-cf723434b7e8" as $bm { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bm hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

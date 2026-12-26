@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.LTR.elrond-lord-of-rivendell-next-turn";
+case = "One resolution in each of two turns is never the second time, so the Ring does not tempt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Elrond, Lord of Rivendell"];
+covers = ["603.6a", "608.2c", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "099ae8f2-5c84-43ab-aaa1-ea69f2bba784" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $t3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $t2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $t1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $m1;
+  A choose for $card choice 0 = $t1;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $m2;
+  A choose for $card choice 0 = [];
+}

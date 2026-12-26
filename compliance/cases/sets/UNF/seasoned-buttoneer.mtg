@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.UNF.seasoned-buttoneer";
+case = "Seasoned Buttoneer opens the top Attraction of the deck of its controller only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Seasoned Buttoneer"];
+covers = ["603.6a", "701.51a", "717.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "6048a682-f218-4039-8d5e-3e5156817fb2" as $card { owner = A; zone = hand; }
+  zone A.attraction_deck bottom_to_top { card oracle "f104a6a2-1d98-48c7-90f8-eed94eab0ca0" as $under; card oracle "2155f3d8-c876-42bc-b546-a476425a4133" as $top; }
+  zone B.attraction_deck bottom_to_top { card oracle "f104a6a2-1d98-48c7-90f8-eed94eab0ca0" as $theirs; }
+}
+
+actions {
+  A cast $card;
+}

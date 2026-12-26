@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FRA.hexhaven-battalion-surveil";
+case = "The new Jace token has two loyalty and pays one of them to surveil one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Hexhaven Battalion"];
+covers = ["701.25a", "606.3", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, colorless: 4};
+  mana B = {};
+  card oracle "158823ed-6015-437a-82b0-8dadb1e9aab2" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_4;
+  A activate $created_token_4 ability printed 1;
+  A choose for $created_token_4 choice 0 = $top;
+}

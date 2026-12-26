@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RTR.loxodon-smiter-opponent";
+case = "A spell and then an ability of the opponent make its owner discard a Smiter, and each one goes to the battlefield instead";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Loxodon Smiter"];
+covers = ["614.1a", "701.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 1, colorless: 2 };
+  card oracle "18ac2282-83af-4acc-b20b-6a95771da688" as $card { owner = A; zone = hand; }
+  card oracle "18ac2282-83af-4acc-b20b-6a95771da688" as $second { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = B; zone = hand; }
+  card oracle "2d98d8d8-e277-42c4-bf94-dd7d7f2047c3" as $monger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $crime targeting A;
+  A choose for $crime choice 0 = $card;
+  B activate $monger ability printed 1 targeting A;
+  A choose for $monger choice 0 = $second;
+}

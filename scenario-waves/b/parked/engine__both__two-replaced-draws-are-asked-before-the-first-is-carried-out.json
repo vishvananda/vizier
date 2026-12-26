@@ -1,0 +1,62 @@
+{
+ "key": "engine/both/two-replaced-draws-are-asked-before-the-first-is-carried-out",
+ "cards": 3,
+ "rows": [
+  {
+   "key": "engine/both/two-replaced-draws-are-asked-before-the-first-is-carried-out",
+   "kind": "engine",
+   "card": "d6c008c7-6c87-4677-ba0e-6d95f10d10bc",
+   "name": "Sages of the Anima",
+   "case": "set.ARB.sages-of-the-anima-twice",
+   "task": "B975",
+   "kit": "B30",
+   "catalog_hash": "dfb54a11e51e9320a85bf7676f2e7e2497f048794db3c9cbbc233763a5022d59",
+   "boundary": "both",
+   "rule": "121.2",
+   "note": "Each draw is replaced by itself (ruling): after the first reveal puts Forest on the bottom, the second reveal shows Wastes, Sol Ring and Mountain, and the player orders these three on the bottom. The engine instead asks again for the order of the cards of the first reveal and refuses the three cards; the player view faults with Graph(IncompleteKnowledge).",
+   "observed": "native: expected legal; adapter returned category 1; object-group answer is outside the pending choice\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 3: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 12, generation: 1 }), ObjectGroupChoice { source: Some(EntityId { slot: 12, generation: 1 }), kind: LibrarySelection, minimum: 1, maximum: 1, ordered: true, candidates: [E",
+   "check_sha": "dafb1abd7c4781d7",
+   "mtg_sha": "ae7d6b12433cc0e6",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/two-replaced-draws-are-asked-before-the-first-is-carried-out",
+   "kind": "engine",
+   "card": "eccc9a54-2b56-4a02-9926-258d5b2e25fb",
+   "name": "Abundance",
+   "case": "set.CMM.abundance-two-draws",
+   "task": "B975",
+   "kit": "B30",
+   "catalog_hash": "f2512d2f9b0cfe2ca6876b4a05e3d4cf62011306709f57ba4482bd1badd343ec",
+   "boundary": "both",
+   "rule": "121.2",
+   "note": "ENGINE FAULT by the rulings (the kind is harness only because the script is refused). Each draw of Divination is replaced separately (121.2; ruling: you do not have to choose how many of those draws will be replaced before you do any drawing): yes, land or nonland, the order, and only then the question for the second draw. The engine asks yes or no for both draws before it carries out the first one.",
+   "observed": "native: expected legal; adapter returned category 2; replacement choice requires a boolean value\nplayer-view: expected legal; adapter returned category 2; replacement choice requires a boolean value",
+   "check_sha": "b2b7e86fb363602d",
+   "mtg_sha": "d82cc45f687fed00",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/two-replaced-draws-are-asked-before-the-first-is-carried-out",
+   "kind": "engine",
+   "card": "473aba5a-5c87-4294-a556-f8aca0e5fe39",
+   "name": "Pavel Chekov, First Posting",
+   "case": "set.TRC.pavel-chekov-first-posting-two-draws",
+   "task": "B975",
+   "kit": "B30",
+   "catalog_hash": "b34dee5607109a7e51a0cbeae33342a46817dbcf5185a3c667f642412698d07f",
+   "boundary": "both",
+   "rule": "121.2",
+   "note": "ENGINE FAULT by the rulings (the kind is harness only because the script is refused). Each draw of Divination is replaced separately (121.2; ruling: you do not have to choose how many of those draws will be replaced before you do any drawing): yes, land or nonland, the order, and only then the question for the second draw. The engine asks yes or no for both draws before it carries out the first one.",
+   "observed": "native: expected legal; adapter returned category 2; replacement choice requires a boolean value\nplayer-view: expected legal; adapter returned category 2; replacement choice requires a boolean value",
+   "check_sha": "a73facbc354d9065",
+   "mtg_sha": "c9230098e30312f5",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.TRC.pavel-chekov-first-posting-two-draws",
+  "mtg": "compliance = 5;\nid = \"set.TRC.pavel-chekov-first-posting-two-draws\";\ncase = \"Each of two draws is decided by itself: the first is replaced completely before the second is chosen\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:TRC\", \"Pavel Chekov, First Posting\"];\ncovers = [\"614.6\", \"121.2\", \"616.1\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 1, colorless: 2 };\n  mana B = {};\n  card oracle \"473aba5a-5c87-4294-a556-f8aca0e5fe39\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"273b339c-964b-4a18-8eb5-ceb8abcdfd9e\" as $div { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $c5; card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $c4; card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $c3; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $c2; card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $c1; }\n}\n\nactions {\n  A cast $div;\n  A choose for $card choice 0 = true;\n  A choose for $card choice 0 = 1;\n  A choose for $card choice 0 = true;\n  A choose for $card choice 0 = 1;\n}\n",
+  "check": "legal;\n$c2.zone = A.hand;\n$c4.zone = A.hand;\nA.library.objects = [$c3, $c1, $c5];\nA.cards_drawn = 0;\n"
+ }
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.OTJ.hellspur-brute";
+case = "An Assassin, a Mercenary, a Pirate and a Rogue of A reduce the Brute to one red mana, the Bear and the Pirate of B do not matter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Hellspur Brute"];
+covers = ["702.41a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "81e5c62c-5aed-41e2-8bd1-610022e880bd" as $card { owner = A; zone = hand; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $assassin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "78bbd213-e8f4-40da-aef5-853244e95756" as $merc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $pirate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $rogue { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

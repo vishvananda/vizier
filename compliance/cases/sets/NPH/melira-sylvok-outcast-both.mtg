@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.NPH.melira-sylvok-outcast-both";
+case = "Only the opponent of the controller of Melira gets poison and minus counters, and the own infect creature keeps infect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Melira, Sylvok Outcast"];
+covers = ["101.2", "702.90b", "702.90c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { blue: 1, colorless: 1 };
+  card oracle "a6f72f15-d103-49fb-a808-054b278d00a8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02d4fe7d-ade4-40b1-b323-73a52c440525" as $nim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02d4fe7d-ade4-40b1-b323-73a52c440525" as $nim2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3f661b58-e8ca-412c-bdac-af151162de12" as $prologue { owner = A; zone = hand; }
+  card oracle "3f661b58-e8ca-412c-bdac-af151162de12" as $reply { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1; }
+}
+
+actions {
+  A cast $prologue;
+  A pass priority;
+  B cast $reply;
+  A attack [$nim, $nim2] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $nim2];
+}

@@ -1,0 +1,9 @@
+legal;
+$card.tapped = false;
+$other.tapped = false;
+$pay.zone = A.graveyard;
+$keep.zone = A.hand;
+$find.zone = A.hand;
+$rest.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

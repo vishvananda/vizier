@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.EXO.oath-of-mages-gone";
+case = "The ability does not resolve when the target no longer has more life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Oath of Mages"];
+covers = ["608.2b", "603.3d"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 10; }
+  player B { life = 11; }
+  card oracle "2b749918-f425-4243-aabb-7350bb74403c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $adraw; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = B;
+  A cast $shock targeting B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

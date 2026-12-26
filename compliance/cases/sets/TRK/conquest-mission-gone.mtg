@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRK.conquest-mission-gone";
+case = "Conquest Mission destroyed with its trigger waiting uses its last six quest counters and creates two Borg";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Conquest Mission"];
+covers = ["608.2h", "122.1", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "35906166-71d1-4089-bbe4-4055edb81fb0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"quest": 6}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "fd591199-9f7a-4147-a150-13279dbb4498" as $gone { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 hold;
+  A pass priority; B pass priority;
+  A cast $gone targeting $card;
+  A pass priority; B pass priority;
+}

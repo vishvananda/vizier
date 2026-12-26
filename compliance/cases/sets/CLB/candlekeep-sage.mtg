@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.CLB.candlekeep-sage";
+case = "A commander creature its owner casts draws one card, draws one more when it is exiled, and other creatures draw nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Candlekeep Sage"];
+covers = ["603.6a", "603.6c", "613.1f", "903.3", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, red: 1, black: 2, colorless: 7 };
+  mana B = {};
+  card oracle "f9516b60-36dd-4f8a-bebb-ac1bc0961f07" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $cmd { owner = A; zone = hand; commander = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "b14d3226-adc2-4bdd-9e69-fefdc946ac04" as $wander { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $foreign { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "b14d3226-adc2-4bdd-9e69-fefdc946ac04" as $wander2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l4; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $m1; }
+}
+
+actions {
+  A cast $cmd;
+  A cast $bear;
+  A cast $shock targeting $theirs;
+  B choose for $theirs choice 0 = [];
+  A cast $wander targeting $cmd;
+  A choose for $cmd choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A cast $wander2 targeting $foreign;
+  B choose for $foreign choice 0 = [];
+}

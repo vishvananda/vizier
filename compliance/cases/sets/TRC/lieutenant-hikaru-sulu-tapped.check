@@ -1,0 +1,8 @@
+legal;
+$rogue.zone = battlefield;
+$card.tapped = true;
+$top.zone = A.hand;
+$next.zone = A.library;
+$card.counter["+1/+1"] = absent;
+turn.phase = precombat_main;
+stack.objects = [];

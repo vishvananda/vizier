@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LCI.zoyowa-s-justice-artifact";
+case = "An artifact of mana value one makes its owner discover one, so a card of mana value two is passed over";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Zoyowa's Justice"];
+covers = ["701.24a", "701.57a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "17e11f0c-4ac7-4060-9e0b-27cd5c151e50" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; }
+}
+
+actions {
+  A cast $card targeting $ring;
+  B choose for $card choice 0 = [];
+}

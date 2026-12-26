@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.KLD.consulate-surveillance-all-damage";
+case = "Both damage steps of a chosen double striker are prevented and another attacker still deals damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Consulate Surveillance"];
+covers = ["615.1", "702.4b", "609.7a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  player A { counters = {"energy": 4}; }
+  card oracle "06d62e22-df9c-488e-8d2d-793eaf4cd75c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7da0e5de-3e4c-420a-8685-991206100b9d" as $zet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$zet, $giant] at A hold;
+  B pass priority;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $zet;
+  B pass priority;
+  A pass priority;
+  A block [];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

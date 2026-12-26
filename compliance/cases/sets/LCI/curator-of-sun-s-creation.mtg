@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LCI.curator-of-sun-s-creation";
+case = "A discover 5 is followed by one more discover 5, and a second discover in the same turn is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Curator of Sun's Creation"];
+covers = ["701.57a", "701.57b", "603.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 8 };
+  mana B = {};
+  card oracle "0e636c98-67c7-4f02-b909-5d43e276fa41" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f2ef8bda-373d-4387-900d-0f1b6ccf72e9" as $dino { owner = A; zone = hand; }
+  card oracle "f2ef8bda-373d-4387-900d-0f1b6ccf72e9" as $dino2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $n2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n1; card oracle "cf9190e0-6f53-44fb-8afa-c16f5bf9829e" as $five; card oracle "f2ef8bda-373d-4387-900d-0f1b6ccf72e9" as $six; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first; }
+}
+
+actions {
+  A cast $dino;
+  A choose for $dino choice 0 = [];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [];
+  A cast $dino2;
+  A choose for $dino2 choice 0 = [];
+}

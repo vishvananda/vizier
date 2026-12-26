@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SOS.slumbering-trudge";
+case = "With X 2 Slumbering Trudge enters tapped with one stun counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOS", "Slumbering Trudge"];
+covers = ["614.1c", "122.1d", "107.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "d04bce9a-822b-4a52-8826-b503ef5f5b2e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C18.hunting-wilds-graveyard";
+case = "A Forest card in the graveyard cannot be found by searching the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Hunting Wilds"];
+covers = ["701.23a", "701.24a", "702.33a", "205.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e9bc324e-c200-45ef-8b9b-52a61d0f7374" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gf { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; } card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; } }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = [$forest, $gf];
+}

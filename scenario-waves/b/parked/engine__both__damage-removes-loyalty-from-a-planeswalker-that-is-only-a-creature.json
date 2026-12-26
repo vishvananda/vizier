@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/damage-removes-loyalty-from-a-planeswalker-that-is-only-a-creature",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/damage-removes-loyalty-from-a-planeswalker-that-is-only-a-creature",
+   "kind": "engine",
+   "card": "5e674793-6586-44a4-b936-a71203c5850a",
+   "name": "Sparkshaper Visionary",
+   "case": "set.CMM.sparkshaper-visionary",
+   "task": "B999",
+   "kit": "B30",
+   "catalog_hash": "4b00bd16800a3d9078dddb9921cb4121e747e3c875489a96dd64e481b6d8625e",
+   "boundary": "both",
+   "rule": "120.3c",
+   "note": "Jace Beleren with 5 loyalty is made a Bird creature, takes 2 damage from a Shock and then activates +2. It is no planeswalker while damaged, so it must have 7 loyalty (ruling 2023-07-28); the engine gives another number. The same script without the Shock gives 7, so the damage removes loyalty counters from the creature.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='jace', key='loyalty'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=7); observed TypedValue(kind='integer', value=5); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='jace', key='loyalty'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=7); observed TypedValue(kind='integer', value=5); ",
+   "check_sha": "3e93753bbe280aa0",
+   "mtg_sha": "d07e2750f84bb771",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.CMM.sparkshaper-visionary",
+  "mtg": "compliance = 5;\nid = \"set.CMM.sparkshaper-visionary\";\ncase = \"Both chosen planeswalkers become blue Bird creatures that attack, scry and still use loyalty abilities\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:CMM\", \"Sparkshaper Visionary\"];\ncovers = [\"115.1\", \"205.1a\", \"613.1d\", \"702.9a\", \"702.11a\", \"701.22a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"5e674793-6586-44a4-b936-a71203c5850a\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"cc2b6e58-2d6f-495e-95f3-9496105c4cba\" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"loyalty\": 5}; }\n  card oracle \"882619f7-69b4-4ce0-be4e-1e34e608f925\" as $chandra { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"loyalty\": 5}; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24\" as $bauble { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $theirbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"cda93cf5-da51-4117-b461-f4448aa2d16c\" as $teyo { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {\"loyalty\": 5}; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $shock { owner = A; zone = hand; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $bolt2 { owner = B; zone = hand; }\n  card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $third; card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $second; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $top; }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b2; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b1; }\n}\n\nactions {\n  A pass priority; B pass priority;\n  A choose for $card choice 0 = [$jace, $chandra];\n  A pass priority; B pass priority;\n  A cast $shock targeting $jace;\n  A attack [$jace] at B hold;\n  A pass priority; B pass priority;\n  B block [];\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A choose for $jace choice 0 = ordered [$top];\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A activate $jace ability printed 1;\n}\n",
+  "check": "legal;\n$jace.card_types = [\"Creature\"];\n$jace.subtypes = [\"Bird\"];\n$jace.colors = [blue];\n$jace.power = 3;\n$jace.toughness = 3;\n$jace.damage = 2;\n$jace.counter[\"loyalty\"] = 7;\n$chandra.card_types = [\"Creature\"];\n$chandra.subtypes = [\"Bird\"];\n$chandra.colors = [blue];\n$chandra.power = 3;\n$chandra.toughness = 3;\n$chandra.counter[\"loyalty\"] = 5;\n$mine.card_types = [\"Creature\"];\n$mine.power = 2;\n$teyo.card_types = [\"Planeswalker\"];\nB.life = 17;\n$second.zone = A.hand;\n$top.zone = A.library;\n$shock.zone = A.graveyard;\nstack.objects = [];\n"
+ }
+}

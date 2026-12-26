@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.hexhaven-battalion";
+case = "Three colorless 2/2 Cadets appear beside a new blue Jace token with two loyalty, which Lightning Bolt then removes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Hexhaven Battalion"];
+covers = ["608.2c", "111.4", "111.3", "704.5i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, colorless: 4};
+  mana B = {red: 1};
+  card oracle "158823ed-6015-437a-82b0-8dadb1e9aab2" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_4;
+  A pass priority;
+  B cast $bolt targeting $created_token_4;
+}

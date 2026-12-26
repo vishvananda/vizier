@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TRK.gray-and-adira-forever-joined-before-end";
+case = "The token is a non-legendary copy beside the original and stays until the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Gray and Adira, Forever Joined"];
+covers = ["707.2", "707.9b", "704.5j", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "34a39862-c18b-4c1b-8920-207627c40934" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B;
+}

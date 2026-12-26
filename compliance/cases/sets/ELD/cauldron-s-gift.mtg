@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.ELD.cauldron-s-gift";
+case = "With three black mana four cards are milled and a milled creature returns with a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Cauldron's Gift"];
+covers = ["207.2c", "701.17a", "122.1a", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 2 };
+  mana B = {};
+  card oracle "152bbb62-195b-4de1-90c6-10dd953f8c4b" as $card { owner = A; zone = hand;  }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $old { owner = A; zone = graveyard;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alive { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c4; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $milled; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $milled;
+}

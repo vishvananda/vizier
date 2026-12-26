@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BOK.splinter";
+case = "Splinter exiles the target and the cards with its name from the graveyard, hand and library of its controller, who shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Splinter"];
+covers = ["201.2a", "701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "90f01e9f-68f1-4e41-97dc-8de990a91504" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $t { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $twin { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $gy { owner = B; zone = graveyard; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $gyother { owner = B; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $hd { owner = B; zone = hand; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $hdother { owner = B; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $mine_gy { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $mine_hd { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $lb; card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $lbother; }
+  zone A.library bottom_to_top { card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $mine_lib; }
+}
+
+actions {
+  A cast $card targeting $t;
+  A choose for $card choice 0 = [$hd, $lb];
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TRK.the-duras-sisters";
+case = "Another death and a return to hand give nothing; when the Sisters die their controller gets a red 2/1 Klingon Warrior with haste that attacks at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "The Duras Sisters"];
+covers = ["700.4", "603.6c", "702.10b", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, blue: 1 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "03973bad-1b3c-4488-a23e-232b192c95cc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $uns { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $bear;
+  A cast $uns targeting $card;
+  A cast $card;
+  A pass priority;
+  B cast $murder targeting $card;
+  A attack [$created_token_1] at B;
+}

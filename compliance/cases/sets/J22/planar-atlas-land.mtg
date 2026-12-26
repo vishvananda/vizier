@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.J22.planar-atlas-land";
+case = "A land among the top four can be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Planar Atlas"];
+seed = 1;
+covers = ["608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "4f14bf38-13ec-461d-8a1b-340843b5d95d" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $low; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $land;
+}

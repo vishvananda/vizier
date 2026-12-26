@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.LCC.glass-cast-heart-token";
+case = "One black mana, a tap and 1 life make a white and black 1/1 Vampire with lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Glass-Cast Heart"];
+covers = ["602.2b", "111.4", "702.15b", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "3edd6272-20fa-4c3a-bf34-2f253cc8ac9e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

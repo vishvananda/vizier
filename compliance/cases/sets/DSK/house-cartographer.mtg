@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.DSK.house-cartographer";
+case = "Only the tapped Cartographer of the player in the second main phase of that player reveals until a land and puts the rest below";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "House Cartographer"];
+covers = ["505.1a", "603.4", "701.20a", "401.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "76d93d50-4fc1-4ed4-a6dc-5fb193286b54" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "76d93d50-4fc1-4ed4-a6dc-5fb193286b54" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $runner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land2; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $j2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $j1; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $drawn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A cast $reach;
+}

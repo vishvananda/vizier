@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRC.stratagem-emulator-grown";
+case = "Stratagem Emulator dies after Giant Growth and leaves as many tokens as its last power of 5";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Stratagem Emulator"];
+covers = ["603.10a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, black: 2, colorless: 1};
+  mana B = {};
+  
+  card oracle "726cd303-f034-4dbe-8139-550feb59f8f3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mu { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $gg targeting $card;
+  A cast $mu targeting $card;
+}

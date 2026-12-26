@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-chosen-card-of-the-library-does-not-enter-attacking",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-chosen-card-of-the-library-does-not-enter-attacking",
+   "kind": "engine",
+   "card": "0c92432d-ac76-47d2-af7a-fdffd4b546a2",
+   "name": "Owlbear Cub",
+   "case": "set.CLB.owlbear-cub-partner",
+   "task": "B998",
+   "kit": "B30",
+   "catalog_hash": "f11c03f9d36b66920a750ac836863f33f307d4c7483eb497eb97d22119c8cb11",
+   "boundary": "both",
+   "rule": "508.4",
+   "note": "Owlbear Cub attacks B, who controls eight lands; the trigger resolves and A names the Grizzly Bears among the top eight. By the rules the Bears enters tapped and attacking B. The engine accepts the choice (object outside the eight or a land is refused), but the card stays in the library: not battlefield, hand, graveyard or exile. The same with the list form of the answer. AST moves it with Attacking{player: EventSubject}, which may name the attacker instead of the attacked player.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='big', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='big', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='boolean', value=True); observed TypedValue(kind='boolean', value=False); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='big', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='big', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='boolean', value=True); observed TypedValue(kind='boolean', value=False); ",
+   "check_sha": "39f4e0481666adf8",
+   "mtg_sha": "f0d7c43e2acd5792",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.CLB.owlbear-cub-partner",
+  "mtg": "compliance = 5;\nid = \"set.CLB.owlbear-cub-partner\";\ncase = \"The creature card among the top eight can be named\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:CLB\", \"Owlbear Cub\"];\ncovers = [\"608.2d\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"0c92432d-ac76-47d2-af7a-fdffd4b546a2\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b6 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b7 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }\n  zone A.library bottom_to_top { card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $ninth; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $c1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $c2; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $c3; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $c4; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $c5; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $c6; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $c7; card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $big; }\n}\n\nactions {\n  A attack [$card] at B hold;\n  A pass priority;\n  B pass priority;\n  A choose for $card choice 0 = $big;\n}\n",
+  "check": "legal;\n$big.zone = battlefield;\n$big.tapped = true;\n"
+ }
+}

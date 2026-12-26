@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.M11.leyline-of-punishment";
+case = "Neither player gains life, and neither Fog nor Healing Salve prevents damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Leyline of Punishment"];
+covers = ["119.7", "615.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = { white: 1, colorless: 1, green: 1, red: 1 };
+  card oracle "2608df54-dfbe-417d-aef5-49afbdfb03da" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $mine { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $theirs { owner = B; zone = hand; }
+  card oracle "27e9db49-7af7-4bef-ad4c-bf5dfb92030d" as $fog { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine;
+  A pass priority;
+  B cast $theirs;
+  A pass priority;
+  B cast $fog;
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $salve choosing { mode_group 1 = [mode 2]; target_group 1 = [A]; };
+  A attack [$bear] at B;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRC.transwarp-hub-three";
+case = "Three artifact cards are one too many";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Transwarp Hub"];
+covers = ["608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4325d4d2-5892-4c20-a994-7396b715e94f" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $n2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $art2; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $art1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$art1, $art2, $art3];
+}

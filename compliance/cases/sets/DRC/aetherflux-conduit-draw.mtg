@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.DRC.aetherflux-conduit-draw";
+case = "Fifty energy and tapping draw seven cards, and spells from hand, also an old one, are cast free and give no energy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DRC", "Aetherflux Conduit"];
+covers = ["602.2b", "107.14", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { counters = {"energy": 52}; }
+  mana A = {};
+  mana B = {};
+  card oracle "775617cd-7264-4365-94c4-ffae4eb9ec8b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $old { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $c3; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $c2;
+  A choose for $card choice 0 = $c3;
+  A choose for $card choice 0 = $old;
+  A choose for $card choice 0 = [];
+  A choose for $card choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

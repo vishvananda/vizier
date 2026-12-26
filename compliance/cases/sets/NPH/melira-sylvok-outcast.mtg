@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.NPH.melira-sylvok-outcast";
+case = "Melira keeps poison and minus counters away from its controller and takes infect from the creatures of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Melira, Sylvok Outcast"];
+covers = ["101.2", "120.3b", "120.3d", "613.1f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 1 };
+  card oracle "a6f72f15-d103-49fb-a808-054b278d00a8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $wall { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e1b6cc44-41b6-43d0-9fe9-722cebb1c47b" as $lili { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "02d4fe7d-ade4-40b1-b323-73a52c440525" as $nim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bcdd64d7-8414-488b-9b13-d5678d06625f" as $hag { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3f661b58-e8ca-412c-bdac-af151162de12" as $prologue { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; }
+}
+
+actions {
+  B activate $lili ability printed 1 targeting $mine;
+  B cast $prologue;
+  B attack [$nim, $hag] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$wall -> $nim, $card -> $hag];
+}

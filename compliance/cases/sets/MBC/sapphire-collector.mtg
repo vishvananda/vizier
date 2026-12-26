@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.MBC.sapphire-collector";
+case = "The second noncreature spell of a turn conjures one Mox Sapphire, and neither a third spell nor two spells of a later turn conjure another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Sapphire Collector"];
+covers = ["702.108a", "603.2", "603.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 3 };
+  mana B = {};
+  card oracle "7de34763-6d81-4bec-92cf-61a0d15ad45f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r1 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r2 { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $r3 { owner = A; zone = hand; }
+  card oracle "d5ed1233-df87-4b90-8918-13922ec95249" as $x1 { owner = A; zone = hand; }
+  card oracle "d5ed1233-df87-4b90-8918-13922ec95249" as $x2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l8;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+  }
+}
+
+actions {
+  A cast $mem;
+  A cast $r1;
+  A cast $r2;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $r3;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $x1;
+  A cast $x2;
+}

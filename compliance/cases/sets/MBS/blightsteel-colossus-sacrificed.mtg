@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MBS.blightsteel-colossus-sacrificed";
+case = "A sacrificed Colossus goes into the library of its owner B instead of a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBS", "Blightsteel Colossus"];
+covers = ["614.6", "701.21a", "701.24a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 5 };
+  card oracle "e80772e2-8623-4094-81a2-70828b2b151c" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "de97ec82-d09d-440e-8c7d-a3f0fb552418" as $collapse { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; }
+}
+
+actions {
+  B cast $collapse targeting A;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONE.soulless-jailer-exile-shock-hand";
+case = "With the Jailer only in a hand the card is cast from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Soulless Jailer"];
+covers = ["101.2", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "7866ab01-22f3-4d87-bdb0-c0ae0e91ffc9" as $card { owner = A; zone = hand; }
+  card oracle "93637599-d9b4-4f7e-a5c0-5a92656e941e" as $khan { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+}
+
+actions {
+  A activate $khan ability printed 1;
+  A cast $top targeting B;
+}

@@ -1,0 +1,10 @@
+legal;
+A.cards_drawn = 1;
+$top.zone = A.hand;
+$stone.zone = battlefield;
+$bear.zone = battlefield;
+$bear.controller = B;
+$bear.counter["+1/+1"] = absent;
+$card.zone = battlefield;
+turn.phase = ending;
+stack.objects = [];

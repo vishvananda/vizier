@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DOM.rona-disciple-of-gix-top";
+case = "Rona taps and pays four to exile exactly the top card, and its controller casts it from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Rona, Disciple of Gix"];
+covers = ["602.2b", "406.6", "607.2a", "601.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5, green: 1 };
+  mana B = {};
+  card oracle "409305b3-5373-4376-8096-c04a73184cef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $outside { owner = A; zone = exile; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top;
+  }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A cast $top;
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.TRK.maco-strike-team";
+case = "A spell and an ability of the opponent that target your creature make one tapped red Officer each, while your own spell, their own creature and your artifact make none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "MACO Strike Team"];
+covers = ["603.2", "115.1", "111.4", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = { red: 3, colorless: 1 };
+  card oracle "0d60cfb1-dd77-4013-b862-41e95fdb53ae" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $rock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bcrab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $sh { owner = B; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $gg { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $gg targeting $crab;
+  A pass priority;
+  B cast $s1 targeting $crab;
+  A pass priority;
+  B activate $tim ability printed 1 targeting $crab;
+  A pass priority;
+  B cast $s2 targeting $bcrab;
+  A pass priority;
+  B cast $sh targeting $rock;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.2X2.prized-amalgam-cast";
+case = "A creature that you cast from your graveyard brings the Amalgam back too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Prized Amalgam"];
+covers = ["603.4", "601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "8499b3ec-9a61-47a4-a880-e8230b41c81b" as $card { owner = A; zone = graveyard; }
+  card oracle "2d1a15dc-3123-4425-b036-a3b5a83fcdf8" as $sp { owner = A; zone = hand; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $sp; };
+  A cast $sp;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

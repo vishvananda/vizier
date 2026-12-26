@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.NEC.go-shintai-of-life-s-origin-enter";
+case = "Go-Shintai and another nontoken Shrine each give one token, while another enchantment and a Shrine of the opponent give none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Go-Shintai of Life's Origin"];
+covers = ["603.2", "603.6a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, red: 1, colorless: 8 };
+  mana B = {};
+  card oracle "6dbcd542-ddb0-434e-b8ee-3e31e1a8b051" as $card { owner = A; zone = hand; }
+  card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $mine { owner = A; zone = hand; }
+  card oracle "8e0cea9c-3110-4728-9378-76849e33bb90" as $fervor { owner = A; zone = hand; }
+  card oracle "15ee7e1d-b13e-4fd0-bc41-345b6ed34f53" as $late { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $lb1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $lb2; }
+}
+
+actions {
+  A cast $card;
+  A cast $mine;
+  A cast $fervor;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $late;
+}

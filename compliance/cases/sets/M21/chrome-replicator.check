@@ -1,0 +1,11 @@
+legal;
+$first.zone = battlefield;
+$second.zone = battlefield;
+battlefield.objects = [$first, $second, $f1, $f2, $bear, $bal, $m1, $m2, $created_token_1, $created_token_2, $created_token_3];
+$created_token_3.name = "Construct Token";
+$created_token_3.card_types = ["Artifact", "Creature"];
+$created_token_3.subtypes = ["Construct"];
+$created_token_3.colors = [];
+$created_token_3.power = 4;
+$created_token_3.toughness = 4;
+stack.objects = [];

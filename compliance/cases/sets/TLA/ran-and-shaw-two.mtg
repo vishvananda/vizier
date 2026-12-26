@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TLA.ran-and-shaw-two";
+case = "Two Dragon and Lesson cards of the own graveyard are too few";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Ran and Shaw"];
+covers = ["603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 6 };
+  mana B = {};
+  card oracle "a728685f-8670-4db2-ae02-3cf74eb3c402" as $card { owner = A; zone = hand; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $d1 { owner = A; zone = graveyard; }
+  card oracle "a4825093-ea29-47d9-b52c-1c7735f1909e" as $l1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g2 { owner = A; zone = graveyard; }
+  card oracle "f9e668f9-21af-4fd8-9a37-6505ab2234e3" as $o1 { owner = B; zone = graveyard; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $o2 { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 3;
+}

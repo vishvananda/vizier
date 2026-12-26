@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SHM.tatterkite-wither";
+case = "Damage from a wither source puts no -1/-1 counters on Tatterkite";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Tatterkite"];
+covers = ["702.80a", "120.3d", "101.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "9505f124-f152-48ce-b0d3-097abdda8e3e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bcdd64d7-8414-488b-9b13-d5678d06625f" as $gwyll { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$gwyll] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $gwyll];
+}

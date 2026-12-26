@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ELD.mystical-dispute-red";
+case = "A red spell gets no cost reduction";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Mystical Dispute"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = { red: 1 };
+  card oracle "48390b8d-db41-48a5-9bac-316660ab7252" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shk { owner = B; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $dv { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $br { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $d1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $d2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $d3; }
+}
+
+actions {
+  B cast $shk targeting A hold;
+  B pass priority;
+  A cast $card hold targeting $shk;
+}

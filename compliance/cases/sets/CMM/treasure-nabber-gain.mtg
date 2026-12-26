@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CMM.treasure-nabber-gain";
+case = "The Sol Ring that the opponent tapped for mana is still tapped and controlled by the Nabber's player right after the trigger resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Treasure Nabber"];
+covers = ["605.1a", "603.2", "613.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "20a6d576-a5b2-43b4-8be9-75be001e567d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3e070d7a-6a1e-4cce-b196-73f4052c049c" as $goblet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $goblet ability printed 1 targeting A;
+  A pass priority;
+  B activate $mountain ability printed 1;
+  B activate $theirs ability printed 1;
+  B pass priority; A pass priority;
+}

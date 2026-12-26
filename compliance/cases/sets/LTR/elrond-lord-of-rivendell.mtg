@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.LTR.elrond-lord-of-rivendell";
+case = "Elrond scries for each creature of its controller that enters and the Ring tempts only on the second time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Elrond, Lord of Rivendell"];
+covers = ["603.6a", "608.2c", "701.22a", "701.54a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "099ae8f2-5c84-43ab-aaa1-ea69f2bba784" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $rock { owner = A; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $t3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $t2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $t1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $t1;
+  A pass priority;
+  B cast $theirs;
+  A cast $rock;
+  A cast $m1;
+  A choose for $card choice 0 = $t2;
+  A choose for $card choice 0 = $m1;
+  A cast $m2;
+  A choose for $card choice 0 = [];
+}

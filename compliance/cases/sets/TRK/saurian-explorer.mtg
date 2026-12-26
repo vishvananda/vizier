@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.saurian-explorer";
+case = "A played land and the created Planet token each give plus two plus two, and the token enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Saurian Explorer"];
+covers = ["603.6a", "611.2a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "00f4cab8-b135-4118-8e3a-92097178abb6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A pass priority; B pass priority;
+  A activate $card ability printed 2;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LCC.sage-of-fables-enters";
+case = "The other Wizard enters with exactly one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Sage of Fables"];
+covers = ["614.1c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "f53da056-97be-41ad-8cfc-0d92e17dcd7b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $wizard;
+}

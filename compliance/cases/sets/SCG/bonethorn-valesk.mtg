@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SCG.bonethorn-valesk";
+case = "Turning a creature face up makes Valesk deal exactly one damage to the chosen player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Bonethorn Valesk"];
+covers = ["603.2", "702.37e", "708.8", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "32bb6d53-3b9e-4f13-a17e-46b564afd366" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $morph { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $morph ability printed 2;
+  A activate $morph ability printed 2;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

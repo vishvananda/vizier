@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C16.oath-of-druids-self";
+case = "The player cannot choose themselves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Oath of Druids"];
+covers = ["601.2c", "102.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cf0dcb27-f02e-4065-81dc-75fbbb09ea3f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $hit; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $r2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $r1; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = B;
+}

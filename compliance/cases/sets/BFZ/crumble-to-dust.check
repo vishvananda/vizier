@@ -1,0 +1,15 @@
+legal;
+$card.zone = A.graveyard;
+$card.colors = [];
+$land.zone = exile;
+$inhand.zone = exile;
+$ingrave.zone = exile;
+$inlib.zone = exile;
+$keep.zone = B.hand;
+$keepg.zone = B.graveyard;
+$other.zone = B.library;
+$basic.zone = battlefield;
+$mine.zone = A.hand;
+B.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

@@ -1,0 +1,9 @@
+legal;
+$card.counter["+1/+1"] = 2;
+$card.power = 4;
+$card.toughness = 4;
+$twin.zone = A.hand;
+$other.zone = A.library;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

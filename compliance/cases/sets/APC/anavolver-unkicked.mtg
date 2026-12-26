@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.APC.anavolver-unkicked";
+case = "Without kicker it enters without counters, and the printed flying and regeneration are absent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Anavolver"];
+covers = ["702.33d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, black: 1, colorless: 7 };
+  mana B = {};
+  card oracle "03a4cbe2-cf35-4c2c-b035-666f994ffd09" as $card { owner = A; zone = hand; }
+  card oracle "03a4cbe2-cf35-4c2c-b035-666f994ffd09" as $kick { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = false; choice 1 = false; };
+  A cast $kick choosing { choice 0 = true; choice 1 = true; };
+}

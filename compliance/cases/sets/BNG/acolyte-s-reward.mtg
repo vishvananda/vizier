@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.BNG.acolyte-s-reward";
+case = "With devotion three the shield stops two damage and then one more, the Reward deals the same amounts, and a shield that stops nothing deals none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Acolyte's Reward"];
+covers = ["615.7", "700.5", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, colorless: 2};
+  mana B = {red: 2};
+  card oracle "944689b2-f9f7-45c3-952c-54287b9824d5" as $card { owner = A; zone = hand; }
+  card oracle "944689b2-f9f7-45c3-952c-54287b9824d5" as $second { owner = A; zone = hand; }
+  card oracle "468658bc-19d8-464a-ab8e-d36281680273" as $guard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga { owner = A; controller = A; zone = battlefield; counters = {"lore": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$crab]; target_group 2 = [B]; };
+  A cast $second choosing { target_group 1 = [$bear]; target_group 2 = [B]; };
+  A pass priority;
+  B cast $s1 targeting $crab;
+  A pass priority;
+  B cast $s2 targeting $crab;
+}

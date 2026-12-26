@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.MSC.wanda-s-vision-next-turn";
+case = "The count starts again in the next turn: its first spell does nothing and its second one triggers again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Wanda's Vision"];
+covers = ["603.2", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1448eadb-e8b1-4e8f-9697-3bb919085dab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m3 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m4 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $rest; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $hit2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $drawn; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $hit1; }
+}
+
+actions {
+  A cast $m1;
+  A cast $m2;
+  A choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $m3;
+  A cast $m4;
+  A choose for $card choice 0 = $hit2;
+  A choose for $hit2 choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

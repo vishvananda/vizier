@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.CLB.agent-of-the-shadow-thieves";
+case = "The commander gets one counter and with it deathtouch and indestructible when it attacks the player with the most life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Agent of the Shadow Thieves"];
+covers = ["603.4", "122.1a", "702.2b", "702.12b", "704.5g", "903.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B, C]; }
+  player A { life = 30; }
+  player B { life = 25; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "b2142d8b-ea53-443e-bd60-9e70d9da9bd7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $cmd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "55dfe722-7487-4d25-b90c-e6ad2c82a671" as $low { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "f3882587-7aff-451f-a990-e25039e5ef85" as $pw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $foreign { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A attack [$cmd, $plain, $foreign -> B, $low -> C, $pw -> $jace] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [$big -> $cmd];
+}

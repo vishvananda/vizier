@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MBC.sapphire-collector-flashback";
+case = "The activated ability gives an instant card flashback for its mana cost, and the cast card is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Sapphire Collector"];
+covers = ["702.34a", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "7de34763-6d81-4bec-92cf-61a0d15ad45f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $old;
+  A cast $old targeting B;
+}

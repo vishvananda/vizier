@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.JUD.spelljack-uncounterable";
+case = "A spell that cannot be countered resolves and is not exiled, while the countered Shock can be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Spelljack"];
+covers = ["701.6a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 6, colorless: 6 };
+  mana B = { red: 2, colorless: 2 };
+  card oracle "7687b2a7-816d-4416-979b-675e35e235fc" as $card { owner = A; zone = hand; }
+  card oracle "7687b2a7-816d-4416-979b-675e35e235fc" as $card2 { owner = A; zone = hand; }
+  card oracle "06c3e85c-17d8-44e1-a0f8-07ef3f1624cb" as $deb { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $deb targeting $a1 hold;
+  B pass priority;
+  A cast $card targeting $deb;
+  B cast $sh targeting A hold;
+  B pass priority;
+  A cast $card2 targeting $sh;
+  B pass priority;
+  A cast $sh targeting B;
+}

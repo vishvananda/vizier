@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.the-great-henge-cost";
+case = "With a greatest own power of three the Henge costs four generic and two green, and it taps for green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "The Great Henge"];
+covers = ["601.2f", "106.1", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "78427103-9543-41fb-b6d4-72963fe87275" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $huge { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 4}; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+}

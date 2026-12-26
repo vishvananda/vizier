@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SOM.memoricide";
+case = "Memoricide exiles the cards with the chosen name from the graveyard, hand and library of the target player, who then shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Memoricide"];
+covers = ["201.4", "701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "deeb942b-cf50-43f7-90a9-bdce4e42123a" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hb { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $l; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = "Shock";
+  A choose for $card choice 0 = [$g, $h, $l];
+}

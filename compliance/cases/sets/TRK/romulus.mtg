@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRK.romulus";
+case = "Romulus enters tapped and its controller gains one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Romulus"];
+covers = ["614.1c", "603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "14c4ad24-7f38-409b-8ef0-341f233982da" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+  A pass priority;
+  B pass priority;
+}

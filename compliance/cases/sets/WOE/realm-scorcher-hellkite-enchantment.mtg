@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WOE.realm-scorcher-hellkite-enchantment";
+case = "Sacrificing an enchantment bargains the Hellkite and gives exactly four mana of chosen colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Realm-Scorcher Hellkite"];
+covers = ["702.166a", "603.4", "106.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "50ace222-57f1-477f-9e06-155d7b403512" as $card { owner = A; zone = hand; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $ench { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; sacrifice = $ench; };
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = 3;
+  A choose for $card choice 0 = 3;
+}

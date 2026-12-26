@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ARB.double-negative-fewer";
+case = "A first Double Negative is cast with no target and a second one counters only one of two spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Double Negative"];
+covers = ["115.6", "701.6a", "608.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 4, red: 2 };
+  mana B = { green: 1, colorless: 1, red: 1 };
+  card oracle "9fe57d74-0394-4263-a1b1-da9773b485a6" as $card { owner = A; zone = hand; }
+  card oracle "9fe57d74-0394-4263-a1b1-da9773b485a6" as $card2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bears hold;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $card hold choosing { target_group 1 = []; };
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A cast $card2 choosing { target_group 1 = [$shock]; };
+}

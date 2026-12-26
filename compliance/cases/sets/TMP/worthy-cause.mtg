@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMP.worthy-cause";
+case = "Bought back it gains the toughness of a countered Fortress Crab and returns, and cast again without buyback it gains the toughness of a Giant Spider and goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Worthy Cause"];
+covers = ["702.27a", "601.2b", "601.2h", "608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, colorless: 2};
+  mana B = {};
+  card oracle "b24063f7-157f-47c0-919a-33856d53b902" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; sacrifice = $crab; };
+  A cast $card choosing { choice 0 = false; sacrifice = $spider; };
+}

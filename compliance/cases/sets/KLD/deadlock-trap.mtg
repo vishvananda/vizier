@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KLD.deadlock-trap";
+case = "Deadlock Trap enters tapped and gives its controller two energy counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Deadlock Trap"];
+covers = ["614.1c", "603.6a", "107.14"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "726c911d-6543-4400-a8fa-b8a5c9f0c15d" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B pass priority;
+}

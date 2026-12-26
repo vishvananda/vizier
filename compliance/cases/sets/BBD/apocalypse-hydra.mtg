@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BBD.apocalypse-hydra";
+case = "Apocalypse Hydra cast with X 4 enters with four counters and one cast with X 5 enters with ten";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Apocalypse Hydra"];
+covers = ["107.3m", "614.1c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2, colorless: 9 };
+  mana B = {};
+  card oracle "1a840210-204d-41cd-afc0-46abf7ea5f87" as $four { owner = A; zone = hand; }
+  card oracle "1a840210-204d-41cd-afc0-46abf7ea5f87" as $five { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $four choosing { variable x = 4; };
+  A cast $five choosing { variable x = 5; };
+}

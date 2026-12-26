@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/becomes-a-creature-is-read-as-in-addition-to-its-types",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/becomes-a-creature-is-read-as-in-addition-to-its-types",
+   "kind": "grammar",
+   "card": "e9e5e17a-95fc-41b7-af4f-aec4802960a0",
+   "name": "Lurking Jackals",
+   "case": "set.UDS.lurking-jackals",
+   "task": "B986",
+   "kit": "B30",
+   "catalog_hash": "ddd931b7b72674c8a52ddf2d638fde44fc78e34f189161424e2a50c64c78faef",
+   "boundary": "both",
+   "rule": "205.1a",
+   "note": "Becomes a 3/2 Jackal creature replaces the card types: the permanent must be only a creature (ruling: no longer an enchantment). AST has AddCardType(Creature) and Subtypes Add, so it stays an enchantment, the intervening if stays true, the state trigger fires again after each resolution and the run ends with ENGINE FAULT stack settlement exceeded the automatic command limit.",
+   "observed": "native: expected legal; adapter returned category 4; stack settlement exceeded the automatic command limit\nplayer-view: expected legal; adapter returned category 4; stack settlement exceeded the automatic command limit",
+   "check_sha": "b3500289a796d6f0",
+   "mtg_sha": "1a48654b9daf3bba",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.UDS.lurking-jackals",
+  "mtg": "compliance = 5;\nid = \"set.UDS.lurking-jackals\";\ncase = \"Lurking Jackals stays an enchantment while the opponent has 11 life and its controller 5, and becomes a 3/2 Jackal creature at 10\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:UDS\", \"Lurking Jackals\"];\ncovers = [\"603.8\", \"603.4\", \"205.1a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {white: 1, colorless: 1, red: 1};\n  mana B = {};\n  player A { life = 5; }\n  player B { life = 11; }\n  card oracle \"e9e5e17a-95fc-41b7-af4f-aec4802960a0\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"e9e5e17a-95fc-41b7-af4f-aec4802960a0\" as $spare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a7e97fa9-4b72-4548-b854-5be5f18a6f1a\" as $dis { owner = A; zone = hand; }\n  card oracle \"9342fbb8-ab35-4895-946d-951ba6a2b067\" as $sp { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $dis targeting $spare;\n  A cast $sp targeting B;\n}\n",
+  "check": "legal;\n$spare.zone = A.graveyard;\nB.life = 10;\n$card.zone = battlefield;\n$card.card_types = [\"Creature\"];\n$card.subtypes = [\"Jackal\"];\n$card.power = 3;\n$card.toughness = 2;\nstack.objects = [];\n"
+ }
+}

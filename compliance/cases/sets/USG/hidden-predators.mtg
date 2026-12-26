@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.USG.hidden-predators";
+case = "Hidden Predators ignores a creature of power 3 of the opponent and one of power 5 of its controller, and becomes a 4/4 Beast when the opponent gets a creature of power 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Hidden Predators"];
+covers = ["603.8", "603.4", "205.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {white: 1, colorless: 1};
+  mana B = {red: 1, green: 1, colorless: 2};
+  
+  card oracle "3b143227-f373-4403-b246-ee1c9a0dc85a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3b143227-f373-4403-b246-ee1c9a0dc85a" as $spare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $lady { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a7e97fa9-4b72-4548-b854-5be5f18a6f1a" as $dis { owner = A; zone = hand; }
+  card oracle "c497c4f2-62c5-44fc-b485-f8d40868d8dc" as $brute { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $dis targeting $spare;
+  B cast $brute;
+}

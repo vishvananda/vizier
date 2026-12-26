@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRK.dal-r-el-augment-orphan-mountain";
+case = "A Mountain that enters adds one green mana that pays for Llanowar Elves, and a creature spell triggers nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Dal R'El, Augment Orphan"];
+covers = ["603.6a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7cecf129-3df9-4ebf-b194-28d1b34faaab" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 5;
+  A cast $elf;
+}

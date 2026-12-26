@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MMQ.volcanic-wind-locked";
+case = "The damage of Volcanic Wind stays when a creature is destroyed in response";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Volcanic Wind"];
+covers = ["601.2d", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2, colorless: 4};
+  mana B = {black: 2, colorless: 1};
+  card oracle "baa85b14-1c9f-4a19-9f07-93e3192c597d" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $bark { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$wall, $bark]; divisions 1 = [2, 1]; };
+  A pass priority;
+  B cast $murder targeting $mine hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

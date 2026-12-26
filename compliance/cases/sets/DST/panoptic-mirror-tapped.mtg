@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DST.panoptic-mirror-tapped";
+case = "The tapped Mirror cannot be activated a second time";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Panoptic Mirror"];
+covers = ["602.5", "107.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "505cb78d-b292-4d16-b3f2-110164b4cc93" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spare { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 1; };
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $shock;
+  A activate $card ability printed 1 choosing { variable x = 1; };
+}

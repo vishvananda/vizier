@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.HOB.inside-information-beyond";
+case = "A card below the top X cards may not be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Inside Information"];
+covers = ["115.1a", "118.9", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "66961bcb-f588-47a7-b3f3-12f4ac674477" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fourth; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $third; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $big; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; target_group 1 = [B]; };
+  A cast $third targeting B;
+}

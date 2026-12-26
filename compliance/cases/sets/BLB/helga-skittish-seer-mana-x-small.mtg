@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLB.helga-skittish-seer-mana-x-small";
+case = "A creature spell with X and mana value 2 takes Helga mana but does not trigger her";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Helga, Skittish Seer"];
+covers = ["106.6", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0a0d25a8-4f28-453b-9270-4d449fe0ca65" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "b7daa74c-6142-4107-9355-be98af6ccf13" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $spell choosing { variable x = 1; };
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.ALA.lich-s-mirror-opponent";
+case = "The opponent without a Mirror loses normally, after the controller was saved";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Lich's Mirror"];
+covers = ["104.3b", "704.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "e81da4a7-4b03-4107-b7d9-4b635faa615d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $h1 { owner = A; zone = hand; }
+  player A { life = 2; }
+  player B { life = 2; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $g1 { owner = A; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $g2 { owner = A; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $g3 { owner = A; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $g4 { owner = A; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $g5 { owner = A; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $g6 { owner = A; zone = graveyard; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $g7 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $mine targeting B hold;
+  A pass priority;
+  B cast $theirs targeting A;
+  A choose for $card choice 0 = ordered [$card, $h1, $g1, $g2, $g3, $g4, $g5, $g6, $g7];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOC.deekah-fractal-theorist";
+case = "An instant of mana value one makes a green and blue Fractal with one counter, a creature spell and a spell of the opponent make none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Deekah, Fractal Theorist"];
+covers = ["603.2", "111.4", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "6b071146-2f83-4fda-a55a-46fcb74e6f28" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $bear;
+  A pass priority;
+  B cast $theirs targeting A;
+}

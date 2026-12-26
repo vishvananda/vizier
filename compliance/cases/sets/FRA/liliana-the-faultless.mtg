@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FRA.liliana-the-faultless";
+case = "Each other creature and planeswalker you control that enters gives one life, and nothing else does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Liliana the Faultless"];
+covers = ["603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, blue: 2, colorless: 2 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "22c2e66d-a2a1-46db-a70a-dff5ad5d6c14" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $rta { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $bear;
+  A cast $jace;
+  A cast $bauble;
+  A pass priority;
+  B cast $rta;
+}

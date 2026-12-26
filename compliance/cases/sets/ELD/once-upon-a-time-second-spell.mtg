@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ELD.once-upon-a-time-second-spell";
+case = "After another spell this turn the card is not free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Once Upon a Time"];
+covers = ["118.9", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d00ade82-caab-43c6-9756-6e9e6edfc519" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $below;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $t5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t4;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $t3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $t1;
+  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a_waste { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $mem;
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+}

@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.TRC.emergency-regeneration";
+case = "Artifacts of the caster gain hexproof and indestructible; other permanents and artifacts of the opponent do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Emergency Regeneration"];
+covers = ["702.11b", "702.12b", "611.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, red: 2, colorless: 3 };
+  mana B = { white: 2, colorless: 3 };
+  card oracle "58e9f5db-c369-42c6-a26d-fc31e25d5f83" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $amem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bmem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $bring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "38ece0fa-2c94-4eae-b6ab-74b783862f3e" as $doom { owner = B; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $s1 { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $s2 { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $doom hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A cast $s1 targeting $bring hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A cast $s2 targeting $ring hold;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+}

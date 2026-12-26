@@ -1,0 +1,45 @@
+{
+ "key": "grammar/both/blocked-creature-and-blocking-creature-are-exchanged",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "grammar/both/blocked-creature-and-blocking-creature-are-exchanged",
+   "kind": "grammar",
+   "card": "98e51f1a-ed6e-4286-a41b-e4656d08c934",
+   "name": "Fyndhorn Druid",
+   "case": "set.ALL.fyndhorn-druid-turn",
+   "task": "B986",
+   "kit": "B30",
+   "catalog_hash": "ca0e500e21370737bc8c54db9189a7776cb241a126c2cb0326a281c54a6f0be8",
+   "boundary": "both",
+   "rule": "509.1h",
+   "note": "Was blocked this turn means the Druid was an attacker that became blocked. The blocked attacking Druid must give its controller 4 life when it dies; it gives none. A Druid that was the blocker must give nothing; it gives its controller 4 life (cases fyndhorn-druid-blocks and fyndhorn-druid). The AST filter State(BlockedThisTurn) reads as this creature blocked.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=24); observed TypedValue(kind='integer', value=20); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=24); observed TypedValue(kind='integer', value=20); ",
+   "check_sha": "e5e6d9b7135d4441",
+   "mtg_sha": "dd757b8bf7ad8b1b",
+   "state": "open"
+  },
+  {
+   "key": "grammar/both/blocked-creature-and-blocking-creature-are-exchanged",
+   "kind": "grammar",
+   "card": "680766e2-637b-40bc-a15f-0b4dc55bd619",
+   "name": "Defiant Vanguard",
+   "case": "set.TSB.defiant-vanguard",
+   "task": "B1005",
+   "kit": "B30",
+   "catalog_hash": "c2b25a8c63bc725dc7071a5398b7779891e5e5a0b24329a0341b90f44a5488bd",
+   "boundary": "both",
+   "rule": "511.2",
+   "note": "The Vanguard blocks a Maritime Guard. At end of combat the Vanguard AND the creature it blocked must be destroyed. Only the Vanguard is destroyed and the Guard stays. The AST selects creatures that blocked the Vanguard (objects: Candidate, others: EventSubject) instead of creatures that the Vanguard blocked.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='guard', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='guard', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='B', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
+   "check_sha": "7cc1ef3bacb8f2ea",
+   "mtg_sha": "0f8a26b315a318a6",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.TSB.defiant-vanguard",
+  "mtg": "compliance = 5;\nid = \"set.TSB.defiant-vanguard\";\ncase = \"At end of combat the Vanguard and the creature it blocked are destroyed, and the unblocked attacker is not\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:TSB\", \"Defiant Vanguard\"];\ncovers = [\"603.7a\", \"509.1g\", \"511.2\", \"701.8a\"];\n\nstate {\n  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }\n  mana A = {  };\n  mana B = {  };\n  card oracle \"680766e2-637b-40bc-a15f-0b4dc55bd619\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"0bb1c704-47f1-4d0c-8158-cfcd0b5e4d06\" as $guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  B attack [$guard, $bear] at A hold;\n  B pass priority;\n  A pass priority;\n  A block [$card -> $guard];\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n}\n",
+  "check": "legal;\n$card.zone = A.graveyard;\n$guard.zone = B.graveyard;\n$bear.zone = battlefield;\nA.life = 18;\n"
+ }
+}

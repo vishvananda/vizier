@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.TRC.imperial-hullbreachers";
+case = "Squad paid twice makes two copies, no payment makes none, and each attacking copy of battle cry raises the other attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Imperial Hullbreachers"];
+covers = ["702.157a", "702.91a", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 2, colorless: 8 };
+  mana B = {};
+  card oracle "14c52244-4d09-49b9-b7c2-17ef1ffa2561" as $card { owner = A; zone = hand; }
+  card oracle "14c52244-4d09-49b9-b7c2-17ef1ffa2561" as $plain { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = 2; };
+  A cast $plain choosing { choice 0 = 0; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card, $created_token_1, $created_token_2, $bear] at B hold;
+  A choose for $card choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

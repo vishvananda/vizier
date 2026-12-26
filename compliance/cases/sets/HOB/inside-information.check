@@ -1,0 +1,12 @@
+legal;
+$card.zone = A.graveyard;
+A.life = 16;
+B.life = 18;
+A.mana[0].amount = absent;
+$big.zone = battlefield;
+$big.controller = A;
+$land.zone = battlefield;
+$land.controller = A;
+$third.zone = B.library;
+$h.zone = A.graveyard;
+A.library.objects = [$a1, $a2, $a3];

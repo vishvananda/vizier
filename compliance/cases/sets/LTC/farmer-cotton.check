@@ -1,0 +1,8 @@
+legal;
+$card.zone = A.graveyard;
+battlefield.objects = [$created_token_1, $created_token_2, $created_token_3];
+$created_token_1.subtypes = ["Food"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_2.subtypes = ["Food"];
+$created_token_3.subtypes = ["Food"];
+A.mana[0].amount = absent;

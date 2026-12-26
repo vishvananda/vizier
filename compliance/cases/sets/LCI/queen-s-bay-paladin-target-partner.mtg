@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LCI.queen-s-bay-paladin-target-partner";
+case = "A Vampire card in the own graveyard can be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Queen's Bay Paladin"];
+covers = ["115.1", "601.2c", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4e5e0b22-ee5a-4c19-be95-2f9bd50641bc" as $oli { owner = A; zone = graveyard; }
+  card oracle "1d28ed9a-cc4e-48d9-a1a6-7504fc6cc56d" as $quag { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $bvamp { owner = B; zone = graveyard; }
+  card oracle "1adcf587-9035-4299-a2bd-62f805fdd897" as $xvamp { owner = A; zone = exile; }
+  card oracle "60b18d94-8ae5-4508-b4db-18f92c2d39fd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = [$quag];
+}

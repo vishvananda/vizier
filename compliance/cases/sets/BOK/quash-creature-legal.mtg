@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BOK.quash-creature-legal";
+case = "An instant spell is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Quash"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "255131a2-616c-4c8d-a36a-14e5b5ab345e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bad { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $good { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $good targeting A hold;
+  B pass priority;
+  A cast $card targeting $good;
+}

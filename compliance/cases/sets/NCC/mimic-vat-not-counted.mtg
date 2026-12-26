@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.NCC.mimic-vat-not-counted";
+case = "Neither a dying token nor a destroyed artifact that is no creature triggers Mimic Vat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Mimic Vat"];
+covers = ["111.1", "603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, black: 4, colorless: 4 };
+  mana B = {};
+  card oracle "6ebdc9f3-6b23-4716-8011-48f00d7e30c8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $alarm;
+  A cast $shatter targeting $ring;
+  A cast $m2 targeting $bear;
+  A choose for $card choice 0 = true;
+  A cast $m1 targeting $created_token_1 hold;
+  A pass priority; B pass priority;
+}

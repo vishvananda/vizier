@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.loki-god-of-lies-other-turn";
+case = "In the turn of the opponent the creature is taken but stays tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Loki, God of Lies"];
+covers = ["603.2", "613.1b", "500.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "6f72ce67-3c17-4338-904b-26e2bf4aecdc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $steal { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $steal targeting $crab;
+}

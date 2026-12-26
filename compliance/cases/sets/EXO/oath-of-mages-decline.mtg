@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EXO.oath-of-mages-decline";
+case = "The player of the upkeep may decline the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Oath of Mages"];
+covers = ["603.5", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 10; }
+  player B { life = 11; }
+  card oracle "2b749918-f425-4243-aabb-7350bb74403c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.OTJ.binding-negotiation";
+case = "The first cast discards the chosen card, and the second one with no nonland card left puts an exiled card into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Binding Negotiation"];
+covers = ["406.3", "608.2c", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "86dc3a41-4fb9-4b1f-8279-2b5edbc7e170" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bland { owner = B; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ex { owner = B; zone = exile;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gbear { owner = B; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = exile;  }
+  card oracle "86dc3a41-4fb9-4b1f-8279-2b5edbc7e170" as $second { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $bear;
+  A cast $second targeting B;
+  A choose for $second choice 0 = false;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = $ex;
+}

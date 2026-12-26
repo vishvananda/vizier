@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SOC.deekah-fractal-theorist-copy";
+case = "A sorcery of mana value three and its copy each make a Fractal with three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Deekah, Fractal Theorist"];
+covers = ["707.10", "603.2", "202.3", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "6b071146-2f83-4fda-a55a-46fcb74e6f28" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ba961e01-315a-4195-a6d5-694a97a70b5a" as $mg { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; }
+}
+
+actions {
+  A cast $mg;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $created_copy_1 choice 0 = [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $mg choice 0 = [];
+}

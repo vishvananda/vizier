@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FDN.darksteel-colossus-sacrificed";
+case = "A sacrificed Colossus is shuffled into the library and does not reach the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Darksteel Colossus"];
+covers = ["614.1a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1b09d0cf-403c-4a15-aeee-602a1bdaf0c1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "eee801ea-e2dc-4b03-a9f9-e87566cb2ae8" as $sayer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; }
+}
+
+actions {
+  A activate $sayer ability printed 1 hold choosing { sacrifice = $card; };
+  A payment activate $p1;
+  A payment activate $p2;
+  A payment commit;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WHO.the-master-gallifrey-s-end-less-life";
+case = "The opponent with less life cannot be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Master, Gallifrey's End"];
+covers = ["608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {black: 2, colorless: 1};
+  mana B = {};
+  card oracle "e5e2e4ef-1d78-41eb-b634-1a90d4cb7125" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k { owner = A; zone = hand;  }
+  player A { }
+  player B { life = 10; }
+  player C { life = 18; }
+  mana C = {};
+}
+
+actions {
+  A cast $k targeting $g;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = B;
+}

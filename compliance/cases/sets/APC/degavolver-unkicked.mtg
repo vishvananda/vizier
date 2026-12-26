@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.APC.degavolver-unkicked";
+case = "Without kicker it enters with no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Degavolver"];
+covers = ["702.33d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "9431c81f-7b71-4c5d-a63c-1b5aba03601b" as $card { owner = A; zone = hand; }
+  card oracle "9431c81f-7b71-4c5d-a63c-1b5aba03601b" as $kick { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = false; choice 1 = false; };
+  A cast $kick choosing { choice 0 = true; choice 1 = true; };
+}

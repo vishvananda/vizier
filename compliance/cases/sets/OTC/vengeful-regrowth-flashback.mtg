@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.OTC.vengeful-regrowth-flashback";
+case = "No target gives no token, the flashback cast returns two lands for two tokens, and a token blocks a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Vengeful Regrowth"];
+covers = ["702.34a", "702.17b", "115.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 10 };
+  mana B = {};
+  card oracle "c4d05f64-d1bb-4725-81ba-baf737f3066c" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $alib2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib2; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = []; };
+  A cast $card choosing { target_group 1 = [$f, $m]; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$orn] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $orn];
+}

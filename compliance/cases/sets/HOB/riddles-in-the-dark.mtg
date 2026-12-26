@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.HOB.riddles-in-the-dark";
+case = "The opponent picks the one-card face-down pile, which goes to the hand while the other three go to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Riddles in the Dark"];
+covers = ["700.3", "700.3a", "608.2c", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "78bed291-0ec7-466f-bc7a-9dae7d0b56ae" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $below;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $t4;
+    card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $t3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $t1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$t1];
+  A choose for $card choice 0 = B;
+  B choose for $card choice 0 = 1;
+}

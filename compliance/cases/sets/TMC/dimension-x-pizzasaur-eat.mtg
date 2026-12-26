@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMC.dimension-x-pizzasaur-eat";
+case = "Sacrificing it for two mana gains three life and each of the two opponents loses three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Dimension X Pizzasaur"];
+covers = ["602.2b", "119.3", "102.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  mana C = {};
+  player A { }
+  player B { }
+  player C { }
+  card oracle "29a9aff7-184c-459d-8002-e0287d978764" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

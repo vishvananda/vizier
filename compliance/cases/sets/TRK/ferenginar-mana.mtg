@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRK.ferenginar-mana";
+case = "Two copies of Ferenginar make each of its two colors";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Ferenginar"];
+covers = ["605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2e0753ad-7f76-4d26-8e87-6f201378f333" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2e0753ad-7f76-4d26-8e87-6f201378f333" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 producing black;
+  A activate $other ability printed 3 producing green;
+}

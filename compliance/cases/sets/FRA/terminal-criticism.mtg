@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FRA.terminal-criticism";
+case = "Four copies destroy a blue and a red creature and a blue and a red planeswalker and gain one life each";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Terminal Criticism"];
+covers = ["701.8a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 4 };
+  mana B = {};
+  card oracle "213b0814-f768-4408-9cb7-6f5960bcbb7a" as $card { owner = A; zone = hand; }
+  card oracle "213b0814-f768-4408-9cb7-6f5960bcbb7a" as $card2 { owner = A; zone = hand; }
+  card oracle "213b0814-f768-4408-9cb7-6f5960bcbb7a" as $card3 { owner = A; zone = hand; }
+  card oracle "213b0814-f768-4408-9cb7-6f5960bcbb7a" as $card4 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "882619f7-69b4-4ce0-be4e-1e34e608f925" as $chandra { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $card targeting $crab;
+  A cast $card2 targeting $giant;
+  A cast $card3 targeting $jace;
+  A cast $card4 targeting $chandra;
+}

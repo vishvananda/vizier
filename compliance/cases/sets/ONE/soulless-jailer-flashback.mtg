@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ONE.soulless-jailer-flashback";
+case = "A cannot cast a noncreature card from the graveyard with flashback";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONE", "Soulless Jailer"];
+covers = ["101.2", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7866ab01-22f3-4d87-bdb0-c0ae0e91ffc9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $think { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2; }
+}
+
+actions {
+  A cast $think;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TRK.dr-joseph-m-benga-kinds";
+case = "A stun counter is doubled, counters on a noncreature artifact are not, and counters that the opponent puts are not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Dr. Joseph M'Benga"];
+covers = ["614.1a", "122.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 3 };
+  mana B = { white: 1 };
+  card oracle "046c4052-4c3c-4207-b44e-e9a98a8c017f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2ce2a091-95b6-45e5-9097-77fea411162e" as $turret { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4da9b548-898d-431b-8aa5-9cb7bf579219" as $stun { owner = A; zone = hand; }
+  card oracle "e2da8c3e-6ffc-41dd-a68a-62e64f7e9c60" as $favor { owner = A; zone = hand; }
+  card oracle "4da9b548-898d-431b-8aa5-9cb7bf579219" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $stun choosing { mode_group 1 = [mode 1]; target_group 1 = [$mine]; };
+  A cast $favor choosing { target_group 1 = [B]; target_group 2 = [$turret]; };
+  A pass priority;
+  B cast $theirs choosing { mode_group 1 = [mode 1]; target_group 1 = [$second]; };
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AFC.ebony-fly-declined";
+case = "The controller may leave the Fly a noncreature artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Ebony Fly"];
+seed = 1;
+covers = ["603.5", "706.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "2a2f2d6c-3937-4e4b-9e4a-3480e0c787d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = false;
+}

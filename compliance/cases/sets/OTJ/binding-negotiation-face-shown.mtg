@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.OTJ.binding-negotiation-face-shown";
+case = "With a foretold card face down beside it the face-up exiled card goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Binding Negotiation"];
+covers = ["406.3", "608.2d", "702.143a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 2 };
+  card oracle "86dc3a41-4fb9-4b1f-8279-2b5edbc7e170" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bland { owner = B; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ex { owner = B; zone = exile;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gbear { owner = B; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = exile;  }
+  card oracle "38ece0fa-2c94-4eae-b6ab-74b783862f3e" as $doom { owner = B; zone = hand;  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $z1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $z2; }
+}
+
+actions {
+  B activate $doom ability printed 2;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $card targeting B;
+  A choose for $card choice 0 = false;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $ex;
+}

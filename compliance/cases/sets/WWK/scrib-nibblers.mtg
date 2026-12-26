@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WWK.scrib-nibblers";
+case = "A land on top gains one life, the Nibblers untap for an own land and a creature card on top gains nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Scrib Nibblers"];
+covers = ["602.2b", "406.2", "603.6a", "701.26b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "458800d3-47b7-4f28-8371-25c8d1e60011" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $atop; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $btop; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  A play $land;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A activate $card ability printed 1 targeting A;
+}

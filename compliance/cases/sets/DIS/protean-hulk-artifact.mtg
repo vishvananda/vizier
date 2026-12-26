@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DIS.protean-hulk-artifact";
+case = "Protean Hulk cannot find a noncreature artifact card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Protean Hulk"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 2, colorless: 1};
+  mana B = {};
+  
+  card oracle "10180e2f-90c5-4d41-ba44-16b14948f923" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mu { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol; card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $gob; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf; card oracle "5314e57b-107c-4478-9cdb-51d1732f9468" as $scar; }
+}
+
+actions {
+  A cast $mu targeting $card;
+  A choose for $card choice 0 = [$bears, $wolf, $sol];
+}

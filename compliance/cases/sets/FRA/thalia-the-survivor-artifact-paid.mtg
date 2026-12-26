@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FRA.thalia-the-survivor-artifact-paid";
+case = "With one mana the opponent casts the noncreature artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Thalia, the Survivor"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 1 };
+  card oracle "55ef129e-698e-424f-be3c-3fbba6c2cc3e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bauble;
+}

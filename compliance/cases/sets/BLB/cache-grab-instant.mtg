@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BLB.cache-grab-instant";
+case = "An instant card among the milled cards is no permanent card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Cache Grab"];
+covers = ["701.17a", "608.2d", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "06ccec61-27d2-4079-80b5-29ebd3a980ee" as $card { owner = A; zone = hand; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $oldsq { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fifth { owner = A; } card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $sq { owner = A; } card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; } }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $shock;
+}

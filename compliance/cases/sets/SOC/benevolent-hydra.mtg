@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SOC.benevolent-hydra";
+case = "Two Hydras enter with X counters and the first one adds one to the second but not to itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Benevolent Hydra"];
+covers = ["107.3m", "614.1a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 4 };
+  mana B = {};
+  card oracle "01dbf1bc-ca62-4fb6-959c-ef7c0dc03bb0" as $h1 { owner = A; zone = hand; }
+  card oracle "01dbf1bc-ca62-4fb6-959c-ef7c0dc03bb0" as $h2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $h1 choosing { variable x = 1; };
+  A cast $h2 choosing { variable x = 3; };
+}

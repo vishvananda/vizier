@@ -1,0 +1,15 @@
+legal;
+$card.zone = A.graveyard;
+$t.zone = exile;
+$twin.zone = battlefield;
+$gy.zone = exile;
+$hd.zone = exile;
+$lb.zone = exile;
+$gyother.zone = B.graveyard;
+$hdother.zone = B.hand;
+$lbother.zone = B.library;
+$mine_gy.zone = A.graveyard;
+$mine_hd.zone = A.hand;
+$mine_lib.zone = A.library;
+B.library.identity_epoch = 1;
+A.library.identity_epoch = 0;

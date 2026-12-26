@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.J25.mowu-loyal-companion-stun";
+case = "A stun counter is not a +1/+1 counter, so Mowu gets one stun counter and then three +1/+1 counters from two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Mowu, Loyal Companion"];
+covers = ["614.1a", "122.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "34ceb733-0329-4c1b-8d75-25c34fd4400f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4da9b548-898d-431b-8aa5-9cb7bf579219" as $stun { owner = A; zone = hand; }
+  card oracle "802ff367-e52e-4f79-aa0f-96c45fe477a0" as $growth { owner = A; zone = hand; }
+  card oracle "8170dcbb-9879-414c-819d-ea2658ff770c" as $hologram { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $stun choosing { mode_group 1 = [mode 1]; target_group 1 = [$card]; };
+  A cast $growth choosing { target_group 1 = [$mine]; target_group 2 = [$card]; target_group 3 = [$theirs]; };
+  A cast $hologram;
+  A choose for $hologram choice 0 = $card;
+  A pass priority; B pass priority;
+}

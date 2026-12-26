@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.FDN.wilt-leaf-liege-discard";
+case = "A discard that its own spell causes puts the card into the graveyard, and a discard that a spell of the opponent causes puts it onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Wilt-Leaf Liege"];
+covers = ["614.1a", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "2441696b-a9ba-4813-ba2e-e71f85281d05" as $own { owner = A; zone = hand; }
+  card oracle "2441696b-a9ba-4813-ba2e-e71f85281d05" as $card { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $mycrime { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; }
+}
+
+actions {
+  A cast $mycrime targeting A;
+  A choose for $mycrime choice 0 = $own;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $crime targeting A;
+  A choose for $crime choice 0 = $card;
+}

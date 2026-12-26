@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MBC.sash-and-waistcoat-unmen-timing";
+case = "Sash and Waistcoat cannot manifest during combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Sash and Waistcoat, Unmen"];
+covers = ["701.40a", "708.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "2ff470ee-4532-4ded-a684-a2c0d1253fb3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $btop; }
+}
+
+actions {
+  A attack [] at B hold;
+  A activate $card ability printed 2;
+}

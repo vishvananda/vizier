@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DIS.pride-of-the-clouds-forecast-main";
+case = "Forecast is refused outside the upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DIS", "Pride of the Clouds"];
+covers = ["702.57b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "7d595158-73a8-4ebf-aac5-0b5193cef9b7" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

@@ -1,0 +1,62 @@
+{
+ "key": "engine/both/creatures-put-onto-the-battlefield-get-no-haste-and-no-delayed-return",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/creatures-put-onto-the-battlefield-get-no-haste-and-no-delayed-return",
+   "kind": "engine",
+   "card": "324493fc-a205-4177-aa94-cf4672844c81",
+   "name": "Random Encounter",
+   "case": "set.FIN.random-encounter-haste",
+   "task": "B962",
+   "kit": "B30",
+   "catalog_hash": "a87b671a26fe822d185a84486060c493058ae6f58b8731da2d4bfd86c3215566",
+   "boundary": "both",
+   "rule": "702.10b",
+   "note": "The milled creature cards enter the battlefield and must gain haste, so they can attack at once. The attack with them is refused (illegal_attacker), while a creature A controlled before can attack. With Fervor on the battlefield the same attack is legal, so only the granted haste is missing.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_attacker\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(DeclareAttackers { attacker_defenders: [], attackers: [EntityId { slot: 0, generation: 3 }, EntityId { slot: 8, generation: 3 }], defender: PlayerId(2), bands: [] })",
+   "check_sha": "6a48c4f8310afdb0",
+   "mtg_sha": "b2e5b6204b781c5c",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/creatures-put-onto-the-battlefield-get-no-haste-and-no-delayed-return",
+   "kind": "engine",
+   "card": "324493fc-a205-4177-aa94-cf4672844c81",
+   "name": "Random Encounter",
+   "case": "set.FIN.random-encounter-return",
+   "task": "B962",
+   "kit": "B30",
+   "catalog_hash": "a87b671a26fe822d185a84486060c493058ae6f58b8731da2d4bfd86c3215566",
+   "boundary": "both",
+   "rule": "603.7a",
+   "note": "At the beginning of the next end step the delayed trigger must return the creatures put onto the battlefield to their owner's hand. No trigger goes on the stack at the end step and the creatures stay on the battlefield.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='bear', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='wurm', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='bear', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='wurm', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
+   "check_sha": "c1a25000b569ca92",
+   "mtg_sha": "720fb8d312691b9d",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/creatures-put-onto-the-battlefield-get-no-haste-and-no-delayed-return",
+   "kind": "engine",
+   "card": "324493fc-a205-4177-aa94-cf4672844c81",
+   "name": "Random Encounter",
+   "case": "set.FIN.random-encounter-return",
+   "task": "B962",
+   "kit": "B30",
+   "catalog_hash": "a87b671a26fe822d185a84486060c493058ae6f58b8731da2d4bfd86c3215566",
+   "boundary": "both",
+   "rule": "603.7a",
+   "note": "At the beginning of the next end step the delayed trigger must return the creatures put onto the battlefield to their owner's hand. The trigger goes on the stack and resolves, but the creatures stay on the battlefield.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='bear', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='wurm', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='bear', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='wurm', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); ",
+   "check_sha": "c1a25000b569ca92",
+   "mtg_sha": "720fb8d312691b9d",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.FIN.random-encounter-haste",
+  "mtg": "compliance = 5;\nid = \"set.FIN.random-encounter-haste\";\ncase = \"The creatures that Random Encounter puts onto the battlefield gain haste and attack at once\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:FIN\", \"Random Encounter\"];\ncovers = [\"702.10b\", \"611.2a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 2, colorless: 4 };\n  mana B = {};\n  card oracle \"324493fc-a205-4177-aa94-cf4672844c81\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $old { owner = A; zone = graveyard; }\n  card oracle \"32c10a3e-85b0-49af-9b23-81d0b7e407df\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear; card oracle \"6a462a69-3e42-41de-a3aa-a488d9f38d69\" as $wurm; card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $spell; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $land; }\n}\n\nactions {\n  A cast $card;\n  A attack [$bear, $wurm] at B;\n}\n",
+  "check": "legal;\n$card.zone = A.graveyard;\n$spell.zone = A.graveyard;\n$land.zone = A.graveyard;\n$old.zone = A.graveyard;\n$mine.zone = battlefield;\nA.library.identity_epoch = 1;\nstack.objects = [];\n$bear.zone = battlefield;\n$wurm.zone = battlefield;\nB.life = 12;\n"
+ }
+}

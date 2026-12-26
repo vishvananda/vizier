@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DFT.push-the-limit-haste";
+case = "A creature of the opponent that entered this turn gets no haste and cannot tap for mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Push the Limit"];
+covers = ["302.6", "702.10c", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = {};
+  card oracle "62e54c6d-d775-4597-bd4d-dc38460b33ec" as $card { owner = A; zone = hand; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $oldarbor { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $newarbor { owner = B; zone = hand; }
+  card oracle "2fac62be-dcbe-409f-a362-f0e519ec14a9" as $back { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority;
+  B activate $scout ability printed 1;
+  B choose for $scout choice 0 = true;
+  B choose for $scout choice 0 = $newarbor;
+  A cast $card;
+  A pass priority;
+  B activate $newarbor ability printed 1;
+}

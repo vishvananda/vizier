@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DSC.archetype-of-imagination";
+case = "Your creature flies over Fault Line, and creatures of the opponent have lost flying and cannot have or gain it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Archetype of Imagination"];
+covers = ["613.1f", "702.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2, colorless: 5 };
+  mana B = { blue: 2, colorless: 1 };
+  card oracle "a5458de0-0f61-49a3-a013-d90f92559809" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ace3817-5a98-4eee-b6b9-8c105cea302f" as $whale { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "829a4110-9209-45e9-b1a5-25e005711118" as $rune { owner = B; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3; }
+}
+
+actions {
+  B cast $rune targeting $theirs;
+  B activate $whale ability printed 1;
+  B pass priority;
+  A cast $fault choosing { variable x = 5; };
+}

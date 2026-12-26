@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FRA.academic-ascent";
+case = "Academic Ascent gives two power, two toughness and flying, so Tremor misses the creature, and empowers Jace twice over";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Academic Ascent"];
+covers = ["611.2a", "702.9a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "406e853b-713f-4c89-9efb-aca74a11183f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $bear;
+  A choose for $card choice 0 = $created_token_1;
+  A cast $tremor;
+}

@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.UDS.rayne-academy-chancellor";
+case = "While enchanted, a spell of the opponent that targets the player draws two cards and an ability that targets another permanent can draw just one; own spells and the opponent's own objects draw nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Rayne, Academy Chancellor"];
+covers = ["603.2", "115.1", "608.2d", "121.1", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { red: 2 };
+  card oracle "6933a7bf-10ed-46c8-a49c-ce200bce3eea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d5; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; }
+}
+
+actions {
+  A cast $aura targeting $card;
+  A pass priority;
+  B cast $s1 targeting A hold;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A pass priority;
+  B activate $tim ability printed 1 targeting $bear hold;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = false;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $s2 targeting $theirs;
+}

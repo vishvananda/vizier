@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.APC.gaea-s-balance-nonbasic";
+case = "A nonbasic land with a basic land type can be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Gaea's Balance"];
+covers = ["701.23a", "205.3i", "305.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "5aadbd03-c459-4893-aa1b-efcf193faa1b" as $card { owner = A; zone = hand; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $s1x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $s2x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s3x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $s4x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $s5x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $dry; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $was; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $s1x;
+  sacrifice = $s2x;
+  sacrifice = $s3x;
+  sacrifice = $s4x;
+  sacrifice = $s5x;
+  };
+  A choose for $card choice 0 = [$trop, $dry, $pl];
+}

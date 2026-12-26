@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MIC.visions-of-dread-flashback-two-commanders";
+case = "With two commanders only the greatest mana value counts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Visions of Dread"];
+covers = ["601.2f", "903.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "0b12fee3-1ad1-4dc3-bd19-e9ccce5cb829" as $card { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = B; zone = graveyard; }
+  card oracle "7da0e5de-3e4c-420a-8685-991206100b9d" as $foecmd { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $big { owner = A; zone = command; commander = A; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $small { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+}
+
+actions {
+  A cast $card targeting B;
+  B choose for $card choice 0 = $wurm;
+}

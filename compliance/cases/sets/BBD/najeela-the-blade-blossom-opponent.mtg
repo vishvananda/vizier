@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BBD.najeela-the-blade-blossom-opponent";
+case = "When a Warrior of the opponent attacks, that player gets the tapped and attacking Warrior token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Najeela, the Blade-Blossom"];
+covers = ["508.3a", "508.4", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "09619943-6aec-4080-ace5-a0c6ebb23f1c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $war { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$war] at A hold;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+}

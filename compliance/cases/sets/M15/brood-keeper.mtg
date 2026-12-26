@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M15.brood-keeper";
+case = "An Aura on Brood Keeper makes one flying red 2/2 Dragon with firebreathing, an Equipment or an Aura elsewhere none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M15", "Brood Keeper"];
+covers = ["603.2", "303.4f", "111.4", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "c123f45d-a8db-405f-93ef-7227e826790c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $axe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h1 { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h2 { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $line { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $h1 targeting $card;
+  A cast $h2 targeting $bear;
+  A activate $axe ability printed 2 targeting $card;
+  A cast $line choosing { variable x = 1; };
+  A activate $created_token_1 ability printed 1;
+}

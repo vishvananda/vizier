@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FRA.loyal-tutor-none";
+case = "Loyal Tutor finds nothing in a library with no planeswalker card, only a creature, a land, an instant and an artifact, and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Loyal Tutor"];
+covers = ["701.23a", "701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "7e52f151-d1f6-4fcb-9b21-1baecae27da6" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+  }
+}
+
+actions {
+  A cast $card;
+}

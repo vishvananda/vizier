@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CN2.wild-pair-anthem";
+case = "The total is read from the creature on the battlefield, so a Memnite of 2/2 finds a creature card of total four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CN2", "Wild Pair"];
+covers = ["208.1", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4fdde84f-4103-4209-a296-60d1bf94af65" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem; card oracle "20e65887-c68c-4dc0-b74b-9ce093f40b06" as $raptor; }
+}
+
+actions {
+  A cast $m;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $raptor;
+}

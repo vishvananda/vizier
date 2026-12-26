@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FDN.wishclaw-talisman-own-turn";
+case = "The controller activates the Talisman during their own turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Wishclaw Talisman"];
+covers = ["602.5", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "81c70ae7-3c18-4c9b-8505-e4db9e0e6518" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"wish": 3}; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $chosen { owner = A; zone = library; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; zone = library; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $chosen;
+  A choose for $card choice 0 = B;
+}

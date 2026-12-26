@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TMT.the-ooze-token-rock";
+case = "The Mutagen token cannot target an artifact that is no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "The Ooze"];
+covers = ["115.1", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "82a6fa6f-13c2-4ea3-bec2-c51b56b2783b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $rock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gcard { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $gcard;
+  A activate $created_token_1 ability printed 1 targeting $rock;
+}

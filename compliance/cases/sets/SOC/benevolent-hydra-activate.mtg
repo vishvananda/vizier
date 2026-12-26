@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SOC.benevolent-hydra-activate";
+case = "The ability moves a counter as two onto another creature of its controller, and a creature of the opponent gets no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Benevolent Hydra"];
+covers = ["602.2b", "614.1a", "122.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { white: 2, colorless: 2 };
+  card oracle "01dbf1bc-ca62-4fb6-959c-ef7c0dc03bb0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8531b38a-8cc9-452b-8373-3febc733a95b" as $wall { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $wall choosing { choice 0 = true; };
+  B pass priority;
+  A activate $card ability printed 3 targeting $bear;
+}

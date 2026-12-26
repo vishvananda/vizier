@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TRC.spot-felis-catus-food";
+case = "Spot entering creates one Food token that gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Spot, Felis catus"];
+covers = ["603.6a", "111.10b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "25fe4df1-abf7-4f17-9e0d-57e414697400" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 1;
+}

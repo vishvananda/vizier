@@ -1,0 +1,12 @@
+legal;
+$created_token_1.name = "Fugitive Wizard";
+$created_token_1.subtypes = ["Human", "Wizard"];
+$created_token_1.colors = [blue];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.controller = A;
+B.life = 19;
+$w1.zone = battlefield;
+$card.zone = command;
+battlefield.objects = [$bear, $w1, $spare, $created_token_1];
+stack.objects = [];

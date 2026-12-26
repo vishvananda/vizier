@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.MOC.katilda-and-lier";
+case = "Two Human spells give flashback to an instant and then a sorcery in the graveyard, each cast for its mana cost and then exiled, while a Construct spell and a Human spell of the opponent give nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Katilda and Lier"];
+covers = ["603.3d", "702.34a", "601.2f", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, blue: 1, red: 2, colorless: 1};
+  mana B = {white: 1, colorless: 1};
+  card oracle "1990012e-2a92-4e76-917a-f90fb7a4ed66" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; zone = hand; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wiz { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "98fa5a06-0553-40fd-999c-bc31c9b3f4db" as $hammer { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spare { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $cadet hold;
+  A choose for $card choice 0 = $shock;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $shock targeting B;
+  A cast $wiz hold;
+  A choose for $card choice 0 = $hammer;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $hammer targeting B;
+  A cast $mem;
+  A pass priority;
+  B cast $reinf;
+}

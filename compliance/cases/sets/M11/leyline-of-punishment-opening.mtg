@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.M11.leyline-of-punishment-opening";
+case = "Leyline of Punishment begins the game on the battlefield from the opening hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M11", "Leyline of Punishment"];
+covers = ["103.6a", "119.7"];
+
+state {
+  turn { number = 1; active = A; phase = beginning; step = untap; upcoming = [B, A]; }
+  priority { available = false; }
+  mana A = {};
+  mana B = {};
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2608df54-dfbe-417d-aef5-49afbdfb03da" as $card { owner = A; zone = hand; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $mine { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; }
+}
+
+actions {
+  A keep opening_hand;
+  B keep opening_hand;
+  A choose for $card choice 0 = ordered [1];
+  A pass priority;
+  B pass priority;
+  A cast $mine;
+}

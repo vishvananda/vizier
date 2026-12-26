@@ -1,0 +1,53 @@
+compliance = 5;
+id = "set.EOE.tannuk-memorial-ensign";
+case = "Three lands of A in one turn deal 1 damage each, only the second resolution draws a card, and a land of B and Memnite do nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Tannuk, Memorial Ensign"];
+covers = ["603.6a", "608.2c", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "76cb1912-3791-44b8-b594-b92dab21bafc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bforest { owner = B; zone = hand;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $one { owner = A; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two { owner = A; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $three { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $first; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b0; }
+}
+
+actions {
+  B play $bforest;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $memnite;
+  A play $one;
+  A pass priority;
+  B pass priority;
+  A activate $s1 ability printed 1;
+  A choose for $s1 choice 0 = true;
+  A choose for $s1 choice 0 = $two;
+  A pass priority;
+  B pass priority;
+  A activate $s2 ability printed 1;
+  A choose for $s2 choice 0 = true;
+  A choose for $s2 choice 0 = $three;
+  A pass priority;
+  B pass priority;
+}

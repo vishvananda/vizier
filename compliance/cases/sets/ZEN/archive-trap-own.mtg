@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ZEN.archive-trap-own";
+case = "Your own search does not allow the free cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Archive Trap"];
+covers = ["118.9", "601.2b", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = { colorless: 2 };
+  card oracle "d412b175-2365-4b2c-a8f5-3e4e9d06280d" as $card { owner = A; zone = hand; }
+  card oracle "bb52b3c3-09f0-4506-b7c0-250ab0b91866" as $bpony { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b5 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; } }
+  card oracle "bb52b3c3-09f0-4506-b7c0-250ab0b91866" as $apony { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; } }
+}
+
+actions {
+  A activate $apony ability printed 1;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+}

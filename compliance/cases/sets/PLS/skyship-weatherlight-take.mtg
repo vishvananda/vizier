@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.PLS.skyship-weatherlight-take";
+case = "A creature card in the library can be taken by the search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Skyship Weatherlight"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "57889a8e-0039-45c2-a608-ab315d51aa3a" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = A; zone = exile; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $bauble; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$bear];
+}

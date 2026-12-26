@@ -1,0 +1,10 @@
+legal;
+B.life = 17;
+$bear.controller = B;
+$giant.controller = B;
+$crab.damage = 0;
+$crab.controller = B;
+$crab.zone = battlefield;
+$land.zone = B.graveyard;
+turn.active_player = B;
+stack.objects = [];

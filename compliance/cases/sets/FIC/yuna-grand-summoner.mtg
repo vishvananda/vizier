@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIC.yuna-grand-summoner";
+case = "Only the next creature spell after Grand Summon enters with two extra counters, and a Shock cast first does not use it up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Yuna, Grand Summoner"];
+covers = ["605.3a", "603.7a", "614.1c", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "ba72d4a9-6f36-4796-bd71-2342fa9b4a30" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 producing white;
+  A cast $shock targeting B;
+  A cast $first;
+  A cast $second;
+}

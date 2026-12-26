@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AER.peema-aether-seer-alone";
+case = "Alone the Seer counts its own power of three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Peema Aether-Seer"];
+covers = ["208.1", "107.14"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4a00f56e-e558-4239-bc75-fb0af7639042" as $card { owner = A; zone = hand; }
+  card oracle "856245a6-c697-4f03-90be-77d8eb2d274e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

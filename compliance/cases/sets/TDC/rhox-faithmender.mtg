@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDC.rhox-faithmender";
+case = "Lifelink and a spell each give its controller twice the life, and the opponent gains the printed amount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Rhox Faithmender"];
+covers = ["702.15b", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { white: 1 };
+  card oracle "2abe9303-d498-4aad-b6b2-8b5064bd2ffd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $mine { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B cast $theirs choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A attack [$card] at B;
+}

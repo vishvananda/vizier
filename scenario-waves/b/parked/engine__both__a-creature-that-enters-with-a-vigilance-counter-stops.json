@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/a-creature-that-enters-with-a-vigilance-counter-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-creature-that-enters-with-a-vigilance-counter-stops",
+   "kind": "engine",
+   "card": "84be8354-0bfa-4df1-868a-13197bd49191",
+   "name": "Tayam, Luminous Enigma",
+   "case": "set.C20.tayam-luminous-enigma",
+   "task": "B981",
+   "kit": "B30",
+   "catalog_hash": "c0fa1a5cd558902ef75c9dfeb99a10b2c4f486ce7d88542591154857fb97c4ff",
+   "boundary": "both",
+   "rule": "614.1c",
+   "note": "A creature of A that enters while Tayam is on the battlefield must enter with a vigilance counter (614.1c); the engine stops with ENGINE FAULT event_apply.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; engine fault: event_apply",
+   "check_sha": "0224c5f02a8bed45",
+   "mtg_sha": "b371d264f1049c5c",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-creature-that-enters-with-a-vigilance-counter-stops",
+   "kind": "engine",
+   "card": "84be8354-0bfa-4df1-868a-13197bd49191",
+   "name": "Tayam, Luminous Enigma",
+   "case": "set.C20.tayam-luminous-enigma-return",
+   "task": "B981",
+   "kit": "B30",
+   "catalog_hash": "c0fa1a5cd558902ef75c9dfeb99a10b2c4f486ce7d88542591154857fb97c4ff",
+   "boundary": "both",
+   "rule": "614.1c",
+   "note": "Returning a creature card (Wind Drake) with Tayam's ability must put it onto the battlefield with a vigilance counter (614.1c); the engine stops with ENGINE FAULT event_apply.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 3: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 12, generation: 1 }), ObjectGroupChoice { source: Some(EntityId { slot: 12, generation: 1 }), kind: LibrarySelection, minimum: 1, maximum: 1, ordered: false, candidates: [",
+   "check_sha": "2c024fdf7032a1f2",
+   "mtg_sha": "dd1d16171ba994f6",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.C20.tayam-luminous-enigma",
+  "mtg": "compliance = 5;\nid = \"set.C20.tayam-luminous-enigma\";\ncase = \"Other creatures of A enter with a vigilance counter, Tayam itself, an artifact and a creature of B do not\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:C20\", \"Tayam, Luminous Enigma\"];\ncovers = [\"614.1c\", \"122.1b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { white: 1, black: 1, green: 2, colorless: 3 };\n  mana B = { white: 1, colorless: 1 };\n  card oracle \"84be8354-0bfa-4df1-868a-13197bd49191\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $later { owner = A; zone = hand; }\n  card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $rock { owner = A; zone = hand; }\n  card oracle \"185316ff-6fb7-4b5c-8a60-3238674562a6\" as $reinf { owner = B; zone = hand; }\n}\n\nactions {\n  A cast $card;\n  A cast $later;\n  A cast $rock;\n  A pass priority;\n  B cast $reinf;\n}\n",
+  "check": "legal;\n$card.counter[\"vigilance\"] = absent;\n$later.counter[\"vigilance\"] = 1;\n$rock.counter[\"vigilance\"] = absent;\n$reinf.counter[\"vigilance\"] = absent;\n$created_token_1.counter[\"vigilance\"] = absent;\nstack.objects = [];\n"
+ }
+}

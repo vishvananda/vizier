@@ -1,6 +1,6 @@
 {
  "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-InconsistentFact-offer.library_so",
- "cards": 1,
+ "cards": 2,
  "rows": [
   {
    "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-InconsistentFact-offer.library_so",
@@ -17,6 +17,23 @@
    "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 0: InconsistentFact(\"offer.library_source\"); native stage: None; context: None",
    "check_sha": "66e61570fcd4db95",
    "mtg_sha": "d1d3a614cc5dc0af",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-InconsistentFact-offer.library_so",
+   "kind": "engine",
+   "card": "10d482fd-e034-4187-b148-51fe15885360",
+   "name": "Sunbird's Invocation",
+   "case": "set.C21.sunbird-s-invocation-one",
+   "task": "B992",
+   "kit": "B30",
+   "catalog_hash": "95f3351eb6b0f8ca06fcf540cc09d330228b3ed681635306936bd6ef28eed7b9",
+   "boundary": "player",
+   "rule": "608.2g",
+   "note": "Sunbird's Invocation: the player casts a targeted Shock (the top card of the library) from among the revealed cards and it must be cast free with a target. Native passes; the player view stops with ENGINE FAULT InconsistentFact offer.library_source at the target choice. The same happens off a one mana creature spell; a Shock that is second from the top or an untargeted card on top works.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 3: InconsistentFact(\"offer.library_source\"); native stage: Some((Cast(EntityId { slot: 1, generation: 1 }), Targets { groups: [PendingTargetGroup { id: 1, minimum: 1, maximum: 1, ordered: false, allow_repeated: false, legal_targets: [Player(PlayerId(1)), Pl",
+   "check_sha": "e949fa58a693cdcb",
+   "mtg_sha": "02066bcd3e8fb8dd",
    "state": "open"
   }
  ],

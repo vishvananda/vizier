@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLB.wick-the-whorled-mind-one";
+case = "Sacrificing a Snail with power 1 deals one damage and draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Wick, the Whorled Mind"];
+covers = ["602.2b", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, red: 1 };
+  mana B = {};
+  card oracle "5af729e8-8a40-4991-8270-612e377451de" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6420e8a0-3ef4-4f95-bb6a-12409eef4d48" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $mine; };
+}

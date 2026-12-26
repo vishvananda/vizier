@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.EXO.city-of-traitors-their-land";
+case = "A land that the opponent plays does not cost the City";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "City of Traitors"];
+covers = ["603.2", "305.1", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f161111d-9747-47b3-bb10-3c8bded32e21" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f161111d-9747-47b3-bb10-3c8bded32e21" as $new { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; }
+}
+
+actions {
+  B play $bf;
+  B attack [] at A;
+  B pass priority;
+  A activate $card ability printed 2;
+}

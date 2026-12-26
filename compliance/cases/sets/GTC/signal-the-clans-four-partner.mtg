@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.GTC.signal-the-clans-four-partner";
+case = "Three of four creature cards are found and one goes to the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Signal the Clans"];
+seed = 1;
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1 };
+  mana B = {};
+  card oracle "fd68ae3c-52cd-4b20-b015-bd31378d972e" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab; card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$bear, $elf, $crab];
+}

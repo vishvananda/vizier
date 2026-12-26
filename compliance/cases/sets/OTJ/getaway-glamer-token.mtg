@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTJ.getaway-glamer-token";
+case = "A token cannot be the target of the first mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Getaway Glamer"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "98eac0f7-3f4d-46ef-9575-680c52e967cf" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $raise;
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$created_token_1]; };
+}

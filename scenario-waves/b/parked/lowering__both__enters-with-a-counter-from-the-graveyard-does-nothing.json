@@ -1,0 +1,28 @@
+{
+ "key": "lowering/both/enters-with-a-counter-from-the-graveyard-does-nothing",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "lowering/both/enters-with-a-counter-from-the-graveyard-does-nothing",
+   "kind": "lowering",
+   "card": "539be0f3-0863-4d44-87ee-5912dd003475",
+   "name": "Dearly Departed",
+   "case": "set.MIC.dearly-departed-one",
+   "task": "B978",
+   "kit": "B30",
+   "catalog_hash": "ac49c389272d4882511ead023ea219999810d9cad2cca47b1854b642409198a6",
+   "boundary": "both",
+   "rule": "113.6b",
+   "note": "Dearly Departed's second ability works only while the card is in its owner's graveyard: a Human cast by that player must enter with one more +1/+1 counter. It gets none. With the card on the battlefield instead, the Human does get the counter (case dearly-departed-stays differs, and Eager Cadet survives Fault Line X=1). The graveyard zone of the ability is not honoured.",
+   "observed": "native: observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='cadet', key='+1/+1'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='cadet', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='cadet', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=1); \nplayer-view: observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='cadet', key='+1/+1'); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='cadet', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='cadet', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=1); ",
+   "check_sha": "632eecf2e0878ec1",
+   "mtg_sha": "8034241d31d09eb6",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MIC.dearly-departed-one",
+  "mtg": "compliance = 5;\nid = \"set.MIC.dearly-departed-one\";\ncase = \"One Dearly Departed in your graveyard gives a Human you cast one additional counter\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MIC\", \"Dearly Departed\"];\ncovers = [\"614.1c\", \"113.6b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { white: 1 };\n  mana B = {};\n  card oracle \"539be0f3-0863-4d44-87ee-5912dd003475\" as $card { owner = A; zone = graveyard; }\n  card oracle \"39780477-01ba-40c6-8fe6-2178efb10b92\" as $cadet { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $cadet;\n}\n",
+  "check": "legal;\n$cadet.zone = battlefield;\n$cadet.counter[\"+1/+1\"] = 1;\n$cadet.power = 2;\n$cadet.toughness = 2;\n"
+ }
+}

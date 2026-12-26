@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AVR.malignus-three";
+case = "With two opponents Malignus uses the higher life total, rounded up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Malignus"];
+covers = ["604.3", "613.4a", "102.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 40; }
+  player B { life = 9; }
+  player C { life = 15; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "f90174b3-effc-4c81-8cb0-856a0646516d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at C;
+}

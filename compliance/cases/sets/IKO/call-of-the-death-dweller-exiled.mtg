@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.IKO.call-of-the-death-dweller-exiled";
+case = "A creature card in exile is not in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Call of the Death-Dweller"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 2};
+  mana B = {};
+  card oracle "97773064-6534-4761-8c73-3ffd713f4569" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $gone { owner = A; zone = exile; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$gone]; };
+}

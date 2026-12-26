@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SHM.counterbore-creature";
+case = "Counterbore counters a creature spell and leaves the permanent with the same name on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Counterbore"];
+covers = ["701.6a", "201.2a", "701.24a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "1198ec53-9050-417d-812f-692e1378d346" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $sp { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h { owner = B; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $hb { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $field { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $lb; }
+}
+
+actions {
+  B cast $sp hold;
+  B pass priority;
+  A cast $card targeting $sp;
+  A choose for $card choice 0 = [$h, $l];
+}

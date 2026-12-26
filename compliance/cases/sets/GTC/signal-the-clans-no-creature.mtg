@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.GTC.signal-the-clans-no-creature";
+case = "A library without a creature card gives nothing and is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Signal the Clans"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1 };
+  mana B = {};
+  card oracle "fd68ae3c-52cd-4b20-b015-bd31378d972e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem; }
+}
+
+actions {
+  A cast $card;
+}

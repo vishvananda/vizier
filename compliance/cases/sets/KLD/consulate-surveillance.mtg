@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.KLD.consulate-surveillance";
+case = "Entering gives four energy, and two energy prevent the damage of the chosen Shock but not of a second Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Consulate Surveillance"];
+covers = ["603.6a", "107.14", "615.1", "609.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = { red: 2 };
+  card oracle "06d62e22-df9c-488e-8d2d-793eaf4cd75c" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $s1 targeting A hold;
+  B pass priority;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $s1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $s2 targeting A;
+}

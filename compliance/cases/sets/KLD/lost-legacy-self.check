@@ -1,0 +1,12 @@
+legal;
+$mine.zone = exile;
+$a1.zone = exile;
+$a2.zone = A.hand;
+$g1.zone = B.graveyard;
+A.cards_drawn = 1;
+B.cards_drawn = 0;
+A.library.identity_epoch = 1;
+B.library.identity_epoch = 0;
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;
+stack.objects = [];

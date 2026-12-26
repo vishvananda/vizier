@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FIC.yuna-grand-summoner-artifact";
+case = "A destroyed artifact with one charge counter gives one +1/+1 counter to Yuna";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Yuna, Grand Summoner"];
+covers = ["603.10a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ba72d4a9-6f36-4796-bd71-2342fa9b4a30" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; tapped = true; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shatter targeting $ring;
+  A choose for $card choice 0 = $card; A pass priority; B pass priority; A choose for $card choice 0 = true;
+}

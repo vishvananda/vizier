@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BNG.acolyte-s-reward-one";
+case = "With devotion one the shield stops one of three damage and the Reward deals one damage to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BNG", "Acolyte's Reward"];
+covers = ["615.7", "700.5", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 1};
+  mana B = {red: 1};
+  card oracle "944689b2-f9f7-45c3-952c-54287b9824d5" as $card { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$crab]; target_group 2 = [$victim]; };
+  A pass priority;
+  B cast $bolt targeting $crab;
+}

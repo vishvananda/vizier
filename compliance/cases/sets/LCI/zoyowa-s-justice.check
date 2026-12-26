@@ -1,0 +1,10 @@
+legal;
+$card.zone = A.graveyard;
+$giant.zone = battlefield;
+$giant.controller = B;
+$axe.zone = B.library;
+$land.zone = B.library;
+B.library.identity_epoch = 1;
+A.library.identity_epoch = 0;
+A.mana[0].amount = absent;
+stack.objects = [];

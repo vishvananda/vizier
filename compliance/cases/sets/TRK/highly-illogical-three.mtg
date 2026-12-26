@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.highly-illogical-three";
+case = "Unkicked it cannot target a spell with mana value three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Highly Illogical"];
+covers = ["601.2c", "202.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { red: 1, colorless: 2 };
+  card oracle "38c43f30-0e01-4dcd-88fc-f1de318a5e29" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $ogre hold;
+  B pass priority;
+  A cast $card targeting $ogre choosing { mode_group 1 = [mode 1]; };
+}

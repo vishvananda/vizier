@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.STX.prismari-apprentice-copy";
+case = "A copy of a spell of mana value five triggers again for a second counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Prismari Apprentice"];
+covers = ["707.10", "202.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2, colorless: 6};
+  mana B = {};
+  card oracle "0d60ffba-9904-442e-8d4a-a6b1b50a38eb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $e { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $f { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $f hold choosing { variable x = 3; };
+  A pass priority;
+  B pass priority;
+  A activate $e ability printed 2 hold targeting $f;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

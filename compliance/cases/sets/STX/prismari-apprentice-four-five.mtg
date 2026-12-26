@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.STX.prismari-apprentice-four-five";
+case = "A sorcery of mana value four gives no counter and an instant of mana value five gives exactly one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Prismari Apprentice"];
+covers = ["202.3b", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 3, colorless: 6};
+  mana B = {};
+  card oracle "0d60ffba-9904-442e-8d4a-a6b1b50a38eb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "566b4dcc-b7d7-4443-b2d0-954f1fc33a11" as $b { owner = A; zone = hand;  }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $f { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $b targeting B;
+  A cast $f hold choosing { variable x = 3; };
+  A pass priority;
+  B pass priority;
+}

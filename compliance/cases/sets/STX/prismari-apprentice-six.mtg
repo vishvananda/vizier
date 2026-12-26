@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.STX.prismari-apprentice-six";
+case = "A sorcery of mana value six gives one counter and the Apprentice hits for three unblocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Prismari Apprentice"];
+covers = ["202.3", "122.1a", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2, colorless: 4};
+  mana B = {};
+  card oracle "0d60ffba-9904-442e-8d4a-a6b1b50a38eb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $w { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "2145329d-49df-4f4a-b7d7-3cc2f64639d3" as $v { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $v hold targeting $l;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

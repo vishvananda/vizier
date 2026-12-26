@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CNS.brago-s-representative-theirs";
+case = "A Representative of the opponent gives the opponent the second vote and not the caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Brago's Representative"];
+covers = ["701.38d", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "8877b896-8458-4828-9ff6-9e0ecc180cf7" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "189b7c2b-81df-41c3-94ae-6b32dbd48cec" as $elem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $elem;
+  A choose for $elem choice 0 = 1;
+  B choose for $elem choice 0 = 2;
+  B choose for $elem choice 0 = 2;
+}

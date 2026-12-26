@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DSK.attack-in-the-box-before-end-step";
+case = "Before the end step the boosted Box is still on the battlefield as a 6/4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Attack-in-the-Box"];
+covers = ["611.2a", "603.7a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f0fd78bb-cb83-4dfa-a910-0334d225f87c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

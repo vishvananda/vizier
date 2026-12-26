@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.PLC.frenetic-sliver-twice";
+case = "Activated twice for one Sliver, only one coin is flipped, because the second ability finds it no longer on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Frenetic Sliver"];
+seed = 3;
+covers = ["705.2", "608.2c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b1af4207-e546-4bde-950b-3234dfffe278" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2dfafd63-83fb-4783-8e12-30018680a905" as $ms { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "502849a6-8e65-40f3-b348-a41c4f939768" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+}
+
+actions {
+  A activate $ms ability printed 1 hold;
+  A activate $ms ability printed 1 hold;
+  A pass priority; B pass priority;
+  A choose for $ms choice 0 = true;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

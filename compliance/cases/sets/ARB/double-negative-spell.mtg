@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ARB.double-negative-spell";
+case = "Double Negative counters one spell while a permanent stands on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Double Negative"];
+covers = ["601.2c", "115.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, red: 1 };
+  mana B = { red: 1 };
+  card oracle "9fe57d74-0394-4263-a1b1-da9773b485a6" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $card choosing { target_group 1 = [$shock]; };
+}

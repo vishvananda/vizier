@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/the-mode-of-a-triggered-ability-is-not-seen-as-chosen",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/both/the-mode-of-a-triggered-ability-is-not-seen-as-chosen",
+   "kind": "engine",
+   "card": "3c037865-d38c-48da-aee9-308975e12638",
+   "name": "Seven of Nine",
+   "case": "set.TRK.seven-of-nine-ability",
+   "task": "B996",
+   "kit": "B30",
+   "catalog_hash": "6250b701392d3facc4e3b53030edf3cbb41727d2d957223b5dced9a21c8593af",
+   "boundary": "both",
+   "rule": "700.2b",
+   "note": "Ghastly modal enters trigger of Baleful Beholder: its controller chooses mode 2 as the ability goes on the stack, so Seven of Nine must trigger and draw one card (ruling: one or more modes for a spell or ability). Only the Beholder ability is on the stack and no card is drawn. Modal spells do trigger.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='c1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None)); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_CARDS_DRAWN: 'PLAYER_FACT_KIND_CARDS_DRAWN'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='c1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None)); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_CARDS_DRAWN: 'PLAYER_FACT_KIND_CARDS_DRAWN'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=0); ",
+   "check_sha": "7b27fb1369cb204a",
+   "mtg_sha": "1a2d0ecdba7f9b85",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/the-mode-of-a-triggered-ability-is-not-seen-as-chosen",
+   "kind": "engine",
+   "card": "7145e1b7-b991-4651-b21d-0620cb017090",
+   "name": "Obsidian Order Operative",
+   "case": "set.TRK.obsidian-order-operative-ability",
+   "task": "B996",
+   "kit": "B30",
+   "catalog_hash": "d2a2dfee3476fe1aadb245a728b710286b8360939380fdda3825ab94c97c3f3b",
+   "boundary": "both",
+   "rule": "700.2b",
+   "note": "Modal enters trigger of Baleful Beholder: mode 2 is chosen as the ability goes on the stack, so Obsidian Order Operative must trigger (opponent loses 1, A gains 1). Only the Beholder ability is on the stack and no life changes. Modal spells do trigger.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=21); observed TypedValue(kind='integer', value=20); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=19); observed TypedValue(kind='integer', value=20); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=21); observed TypedValue(kind='integer', value=20); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=19); observed TypedValue(kind='integer', value=20); ",
+   "check_sha": "17f64f2342a87904",
+   "mtg_sha": "9cbfe07007151507",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.TRK.obsidian-order-operative-ability",
+  "mtg": "compliance = 5;\nid = \"set.TRK.obsidian-order-operative-ability\";\ncase = \"A modal triggered ability of the controller is a dilemma too\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:TRK\", \"Obsidian Order Operative\"];\ncovers = [\"603.2\", \"603.3c\", \"700.2b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { black: 2, colorless: 4 };\n  mana B = {};\n  card oracle \"7145e1b7-b991-4651-b21d-0620cb017090\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"e7645ac4-6e05-426a-a62d-a33b30c33102\" as $beh { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $beh;\n  A choose for $beh choice 0 = 2;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n}\n",
+  "check": "legal;\n$beh.zone = battlefield;\nA.life = 21;\nB.life = 19;\nstack.objects = [];\n"
+ }
+}

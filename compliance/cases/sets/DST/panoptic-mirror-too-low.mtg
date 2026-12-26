@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DST.panoptic-mirror-too-low";
+case = "A card of mana value one cannot be exiled with X three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Panoptic Mirror"];
+covers = ["608.2d", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "505cb78d-b292-4d16-b3f2-110164b4cc93" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 3; };
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $shock;
+}

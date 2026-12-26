@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J25.goblin-goliath";
+case = "With two opponents Goliath enters and creates two red Goblin creature tokens of one power and one toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Goblin Goliath"];
+covers = ["603.6a", "111.1", "800.4a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "131069a6-8f30-4caf-8934-3588837b5f7f" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

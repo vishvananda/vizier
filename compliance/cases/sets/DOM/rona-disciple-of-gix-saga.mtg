@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DOM.rona-disciple-of-gix-saga";
+case = "Rona exiles a Saga card and its controller casts it from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Rona, Disciple of Gix"];
+covers = ["603.6a", "700.6", "601.3b", "406.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 2, white: 2 };
+  mana B = {};
+  card oracle "409305b3-5373-4376-8096-c04a73184cef" as $card { owner = A; zone = hand; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $old { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $old;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A cast $old;
+}

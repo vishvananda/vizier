@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SHM.fate-transfer";
+case = "All counters of every kind move from the first target to the second, across players, paid with blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Fate Transfer"];
+covers = ["122.1", "122.5", "107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 2, colorless: 2};
+  mana B = {};
+  card oracle "7a07451f-70b3-4bfd-af54-6b4182369652" as $card { owner = A; zone = hand; }
+  card oracle "7a07451f-70b3-4bfd-af54-6b4182369652" as $second { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $from { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2, "charge": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $to { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $third { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$from]; target_group 2 = [$to]; };
+  A cast $second choosing { target_group 1 = [$third]; target_group 2 = [$to]; };
+}

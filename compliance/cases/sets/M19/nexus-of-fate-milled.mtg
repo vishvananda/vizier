@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.M19.nexus-of-fate-milled";
+case = "A Nexus of Fate milled from the library is shuffled back into it while the other milled cards stay in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Nexus of Fate"];
+covers = ["614.6", "701.17a", "701.24a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 1, black: 1 };
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d10;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d9;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d8;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d7;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d5;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3;
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d2;
+    card oracle "6c1d22d4-f28e-4041-a9b6-1575e8929b61" as $card;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1;
+  }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $glimpse { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $glimpse targeting A;
+}

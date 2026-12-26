@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TRK.zefram-cochrane-warp-pioneer-once";
+case = "One artifact spell from the top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Zefram Cochrane, Warp Pioneer"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fea67446-f413-4a8c-b79a-49172e798fff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $second; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $first; }
+}
+
+actions {
+  A cast $first;
+}
