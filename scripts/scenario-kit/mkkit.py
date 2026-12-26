@@ -172,7 +172,7 @@ def main():
     # simplest cards with it, verified ones first. The card data name the keywords, so a new keyword needs no list here.
     rows = {o: [r for r in (verified.get(o), sources.get(o)) if r] for o in {*verified, *(o for o in listed if o in sources)}}
     text_of = lambda o: "\n".join(f.get("oracle_text") or "" for r in rows.get(o, [sources[o]])[:1] for f in r.get("card_faces") or [r])
-    whole = {o for o in rows if " named " not in text_of(o)}       # "conjure a card named X" compiles only with X in the kit
+    whole = {o for o in rows if not re.search(r" named |the Power Nine", text_of(o))}    # "conjure a card named X" compiles only with X in the kit
     abilities = lambda o: {k.lower() for r in rows.get(o) or [sources[o]] for k in r.get("keywords") or ()} | {"battle" for r in rows.get(o, ())[:1] if r["type_line"].startswith("Battle")}
     held = {k for o in helpers for k in abilities(o)}
     printed = " / ".join(re.sub(r"\([^()]*\)", "", prints[o]).lower() for o in wanted if o in prints)
