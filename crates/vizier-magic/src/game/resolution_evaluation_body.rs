@@ -4,6 +4,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_core::ObjectId;
+use vizier_rules::Operation;
 
 use super::{context, modal};
 use crate::game::command::InitialPlan;
@@ -106,6 +107,7 @@ pub(super) fn enter(
         .and_then(|work| work.checked_sub(waiting))
         .ok_or(EngineFault::ProgramEvaluation)?;
     std::mem::swap(evaluation, &mut started);
+    forget_finished(engine, &mut started);
     evaluation.caller = Some(Box::new(CallerFrame {
         object,
         since,
@@ -121,6 +123,27 @@ pub(super) fn enter(
             object: body,
         }),
     ))
+}
+
+/// A waiting resolution with no instruction left reads none of its values. It
+/// keeps none, so that it names no object that its players may no longer see,
+/// such as a creature that left the battlefield.
+fn forget_finished(engine: &MagicEngine, waiting: &mut ProgramEvaluation) {
+    let cursor = &waiting.continuation.cursor;
+    let finished = cursor.frames.is_empty()
+        && engine
+            .pack
+            .verified_program(waiting.program)
+            .is_some_and(|(program, _)| {
+                program
+                    .operations
+                    .iter()
+                    .skip(cursor.root_next as usize)
+                    .all(|operation| matches!(operation, Operation::Return))
+            });
+    if finished {
+        waiting.continuation.registers.values.fill(None);
+    }
 }
 
 /// Go back to the resolution that waits for the body that just resolved.
