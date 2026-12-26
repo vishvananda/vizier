@@ -8,9 +8,9 @@
 //! the current abilities, once for each instance where the reader counts.
 use vizier_content_magic::{
     MaximumHandSize, StaticDamageCondition, StaticDamageOutcome, StaticDamageRecipient,
-    StaticDamageSource, StaticOperation, StaticPlayerReference, StaticRestriction,
-    applies_from_a_grant, decode_static_cost_modifier, decode_static_operations,
-    decode_static_restriction,
+    StaticDamageSource, StaticLibraryTopPermission, StaticOperation, StaticPlayerReference,
+    StaticRestriction, applies_from_a_grant, decode_static_cost_modifier,
+    decode_static_library_top_permission, decode_static_operations, decode_static_restriction,
 };
 
 use super::static_ability::NodeStatic;
@@ -57,6 +57,12 @@ pub(super) fn is_read(node: &NodeStatic) -> bool {
         .iter()
         .all(|effect| matches!(effect, EffectSpec::StaticEffectDiscardMayTopdeck(_)))
         && (decode_static_cost_modifier(&node.program).is_ok()
+            // The reader of looks asks the current abilities, and a second
+            // look shows nothing more (rule 401.5).
+            || matches!(
+                decode_static_library_top_permission(&node.program),
+                Ok(StaticLibraryTopPermission::Look)
+            )
             || decode_static_restriction(&node.program).is_ok_and(|rule| read_where_held(&rule)))
 }
 
