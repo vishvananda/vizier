@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.moves53.face_counts_both_doubled_copies";
+case = "One target copied twice is two tokens, so no Scarecrow is created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves", "schemes"];
+covers = ["608.2c", "111.1", "614.1a", "707.2"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $hill { owner = B; zone = battlefield; controller = B; controlled_since = before_current_turn; }
+  card oracle "7246d45b-2185-4cdd-981b-5419b7d52bce" as $procession { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  zone A.scheme_deck bottom_to_top {
+    card oracle "d13e0d5a-d56e-4e55-8729-8715742e67f3" as $scheme { owner = A; }
+  }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2;
+  }
+}
+
+actions {
+  A pass priority; B pass priority; C pass priority;
+  A choose for $scheme choice 0 = [$bear];
+  A pass priority; B pass priority; C pass priority;
+}

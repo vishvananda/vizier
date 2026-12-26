@@ -189,3 +189,18 @@ fn this_way_reads_the_cards_that_accepting_players_discarded() {
          create a 1/2 white Moogle creature token with lifelink.",
     );
 }
+
+#[test]
+fn this_way_counts_what_an_instruction_took_or_created() {
+    verified(
+        "At the beginning of your end step, goad each creature your opponents control that's \
+         enchanted by an Aura you control. Put a +1/+1 counter on this creature for each creature \
+         goaded this way.",
+    );
+    verified(
+        "When you set this scheme in motion, choose up to two target creatures your opponents \
+         control. For each one, create a token that's a copy of it. If you created fewer than two \
+         tokens this way, create a number of 4/4 colorless Scarecrow artifact creature tokens \
+         with vigilance equal to the difference.",
+    );
+}

@@ -1452,6 +1452,25 @@ fn mana_symbols(
     Ok(out)
 }
 
+/// "Goaded this way", "created this way": how many objects an instruction
+/// took as it was applied, or put onto the battlefield (rule 608.2c). Only
+/// a count reads these sets here; a choice or a moved set has its own owner.
+fn taken_this_way(scope: &mut Scope, objects: &ir::ObjectSet) -> Option<Register> {
+    let ir::ObjectSet::Recorded(result) = objects else {
+        return None;
+    };
+    if scope.named_sets.contains_key(&result.0) || scope.selections.contains_key(&result.0) {
+        return None;
+    }
+    if let Some(&(set, _)) = scope.affected_sets.get(&result.0) {
+        return Some(set);
+    }
+    if !super::performed::entered(scope, result.0, false) {
+        return None;
+    }
+    super::performed::entries(scope, result.0)
+}
+
 /// The number of objects in a set, counted as the instruction that reads it
 /// is performed (rule 608.2h).
 fn count(lowering: &mut Lowering, scope: &mut Scope, objects: &ir::ObjectSet) -> Lowered<Register> {
@@ -1460,6 +1479,9 @@ fn count(lowering: &mut Lowering, scope: &mut Scope, objects: &ir::ObjectSet) ->
     }
     if let Some(counted) = super::receipt::count(lowering, scope, objects) {
         return counted;
+    }
+    if let Some(set) = taken_this_way(scope, objects) {
+        return Ok(query_int(scope, QueryKind::ObjectSetSize, set));
     }
     if let Some(chosen) = super::payment_input::set_with_source(scope, objects) {
         let chosen = query_int(scope, QueryKind::ObjectSetSize, chosen);
