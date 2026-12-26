@@ -177,6 +177,28 @@ fn leaves(
     }
 }
 
+/// How many objects these moves create beyond one for each moved object. A
+/// merged or melded permanent leaves as each of its cards (rules 712.21 and
+/// 730.3). A caller that names an object before the moves commit skips that
+/// many free identities.
+pub(crate) fn extra_departures(
+    state: &MagicState,
+    catalog: &vizier_content_magic::DefinitionCatalog,
+    batches: &[Vec<super::ZoneChangeRequest>],
+) -> Result<usize, super::ZoneChangeError> {
+    let mut extra = 0;
+    for change in batches.iter().flatten() {
+        let card = state
+            .objects()
+            .get(change.object)
+            .and_then(|object| object.representation.card_like());
+        if let Some(card) = card {
+            extra += leaves(state, catalog, card)?.len().saturating_sub(1);
+        }
+    }
+    Ok(extra)
+}
+
 pub(super) fn split_departures(
     state: &MagicState,
     catalog: &vizier_content_magic::DefinitionCatalog,

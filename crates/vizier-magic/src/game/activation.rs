@@ -623,13 +623,6 @@ impl MagicEngine {
                 ActivationSourceCostError::Fault(error) => faulted(error),
             };
         }
-        let (object, program) = match super::activation_stack::prepare(self, &ability, choices) {
-            Ok(value) => value,
-            Err(error) => {
-                self.in_flight = suspended;
-                return faulted(error);
-            }
-        };
         self.append_activation_tracking_unless_face_up(
             meta.player,
             activation,
@@ -670,6 +663,18 @@ impl MagicEngine {
                 suspended,
             });
         }
+        let (object, program) = match super::activation_stack::prepare(
+            self,
+            &ability,
+            choices,
+            &source_plan.zone_change_batches,
+        ) {
+            Ok(value) => value,
+            Err(error) => {
+                self.in_flight = suspended;
+                return faulted(error);
+            }
+        };
         let activation_cost =
             Self::activation_cost_with_static_modifiers(activation_cost, static_cost_modifiers);
         let Some(mut captured) =
