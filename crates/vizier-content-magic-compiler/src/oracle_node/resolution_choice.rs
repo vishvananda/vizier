@@ -16,8 +16,8 @@
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    ActionKind, BRANCH_OPTIONS, Capability, DecisionKind, IntegerComparison,
-    MAXIMUM_POSSIBLE_BRANCHES, Operation, Register, SelectorKind, ValueType,
+    ActionKind, BRANCH_OPTIONS, Capability, DecisionKind, IntegerComparison, MAXIMUM_BOUNDED_ITEMS,
+    MAXIMUM_POSSIBLE_BRANCHES, Operation, QueryKind, RegionKind, Register, SelectorKind, ValueType,
 };
 
 use super::bindings::{Extent, Resolution, Scope};
@@ -158,6 +158,10 @@ fn tests(
             tests.push(None);
             continue;
         }
+        if let Some(reveal) = first_reveal(option) {
+            tests.push(Some(shows_a_card(scope, decider.1, reveal)));
+            continue;
+        }
         let test = lowering.at(PathStep::Index(number), |lowering| {
             flow::possible(lowering, scope, decider, option).transpose()
         })?;
@@ -167,6 +171,84 @@ fn tests(
         tests.push(test);
     }
     Ok(Some(tests))
+}
+
+/// The zone that the first instruction of an option reveals one card from,
+/// when the other instructions only test what it showed. Such an option is
+/// possible while the chooser has a card there (rule 608.2d).
+fn first_reveal(option: &ir::Program) -> Option<RegionKind> {
+    let (first, rest) = option.instructions.split_first()?;
+    if rest.is_empty()
+        || !rest
+            .iter()
+            .all(|instruction| matches!(instruction, ir::Instruction::If { .. }))
+    {
+        return None;
+    }
+    let ir::Instruction::Effect { operation, .. } = first else {
+        return None;
+    };
+    if matches!(
+        operation,
+        ir::Operation::RevealFromHand {
+            actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            cards: ir::ObjectFilter::Any,
+            count: Some(ir::Expr::Constant(1)),
+            at_random: false,
+        }
+    ) {
+        return Some(RegionKind::Hand);
+    }
+    let ir::Operation::Reveal {
+        objects:
+            ir::ObjectSet::Take {
+                objects,
+                count: ir::Expr::Constant(1),
+                from: ir::SequenceEnd::Top,
+            },
+    } = operation
+    else {
+        return None;
+    };
+    matches!(
+        objects.as_ref(),
+        ir::ObjectSet::Zone {
+            scope: ir::ZoneScope::Players {
+                zone: ir::EventZone::Library,
+                players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+            },
+            filter: ir::ObjectFilter::Any,
+            ..
+        }
+    )
+    .then_some(RegionKind::Library)
+}
+
+fn shows_a_card(scope: &mut Scope, player: Register, zone: RegionKind) -> Register {
+    let region = super::movement::resolve_region(scope, zone, Some(player));
+    let cards = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::Select {
+        out: cards,
+        selector: SelectorKind::ObjectsInRegion,
+        inputs: vec![region],
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    let size = scope.emitter.register(ValueType::Int);
+    scope.emitter.push(Operation::Query {
+        out: size,
+        kind: QueryKind::ObjectSetSize,
+        inputs: vec![cards],
+    });
+    let one = scope.emitter.constant(1);
+    let possible = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out: possible,
+        comparison: IntegerComparison::GreaterThanOrEqual,
+        left: size,
+        right: one,
+    });
+    possible
 }
 
 /// "Reveal cards until you reveal a land card. Put that card into your hand

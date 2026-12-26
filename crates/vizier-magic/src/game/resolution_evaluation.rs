@@ -3,8 +3,8 @@
 use vizier_core::{ObjectId, PlayerId};
 
 use super::command::{
-    BoundaryPlan, BoundaryPreparation, InitialPlan, ResolutionAnswers, ResolutionDecision, faulted,
-    initial_mutations,
+    BoundaryPlan, BoundaryPreparation, InitialMutation, InitialPlan, ResolutionAnswers,
+    ResolutionDecision, faulted, initial_mutations,
 };
 use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
@@ -1419,8 +1419,6 @@ pub(in crate::game) fn resolution_prefix(view: &MagicEngine, object: ObjectId) -
         ..BoundaryPlan::default()
     }
 }
-
-use super::command::InitialMutation;
 
 struct Prepared {
     initial: InitialPlan,

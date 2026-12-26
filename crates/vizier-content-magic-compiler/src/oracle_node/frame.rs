@@ -1536,46 +1536,9 @@ fn lower_spell(
             },
         ] = program.instructions.as_slice()
         && options.len() >= 2
+        && let Some(body) = resolution_modes(lowering, frame, announcement, instruction, options)?
     {
-        let modes = lowering.each("options", options, |lowering, option| {
-            let body = lower_frame(lowering, frame, true, false, announcement, option)?;
-            // No additional choice, payment or input can be moved out of a
-            // branch. Each branch keeps its own continuous effects, which the
-            // engine selects by the branch's program. The names of its
-            // keywords join those of the other branches.
-            let plain = NodeBody {
-                targets: body.targets.clone(),
-                continuous: body.continuous.clone(),
-                keywords: body.keywords.clone(),
-                keyword_actions: body.keyword_actions.clone(),
-                ..NodeBody::from_program(body.program.clone())
-            };
-            if body != plain
-                || body.program.required_capabilities.contains(
-                    &vizier_rules::Capability::CoreAction(ActionKind::AddResource),
-                )
-                || body.program.required_capabilities.contains(
-                    &vizier_rules::Capability::CoreAction(ActionKind::AddValidatedResource),
-                )
-            {
-                return Err(lowering.refuse(
-                    "Instruction",
-                    instruction,
-                    NodeCapability::Engine(
-                        "choice, payment or added mana inside a resolution choice",
-                    ),
-                ));
-            }
-            Ok(body)
-        })?;
-        if modes.iter().any(|mode| mode.targets != modes[0].targets) {
-            return Err(lowering.refuse(
-                "Instruction",
-                instruction,
-                NodeCapability::Binding("shared resolution targets"),
-            ));
-        }
-        return Ok(super::chosen::on_resolution(modes));
+        return Ok(body);
     }
     if let Some(joined) = two_kinds::lower_union(lowering, frame, announcement, program) {
         return joined;
@@ -2515,6 +2478,83 @@ fn complete_body(
         return Some(body);
     }
     targeted::complete(frame, scope, announcement, program, targets)
+}
+
+/// The alternatives of a resolution choice as modes that the player chooses
+/// while the ability resolves. A mode runs as one complete program that
+/// cannot wait for an answer, so `None` sends a choice whose branch asks for
+/// one to the sequential owner.
+fn resolution_modes(
+    lowering: &mut Lowering,
+    frame: Frame,
+    announcement: &ir::Announcement,
+    instruction: &ir::Instruction,
+    options: &[ir::Program],
+) -> Lowered<Option<NodeBody>> {
+    let modes =
+        lowering.each("options", options, |lowering, option| {
+            let body = lower_frame(lowering, frame, true, false, announcement, option)?;
+            // No additional choice, payment or input can be moved out of a
+            // branch. Each branch keeps its own continuous effects, which the
+            // engine selects by the branch's program. The names of its
+            // keywords join those of the other branches.
+            let plain = NodeBody {
+                targets: body.targets.clone(),
+                continuous: body.continuous.clone(),
+                keywords: body.keywords.clone(),
+                keyword_actions: body.keyword_actions.clone(),
+                ..NodeBody::from_program(body.program.clone())
+            };
+            if body != plain
+                || body.program.required_capabilities.contains(
+                    &vizier_rules::Capability::CoreAction(ActionKind::AddResource),
+                )
+                || body.program.required_capabilities.contains(
+                    &vizier_rules::Capability::CoreAction(ActionKind::AddValidatedResource),
+                )
+            {
+                return Err(lowering.refuse(
+                    "Instruction",
+                    instruction,
+                    NodeCapability::Engine(
+                        "choice, payment or added mana inside a resolution choice",
+                    ),
+                ));
+            }
+            Ok(body)
+        })?;
+    if modes.iter().any(|mode| mode.targets != modes[0].targets) {
+        return Err(lowering.refuse(
+            "Instruction",
+            instruction,
+            NodeCapability::Binding("shared resolution targets"),
+        ));
+    }
+    if modes
+        .iter()
+        .any(|mode| asks_for_objects(&mode.program.operations))
+    {
+        return Ok(None);
+    }
+    Ok(Some(super::chosen::on_resolution(modes)))
+}
+
+/// Whether an operation waits for a player to select objects or pay.
+fn asks_for_objects(operations: &[vizier_rules::Operation]) -> bool {
+    operations.iter().any(|operation| {
+        matches!(
+            operation,
+            vizier_rules::Operation::ApplyAction {
+                kind: ActionKind::ObjectSelection
+                    | ActionKind::PlayersObjectSelection
+                    | ActionKind::BindLibrarySelection,
+                ..
+            } | vizier_rules::Operation::Choose { .. }
+                | vizier_rules::Operation::PayCost { .. }
+        ) || vizier_rules::register_flow::blocks(operation)
+            .into_iter()
+            .any(asks_for_objects)
+    })
 }
 
 fn lower_frame(
