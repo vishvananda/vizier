@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.rules53.gond-gate-color-not-type";
+case = "The colored ability of Gond Gate cannot produce colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Gond Gate"];
+covers = ["106.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4306938b-c0db-4e63-a4fb-61628e5ff41f" as $gond { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $gond ability printed 3 producing colorless;
+}
