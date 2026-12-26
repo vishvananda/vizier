@@ -437,3 +437,16 @@ fn a_granted_top_card_look_is_read() {
     )
     .unwrap();
 }
+
+/// A granted trigger of two events, one of them a draw ordinal, is read.
+#[test]
+fn a_granted_trigger_on_the_third_draw_is_read() {
+    compiles(
+        "Artifact — Equipment",
+        "Equipped creature is a Wizard in addition to its other types and has \"Whenever \
+         you cast a noncreature spell and whenever you draw your third card each turn, put \
+         a +1/+1 counter on this creature.\"\n\
+         Equip {2}",
+    )
+    .unwrap();
+}
