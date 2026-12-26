@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events53.a-traitor-that-dies-with-a-creature-stays-dead";
+case = "Nether Traitor that dies at the same time as another creature does not return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Nether Traitor"];
+covers = ["113.6m", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 4, black: 1 };
+  mana B = {};
+  card oracle "6f16c3ac-a9b8-47e6-b18b-ae37c74d44a0" as $traitor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "34515b16-c9a4-4f98-8c77-416a7a523407" as $wrath { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $wrath;
+}
