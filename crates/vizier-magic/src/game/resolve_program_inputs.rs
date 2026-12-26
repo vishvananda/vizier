@@ -142,6 +142,14 @@ pub(super) fn group_input(
     }
 }
 
+/// Whether a parameter of an ability takes its input from its own group. A
+/// group with no other target gives nothing to a target parameter. That
+/// parameter then takes the value that an ability without a target has, and
+/// the validation of the group leaves it out (rule 608.2b).
+pub(super) fn has_input(value_type: ValueType, target: Option<&TargetRef>) -> bool {
+    target.is_some() || value_type == ValueType::Player
+}
+
 /// A group of targets binds no parameter, so a parameter of a later slot
 /// reads the group that validates it (rule 601.2c). An ability whose groups
 /// each have one target reads them in order.

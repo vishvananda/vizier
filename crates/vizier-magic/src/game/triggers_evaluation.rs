@@ -8,7 +8,7 @@ use crate::game::EngineFault;
 use crate::game::evaluator::sequence::{Chunk, Mode, Stop};
 use crate::game::evaluator::{ProgramEffect, RuntimeValue, evaluate_verified};
 use crate::game::query::{AbilityTargetQueries, RulesQuery};
-use crate::game::resolve::{GroupReads, group_input};
+use crate::game::resolve::{GroupReads, group_input, has_input};
 use crate::game::trigger_event_values;
 use crate::state::{
     ObjectReference, ObjectRole, StackAbilityKind, StackAbilityState, StackChoices, TargetRef,
@@ -597,7 +597,10 @@ fn triggered_parameters(
             {
                 trigger_event_values::value(engine, program, ability, *parameter)
             }
-            ValueType::Player | ValueType::Target if let Some(target) = own.next(*parameter) => {
+            ValueType::Player | ValueType::Target
+                if let Some(target) = own.next(*parameter)
+                    && has_input(parameter.value_type, target.as_ref()) =>
+            {
                 // The flat order still moves past this target.
                 targets.next();
                 group_input(parameter.value_type, target, ability.controller)
@@ -795,7 +798,9 @@ fn activated_parameters(
         .iter()
         .map(|parameter| match parameter.value_type {
             ValueType::Player | ValueType::Target
-                if !linked_pair && let Some(target) = own.next(*parameter) =>
+                if !linked_pair
+                    && let Some(target) = own.next(*parameter)
+                    && has_input(parameter.value_type, target.as_ref()) =>
             {
                 targets.next();
                 group_input(parameter.value_type, target, ability.controller)
