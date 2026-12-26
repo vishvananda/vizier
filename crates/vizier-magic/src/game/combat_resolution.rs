@@ -1042,19 +1042,6 @@ impl MagicEngine {
         let Some(restrictions) = self.static_restrictions(attacker) else {
             return true;
         };
-        let controller = self.controller(attacker);
-        if self.is_current_creature(attacker)
-            && controller.is_some_and(|controller| {
-                self.live_static_restrictions().is_ok_and(|restrictions| {
-                    restrictions.iter().any(|restriction| {
-                        restriction.restriction == StaticRestriction::CantAttack
-                            && self.controller(restriction.source) == Some(controller)
-                    })
-                })
-            })
-        {
-            return false;
-        }
         restrictions
             .into_iter()
             .all(|restriction| match restriction {
