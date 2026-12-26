@@ -982,6 +982,12 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
                 ))
             }
         }
+        ir::EventSpec::SpellTargeting {
+            players,
+            spells,
+            targets: Some(targets),
+            count: None,
+        } => spell_that_targets(lowering, players, spells, targets),
         ir::EventSpec::Primitive { .. }
         | ir::EventSpec::FirstEachGame(..)
         | ir::EventSpec::ZoneChangeFromElsewhere { .. }
@@ -1008,6 +1014,31 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
             Err(lowering.refuse(TYPE, event, NodeCapability::Engine(unobserved_event(event))))
         }
     }
+}
+
+/// "A spell that targets one or more creatures" is one cast of a spell with
+/// such a target, the same quality that "a spell that targets a creature"
+/// names (rules 601.2c and 603.2c).
+fn spell_that_targets(
+    lowering: &mut Lowering,
+    players: &ir::PlayerSet,
+    spells: &ir::ObjectFilter,
+    targets: &ir::ObjectSet,
+) -> Lowered<NodeTrigger> {
+    let targeting =
+        ir::ObjectFilter::TargetsAny(Box::new(ir::Recipients::Objects(targets.clone())));
+    let spells = match spells {
+        ir::ObjectFilter::Any => targeting,
+        other => ir::ObjectFilter::AllOf([other.clone(), targeting].into_iter().collect()),
+    };
+    event_part(
+        lowering,
+        &ir::EventSpec::Spell {
+            event: ir::SpellEvent::Cast,
+            players: players.clone(),
+            spells,
+        },
+    )
 }
 
 /// "When you lose control of this artifact": another player gains control of
