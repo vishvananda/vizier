@@ -2045,6 +2045,9 @@ pub(super) fn destroy(
                 scope.emitter.parameter(ValueType::Target),
             ));
         }
+        if let Some(named) = objects::rider_target(lowering, scope, objects) {
+            return Ok(objects::Objects::One(named));
+        }
         objects::lower_objects(lowering, scope, objects)
     })?;
     destroy_selected::emit(scope, &objects, regeneration, result);
