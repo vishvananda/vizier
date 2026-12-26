@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.entries53.bloodletter_doubles_a_life_payment";
+case = "Life paid as a cost is lost twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "spell"];
+covers = ["119.4", "614.1a"];
+
+state {
+  card oracle "469956a2-7cd4-4695-b8f4-c841526f160d" as $bl { owner = A; controller = A; zone = battlefield; }
+  card oracle "dab520d0-20b4-4273-ba6b-eb07f85ea433" as $flats { owner = B; controller = B; zone = battlefield; }
+  zone B.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land;
+  }
+}
+
+actions {
+  A pass priority;
+  B activate $flats ability printed 1;
+  B choose for $flats choice 0 = [$land];
+}

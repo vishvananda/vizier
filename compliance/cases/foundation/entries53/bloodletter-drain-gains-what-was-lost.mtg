@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.entries53.bloodletter_drain_gains_what_was_lost";
+case = "A drain gains the doubled amount that the opponent lost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "spell"];
+covers = ["614.1a", "119.3", "119.5"];
+
+state {
+  mana A = { black: 5 };
+  card oracle "469956a2-7cd4-4695-b8f4-c841526f160d" as $bl { owner = A; controller = A; zone = battlefield; }
+  card oracle "8164b1e8-3350-465e-8a17-75f57d326344" as $drain { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $drain choosing { variable x = 3; };
+}
