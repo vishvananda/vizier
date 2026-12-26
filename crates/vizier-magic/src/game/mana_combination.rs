@@ -38,6 +38,75 @@ impl MagicEngine {
         picks
     }
 
+    /// Whether `pick` is mana that this ability can add. The ability offers
+    /// its divisions only up to a bound, but a player names one division with
+    /// the activation, and that one is checked by itself (rule 106.4).
+    pub(super) fn mana_pick_offered(
+        &self,
+        object: ObjectId,
+        ordinal: u32,
+        offered: &[ManaPick],
+        pick: ManaPick,
+    ) -> bool {
+        offered.contains(&pick)
+            || self
+                .unlisted_division(object, ordinal, pick)
+                .is_some_and(|kind| offered.contains(&ManaPick::Kind(kind)))
+    }
+
+    /// Whether `selected` is one of the `listed` activations, or a division
+    /// of the mana of one that is not listed.
+    pub(super) fn mana_activation_listed(
+        &self,
+        listed: &[ManaAbilityActivation],
+        selected: ManaAbilityActivation,
+    ) -> bool {
+        listed.contains(&selected)
+            || selected.mana_kind.is_some_and(|pick| {
+                self.unlisted_division(selected.source, selected.ability_ordinal, pick)
+                    .is_some_and(|kind| {
+                        listed.contains(&ManaAbilityActivation {
+                            mana_kind: Some(ManaPick::Kind(kind)),
+                            ..selected
+                        })
+                    })
+            })
+    }
+
+    /// For a division among colors that the ability can make of its mana, one
+    /// of its colors. The work does not grow with the number of divisions.
+    pub(super) fn unlisted_division(
+        &self,
+        object: ObjectId,
+        ordinal: u32,
+        pick: ManaPick,
+    ) -> Option<ManaKind> {
+        let ManaPick::Combination(combination) = pick else {
+            return None;
+        };
+        let ability = self.effective_mana_ability_definition(object, ordinal)?;
+        let kinds = self.mana_kind_choices(object, ability, false);
+        let first = combination.parts().next()?.0;
+        if !self.divides_mana(ability)
+            || combination.parts().any(|(kind, _)| !kinds.contains(&kind))
+        {
+            return None;
+        }
+        let fits = if ability.activation_time_source_counter_payment().is_some() {
+            let held = self.mana_counters_available(ManaAbilityActivation {
+                source: object,
+                ability_ordinal: ordinal,
+                mana_kind: None,
+                sacrifice: None,
+                counters_removed: None,
+            })?;
+            combination.total() <= held
+        } else {
+            self.combination_amount(object, ordinal, first) == Some(combination.total())
+        };
+        fits.then_some(first)
+    }
+
     /// The divisions of each number of counters that the source holds, the
     /// smallest first, within the bound of the offered divisions.
     fn counted_divisions(
