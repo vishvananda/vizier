@@ -539,12 +539,30 @@ fn sources(damage: &ir::DamageEvent, choice: Option<ChosenDamageSource>) -> Opti
         // "By creatures" names permanents and "by non-Human sources" names
         // any object. Each is read from the object that stands for the source.
         match damage.source_kind {
-            ir::ObjectKind::Permanent | ir::ObjectKind::Spell => true,
+            ir::ObjectKind::Permanent => true,
+            // The description alone is read from a source, so it has to name
+            // only what a spell is: a red permanent is no red spell.
+            ir::ObjectKind::Spell => names_instants_or_sorceries(&damage.sources),
             ir::ObjectKind::Any => !matches!(damage.sources, ir::ObjectFilter::SameObject(_)),
             ir::ObjectKind::Card | ir::ObjectKind::Ability => false,
         }
         .then_some(Sources::Described(&damage.sources))
     }
+}
+
+/// Whether only an instant or a sorcery matches the description.
+fn names_instants_or_sorceries(filter: &ir::ObjectFilter) -> bool {
+    use oracle_ir_grammar::model::mtg_types::CardType;
+    if let ir::ObjectFilter::AnyOf(filters) = filter {
+        return !filters.is_empty() && filters.iter().all(names_instants_or_sorceries);
+    }
+    if let ir::ObjectFilter::AllOf(filters) = filter {
+        return filters.iter().any(names_instants_or_sorceries);
+    }
+    matches!(
+        filter,
+        ir::ObjectFilter::CardType(CardType::Instant | CardType::Sorcery)
+    )
 }
 
 pub(super) fn protected_players(players: &ir::PlayerSet) -> Option<ProtectedPlayers> {

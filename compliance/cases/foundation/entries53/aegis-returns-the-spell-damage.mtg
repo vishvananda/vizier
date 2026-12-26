@@ -5,7 +5,7 @@ rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
 tags = ["boundary:recipient-root-order", "spell", "persistence:entries53-aegis-returns-the-spell-damage"];
-covers = ["614.9", "615.8", "608.2h"];
+covers = ["614.9"];
 
 state {
   mana A = { white: 2 };

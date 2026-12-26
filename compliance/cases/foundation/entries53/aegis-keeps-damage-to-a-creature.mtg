@@ -1,11 +1,11 @@
 compliance = 5;
 id = "foundation.entries53.aegis_keeps_damage_to_a_creature";
-case = "Damage to a creature of the controller is not damage to the controller";
+case = "Damage to a creature leaves the effect, which turns back the next damage to the controller";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
 tags = ["boundary:recipient-root-order", "spell"];
-covers = ["614.9", "615.8", "608.2h"];
+covers = ["609.7b", "614.9"];
 
 state {
   mana A = { white: 2 };
@@ -21,4 +21,6 @@ actions {
   A activate $aegis ability printed 1;
   A pass priority;
   B cast $bolt targeting $bear;
+  A pass priority;
+  B cast $second targeting A;
 }

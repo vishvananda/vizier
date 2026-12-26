@@ -176,3 +176,25 @@ fn a_mode_holds_a_described_source_set() {
     assert_eq!(path, CompilePath::Node, "{card:?}");
     assert!(card.is_ok(), "{card:?}");
 }
+
+/// A description of spells is read from the source alone, so it stands for a
+/// spell only where no permanent can match it.
+#[test]
+fn only_instants_and_sorceries_are_described_spell_sources() {
+    use oracle_ir_grammar::model::ir;
+    use oracle_ir_grammar::model::mtg_types::CardType;
+    let instant = ir::ObjectFilter::CardType(CardType::Instant);
+    let sorcery = ir::ObjectFilter::CardType(CardType::Sorcery);
+    let creature = ir::ObjectFilter::CardType(CardType::Creature);
+    let yours =
+        ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController));
+    let either = ir::ObjectFilter::AnyOf(vec![instant.clone(), sorcery]);
+    assert!(super::names_instants_or_sorceries(&either));
+    assert!(super::names_instants_or_sorceries(
+        &ir::ObjectFilter::AllOf(vec![instant.clone(), yours.clone()])
+    ));
+    assert!(!super::names_instants_or_sorceries(&yours));
+    assert!(!super::names_instants_or_sorceries(
+        &ir::ObjectFilter::AnyOf(vec![instant, creature])
+    ));
+}
