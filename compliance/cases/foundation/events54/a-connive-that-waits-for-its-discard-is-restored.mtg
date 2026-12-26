@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events54.a_connive_that_waits_for_its_discard_is_restored";
+case = "A connive that asks for its discard is restored and the watcher triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events54", "persistence:events54-connive_discard"];
+covers = ["701.50a", "603.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl3 { owner = B; } }
+  card oracle "7324d8c0-3a30-452b-b05d-ec7b6a98666c" as $monger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5df80355-b12a-4989-94e5-1e0fa27350e8" as $grifter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $grifter ability printed 1;
+  checkpoint;
+  A choose for $grifter choice 0 = $al3;
+  A pass priority;
+  B pass priority;
+}
