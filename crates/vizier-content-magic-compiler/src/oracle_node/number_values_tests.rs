@@ -34,14 +34,6 @@ fn operations(type_line: &str, text: &str) -> Vec<Operation> {
     program.operations
 }
 
-fn refused_for(type_line: &str, text: &str, reason: &str) {
-    let found = refusals(type_line, text);
-    assert!(
-        found.iter().any(|refusal| refusal.contains(reason)),
-        "{text}: {found:?}"
-    );
-}
-
 fn position(operations: &[Operation], found: impl Fn(&Operation) -> bool) -> usize {
     operations
         .iter()
@@ -124,12 +116,9 @@ fn a_count_after_a_placement_reads_the_committed_counters() {
 }
 
 #[test]
-fn counters_of_each_affected_object_are_refused() {
-    refused_for(
-        "Creature",
-        "Each Fungus creature gets +1/+1 for each spore counter on it.",
-        "counter count of each affected object",
-    );
+fn a_static_modifier_counts_the_counters_of_each_affected_object() {
+    let text = "Each Fungus creature gets +1/+1 for each spore counter on it.";
+    assert_eq!(refusals("Creature", text), Vec::<String>::new());
 }
 
 #[test]

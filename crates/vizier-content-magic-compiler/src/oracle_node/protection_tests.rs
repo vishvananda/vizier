@@ -187,12 +187,11 @@ fn qualities_the_source_cannot_answer_refuse() {
         ("Creature — Human", "Protection from each of your opponents"),
         ("Creature — Human", "Protection from creatures with flying"),
         ("Creature — Human", "Protection from creatures you control"),
-        (
-            "Instant",
-            "Target creature gains protection from Demons and from Dragons until end of turn.",
-        ),
     ] {
         let (_, result) = compiler.compile_with_path(&card(type_line, text, &[]), &rules);
         assert!(result.is_err(), "{text} must refuse");
     }
+    let each = "Target creature gains protection from Demons and from Dragons until end of turn.";
+    let (_, result) = compiler.compile_with_path(&card("Instant", each, &[]), &rules);
+    result.unwrap();
 }

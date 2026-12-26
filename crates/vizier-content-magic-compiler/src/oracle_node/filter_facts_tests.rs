@@ -302,8 +302,13 @@ fn a_history_is_the_fact_that_the_engine_records_for_it() {
     // No other reader has cards whose arrival is this move.
     assert!(lowered(performed(), &died).is_none());
     assert!(lowered(performed(), &this_turn(ir::ObjectHistory::Attacked)).is_some());
-    // No record of a mill, and no record of another turn.
-    assert!(lowered(graveyard, &this_turn(ir::ObjectHistory::Milled)).is_none());
+    assert_eq!(
+        lowered(graveyard, &this_turn(ir::ObjectHistory::Milled))
+            .expect("a graveyard card")
+            .predicate,
+        Some(ObjectPredicate::State(ObjectStateFact::MilledThisTurn))
+    );
+    // No record of another turn.
     let since = ir::ObjectFilter::History {
         event: ir::ObjectHistory::Entered,
         window: ir::ObjectWindow::SinceLastTurnOf(ir::PlayerRef::AbilityController),
