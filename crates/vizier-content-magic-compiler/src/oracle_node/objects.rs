@@ -982,6 +982,33 @@ fn set_before(scope: &mut Scope, objects: &ir::ObjectSet) -> Option<Register> {
     }
 }
 
+/// Whether an event body may name the target in this slot.
+fn may_name(lowering: &Lowering, slot: u16) -> bool {
+    matches!(lowering.rider_target, RiderTarget::Open)
+        || lowering.rider_target == RiderTarget::Named(slot)
+}
+
+/// The value of an event body that holds the target it names.
+fn name_rider_target(lowering: &mut Lowering, scope: &mut Scope, slot: u16) -> Register {
+    lowering.rider_target = RiderTarget::Named(slot);
+    *scope
+        .rider_target
+        .get_or_insert_with(|| scope.emitter.parameter(ValueType::Target))
+}
+
+/// "Destroy that creature" in an event body, where it is a target of the
+/// ability that created the effect. `None` is another object or another body.
+pub(super) fn rider_target(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Option<Register> {
+    let ir::ObjectSet::One(ir::ObjectRef::Target { slot, index: 0 }) = objects else {
+        return None;
+    };
+    may_name(lowering, slot.0).then(|| name_rider_target(lowering, scope, slot.0))
+}
+
 /// One object, the objects of a zone that satisfy a filter, or the legal
 /// targets of a group.
 pub fn lower_objects(
@@ -2362,13 +2389,9 @@ pub fn lower_single_recipient(
             }),
         ir::Recipients::Targets(slot)
         | ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Target { slot, index: 0 }))
-            if matches!(lowering.rider_target, RiderTarget::Open)
-                || lowering.rider_target == RiderTarget::Named(slot.0) =>
+            if may_name(lowering, slot.0) =>
         {
-            lowering.rider_target = RiderTarget::Named(slot.0);
-            Ok(*scope
-                .rider_target
-                .get_or_insert_with(|| scope.emitter.parameter(ValueType::Target)))
+            Ok(name_rider_target(lowering, scope, slot.0))
         }
         ir::Recipients::Targets(slot) => match scope.bindings.sole_target(slot.0) {
             Some(target) => Ok(target.register),
