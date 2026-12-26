@@ -199,6 +199,20 @@ pub(super) fn lone_rules<'a>(
     (alone, rest)
 }
 
+/// "Don't untap during that player's next untap step": the rule and its
+/// duration name one player, who is not "you" (rule 502.3).
+fn skips_named_untap(rule: &ir::RuleChange, duration: &ir::Duration) -> bool {
+    let ir::RuleChange::UntapStep {
+        players: ir::PlayerSet::One(player),
+        behavior: ir::UntapBehavior::Skip,
+    } = rule
+    else {
+        return false;
+    };
+    !matches!(player, ir::PlayerRef::AbilityController)
+        && matches!(duration, ir::Duration::DuringNextUntapStep(named) if super::super::players::same_player(named, player))
+}
+
 /// "Can't attack you", with or without "or planeswalkers you control". The
 /// engine asks the defender of each proposed attack (rule 508.1c).
 fn defender_restriction(rule: &ir::RuleChange) -> Option<LiveRule> {
@@ -297,6 +311,9 @@ pub(super) fn rule_effect(
     }
     if let Some(rule) = defender_restriction(rule) {
         return live::create(lowering, scope, operation, effect, Stated::Rule(rule));
+    }
+    if skips_named_untap(rule, effect.duration) {
+        return live::create_named_untap_skip(lowering, scope, operation, effect);
     }
     let described = live::described(effect.affected, effect.evaluation).is_some();
     if described && let Some(rule) = live_contribution(rule) {

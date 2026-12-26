@@ -257,6 +257,27 @@ pub(super) fn keeps_tapped<'a>(
     .is_some()
 }
 
+/// Whether a live rule of one untap step of `player` keeps the object tapped
+/// in that step. A lasting rule binds only the step of the object's own
+/// controller, so it has no part here (rule 502.3).
+pub(super) fn keeps_tapped_in_named_step<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    object: ObjectId,
+    player: PlayerId,
+) -> bool {
+    binding_acts(engine.into(), object, Some(player), |act| {
+        matches!(
+            act,
+            ProhibitedAct::Live(
+                LiveRule::DoesNotUntap,
+                LiveWindow::ControllerUntapStep | LiveWindow::NamedPlayerUntapStep
+            )
+        )
+    })
+    .next()
+    .is_some()
+}
+
 /// Each active live rule of the wanted kinds that binds the object, with the
 /// controller of its effect. Each one is a separate requirement (rules 508.1d
 /// and 509.1c).
