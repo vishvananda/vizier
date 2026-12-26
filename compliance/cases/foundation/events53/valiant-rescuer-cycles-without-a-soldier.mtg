@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.events53.valiant-rescuer-cycles-without-a-soldier";
+case = "Cycling the Rescuer itself draws a card and creates no Soldier";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger", "Valiant Rescuer"];
+covers = ["113.6j", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  card oracle "c9de9f0b-bf07-4171-b54d-69033424a212" as $rescuer { owner = A; controller = A; zone = hand; }
+  card oracle "a4689767-46c3-42ab-af27-5877e226bc05" as $first { owner = A; zone = hand; }
+  card oracle "a4689767-46c3-42ab-af27-5877e226bc05" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a0 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1 { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2 { owner = A; } }
+}
+
+actions {
+  A activate $rescuer ability printed 2 hold;
+  A pass priority; B pass priority;
+}
