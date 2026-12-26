@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.gram56.lathiel_may_choose_no_target_after_life_was_gained";
+case = "Lathiel chooses no target after life was gained and nothing gets a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:gram56"];
+covers = ["601.2d", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "d3c56fc4-3611-41b1-952e-4c5311b1510b" as $lathiel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A attack [$lathiel] at B;
+  A pass priority;
+  B pass priority;
+  A choose for $lathiel choice 0 = division [];
+  A pass priority;
+  B pass priority;
+
+}
