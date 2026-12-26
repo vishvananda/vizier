@@ -57,7 +57,9 @@ impl Before {
                 .iter()
                 .filter_map(|id| query.pack.catalog().ability(*id))
                 .filter(|ability| {
-                    looks_back(ability) && !trigger_once_each_turn::observes_departure(ability)
+                    looks_back(ability)
+                        && !trigger_once_each_turn::observes_departure(ability)
+                        && !observation::waits_in_graveyard(ability)
                 })
             {
                 if !counted.insert(ability.id) {

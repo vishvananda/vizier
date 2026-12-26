@@ -311,6 +311,14 @@ pub(super) fn trigger_sources(
     Ok(sources)
 }
 
+/// An ability that functions only in a graveyard does not wait on the
+/// battlefield (rule 113.6m), so a permanent neither has it for an event nor
+/// had it just before one.
+pub(super) fn waits_in_graveyard(ability: &vizier_content_magic::AbilityDefinition) -> bool {
+    ability.active_zones.zones == [AbilityZone::Graveyard]
+        && crate::cardpack::graveyard_zone_observer(ability)
+}
+
 fn source_abilities(
     query: RulesQuery<'_>,
     ids: &[AbilityDefId],
@@ -323,12 +331,7 @@ fn source_abilities(
                 .pack
                 .catalog()
                 .ability(*id)
-                // An ability that functions only in a graveyard does not wait
-                // on the battlefield (rule 113.6m).
-                .filter(|ability| {
-                    ability.active_zones.zones != [AbilityZone::Graveyard]
-                        || !crate::cardpack::graveyard_zone_observer(ability)
-                })
+                .filter(|ability| !waits_in_graveyard(ability))
                 .and_then(|ability| ability.trigger.as_ref())
                 .is_some_and(|trigger| events.iter().any(|event| trigger.observes(*event)))
         })
