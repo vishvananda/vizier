@@ -542,3 +542,22 @@ fn a_flashback_cost_counts_the_announced_x() {
         lowers("Sorcery", text);
     }
 }
+
+#[test]
+fn the_objects_of_one_activation_cost_are_tested_together() {
+    for text in [
+        "{1}, {T}, Reveal two cards from your hand that share a color: Draw a card.",
+        "Discard two nonland cards with the same name: Draw four cards.",
+        "{1}{U}{U}, Discard three cards with different names: Draw five cards.",
+        "Tap two untapped creatures you control that share a creature type: Draw a card.",
+    ] {
+        lowers("Artifact", text);
+    }
+    // The cost of a cast keeps no relation.
+    refuses(
+        "Sorcery",
+        "As an additional cost to cast this spell, discard two cards with different \
+         names.\nDraw a card.",
+        NodeCapability::Engine("part that a casting cost cannot take"),
+    );
+}

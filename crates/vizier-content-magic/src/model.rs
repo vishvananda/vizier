@@ -61,8 +61,8 @@ pub use additional_cost::{
 pub use casting::{CardCastingRestriction, MutateDefinition, VariableMaximum};
 pub use catalog_error::CatalogError;
 pub use cost_list::{
-    CostListAct, CostListPart, MAXIMUM_COST_LIST_OBJECTS, cost_list_part, cost_list_parts_payable,
-    cost_list_payable,
+    CostListAct, CostListPart, CostObjectRelation, MAXIMUM_COST_LIST_OBJECTS, cost_list_part,
+    cost_list_parts_payable, cost_list_payable,
 };
 pub use counter::{CounterKind, SourceCounterCostDefinition};
 pub use damage_watch::{
@@ -794,6 +794,9 @@ pub enum AbilityTrait {
     /// "X can't be 0": the announced X of an activation is at least 1
     /// (rule 107.3a).
     XNotZero,
+    /// The objects that the activation cost takes are tested together
+    /// (rule 601.2h).
+    ChosenCostObjects(CostObjectRelation),
 }
 
 /// Candidate source for a target's object predicate (rules 115.1 and

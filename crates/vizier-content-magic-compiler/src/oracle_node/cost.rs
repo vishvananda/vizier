@@ -2501,6 +2501,9 @@ pub(super) fn behold_payment(
 /// The cards that "reveal a creature card from your hand" takes: a color, a
 /// creature or a colorless creature (rule 701.20a).
 pub(super) fn revealed_card(filter: &ir::ObjectFilter) -> Option<RevealedCard> {
+    if matches!(filter, ir::ObjectFilter::Any) {
+        return Some(RevealedCard::Any);
+    }
     let parts = if let ir::ObjectFilter::AllOf(parts) = filter {
         parts.as_slice()
     } else {

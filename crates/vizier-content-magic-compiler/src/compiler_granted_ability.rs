@@ -241,6 +241,7 @@ pub(super) fn lower(
         source,
         syntax_origin: None,
         x_not_zero: false,
+        chosen_cost_objects: None,
         context_syntax: Vec::new(),
         syntax_form: syntax.to_owned(),
         mechanic_id: mechanic.to_owned(),

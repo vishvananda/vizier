@@ -284,6 +284,7 @@ pub(super) fn append(
                     power = format!("power {least} or greater creature");
                     power.as_str()
                 }
+                crate::RevealedCard::Any => "of your",
             });
             output.text(" cards from your hand");
         }

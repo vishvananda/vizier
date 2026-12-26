@@ -51,6 +51,7 @@ pub(crate) fn departure(
         source,
         syntax_origin: None,
         x_not_zero: false,
+        chosen_cost_objects: None,
         context_syntax: Vec::new(),
         syntax_form: "internal.scheduled_resolution".to_owned(),
         mechanic_id: "zone.sacrifice_linked_animated_creature".to_owned(),

@@ -36,6 +36,7 @@ pub(super) fn ability(
         source,
         syntax_origin: None,
         x_not_zero: false,
+        chosen_cost_objects: None,
         context_syntax: Vec::new(),
         syntax_form: LINKED_SYNTAX.to_owned(),
         mechanic_id: "counter.destroyed_this_way_next_end_step".to_owned(),
