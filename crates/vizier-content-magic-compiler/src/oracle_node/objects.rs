@@ -1000,6 +1000,9 @@ pub fn lower_objects(
     if let ir::ObjectSet::Created(receipt) = objects {
         return super::tokens::created::set(lowering, scope, objects, receipt.0);
     }
+    if let Some(exiled) = super::movement::face_down::exiled_card(scope, objects) {
+        return lower_objects(lowering, scope, &exiled);
+    }
     if let ir::ObjectSet::Prepared(binding) = objects
         && let Some(prepared) = scope.prepared_set.as_mut()
         && prepared.binding == binding.0

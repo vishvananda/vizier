@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.moves53.beseech_offers_no_large_card";
+case = "A card with mana value above four cannot be named for the cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["406.3", "608.2c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 3, colorless: 1 };
+  card oracle "cbbe535b-12d6-4e6c-8b26-9220f06a1604" as $bes { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $found; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; }
+}
+
+actions {
+  A cast $bes choosing { choice 0 = true; sacrifice = $thopter; };
+  A choose for $bes choice 0 = $found;
+  A choose for $bes choice 0 = $found;
+}

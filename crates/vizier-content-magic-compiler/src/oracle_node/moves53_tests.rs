@@ -308,3 +308,14 @@ fn each_player_counts_the_cards_that_they_revealed() {
                 revealed this way.";
     assert!(compile(each).is_some());
 }
+
+/// "The exiled card" of one face-down exile is offered for the cast and then
+/// moves to the hand (rules 400.7j and 406.3a).
+#[test]
+fn the_card_exiled_face_down_is_cast_or_put_into_the_hand() {
+    let discover = "Look at the top five cards of your library. Exile one of them face down \
+                    and put the rest on the bottom of your library in a random order. You may \
+                    cast the exiled card without paying its mana cost if it's an instant spell \
+                    with mana value 2 or less. If you don't, put that card into your hand.";
+    assert!(compile(discover).is_some());
+}

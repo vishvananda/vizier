@@ -122,6 +122,8 @@ pub(in super::super) struct FaceDownMove {
     pub arrivals: Register,
     /// Whether the controller may look at them.
     pub seen: bool,
+    /// The move took at most one card, so "the exiled card" names it.
+    pub one: bool,
 }
 
 /// Exile `objects` face down at once.
@@ -134,6 +136,7 @@ pub(super) fn exile(
     if !destination(node) {
         return None;
     }
+    let one = matches!(objects, Objects::One(_) | Objects::Set(_, 1));
     let set = match objects {
         Objects::Set(set, _) => Some(*set),
         Objects::One(object) => {
@@ -170,9 +173,14 @@ pub(super) fn exile(
         scope.emitter.push(operation);
     }
     if let Some(result) = scope.result {
-        scope
-            .face_down_moves
-            .insert(result, FaceDownMove { arrivals, seen });
+        scope.face_down_moves.insert(
+            result,
+            FaceDownMove {
+                arrivals,
+                seen,
+                one,
+            },
+        );
         // A later or a delayed instruction moves the same new objects
         // (rules 400.7 and 603.7c).
         scope
@@ -180,6 +188,37 @@ pub(super) fn exile(
             .insert(result, (arrivals, vizier_rules::MAXIMUM_BOUNDED_ITEMS));
     }
     Some(Ok(()))
+}
+
+/// "The exiled card" that the controller knows, read where it arrived (rules
+/// 400.7j and 406.3a). The move took at most one card. `None` is another set.
+pub(in super::super) fn exiled_card(
+    scope: &Scope,
+    objects: &ir::ObjectSet,
+) -> Option<ir::ObjectSet> {
+    if let ir::ObjectSet::InZone { objects, zone } = objects {
+        let inner = exiled_card(scope, objects)?;
+        return matches!(zone, ir::EventZone::Exile).then(|| ir::ObjectSet::InZone {
+            objects: Box::new(inner),
+            zone: zone.clone(),
+        });
+    }
+    let ir::ObjectSet::One(ir::ObjectRef::Result {
+        result,
+        phase: ir::ObjectPhase::After,
+        index: 0,
+    }) = objects
+    else {
+        return None;
+    };
+    scope
+        .face_down_moves
+        .get(&result.0)
+        .filter(|moved| moved.seen && moved.one)?;
+    Some(ir::ObjectSet::Transition {
+        result: result.clone(),
+        phase: ir::ObjectPhase::After,
+    })
 }
 
 /// "You may look at that card for as long as it remains exiled", alone or
