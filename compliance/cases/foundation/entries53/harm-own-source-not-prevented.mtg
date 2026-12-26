@@ -5,7 +5,7 @@ rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
 tags = ["boundary:recipient-root-order", "spell"];
-covers = ["615.1", "615.5", "608.2d"];
+covers = ["615.1"];
 
 state {
   mana A = { white: 6, red: 1 };

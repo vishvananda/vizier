@@ -668,17 +668,18 @@ impl Coverage<'_> {
 
     /// The recipient of redirected damage, while it can be dealt damage (rule
     /// 614.9). Otherwise the effect does nothing.
-    fn destination(&self, query: &RulesQuery<'_>) -> Result<Option<TargetRef>, EngineFault> {
+    fn destination(
+        &self,
+        query: &RulesQuery<'_>,
+        dealt: &ObjectReference,
+    ) -> Result<Option<TargetRef>, EngineFault> {
         let destination = match &self.outcome {
             Outcome::Change(_) => return Ok(None),
             Outcome::Redirect(destination) => *destination,
             Outcome::RedirectToSourceController => {
-                // The one source of this effect is locked, and its controller
-                // is read as the damage would be dealt.
-                let Side::Bound(TypedValue::Object(source)) = &self.source else {
-                    return Err(EngineFault::ProgramEvaluation);
-                };
-                let (source, _) = query.damage_source_reference(source)?;
+                // The controller of the source of this damage is read as the
+                // damage would be dealt.
+                let (source, _) = query.damage_source_reference(dealt)?;
                 return Ok(
                     crate::game::trigger_reference::reference_controller(*query, &source)
                         .filter(|player| query.player_is_playing(*player))
@@ -714,6 +715,7 @@ impl Coverage<'_> {
     fn changes(
         &self,
         query: &RulesQuery<'_>,
+        dealt: &ObjectReference,
         recipient: &DamageRecipient,
     ) -> Result<bool, EngineFault> {
         let amount = recipient_amount(recipient);
@@ -733,7 +735,7 @@ impl Coverage<'_> {
             Outcome::Redirect(_) | Outcome::RedirectToSourceController => {
                 !restricted()
                     && self
-                        .destination(query)?
+                        .destination(query, dealt)?
                         .is_some_and(|destination| !is_recipient(&destination, recipient))
             }
         })
@@ -854,7 +856,7 @@ pub(super) fn affected(
             continue;
         }
         for recipient in &assignment.recipients {
-            if !stopped && coverage.changes(query, recipient)?
+            if !stopped && coverage.changes(query, &assignment.source, recipient)?
                 || coverage.rider.counts_unpreventable()
                     && coverage.passes_over(query, assignment, recipient)?
             {
@@ -899,7 +901,7 @@ pub(super) fn prevent(
             && !coverage.stopped(query, assignment)
         {
             for recipient in &mut assignment.recipients {
-                if !coverage.changes(query, recipient)? {
+                if !coverage.changes(query, &assignment.source, recipient)? {
                     continue;
                 }
                 let Some(DamageAmountChange::Prevent(count)) =
@@ -939,7 +941,6 @@ pub(super) fn alter(
     };
     let budget = prevention.shield;
     let coverage = decode(query, &before)?;
-    let destination = coverage.destination(query)?;
     let next_time = coverage.next_time;
     let mut remaining = budget;
     let mut applied = false;
@@ -951,7 +952,9 @@ pub(super) fn alter(
         }
         let mut redirected = CheckedI64::ZERO;
         for recipient in &mut assignment.recipients {
-            if remaining == CheckedI64::ZERO || !coverage.changes(query, recipient)? {
+            if remaining == CheckedI64::ZERO
+                || !coverage.changes(query, &assignment.source, recipient)?
+            {
                 continue;
             }
             let amount = recipient_amount(recipient);
@@ -984,6 +987,7 @@ pub(super) fn alter(
             applied = true;
         }
         if redirected > CheckedI64::ZERO {
+            let destination = coverage.destination(query, &assignment.source)?;
             let destination = destination.as_ref().ok_or(EngineFault::ProgramEvaluation)?;
             add_damage(query, &mut assignment.recipients, destination, redirected)?;
         }

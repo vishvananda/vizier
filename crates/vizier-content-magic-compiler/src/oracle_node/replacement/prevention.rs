@@ -91,6 +91,9 @@ pub(super) fn lower(
             return Ok(false);
         }
     }
+    // A spell deals its damage alone, so "the next time a spell would deal
+    // damage" is one spell also where the text only describes it.
+    let one_spell = matches!(damage.source_kind, ir::ObjectKind::Spell);
     // A shared amount is spent by whole points: by prevention of all of each
     // part, or by moving each part.
     let spends = matches!(
@@ -111,7 +114,7 @@ pub(super) fn lower(
         }
         Outcome::Redirect(recipients) => {
             // The one player or object that takes the damage instead.
-            let destination = if matches!(sources, Sources::Chosen { .. })
+            let destination = if (matches!(sources, Sources::Chosen { .. }) || one_spell)
                 && names_source_controller(recipients)
             {
                 Side::SourceController
@@ -149,6 +152,7 @@ pub(super) fn lower(
         value,
         counted,
         destination,
+        one_spell,
     };
     match limit {
         ir::ReplacementLimit::UntilExpired => {
@@ -535,9 +539,9 @@ fn sources(damage: &ir::DamageEvent, choice: Option<ChosenDamageSource>) -> Opti
         // "By creatures" names permanents and "by non-Human sources" names
         // any object. Each is read from the object that stands for the source.
         match damage.source_kind {
-            ir::ObjectKind::Permanent => true,
+            ir::ObjectKind::Permanent | ir::ObjectKind::Spell => true,
             ir::ObjectKind::Any => !matches!(damage.sources, ir::ObjectFilter::SameObject(_)),
-            ir::ObjectKind::Spell | ir::ObjectKind::Card | ir::ObjectKind::Ability => false,
+            ir::ObjectKind::Card | ir::ObjectKind::Ability => false,
         }
         .then_some(Sources::Described(&damage.sources))
     }
@@ -823,6 +827,8 @@ struct Effect {
     /// The register of a number that replaces `value`.
     counted: Option<Register>,
     destination: Side,
+    /// The described sources are spells, which deal damage one at a time.
+    one_spell: bool,
 }
 
 impl Effect {
@@ -882,7 +888,8 @@ impl Effect {
         let one = match sources {
             Sources::Bound(_) | Sources::Chosen { .. } => true,
             Sources::Any => one_recipient,
-            Sources::Described(_) | Sources::Members(_) => false,
+            Sources::Described(_) => self.one_spell && one_recipient,
+            Sources::Members(_) => false,
         };
         if !one {
             return Ok(false);
