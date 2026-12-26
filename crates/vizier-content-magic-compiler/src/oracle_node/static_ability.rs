@@ -2843,6 +2843,7 @@ fn combine_contributions(
                     | Rule::CantBeBlockedByColor(_)
                     | Rule::CantAttack
                     | Rule::CantAttackOwner
+                    | Rule::CantAttackOwnerOrPlaneswalkers
                     | Rule::CantAttackPlayerItAttacked
                     | Rule::TapPowerBonus { .. }
                     | Rule::CantBlockPowerUnlessPaid(..)

@@ -5,6 +5,14 @@ use super::{Rule, ir};
 /// "Its owner" and "a player it has already attacked this turn" name the
 /// object with the ability. The rule of another object has no reading here.
 pub(super) fn of_source(defenders: &ir::AttackDefenders) -> Option<Rule> {
+    if matches!(
+        defenders,
+        ir::AttackDefenders::PlayersAndPlaneswalkers(ir::PlayerSet::One(
+            ir::PlayerRef::OwnerOf(owned)
+        )) if matches!(owned.as_ref(), ir::ObjectRef::Source)
+    ) {
+        return Some(Rule::CantAttackOwnerOrPlaneswalkers);
+    }
     let ir::AttackDefenders::Players(players) = defenders else {
         return None;
     };

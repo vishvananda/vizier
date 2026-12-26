@@ -349,6 +349,9 @@ pub enum StaticRestriction {
     CantAttack,
     /// The object can't attack its owner (rule 508.1c).
     CantAttackOwner,
+    /// The object can't attack its owner or a planeswalker that its owner
+    /// controls (rule 508.1c).
+    CantAttackOwnerOrPlaneswalkers,
     /// The object can't attack a player that it was declared to attack this
     /// turn (rules 508.1c and 508.3e).
     CantAttackPlayerItAttacked,
@@ -1814,6 +1817,9 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         RestrictionKind::ProtectionFromInstants => Some(StaticRestriction::ProtectionFromInstants),
         RestrictionKind::CantAttack => Some(StaticRestriction::CantAttack),
         RestrictionKind::CantAttackOwner => Some(StaticRestriction::CantAttackOwner),
+        RestrictionKind::CantAttackOwnerOrPlaneswalkers => {
+            Some(StaticRestriction::CantAttackOwnerOrPlaneswalkers)
+        }
         RestrictionKind::CantAttackPlayerItAttacked => {
             Some(StaticRestriction::CantAttackPlayerItAttacked)
         }

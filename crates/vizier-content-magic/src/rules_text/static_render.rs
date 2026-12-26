@@ -1352,6 +1352,11 @@ fn render_restriction(
             face,
             " can't attack its owner.",
         )),
+        StaticRestriction::CantAttackOwnerOrPlaneswalkers => Ok(render_source_rule(
+            catalog,
+            face,
+            " can't attack its owner or planeswalkers its owner controls.",
+        )),
         StaticRestriction::CantAttackPlayerItAttacked => Ok(render_source_rule(
             catalog,
             face,
@@ -1715,6 +1720,7 @@ fn render_evasion_restriction(
         | StaticRestriction::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast { .. }
         | StaticRestriction::CantAttack
         | StaticRestriction::CantAttackOwner
+        | StaticRestriction::CantAttackOwnerOrPlaneswalkers
         | StaticRestriction::CantAttackPlayerItAttacked
         | StaticRestriction::CantActivateAbilities
         | StaticRestriction::AttacksEachCombatIfAble

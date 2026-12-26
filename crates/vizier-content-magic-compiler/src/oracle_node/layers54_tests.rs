@@ -79,3 +79,11 @@ fn an_opponent_of_your_choice_is_asked_as_the_permanent_enters() {
     let text = "This creature enters under the control of a player of your choice.";
     assert!(compiles("Creature — Human", text).is_err());
 }
+
+#[test]
+fn a_creature_cannot_attack_its_owner_or_their_planeswalkers() {
+    let text = "This creature can't attack its owner or planeswalkers its owner controls.";
+    compiles("Creature — Phyrexian Minion", text).unwrap();
+    let text = "Enchanted creature can't attack its owner or planeswalkers its owner controls.";
+    assert!(compiles("Enchantment — Aura", text).is_err());
+}

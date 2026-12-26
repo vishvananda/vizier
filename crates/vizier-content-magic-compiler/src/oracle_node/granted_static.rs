@@ -126,6 +126,7 @@ fn read_where_held(rule: &StaticRestriction) -> bool {
             | StaticRestriction::CantBlockAttackerPowerAtLeastUnlessPaid { .. }
             | StaticRestriction::CantAttackUnlessDefenderControlsBasicLand { .. }
             | StaticRestriction::CantAttackOwner
+            | StaticRestriction::CantAttackOwnerOrPlaneswalkers
             | StaticRestriction::CantAttackPlayerItAttacked
             | StaticRestriction::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast { .. }
             | StaticRestriction::CantAttackUnlessOtherCreaturesAttack { .. }

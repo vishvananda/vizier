@@ -225,6 +225,9 @@ tagged_kinds! {
         CantAttackSourceControllerOrPlaneswalkers = 173,
         /// The object can't attack its owner (rule 508.1c).
         CantAttackOwner = 190,
+        /// The object can't attack its owner or a planeswalker that its owner
+        /// controls (rule 508.1c).
+        CantAttackOwnerOrPlaneswalkers = 201,
         /// The object can't attack a player that it was declared to attack
         /// this turn (rules 508.1c and 508.3e).
         CantAttackPlayerItAttacked = 191,
@@ -539,6 +542,7 @@ impl RestrictionKind {
             | Self::CantAttackSourceController
             | Self::CantAttackSourceControllerOrPlaneswalkers
             | Self::CantAttackOwner
+            | Self::CantAttackOwnerOrPlaneswalkers
             | Self::CantAttackPlayerItAttacked
             | Self::ReplaceLifeGainWithDraw
             | Self::BlockableOnlyByWalls

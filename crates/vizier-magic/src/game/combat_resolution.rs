@@ -1059,6 +1059,14 @@ impl MagicEngine {
                 StaticRestriction::CantAttackOwner => {
                     super::super::attack_ban::allows_owner(self.rules_query(), attacker, target)
                 }
+                StaticRestriction::CantAttackOwnerOrPlaneswalkers => {
+                    super::super::attack_ban::allows_owner_or_planeswalkers(
+                        self.rules_query(),
+                        attacker,
+                        target,
+                        defending_player,
+                    )
+                }
                 StaticRestriction::CantAttackPlayerItAttacked => {
                     super::super::attack_ban::allows_again(self.rules_query(), attacker, target)
                 }

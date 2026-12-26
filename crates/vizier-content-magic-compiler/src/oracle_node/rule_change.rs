@@ -131,6 +131,8 @@ pub(super) enum Rule {
     CantAttackUnlessDefenderControls(BasicLandType),
     /// "Can't attack its owner", of the object with the ability.
     CantAttackOwner,
+    /// "Can't attack its owner or planeswalkers its owner controls".
+    CantAttackOwnerOrPlaneswalkers,
     /// "Can't attack a player it has already attacked this turn".
     CantAttackPlayerItAttacked,
     CantAttackUntappedDefender(i64),
@@ -1773,6 +1775,9 @@ impl Rule {
             )],
             Self::CantAttack => none(RestrictionKind::CantAttack),
             Self::CantAttackOwner => none(RestrictionKind::CantAttackOwner),
+            Self::CantAttackOwnerOrPlaneswalkers => {
+                none(RestrictionKind::CantAttackOwnerOrPlaneswalkers)
+            }
             Self::CantAttackPlayerItAttacked => none(RestrictionKind::CantAttackPlayerItAttacked),
             Self::CantAttackUntappedDefender(power) => vec![(
                 RestrictionKind::CantAttackIfDefenderControlsUntappedCreaturePowerAtLeast,
@@ -1972,6 +1977,7 @@ impl Rule {
             | Self::AtLeastThreeBlockers
             | Self::CantAttack
             | Self::CantAttackOwner
+            | Self::CantAttackOwnerOrPlaneswalkers
             | Self::CantAttackPlayerItAttacked
             | Self::CantAttackController
             | Self::CantAttackControllerOrPlaneswalkers
@@ -2102,6 +2108,7 @@ impl Rule {
             | Self::CantAttackUnlessDefenderControls(..)
             | Self::CantAttackUntappedDefender(..)
             | Self::CantAttackOwner
+            | Self::CantAttackOwnerOrPlaneswalkers
             | Self::CantAttackPlayerItAttacked
             | Self::Participation(..)
             | Self::TapPowerBonus { .. }

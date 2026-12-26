@@ -23,6 +23,21 @@ pub(super) fn allows_owner(
     }
 }
 
+/// Whether "can't attack its owner or planeswalkers its owner controls" lets
+/// the creature attack this target.
+pub(super) fn allows_owner_or_planeswalkers(
+    query: RulesQuery<'_>,
+    attacker: ObjectId,
+    target: &DefenderRef,
+    defending_player: PlayerId,
+) -> bool {
+    match target {
+        // The defending player of a planeswalker is its controller.
+        DefenderRef::Planeswalker(_) => query.owner(attacker) != Some(defending_player),
+        DefenderRef::Player(_) | DefenderRef::Battle(_) => allows_owner(query, attacker, target),
+    }
+}
+
 /// Whether the creature was not declared to attack this player this turn.
 pub(super) fn allows_again(
     query: RulesQuery<'_>,

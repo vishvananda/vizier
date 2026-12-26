@@ -307,6 +307,7 @@ fn restriction(rule: Rule) -> Option<Program> {
         | Rule::CantAttackUnlessDefenderControls(..)
         | Rule::CantAttackUntappedDefender(..)
         | Rule::CantAttackOwner
+        | Rule::CantAttackOwnerOrPlaneswalkers
         | Rule::CantAttackPlayerItAttacked
         | Rule::CantBlockPowerUnlessPaid(..)
         | Rule::AttacksAlone
