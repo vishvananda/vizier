@@ -591,9 +591,12 @@ fn rebuild(program: &Program, position: &ChoicePosition) -> Result<StagedChoice,
             // "Its controller" is the player at the later instruction, so a
             // player from before a change of control is not that player
             // (rule 608.2h).
+            // The controller of a permanent that has left is the last one
+            // that it had, so only the operations up to the removal matter.
             let gave_away = reads_controller(operation)
                 && !before[order + 1..]
                     .iter()
+                    .take_while(|(_, _, later)| !removes_read_target(operation, later))
                     .all(|(_, _, later)| keeps_controllers(later));
             if gave_away {
                 return Err(StagedGap::ChangedController);
@@ -1098,6 +1101,8 @@ fn keeps_controllers(operation: &Operation) -> bool {
                         | ActionKind::CopyStackObjectForEach
                         | ActionKind::CopyTargetSpell
                         | ActionKind::RetargetStackObject
+                        // A prevention effect changes no controller.
+                        | ActionKind::InstallObjectDamagePrevention
                         | ActionKind::DiscardChosen
                         | ActionKind::DiscardRandom
                         | ActionKind::DiscardHand
@@ -1114,6 +1119,26 @@ fn keeps_controllers(operation: &Operation) -> bool {
                     ..
                 }
         )
+}
+
+/// Whether `later` moves the permanent whose controller `read` asks for.
+fn removes_read_target(read: &Operation, later: &Operation) -> bool {
+    let Operation::Query {
+        kind: QueryKind::TargetController,
+        inputs: asked,
+        ..
+    } = read
+    else {
+        return false;
+    };
+    matches!(
+        later,
+        Operation::ApplyAction {
+            kind: ActionKind::PlaceTargetAtLibraryBottom,
+            inputs,
+            ..
+        } if inputs.first() == asked.first()
+    )
 }
 
 /// The actions that a rebuild can pause at after other effects.

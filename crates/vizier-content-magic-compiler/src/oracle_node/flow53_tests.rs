@@ -309,3 +309,48 @@ fn control_of_a_target_spell_with_new_targets() {
     )
     .unwrap_err();
 }
+
+/// "That creature's controller" is the player that a rebuild of a later
+/// question kept: a prevention effect changes no controller, and a creature
+/// that left keeps its last one (rules 608.2c and 608.2h).
+#[test]
+fn a_controller_read_that_stays_true_is_kept() {
+    for (type_line, text) in [
+        (
+            "Instant",
+            "Prevent all damage target creature would deal this turn. That creature's controller \
+             may sacrifice a land of their choice. If the player does, they may copy this spell \
+             and may choose a new target for that copy.",
+        ),
+        (
+            "Artifact",
+            "{2}{U}, {T}: Put target creature on the bottom of its owner's library. That \
+             creature's controller reveals cards from the top of their library until they reveal \
+             a creature card. The player puts that card onto the battlefield and the rest on the \
+             bottom of their library in any order.",
+        ),
+    ] {
+        compile(type_line, text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+    // The countered spell's controller reveals and may cast: no rebuild of
+    // that question is shown to work.
+    let text = "Counter target instant or sorcery spell. Its controller reveals cards from the \
+                top of their library until they reveal an instant or sorcery card. That player \
+                may cast that card without paying its mana cost. Then the player shuffles.";
+    let found = compile("Instant", text).expect_err(text);
+    assert!(
+        found.contains("controller read before a control change"),
+        "{found}"
+    );
+
+    // A change of control before the removal gives another last controller.
+    let text = "{2}{U}, {T}: Gain control of target creature. Put that creature on the bottom of \
+                its owner's library. Its controller reveals cards from the top of their library \
+                until they reveal a creature card. The player puts that card onto the \
+                battlefield and the rest on the bottom of their library in any order.";
+    let found = compile("Artifact", text).expect_err(text);
+    assert!(
+        found.contains("controller read before a control change"),
+        "{found}"
+    );
+}

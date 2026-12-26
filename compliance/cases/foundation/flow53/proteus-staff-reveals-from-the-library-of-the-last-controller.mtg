@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.flow53.proteus_staff_reveals_from_the_library_of_the_last_controller";
+case = "Proteus Staff moves a creature to its owner's library and its last controller reveals the new one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "persistence:flow53-proteus-staff"];
+covers = ["608.2h", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 1, colorless: 2 };
+  card oracle "97024e8e-dfde-4769-bc27-c3d6fad19e7c" as $staff { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bnew; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl2; }
+}
+
+actions {
+  A activate $staff ability printed 1 targeting $stolen hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $staff choice 0 = [$al2];
+}
