@@ -36,8 +36,14 @@ pub(super) fn entry_events(
         }
         None => None,
     };
-    let offers =
-        super::entry_payment::settle(engine, player, object, &abilities, &mut designations)?;
+    let offers = super::entry_payment::settle(
+        engine,
+        player,
+        object,
+        &abilities,
+        &mut designations,
+        &Default::default(),
+    )?;
     // The sacrifices are over before the land moves: what follows reads the
     // game after them.
     let paid = super::entry_payment::pay(engine, player, object, &offers)?;

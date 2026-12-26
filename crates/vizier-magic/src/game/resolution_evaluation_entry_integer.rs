@@ -23,7 +23,7 @@ mod values;
 pub(super) use values::turned_face_down;
 pub(in crate::game) use values::{
     admit_unasked, declarations as value_declarations, finish as finish_values,
-    prepared_stage as prepared_value_stage, reserved_life, settle_offers,
+    prepared_stage as prepared_value_stage, reserved, settle_offers,
 };
 #[path = "resolution_evaluation_entry_meld.rs"]
 mod meld_operand;

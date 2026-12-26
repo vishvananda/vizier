@@ -117,9 +117,19 @@ fn current_choice(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<En
     choices.get(progress.chosen.len()).cloned()
 }
 
-/// The life the continuation's player offered for earlier entrants.
-fn reserved_life(engine: &MagicEngine, in_flight: &InFlightAction) -> Result<i64, EngineFault> {
-    super::resolution_evaluation::entry_reserved_life(engine, in_flight, in_flight.decision_player)
+/// What the continuation's player offered for earlier entrants.
+fn reserved(
+    engine: &MagicEngine,
+    in_flight: &InFlightAction,
+) -> Result<super::entry_payment::Reserved, EngineFault> {
+    super::resolution_evaluation::entry_reserved(engine, in_flight, in_flight.decision_player)
+}
+
+pub(super) fn current_reservation(
+    engine: &MagicEngine,
+    in_flight: &InFlightAction,
+) -> Option<super::entry_payment::Reserved> {
+    reserved(engine, in_flight).ok()
 }
 
 /// The pending offer and the number of ways to take it.
@@ -135,7 +145,7 @@ pub(super) fn current_payment(
         in_flight.decision_player,
         in_flight.subject.object(),
         payment.clone(),
-        reserved_life(engine, in_flight).ok()?,
+        &reserved(engine, in_flight).ok()?,
     );
     Some((payment, options))
 }
@@ -246,7 +256,7 @@ fn payment_answer(
         in_flight.decision_player,
         in_flight.subject.object(),
         payment,
-        reserved_life(engine, in_flight).ok()?,
+        &reserved(engine, in_flight).ok()?,
         modes,
     )
     .map(|answer| (*decision_id, *decision_revision, answer))
@@ -612,7 +622,7 @@ pub(super) fn advance(
     mut chosen: Vec<Option<TypedValue>>,
     choices: &[EntryValueChoice],
 ) -> MagicOutcome {
-    let reserved = match reserved_life(engine, &in_flight) {
+    let reserved = match reserved(engine, &in_flight) {
         Ok(value) => value,
         Err(error) => return faulted(error),
     };
@@ -622,7 +632,7 @@ pub(super) fn advance(
             in_flight.decision_player,
             in_flight.subject.object(),
             choice,
-            reserved,
+            &reserved,
         )
     }) {
         chosen.push(None);

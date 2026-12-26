@@ -392,7 +392,7 @@ pub(super) use work::{resume as resume_work, validate as validate_work};
 pub(in crate::game) use entry_integer::{
     admit_unasked as admit_unasked_entries, finish_values as finish_entry_values,
     prepared_value_stage as prepared_entry_value_stage, public_history as public_entry_history,
-    reserved_life as entry_reserved_life, value_declarations as entry_value_declarations,
+    reserved as entry_reserved, value_declarations as entry_value_declarations,
 };
 
 pub(in crate::game) fn initial_evaluation(

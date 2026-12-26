@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.layers53.two-despoilers-each-process-two-exiled-cards";
+case = "Two entering Despoilers process different exiled cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "replacement", "resolution-choice", "boundary:recipient-root-order", "persistence:layers53-two-despoilers-each-process-two-exiled-cards"];
+covers = ["614.12a", "614.13a", "614.13b"];
+
+state {
+  card oracle "e5223a09-f732-4747-8914-e6546ab0ef4c" as $rise { owner = A; controller = A; zone = hand; }
+  card oracle "e0457123-7ba1-44fa-8e0d-6f1f17534b29" as $first { owner = A; zone = graveyard; }
+  card oracle "e0457123-7ba1-44fa-8e0d-6f1f17534b29" as $second { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; zone = exile; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two { owner = B; zone = exile; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $three { owner = B; zone = exile; }
+  card oracle "2bda1fb1-528c-4e66-89f1-bb1a85e9181e" as $four { owner = B; zone = exile; }
+}
+
+actions {
+  A cast $rise;
+  checkpoint;
+  A choose for $rise choice 0 = [2, 3];
+  A choose for $rise choice 0 = [2, 3];
+}

@@ -1,5 +1,6 @@
 //! Apply ordered as-enters choices to permanents introduced by resolving effects.
 use crate::cardpack::EntryValueChoice;
+use crate::game::entry_payment::Reserved;
 use crate::game::in_flight::{EntryValueProgress, InFlightAction, InFlightStage};
 use crate::game::{EngineFault, MagicEngine, MagicOutcome};
 use crate::state::{
@@ -16,22 +17,22 @@ pub(super) struct Choice {
     pub(super) declarations: Vec<EntryValueChoice>,
     designations: Vec<DesignationState>,
     tribute: bool,
-    /// Life the player agreed to pay for permanents that enter with this one.
-    reserved_life: i64,
+    /// What the player agreed to pay for permanents that enter with this one.
+    reserved: Reserved,
 }
 
-/// The life already offered for this entry batch by one player.
-pub(in crate::game) fn reserved_life(
+/// What is already offered for this entry batch by one player.
+pub(in crate::game) fn reserved(
     view: &MagicEngine,
     cursor: &InFlightAction,
     player: PlayerId,
-) -> Result<i64, EngineFault> {
+) -> Result<Reserved, EngineFault> {
     let Some(EvaluationRequest::EntryInteger(request)) = cursor
         .evaluation
         .as_ref()
         .and_then(|evaluation| evaluation.requests.front())
     else {
-        return Ok(0);
+        return Ok(Reserved::default());
     };
     reserved_in(view, request, player)
 }
@@ -40,12 +41,59 @@ fn reserved_in(
     view: &MagicEngine,
     request: &EntryIntegerInstruction,
     player: PlayerId,
-) -> Result<i64, EngineFault> {
-    Ok(amount_of(&super::paid_life(view, request)?, player))
+) -> Result<Reserved, EngineFault> {
+    Ok(Reserved {
+        life: amount_of(&super::paid_life(view, request)?, player),
+        moved: moved_cards(view, request)?,
+    })
 }
 
 fn amount_of(payments: &BTreeMap<PlayerId, GameInt>, player: PlayerId) -> i64 {
     payments.get(&player).map_or(0, |amount| amount.get())
+}
+
+/// The cards that will change zones with this event: every entrant and the
+/// cards that the recorded payments move, read in the order of the entrants.
+/// Two passes over the entrants.
+fn moved_cards(
+    view: &MagicEngine,
+    request: &EntryIntegerInstruction,
+) -> Result<BTreeSet<ObjectId>, EngineFault> {
+    let mut moved = entrants(view, request)?;
+    super::inspect(&request.mutations, &mut |operand| {
+        let object = operand.object();
+        if request
+            .values
+            .iter()
+            .any(|(answered, _)| *answered == object)
+            && let Some((player, abilities)) = operand.entry(view)
+        {
+            crate::game::entry_payment::claim(
+                view,
+                player,
+                object,
+                &abilities,
+                operand.read_designations(),
+                &mut moved,
+            );
+        }
+        Ok(())
+    })?;
+    Ok(moved)
+}
+
+fn entrants(
+    view: &MagicEngine,
+    request: &EntryIntegerInstruction,
+) -> Result<BTreeSet<ObjectId>, EngineFault> {
+    let mut entrants = BTreeSet::new();
+    super::inspect(&request.mutations, &mut |operand| {
+        if operand.entry(view).is_some() {
+            entrants.insert(operand.object());
+        }
+        Ok(())
+    })?;
+    Ok(entrants)
 }
 
 /// Run the entry programs of every proposed entrant with the recorded answers:
@@ -62,6 +110,14 @@ pub(in crate::game) fn settle_offers(
     let mut counters = Vec::new();
     let mut first = None;
     let face_down = turned_face_down(mutations);
+    // The same cards that the questions of the entrants could not name.
+    let mut moved = BTreeSet::new();
+    super::visit(mutations, &mut |operand| {
+        if operand.entry(view).is_some() {
+            moved.insert(operand.object());
+        }
+        Ok(())
+    })?;
     super::visit(mutations, &mut |mut operand| {
         let object = operand.object();
         if face_down.contains(&object) {
@@ -76,6 +132,7 @@ pub(in crate::game) fn settle_offers(
             object,
             &abilities,
             operand.designations(),
+            &moved,
         )?;
         // An earlier entrant's sacrifice pays for that entrant only.
         let mut settlement = settlement;
@@ -88,20 +145,17 @@ pub(in crate::game) fn settle_offers(
             settlement.sacrifices.retain(|id| !sacrifices.contains(id));
         }
         sacrifices.extend_from_slice(&settlement.sacrifices);
-        // A card leaves a hand or exile for one entry only (rule 614.13b).
-        if settlement
+        // A card leaves a hand or exile for one entry only (rule 614.13b):
+        // the question did not offer a card that was already named.
+        for card in settlement
             .payments
             .discards
             .iter()
-            .any(|card| payments.discards.contains(card))
-            || settlement
-                .payments
-                .unexiled
-                .iter()
-                .any(|card| payments.unexiled.contains(card))
+            .chain(&settlement.payments.unexiled)
         {
-            settlement.to_graveyard = true;
-            settlement.payments = Default::default();
+            if !moved.insert(*card) {
+                return Err(EngineFault::InvalidInFlightChoices);
+            }
         }
         payments
             .discards
@@ -192,6 +246,7 @@ pub(super) fn choice(view: &MagicEngine, request: &EntryIntegerInstruction) -> O
     let face_down = turned_face_down(&request.mutations);
     // Read once: each entrant below looks up its own player.
     let payments = super::paid_life(view, request).ok()?;
+    let moved = moved_cards(view, request).ok()?;
     super::inspect(&request.mutations, &mut |operand| {
         let object = operand.object();
         if found.is_some()
@@ -217,9 +272,12 @@ pub(super) fn choice(view: &MagicEngine, request: &EntryIntegerInstruction) -> O
                 );
                 declarations
             };
-            let reserved_life = amount_of(&payments, player);
+            let reserved = Reserved {
+                life: amount_of(&payments, player),
+                moved: moved.clone(),
+            };
             let needs_answer = declarations.iter().any(|choice| {
-                !crate::game::entry_payment::skips(view, player, object, choice, reserved_life)
+                !crate::game::entry_payment::skips(view, player, object, choice, &reserved)
             });
             if needs_answer {
                 found = Some(Choice {
@@ -228,7 +286,7 @@ pub(super) fn choice(view: &MagicEngine, request: &EntryIntegerInstruction) -> O
                     declarations,
                     designations: operand.read_designations().to_vec(),
                     tribute,
-                    reserved_life,
+                    reserved,
                 });
             }
         }
@@ -278,13 +336,13 @@ pub(super) fn stage(
         player,
         declarations,
         designations,
-        reserved_life,
+        reserved,
         ..
     } = choice(view, request)?;
     let chosen = declarations
         .iter()
         .take_while(|choice| {
-            crate::game::entry_payment::skips(view, player, object, choice, reserved_life)
+            crate::game::entry_payment::skips(view, player, object, choice, &reserved)
         })
         .map(|_| None)
         .collect::<Vec<_>>();
@@ -310,13 +368,13 @@ pub(super) fn answer(
         declarations,
         mut designations,
         tribute,
-        reserved_life,
+        reserved,
     } = choice(view, request).ok_or(EngineFault::InvalidInFlightCursor)?;
     crate::game::entry_values::validate_answers(
         view,
         player,
         object,
-        reserved_life,
+        &reserved,
         &declarations,
         chosen,
     )?;
@@ -385,7 +443,7 @@ pub(super) fn validate(
         player,
         declarations,
         designations,
-        reserved_life,
+        reserved,
         ..
     } = choice(view, request).ok_or(EngineFault::InvalidInFlightCursor)?;
     let InFlightStage::EntryValues(progress) = &cursor.stage else {
@@ -402,7 +460,7 @@ pub(super) fn validate(
         view,
         player,
         object,
-        reserved_life,
+        &reserved,
         &declarations,
         &progress.chosen,
     )

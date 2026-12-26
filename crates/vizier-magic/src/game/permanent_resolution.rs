@@ -404,6 +404,7 @@ impl MagicEngine {
             object,
             &abilities,
             &mut designations,
+            &Default::default(),
         ) {
             Ok(offers) => offers,
             Err(error) => return faulted(error),

@@ -48,7 +48,14 @@ pub(in crate::game) fn validate(
     {
         return Err(EngineFault::InvalidInFlightCursor);
     }
-    validate_answers(engine, player, object, 0, &choices, &progress.chosen)?;
+    validate_answers(
+        engine,
+        player,
+        object,
+        &Default::default(),
+        &choices,
+        &progress.chosen,
+    )?;
     if choices[progress.chosen.len()].kind() == Some(EntryValueKind::Opponent)
         && super::opponents(engine, player).is_empty()
     {
@@ -126,7 +133,7 @@ pub(in crate::game) fn validate_answers(
     engine: &MagicEngine,
     player: vizier_core::PlayerId,
     object: vizier_core::ObjectId,
-    reserved_life: i64,
+    reserved: &crate::game::entry_payment::Reserved,
     choices: &[EntryValueChoice],
     chosen: &[Option<TypedValue>],
 ) -> Result<(), EngineFault> {
@@ -145,7 +152,7 @@ pub(in crate::game) fn validate_answers(
                     player,
                     object,
                     payment.clone(),
-                    reserved_life,
+                    reserved,
                     ordinal.get(),
                 ),
                 Some(_) => false,

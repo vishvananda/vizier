@@ -4,7 +4,7 @@
 //! they move with the entry.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_content_magic::{EntryAct, EntryInput, EntryObjects};
 use vizier_core::{CheckedI64, ObjectId, PlayerId};
@@ -23,12 +23,16 @@ const MOST_CANDIDATES: usize = 62;
 /// The mode that declines the offer. The objects follow it.
 pub(super) const DECLINE: u32 = 1;
 
+/// The player who pays, the entrant, and the cards that already change zones
+/// in this event.
+pub(super) type Payer<'a> = (PlayerId, ObjectId, &'a BTreeSet<ObjectId>);
+
 /// The objects the payment can name, in object order. One test of the
-/// predicate for each object of the zones that the act reads.
+/// predicate for each object of the zones that the act reads. A card that
+/// already changes zones can be named only where it does not move.
 pub(super) fn candidates(
     engine: &MagicEngine,
-    player: PlayerId,
-    entrant: ObjectId,
+    (player, entrant, moved): Payer<'_>,
     objects: &EntryObjects,
 ) -> Vec<ObjectId> {
     let hand = || {
@@ -46,8 +50,10 @@ pub(super) fn candidates(
         })
         .collect::<Vec<_>>();
     let query = engine.rules_query();
+    let moves = matches!(objects.act, EntryAct::Discard | EntryAct::ExiledToGraveyard);
     let matches = |card: &ObjectId| {
         *card != entrant
+            && !(moves && moved.contains(card))
             && predicate_holds(
                 &query,
                 &ObjectReference::Live(*card),
@@ -94,14 +100,9 @@ fn payable(objects: &EntryObjects, options: u32) -> bool {
 
 /// Whether the question is passed. A question about a hand stands whenever the
 /// hand holds a card: whether it is asked must not tell what the hand holds.
-pub(super) fn skips(
-    engine: &MagicEngine,
-    player: PlayerId,
-    entrant: ObjectId,
-    objects: &EntryObjects,
-) -> bool {
-    let options =
-        || u32::try_from(candidates(engine, player, entrant, objects).len()).unwrap_or(u32::MAX);
+pub(super) fn skips(engine: &MagicEngine, payer: Payer<'_>, objects: &EntryObjects) -> bool {
+    let (player, entrant, _) = payer;
+    let options = || u32::try_from(candidates(engine, payer, objects).len()).unwrap_or(u32::MAX);
     let empty_hand = || {
         engine
             .objects_in(engine.location(ZoneKind::Hand, Some(player)))
@@ -191,10 +192,10 @@ fn picked(
 /// Name each object for the payer. A face-down card keeps its name hidden.
 pub(super) fn labels(
     engine: &MagicEngine,
-    player: PlayerId,
-    entrant: ObjectId,
+    payer: Payer<'_>,
     objects: &EntryObjects,
 ) -> BTreeMap<u32, String> {
+    let (player, _, _) = payer;
     let hand = engine.location(ZoneKind::Hand, Some(player));
     let name = |card: ObjectId| {
         let state = engine.state.objects().get(card)?;
@@ -229,7 +230,7 @@ pub(super) fn labels(
     std::iter::once((DECLINE, "Decline".to_owned()))
         .chain(
             (DECLINE + 1..)
-                .zip(candidates(engine, player, entrant, objects))
+                .zip(candidates(engine, payer, objects))
                 .filter_map(|(mode, card)| Some((mode, format!("{} {}", verb(card), name(card)?)))),
         )
         .collect()
@@ -245,14 +246,14 @@ pub(super) struct ObjectPayments {
 /// Pay with the recorded objects. Returns how many were named.
 pub(super) fn take(
     engine: &MagicEngine,
-    player: PlayerId,
-    entrant: ObjectId,
+    payer: Payer<'_>,
     objects: &EntryObjects,
     value: i64,
     payments: &mut ObjectPayments,
     reveals: &mut Vec<ObjectId>,
 ) -> Result<u32, EngineFault> {
-    let candidates = candidates(engine, player, entrant, objects);
+    let (player, _, _) = payer;
+    let candidates = candidates(engine, payer, objects);
     let picked = picked(&candidates, objects.count, value)?;
     let number = u32::try_from(picked.len()).map_err(|_| EngineFault::InvalidInFlightChoices)?;
     match objects.act {

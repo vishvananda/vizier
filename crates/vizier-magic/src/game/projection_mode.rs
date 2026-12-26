@@ -280,6 +280,7 @@ impl MagicEngine {
                         in_flight.decision_player,
                         in_flight.subject.object(),
                         payment,
+                        &entry_values::current_reservation(self, in_flight)?,
                     ),
                     "Pay as this permanent enters?",
                     false,

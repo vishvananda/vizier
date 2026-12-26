@@ -3,6 +3,8 @@
 //! the permanent enters, and the entry commit runs the entry program once.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
+use std::collections::BTreeSet;
+
 use vizier_content_magic::{
     AbilityDefId, CounterKind, EntryChange, EntryInput, EntryQuestion, EntryTest,
 };
@@ -24,6 +26,57 @@ const ENTRY_REVEAL_RULE: RuleTag = RuleTag(614_121);
 /// Marks which objects the controller chose to pay with, and an accepted offer
 /// that costs nothing, until the entry commits.
 const ENTRY_OBJECTS_RULE: RuleTag = RuleTag(614_123);
+
+/// What one player already agreed to pay for permanents that enter in the same
+/// event, which the question of a later entrant does not offer again.
+#[derive(Debug, Clone, Default)]
+pub(super) struct Reserved {
+    pub life: i64,
+    /// Cards that will change zones: the entrants and the cards that earlier
+    /// payments move (CR 614.13a, 614.13b).
+    pub moved: BTreeSet<ObjectId>,
+}
+
+/// Add the cards that the recorded payments of one entrant move. One pass over
+/// its offers. A payment whose cards this root cannot read adds none.
+pub(super) fn claim(
+    engine: &MagicEngine,
+    player: PlayerId,
+    entrant: ObjectId,
+    abilities: &[AbilityDefId],
+    designations: &[DesignationState],
+    moved: &mut BTreeSet<ObjectId>,
+) {
+    let mut slot = 0_u16;
+    for program in engine.pack.entry_programs(abilities) {
+        for question in &program.questions {
+            let EntryQuestion::Offer(cost) = question else {
+                continue;
+            };
+            let payment = engine.pack.entry_payment(cost);
+            if let EntryPayment::Objects(objects) = &payment
+                && let Some(record) = designations
+                    .iter()
+                    .find(|record| record.slot == slot && records(record, &payment))
+                && let TypedValue::Integer(value) = record.value
+            {
+                let mut named = ObjectPayments::default();
+                let taken = object_payment::take(
+                    engine,
+                    (player, entrant, moved),
+                    objects,
+                    value.get(),
+                    &mut named,
+                    &mut Vec::new(),
+                );
+                if taken.is_ok() {
+                    moved.extend(named.discards.into_iter().chain(named.unexiled));
+                }
+            }
+            slot = slot.saturating_add(1);
+        }
+    }
+}
 
 /// What the settled entry programs of one entering permanent change.
 #[derive(Default)]
@@ -155,19 +208,19 @@ fn hand_is_hidden(engine: &MagicEngine, player: PlayerId) -> bool {
         })
 }
 
-/// The number of ways to take the offer. `reserved_life` is what the player
-/// already agreed to pay for permanents that enter at the same time.
+/// The number of ways to take the offer. `reserved` is what the player already
+/// agreed to pay for permanents that enter at the same time.
 pub(super) fn options(
     engine: &MagicEngine,
     player: PlayerId,
     entrant: ObjectId,
     payment: EntryPayment,
-    reserved_life: i64,
+    reserved: &Reserved,
 ) -> u32 {
     match payment {
         EntryPayment::Life(amount) => {
             let total =
-                u64::from(amount).saturating_add(u64::try_from(reserved_life).unwrap_or(u64::MAX));
+                u64::from(amount).saturating_add(u64::try_from(reserved.life).unwrap_or(u64::MAX));
             u32::from(super::life_paid_mana::can_pay_life(engine, player, total))
         }
         EntryPayment::Reveal(subtypes) => {
@@ -175,7 +228,8 @@ pub(super) fn options(
         }
         EntryPayment::Free => 1,
         EntryPayment::Objects(objects) => {
-            u32::try_from(object_payment::candidates(engine, player, entrant, &objects).len())
+            let payer = (player, entrant, &reserved.moved);
+            u32::try_from(object_payment::candidates(engine, payer, &objects).len())
                 .unwrap_or(u32::MAX)
         }
         EntryPayment::Sacrifice {
@@ -195,15 +249,15 @@ pub(super) fn skips(
     player: PlayerId,
     entrant: ObjectId,
     choice: &EntryValueChoice,
-    reserved_life: i64,
+    reserved: &Reserved,
 ) -> bool {
     match choice.clone() {
         EntryValueChoice::Payment(
             payment @ (EntryPayment::Life(_) | EntryPayment::Sacrifice { .. }),
-        ) => options(engine, player, entrant, payment, reserved_life) == 0,
+        ) => options(engine, player, entrant, payment, reserved) == 0,
         EntryValueChoice::Payment(EntryPayment::Free) => false,
         EntryValueChoice::Payment(EntryPayment::Objects(objects)) => {
-            object_payment::skips(engine, player, entrant, &objects)
+            object_payment::skips(engine, (player, entrant, &reserved.moved), &objects)
         }
         EntryValueChoice::Payment(EntryPayment::Reveal(_)) => engine
             .objects_in(engine.location(ZoneKind::Hand, Some(player)))
@@ -269,10 +323,10 @@ pub(super) fn admits(
     player: PlayerId,
     entrant: ObjectId,
     payment: EntryPayment,
-    reserved_life: i64,
+    reserved: &Reserved,
     ordinal: i64,
 ) -> bool {
-    let options = options(engine, player, entrant, payment.clone(), reserved_life);
+    let options = options(engine, player, entrant, payment.clone(), reserved);
     if let EntryPayment::Objects(objects) = &payment {
         return object_payment::admits(objects, options, hand_is_hidden(engine, player), ordinal);
     }
@@ -324,15 +378,15 @@ pub(super) fn answer(
     player: PlayerId,
     entrant: ObjectId,
     payment: EntryPayment,
-    reserved_life: i64,
+    reserved: &Reserved,
     modes: &[ModeId],
 ) -> Option<Option<TypedValue>> {
     if let EntryPayment::Objects(objects) = &payment {
-        let options = options(engine, player, entrant, payment.clone(), reserved_life);
+        let options = options(engine, player, entrant, payment.clone(), reserved);
         return object_payment::answer(objects, options, modes);
     }
     if let EntryPayment::Sacrifice { count, .. } = payment {
-        let options = options(engine, player, entrant, payment, reserved_life);
+        let options = options(engine, player, entrant, payment, reserved);
         let mut picked = modes.iter().map(|mode| mode.0).collect::<Vec<_>>();
         picked.sort_unstable();
         picked.dedup();
@@ -355,7 +409,7 @@ pub(super) fn answer(
         return Some(None);
     }
     let ordinal = mode.0.checked_sub(DECLINE)?;
-    (1..=options(engine, player, entrant, payment, reserved_life))
+    (1..=options(engine, player, entrant, payment, reserved))
         .contains(&ordinal)
         .then(|| Some(TypedValue::Integer(CheckedI64::new(i64::from(ordinal)))))
 }
@@ -366,12 +420,14 @@ pub(super) fn labels(
     player: PlayerId,
     entrant: ObjectId,
     payment: EntryPayment,
+    reserved: &Reserved,
 ) -> std::collections::BTreeMap<u32, String> {
     let ways: Vec<(u32, String)> = match payment {
         EntryPayment::Life(amount) => vec![(1, format!("Pay {amount} life"))],
         EntryPayment::Free => vec![(1, "Accept".to_owned())],
         EntryPayment::Objects(objects) => {
-            return object_payment::labels(engine, player, entrant, &objects);
+            let payer = (player, entrant, &reserved.moved);
+            return object_payment::labels(engine, payer, &objects);
         }
         EntryPayment::Reveal(subtypes) => (1_u32..)
             .zip(revealable(engine, player, entrant, subtypes))
@@ -474,6 +530,7 @@ pub(super) fn settle(
     entrant: ObjectId,
     abilities: &[AbilityDefId],
     designations: &mut Vec<DesignationState>,
+    moved: &BTreeSet<ObjectId>,
 ) -> Result<Settlement, EngineFault> {
     let mut settlement = Settlement::default();
     // Offers share one slot numbering across the programs, as their records do.
@@ -491,7 +548,8 @@ pub(super) fn settle(
                 .position(|record| record.slot == slot && records(record, &payment));
             if let Some(index) = record {
                 let record = designations.remove(index);
-                let named = take(engine, player, entrant, payment, &record, &mut settlement)?;
+                let payer = (player, entrant, moved);
+                let named = take(engine, payer, payment, &record, &mut settlement)?;
                 paid.push(Some(named));
             } else {
                 paid.push(None);
@@ -513,12 +571,12 @@ pub(super) fn settle(
 /// The cost of an accepted offer.
 fn take(
     engine: &MagicEngine,
-    player: PlayerId,
-    entrant: ObjectId,
+    payer: object_payment::Payer<'_>,
     payment: EntryPayment,
     record: &DesignationState,
     settlement: &mut Settlement,
 ) -> Result<u32, EngineFault> {
+    let (player, entrant, _) = payer;
     let TypedValue::Integer(value) = record.value else {
         return Err(EngineFault::InvalidInFlightChoices);
     };
@@ -528,8 +586,7 @@ fn take(
         EntryPayment::Objects(objects) => {
             named = object_payment::take(
                 engine,
-                player,
-                entrant,
+                payer,
                 &objects,
                 value.get(),
                 &mut settlement.payments,
@@ -825,13 +882,13 @@ pub(super) fn reveal_events(
     let cards = reveals
         .iter()
         .map(|(_, card)| *card)
-        .collect::<std::collections::BTreeSet<_>>()
+        .collect::<BTreeSet<_>>()
         .into_iter()
         .collect::<Vec<_>>();
     let owners = reveals
         .iter()
         .map(|(player, _)| *player)
-        .collect::<std::collections::BTreeSet<_>>();
+        .collect::<BTreeSet<_>>();
     let viewers = super::query::active_game(&engine.state)
         .players
         .keys()
