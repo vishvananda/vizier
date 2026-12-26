@@ -338,7 +338,10 @@ fn damage_match(
         }
     };
     let source = lowering.field("sources", |lowering| {
-        party(lowering, scope, &damage.sources)
+        // A spell is on the stack as it deals damage, so the rule can ask
+        // what it targets.
+        let spells = source_kind == DamageSourceKind::Spell;
+        party(lowering, scope, &damage.sources, spells)
     });
     let recipients = lowering.field("recipients", |lowering| {
         recipients(lowering, scope, &damage.recipients)
@@ -376,11 +379,11 @@ fn recipients(
         ir::DamageRecipients::Players(players) => Ok((named(lowering, players)?, None)),
         ir::DamageRecipients::Objects(objects) => Ok((
             ProtectedPlayers::None,
-            Some(party(lowering, scope, objects)?),
+            Some(party(lowering, scope, objects, false)?),
         )),
         ir::DamageRecipients::ObjectsAndPlayers { objects, players } => {
             let players = named(lowering, players);
-            let objects = party(lowering, scope, objects);
+            let objects = party(lowering, scope, objects, false);
             Ok((players?, Some(objects?)))
         }
         ir::DamageRecipients::Target { .. } | ir::DamageRecipients::Targets(_) => Err(lowering
@@ -401,6 +404,7 @@ fn party(
     lowering: &mut Lowering,
     scope: &mut Scope,
     objects: &ir::ObjectFilter,
+    spells: bool,
 ) -> Lowered<DamageParty<Register>> {
     if let ir::ObjectFilter::SameObject(
         ir::ObjectRef::AttachedTo(source) | ir::ObjectRef::AttachedToCurrentOrLastKnown(source),
@@ -419,6 +423,7 @@ fn party(
     }
     let reads = filter::Reads {
         source: true,
+        stack: spells,
         ..filter::Reads::default()
     };
     // The source and the recipient of damage that is dealt now are present,

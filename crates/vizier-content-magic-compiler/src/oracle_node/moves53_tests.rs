@@ -388,3 +388,11 @@ fn a_static_change_selects_by_what_is_attached() {
     let types = "Creatures you control that are enchanted by Auras you control are artifacts in addition to their other types.";
     assert!(compiled("Creature — Archon", types).is_none());
 }
+
+/// A spell is on the stack as it deals damage, so a rule about its damage can
+/// ask what it targets (rule 115.1).
+#[test]
+fn a_damage_rule_reads_the_targets_of_a_damaging_spell() {
+    let text = "Trample\nAs long as you control another creature, prevent all damage that would be dealt to this creature by spells that target it.";
+    assert!(compiled("Artifact Creature — Horse", text).is_some());
+}
