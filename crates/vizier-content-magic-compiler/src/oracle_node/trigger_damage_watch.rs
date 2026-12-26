@@ -8,6 +8,7 @@ use super::{
 use crate::oracle_node::bindings::Scope;
 use crate::oracle_node::context::Refused;
 use crate::oracle_node::{filter, targets};
+use oracle_ir_grammar::model::mtg_types::CardType;
 use vizier_content_magic::{
     DamageDealer, DamageKindFilter, DamageRecorded, DamageWatch, DamageWatchGrouping,
     DamagedPlayers,
@@ -169,11 +170,62 @@ fn damaged_players(
         ir::PlayerSet::OthersThan(ir::PlayerRef::AbilityController)
     ) {
         Ok(DamagedPlayers::Others)
+    } else if matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::OwnerOf(source))
+            if matches!(source.as_ref(), ir::ObjectRef::Damage(ir::DamageSubject::Source))
+    ) {
+        Ok(DamagedPlayers::SourceOwner)
+    } else if let ir::PlayerSet::Matching { binding, condition } = players
+        && more_lands_than_you(binding.0, condition)
+    {
+        Ok(DamagedPlayers::MoreLands)
     } else {
         // The watch compares a player with the ability's controller or with
         // the player that its source enchants.
         Err(refuse(lowering, event, "this damaged player relation"))
     }
+}
+
+/// "A player who controls more lands than you", with the player bound.
+fn more_lands_than_you(player: u32, condition: &ir::Condition) -> bool {
+    let ir::Condition::Compare {
+        left,
+        test:
+            ir::NumberTest::Compare {
+                comparison: ir::Comparison::Greater,
+                value,
+            },
+    } = condition
+    else {
+        return false;
+    };
+    let lands_of = |count: &ir::Expr, of: &dyn Fn(&ir::PlayerRef) -> bool| {
+        let ir::Expr::CountObjects(objects) = count else {
+            return false;
+        };
+        let ir::ObjectSet::Zone {
+            filter: ir::ObjectFilter::AllOf(atoms),
+            scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+            kind: ir::ObjectKind::Permanent,
+        } = objects.as_ref()
+        else {
+            return false;
+        };
+        matches!(
+            atoms.as_slice(),
+            [
+                ir::ObjectFilter::CardType(CardType::Land),
+                ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(controller)),
+            ] if of(controller)
+        )
+    };
+    lands_of(
+        left,
+        &|one| matches!(one, ir::PlayerRef::Bound(bound) if bound.0 == player),
+    ) && lands_of(value, &|one| {
+        matches!(one, ir::PlayerRef::AbilityController)
+    })
 }
 
 /// The predicate that the observer tests on a source or a damaged permanent,

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.C20.cartographer-s-hawk-gone";
+case = "The Hawk that left the battlefield is not returned and finds no Plains, the other one is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Cartographer's Hawk"];
+covers = ["608.2b", "400.7"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wood { owner = A; } card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $field { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl2 { owner = B; } }
+  card oracle "ac8cf699-f67b-44da-bb79-eb95cfc0026d" as $hawk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ac8cf699-f67b-44da-bb79-eb95cfc0026d" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$hawk, $other] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $hawk choice 0 = ordered [1, 2];
+  A pass priority;
+  B cast $shock targeting $hawk;
+  A choose for $other choice 0 = false;
+  A pass priority;
+  B pass priority;
+}

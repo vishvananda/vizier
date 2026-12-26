@@ -1,0 +1,39 @@
+//! Damaged players that the watch compares, and numbers of counters.
+
+use crate::gather::Gather as _;
+
+use super::tests::audit;
+
+fn refusals(type_line: &str, text: &str) -> Vec<String> {
+    audit(type_line, text)
+        .iter()
+        .flat_map(|row| row.refusals.iter().map(|refusal| format!("{refusal:?}")))
+        .gather()
+}
+
+#[test]
+fn a_damaged_player_is_compared_with_the_owner_or_by_lands() {
+    for text in [
+        "Whenever a creature deals combat damage to its owner, draw a card.",
+        "Flying\nWhenever this creature deals combat damage to a player who controls more lands \
+         than you, draw a card.",
+    ] {
+        assert_eq!(
+            refusals("Creature — Bird", text),
+            Vec::<String>::new(),
+            "{text}"
+        );
+    }
+    // More creatures are another relation, which the watch does not compare.
+    let fewer = refusals(
+        "Creature — Bird",
+        "Whenever this creature deals combat damage to a player who controls more creatures than \
+         you, draw a card.",
+    );
+    assert!(
+        fewer
+            .iter()
+            .any(|refusal| refusal.contains("this damaged player relation")),
+        "{fewer:?}"
+    );
+}

@@ -2094,7 +2094,9 @@ pub(super) fn event_amount(
         && match watch.players {
             vizier_content_magic::DamagedPlayers::Any
             | vizier_content_magic::DamagedPlayers::Opponents
-            | vizier_content_magic::DamagedPlayers::Others => true,
+            | vizier_content_magic::DamagedPlayers::Others
+            | vizier_content_magic::DamagedPlayers::SourceOwner
+            | vizier_content_magic::DamagedPlayers::MoreLands => true,
             vizier_content_magic::DamagedPlayers::Controller
             | vizier_content_magic::DamagedPlayers::Attached
             | vizier_content_magic::DamagedPlayers::Excluded => false,

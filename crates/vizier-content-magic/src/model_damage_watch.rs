@@ -31,6 +31,11 @@ pub enum DamagedPlayers {
     Attached,
     /// Every player other than the observing ability's controller.
     Others,
+    /// The owner of the source of the damage.
+    SourceOwner,
+    /// A player who controls more lands than the observing ability's
+    /// controller.
+    MoreLands,
 }
 
 /// Which damage is watched: combat or noncombat damage (CR 120.2), or the
@@ -88,13 +93,15 @@ const GROUPINGS: [DamageWatchGrouping; 4] = [
 ];
 /// The first four take the two bits of the first payload layout; a later
 /// relation sets the bit of weight `PLAYERS_HIGH` as well.
-const PLAYERS: [DamagedPlayers; 6] = [
+const PLAYERS: [DamagedPlayers; 8] = [
     DamagedPlayers::Excluded,
     DamagedPlayers::Any,
     DamagedPlayers::Opponents,
     DamagedPlayers::Controller,
     DamagedPlayers::Attached,
     DamagedPlayers::Others,
+    DamagedPlayers::SourceOwner,
+    DamagedPlayers::MoreLands,
 ];
 const PLAYERS_HIGH: usize = 2048;
 /// The first four take the two bits of the first payload layout; a later kind
@@ -144,7 +151,9 @@ impl DamageWatch {
                 DamagedPlayers::Excluded
                 | DamagedPlayers::Controller
                 | DamagedPlayers::Attached
-                | DamagedPlayers::Others,
+                | DamagedPlayers::Others
+                | DamagedPlayers::SourceOwner
+                | DamagedPlayers::MoreLands,
             )
             | (DamageWatchGrouping::EachSource | DamageWatchGrouping::Batch, _) => None,
         }
