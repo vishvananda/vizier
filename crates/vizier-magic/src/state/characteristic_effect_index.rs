@@ -96,6 +96,21 @@ impl MagicState {
         Ok(by_host.get(&host).map_or(&[], Vec::as_slice))
     }
 
+    /// The sources attached to `host`, for the derivation of that host. A
+    /// change of an attachment renews the answers of both its ends, so a host
+    /// without one has read nothing beyond its own record.
+    pub(crate) fn attachment_sources_of_derived_host(
+        &self,
+        game: GameInstanceId,
+        host: ObjectId,
+    ) -> Result<&[ObjectId], CharacteristicError> {
+        let sources = self.attachment_index(game)?.by_host.get(&host);
+        if sources.is_some() {
+            super::note_board_read();
+        }
+        Ok(sources.map_or(&[], Vec::as_slice))
+    }
+
     /// The object that `source` is attached to, from the same lookup.
     pub(crate) fn attachment_host(
         &self,
@@ -107,6 +122,10 @@ impl MagicState {
 
     fn attachments(&self, game: GameInstanceId) -> Result<&Attachments, CharacteristicError> {
         super::note_board_read();
+        self.attachment_index(game)
+    }
+
+    fn attachment_index(&self, game: GameInstanceId) -> Result<&Attachments, CharacteristicError> {
         let runtime = self
             .instances
             .runtime(game)

@@ -6,7 +6,8 @@
 //! Work: one test in a game whose card pack puts no hone counter. In another
 //! game, one lookup of the attachments of the permanent in the index of the
 //! game, and one counter lookup for each. The types of an Equipment are
-//! derived only when it has a hone counter.
+//! derived only when it has a hone counter. A permanent without attachments
+//! keeps an answer that depends on no other object.
 
 use super::{CharacteristicError, CharacteristicRules, CurrentCharacteristics};
 use crate::state::{MagicState, ObjectRole};
@@ -34,7 +35,7 @@ pub(super) fn apply(
     }
     let hone = crate::game::HONE_COUNTER;
     let mut total = power;
-    for &from in state.attachment_sources(object.game, object_id)? {
+    for &from in state.attachment_sources_of_derived_host(object.game, object_id)? {
         let Some(attached) = state.objects().get(from) else {
             continue;
         };
