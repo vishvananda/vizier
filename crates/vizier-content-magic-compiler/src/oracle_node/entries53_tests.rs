@@ -380,3 +380,14 @@ fn each_damage_of_the_turn_becomes_two() {
     )
     .unwrap();
 }
+
+/// A shield of one damage for each creature and each player.
+#[test]
+fn each_creature_and_player_gets_a_shield() {
+    compiles(
+        "Creature — Fox Cleric",
+        "{T}: Prevent the next 1 damage that would be dealt to each creature and \
+         each player this turn.",
+    )
+    .unwrap();
+}

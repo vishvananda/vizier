@@ -566,6 +566,12 @@ fn names_instants_or_sorceries(filter: &ir::ObjectFilter) -> bool {
 }
 
 pub(super) fn protected_players(players: &ir::PlayerSet) -> Option<ProtectedPlayers> {
+    // "Each creature and each player" holds the players in a list of one.
+    if let ir::PlayerSet::Union(sets) = players
+        && let [only] = sets.as_slice()
+    {
+        return protected_players(only);
+    }
     if matches!(players, ir::PlayerSet::All) {
         Some(ProtectedPlayers::Each)
     } else if matches!(
