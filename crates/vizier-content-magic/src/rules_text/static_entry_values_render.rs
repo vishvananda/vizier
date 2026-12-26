@@ -8,6 +8,9 @@ pub(super) fn render_entry_values(
     face: AbilitySource<'_>,
     choices: &[crate::EntryValueKind],
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
+    if choices == [crate::EntryValueKind::ControllingOpponent] {
+        return Ok(render_new_controller(catalog, face));
+    }
     if choices.len() == 2 && choices[0] == choices[1] {
         let text = match choices[0] {
             crate::EntryValueKind::Opponent => "two opponents",
@@ -30,6 +33,11 @@ pub(super) fn render_entry_values(
             crate::EntryValueKind::CardName(_) => {
                 return Err(RulesTextErrorKind::InvalidProgramShape(
                     "one card name choice",
+                ));
+            }
+            crate::EntryValueKind::ControllingOpponent => {
+                return Err(RulesTextErrorKind::InvalidProgramShape(
+                    "one choice of the new controller",
                 ));
             }
             // The two words of one choice are one entry question.
@@ -60,6 +68,7 @@ pub(super) fn render_entry_values(
             crate::EntryValueKind::CardType => "a card type".to_owned(),
             crate::EntryValueKind::Listed(list) => listed(*list),
             crate::EntryValueKind::CardName(restriction) => restriction.printed().to_owned(),
+            crate::EntryValueKind::ControllingOpponent => "an opponent of your choice".to_owned(),
         })
         .collect::<Vec<_>>();
     let Some((last, leading)) = terms.split_last() else {
@@ -73,6 +82,17 @@ pub(super) fn render_entry_values(
         _ => format!("{}, and {last}", leading.join(", ")),
     };
     Ok(render_entry_choice(catalog, face, &text))
+}
+
+/// "This enters under the control of an opponent of your choice."
+fn render_new_controller(
+    catalog: &DefinitionCatalog,
+    face: AbilitySource<'_>,
+) -> Vec<RulesTextToken> {
+    let mut output = TokenBuilder::default();
+    output.extend(object_subject(catalog, face, true));
+    output.text(" enters under the control of an opponent of your choice.");
+    output.finish()
 }
 
 fn render_entry_choice(

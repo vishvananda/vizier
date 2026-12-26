@@ -53,15 +53,18 @@ pub(super) fn answer(engine: &MagicEngine, color: u32) -> (MagicCommandMeta, Mag
         .expect("entry domain")
     {
         vizier_content_magic::EntryValueKind::Opponent
-        | vizier_content_magic::EntryValueKind::Player => MagicCommand::ChooseTargets {
-            decision_id: pending.decision,
-            decision_revision: pending.decision_revision,
-            groups: vec![TargetSelection {
-                group_id: 0,
-                targets: vec![Target::Player(PlayerId(2))],
-                divisions: Vec::new(),
-            }],
-        },
+        | vizier_content_magic::EntryValueKind::Player
+        | vizier_content_magic::EntryValueKind::ControllingOpponent => {
+            MagicCommand::ChooseTargets {
+                decision_id: pending.decision,
+                decision_revision: pending.decision_revision,
+                groups: vec![TargetSelection {
+                    group_id: 0,
+                    targets: vec![Target::Player(PlayerId(2))],
+                    divisions: Vec::new(),
+                }],
+            }
+        }
         vizier_content_magic::EntryValueKind::Color
         | vizier_content_magic::EntryValueKind::ColorExceptWhite
         | vizier_content_magic::EntryValueKind::ColorExceptBlue

@@ -419,6 +419,7 @@ pub(super) fn answer(
             Ok(ordinal.get())
         })
         .transpose()?;
+    let controller = crate::game::entry_values::answered_controller(&declarations, chosen);
     super::visit(&mut request.mutations, &mut |mut operand| {
         if operand.object() == object {
             if let Some(ordinal) = profile {
@@ -426,6 +427,9 @@ pub(super) fn answer(
             }
             operand.designations().clone_from(&designations);
             operand.add_chosen_counts(view)?;
+            if let Some(controller) = controller {
+                operand.give_control(controller)?;
+            }
         }
         Ok(())
     })?;

@@ -442,6 +442,27 @@ fn choice_operation(instruction: &ir::Instruction) -> Option<&ir::Operation> {
     }
 }
 
+/// "This enters under the control of an opponent of your choice." The player
+/// who would control it chooses as it enters (rule 614.12a). The answer is the
+/// controller of the entry and no value that the permanent records.
+fn entry_controller(body: &ir::Program) -> Option<NodeReplacement> {
+    let [instruction] = body.instructions.as_slice() else {
+        return None;
+    };
+    let Some(ir::EventChange::SetController(ir::PlayerRef::OneOf(players))) =
+        modification(instruction)
+    else {
+        return None;
+    };
+    let ir::PlayerSet::OpponentsOf(player) = players.as_ref() else {
+        return None;
+    };
+    if !matches!(player, ir::PlayerRef::AbilityController) {
+        return None;
+    }
+    entry_choices(&[EntryValueKind::ControllingOpponent])
+}
+
 /// The body of the source's entry replacement.
 fn entry_body(lowering: &mut Lowering, body: &ir::Program) -> Lowered<NodeAbility> {
     if let Some(program) = entry_result::program(body) {
@@ -454,6 +475,9 @@ fn entry_body(lowering: &mut Lowering, body: &ir::Program) -> Lowered<NodeAbilit
     }
     if entry_action::applies(body) {
         return entry_action::lower(lowering, body);
+    }
+    if let Some(program) = entry_controller(body) {
+        return Ok(NodeAbility::Replacement(program));
     }
     if entry_program::offers(body) {
         return entry_program::lower(lowering, body).map(NodeAbility::Replacement);

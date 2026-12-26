@@ -643,7 +643,8 @@ fn readable(
             EntryValueKind::Opponent
             | EntryValueKind::Player
             | EntryValueKind::Listed(_)
-            | EntryValueKind::AnchorWords { .. } => return Err(UNSUPPORTED),
+            | EntryValueKind::AnchorWords { .. }
+            | EntryValueKind::ControllingOpponent => return Err(UNSUPPORTED),
         },
         ObjectPredicate::State(fact) => {
             if !fact.settled() {

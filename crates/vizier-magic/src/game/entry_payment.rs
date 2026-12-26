@@ -273,8 +273,13 @@ pub(super) fn skips(
         | EntryValueChoice::CopyHost
         | EntryValueChoice::Profile(_) => false,
         EntryValueChoice::Value(_) | EntryValueChoice::DifferentBasicLandType => {
-            choice.kind() == Some(vizier_content_magic::EntryValueKind::Opponent)
-                && super::entry_values::opponents(engine, player).is_empty()
+            matches!(
+                choice.kind(),
+                Some(
+                    vizier_content_magic::EntryValueKind::Opponent
+                        | vizier_content_magic::EntryValueKind::ControllingOpponent
+                )
+            ) && super::entry_values::opponents(engine, player).is_empty()
         }
     }
 }

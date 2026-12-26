@@ -56,8 +56,10 @@ pub(in crate::game) fn validate(
         &choices,
         &progress.chosen,
     )?;
-    if choices[progress.chosen.len()].kind() == Some(EntryValueKind::Opponent)
-        && super::opponents(engine, player).is_empty()
+    if matches!(
+        choices[progress.chosen.len()].kind(),
+        Some(EntryValueKind::Opponent | EntryValueKind::ControllingOpponent)
+    ) && super::opponents(engine, player).is_empty()
     {
         return Err(EngineFault::InvalidInFlightCursor);
     }
@@ -228,10 +230,13 @@ pub(in crate::game) fn validate_answers(
             (EntryValueKind::Listed(list), Some(value)) => {
                 super::listed_type::admits(engine, list, value)
             }
-            (EntryValueKind::Opponent, Some(TypedValue::Player(player))) => {
-                opponents.contains(player)
+            (
+                EntryValueKind::Opponent | EntryValueKind::ControllingOpponent,
+                Some(TypedValue::Player(player)),
+            ) => opponents.contains(player),
+            (EntryValueKind::Opponent | EntryValueKind::ControllingOpponent, None) => {
+                opponents.is_empty()
             }
-            (EntryValueKind::Opponent, None) => opponents.is_empty(),
             (EntryValueKind::CardName(restriction), Some(TypedValue::CardName(name))) => {
                 super::name_choice::admits(engine, *name, restriction)
             }

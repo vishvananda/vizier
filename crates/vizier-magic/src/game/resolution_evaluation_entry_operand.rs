@@ -245,6 +245,29 @@ impl EntryOperand<'_> {
         }
     }
 
+    /// The entrant enters under the control of `player` (rule 614.12a). A
+    /// meld result has no entry program.
+    pub(in crate::game) fn give_control(
+        &mut self,
+        player: vizier_core::PlayerId,
+    ) -> Result<(), EngineFault> {
+        let role = match self {
+            Self::Move(request) => {
+                let ZoneDestination::Move { role, .. } = &mut request.destination else {
+                    return Err(EngineFault::ZoneChange);
+                };
+                role.as_mut()
+            }
+            Self::Created(object) => &mut object.role,
+            Self::Meld(_) => return Err(EngineFault::ZoneChange),
+        };
+        let ObjectRole::Permanent(permanent) = role else {
+            return Err(EngineFault::ZoneChange);
+        };
+        permanent.base_controller = player;
+        Ok(())
+    }
+
     /// Put what the entry programs changed on the entrant (CR 614.1c). A
     /// meld result has no entry program.
     pub(in crate::game) fn apply_entry_changes(
