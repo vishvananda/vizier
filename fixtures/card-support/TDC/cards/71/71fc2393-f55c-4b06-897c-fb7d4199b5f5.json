@@ -7,7 +7,17 @@
     "68"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat_hit_amount.pair",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.TDC.teval-s-judgment",
+    "set.TDC.teval-s-judgment-bad-twice",
+    "set.TDC.teval-s-judgment-batch",
+    "set.TDC.teval-s-judgment-next-turn",
+    "set.TDC.teval-s-judgment-ok-twice",
+    "set.TDC.teval-s-judgment-theirs"
+  ]
 }

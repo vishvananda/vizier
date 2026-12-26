@@ -6,7 +6,15 @@
     "6"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.perms53.agenda_copies_spell"
+  ],
+  "set_cases": [
+    "set.CNS.iterative-analysis",
+    "set.CNS.iterative-analysis-creature",
+    "set.CNS.iterative-analysis-decline",
+    "set.CNS.iterative-analysis-sorcery"
+  ]
 }

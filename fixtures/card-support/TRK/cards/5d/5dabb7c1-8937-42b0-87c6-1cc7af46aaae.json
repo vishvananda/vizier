@@ -8,7 +8,14 @@
     "504"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.turn.maximum_hand_size_chosen_player"
+  ],
+  "set_cases": [
+    "set.TRK.deep-space-scan",
+    "set.TRK.deep-space-scan-next",
+    "set.TRK.deep-space-scan-one"
+  ]
 }

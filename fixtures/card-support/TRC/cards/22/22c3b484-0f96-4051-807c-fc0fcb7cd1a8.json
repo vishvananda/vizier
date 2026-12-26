@@ -7,7 +7,18 @@
     "264"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.reflexive.discarded_nonland_card_deals_its_mana_value"
+  ],
+  "set_cases": [
+    "set.TRC.seven-of-nine-tertiary-adjunct",
+    "set.TRC.seven-of-nine-tertiary-adjunct-bear",
+    "set.TRC.seven-of-nine-tertiary-adjunct-held",
+    "set.TRC.seven-of-nine-tertiary-adjunct-land",
+    "set.TRC.seven-of-nine-tertiary-adjunct-none",
+    "set.TRC.seven-of-nine-tertiary-adjunct-self",
+    "set.TRC.seven-of-nine-tertiary-adjunct-two"
+  ]
 }

@@ -7,7 +7,22 @@
     "338"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.play_cards.mana_value_bound_two_attackers",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.TLA.yue-the-moon-spirit",
+    "set.TLA.yue-the-moon-spirit-creature",
+    "set.TLA.yue-the-moon-spirit-creature-partner",
+    "set.TLA.yue-the-moon-spirit-decline",
+    "set.TLA.yue-the-moon-spirit-flying",
+    "set.TLA.yue-the-moon-spirit-foe",
+    "set.TLA.yue-the-moon-spirit-foe-partner",
+    "set.TLA.yue-the-moon-spirit-graveyard",
+    "set.TLA.yue-the-moon-spirit-graveyard-partner",
+    "set.TLA.yue-the-moon-spirit-instant",
+    "set.TLA.yue-the-moon-spirit-vigilance"
+  ]
 }

@@ -6,7 +6,19 @@
     "153"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.play_cards.mana_value_bound_two_attackers",
+    "foundation.tapped-creature-tokens.spell-batches"
+  ],
+  "set_cases": [
+    "set.TLA.solstice-revelations",
+    "set.TLA.solstice-revelations-declined",
+    "set.TLA.solstice-revelations-equal",
+    "set.TLA.solstice-revelations-equal-partner",
+    "set.TLA.solstice-revelations-flashback",
+    "set.TLA.solstice-revelations-their-mountains",
+    "set.TLA.solstice-revelations-their-mountains-partner",
+    "set.TLA.solstice-revelations-zero"
+  ]
 }

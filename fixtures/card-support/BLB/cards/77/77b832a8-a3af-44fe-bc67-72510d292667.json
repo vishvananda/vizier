@@ -7,7 +7,20 @@
     "349"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.distinct_values.an_opponent_lost_life_last_turn",
+    "foundation.entry_payment.life_paid"
+  ],
+  "set_cases": [
+    "set.BLB.gev-scaled-scorch",
+    "set.BLB.gev-scaled-scorch-last-turn",
+    "set.BLB.gev-scaled-scorch-opponent",
+    "set.BLB.gev-scaled-scorch-ownloss",
+    "set.BLB.gev-scaled-scorch-self",
+    "set.BLB.gev-scaled-scorch-target",
+    "set.BLB.gev-scaled-scorch-three",
+    "set.BLB.gev-scaled-scorch-ward-paid",
+    "set.BLB.gev-scaled-scorch-ward-unpaid"
+  ]
 }

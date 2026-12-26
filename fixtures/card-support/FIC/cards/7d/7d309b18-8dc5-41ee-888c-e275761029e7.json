@@ -6,7 +6,18 @@
     "461"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.source_combat_counter.unblocked"
+  ],
+  "set_cases": [
+    "set.FIC.fishing-gear",
+    "set.FIC.fishing-gear-blocked",
+    "set.FIC.fishing-gear-declined",
+    "set.FIC.fishing-gear-instant",
+    "set.FIC.fishing-gear-land",
+    "set.FIC.fishing-gear-their",
+    "set.FIC.fishing-gear-their-partner"
+  ]
 }

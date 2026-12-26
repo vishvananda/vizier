@@ -7,7 +7,18 @@
     "381"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.fixed-step-counters.combat-qualified-target",
+    "foundation.source_trigger_alternatives.entry_and_leave_food"
+  ],
+  "set_cases": [
+    "set.TLA.iroh-tea-master",
+    "set.TLA.iroh-tea-master-declined",
+    "set.TLA.iroh-tea-master-graveyard",
+    "set.TLA.iroh-tea-master-own-opponent",
+    "set.TLA.iroh-tea-master-targets",
+    "set.TLA.iroh-tea-master-their-permanent",
+    "set.TLA.iroh-tea-master-their-turn"
+  ]
 }

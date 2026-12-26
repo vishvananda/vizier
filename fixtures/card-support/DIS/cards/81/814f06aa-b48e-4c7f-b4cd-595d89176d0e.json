@@ -6,7 +6,22 @@
     "156"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.moves53.fall_discards_the_nonland_card"
+  ],
+  "set_cases": [
+    "set.DIS.rise",
+    "set.DIS.rise-battlefield-card",
+    "set.DIS.rise-exiled",
+    "set.DIS.rise-fall",
+    "set.DIS.rise-fall-lands",
+    "set.DIS.rise-fall-self",
+    "set.DIS.rise-fall-two",
+    "set.DIS.rise-graveyard-creature",
+    "set.DIS.rise-noncreature",
+    "set.DIS.rise-noncreature-card",
+    "set.DIS.rise-own"
+  ]
 }

@@ -7,7 +7,24 @@
     "70"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.entry_subject.power"
+  ],
+  "set_cases": [
+    "set.BLC.rapid-augmenter",
+    "set.BLC.rapid-augmenter-base-power",
+    "set.BLC.rapid-augmenter-cast",
+    "set.BLC.rapid-augmenter-haste",
+    "set.BLC.rapid-augmenter-itself",
+    "set.BLC.rapid-augmenter-later",
+    "set.BLC.rapid-augmenter-no-trigger-for-itself",
+    "set.BLC.rapid-augmenter-opponent",
+    "set.BLC.rapid-augmenter-opponent-ok",
+    "set.BLC.rapid-augmenter-opponent-token",
+    "set.BLC.rapid-augmenter-power-two",
+    "set.BLC.rapid-augmenter-unblockable",
+    "set.BLC.rapid-augmenter-unblockable-ok"
+  ]
 }

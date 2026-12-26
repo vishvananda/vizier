@@ -8,7 +8,22 @@
     "471"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.NEO.scrap-welder",
+    "set.NEO.scrap-welder-battlefield",
+    "set.NEO.scrap-welder-bauble",
+    "set.NEO.scrap-welder-cost-creature",
+    "set.NEO.scrap-welder-cost-theirs",
+    "set.NEO.scrap-welder-cost-value",
+    "set.NEO.scrap-welder-creature-card",
+    "set.NEO.scrap-welder-equal",
+    "set.NEO.scrap-welder-greater",
+    "set.NEO.scrap-welder-tapped",
+    "set.NEO.scrap-welder-their-graveyard"
+  ]
 }

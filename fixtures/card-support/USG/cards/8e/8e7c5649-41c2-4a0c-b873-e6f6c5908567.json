@@ -6,7 +6,15 @@
     "262"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.subtype_change.animation_ends_at_cleanup",
+    "foundation.turn_history.land_played"
+  ],
+  "set_cases": [
+    "set.USG.hidden-herd",
+    "set.USG.hidden-herd-again",
+    "set.USG.hidden-herd-basic",
+    "set.USG.hidden-herd-put"
+  ]
 }

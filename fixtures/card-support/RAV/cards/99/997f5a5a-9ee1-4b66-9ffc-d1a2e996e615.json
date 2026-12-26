@@ -6,7 +6,19 @@
     "139"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_controller_draws_card",
+    "foundation.stack_copies.retarget_spell_to_chosen"
+  ],
+  "set_cases": [
+    "set.RAV.reroute",
+    "set.RAV.reroute-seal",
+    "set.RAV.reroute-spell",
+    "set.RAV.reroute-spell-ok",
+    "set.RAV.reroute-trigger",
+    "set.RAV.reroute-trigger-ok",
+    "set.RAV.reroute-untargeted",
+    "set.RAV.reroute-untargeted-ok"
+  ]
 }

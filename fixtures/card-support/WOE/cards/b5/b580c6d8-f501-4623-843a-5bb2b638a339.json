@@ -6,7 +6,24 @@
     "171"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.damage.entry_excludes_its_own_source"
+  ],
+  "set_cases": [
+    "set.WOE.graceful-takedown",
+    "set.WOE.graceful-takedown-enchanted-land",
+    "set.WOE.graceful-takedown-enchanted-only",
+    "set.WOE.graceful-takedown-legal-land",
+    "set.WOE.graceful-takedown-legal-theirs",
+    "set.WOE.graceful-takedown-noncreature-other",
+    "set.WOE.graceful-takedown-noncreature-recipient",
+    "set.WOE.graceful-takedown-other-only",
+    "set.WOE.graceful-takedown-own-recipient",
+    "set.WOE.graceful-takedown-plain",
+    "set.WOE.graceful-takedown-same-twice",
+    "set.WOE.graceful-takedown-their-enchanted",
+    "set.WOE.graceful-takedown-their-other",
+    "set.WOE.graceful-takedown-two-others"
+  ]
 }

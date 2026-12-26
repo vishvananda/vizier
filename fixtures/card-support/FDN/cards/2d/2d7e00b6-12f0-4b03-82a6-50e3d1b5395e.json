@@ -8,7 +8,22 @@
     "441"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.artifact_protection_rejects_blocker",
+    "foundation.library_steps.combat_damage_gains_life"
+  ],
+  "set_cases": [
+    "set.FDN.progenitus",
+    "set.FDN.progenitus-block",
+    "set.FDN.progenitus-countered",
+    "set.FDN.progenitus-damage",
+    "set.FDN.progenitus-discard",
+    "set.FDN.progenitus-growth",
+    "set.FDN.progenitus-growth-bear",
+    "set.FDN.progenitus-mill",
+    "set.FDN.progenitus-shock",
+    "set.FDN.progenitus-shock-bear",
+    "set.FDN.progenitus-unblocked"
+  ]
 }

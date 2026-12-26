@@ -6,7 +6,21 @@
     "255"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_choices.reveal_short_library",
+    "foundation.library_choices.search_subtype"
+  ],
+  "set_cases": [
+    "set.INV.lobotomy",
+    "set.INV.lobotomy-basic",
+    "set.INV.lobotomy-empty-hand",
+    "set.INV.lobotomy-graveyard-choice",
+    "set.INV.lobotomy-left-hidden",
+    "set.INV.lobotomy-nonbasic",
+    "set.INV.lobotomy-other-name",
+    "set.INV.lobotomy-own-hand",
+    "set.INV.lobotomy-own-library-card",
+    "set.INV.lobotomy-self"
+  ]
 }

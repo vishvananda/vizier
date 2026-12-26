@@ -348,6 +348,10 @@ foundation.effects.zone_trigger_departure_uses_lki_controller	event:ZoneChange	y
 foundation.emerge.generic	keyword:Emerge	yes	Emerge mode with $fodder sacrificed; $fodder.zone = A.graveyard
 foundation.emerge.requires_color	condition:ObjectMatches	no	Refused for lacking white mana; the condition is never evaluated.
 foundation.energy.entry_2	action:GainEnergy	yes	A.counter["energy"] = 2.
+foundation.entries53.mill_miller_doubles_first	event:Mill	yes	14 cards = 5 doubled, then plus four; $c5 stays
+foundation.entries53.planar_die_drum_chaos	action:RollPlanarDie	yes	turn.number = 4: the chaos result ends the turn
+foundation.entries53.planar_die_no_planar_deck	action:RollPlanarDie	weak	Nothing shows the roll; the result is the same without it.
+foundation.entries53.static_regenerate_clergy	event:Destroyed	yes	$clergy.zone = battlefield and $clergy.tapped = true
 foundation.entry-tap-stun.untapped-target	event:ZoneChange	yes	$target would be neither tapped nor stunned.
 foundation.entry-target-characteristics.land-pump-first-strike	changes:FirstStrike	yes	$attacker.damage = 0 and survival need first strike.
 foundation.entry-target-characteristics.other-creature-gains-deathtouch	abilities:Deathtouch	yes	$blocker.zone = B.graveyard needs deathtouch
@@ -377,9 +381,13 @@ foundation.events34.an_explore_observer_chooses_its_target	event:Explores	yes	$p
 foundation.events34.clash_won	event:WinsClash	yes	$mine.zone = A.hand needs the trigger for the won clash
 foundation.events34.lifelink_gain_is_doubled	event:GainLife	yes	A.life = 22 needs the doubled gain
 foundation.events34.protection_does_not_prevent_unpreventable_damage	abilities:DamageCantBePrevented	yes	$knight.zone = B.graveyard in spite of its protection
+foundation.events34.trample_assigns_excess_to_the_planeswalker	keyword:Trample	yes	$jace.counter["loyalty"] = 4 needs the excess damage of trample
 foundation.events53.a_discover_is_seen_once_each_turn	action:Discover	yes	$first.zone = A.hand
 foundation.events53.a_discover_is_seen_once_each_turn	event:Discovers	yes	$second.zone = A.hand needs the trigger for the first discover
 foundation.events53.cobra_trap_costs_green_after_an_opponent_destroys	event:Caused	yes	{G} pays only after the destruction that an opponent caused.
+foundation.events53.excess_damage_of_a_spell_destroys_an_artifact_within_it	action:DealDamage	yes	$creature.zone = B.graveyard
+foundation.events53.excess_damage_of_a_spell_destroys_an_artifact_within_it	body:Ability	yes	$other.zone = B.graveyard by the reflexive ability
+foundation.events53.excess_damage_of_a_spell_destroys_an_artifact_within_it	operation:WithReflexive	yes	$other.zone = B.graveyard by the reflexive ability
 foundation.evolve.both_greater_one_counter	keyword:Evolve	yes	$subject would get no +1/+1 counter.
 foundation.exert.vigilance	abilities:Vigilance	yes	Subject untapped after attacking requires granted vigilance.
 foundation.exile_links.phase_out_chosen_set	action:PhaseOut	yes	$first.phased_out = true and $second.phased_out = true.
@@ -397,13 +405,17 @@ foundation.fixed_token_owners.departing_food	operation:CreateTokens	yes	battlefi
 foundation.fixed_token_owners.second_draw	operation:CreateTokens	yes	Two Rat tokens would not exist.
 foundation.fixed_token_owners.source_departs	event:LeavesBattlefield	yes	Beast token needs the leaves-battlefield trigger.
 foundation.fixed_token_owners.source_taps	event:BecomesTapped	yes	Soldier token needs the becomes-tapped trigger.
+foundation.flow53.a_copy_of_an_epic_spell_stops_its_controller	action:Epic	yes	Murder would be a legal cast without the epic copy.
+foundation.flow53.aethersnatch_takes_a_creature_spell_to_the_battlefield	operation:TakeSpell	yes	$bears.controller = B
 foundation.flow53.an_assimilated_card_enters_as_an_artifact	action:Assimilate	yes	$dead.zone = battlefield as an artifact creature
 foundation.flow53.bioshift_moves_a_chosen_number_of_counters	operation:MoveCounters	yes	$from.power = 3 and $to.power = 4
+foundation.flow53.commandeer_turns_a_bolt_on_its_caster	operation:TakeSpell	yes	A.life = 17: the taken spell gets a new target
 foundation.flow53.contest_of_claws_discovers_the_excess	action:Discover	yes	$hit.zone = battlefield
 foundation.flow53.daring_discovery_discovers_after_the_block_ban	action:Discover	yes	$hit.zone = battlefield
 foundation.flow53.pantlaza_discovers_only_once_each_turn	action:Discover	yes	$egg.zone = battlefield
 foundation.flow53.pantlaza_discovers_only_once_each_turn	body:Program	yes	$egg.zone = battlefield needs the body of the trigger
 foundation.flow53.pantlaza_discovers_only_once_each_turn	operation:PlayersDo	yes	$egg.zone = battlefield needs the action that the player may take
+foundation.flow53.undying_flames_deals_the_mana_value_of_the_exiled_card	operation:ExileLibraryUntil	yes	$hit.zone = exile, $under.zone = A.library and B.life = 18
 foundation.flow53.unwanted_remake_of_an_indestructible_creature	action:ManifestDread	yes	$bfirst.zone = battlefield and $bsecond.zone = B.graveyard
 foundation.flow53.zoyowas_justice_owner_takes_the_card	action:Discover	yes	$maw.zone = B.hand
 foundation.game_actions.additional_combat	action:AdditionalPhase	yes	Second attack and B.life 16 need the extra combat.
@@ -452,6 +464,12 @@ foundation.layers.a_granted_flying_reaches_a_keyword_borrower	changes:GainAbilit
 foundation.layers.flash_test_reads_the_printed_keyword	keyword:Flash	yes	Without flash on $bear, B.life would stay 20.
 foundation.layers.group_needs_three_blockers	abilities:Menace	weak	Two blockers satisfy menace; facts do not show its part.
 foundation.layers.group_takes_three_blockers	abilities:Menace	weak	Three blockers satisfy menace anyway; no block is refused.
+foundation.layers53.callous_giant_reads_each_source_alone	event:Measured	yes	$giant.damage = 0 after two sources of 2 damage each
+foundation.layers53.divine_presence_before_doubling	event:Measured	yes	B.life = 14: 5 is made 3 and then doubled
+foundation.layers53.mind-bend-leaves-a-land-without-the-word	changes:ReplaceWord	weak	The land does not hold the word, so nothing changes.
+foundation.layers53.mind-bend-leaves-a-land-without-the-word	operation:BasicLandType	yes	The choice of two basic land words exists only with it.
+foundation.layers53.mind-bend-leaves-a-land-without-the-word	operation:ColorWord	weak	No color word is chosen.
+foundation.layers53.razor-barrier-red-stops-a-bolt	action:ChooseProtection	yes	$bear.zone = battlefield after Lightning Bolt
 foundation.library_bottom.natural_obsolescence_replaced	keyword:Unearth	yes	$target.zone = exile, not library, needs unearth
 foundation.library_choices.random_fewer	action:Move to OwnersHand	yes	$one.zone = A.hand needs the return.
 foundation.library_choices.reveal_short_library	operation:Move to OwnersGraveyard	yes	$top1.zone = A.graveyard needs the move.
@@ -553,6 +571,16 @@ foundation.partner.search	ability:Partner	yes	$partner.zone = A.hand needs the p
 foundation.pay_offers.offered_blight_without_creature	action:Blight	weak	Only no tokens shown; ignoring blight offer gives same result.
 foundation.payments.reveal_a_merfolk_card	parts:Choice	yes	Choosing to reveal is the only affordable payment.
 foundation.payments.reveal_a_merfolk_card	parts:Reveal	yes	Cast is affordable only through the reveal; card stays in hand.
+foundation.perms53.agenda_copies_spell	keyword:HiddenAgenda	yes	B.life = 16 needs the chosen name
+foundation.perms53.agenda_dies_zombie	keyword:HiddenAgenda	yes	$created_token_1.zone = battlefield
+foundation.perms53.agenda_granted_pump	keyword:HiddenAgenda	yes	$bear.power = 3
+foundation.perms53.agenda_trigger_other_name	keyword:HiddenAgenda	weak	No trigger is seen; the result is the same with no name.
+foundation.perms53.agenda_turned_up_grants_haste	keyword:HiddenAgenda	yes	B.life = 18: the creature attacks in the turn it was cast
+foundation.perms53.dash_cost_less	changes:KeywordCost	yes	{2}{R} is paid with one red mana
+foundation.perms53.dash_cost_less	keyword:Dash	yes	The dash cost is chosen and paid with one red mana.
+foundation.perms53.replicate_granted_source_left	abilities:List	yes	B.life = 14 needs the granted replicate
+foundation.perms53.replicate_granted_source_left	changes:SpellsHaveAbilities	yes	B.life = 14 needs the granted replicate
+foundation.perms53.replicate_printed_and_granted	keyword:Replicate	yes	B.life = 17 needs both copies
 foundation.persist.exile	operation:Move to Exile	yes	$subject.zone = exile
 foundation.pilot.combined	changes:TapPowerBonus	yes	Crew 4 is impossible without the bonus.
 foundation.pilot.crew_four	changes:TapPowerBonus	yes	Crewing with one 2-power creature needs the bonus.
@@ -606,6 +634,7 @@ foundation.replacement_bodies.coin_outcome_untaps_source	condition:CoinFlip	yes	
 foundation.replacement_bodies.coin_outcome_untaps_source	operation:FlipCoin	yes	Graveyard and destroyed facts require the coin flips.
 foundation.replacements2.escape_counters	keyword:Escape	yes	$subject could not be cast from the graveyard.
 foundation.replacements3.reflection_doubles_tapped_mana	event:ProduceMana	yes	A would have one green mana.
+foundation.replicate.zero_and_near_miss	keyword:Replicate	weak	The replicate cost is paid zero times.
 foundation.resolution_color.permanent	changes:ChosenColor	yes	Land colors become black.
 foundation.resolution_color.single	changes:ChosenColor	yes	Bear colors become white.
 foundation.resolution_counter_distribution.hydra_retained_counters	operation:DistributeCounters	yes	$one and $two counters = 2 need the distribution.
@@ -619,6 +648,7 @@ foundation.riot.repeated_mixed	keyword:Riot	yes	Attack and counter require both 
 foundation.rule_changes.timed_block_capacity_admits_two	changes:Additional	yes	Blocking two attackers needs the additional block.
 foundation.rule_changes.timed_block_capacity_admits_two	changes:BlockCapacity	yes	Blocking two attackers needs raised block capacity.
 foundation.rules51.samut_split_second_blocks_counter	keyword:SplitSecond	yes	The answer of B would be legal without split second.
+foundation.rules53.demonstrate_own_permanent	keyword:Demonstrate	yes	$created_token_1.controller = B
 foundation.rules53.untap_limit_permanents	changes:UntapLimit	yes	$first.tapped = true after the untap step
 foundation.rules53.untap_limit_yours	changes:UntapLimit	yes	$second.tapped = true after the untap step
 foundation.sacrifice_observer.creature_accept	event:Sacrifices	yes	$beetle would get no +1/+1 counter.
@@ -631,7 +661,11 @@ foundation.second_effect.stolen_creature	changes:SetController	yes	A attacking w
 foundation.self_cost_condition.creature_died	rule:ReduceCost	yes	Bone Picker cannot be cast with one black mana without reduction
 foundation.sequence_decisions.explore_twice_keeps_the_card	action:Explore	yes	$jade.counter["+1/+1"] = 2 needs both explores.
 foundation.sequences.hand_size_before_draw	operation:BindValue	yes	Two cards drawn into hand need the bound count.
+foundation.sets53.legion_angel_takes_a_legion_angel_from_outside_the_game	operation:Wish	yes	The choice of a card from outside the game exists only with it.
+foundation.sets53.offering_fox_pays_difference	ability:Offering	yes	$patron.zone = battlefield and $fodder.zone = A.graveyard in the end step
+foundation.sets53.offering_needs_colored_difference	ability:Offering	weak	The cast is illegal in the end step without offering too.
 foundation.sets53.offering_rejects_other_creature	ability:Offering	weak	The cast is illegal in the end step without offering too.
+foundation.sets53.pledge_of_loyalty_keeps_only_itself	changes:ProtectionExcept	yes	$strength.zone = A.graveyard and $pledge.zone = battlefield
 foundation.shared_effect.trigger_pump	changes:BeBlocked	weak	No block is attempted, so B.life = 18 either way
 foundation.shared_filters.nontoken_sacrifice_skips_token_player	operation:Sacrifice	yes	$corpse.zone = A.graveyard needs the sacrifice
 foundation.shared_filters.returned_entrant_deals_damage	abilities:Lifelink	yes	A.life = 25 needs lifelink on the returned entrant's damage
@@ -712,8 +746,10 @@ foundation.tapped-creature-tokens.spell-batches	ability:Permission	yes	Army cast
 foundation.target_owner_library.fallow_earth_stolen_land	operation:Move to Library	yes	B.library.objects ends with $land
 foundation.targeted-spell-copy.reiterate-unpaid-buyback	keyword:Buyback	weak	Buyback declined and unaffordable; only normal graveyard shown.
 foundation.targeted-spell-copy.twincast-opponents-spell	operation:CopyOnStack	yes	B.life = 17 needs the retargeted copy to damage A and B.
+foundation.targets3.reflexive_later_slot	operation:ReflexiveTrigger	yes	$theirs.zone = B.graveyard
 foundation.temporary_grants.a_creature_with_flying_can_still_block	abilities:Flying	yes	Without flying, Falter would refuse the Drake's block
 foundation.temporary_grants.earlier_grant_is_lost	changes:Flying	weak	Flying is removed; only its absence is shown.
+foundation.temporary_grants.lost_abilities_return_at_cleanup	keyword:Vigilance	yes	$angel.tapped = false after the attack
 foundation.temporary_grants.lost_flying_is_blocked	abilities:Flying	weak	Only lost flying shown; Bears block is legal if flying ignored.
 foundation.temporary_grants.lost_flying_is_blocked	changes:RemoveAllAbilities	yes	Block is legal only because flying was removed.
 foundation.tests_i.interface_ace_own_turn	changes:TapCostUsesToughness	yes	Power 0 could not pay crew 1.

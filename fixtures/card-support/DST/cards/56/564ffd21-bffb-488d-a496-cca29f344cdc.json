@@ -6,7 +6,18 @@
     "70"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.shared_proofs.festival_only_in_an_opponents_upkeep"
+  ],
+  "set_cases": [
+    "set.DST.tears-of-rage",
+    "set.DST.tears-of-rage-before-end",
+    "set.DST.tears-of-rage-blockers",
+    "set.DST.tears-of-rage-declare",
+    "set.DST.tears-of-rage-main",
+    "set.DST.tears-of-rage-one",
+    "set.DST.tears-of-rage-other-player"
+  ]
 }

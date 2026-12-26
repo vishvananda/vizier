@@ -7,7 +7,18 @@
     "283"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.AFC.arcane-endeavor",
+    "set.AFC.arcane-endeavor-creature",
+    "set.AFC.arcane-endeavor-decline",
+    "set.AFC.arcane-endeavor-graveyard",
+    "set.AFC.arcane-endeavor-instant",
+    "set.AFC.arcane-endeavor-other",
+    "set.AFC.arcane-endeavor-over"
+  ]
 }

@@ -7,7 +7,18 @@
     "465"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.SNC.incriminate",
+    "set.SNC.incriminate-one-left",
+    "set.SNC.incriminate-own",
+    "set.SNC.incriminate-ring",
+    "set.SNC.incriminate-single",
+    "set.SNC.incriminate-split",
+    "set.SNC.incriminate-three",
+    "set.SNC.incriminate-untargeted"
+  ]
 }

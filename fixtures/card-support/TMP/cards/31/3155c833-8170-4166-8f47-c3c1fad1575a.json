@@ -6,7 +6,19 @@
     "266"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.temporary_grants.a_creature_with_flying_can_still_block"
+  ],
+  "set_cases": [
+    "set.TMP.dracoplasm",
+    "set.TMP.dracoplasm-ends",
+    "set.TMP.dracoplasm-flyer",
+    "set.TMP.dracoplasm-ground",
+    "set.TMP.dracoplasm-noncreature",
+    "set.TMP.dracoplasm-none",
+    "set.TMP.dracoplasm-one",
+    "set.TMP.dracoplasm-theirs"
+  ]
 }

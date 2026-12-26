@@ -6,7 +6,17 @@
     "64"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.attack_grants_flying_to_attacking_humans",
+    "foundation.turn.hag_upkeep_scry_order"
+  ],
+  "set_cases": [
+    "set.MBC.oracle-of-the-alpha",
+    "set.MBC.oracle-of-the-alpha-block",
+    "set.MBC.oracle-of-the-alpha-fly",
+    "set.MBC.oracle-of-the-alpha-keep",
+    "set.MBC.oracle-of-the-alpha-other",
+    "set.MBC.oracle-of-the-alpha-scry"
+  ]
 }

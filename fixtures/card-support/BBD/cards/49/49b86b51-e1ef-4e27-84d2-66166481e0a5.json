@@ -6,7 +6,14 @@
     "79"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_mana_value.opponent",
+    "foundation.turn_history.commander_target"
+  ],
+  "set_cases": [
+    "set.BBD.sentinel-tower",
+    "set.BBD.sentinel-tower-in-response",
+    "set.BBD.sentinel-tower-turn"
+  ]
 }

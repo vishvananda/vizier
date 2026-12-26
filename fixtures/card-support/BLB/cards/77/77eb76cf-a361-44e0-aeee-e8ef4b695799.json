@@ -6,7 +6,17 @@
     "104"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.filter_readers.attackers_group_one_event",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.BLB.persistent-marshstalker",
+    "set.BLB.persistent-marshstalker-count",
+    "set.BLB.persistent-marshstalker-declines",
+    "set.BLB.persistent-marshstalker-no-rat",
+    "set.BLB.persistent-marshstalker-six",
+    "set.BLB.persistent-marshstalker-their-attack"
+  ]
 }

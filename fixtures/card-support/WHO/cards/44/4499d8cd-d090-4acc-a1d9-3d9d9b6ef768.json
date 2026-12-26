@@ -9,7 +9,19 @@
     "960"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.group_discard.answer",
+    "foundation.pilot.current_with_helper"
+  ],
+  "set_cases": [
+    "set.WHO.reverse-the-polarity",
+    "set.WHO.reverse-the-polarity-blockable",
+    "set.WHO.reverse-the-polarity-switch",
+    "set.WHO.reverse-the-polarity-switch-end",
+    "set.WHO.reverse-the-polarity-theirs",
+    "set.WHO.reverse-the-polarity-theirs-next",
+    "set.WHO.reverse-the-polarity-theirs-switch",
+    "set.WHO.reverse-the-polarity-unblockable"
+  ]
 }

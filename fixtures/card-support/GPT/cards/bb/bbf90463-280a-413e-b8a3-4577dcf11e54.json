@@ -6,7 +6,13 @@
     "120"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.library_steps.combat_damage_gains_life"
+  ],
+  "set_cases": [
+    "set.GPT.killer-instinct",
+    "set.GPT.killer-instinct-before-end"
+  ]
 }
