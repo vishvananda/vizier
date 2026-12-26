@@ -753,3 +753,20 @@ fn a_paragraph_after_a_kicker_paragraph_ends_both_spells() {
     let (_, result) = compiler.compile_with_path(&source, &rules);
     assert!(result.is_ok(), "{result:?}");
 }
+
+#[test]
+fn each_player_of_a_target_group_acts_with_one_number_or_gets_tokens() {
+    accepts(
+        "Sorcery",
+        "Any number of target players each discard a number of cards equal to the greatest mana value among permanents you control.",
+    );
+    accepts(
+        "Sorcery",
+        "Any number of target players each create a 2/2 black Zombie creature token.",
+    );
+    // Setting the life total of each of them is not read for a group.
+    refuses(
+        "Sorcery",
+        "Up to one target player's life total becomes half their starting life total, rounded down.",
+    );
+}

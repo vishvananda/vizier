@@ -275,12 +275,11 @@ fn a_group_of_target_players_discards_and_loses_graveyards() {
     for text in [
         "When this creature enters, any number of target players each discard a card.",
         "When this creature enters, exile any number of target players' graveyards.",
+        // One number for all of them is read before any card moves.
+        "When this creature enters, any number of target players each discard a number of cards equal to the greatest mana value among permanents you control.",
     ] {
         compile("Creature", text).unwrap();
     }
-    let text = "When this creature enters, any number of target players each discard a number of cards equal to the greatest mana value among permanents you control.";
-    let error = compile("Creature", text).expect_err("the number is read at resolution");
-    assert!(error.contains("group of targets"), "{error}");
 }
 
 /// A count of the other objects of the affected kind is one number for all
