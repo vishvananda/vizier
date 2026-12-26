@@ -11,26 +11,27 @@ use vizier_core::{EventSeq, ObjectId, PlayerId};
 use super::command::{InitialMutation, InitialPlan, initial_mutations};
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{
-    AbilityInstanceId, CauseRef, CopyState, DesignationState, MagicEventKind, ObjectReference,
-    ObjectRole, PaymentRecord, RulesSource, StackAbilityKind, StackAbilityState, StackChoices,
-    ZoneChangeRequest,
+    AbilityInstanceId, CauseRef, CopyState, DesignationState, GameInt, MagicEventKind,
+    ObjectReference, ObjectRole, PaymentRecord, RulesSource, StackAbilityKind, StackAbilityState,
+    StackChoices, ZoneChangeRequest,
 };
 
 /// The changes that run before the spell `object` enters: the sacrifices of
-/// its entry, then its operations.
+/// its entry, then its operations. With them, the +1/+1 counters that the
+/// results of its operations give.
 pub(super) fn before_spell_entry(
     engine: &MagicEngine,
     object: ObjectId,
     controller: PlayerId,
     copy: Option<&CopyState>,
     sacrificed: &[ZoneChangeRequest],
-) -> Result<Vec<InitialMutation>, EngineFault> {
+) -> Result<(Vec<InitialMutation>, GameInt), EngineFault> {
     let mut changes = Vec::new();
     if !sacrificed.is_empty() {
         changes.push(InitialMutation::ZoneChanges(sacrificed.to_vec()));
     }
     if super::face_down_cast::is_face_down(engine, object) {
-        return Ok(changes);
+        return Ok((changes, GameInt::ZERO));
     }
     let definition = engine
         .card_definition(object)
@@ -40,7 +41,9 @@ pub(super) fn before_spell_entry(
         |copy| copy.copiable.abilities.to_vec(),
     );
     changes.extend(mutations(engine, object, object, controller, &abilities)?);
-    Ok(changes)
+    let results = super::entry_results::run(engine, object, controller, &abilities)?;
+    changes.extend(results.changes);
+    Ok((changes, results.counters))
 }
 
 /// One play of a land, before it is committed.

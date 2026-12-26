@@ -72,18 +72,22 @@ pub(super) fn step(
     })
 }
 
-/// Roll several dice as one roll (rule 706). A permanent that adds a die
-/// adds one draw to the whole roll, and the lowest results are ignored (rule
-/// 706.6). The receipt is the total, the number of odd results and the number
-/// of different results. A roll of no dice is no roll.
-pub(super) fn several(
+/// The events of one roll of several dice and what the roll gives.
+pub(in crate::game) struct Roll {
+    pub(in crate::game) events: Vec<MagicEventKind>,
+    pub(in crate::game) total: i64,
+    odd: usize,
+    different: usize,
+}
+
+/// Draw the faces of one roll.
+pub(in crate::game) fn draw(
     view: &MagicEngine,
-    object: ObjectId,
-    evaluation: &mut ProgramEvaluation,
-    cause: CauseRef,
-    (player, sides, dice): (PlayerId, u32, u16),
-) -> Result<Step, EngineFault> {
-    let mut plan = resolution_prefix(view, object);
+    player: PlayerId,
+    sides: u32,
+    dice: u16,
+) -> Result<Roll, EngineFault> {
+    let mut events = Vec::new();
     let mut rng = view.state.rng;
     let extra = if dice == 0 {
         0
@@ -103,7 +107,7 @@ pub(super) fn several(
             .and_then(|index| index.checked_add(1))
             .ok_or(EngineFault::ProgramEvaluation)?;
         results.push(result);
-        plan.before.push(outcome);
+        events.push(outcome);
     }
     results.sort_unstable();
     let ignored = usize::try_from(extra).map_err(|_| EngineFault::ProgramEvaluation)?;
@@ -117,7 +121,7 @@ pub(super) fn several(
     // Each kept die has its result. An observer of the whole roll that reads
     // none triggers once for these events (rule 603.2c).
     for result in kept {
-        plan.before.push(MagicEventKind::KeywordActionPerformed {
+        events.push(MagicEventKind::KeywordActionPerformed {
             game: view.state.active_game_id(),
             player,
             action: PerformedKeywordAction::RollDie,
@@ -126,9 +130,36 @@ pub(super) fn several(
             other: None,
         });
         if *result == i64::from(sides) {
-            plan.before.push(highest_natural(view, player, sides));
+            events.push(highest_natural(view, player, sides));
         }
     }
+    Ok(Roll {
+        events,
+        total,
+        odd,
+        different,
+    })
+}
+
+/// Roll several dice as one roll (rule 706). A permanent that adds a die
+/// adds one draw to the whole roll, and the lowest results are ignored (rule
+/// 706.6). The receipt is the total, the number of odd results and the number
+/// of different results. A roll of no dice is no roll.
+pub(super) fn several(
+    view: &MagicEngine,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+    cause: CauseRef,
+    (player, sides, dice): (PlayerId, u32, u16),
+) -> Result<Step, EngineFault> {
+    let mut plan = resolution_prefix(view, object);
+    let Roll {
+        events: rolled,
+        total,
+        odd,
+        different,
+    } = draw(view, player, sides, dice)?;
+    plan.before.extend(rolled);
     let (state, initial, events) = stage_prepared(view, object, cause, plan)?;
     let continuation = &mut evaluation.continuation.state;
     for (tag, value) in [

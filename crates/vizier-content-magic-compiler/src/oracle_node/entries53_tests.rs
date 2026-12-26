@@ -153,3 +153,33 @@ fn a_rule_changes_the_number_of_milled_cards() {
                  instead.";
     assert!(compiles("Artifact", other).is_err());
 }
+
+/// The number that an entry operation gives counts the counters of the entry
+/// (rules 614.1c and 614.12). A removal from some permanents, a fixed number
+/// of dice and another kind of counter stay refused.
+#[test]
+fn an_entry_counts_the_number_of_its_operation() {
+    let thief = |from: &str, counter: &str| {
+        format!(
+            "As this creature enters, remove all counters from all {from}. This \
+             creature enters with a {counter} counter on it for each counter \
+             removed this way."
+        )
+    };
+    let hydra = |dice: &str| {
+        format!(
+            "As this creature enters, roll {dice} d6. It enters with a number of \
+             +1/+1 counters on it equal to the total of those results."
+        )
+    };
+    for text in [thief("permanents", "+1/+1"), hydra("X")] {
+        compiles("Creature — Vampire", &text).unwrap();
+    }
+    for text in [
+        thief("creatures", "+1/+1"),
+        thief("permanents", "charge"),
+        hydra("two"),
+    ] {
+        assert!(compiles("Creature — Vampire", &text).is_err(), "{text}");
+    }
+}

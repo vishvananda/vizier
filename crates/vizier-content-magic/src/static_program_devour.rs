@@ -1,5 +1,5 @@
 //! Strict decoding of the typed devour entry replacement.
-use super::{DevourQuality, EntryExiledCards, StaticOperation, StaticProgramError};
+use super::{DevourQuality, EntryExiledCards, EntryResult, StaticOperation, StaticProgramError};
 use vizier_rules::{ActionKind, Operation, Program, ProgramKind, ValueType};
 pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, StaticProgramError> {
     if let [
@@ -98,6 +98,46 @@ pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, Stati
             cards,
             one: *count == 1,
         }));
+    }
+    if let [
+        Operation::ConstInt { out, value },
+        Operation::ConstInt {
+            out: numbered,
+            value: number,
+        },
+        Operation::ConstInt {
+            out: counted,
+            value: each,
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::EntryResult,
+            inputs,
+            continuation_slot: Some(0),
+            item_bound,
+        },
+        Operation::Return,
+    ] = program.operations.as_slice()
+    {
+        let ([incoming], Some(result), Ok(each)) = (
+            program.parameters.as_slice(),
+            EntryResult::named_by(*value, *number),
+            u32::try_from(*each),
+        ) else {
+            return Err(StaticProgramError);
+        };
+        if program.kind != ProgramKind::Replacement
+            || !program.captures.is_empty()
+            || incoming.value_type != ValueType::Target
+            || [out, numbered, counted]
+                .iter()
+                .any(|register| register.value_type != ValueType::Int)
+            || inputs.as_slice() != [*incoming, *out, *numbered, *counted]
+            || *item_bound == 0
+            || each == 0
+        {
+            return Err(StaticProgramError);
+        }
+        return Ok(Some(StaticOperation::EntersCountingResult { result, each }));
     }
     let [
         Operation::ConstInt { out, value },

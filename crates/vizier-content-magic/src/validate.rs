@@ -1328,6 +1328,7 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                             | crate::StaticOperation::Devour { .. }
                             | crate::StaticOperation::DevourPerDevoured
                             | crate::StaticOperation::EntersExilingCards { .. }
+                            | crate::StaticOperation::EntersCountingResult { .. }
                             | crate::StaticOperation::TurnedFaceUpCounters { .. }
                             | crate::StaticOperation::InitializeDayAsEnters
                             | crate::StaticOperation::EntersPrepared

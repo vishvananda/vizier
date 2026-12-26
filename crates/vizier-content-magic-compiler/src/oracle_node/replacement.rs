@@ -57,6 +57,7 @@ mod entry_action;
 mod entry_copy;
 mod entry_copy_changes;
 mod entry_program;
+mod entry_result;
 mod entry_selection;
 mod escape;
 mod event_body;
@@ -417,7 +418,7 @@ fn choice_operation(instruction: &ir::Instruction) -> Option<&ir::Operation> {
 
 /// The body of the source's entry replacement.
 fn entry_body(lowering: &mut Lowering, body: &ir::Program) -> Lowered<NodeAbility> {
-    if let Some(program) = entry_selection::program(body) {
+    if let Some(program) = entry_selection::program(body).or_else(|| entry_result::program(body)) {
         return Ok(NodeAbility::Replacement(NodeReplacement {
             program,
             counter_keyword: None,

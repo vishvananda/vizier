@@ -103,6 +103,36 @@ impl KeptAttachments {
     }
 }
 
+/// The number that an entry operation gives.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EntryResult {
+    /// Every counter is removed from every permanent; the number removed.
+    CountersRemovedFromAll,
+    /// X dice of this many sides are rolled, X being the announced number of
+    /// the spell; the total.
+    DiceTotal { sides: u32 },
+}
+
+impl EntryResult {
+    /// The source code and the number of the source in a program.
+    #[must_use]
+    pub const fn code(self) -> (i64, i64) {
+        match self {
+            Self::CountersRemovedFromAll => (0, 0),
+            Self::DiceTotal { sides } => (1, sides as i64),
+        }
+    }
+
+    #[must_use]
+    pub fn named_by(code: i64, number: i64) -> Option<Self> {
+        match (code, u32::try_from(number).ok()?) {
+            (0, 0) => Some(Self::CountersRemovedFromAll),
+            (1, sides) if sides > 0 => Some(Self::DiceTotal { sides }),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum StaticOperation {
     Riot,
@@ -128,6 +158,12 @@ pub enum StaticOperation {
         cards: EntryExiledCards,
         /// One card, or else any number.
         one: bool,
+    },
+    /// As it enters, an operation gives a number, and the permanent enters
+    /// with that many +1/+1 counters, `each` times (rule 614.1c).
+    EntersCountingResult {
+        result: EntryResult,
+        each: u32,
     },
     /// Counters that go on the permanent as it is turned face up.
     TurnedFaceUpCounters {

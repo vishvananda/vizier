@@ -1334,6 +1334,15 @@
         "\"If a permanent's ability is countered this way, destroy that permanent\" and \"counter target ability from an artifact source and destroy that artifact\" (`ability_source.rs`).",
         "The source predicate on a stack object tests the source and cannot name it, and no register of the program holds it."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "EntryResult",
+      "operation": "As a permanent enters, run an operation without a question and use the number that it gives for the entry (rules 614.1c and 614.12).",
+      "consumers": [
+        "\"A +1/+1 counter on it for each counter removed this way\" and \"equal to the total of those results\" (`replacement/entry_result.rs`).",
+        "An entry operation program changes the game and returns nothing, and the printed entry counters are evaluated on the game before it."
+      ]
     }
   ]
 }

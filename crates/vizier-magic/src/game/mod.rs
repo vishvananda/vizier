@@ -226,6 +226,7 @@ mod entry_operations;
 mod entry_other_damage_tests;
 mod entry_payment;
 mod entry_restriction;
+mod entry_results;
 #[cfg(test)]
 mod entry_search_tests;
 mod entry_tapped_life;

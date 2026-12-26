@@ -1,6 +1,8 @@
 //! Collect each separate printed devour instance from typed replacement programs.
 use super::CardPack;
-use vizier_content_magic::{AbilityDefId, DevourQuality, EntryExiledCards, StaticOperation};
+use vizier_content_magic::{
+    AbilityDefId, DevourQuality, EntryExiledCards, EntryResult, StaticOperation,
+};
 
 /// What one replacement ability takes with the choice it asks as a permanent
 /// enters.
@@ -18,6 +20,24 @@ pub(crate) enum EntryTake {
     Exile { cards: EntryExiledCards, one: bool },
 }
 impl CardPack {
+    /// The numbers that entry operations of these abilities give without a
+    /// question, with the counters for each unit.
+    pub(crate) fn entry_results(&self, abilities: &[AbilityDefId]) -> Vec<(EntryResult, u32)> {
+        abilities
+            .iter()
+            .filter_map(|id| {
+                let ability = self.catalog.ability(*id)?;
+                if let Some(StaticOperation::EntersCountingResult { result, each }) =
+                    self.replacement_operation(ability)
+                {
+                    Some((result, each))
+                } else {
+                    None
+                }
+            })
+            .collect()
+    }
+
     /// The sacrifice and exile choices of the entry of a permanent with these
     /// abilities, in printed order.
     pub(crate) fn entry_takes(&self, abilities: &[AbilityDefId]) -> Vec<EntryTake> {

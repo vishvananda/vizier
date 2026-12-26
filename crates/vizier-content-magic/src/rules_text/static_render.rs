@@ -302,6 +302,21 @@ pub(super) fn render_ordinary_static(
             "As this permanent enters, exile {number} from your graveyard."
         ))]);
     }
+    if let StaticOperation::EntersCountingResult { result, each } = operation {
+        let (action, unit) = match result {
+            crate::EntryResult::CountersRemovedFromAll => (
+                "remove all counters from all permanents".to_owned(),
+                "counter removed this way".to_owned(),
+            ),
+            crate::EntryResult::DiceTotal { sides } => (
+                format!("roll X d{sides}"),
+                "point of the total of those results".to_owned(),
+            ),
+        };
+        return Ok(vec![RulesTextToken::Text(format!(
+            "As this permanent enters, {action}. It enters with {each} +1/+1 counters on it for each {unit}."
+        ))]);
+    }
     if let StaticOperation::Toxic { amount } = operation {
         return Ok(vec![RulesTextToken::Text(format!("Toxic {amount}"))]);
     }

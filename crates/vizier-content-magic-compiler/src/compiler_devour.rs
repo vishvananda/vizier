@@ -89,6 +89,42 @@ pub(super) fn per_devoured_program() -> Program {
     program
 }
 
+/// "As this enters, ..." with an operation whose result counts the +1/+1
+/// counters that the permanent enters with.
+pub(super) fn result_program(result: vizier_content_magic::EntryResult, each: u32) -> Program {
+    let incoming = Register::new(0, ValueType::Target);
+    let source = Register::new(1, ValueType::Int);
+    let number = Register::new(2, ValueType::Int);
+    let counted = Register::new(3, ValueType::Int);
+    let mut program = program(0);
+    program.required_capabilities = BTreeSet::from([
+        Capability::CoreAction(ActionKind::EntryResult),
+        Capability::PlayerDecision,
+        Capability::ZoneMoveProposal,
+        Capability::CounterChangeProposal,
+    ]);
+    let (code, value) = result.code();
+    program.operations = vec![
+        Operation::ConstInt {
+            out: source,
+            value: code,
+        },
+        Operation::ConstInt { out: number, value },
+        Operation::ConstInt {
+            out: counted,
+            value: i64::from(each),
+        },
+        Operation::ApplyAction {
+            kind: ActionKind::EntryResult,
+            inputs: vec![incoming, source, number, counted],
+            continuation_slot: Some(0),
+            item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
+        },
+        Operation::Return,
+    ];
+    program
+}
+
 /// "As this enters, exile cards from your graveyard."
 pub(super) fn exile_program(cards: vizier_content_magic::EntryExiledCards, one: bool) -> Program {
     let incoming = Register::new(0, ValueType::Target);

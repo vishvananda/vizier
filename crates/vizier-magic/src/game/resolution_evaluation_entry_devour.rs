@@ -454,11 +454,12 @@ fn operators(engine: &MagicEngine, entry: &DevourEntry) -> Result<Vec<Operator>,
     if let DevourEntry::Effects { mutations, .. } = entry {
         super::entry_integer::inspect(mutations, &mut |operand| {
             if let Some((player, abilities)) = operand.entry(engine)
-                && engine
+                && (engine
                     .pack
                     .entry_operation_programs(&abilities)
                     .next()
                     .is_some()
+                    || !engine.pack.entry_results(&abilities).is_empty())
             {
                 result.push((operand.object(), player, abilities));
             }
@@ -561,7 +562,26 @@ pub(super) fn step(
     else {
         return Err(EngineFault::InvalidInFlightCursor);
     };
-    let (counters, sacrifices, reveals, devoured) = payments(engine, request)?;
+    let (mut counters, sacrifices, reveals, devoured) = payments(engine, request)?;
+    // Each entrant's operations read what the ones before it did.
+    let mut results = Vec::new();
+    let mut view = None::<MagicEngine>;
+    for (entrant, player, abilities) in operators(engine, &request.entry)? {
+        let current = view.as_ref().unwrap_or(engine);
+        let found = crate::game::entry_results::run(current, entrant, player, &abilities)?;
+        let total = counters.entry(entrant).or_insert(GameInt::ZERO);
+        *total = total
+            .checked_add(found.counters)
+            .map_err(|_| EngineFault::ProgramEvaluation)?;
+        if !found.changes.is_empty() {
+            view = Some(crate::game::entry_results::after(
+                current,
+                entrant,
+                &found.changes,
+            )?);
+            results.extend(found.changes);
+        }
+    }
     let mut mutations = mutations.clone();
     visit(&mut mutations, &mut |mut operand| {
         if let Some(&count) = devoured.get(&operand.object()) {
@@ -582,6 +602,7 @@ pub(super) fn step(
             engine, object, entrant, player, &abilities,
         )?);
     }
+    operations.extend(results);
     mutations.splice(0..0, operations);
     if !sacrifices.is_empty() {
         mutations.insert(0, ResolutionMutation::ZoneChanges(sacrifices));

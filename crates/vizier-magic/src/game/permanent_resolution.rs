@@ -309,14 +309,14 @@ impl MagicEngine {
             entry_exile,
         } = options;
         super::devour_count::record(self, entry_exile.devoured, &mut designations);
-        let changes = match super::entry_operations::before_spell_entry(
+        let (changes, counted) = match super::entry_operations::before_spell_entry(
             self,
             object,
             controller,
             copy.as_ref(),
             &entry_exile.sacrificed,
         ) {
-            Ok(changes) => changes,
+            Ok(before) => before,
             Err(error) => return faulted(error),
         };
         let preview =
@@ -426,6 +426,14 @@ impl MagicEngine {
             },
             None => None,
         };
+        if counted != crate::state::GameInt::ZERO
+            && let Err(error) = add_entry_counters(
+                &mut counters,
+                &EntryCounters::from([(super::PLUS_ONE_PLUS_ONE_COUNTER, counted)]),
+            )
+        {
+            return faulted(error);
+        }
         if let Err(error) = add_granted_counters(
             entry_view,
             object,

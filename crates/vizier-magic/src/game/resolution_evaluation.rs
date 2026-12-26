@@ -234,7 +234,7 @@ pub(in crate::game) use modal::{all_modal_targets_illegal, mode_choices};
 #[path = "resolution_evaluation_called_coins.rs"]
 pub(in crate::game) mod called_coins;
 #[path = "resolution_evaluation_die.rs"]
-mod die;
+pub(in crate::game) mod die;
 pub(in crate::game) use die::extra_dice;
 #[path = "resolution_evaluation_library_mill.rs"]
 pub(in crate::game) mod library_mill;
