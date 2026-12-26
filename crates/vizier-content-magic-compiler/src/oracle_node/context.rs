@@ -138,15 +138,6 @@ pub(super) struct PrintedFace {
     pub entry: EntryTakes,
 }
 
-impl PrintedFace {
-    pub(super) fn artifact_creature(&self) -> bool {
-        use oracle_ir_grammar::model::mtg_types::CardType;
-        let has = |test: fn(&CardType) -> bool| self.card_types.iter().any(test);
-        has(|kind| matches!(kind, CardType::Artifact))
-            && has(|kind| matches!(kind, CardType::Creature))
-    }
-}
-
 /// Whether a static ability of the face shows the top card to everyone.
 pub(super) fn reveals_top(ability: &ir::Ability) -> bool {
     if let ir::Ability::WithPresentation { ability, .. } = ability {

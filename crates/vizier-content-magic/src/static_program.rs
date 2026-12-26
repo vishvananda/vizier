@@ -1410,7 +1410,7 @@ pub fn decode_entry_characteristics(
         if remaining < 0 {
             return Err(StaticProgramError);
         }
-        for tag in 1..=11 {
+        for tag in 1..=62 {
             let bit = 1_i64 << (tag - 1);
             if remaining & bit == 0 {
                 continue;
