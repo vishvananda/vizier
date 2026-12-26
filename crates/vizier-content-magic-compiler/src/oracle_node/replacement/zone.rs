@@ -19,6 +19,8 @@ pub(super) fn lower(
             NodeCapability::Engine("no replacement from outside the battlefield"),
         ));
     }
+    let merged = dies_or_card_from_elsewhere(event);
+    let event = merged.as_ref().unwrap_or(event);
     let ir::ReplacementEvent::ZoneChange { from, to, objects } = event else {
         return Err(lowering.refuse(
             "ReplacementEvent",
@@ -112,6 +114,72 @@ pub(super) fn lower(
         additional_costs: Vec::new(),
         event_body,
     }))
+}
+
+/// "If a nontoken creature would die or a creature card not on the
+/// battlefield would be put into a graveyard". Both halves are the one rule
+/// for such a card from anywhere: a permanent that dies is read with its
+/// characteristics on the battlefield, so a card that is not a creature there
+/// is in neither half (rules 700.4 and 614.12).
+pub(super) fn dies_or_card_from_elsewhere(
+    event: &ir::ReplacementEvent,
+) -> Option<ir::ReplacementEvent> {
+    let ir::ReplacementEvent::Either(alternatives) = event else {
+        return None;
+    };
+    let [
+        ir::ReplacementEvent::ZoneChange {
+            from: Some(ir::EventZone::Battlefield),
+            to: ir::EventZone::Graveyard,
+            objects: ir::ObjectFilter::AllOf(dying),
+        },
+        ir::ReplacementEvent::ZoneChange {
+            from: None,
+            to: ir::EventZone::Graveyard,
+            objects: ir::ObjectFilter::AllOf(elsewhere),
+        },
+    ] = alternatives.as_slice()
+    else {
+        return None;
+    };
+    let nontoken = |part: &ir::ObjectFilter| matches!(part, ir::ObjectFilter::Not(inner) if matches!(inner.as_ref(), ir::ObjectFilter::Token));
+    let off_battlefield = |part: &ir::ObjectFilter| {
+        matches!(part, ir::ObjectFilter::Not(inner) if matches!(
+            inner.as_ref(),
+            ir::ObjectFilter::InZone(ir::ZoneScope::Shared(ir::EventZone::Battlefield))
+        ))
+    };
+    let is_card = |part: &ir::ObjectFilter| matches!(part, ir::ObjectFilter::IsCard);
+    if !dying.iter().any(nontoken)
+        || !elsewhere.iter().any(off_battlefield)
+        || !elsewhere.iter().any(is_card)
+    {
+        return None;
+    }
+    let mut shared = dying
+        .iter()
+        .filter(|part| !nontoken(part))
+        .cloned()
+        .collect::<Vec<_>>();
+    // A filter has no equality, so the halves are compared as they print.
+    let printed = |part: &ir::ObjectFilter| format!("{part:?}");
+    let mut first = shared.iter().map(printed).collect::<Vec<_>>();
+    let mut second = elsewhere
+        .iter()
+        .filter(|part| !off_battlefield(part) && !is_card(part))
+        .map(printed)
+        .collect::<Vec<_>>();
+    first.sort();
+    second.sort();
+    if first != second {
+        return None;
+    }
+    shared.push(ir::ObjectFilter::IsCard);
+    Some(ir::ReplacementEvent::ZoneChange {
+        from: None,
+        to: ir::EventZone::Graveyard,
+        objects: ir::ObjectFilter::AllOf(shared),
+    })
 }
 
 /// "... exile it instead. When you do, ...": the move to exile is the new
