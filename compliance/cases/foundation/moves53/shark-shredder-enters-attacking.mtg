@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.moves53.shark-shredder-enters-attacking";
+case = "A creature card from the damaged player's graveyard enters tapped and attacking that player under the attacker's control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "Shark Shredder, Killer Clone"];
+covers = ["508.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {white: 1};
+  card oracle "dabd0867-ee3f-40cb-8314-b4a3966f8b24" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = graveyard; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; }
+  card oracle "377d31b5-0a48-4d5b-91bd-b5a62d4f7899" as $condemn { owner = B; zone = hand; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $condemn targeting $bear;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+}
