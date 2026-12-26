@@ -338,22 +338,24 @@ impl MagicEngine {
         if self.requirements_for_subject(subject, &choices).is_none() {
             return faulted(EngineFault::AbilityDefinition);
         }
+        // A cost can depend on the targets (rule 601.2f), which the price
+        // reads from the payment stage, so the question is asked there.
+        let announced = self.in_flight.clone();
+        if let Err(code) = self
+            .in_flight
+            .as_mut()
+            .expect("target transaction")
+            .begin_payment_for_player(origin_player, choices.clone())
+        {
+            return faulted(code);
+        }
         // Floating mana is spent only as the payer chooses, so only a cost
         // that takes no mana commits without asking.
         let free = self.subject_cost_is_free(origin_player, subject, &choices);
         let outcome = if free && !self.subject_requires_cost_choice(subject) {
-            let transition = self
-                .in_flight
-                .as_mut()
-                .expect("target transaction")
-                .begin_payment_for_player(origin_player, choices.clone());
-            match transition {
-                Ok(()) => {
-                    self.finish_paid_subject(origin_meta, origin_player, subject, &choices, &[])
-                }
-                Err(code) => faulted(code),
-            }
+            self.finish_paid_subject(origin_meta, origin_player, subject, &choices, &[])
         } else {
+            self.in_flight = announced;
             self.suspend_subject_for_payment(origin_meta, subject, &choices)
         };
         self.record_resumed_outcome(key, meta, command, outcome)

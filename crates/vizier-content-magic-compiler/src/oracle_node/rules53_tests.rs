@@ -296,3 +296,21 @@ fn a_player_has_protection_from_a_quality() {
         NodeCapability::Engine("choice that no single entry choice of the face makes"),
     );
 }
+
+#[test]
+fn an_activation_tax_names_its_generic_mana() {
+    lowers(
+        "Creature",
+        "Loyalty abilities of planeswalkers your opponents control cost {1} more to activate.",
+    );
+    lowers(
+        "Creature",
+        "Abilities your opponents activate that target a Merfolk you control cost {2} more to activate.",
+    );
+    // A loyalty counter is no generic mana.
+    refuses(
+        "Creature",
+        "Planeswalkers' loyalty abilities you activate cost an additional [+1] to activate.",
+        NodeCapability::Engine("no cost program states this change of an activation cost"),
+    );
+}

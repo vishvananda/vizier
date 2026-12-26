@@ -219,6 +219,19 @@ fn emit(
     Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
 }
 
+/// The generic mana that an increase adds (rule 601.2f), named by one mana
+/// symbol or written as a cost of generic mana alone.
+fn increase_amount(value: &ir::Operand) -> Option<u32> {
+    if let ir::Operand::Cost(cost) = value
+        && let [ir::CostPart::Mana(symbols)] = cost.parts.as_slice()
+        && let [ir::ManaSymbol::Generic(amount)] = symbols.as_slice()
+    {
+        Some(*amount)
+    } else {
+        vocabulary::generic_mana_operand(value)
+    }
+}
+
 /// "Activated abilities of ... cost {N} less to activate" and the increases.
 pub(super) fn lower(
     lowering: &mut Lowering,
@@ -235,9 +248,7 @@ pub(super) fn lower(
         )
     };
     let (amount, increase) = match change {
-        ir::ActivationCostChange::Increase(value) => {
-            (vocabulary::generic_mana_operand(value), true)
-        }
+        ir::ActivationCostChange::Increase(value) => (increase_amount(value), true),
         ir::ActivationCostChange::Reduce(value) => (player_rule::reduction_amount(value), false),
         ir::ActivationCostChange::ReduceX { .. } | ir::ActivationCostChange::Additional(_) => {
             (None, false)
