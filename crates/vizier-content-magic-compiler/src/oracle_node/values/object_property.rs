@@ -590,24 +590,22 @@ fn event_subject(scope: &mut Scope, read: Read) -> Option<Register> {
     {
         return Some(subject);
     }
-    // An intervening "if" reads the object of the event by its role, as it
-    // is or was last known (rules 603.4 and 608.2h).
-    if scope.condition_object {
-        return Some(super::super::condition_frame::event_object(scope));
-    }
     // The observed spell retains its chosen X and its colors, including
     // after a response removes it from the stack (rules 202.3e and 608.2h).
-    if !matches!(read, Read::ManaValue | Read::ColorCount) {
-        return None;
+    if matches!(read, Read::ManaValue | Read::ColorCount) {
+        // "When you cast this spell": the observed spell is the source.
+        if scope.subject_role == super::super::event_subject::Role::OwnCast {
+            return Some(super::super::stack_target::observed_spell(scope));
+        }
+        if scope.subject_role.observes_spell() {
+            return Some(super::super::event_subject::cast_spell(scope));
+        }
     }
-    // "When you cast this spell": the observed spell is the source.
-    if scope.subject_role == super::super::event_subject::Role::OwnCast {
-        return Some(super::super::stack_target::observed_spell(scope));
-    }
+    // An intervening "if" reads the object of the event by its role, as it
+    // is or was last known (rules 603.4 and 608.2h).
     scope
-        .subject_role
-        .observes_spell()
-        .then(|| super::super::event_subject::cast_spell(scope))
+        .condition_object
+        .then(|| super::super::condition_frame::event_object(scope))
 }
 
 /// Name the payment or the instruction whose object no parameter supplies.

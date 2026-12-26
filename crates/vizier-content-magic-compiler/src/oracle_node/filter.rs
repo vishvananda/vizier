@@ -1929,6 +1929,11 @@ fn object_input(
         }
         return Ok(Input::Source);
     }
+    // "Another spell" in the condition of "when you cast this spell": the
+    // spell is the source, also where the condition reads its payment.
+    if matches!(object, ir::ObjectRef::EventSubject) && scope.condition_source_subject {
+        return Ok(Input::Source);
+    }
     // "Sacrifice it" and "other than that creature" of an event of the source.
     if matches!(object, ir::ObjectRef::EventSubject)
         && (scope.event_is_source || scope.scheduled_source_subject)

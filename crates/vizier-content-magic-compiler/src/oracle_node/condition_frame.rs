@@ -225,9 +225,7 @@ fn program(
     scope.entering_source = matches!(moment, Moment::Entering);
     scope.live_condition = frame.live;
     scope.condition_object = frame.event_object;
-    // "Another spell" of "when you cast this spell" is another than the
-    // source.
-    scope.event_is_source = frame.subject_is_source;
+    scope.condition_source_subject = frame.subject_is_source;
     if matches!(moment, Moment::OfAmount) {
         scope.damage_amount = EventAmount::Available;
     }

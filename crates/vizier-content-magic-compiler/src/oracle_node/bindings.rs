@@ -291,11 +291,14 @@ pub struct Scope {
     /// A condition program that is read only while its source is in its
     /// zone, so a relation of the source is current.
     pub(super) live_condition: bool,
-    /// A program of an entry: the event's subject is the entering source,
-    /// whose controller is the ability's controller.
     /// A condition program whose observer supplies the object of its event,
     /// which a test can also take as an operand.
     pub(super) condition_object: bool,
+    /// A condition program of an event of the source, where a test that
+    /// compares with the event's object compares with the source.
+    pub(super) condition_source_subject: bool,
+    /// A program of an entry: the event's subject is the entering source,
+    /// whose controller is the ability's controller.
     pub(super) entering_source: bool,
     /// The condition has tested that the source is attacking, so its
     /// defending player exists (rule 508.5).
