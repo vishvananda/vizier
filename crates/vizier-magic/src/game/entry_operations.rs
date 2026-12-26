@@ -138,6 +138,18 @@ pub(super) fn mutations(
 ) -> Result<Vec<InitialMutation>, EngineFault> {
     let mut result = Vec::new();
     for (definition, program) in engine.pack.entry_operation_programs(abilities) {
+        // "If it was kicked, mill four cards": the ability holds only then
+        // (rule 614.12).
+        if let Some(condition) = definition.programs.condition
+            && !super::condition_program::holds_for_entry(
+                engine.rules_query(),
+                condition,
+                entrant,
+                controller,
+            )?
+        {
+            continue;
+        }
         let ability = StackAbilityState {
             is_copy: false,
             instance: AbilityInstanceId(0),

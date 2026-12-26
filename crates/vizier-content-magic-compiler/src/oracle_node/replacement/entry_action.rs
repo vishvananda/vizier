@@ -7,7 +7,7 @@ use oracle_ir_grammar::model::ir;
 use crate::oracle_node::bindings::EventAmount;
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability};
 use crate::oracle_node::frame::replaced_event;
-use crate::oracle_node::{NodeAbility, NodeBody, NodeReplacement};
+use crate::oracle_node::{NodeAbility, NodeBody, NodeReplacement, group};
 
 /// Whether the engine can perform the operation without a question.
 fn asks_nothing(operation: &ir::Operation) -> bool {
@@ -52,4 +52,20 @@ pub(super) fn lower(lowering: &mut Lowering, body: &ir::Program) -> Lowered<Node
         entry_subtype: None,
         tokens: Vec::new(),
     }))
+}
+
+/// The same operations under a condition of the cast, such as "if it was
+/// kicked, mill four cards". The entry asks the condition before the permanent
+/// moves (rules 614.12 and 702.33e).
+pub(super) fn conditional(
+    lowering: &mut Lowering,
+    condition: &ir::Condition,
+    body: &ir::Program,
+) -> Lowered<NodeAbility> {
+    let condition = super::entry_condition::program(lowering, condition, false)?;
+    let ability = lower(lowering, body)?;
+    Ok(group::printed_parts(vec![group::NodePart {
+        condition: Some(condition),
+        ..group::part(ability, group::PartRole::Printed)
+    }]))
 }

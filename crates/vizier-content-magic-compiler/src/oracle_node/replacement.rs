@@ -685,6 +685,9 @@ fn entry_instruction(
         && (kicked(condition) || kicked_entry::names_cost(condition))
     {
         return lowering.field("condition", |lowering| {
+            if entry_action::applies(then) {
+                return entry_action::conditional(lowering, condition, then);
+            }
             kicked_entry::lower(lowering, condition, then)
         });
     }
