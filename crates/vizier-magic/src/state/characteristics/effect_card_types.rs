@@ -154,20 +154,18 @@ pub(super) fn apply_selected_card_types(
     {
         super::type_change::remove_creature_subtypes(catalog, &mut current.type_line);
     }
-    let keeps_land_subtypes = type_change == CardTypeChangeMode::Replace
-        && subtype.is_none()
-        && rules
-            .land_type
-            .is_some_and(|land| card_types.as_slice() == [land]);
-    if keeps_land_subtypes {
-        super::type_change::retain_land_subtypes(catalog, &mut current.type_line);
+    // An effect that sets card types and names no subtype keeps the
+    // subtypes that the new types have (CR 205.1a).
+    let replaces = type_change == CardTypeChangeMode::Replace;
+    if replaces && subtype.is_none() {
+        super::type_change::retain_subtypes_of(catalog, &mut current.type_line, &card_types);
     }
     apply_type_line(
         &mut current.type_line,
         &card_types,
         subtype,
         type_change,
-        type_change == CardTypeChangeMode::Replace && !keeps_land_subtypes,
+        replaces && subtype.is_some(),
     );
     let mut changed = current.type_line != before;
     // CR 305.7: setting a basic land subtype replaces the land's own
