@@ -530,19 +530,14 @@ fn a_repeated_process_waits_and_is_rebuilt() {
     );
 }
 
-/// A coin decides its own repeat, so the general restart does not take it.
+/// A lost flip repeats the process from the flip.
 #[test]
-fn a_repeat_that_a_coin_decides_is_not_a_restart() {
+fn a_repeat_that_a_coin_decides_is_a_restart() {
     let text = "{4}, {T}: Flip a coin. If you win the flip, destroy target creature an opponent \
                 controls. If you lose the flip, destroy target creature you control unless you \
                 pay {3} and repeat this process.";
-    let compiled = compile("Artifact", text);
-    assert!(
-        compiled
-            .as_ref()
-            .map_or(true, |program| !repeats(&program.operations)),
-        "{compiled:?}"
-    );
+    let program = compile("Artifact", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    assert!(repeats(&program.operations), "{program:?}");
 }
 
 fn program_of(type_line: &str, text: &str) -> Program {

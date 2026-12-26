@@ -186,13 +186,15 @@ fn restarts_here(scope: &Scope, program: &ir::Program) -> bool {
         && !scope.in_repeated_choice
         && !scope.restartable
         && scope.emitter.body_is_empty()
-        && !older_owner(program)
+        && !older_owner(program, scope.resolution)
         && tail(program) == Some(true)
 }
 
 /// Whether an older owner lowers the process: a chosen value or a loop over
-/// players starts its own round, and a coin decides its own repeat.
-fn older_owner(program: &ir::Program) -> bool {
+/// players starts its own round, and the coin of a spell decides its own
+/// repeat. In an ability, a pass that begins with its flip takes the coin as
+/// one more step. A choice before the flip has no continuation at the call.
+fn older_owner(program: &ir::Program, resolution: Resolution) -> bool {
     // The payments of any amount add up over the passes in their tally.
     let round = if let Some(ir::Instruction::ForEachPlayer { binding, body, .. }) =
         program.instructions.first()
@@ -209,7 +211,14 @@ fn older_owner(program: &ir::Program) -> bool {
             )
         )
     };
-    round || flips(program)
+    let flip_first = matches!(
+        program.instructions.first(),
+        Some(ir::Instruction::Effect {
+            operation: ir::Operation::FlipCoin { .. },
+            ..
+        })
+    );
+    round || flips(program) && (resolution == Resolution::Spell || !flip_first)
 }
 
 fn flips(program: &ir::Program) -> bool {
