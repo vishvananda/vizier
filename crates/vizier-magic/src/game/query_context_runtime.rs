@@ -1089,6 +1089,7 @@ impl RuntimeQueries for RulesQuery<'_> {
         // defending player and no defender (rule 506.4c).
         let attacked = assignment.current_defender.as_ref();
         Some(match defender {
+            AttackedKind::Battle => matches!(attacked, Some(DefenderRef::Battle(_))),
             AttackedKind::DefendingPlayer => assignment.defending_player == player,
             AttackedKind::Player => matches!(
                 attacked,

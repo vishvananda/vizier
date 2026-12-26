@@ -97,7 +97,19 @@ pub(super) fn per_attacker(
     attackers: &ir::ObjectFilter,
     defenders: &ir::AttackDefenders,
 ) -> Lowered<NodeTrigger> {
-    let players = players(lowering, defenders)?;
+    // "Whenever this creature attacks a battle": the event condition reads
+    // the defender of the declared attacker.
+    let battle = matches!(
+        defenders,
+        ir::AttackDefenders::Objects(ir::ObjectFilter::CardType(
+            oracle_ir_grammar::model::mtg_types::CardType::Battle
+        ))
+    );
+    let players = if battle {
+        None
+    } else {
+        players(lowering, defenders)?
+    };
     let source = matches!(
         attackers,
         ir::ObjectFilter::SameObject(ir::ObjectRef::Source)
@@ -127,15 +139,16 @@ pub(super) fn per_attacker(
             lowering, &described, None,
         )?);
     }
-    let Some(players) = players.filter(|_| !atom) else {
+    let players = players.filter(|_| !atom);
+    if players.is_none() && !battle {
         return Ok(NodeTrigger::single(trigger, true));
-    };
-    let test = if let Some(player) = named(players) {
+    }
+    let test = if let Some(player) = players.and_then(named) {
         ir::Condition::ObjectMatches {
             object: ir::ObjectRef::EventSubject,
             filter: on_player(defenders, player.clone()),
         }
-    } else {
+    } else if let Some(players) = players {
         let attacked = ir::Condition::ObjectMatches {
             object: ir::ObjectRef::EventSubject,
             filter: on_player(defenders, ir::PlayerRef::EventSubject),
@@ -145,6 +158,11 @@ pub(super) fn per_attacker(
         match member(players) {
             Some(member) => ir::Condition::AllOf(vec![member, attacked]),
             None => attacked,
+        }
+    } else {
+        ir::Condition::ObjectMatches {
+            object: ir::ObjectRef::EventSubject,
+            filter: ir::ObjectFilter::AttackingDefender(Box::new(defenders.clone())),
         }
     };
     let frame = Frame {
@@ -174,7 +192,7 @@ pub(super) fn per_attacker(
     // "That player" is the defending player, and the condition may read it.
     // Where only "you" are attacked it has another reading, so it is not
     // supplied.
-    if !you {
+    if !you && !battle {
         trigger.captures = Some(vec![TriggerCapture::DefendingPlayer]);
     }
     Ok(trigger)

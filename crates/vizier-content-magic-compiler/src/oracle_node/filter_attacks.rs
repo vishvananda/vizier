@@ -188,6 +188,15 @@ pub(super) fn defender(
         D::Players(players) => (AttackedKind::Player, players),
         D::PlayersAndPlaneswalkers(players) => (AttackedKind::PlayerOrPlaneswalker, players),
         D::DefendingPlayers(players) => (AttackedKind::DefendingPlayer, players),
+        D::Objects(ir::ObjectFilter::CardType(
+            oracle_ir_grammar::model::mtg_types::CardType::Battle,
+        )) => {
+            let input = inputs.player(lowering, scope, &ir::PlayerRef::AbilityController)?;
+            return Ok(ObjectPredicate::AttackingPlayer {
+                defender: AttackedKind::Battle,
+                input,
+            });
+        }
         D::Objects(..) => {
             return Err(lowering.refuse(
                 "AttackDefenders",
@@ -202,6 +211,7 @@ pub(super) fn defender(
         AttackedKind::Player => Some(AttackedKind::OpponentPlayer),
         AttackedKind::PlayerOrPlaneswalker => Some(AttackedKind::OpponentPlayerOrPlaneswalker),
         AttackedKind::DefendingPlayer
+        | AttackedKind::Battle
         | AttackedKind::OpponentPlayer
         | AttackedKind::OpponentPlayerOrPlaneswalker => None,
     };
