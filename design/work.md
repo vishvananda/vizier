@@ -3,7 +3,7 @@
 Status: active
 
 - Continue the [Oracle lowering reset](oracle-lowering-reset.md). Use the
-  [0.31.0 readings](oracle-grammar-cutover.md#oracle-grammar-0310) to
+  [0.32.0 readings](oracle-grammar-cutover.md#oracle-grammar-0320) to
   lower the remaining grammar forms by node and
   migrate shared structured inputs to the Oracle AST or direct IR.
   Earlier IR versions get no compatibility path. Track phases, blockers
