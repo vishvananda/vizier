@@ -181,3 +181,13 @@ fn one_effect_binds_a_player_and_the_creatures_of_that_player() {
          creatures that player controls can't attack this turn.",
     );
 }
+
+#[test]
+fn a_cost_returns_a_card_that_is_exiled_with_the_source() {
+    for text in [
+        "{1}, Put a card exiled with this artifact into its owner's graveyard: Draw a card.",
+        "{1}, Put a creature card exiled with this artifact into its owner's graveyard: Draw a card.",
+    ] {
+        accepted("Artifact", text);
+    }
+}

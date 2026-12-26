@@ -199,6 +199,12 @@ impl MagicEngine {
             AdditionalCostDefinition::ExileCardsFromSingleGraveyard { count, card_types } => {
                 self.pending_exile_graveyard_objects(*count, card_types, choices, None)
             }
+            AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { creature } => {
+                if !choices.ordered_objects.is_empty() {
+                    return Vec::new();
+                }
+                super::exiled::with_source(self, subject.object(), *creature)
+            }
             AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => {
                 if !choices.ordered_objects.is_empty() {
                     return Vec::new();

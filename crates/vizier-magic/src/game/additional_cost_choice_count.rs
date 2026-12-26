@@ -95,6 +95,7 @@ pub(in crate::game) fn additional_cost_object_choice_count(
             | AdditionalCostDefinition::SacrificeAttachedCreature
             | AdditionalCostDefinition::SacrificePermanent(_)
             | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
+            | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. }
             | AdditionalCostDefinition::ExileTopCardOfYourGraveyard
             | AdditionalCostDefinition::SacrificePermanentWithManaValue { .. }
             | AdditionalCostDefinition::ExileCardFromHand { .. }

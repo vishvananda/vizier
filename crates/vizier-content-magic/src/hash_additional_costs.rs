@@ -210,6 +210,10 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
             crate::AdditionalCostDefinition::SacrificeGrantingObject => hash.tag(60),
             crate::AdditionalCostDefinition::UnattachGrantingObject => hash.tag(61),
             crate::AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => hash.tag(58),
+            crate::AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { creature } => {
+                hash.tag(127);
+                hash.tag(u8::from(*creature));
+            }
             crate::AdditionalCostDefinition::MoveLibraryTop { count, destination } => {
                 hash.tag(56);
                 hash.u32(u32::from(*count));

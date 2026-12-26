@@ -98,6 +98,7 @@ pub(super) fn permanent_types(cost: &AdditionalCostSpec) -> Vec<PermanentType> {
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
+            | Extension::PutExiledWithSourceIntoGraveyard { .. }
             | Extension::ExertSource
             | Extension::TapAttachedPermanent
             | Extension::ForecastReveal { .. }
@@ -157,6 +158,7 @@ pub(super) fn token_subtype(cost: &AdditionalCostSpec) -> Option<&str> {
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
+            | Extension::PutExiledWithSourceIntoGraveyard { .. }
             | Extension::TapPermanentCount { .. }
             | Extension::UntapPermanentCount { .. }
             | Extension::TapCreaturesTotalPower { .. }
@@ -244,6 +246,7 @@ pub(super) fn subtypes(cost: &AdditionalCostSpec) -> Vec<&str> {
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
+            | Extension::PutExiledWithSourceIntoGraveyard { .. }
             | Extension::ForecastReveal { .. }
             | Extension::RevealSourceReturnUnblockedAttacker
             | Extension::DiscardChosenCard
@@ -338,6 +341,7 @@ pub(super) fn supertypes(cost: &AdditionalCostSpec) -> Vec<&str> {
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
+            | Extension::PutExiledWithSourceIntoGraveyard { .. }
             | Extension::ExertSource
             | Extension::TapAttachedPermanent
             | Extension::TapCreaturesTotalPower { .. }
@@ -387,6 +391,7 @@ pub(super) fn keywords(cost: &AdditionalCostSpec) -> Vec<GrantedKeyword> {
             | Extension::SacrificeGrantingObject
             | Extension::UnattachGrantingObject
             | Extension::PutOpponentExiledCardIntoGraveyard
+            | Extension::PutExiledWithSourceIntoGraveyard { .. }
             | Extension::Flash(_)
             | Extension::Waterbend(_)
             | Extension::DiscardHand

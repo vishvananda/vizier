@@ -550,6 +550,7 @@ fn resource_mutations(
         | AdditionalCostDefinition::UnattachGrantingObject
         | AdditionalCostDefinition::PutHandCardOnLibraryTop
         | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
+        | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. }
         | AdditionalCostDefinition::CollectEvidence(_)
         | AdditionalCostDefinition::RemoveCounters { .. }
         | AdditionalCostDefinition::RemoveSourceCounters { .. }
@@ -765,7 +766,8 @@ fn departure(
         | AdditionalCostDefinition::DiscardLastCardDrawnThisTurn
         | AdditionalCostDefinition::GainLife { .. } => return None,
         // The card goes to the graveyard of its owner.
-        AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => {
+        AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
+        | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. } => {
             (engine.additional_cost_move(object, owner), false)
         }
         AdditionalCostDefinition::TapPermanent(_)
@@ -852,6 +854,7 @@ fn stay(
         | AdditionalCostDefinition::SacrificeGrantingObject
         | AdditionalCostDefinition::UnattachGrantingObject
         | AdditionalCostDefinition::PutHandCardOnLibraryTop
-        | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => None,
+        | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
+        | AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { .. } => None,
     }
 }

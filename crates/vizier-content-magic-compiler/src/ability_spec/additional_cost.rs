@@ -84,6 +84,10 @@ pub enum AdditionalCostExtension {
     SacrificeGrantingObject,
     UnattachGrantingObject,
     PutOpponentExiledCardIntoGraveyard,
+    /// One card that is exiled with the source, to its owner's graveyard.
+    PutExiledWithSourceIntoGraveyard {
+        creature: bool,
+    },
     /// Put this many -1/-1 counters on one creature the payer controls (CR 701.68).
     Blight(u16),
     /// "Blight X": the announced X is the number of counters.

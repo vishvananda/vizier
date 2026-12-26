@@ -260,6 +260,11 @@ pub(crate) fn lower_costs(
             AdditionalCostSpec::Extension(
                 crate::AdditionalCostExtension::PutOpponentExiledCardIntoGraveyard,
             ) => Ok(AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard),
+            crate::AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::PutExiledWithSourceIntoGraveyard { creature },
+            ) => Ok(AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard {
+                creature: *creature,
+            }),
             AdditionalCostSpec::Exhaust(predicate) => Ok(AdditionalCostDefinition::TapPermanent(
                 target_predicate(registries, predicate)?,
             )),

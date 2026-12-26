@@ -38,6 +38,7 @@ impl MagicEngine {
             | Cost::Counted { .. }
             | Cost::ExileXCardsFromYourGraveyard
             | Cost::PutOpponentExiledCardIntoGraveyard
+            | Cost::PutExiledWithSourceIntoGraveyard { .. }
             | Cost::Flash(_)
             | Cost::Waterbend(_)
             | Cost::PutSourceCounters { .. }

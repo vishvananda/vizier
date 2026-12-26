@@ -230,6 +230,11 @@ pub(super) fn encode(
             });
             Ok(())
         }
+        AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { creature } => {
+            encoder.u8(127);
+            encoder.bool(*creature);
+            Ok(())
+        }
         AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => {
             encoder.u8(58);
             Ok(())
@@ -559,6 +564,9 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<AdditionalCostDefiniti
         60 => AdditionalCostDefinition::SacrificeGrantingObject,
         61 => AdditionalCostDefinition::UnattachGrantingObject,
         58 => AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard,
+        127 => AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard {
+            creature: decoder.bool()?,
+        },
         56 => AdditionalCostDefinition::MoveLibraryTop {
             count: decoder.u16()?,
             destination: match decoder.u8()? {

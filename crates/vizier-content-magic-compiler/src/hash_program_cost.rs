@@ -268,6 +268,10 @@ pub(in crate::hash) fn hash(hash: &mut CanonicalHasher, costs: &[Cost]) {
             Cost::Extension(Extension::SacrificeGrantingObject) => hash.tag(60),
             Cost::Extension(Extension::UnattachGrantingObject) => hash.tag(61),
             Cost::Extension(Extension::PutOpponentExiledCardIntoGraveyard) => hash.tag(58),
+            Cost::Extension(Extension::PutExiledWithSourceIntoGraveyard { creature }) => {
+                hash.tag(127);
+                hash.tag(u8::from(*creature));
+            }
             Cost::Extension(Extension::DiscardLastCardDrawnThisTurn) => hash.tag(2),
             Cost::Extension(Extension::DiscardRandomCards(count)) => {
                 hash.tag(3);

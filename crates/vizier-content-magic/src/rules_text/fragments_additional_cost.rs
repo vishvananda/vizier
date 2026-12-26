@@ -126,6 +126,13 @@ pub(super) fn append(
             output.text(count.to_string());
             output.text(" cards of your library");
         }
+        crate::AdditionalCostDefinition::PutExiledWithSourceIntoGraveyard { creature } => {
+            output.text(if *creature {
+                "Put a creature card exiled with this object into its owner's graveyard"
+            } else {
+                "Put a card exiled with this object into its owner's graveyard"
+            });
+        }
         crate::AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard => {
             output.text("Put a card an opponent owns from exile into that player's graveyard");
         }
