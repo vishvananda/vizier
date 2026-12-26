@@ -258,8 +258,7 @@ pub fn lower_object(
         // The damage event retains its recipient even when the Aura
         // moves to a different creature before the trigger resolves.
         ir::ObjectRef::Damage(ir::DamageSubject::Recipient)
-            if scope.subject_role == super::event_subject::Role::DamageRecipient
-                && scope.extent == Extent::Whole =>
+            if scope.subject_role == super::event_subject::Role::DamageRecipient =>
         {
             let recipient = *scope
                 .subject_reference
@@ -558,7 +557,6 @@ pub(super) fn event_object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<
     }
     if *side == ir::DamageSubject::Recipient
         && scope.subject_role == super::event_subject::Role::DamageRecipient
-        && scope.extent == Extent::Whole
     {
         return Some(
             *scope
