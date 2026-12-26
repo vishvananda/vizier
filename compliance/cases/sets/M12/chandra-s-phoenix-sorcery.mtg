@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M12.chandra-s-phoenix-sorcery";
+case = "A red sorcery returns the Phoenix";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M12", "Chandra's Phoenix"];
+covers = ["603.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 1 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; } }
+  card oracle "65ddd04c-7207-4f6c-ae1b-c5e02a520a51" as $phoenix { owner = A; zone = graveyard; }
+  card oracle "2837888c-bfa8-4955-9334-0605ad409f7e" as $spike { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spike targeting B;
+  A cast $phoenix hold;
+}
