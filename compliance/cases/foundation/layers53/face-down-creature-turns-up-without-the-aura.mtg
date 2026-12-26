@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers53.face-down-creature-turns-up-without-the-aura";
+case = "A face-down creature with no Aura can be turned face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "layers", "boundary:recipient-root-order"];
+covers = ["613.1f", "702.37e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "a084bca4-fe72-443e-adf4-ab5456c7e699" as $horn { owner = A; zone = hand; }
+  mana A = { red: 2, colorless: 4 };
+  zone A.library bottom_to_top { card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $top; }
+  zone B.library bottom_to_top { card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $other; }
+}
+
+actions {
+  A activate $horn ability printed 2;
+  A activate $horn ability printed 2;
+}

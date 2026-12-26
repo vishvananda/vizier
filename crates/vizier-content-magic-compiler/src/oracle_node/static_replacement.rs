@@ -272,7 +272,11 @@ pub(super) fn combine(affected: Affected, changes: &[Change]) -> Option<NodeStat
     {
         return None;
     }
-    if source && layers.kind.is_some()
+    let selects_type = layers.kind.is_some()
+        || layers.subtype.is_some()
+        || layers.colors.is_some()
+        || layers.name.is_some();
+    if source && selects_type
         || layers.kind == Some(PermanentType::Land.runtime_bit())
             && selector.permanent_types == PermanentType::ALL
     {
