@@ -186,7 +186,7 @@ fn plan_entry(
                 .object(object)
                 .is_some_and(|state| state.location == engine.location(ZoneKind::Exile, None))
         } else {
-            is_card_in_controller_hand_or_library(engine, object, controller)
+            is_card_in_hand_or_library(engine, object, controller)
         };
         if !in_source && put {
             continue;
@@ -252,16 +252,19 @@ fn is_card_outside_battlefield(engine: RulesQuery<'_>, object: ObjectId) -> bool
             }))
 }
 
-fn is_card_in_controller_hand_or_library(
+/// Whether a manifest can take the card: from the hand of the player who
+/// manifests it, or from its owner's library (rule 701.40a).
+fn is_card_in_hand_or_library(
     engine: RulesQuery<'_>,
     object: ObjectId,
     controller: PlayerId,
 ) -> bool {
-    [ZoneKind::Hand, ZoneKind::Library].into_iter().any(|kind| {
-        engine
-            .objects_in(engine.location(kind, Some(controller)))
-            .contains(&object)
-    })
+    let hand = engine.location(ZoneKind::Hand, Some(controller));
+    engine.objects_in(hand).contains(&object)
+        || engine.owner(object).is_some_and(|owner| {
+            let library = engine.location(ZoneKind::Library, Some(owner));
+            engine.objects_in(library).contains(&object)
+        })
 }
 
 /// The face-down profile grants this special action, independent of printed
