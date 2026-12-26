@@ -22,7 +22,6 @@ actions {
   A cast $h1;
   A choose for $h1 choice 0 = true;
   A cast $h2;
-  A choose for $h2 choice 0 = false;
   A cast $s1 targeting $h2;
   A choose for $h2 choice 0 = false;
   A cast $s2 targeting $h1;
