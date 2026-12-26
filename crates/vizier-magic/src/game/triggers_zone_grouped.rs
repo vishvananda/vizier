@@ -167,6 +167,12 @@ pub(super) fn collect(
                 continue;
             }
             let count = match source.reference {
+                // The queue admits it when the group is complete.
+                ObjectReference::Live(_)
+                    if trigger_once_each_turn::admits_group_when_queued(ability) =>
+                {
+                    1
+                }
                 ObjectReference::Live(object) => {
                     trigger_once_each_turn::admit(query, object, ability, designations)?
                 }
