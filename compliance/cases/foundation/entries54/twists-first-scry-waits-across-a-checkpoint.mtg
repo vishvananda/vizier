@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.entries54.twists_first_scry_waits_across_a_checkpoint";
+case = "The scry of Twists and Turns waits before the creature explores";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "boundary:recipient-root-order", "explore", "persistence:entries54-twists-first-scry-waits-across-a-checkpoint"];
+covers = ["614.1a", "701.22a"];
+
+state {
+  mana A = { green: 2, colorless: 2, red: 1 };
+  card oracle "740aa9d9-91a9-431e-8bf9-1344e5273e27" as $twists { owner = A; zone = battlefield; };
+  card oracle "24b5dbe3-578a-4897-8215-e723f00a8f1a" as $walker { owner = A; zone = hand; };
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $third;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $walker hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $twists choice 0 = ordered [$bear];
+}
