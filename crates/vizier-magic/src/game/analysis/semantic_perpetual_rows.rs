@@ -17,6 +17,15 @@ pub fn perpetual_row_admitted(row: &SemanticDesignation) -> bool {
         && perpetual::admits(row.slot, &row.value)
 }
 
+/// Whether a row of a recipient graph is one that the layers read: a row of a
+/// perpetual record, or of what a permanent became as it entered.
+pub(in crate::game::analysis) fn layered_row_admitted(row: &SemanticDesignation) -> bool {
+    perpetual_row_admitted(row)
+        || (row.source == SemanticCostSource::Rule(perpetual::RULE)
+            && row.duration == Duration::Permanent
+            && perpetual::admits_entry_form(row.kind, row.slot, &row.value))
+}
+
 /// Fill the record of each row. Work is one object read for each row.
 pub(super) fn attach<'rows>(
     closure: &mut Closure<'_>,

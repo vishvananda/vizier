@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.entries53.entry_form_stays_after_its_source_leaves";
+case = "A permanent keeps what it became as it entered after Displaced Dinosaurs leaves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "replacement"];
+covers = ["614.1c", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, blue: 1 };
+  mana B = {  };
+  card oracle "bc0daba2-c51c-44b0-a4a3-806f2acd9aa6" as $dino { owner = A; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ring;
+  A cast $unsummon choosing { target_group 1 = [$dino]; };
+}

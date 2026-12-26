@@ -136,7 +136,10 @@ pub use chosen_source_filter::ChosenSourceFilterKind;
 pub use clash_action_contract::{CLASH_WIN_CAPTURE, wins_clash};
 pub use combat_membership::CombatMembershipKind;
 pub use contribution_kind::{CONTROLLER_UNTAP_PLACEHOLDER_DURATION, ProgramContribution};
-pub use count_rule::{CountChange, CountEvent, CountPlayers, CountRule, MAXIMUM_COUNT_RULE_AMOUNT};
+pub use count_rule::{
+    CountChange, CountEvent, CountPlayers, CountRule, ENTRY_FORM_CARD_TYPES, EntryForm,
+    MAXIMUM_COUNT_RULE_AMOUNT, MAXIMUM_ENTRY_FORM_STAT, MAXIMUM_ENTRY_FORM_SUBTYPE,
+};
 pub use counter::CounterKind;
 pub use damage_prevention::{
     CHOSEN_DAMAGE_SOURCE_CAPTURE, DamageSideForm, PreventedDamage, PreventionRider,

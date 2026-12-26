@@ -384,8 +384,8 @@ fn source_independent_player_fact(designation: &SemanticDesignation) -> bool {
 /// owner validates that snapshot against this same current incarnation.
 fn source_independent_stored_designations<H>(row: &SemanticObjectState<H>) -> bool {
     row.designations.iter().all(|designation| {
-        // A perpetual record holds plain values and names a rule.
-        if crate::perpetual_row_admitted(designation) {
+        // A row that the layers read holds a plain value and names a rule.
+        if crate::game::analysis::semantic_references::layered_row_admitted(designation) {
             return true;
         }
         // A record of exiled cards names each exact card and never follows a

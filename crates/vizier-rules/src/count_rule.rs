@@ -42,6 +42,81 @@ pub enum CountChange {
     /// Entry: as many counters as the number that the read-only program of
     /// the rule's ability leaves in `register` as the rules are gathered.
     Computed { register: u16 },
+    /// Entry: the permanent has these characteristics in addition, for as
+    /// long as it stays on the battlefield.
+    Becomes(EntryForm),
+}
+
+/// The card types that an entry form names by the bit of each.
+pub const ENTRY_FORM_CARD_TYPES: [&str; 7] = [
+    "Artifact",
+    "Battle",
+    "Creature",
+    "Enchantment",
+    "Kindred",
+    "Land",
+    "Planeswalker",
+];
+
+/// The largest subtype tag that an entry form holds.
+pub const MAXIMUM_ENTRY_FORM_SUBTYPE: u16 = (1 << 12) - 1;
+/// The largest base power or toughness that an entry form holds.
+pub const MAXIMUM_ENTRY_FORM_STAT: u8 = (1 << 6) - 1;
+
+/// "... as a Mutant in addition to its other types", "it becomes a 7/7
+/// Dinosaur creature in addition to its other types".
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct EntryForm {
+    /// One bit for each card type of [`ENTRY_FORM_CARD_TYPES`].
+    pub card_types: u8,
+    /// The characteristic tag of the added subtype, or zero.
+    pub subtype: u16,
+    /// The base power and base toughness that it sets.
+    pub base: Option<(u8, u8)>,
+}
+
+impl EntryForm {
+    /// Card types in 7 bits, the flag of the base numbers, 6 bits for each of
+    /// them and 12 bits for the subtype tag.
+    const fn packed(self) -> u32 {
+        let (flag, power, toughness) = match self.base {
+            Some((power, toughness)) => (1, power as u32, toughness as u32),
+            None => (0, 0, 0),
+        };
+        self.card_types as u32
+            | flag << 7
+            | power << 8
+            | toughness << 14
+            | (self.subtype as u32) << 20
+    }
+
+    fn unpacked(packed: u32) -> Option<Self> {
+        let field = |from: u32, bits: u32| (packed >> from) & ((1 << bits) - 1);
+        let base = if field(7, 1) == 1 {
+            Some((
+                u8::try_from(field(8, 6)).ok()?,
+                u8::try_from(field(14, 6)).ok()?,
+            ))
+        } else {
+            None
+        };
+        let form = Self {
+            card_types: u8::try_from(field(0, 7)).ok()?,
+            subtype: u16::try_from(field(20, 12)).ok()?,
+            base,
+        };
+        (form.packed() == packed && form.is_valid()).then_some(form)
+    }
+
+    #[must_use]
+    pub fn is_valid(self) -> bool {
+        self.card_types < 1 << ENTRY_FORM_CARD_TYPES.len()
+            && self.subtype <= MAXIMUM_ENTRY_FORM_SUBTYPE
+            && self.base.is_none_or(|(power, toughness)| {
+                power <= MAXIMUM_ENTRY_FORM_STAT && toughness <= MAXIMUM_ENTRY_FORM_STAT
+            })
+            && (self.card_types != 0 || self.subtype != 0 || self.base.is_some())
+    }
 }
 
 /// The players of a rule, seen from its controller.
@@ -109,6 +184,7 @@ impl CountRule {
             CountChange::Instead => (6, 0),
             CountChange::Each => (7, 0),
             CountChange::Computed { register } => (8, u32::from(register)),
+            CountChange::Becomes(form) => (9, form.packed()),
         };
         let event = match self.event {
             CountEvent::Counters => 1,
@@ -142,10 +218,10 @@ impl CountRule {
             _ => return None,
         };
         // A computed change states a register, not an amount.
-        let limit = if head % 16 == 8 {
-            u32::from(u16::MAX)
-        } else {
-            MAXIMUM_COUNT_RULE_AMOUNT
+        let limit = match head % 16 {
+            8 => u32::from(u16::MAX),
+            9 => u32::MAX,
+            _ => MAXIMUM_COUNT_RULE_AMOUNT,
         };
         let amount = u32::try_from(amount)
             .ok()
@@ -161,6 +237,7 @@ impl CountRule {
             (8, register) => CountChange::Computed {
                 register: u16::try_from(register).ok()?,
             },
+            (9, packed) => CountChange::Becomes(EntryForm::unpacked(packed)?),
             _ => return None,
         };
         let rule = Self {
@@ -198,19 +275,23 @@ impl CountRule {
             CountEvent::Tokens => {
                 !matches!(
                     self.change,
-                    CountChange::Half | CountChange::Computed { .. }
+                    CountChange::Half | CountChange::Computed { .. } | CountChange::Becomes(_)
                 ) && self.players.is_none()
                     && !self.permanents
                     && self.counter.is_none()
             }
             CountEvent::Entry => {
-                matches!(
-                    self.change,
-                    CountChange::Plus(_) | CountChange::Computed { .. }
-                ) && self.permanents
-                    && self.players.is_none()
-                    && self.counter.is_some()
-                    && !self.effect_only
+                let counters = match self.change {
+                    CountChange::Plus(_) | CountChange::Computed { .. } => self.counter.is_some(),
+                    CountChange::Becomes(form) => form.is_valid() && self.counter.is_none(),
+                    CountChange::Times(_)
+                    | CountChange::Half
+                    | CountChange::Also
+                    | CountChange::AlsoFixed(_)
+                    | CountChange::Instead
+                    | CountChange::Each => false,
+                };
+                counters && self.permanents && self.players.is_none() && !self.effect_only
             }
             CountEvent::Mill => {
                 matches!(self.change, CountChange::Times(_) | CountChange::Plus(_))
@@ -233,7 +314,8 @@ impl CountRule {
             CountChange::Times(_)
             | CountChange::Plus(_)
             | CountChange::Half
-            | CountChange::Computed { .. } => false,
+            | CountChange::Computed { .. }
+            | CountChange::Becomes(_) => false,
         }
     }
 }

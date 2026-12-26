@@ -136,6 +136,9 @@ pub(super) fn entry(
     {
         return Some(entry_rule(lowering, objects, kind, amount));
     }
+    if let Some(rule) = form::rules(lowering, objects, body) {
+        return Some(rule);
+    }
     entry_rules_by_property(lowering, objects, body)
 }
 
@@ -193,6 +196,9 @@ fn entry_rules_by_property(
     }
     Some(Ok(group::printed_parts(parts)))
 }
+
+#[path = "count_entry_form.rs"]
+mod form;
 
 fn entry_rule(
     lowering: &mut Lowering,

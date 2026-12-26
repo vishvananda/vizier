@@ -132,7 +132,10 @@ pub(super) fn install_current(
             && !row
                 .designations
                 .iter()
-                .any(|record| deferred(record, graph) || crate::perpetual_row_admitted(record))
+                .any(|record| {
+                    deferred(record, graph)
+                        || crate::game::analysis::semantic_references::layered_row_admitted(record)
+                })
         {
             continue;
         }
@@ -379,7 +382,8 @@ pub(super) fn root_designations(
                 | TypedValue::Rule(_) => false,
             };
             let attachment_record = attachment_information_record(designation);
-            let perpetual_record = crate::perpetual_row_admitted(designation);
+            let perpetual_record =
+                crate::game::analysis::semantic_references::layered_row_admitted(designation);
             if (!supported && !attachment_record && !perpetual_record)
                 || ((designation.kind == BLOCK_HISTORY || designation.kind == BLOCKED_THIS_TURN)
                     && designation.slot != 0)

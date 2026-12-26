@@ -12,7 +12,9 @@ use vizier_content_magic::{
     works_only_in_graveyard,
 };
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{CountChange, CountEvent, CountPlayers, ObjectPredicate};
+use vizier_rules::{
+    CountChange, CountEvent, CountPlayers, ENTRY_FORM_CARD_TYPES, EntryForm, ObjectPredicate,
+};
 
 use super::command::BoundaryPlan;
 use super::evaluator::RuntimeQueries as _;
@@ -150,7 +152,10 @@ const fn rank(change: CountChange) -> u8 {
     match change {
         CountChange::Each => 0,
         // An entry rule adds its counters before any rule changes a number.
-        CountChange::Plus(_) | CountChange::AlsoFixed(_) | CountChange::Computed { .. } => 1,
+        CountChange::Plus(_)
+        | CountChange::AlsoFixed(_)
+        | CountChange::Computed { .. }
+        | CountChange::Becomes(_) => 1,
         CountChange::Also => 2,
         CountChange::Instead => 3,
         CountChange::Times(_) => 4,
@@ -169,7 +174,8 @@ fn changed(amount: i64, change: CountChange) -> Result<i64, EngineFault> {
         CountChange::Also
         | CountChange::AlsoFixed(_)
         | CountChange::Instead
-        | CountChange::Each => Some(amount),
+        | CountChange::Each
+        | CountChange::Becomes(_) => Some(amount),
         // Gathering replaces this by the number that it reads.
         CountChange::Computed { .. } => None,
     }
@@ -255,7 +261,8 @@ fn stated_change(
         | CountChange::Also
         | CountChange::AlsoFixed(_)
         | CountChange::Instead
-        | CountChange::Each => return Ok(change),
+        | CountChange::Each
+        | CountChange::Becomes(_) => return Ok(change),
     };
     let body = rule_ability(query, source, program)?
         .programs
@@ -267,6 +274,89 @@ fn stated_change(
     Ok(CountChange::Plus(
         u32::try_from(number).map_err(|_| EngineFault::ProgramEvaluation)?,
     ))
+}
+
+/// The characteristics that entry rules add to a permanent that enters. A
+/// rule that describes the permanent only after another rule applies, so the
+/// rules are asked again until none is left to apply. Each previews the
+/// permanent once for each pass, and a pass applies a rule or ends.
+fn entry_forms(
+    rules: &CountRules,
+    query: RulesQuery<'_>,
+    object: &mut ObjectState,
+    controller: PlayerId,
+) -> Result<(), EngineFault> {
+    let mut left: Vec<_> = rules
+        .rules
+        .iter()
+        .filter_map(|rule| match rule.change {
+            CountChange::Becomes(form)
+                if rule.event == CountEvent::Entry
+                    && stands(query, rule.by, rule.controller, Some(controller)) =>
+            {
+                Some((rule, form))
+            }
+            CountChange::Becomes(_)
+            | CountChange::Times(_)
+            | CountChange::Plus(_)
+            | CountChange::Half
+            | CountChange::Also
+            | CountChange::AlsoFixed(_)
+            | CountChange::Instead
+            | CountChange::Each
+            | CountChange::Computed { .. } => None,
+        })
+        .collect();
+    let mut applied = true;
+    while applied {
+        applied = false;
+        let mut waiting = Vec::with_capacity(left.len());
+        for (rule, form) in left {
+            let describes = query.with_prospective_created_permanent(object, |preview, id| {
+                satisfies(preview, rule, id)
+            })?;
+            if describes {
+                record_form(query, object, form)?;
+                applied = true;
+            } else {
+                waiting.push((rule, form));
+            }
+        }
+        left = waiting;
+    }
+    Ok(())
+}
+
+/// Write one form on the entering object.
+fn record_form(
+    query: RulesQuery<'_>,
+    object: &mut ObjectState,
+    form: EntryForm,
+) -> Result<(), EngineFault> {
+    let registries = &query.pack.catalog().registries;
+    let card_types = ENTRY_FORM_CARD_TYPES
+        .into_iter()
+        .enumerate()
+        .filter(|(bit, _)| form.card_types & (1 << bit) != 0)
+        .map(|(_, name)| registries.card_types.id_for(name))
+        .collect::<Option<Vec<_>>>()
+        .ok_or(EngineFault::Characteristics)?;
+    let subtype = (form.subtype != 0)
+        .then(|| {
+            vizier_content_magic::characteristic_subtype_name(i64::from(form.subtype))
+                .and_then(|name| registries.subtypes.id_for(name))
+                .ok_or(EngineFault::Characteristics)
+        })
+        .transpose()?;
+    crate::state::perpetual::record_entry_form(
+        &mut object.designations,
+        &card_types,
+        subtype,
+        form.base
+            .map(|(power, toughness)| (i64::from(power).into(), i64::from(toughness).into())),
+        object.entered_location_at,
+    )
+    .ok_or(EngineFault::ProgramEvaluation)
 }
 
 /// The counters that entry rules add to a permanent that enters. Each rule
@@ -747,8 +837,8 @@ fn apply_token_rule(
             extend(batches);
             batches.extend(added(total));
         }
-        // A token rule computes no number.
-        CountChange::Computed { .. } => {
+        // A token rule computes no number and states no form.
+        CountChange::Computed { .. } | CountChange::Becomes(_) => {
             return Err(EngineFault::AbilityDefinition);
         }
     }
@@ -767,6 +857,9 @@ pub(in crate::game) fn entry_counters(
         return Ok(());
     };
     let controller = permanent.base_controller;
+    // What the permanent becomes decides which counter rules describe it
+    // (rules 614.12 and 616.1f).
+    entry_forms(rules, query, object, controller)?;
     entry_additions(rules, query, object, controller)?;
     let mut changes = Vec::new();
     for (kind, amount) in &object.counters {
@@ -1178,9 +1271,11 @@ struct Question {
 const fn choice_of(change: CountChange) -> ReplacementChoiceKind {
     match change {
         CountChange::Times(_) => ReplacementChoiceKind::CountMultiplied,
-        CountChange::Plus(_) | CountChange::AlsoFixed(_) | CountChange::Computed { .. } => {
-            ReplacementChoiceKind::CountIncreased
-        }
+        // A form changes no number, so no order of numbers asks about it.
+        CountChange::Plus(_)
+        | CountChange::AlsoFixed(_)
+        | CountChange::Computed { .. }
+        | CountChange::Becomes(_) => ReplacementChoiceKind::CountIncreased,
         CountChange::Half => ReplacementChoiceKind::CountHalved,
         CountChange::Also | CountChange::Instead | CountChange::Each => {
             ReplacementChoiceKind::CountOfTokens

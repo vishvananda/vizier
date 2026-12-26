@@ -132,7 +132,9 @@ pub(super) fn validate(
             && value.duration == Duration::Permanent
             && value.source
                 == crate::state::RulesSource::Rule(crate::game::prepared::PREPARATION_RULE);
-        if crate::state::perpetual::is_record(value.kind) {
+        if crate::state::perpetual::is_record(value.kind)
+            || crate::state::perpetual::is_entry_form(value)
+        {
             continue;
         }
         let supported = match &value.value {

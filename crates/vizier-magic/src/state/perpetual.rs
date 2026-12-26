@@ -19,6 +19,10 @@ use super::{
 
 /// The kind of every row of a perpetual change.
 pub(crate) const PERPETUAL: DesignationKindId = DesignationKindId(43);
+/// The kind of a row of what a permanent became as it entered. It lasts as
+/// long as the permanent, so no later object carries it, and the layers read
+/// it as they read the record.
+pub(crate) const ENTRY_FORM: DesignationKindId = DesignationKindId(614_001);
 /// The source of every row: the rows name no object that could depart.
 pub(crate) const RULE: RuleTag = RuleTag(900_043);
 
@@ -216,6 +220,67 @@ fn push(
     Some(())
 }
 
+/// Add to the rows of an entering permanent what it becomes.
+pub(crate) fn record_entry_form(
+    rows: &mut DesignationSet,
+    card_types: &[CardTypeId],
+    subtype: Option<SubtypeId>,
+    base: Option<(GameInt, GameInt)>,
+    at: Timestamp,
+) -> Option<()> {
+    for card_type in card_types {
+        let value = TypedValue::CardType(*card_type);
+        push(rows, ENTRY_FORM, ADD_CARD_TYPE, value, at)?;
+    }
+    if let Some(subtype) = subtype {
+        let value = TypedValue::CreatureType(subtype);
+        push(rows, ENTRY_FORM, SUBTYPE, value, at)?;
+    }
+    if let Some((power, toughness)) = base {
+        push(rows, ENTRY_FORM, BASE_POWER, TypedValue::Integer(power), at)?;
+        let value = TypedValue::Integer(toughness);
+        push(rows, ENTRY_FORM, BASE_TOUGHNESS, value, at)?;
+    }
+    Some(())
+}
+
+/// Whether a designation is a row that an entry form writes.
+pub(crate) fn is_entry_form(row: &DesignationState) -> bool {
+    row.source == RulesSource::Rule(RULE)
+        && row.duration == Duration::Permanent
+        && admits_entry_form(row.kind, row.slot, &row.value)
+}
+
+/// Whether an entry form writes a row of this kind, slot and value.
+pub(crate) fn admits_entry_form<O, C>(
+    kind: DesignationKindId,
+    slot: u16,
+    value: &TypedValue<O, C>,
+) -> bool {
+    let written = match value {
+        TypedValue::CardType(_) => slot == ADD_CARD_TYPE,
+        TypedValue::CreatureType(_) => slot == SUBTYPE,
+        TypedValue::Integer(_) => matches!(slot, BASE_POWER | BASE_TOUGHNESS),
+        TypedValue::Player(_)
+        | TypedValue::Object(_)
+        | TypedValue::Component(_)
+        | TypedValue::BasicLandType(_)
+        | TypedValue::CardDefinition(_)
+        | TypedValue::CardName(_)
+        | TypedValue::Rule(_)
+        | TypedValue::Color(_)
+        | TypedValue::KeywordAbility(_)
+        | TypedValue::AbilityDefinition(_)
+        | TypedValue::Bool(_) => false,
+    };
+    kind == ENTRY_FORM && written
+}
+
+/// Whether the layers read a row of this kind.
+fn layered(kind: DesignationKindId) -> bool {
+    kind == PERPETUAL || kind == ENTRY_FORM
+}
+
 /// Whether a designation of this kind belongs to the record.
 pub(crate) fn is_record(kind: DesignationKindId) -> bool {
     kind == PERPETUAL
@@ -360,7 +425,7 @@ pub(crate) fn type_changes(rows: &DesignationSet) -> Vec<(Timestamp, TypeChange)
     let mut changes = Vec::new();
     let mut set = [None; 5];
     let mut set_at = None;
-    for row in rows.iter().filter(|row| row.kind == PERPETUAL) {
+    for row in rows.iter().filter(|row| layered(row.kind)) {
         match (row.slot, &row.value) {
             (SET_CARD_TYPE, TypedValue::CardType(card_type)) => {
                 if let Some(place) = set.iter_mut().find(|place| place.is_none()) {
@@ -443,7 +508,8 @@ pub(crate) fn base_toughness(rows: &DesignationSet) -> Option<(Timestamp, GameIn
 fn stamped(rows: &DesignationSet, slot: u16) -> Option<(Timestamp, GameInt)> {
     let row = rows
         .iter()
-        .find(|row| row.kind == PERPETUAL && row.slot == slot)?;
+        .filter(|row| layered(row.kind) && row.slot == slot)
+        .max_by_key(|row| row.created_at)?;
     let TypedValue::Integer(value) = row.value else {
         return None;
     };

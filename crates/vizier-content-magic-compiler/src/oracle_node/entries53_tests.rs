@@ -326,3 +326,22 @@ fn graveyard_cards_are_granted_dredge() {
     )
     .unwrap();
 }
+
+/// A permanent gives another one that enters added types, with or without
+/// counters. Other characteristics of such a rule are not read.
+#[test]
+fn an_entering_permanent_becomes_something_in_addition() {
+    compiles(
+        "Creature — Elf Wizard",
+        "Each other creature you control enters with a number of additional \
+         +1/+1 counters on it equal to this creature's power and as a Mutant in \
+         addition to its other types.",
+    )
+    .unwrap();
+    compiles(
+        "Creature — Dinosaur",
+        "As a historic permanent you control enters, it becomes a 7/7 Dinosaur \
+         creature in addition to its other types.",
+    )
+    .unwrap();
+}
