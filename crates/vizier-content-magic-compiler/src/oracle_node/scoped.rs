@@ -59,6 +59,31 @@ enum Guard {
     All(Vec<Guard>),
 }
 
+/// The zones of a trigger that states none. "When you cast or cycle this
+/// spell" scopes only its cast half. The cycled card is observed where it
+/// arrived (rule 702.29c), which is each zone, as a scoped cycling trigger
+/// states.
+pub(super) fn unstated_zones(
+    lowering: &Lowering,
+    trigger: &super::trigger::NodeTrigger,
+) -> Option<Vec<AbilityZone>> {
+    (lowering.zones.is_none()
+        && trigger.spec.zone_change_reason == crate::ZoneChangeReasonFilter::Cycling
+        && trigger.spec.subject == crate::TriggerSubject::Source)
+        .then(|| {
+            vec![
+                AbilityZone::Battlefield,
+                AbilityZone::Graveyard,
+                AbilityZone::Hand,
+                AbilityZone::Library,
+                AbilityZone::Stack,
+                AbilityZone::Exile,
+                AbilityZone::Command,
+                AbilityZone::Ante,
+            ]
+        })
+}
+
 /// Lower a scoped ability: the inner ability, and the zones it functions
 /// in. A condition beside the zones holds for a static ability only.
 pub fn lower_scoped(

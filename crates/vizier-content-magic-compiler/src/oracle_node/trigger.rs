@@ -822,7 +822,7 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
                 ) || !lowering
                     .zones
                     .as_ref()
-                    .is_some_and(|zones| zones.contains(&AbilityZone::Hand))
+                    .is_none_or(|zones| zones.contains(&AbilityZone::Hand))
                 {
                     return Err(lowering.refuse(
                         TYPE,
