@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MBC.the-everforger";
+case = "The Everforger copies an Equipment spell, offers nothing for Grizzly Bears and copies nothing more that turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "The Everforger"];
+covers = ["707.10", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1, colorless: 2 };
+  card oracle "b8354ac6-5285-43dd-9ba5-93064def2e96" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $bone { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; }
+  }
+}
+
+actions {
+  A cast $bear;
+  A cast $bone;
+  A choose for $f choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $thopter;
+}
