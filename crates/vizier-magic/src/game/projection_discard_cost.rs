@@ -22,6 +22,67 @@ impl MagicEngine {
             || self.public_linked_hand_exile_snapshot(id)
             || self.public_copy_source_snapshot(id)
             || self.public_exiled_source_snapshot(id)
+            || self.public_beheld_hand_snapshot(id)
+    }
+
+    /// A card that a spell revealed from a hand to behold it was public in
+    /// that hand (rule 701.20a). The spell's announcement still names it after
+    /// it leaves, and its last known information gives its values (608.2h).
+    pub(in crate::game) fn public_beheld_hand_snapshot(&self, id: LastKnownId) -> bool {
+        let Some(snapshot) = self.printed_hand_snapshot(id) else {
+            return false;
+        };
+        let selected = |state: &ObjectState| {
+            let ObjectRole::Spell(spell) = &state.role else {
+                return false;
+            };
+            // The first object of a behold is its witness.
+            spell.controller == snapshot.effective_owner
+                && spell.choices.ordered_objects.first() == Some(&ObjectReference::LastKnown(id))
+                && self.beholds_in_hand(state, spell)
+        };
+        let query = self.rules_query();
+        self.stack_objects()
+            .iter()
+            .copied()
+            .chain(self.active_flow().stack.live_resolving())
+            .any(|object| {
+                query
+                    .resolution_object(object)
+                    .or_else(|| query.object(object))
+                    .is_some_and(selected)
+            })
+            || self.state.last_known.iter().any(|(_, announcement)| {
+                announcement.game == snapshot.game
+                    && announcement.visibility == VisibilityScope::Public
+                    && selected(&announcement.object)
+            })
+    }
+
+    /// The printed cost, or the cost of the chosen form of a branching spell,
+    /// beholds a card that stays where it is.
+    fn beholds_in_hand(&self, state: &ObjectState, spell: &SpellState) -> bool {
+        let Some(ability) = state
+            .representation
+            .card_like()
+            .filter(|_| spell.cast_via != CastMethod::Copy)
+            .and_then(|card| self.pack.spell_ability_definition_for_face(card.face.face))
+        else {
+            return false;
+        };
+        let printed = ability.additional_costs.as_slice();
+        let costs = ability
+            .mode_choice
+            .as_ref()
+            .and_then(|choice| {
+                crate::game::casting_branch::selected_mode_cost(choice, &spell.choices)
+            })
+            .filter(|_| printed.is_empty())
+            .map_or(printed, |cost| cost.additional_costs.as_slice());
+        matches!(
+            costs,
+            [AdditionalCostDefinition::Behold { exiled: false, .. }]
+        )
     }
 
     /// The source that an activation exiled from a hand as its cost went to

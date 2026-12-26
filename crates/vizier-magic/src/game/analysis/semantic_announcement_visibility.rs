@@ -512,6 +512,7 @@ fn public_cost_object(engine: &MagicEngine, reference: &ObjectReference) -> bool
                 .is_some_and(|snapshot| snapshot.visibility == VisibilityScope::Public)
                 || engine.public_discard_cost_snapshot(id)
                 || engine.public_printed_hand_cost_snapshot(id)
+                || engine.public_beheld_hand_snapshot(id)
         }
         ObjectReference::Live(id) => query.object(id).is_some_and(|object| {
             object.location.container.is_none()
