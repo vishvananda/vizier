@@ -60,6 +60,11 @@ pub(super) fn lower(
     {
         return None;
     }
+    if let Some(lowered) =
+        super::visit_unpaid::lower(lowering, scope, instruction, domain, binding, body)
+    {
+        return Some(lowered);
+    }
     if let Some(offer) = offer(body, binding) {
         return Some(offered(
             lowering,

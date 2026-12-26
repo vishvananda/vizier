@@ -106,3 +106,38 @@ fn a_cast_prohibition_names_its_players() {
         .is_empty()
     );
 }
+
+#[test]
+fn a_loop_over_objects_offers_each_payer_a_payment() {
+    for (type_line, text) in [
+        (
+            "Sorcery",
+            "For each Spirit, return it to its owner's hand unless that player pays {3}.",
+        ),
+        (
+            "Instant",
+            "Look at the top five cards of your library. For each card, put that card into your \
+             graveyard unless you pay 2 life. Then put the rest into your hand.",
+        ),
+        (
+            "Instant",
+            "For each opponent, choose up to one target creature that player controls, then \
+             return that creature to its owner's hand unless its controller has you draw a card.",
+        ),
+    ] {
+        accepted(type_line, text);
+    }
+    // The permanent that is its own payment, and the count of those that stay,
+    // are not read.
+    assert!(
+        !refusals(
+            "Sorcery",
+            "For each opponent, choose up to one target artifact or enchantment that player \
+             controls. For each permanent chosen this way, its controller may exile it. Then if \
+             one or more of the chosen permanents are still on the battlefield, you search your \
+             library for up to that many land cards, put them onto the battlefield tapped, then \
+             shuffle."
+        )
+        .is_empty()
+    );
+}

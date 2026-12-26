@@ -1024,6 +1024,12 @@ pub fn lower_objects(
     {
         return select_attached_host(lowering, scope, attachment);
     }
+    if let ir::ObjectSet::Unpaid(payment) = objects
+        && let Some(&tag) = scope.unpaid_sets.get(&payment.0)
+    {
+        let set = super::receipt::load(scope, tag, vizier_rules::ValueType::ObjectSet);
+        return Ok(Objects::Set(set, MAXIMUM_BOUNDED_ITEMS));
+    }
     if let ir::ObjectSet::Created(receipt) = objects {
         return super::tokens::created::set(lowering, scope, objects, receipt.0);
     }

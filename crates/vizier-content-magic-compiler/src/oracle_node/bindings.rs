@@ -910,6 +910,9 @@ pub struct Scope {
     pub(super) unreported: BTreeMap<u32, &'static str>,
     /// The results whose cards went into a hand, which is hidden.
     pub(super) hand_results: BTreeSet<u32>,
+    /// The capture that holds, for the result of a payment that each object of
+    /// a loop was offered, the objects that nobody paid for.
+    pub(super) unpaid_sets: BTreeMap<u32, u16>,
     /// What this ability can prove about itself when it creates a delayed
     /// trigger.
     pub(super) schedule_parent: super::delayed::general::Parent,

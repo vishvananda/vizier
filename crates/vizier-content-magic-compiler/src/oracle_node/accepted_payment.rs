@@ -285,6 +285,33 @@ pub(in crate::oracle_node) fn gathering(
     Some(lowered.map(|()| taken))
 }
 
+/// Offer a payment of life in one visit of a loop. It is paid in the visit,
+/// and each later visit tests the life total again (rule 119.4). `None` is
+/// any other cost.
+pub(in crate::oracle_node) fn paying_life(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    pair: &Payment<'_>,
+    (accepted, declined): (Branch<'_>, Branch<'_>),
+) -> Option<Lowered<()>> {
+    let terms = Terms {
+        player: pair.player,
+        optional: pair.optional,
+        partial: false,
+    };
+    let costs = payment_cost::read(lowering, scope, terms, pair.cost).ok()?;
+    matches!(costs.as_slice(), [Cost::Life { .. }]).then(|| {
+        offer(
+            lowering,
+            scope,
+            pair,
+            (&costs, None, false),
+            accepted,
+            declined,
+        )
+    })
+}
+
 /// A player who did not pay chooses permanents to sacrifice with the others.
 /// A player with fewer gives up all of them (rule 609.3).
 pub(in crate::oracle_node) fn forced_sacrifice(

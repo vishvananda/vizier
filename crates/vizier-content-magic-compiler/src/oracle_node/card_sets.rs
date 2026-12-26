@@ -1710,6 +1710,10 @@ pub(super) fn moved(scope: &mut Scope, objects: &ir::ObjectSet) {
     {
         // "The other chosen cards": both choices name the cards as seen.
         Some(choose_domain::without(scope, of, excluding))
+    } else if let ir::ObjectSet::Unpaid(payment) = objects
+        && let Some(&tag) = scope.unpaid_sets.get(&payment.0)
+    {
+        Some(super::receipt::load(scope, tag, ValueType::ObjectSet))
     } else {
         chosen_union(scope, objects)
     };
