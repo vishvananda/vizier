@@ -26,7 +26,7 @@ tagged_kinds! {
         UntapMaximumOf = 177,
         /// The colored units of the cost adjustment before this are taken
         /// only by a caster who pays this much life.
-        SpellCostReductionCostsLife = 178,
+        SpellCostChangeLife = 178,
         CantPhaseIn = 212,
         CantPhaseOut = 213,
         OptionalSkipTurnWhileTapped = 11,
@@ -400,7 +400,7 @@ impl RestrictionKind {
             | Self::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand
             | Self::DyingSourceToLibrary
             | Self::LookAtFaceDownCreatures
-            | Self::SpellCostReductionCostsLife
+            | Self::SpellCostChangeLife
             | Self::SkipExtraTurns => &[ValueType::Int],
             Self::ReplaceLifeGain | Self::KeepsUnspentMana | Self::UnspentManaBecomes | Self::Companion
             | Self::PlayLibraryTopTypes

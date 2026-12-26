@@ -382,7 +382,9 @@ pub(crate) fn decode(
     else {
         return Err(StaticCostModifierError);
     };
-    if *amount == 0 || !rule_bound(program, words.len(), inputs) {
+    // A change of life alone moves no mana.
+    let life_alone = *increase && life.is_some() && *amount == 0 && count.is_none();
+    if (*amount == 0 && !life_alone) || !rule_bound(program, words.len(), inputs) {
         return Err(StaticCostModifierError);
     }
     for (word, input) in words.iter().zip(inputs) {
@@ -405,8 +407,10 @@ pub(crate) fn decode(
     if colored.is_some() && (*increase || count.is_some() || activation.is_some()) {
         return Err(StaticCostModifierError);
     }
-    // A payment of life takes exactly one colored symbol.
+    // A payment of life takes exactly one colored symbol, and an additional
+    // cost of life changes no mana (rule 118.8).
     if life.is_some()
+        && !life_alone
         && !colored.is_some_and(|colored| {
             generic == 0 && !colored.spills_into_generic && colored.total() == 1
         })
@@ -415,6 +419,7 @@ pub(crate) fn decode(
     }
     if let Some(activation) = activation {
         let readable = count.is_none()
+            && life.is_none()
             && rule_bound(program, words.len(), inputs)
             && (!*increase || activation.minimum == 0)
             // Loyalty counters are added to loyalty abilities alone.
@@ -638,7 +643,7 @@ fn life_payment(
 ) -> Result<(&[Operation], Option<u32>), StaticCostModifierError> {
     let Some((
         Operation::EmitRestriction {
-            kind: RestrictionKind::SpellCostReductionCostsLife,
+            kind: RestrictionKind::SpellCostChangeLife,
             inputs,
         },
         before,

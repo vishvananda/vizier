@@ -786,6 +786,12 @@ fn render_cost_modifier(
             count,
             life,
         } => {
+            // Life that is an increase is an additional cost, not an offer.
+            if let Some(life) = life.filter(|_| increase) {
+                return super::static_cost_filter_render::additional_life_adjustment(
+                    payer, predicate, words, life,
+                );
+            }
             let adjustment = super::static_cost_filter_render::filtered_spell_adjustment(
                 payer,
                 predicate,

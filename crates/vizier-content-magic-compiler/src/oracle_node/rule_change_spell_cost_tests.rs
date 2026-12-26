@@ -683,3 +683,57 @@ fn spell_increases_bind_the_payer_mask_and_amount_once() {
         assert!(decode_static_cost_modifier(&program(operands)).is_err());
     }
 }
+
+/// Rules 113.6b, 118.8 and 303.4: a cost rule of a spell on the stack, a cost
+/// of life and the casts of an enchanted player.
+#[test]
+fn cost_rules_from_the_stack_with_life_and_for_an_enchanted_player() {
+    use vizier_content_magic::SpellCostPayer;
+    let rules = crate::default_ruleset().unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    for (kind, text, payer, generic, life) in [
+        (
+            "Sorcery",
+            "As long as Spell Cost Witness is on the stack, spells that target it cost {2} \
+             more to cast.\nSpell Cost Witness deals X damage to any target.",
+            SpellCostPayer::Any,
+            2,
+            None,
+        ),
+        (
+            "Creature — Dragon",
+            "Flying\nSpells your opponents cast that target this creature cost an \
+             additional 3 life to cast.",
+            SpellCostPayer::Opponent,
+            0,
+            Some(3),
+        ),
+        (
+            "Enchantment — Aura Curse",
+            "Enchant player\nAs this Aura enters, choose a card name.\nSpells with the \
+             chosen name enchanted player casts cost {2} more to cast.",
+            SpellCostPayer::SourceAttachedPlayer,
+            2,
+            None,
+        ),
+    ] {
+        let mut input = source(text);
+        input.type_line = Some(kind.to_owned());
+        let (path, card) = grammar.compile_with_path(&input, &rules);
+        assert_eq!(path, CompilePath::Node, "{text}: {card:?}");
+        let card = card.unwrap();
+        let found = card.abilities.iter().find_map(|ability| {
+            match decode_static_cost_modifier(&ability.program) {
+                Ok(StaticCostModifier::FilteredSpellAdjustment {
+                    payer,
+                    generic,
+                    increase: true,
+                    life,
+                    ..
+                }) => Some((payer, generic, life)),
+                _ => None,
+            }
+        });
+        assert_eq!(found, Some((payer, generic, life)), "{text}");
+    }
+}

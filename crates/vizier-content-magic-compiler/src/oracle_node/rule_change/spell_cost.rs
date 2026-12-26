@@ -298,6 +298,14 @@ fn life_for_color(cost: &ir::Operand, mana: &ir::Operand) -> Option<Units> {
     })
 }
 
+/// "... cost an additional N life to cast" (rules 118.8 and 601.2f).
+fn additional_life(cost: &ir::Cost) -> Option<u32> {
+    let [ir::CostPart::Life(ir::Expr::Constant(life))] = cost.parts.as_slice() else {
+        return None;
+    };
+    u32::try_from(*life).ok().filter(|life| *life > 0)
+}
+
 /// The units of a constant reduction (rules 118.7b and 118.7c). A counted or
 /// variable amount and a reduction of colorless mana are refused.
 pub(in crate::oracle_node) fn reduction_units(
@@ -463,7 +471,7 @@ fn filtered_adjustment(
     if let Some(life) = units.life {
         let life = scope.emitter.constant(i64::from(life));
         scope.emitter.push(Operation::EmitRestriction {
-            kind: RestrictionKind::SpellCostReductionCostsLife,
+            kind: RestrictionKind::SpellCostChangeLife,
             inputs: vec![life],
         });
     }
@@ -677,6 +685,13 @@ pub(in crate::oracle_node) fn spell_cost(
                 return Ok(program);
             }
             return filtered_adjustment(lowering, players, spells, modifier, units, false, None);
+        }
+        ir::SpellCostModifier::Increase(cost) if let Some(life) = additional_life(cost) => {
+            let units = Units {
+                life: Some(life),
+                ..Units::generic(0)
+            };
+            return filtered_adjustment(lowering, players, spells, modifier, units, true, None);
         }
         ir::SpellCostModifier::Increase(cost) => {
             let [ir::CostPart::Mana(symbols)] = cost.parts.as_slice() else {
