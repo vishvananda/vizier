@@ -2,7 +2,8 @@
 //! (rules 601.2b and 602.2b). Each alternative is a full cost by itself.
 use super::activation::NodeActivation;
 use super::context::{Lowered, Lowering, NodeCapability};
-use super::{cost, mechanic_cast, vocabulary};
+use super::frame::NodeAbility;
+use super::{cost, group, mechanic_cast, vocabulary};
 use crate::ability_spec::{
     DiscardAlternativeSpec, ObjectlessAlternativeSpec, PermanentAlternativeSpec,
 };
@@ -318,4 +319,58 @@ fn hybrid(lowering: &mut Lowering, options: &[ir::Cost]) -> Option<HybridChoice>
         },
         taps_source: first_taps,
     })
+}
+
+/// An activated ability, split where its alternatives need different mana.
+pub(super) fn activated(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeAbility> {
+    split(lowering, ability).unwrap_or_else(|| super::frame::lower_activated(lowering, ability))
+}
+
+/// "Pay {3} or discard a card": where an alternative is mana, the mana to pay
+/// differs between the alternatives, so each is one activated ability with its
+/// own total cost. The player chooses as the ability is announced either way
+/// (rules 601.2b and 602.2b). A limit on activations counts both together,
+/// which two abilities cannot, so such a limit keeps the choice whole. So does
+/// a pair of mana costs that one hybrid symbol states.
+fn split(lowering: &mut Lowering, ability: &ir::Ability) -> Option<Lowered<NodeAbility>> {
+    let ir::Ability::Activated {
+        origin,
+        cost,
+        limits,
+        announcement,
+        body,
+    } = ability
+    else {
+        return None;
+    };
+    let [ir::CostPart::Choice(options)] = cost.parts.as_slice() else {
+        return None;
+    };
+    let mana = |option: &ir::Cost| matches!(option.parts.as_slice(), [ir::CostPart::Mana(_)]);
+    if !matches!(
+        origin,
+        ir::ActivationOrigin::Ordinary | ir::ActivationOrigin::Equip
+    ) || !options.iter().any(mana)
+        || limits.once
+        || limits.once_each_turn
+        || limits.keyword.is_some()
+        || hybrid(lowering, options).is_some()
+    {
+        return None;
+    }
+    let mut parts = Vec::new();
+    for option in options {
+        let one = ir::Ability::Activated {
+            origin: origin.clone(),
+            cost: option.clone(),
+            limits: limits.clone(),
+            announcement: announcement.clone(),
+            body: body.clone(),
+        };
+        match super::frame::lower_ability(lowering, &one) {
+            Ok(lowered) => parts.push(group::part(lowered, group::PartRole::Printed)),
+            Err(error) => return Some(Err(error)),
+        }
+    }
+    Some(Ok(group::printed_parts(parts)))
 }

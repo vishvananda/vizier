@@ -600,7 +600,7 @@ fn ability_frame(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<Node
                 Ok(NodeAbility::Spell(spell))
             }
         }
-        ir::Ability::Activated { .. } => lower_activated(lowering, ability),
+        ir::Ability::Activated { .. } => super::cost_alternatives::activated(lowering, ability),
         ir::Ability::Triggered { .. } => {
             let first = super::command_card::first_upkeep(lowering, ability);
             let ability = first.as_ref().unwrap_or(ability);
@@ -1304,7 +1304,10 @@ fn announces_x(cost: &NodeActivation) -> bool {
             .any(super::cost_mana_value::reads_x)
 }
 
-fn lower_activated(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeAbility> {
+pub(super) fn lower_activated(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+) -> Lowered<NodeAbility> {
     let announced = super::revealed_mana::announced(ability);
     let ability = announced.as_ref().unwrap_or(ability);
     let ir::Ability::Activated {
