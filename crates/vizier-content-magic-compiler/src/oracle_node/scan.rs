@@ -8,7 +8,9 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
-use vizier_rules::{Capability, Operation, RegionKind, Register, SelectorKind, ValueType};
+use vizier_rules::{
+    Capability, ObjectPredicate, Operation, RegionKind, Register, SelectorKind, ValueType,
+};
 
 use super::bindings::{Extent, Resolution, Scope};
 use super::context::{Lowered, Lowering, NodeCapability};
@@ -58,7 +60,31 @@ pub(super) fn named(scope: &Scope, set: &ir::ObjectSet) -> Option<(u32, Register
 /// "The rest" of a scan, as a move takes it: the cards of the scan that are
 /// still in exile. A card that left is a new object (rule 400.7). A count of
 /// the scanned cards does not read this set.
+///
+/// "The rest" after "you may cast that card" leaves out the cards that the
+/// scan stopped at: one that was not cast stays in exile.
 pub(super) fn rest(scope: &mut Scope, set: &ir::ObjectSet) -> Option<Register> {
+    if let ir::ObjectSet::Difference { objects, excluding } = set
+        && let ir::ObjectSet::InZone {
+            objects: scanned,
+            zone: ir::EventZone::Exile,
+        } = objects.as_ref()
+        && let ir::ObjectSet::Transition { result, .. } = scanned.as_ref()
+        && let ir::ObjectSet::ExileUntilMatches(stopped) = excluding.as_ref()
+        && stopped.0 == result.0
+    {
+        let held = matches(scope, excluding)?;
+        let arrived = rest(scope, scanned)?;
+        let out = scope.emitter.register(ValueType::ObjectSet);
+        scope.emitter.push(Operation::SelectMatching {
+            out,
+            objects: arrived,
+            predicate: ObjectPredicate::Not(Box::new(ObjectPredicate::InSet { input: 0 })),
+            inputs: vec![held],
+            maximum: MAXIMUM_BOUNDED_ITEMS,
+        });
+        return Some(out);
+    }
     let ir::ObjectSet::Transition {
         result,
         phase: ir::ObjectPhase::After,
