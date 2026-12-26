@@ -8,8 +8,8 @@
   },
   "card_count": 434,
   "status_counts": {
-    "parsed": 430,
-    "unsupported": 4
+    "parsed": 431,
+    "unsupported": 3
   },
   "cards": [
     {
@@ -372,33 +372,9 @@
     {
       "name": "Broken Visage",
       "oracle_id": "8e1d750e-44a7-47b1-8e0a-5f8b15d48b41",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "proposal:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken",
-            "ProposalKind::CreateToken"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Brothers of Fire",
@@ -3273,34 +3249,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "proposal:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Broken Visage",
-          "oracle_id": "8e1d750e-44a7-47b1-8e0a-5f8b15d48b41"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
         "ability:activated"
@@ -3317,29 +3265,6 @@
         {
           "name": "Gauntlets of Chaos",
           "oracle_id": "924ef69f-9977-439c-ace9-353b429e4be6"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Broken Visage",
-          "oracle_id": "8e1d750e-44a7-47b1-8e0a-5f8b15d48b41"
         }
       ],
       "unlocked_cards": []
@@ -3420,50 +3345,18 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "objectset::recorded at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]",
-        "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]"
+        "objectset::recorded at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 202,
-      "blocked_cards": [
-        {
-          "name": "Broken Visage",
-          "oracle_id": "8e1d750e-44a7-47b1-8e0a-5f8b15d48b41",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Gauntlets of Chaos",
-          "oracle_id": "924ef69f-9977-439c-ace9-353b429e4be6",
-          "remaining_blocker_count": 3
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token"
-      ],
-      "ability_clauses": [
-        "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken"
-      ],
-      "provisional_route": "A",
       "blocked_count": 1,
       "complete_unlock_count": 0,
       "score": 101,
       "blocked_cards": [
         {
-          "name": "Broken Visage",
-          "oracle_id": "8e1d750e-44a7-47b1-8e0a-5f8b15d48b41",
-          "remaining_blocker_count": 1
+          "name": "Gauntlets of Chaos",
+          "oracle_id": "924ef69f-9977-439c-ace9-353b429e4be6",
+          "remaining_blocker_count": 3
         }
       ],
       "unlocked_cards": []

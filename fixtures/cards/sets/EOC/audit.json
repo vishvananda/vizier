@@ -8,8 +8,8 @@
   },
   "card_count": 171,
   "status_counts": {
-    "parsed": 154,
-    "unsupported": 17
+    "parsed": 155,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -292,19 +292,9 @@
     {
       "name": "Depthshaker Titan",
       "oracle_id": "23bf0648-7097-41df-a539-1d36ac42cf9c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Dispatch",
@@ -1627,34 +1617,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Depthshaker Titan",
-          "oracle_id": "23bf0648-7097-41df-a539-1d36ac42cf9c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Depthshaker Titan",
-          "oracle_id": "23bf0648-7097-41df-a539-1d36ac42cf9c"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].ability.body.instructions[{number}].operation [engine:created trigger body ability]",
       "semantic_fragments": [
         "ability:activated",
@@ -1684,7 +1646,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movetopcard at abilities[{number}].body.instructions[{number}].operation [engine:top card after the library changed]",
       "semantic_fragments": [
@@ -1712,7 +1674,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of proliferating]",
       "semantic_fragments": [
@@ -1740,7 +1702,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal amount that the payer divides or bounds]",
       "semantic_fragments": [
@@ -1763,7 +1725,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -1786,7 +1748,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:decision inside a player loop]",
       "semantic_fragments": [
@@ -1809,7 +1771,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -1832,7 +1794,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].power.event [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -1855,7 +1817,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::affected at abilities[{number}].changes[{number}].toughness.event [engine:each affected object as an operand]",
       "semantic_fragments": [
@@ -1878,7 +1840,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -1901,7 +1863,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.from [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -1924,7 +1886,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -1947,7 +1909,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on move arrivals that no receipt holds]",
       "semantic_fragments": [
@@ -1970,7 +1932,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1993,7 +1955,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2016,7 +1978,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addphases at abilities[{number}].ability.body.instructions[{number}].operation [engine:effect at the start of an added phase]",
       "semantic_fragments": [
@@ -2039,7 +2001,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::movecounters at abilities[{number}].body.instructions[{number}].operation [engine:choosing which counters to move]",
       "semantic_fragments": [
@@ -2062,7 +2024,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -2107,7 +2069,6 @@
         "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.from [engine:the object of this event at its observer]",
         "objectset::affected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
-        "objectset::affected at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.amount.countobjects [engine:action on move arrivals that no receipt holds]",
         "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
@@ -2119,9 +2080,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 16,
-      "complete_unlock_count": 16,
-      "score": 17624,
+      "blocked_count": 15,
+      "complete_unlock_count": 15,
+      "score": 16523,
       "blocked_cards": [
         {
           "name": "Augur of Autumn",
@@ -2136,11 +2097,6 @@
         {
           "name": "Chaos Warp",
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Depthshaker Titan",
-          "oracle_id": "23bf0648-7097-41df-a539-1d36ac42cf9c",
           "remaining_blocker_count": 0
         },
         {
@@ -2216,10 +2172,6 @@
         {
           "name": "Chaos Warp",
           "oracle_id": "07a0cba9-8768-4fd9-a3d5-b0f83b4bf8e8"
-        },
-        {
-          "name": "Depthshaker Titan",
-          "oracle_id": "23bf0648-7097-41df-a539-1d36ac42cf9c"
         },
         {
           "name": "Empowered Autogenerator",

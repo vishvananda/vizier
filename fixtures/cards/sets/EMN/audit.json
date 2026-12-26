@@ -8,8 +8,8 @@
   },
   "card_count": 208,
   "status_counts": {
-    "parsed": 195,
-    "unsupported": 13
+    "parsed": 197,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -1213,19 +1213,9 @@
     {
       "name": "Soul Separator",
       "oracle_id": "f1da52a4-08a0-4427-a461-a1dc6627b98e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Spectral Reserves",
@@ -1352,28 +1342,9 @@
     {
       "name": "Summary Dismissal",
       "oracle_id": "f69d65e0-4d8a-4e27-b4dd-dd8c50acb8eb",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Swift Spinner",
@@ -1881,34 +1852,6 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Soul Separator",
-          "oracle_id": "f1da52a4-08a0-4427-a461-a1dc6627b98e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Soul Separator",
-          "oracle_id": "f1da52a4-08a0-4427-a461-a1dc6627b98e"
-        }
-      ]
-    },
-    {
-      "rank": 10,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::discard at abilities[{number}] [engine:no discard replacement by cause, card or destination]",
       "semantic_fragments": [
         "ability:activated",
@@ -1940,7 +1883,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1963,30 +1906,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Summary Dismissal",
-          "oracle_id": "f69d65e0-4d8a-4e27-b4dd-dd8c50acb8eb"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no extra turn after the next turn]",
       "semantic_fragments": [
@@ -2009,7 +1929,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -2032,7 +1952,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].changes[{number}] [engine:offered cost of an ability outside the battlefield]",
       "semantic_fragments": [
@@ -2053,29 +1973,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Summary Dismissal",
-          "oracle_id": "f69d65e0-4d8a-4e27-b4dd-dd8c50acb8eb"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -2091,18 +1988,15 @@
         "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
         "objectfilter::inset at abilities[{number}].body.instructions[{number}].operation.event.sources [engine:comparison with a set of an announcement or a rule]",
         "objectset::costobjects at abilities[{number}].body.instructions[{number}].operation.amount.objects [engine:cost objects that the frame does not keep]",
-        "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no extra turn after the next turn]",
         "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].changes[{number}] [engine:offered cost of an ability outside the battlefield]",
-        "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-        "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]"
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].changes[{number}] [engine:offered cost of an ability outside the battlefield]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 9,
-      "complete_unlock_count": 9,
-      "score": 9912,
+      "blocked_count": 7,
+      "complete_unlock_count": 7,
+      "score": 7709,
       "blocked_cards": [
         {
           "name": "Emrakul, the Promised End",
@@ -2125,18 +2019,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Soul Separator",
-          "oracle_id": "f1da52a4-08a0-4427-a461-a1dc6627b98e",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Spell Queller",
           "oracle_id": "135135f2-1643-40db-91f2-bb7b956d212c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Summary Dismissal",
-          "oracle_id": "f69d65e0-4d8a-4e27-b4dd-dd8c50acb8eb",
           "remaining_blocker_count": 0
         },
         {
@@ -2168,16 +2052,8 @@
           "oracle_id": "9d136448-7331-4a61-b2ad-cfeb23dfa464"
         },
         {
-          "name": "Soul Separator",
-          "oracle_id": "f1da52a4-08a0-4427-a461-a1dc6627b98e"
-        },
-        {
           "name": "Spell Queller",
           "oracle_id": "135135f2-1643-40db-91f2-bb7b956d212c"
-        },
-        {
-          "name": "Summary Dismissal",
-          "oracle_id": "f69d65e0-4d8a-4e27-b4dd-dd8c50acb8eb"
         },
         {
           "name": "Tamiyo, Field Researcher",

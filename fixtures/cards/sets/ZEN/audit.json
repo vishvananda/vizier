@@ -8,8 +8,8 @@
   },
   "card_count": 234,
   "status_counts": {
-    "parsed": 224,
-    "unsupported": 10
+    "parsed": 226,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -682,19 +682,9 @@
     {
       "name": "Kalitas, Bloodchief of Ghet",
       "oracle_id": "003bf21f-6815-4098-a186-aa15f5947541",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "powertoughness at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kazandu Blademaster",
@@ -916,19 +906,9 @@
     {
       "name": "Mindbreak Trap",
       "oracle_id": "48712d36-5c13-4ded-87a4-68106da4a5cd",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Mindless Null",
@@ -1929,34 +1909,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "powertoughness at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kalitas, Bloodchief of Ghet",
-          "oracle_id": "003bf21f-6815-4098-a186-aa15f5947541"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kalitas, Bloodchief of Ghet",
-          "oracle_id": "003bf21f-6815-4098-a186-aa15f5947541"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].ability.body.instructions[{number}].operation.changes [engine:targeting restriction for a duration]",
       "semantic_fragments": [
         "ability:activated",
@@ -1986,35 +1938,7 @@
       ]
     },
     {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Mindbreak Trap",
-          "oracle_id": "48712d36-5c13-4ded-87a4-68106da4a5cd"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Mindbreak Trap",
-          "oracle_id": "48712d36-5c13-4ded-87a4-68106da4a5cd"
-        }
-      ]
-    },
-    {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].event [engine:state condition at a look-back, cast or tap event]",
       "semantic_fragments": [
@@ -2042,7 +1966,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sharesnamewithany at abilities[{number}].event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -2065,7 +1989,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -2101,15 +2025,13 @@
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:this copy of an observed stack object]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.cost.instructions[{number}].operation.players.one.ownerof [engine:the object of this event in this frame]",
         "operation::towardplayer at abilities[{number}].body.instructions[{number}].operation [engine:control of a player during their turn]",
-        "powertoughness at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-        "program at abilities[{number}].body.instructions[{number}].operation.cost [engine:chosen value that no instruction reads]",
-        "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.objects.zone.scope [engine:objects of another zone for this instruction]"
+        "program at abilities[{number}].body.instructions[{number}].operation.cost [engine:chosen value that no instruction reads]"
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 9,
-      "complete_unlock_count": 8,
-      "score": 8909,
+      "blocked_count": 7,
+      "complete_unlock_count": 6,
+      "score": 6707,
       "blocked_cards": [
         {
           "name": "Bloodchief Ascension",
@@ -2124,16 +2046,6 @@
         {
           "name": "Kabira Evangel",
           "oracle_id": "83b480ea-77c5-4e00-99d0-bea2a60a1bfe",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kalitas, Bloodchief of Ghet",
-          "oracle_id": "003bf21f-6815-4098-a186-aa15f5947541",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Mindbreak Trap",
-          "oracle_id": "48712d36-5c13-4ded-87a4-68106da4a5cd",
           "remaining_blocker_count": 0
         },
         {
@@ -2169,14 +2081,6 @@
         {
           "name": "Kabira Evangel",
           "oracle_id": "83b480ea-77c5-4e00-99d0-bea2a60a1bfe"
-        },
-        {
-          "name": "Kalitas, Bloodchief of Ghet",
-          "oracle_id": "003bf21f-6815-4098-a186-aa15f5947541"
-        },
-        {
-          "name": "Mindbreak Trap",
-          "oracle_id": "48712d36-5c13-4ded-87a4-68106da4a5cd"
         },
         {
           "name": "Sorin Markov",

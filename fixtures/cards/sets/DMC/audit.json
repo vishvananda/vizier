@@ -8,8 +8,8 @@
   },
   "card_count": 192,
   "status_counts": {
-    "parsed": 175,
-    "unsupported": 17
+    "parsed": 176,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -892,19 +892,9 @@
     {
       "name": "O-Kagachi, Vengeful Kami",
       "oracle_id": "300715a0-4f95-4212-9e13-558434c9d1a4",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:history of a window other than this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Obsidian Obelisk",
@@ -1681,34 +1671,6 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:history of a window other than this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "O-Kagachi, Vengeful Kami",
-          "oracle_id": "300715a0-4f95-4212-9e13-558434c9d1a4"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "O-Kagachi, Vengeful Kami",
-          "oracle_id": "300715a0-4f95-4212-9e13-558434c9d1a4"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:a color choice for each mana of this amount]",
       "semantic_fragments": [
         "ability:activated"
@@ -1735,7 +1697,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.object.objects [engine:chapter trigger observer]",
       "semantic_fragments": [
@@ -1763,7 +1725,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].options[{number}].option.instructions[{number}].operation.objects.one [engine:card that an exile-until instruction stops at]",
       "semantic_fragments": [
@@ -1796,7 +1758,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger that waits for an event]",
       "semantic_fragments": [
@@ -1827,7 +1789,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::putcounterseach at abilities[{number}].body.instructions[{number}].operation [engine:a counter number read from each recipient]",
       "semantic_fragments": [
@@ -1855,7 +1817,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]",
       "semantic_fragments": [
@@ -1883,7 +1845,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::combatcost at abilities[{number}].body.instructions[{number}].operation.changes [engine:combat cost that a resolved effect creates]",
       "semantic_fragments": [
@@ -1914,7 +1876,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal with a least number the payer may exceed]",
       "semantic_fragments": [
@@ -1937,7 +1899,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::paystoactivate at abilities[{number}].event [engine:activation payment at observation]",
       "semantic_fragments": [
@@ -1960,7 +1922,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.cost [engine:no record of the event amount at this observer]",
       "semantic_fragments": [
@@ -1983,7 +1945,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::noted at abilities[{number}].changes.characteristic [engine:number that an instruction noted]",
       "semantic_fragments": [
@@ -2006,7 +1968,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].changes[{number}].power [engine:value of each affected object]",
       "semantic_fragments": [
@@ -2029,7 +1991,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].changes[{number}].toughness [engine:value of each affected object]",
       "semantic_fragments": [
@@ -2052,7 +2014,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::paidcountersremoved at abilities[{number}].body.instructions[{number}].operation.mana.amount [engine:number of counters that this payment removed]",
       "semantic_fragments": [
@@ -2075,7 +2037,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.cards.allof[{number}].test.value.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
       "semantic_fragments": [
@@ -2098,7 +2060,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::source at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.amount.objects.zone.filter.allof[{number}].attachedto [engine:record of the attachments of a departed object]",
       "semantic_fragments": [
@@ -2121,7 +2083,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
       "semantic_fragments": [
@@ -2149,7 +2111,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operand::term at abilities[{number}].body.instructions[{number}].operation [engine:offer of a card group with its own limit]",
       "semantic_fragments": [
@@ -2172,7 +2134,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtokens at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:host of an aura token]",
       "semantic_fragments": [
@@ -2200,7 +2162,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::unique at abilities[{number}].changes[{number}] [engine:unique player rule]",
       "semantic_fragments": [
@@ -2223,7 +2185,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::enter at abilities[{number}].event [engine:no replacement of another entry]",
       "semantic_fragments": [
@@ -2257,7 +2219,6 @@
         "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal with a least number the payer may exceed]",
         "eventspec::paystoactivate at abilities[{number}].event [engine:activation payment at observation]",
         "expr::eventamount at abilities[{number}].body.instructions[{number}].operation.cost [engine:no record of the event amount at this observer]",
-        "expr::eventhistory at abilities[{number}].intervening_if.left [engine:history of a window other than this turn]",
         "expr::noted at abilities[{number}].changes.characteristic [engine:number that an instruction noted]",
         "expr::objectproperty at abilities[{number}].changes[{number}].power [engine:value of each affected object]",
         "expr::objectproperty at abilities[{number}].changes[{number}].toughness [engine:value of each affected object]",
@@ -2274,9 +2235,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 12,
-      "score": 13218,
+      "blocked_count": 11,
+      "complete_unlock_count": 11,
+      "score": 12117,
       "blocked_cards": [
         {
           "name": "Bell Borca, Spectral Sergeant",
@@ -2306,11 +2267,6 @@
         {
           "name": "Knight of New Alara",
           "oracle_id": "170856f4-7c9d-494b-9bae-20e4d9eba0da",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "O-Kagachi, Vengeful Kami",
-          "oracle_id": "300715a0-4f95-4212-9e13-558434c9d1a4",
           "remaining_blocker_count": 0
         },
         {
@@ -2363,10 +2319,6 @@
         {
           "name": "Knight of New Alara",
           "oracle_id": "170856f4-7c9d-494b-9bae-20e4d9eba0da"
-        },
-        {
-          "name": "O-Kagachi, Vengeful Kami",
-          "oracle_id": "300715a0-4f95-4212-9e13-558434c9d1a4"
         },
         {
           "name": "Primeval Spawn",

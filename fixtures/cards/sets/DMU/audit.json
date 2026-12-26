@@ -8,8 +8,8 @@
   },
   "card_count": 271,
   "status_counts": {
-    "parsed": 245,
-    "unsupported": 26
+    "parsed": 247,
+    "unsupported": 24
   },
   "cards": [
     {
@@ -1370,19 +1370,9 @@
     {
       "name": "Rith, Liberated Primeval",
       "oracle_id": "f89de40f-52d3-44b1-8faa-6ddaa32880d0",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:record of this event]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rivaz of the Claw",
@@ -2031,25 +2021,9 @@
     {
       "name": "Urborg Lhurgoyf",
       "oracle_id": "f84d8217-51a4-49ba-9df6-d080ed38f37d",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Urborg Repossession",
@@ -2388,34 +2362,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:record of this event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Rith, Liberated Primeval",
-          "oracle_id": "f89de40f-52d3-44b1-8faa-6ddaa32880d0"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Rith, Liberated Primeval",
-          "oracle_id": "f89de40f-52d3-44b1-8faa-6ddaa32880d0"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.amount [engine:no record of a moved card as it was before the move]",
       "semantic_fragments": [
         "ability:activated"
@@ -2442,7 +2388,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].intervening_if.left.countobjects.zone.filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
       "semantic_fragments": [
@@ -2470,7 +2416,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].chapters[{number}].body.instructions[{number}].body [engine:condition on a spell cast during a resolution]",
       "semantic_fragments": [
@@ -2498,7 +2444,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.recipients.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2529,7 +2475,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].chapters[{number}].body.instructions[{number}].operation.then.instructions[{number}].condition.left.countobjects [engine:this action on the cards of a sequence]",
       "semantic_fragments": [
@@ -2557,7 +2503,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -2585,7 +2531,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: declaration",
       "semantic_fragments": [
@@ -2613,7 +2559,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "oracle face assembly refused: spellbesidecostbranch",
       "semantic_fragments": [
@@ -2641,7 +2587,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::oneof at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.destination.controller [engine:player choice outside the resolution of a stack object]",
       "semantic_fragments": [
@@ -2669,7 +2615,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:ability or other effect that a permitted spell gets]",
       "semantic_fragments": [
@@ -2697,7 +2643,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:life payment has many places]",
       "semantic_fragments": [
@@ -2725,7 +2671,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::opponentsof at abilities[{number}].chapters[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:group discard beside another instruction]",
       "semantic_fragments": [
@@ -2758,7 +2704,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability [engine:nested decision]",
       "semantic_fragments": [
@@ -2786,41 +2732,7 @@
       ]
     },
     {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 1080,
-      "blocked_cards": [
-        {
-          "name": "Urborg Lhurgoyf",
-          "oracle_id": "f84d8217-51a4-49ba-9df6-d080ed38f37d"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Urborg Lhurgoyf",
-          "oracle_id": "f84d8217-51a4-49ba-9df6-d080ed38f37d"
-        }
-      ]
-    },
-    {
-      "rank": 21,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].condition [engine:no kicked entry change but counters and one keyword]",
       "semantic_fragments": [
@@ -2848,7 +2760,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}] [engine:steps of one player inside a player loop]",
       "semantic_fragments": [
@@ -2871,7 +2783,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::cast at abilities[{number}].spells.allof[{number}] [engine:set of casting players]",
       "semantic_fragments": [
@@ -2894,7 +2806,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::chosen at abilities[{number}].changes[{number}].spells [engine:card type chosen by a resolution]",
       "semantic_fragments": [
@@ -2917,7 +2829,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::chosen at abilities[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:object that no operand of this test names]",
       "semantic_fragments": [
@@ -2940,7 +2852,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::earlier at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].cost.zone.filter.allof[{number}] [engine:record of an earlier object]",
       "semantic_fragments": [
@@ -2963,7 +2875,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -2986,7 +2898,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].affected.objects [engine:contribution to a referenced object]",
       "semantic_fragments": [
@@ -3009,7 +2921,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no entry choice that is secret or ordered]",
       "semantic_fragments": [
@@ -3035,7 +2947,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::revealuntil at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:library walk within a loop]",
       "semantic_fragments": [
@@ -3058,7 +2970,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 31,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -3081,7 +2993,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 32,
+      "rank": 30,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no object chosen and linked as a permanent enters]",
       "semantic_fragments": [
@@ -3119,7 +3031,6 @@
         "ability::costbranch at abilities[{number}].ability [engine:resolution procedure in a casting branch]",
         "ability::spell at abilities[{number}].ability [engine:casting branch program verification]",
         "activationcostchange::additional at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
-        "expr::eventhistory at abilities[{number}].intervening_if.left [engine:record of this event]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.amount [engine:no record of a moved card as it was before the move]",
         "expr::objectproperty at abilities[{number}].intervening_if.left.countobjects.zone.filter.allof[{number}].test.value [engine:no comparison of two numbers of one candidate]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
@@ -3144,9 +3055,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 23,
-      "complete_unlock_count": 21,
-      "score": 23327,
+      "blocked_count": 22,
+      "complete_unlock_count": 20,
+      "score": 22226,
       "blocked_cards": [
         {
           "name": "Anointed Peacekeeper",
@@ -3201,11 +3112,6 @@
         {
           "name": "Protect the Negotiators",
           "oracle_id": "7ccd666a-0d56-4fe3-b16b-d035bf2ad420",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Rith, Liberated Primeval",
-          "oracle_id": "f89de40f-52d3-44b1-8faa-6ddaa32880d0",
           "remaining_blocker_count": 0
         },
         {
@@ -3310,10 +3216,6 @@
           "oracle_id": "7ccd666a-0d56-4fe3-b16b-d035bf2ad420"
         },
         {
-          "name": "Rith, Liberated Primeval",
-          "oracle_id": "f89de40f-52d3-44b1-8faa-6ddaa32880d0"
-        },
-        {
           "name": "Serra Paragon",
           "oracle_id": "ecd8d7f4-7b11-4097-afc0-ef3c81edd90c"
         },
@@ -3386,39 +3288,6 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
-        "proposal:tap-state",
-        "proposal:zone-move"
-      ],
-      "ability_clauses": [
-        "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Urborg Lhurgoyf",
-          "oracle_id": "f84d8217-51a4-49ba-9df6-d080ed38f37d",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Urborg Lhurgoyf",
-          "oracle_id": "f84d8217-51a4-49ba-9df6-d080ed38f37d"
-        }
-      ]
-    },
-    {
-      "rank": 4,
-      "semantic_fragments": [
-        "ability:activated",
         "selection:target"
       ],
       "ability_clauses": [
@@ -3446,7 +3315,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "semantic_fragments": [
         "ability:activated",
         "choice:choose"
@@ -3471,7 +3340,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "proposal:zone-move"

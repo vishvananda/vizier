@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 156,
-    "unsupported": 9
+    "parsed": 157,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -980,19 +980,9 @@
     {
       "name": "Ritual of the Returned",
       "oracle_id": "c74e7441-7563-4954-a1d3-3c0463294455",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Rollick of Abandon",
@@ -1449,34 +1439,6 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ritual of the Returned",
-          "oracle_id": "c74e7441-7563-4954-a1d3-3c0463294455"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ritual of the Returned",
-          "oracle_id": "c74e7441-7563-4954-a1d3-3c0463294455"
-        }
-      ]
-    },
-    {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:this player relation or object at the observer of the act]",
       "semantic_fragments": [
         "ability:activated"
@@ -1498,7 +1460,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].event.events[{number}].objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -1521,7 +1483,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.filter [engine:object that no operand of this test names]",
       "semantic_fragments": [
@@ -1544,7 +1506,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::eventgroup at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:objects of a grouped event]",
       "semantic_fragments": [
@@ -1567,7 +1529,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1590,7 +1552,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1613,7 +1575,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::revealdraws at abilities[{number}].changes[{number}] [engine:no draw reveals the card]",
       "semantic_fragments": [
@@ -1657,14 +1619,13 @@
         "objectset::eventgroup at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:objects of a grouped event]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]",
-        "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]"
+        "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation [engine:control of a player during their turn]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 7,
-      "score": 7811,
+      "blocked_count": 7,
+      "complete_unlock_count": 6,
+      "score": 6710,
       "blocked_cards": [
         {
           "name": "Deicide",
@@ -1689,11 +1650,6 @@
         {
           "name": "Market Festival",
           "oracle_id": "15c63f9b-d071-4522-b9f0-a1f441a61b81",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ritual of the Returned",
-          "oracle_id": "c74e7441-7563-4954-a1d3-3c0463294455",
           "remaining_blocker_count": 0
         },
         {
@@ -1723,10 +1679,6 @@
         {
           "name": "Market Festival",
           "oracle_id": "15c63f9b-d071-4522-b9f0-a1f441a61b81"
-        },
-        {
-          "name": "Ritual of the Returned",
-          "oracle_id": "c74e7441-7563-4954-a1d3-3c0463294455"
         },
         {
           "name": "Sage of Hours",

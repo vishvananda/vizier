@@ -2171,7 +2171,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].value [engine:target bound read from an earlier instruction]",
+          "ability_clause": "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}] [engine:a total limit that the targets cannot read]",
           "semantic_fragments": [
             "ability:activated",
             "selection:target"
@@ -2786,7 +2786,7 @@
     {
       "rank": 9,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].value [engine:target bound read from an earlier instruction]",
+      "normalized_template": "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}] [engine:a total limit that the targets cannot read]",
       "semantic_fragments": [
         "ability:activated",
         "selection:target"
@@ -4163,7 +4163,7 @@
       "ability_clauses": [
         "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:x targets beside other targets or costs]",
         "count::upto at abilities[{number}].ability.announcement.targets[{number}].count [engine:at most x targets]",
-        "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}].value [engine:target bound read from an earlier instruction]",
+        "expr::boundvalue at abilities[{number}].body.instructions[{number}][{number}].operation.then.instructions[{number}].operation.announcement.targets[{number}] [engine:a total limit that the targets cannot read]",
         "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation [engine:group of permanent targets for a keyword action]",
         "objectset::targets at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:this action on a group of targets]",
         "objectset::targets at abilities[{number}].body.instructions[{number}].operation.objects [engine:this action on a group of targets]",

@@ -8,8 +8,8 @@
   },
   "card_count": 165,
   "status_counts": {
-    "parsed": 154,
-    "unsupported": 11
+    "parsed": 156,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -433,33 +433,9 @@
     {
       "name": "Gemini Engine",
       "oracle_id": "eab4241d-a0d8-4914-85a4-56bc4ff718f2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "proposal:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken",
-            "ProposalKind::CreateToken"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Genesis Chamber",
@@ -1128,19 +1104,9 @@
     {
       "name": "Tears of Rage",
       "oracle_id": "564ffd21-bffb-488d-a496-cca29f344cdc",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Tel-Jilad Outrider",
@@ -1435,34 +1401,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Tears of Rage",
-          "oracle_id": "564ffd21-bffb-488d-a496-cca29f344cdc"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tears of Rage",
-          "oracle_id": "564ffd21-bffb-488d-a496-cca29f344cdc"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::lookat at abilities[{number}].ability.announcement.modes.options[{number}].body [engine:private library look after the initial state]",
       "semantic_fragments": [
         "ability:activated"
@@ -1489,7 +1427,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::removecounters at abilities[{number}].body.instructions[{number}].operation [engine:removing all counters from several objects at once]",
       "semantic_fragments": [
@@ -1518,7 +1456,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::sacrifice at abilities[{number}].body.instructions[{number}].operation [engine:second joint choice]",
       "semantic_fragments": [
@@ -1551,7 +1489,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::minimum at abilities[{number}].ability.then[{number}].changes[{number}] [engine:no least total cost of a spell]",
       "semantic_fragments": [
@@ -1579,7 +1517,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::objectmatches at abilities[{number}].body.instructions[{number}].condition [engine:no read of this object test here]",
       "semantic_fragments": [
@@ -1602,7 +1540,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
       "semantic_fragments": [
@@ -1623,57 +1561,6 @@
         }
       ],
       "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "proposal:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Gemini Engine",
-          "oracle_id": "eab4241d-a0d8-4914-85a4-56bc4ff718f2"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Gemini Engine",
-          "oracle_id": "eab4241d-a0d8-4914-85a4-56bc4ff718f2"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
@@ -1687,22 +1574,15 @@
         "instruction::if at abilities[{number}].ability.body.instructions[{number}] [engine:pregame action other than beginning the game on the battlefield]",
         "objectfilter::wasattachedto at abilities[{number}].ability.body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:attachments that a departed object had]",
         "objectref::auraafterenchantedleft at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:the aura card beside other instructions or in a later program]",
-        "objectset::affected at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:record of the objects that an earlier instruction affected]",
         "operation::lookat at abilities[{number}].ability.announcement.modes.options[{number}].body [engine:private library look after the initial state]",
-        "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
         "spellcostmodifier::minimum at abilities[{number}].ability.then[{number}].changes[{number}] [engine:no least total cost of a spell]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 6,
-      "score": 6708,
+      "blocked_count": 5,
+      "complete_unlock_count": 5,
+      "score": 5506,
       "blocked_cards": [
-        {
-          "name": "Gemini Engine",
-          "oracle_id": "eab4241d-a0d8-4914-85a4-56bc4ff718f2",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Murderous Spoils",
           "oracle_id": "e911f9d9-da04-4997-a8d7-449b566cd1ce",
@@ -1721,11 +1601,6 @@
         {
           "name": "Serum Powder",
           "oracle_id": "4e734493-9cb8-4409-8a30-cc15d519a27e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Tears of Rage",
-          "oracle_id": "564ffd21-bffb-488d-a496-cca29f344cdc",
           "remaining_blocker_count": 0
         },
         {
@@ -1752,10 +1627,6 @@
           "oracle_id": "4e734493-9cb8-4409-8a30-cc15d519a27e"
         },
         {
-          "name": "Tears of Rage",
-          "oracle_id": "564ffd21-bffb-488d-a496-cca29f344cdc"
-        },
-        {
           "name": "Trinisphere",
           "oracle_id": "69d994f2-b8f6-425f-9655-977c2144d40c"
         }
@@ -1768,23 +1639,16 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "modeselection at abilities[{number}].ability [engine:modes that each create a trigger]",
-        "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]"
+        "modeselection at abilities[{number}].ability [engine:modes that each create a trigger]"
       ],
       "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken"
+        "EffectSpec::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 1,
-      "score": 1202,
+      "score": 1101,
       "blocked_cards": [
-        {
-          "name": "Gemini Engine",
-          "oracle_id": "eab4241d-a0d8-4914-85a4-56bc4ff718f2",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Shriveling Rot",
           "oracle_id": "9ce8691a-d9e2-45b2-bda0-2c3891b55307",

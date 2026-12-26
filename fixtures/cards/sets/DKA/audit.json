@@ -591,16 +591,19 @@
       "name": "Havengul Lich",
       "oracle_id": "1fb02bad-0d1f-437f-a269-f51cc19b280f",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
+          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for target cards]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "selection:target"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -1580,12 +1583,15 @@
     {
       "rank": 11,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
+      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for target cards]",
       "semantic_fragments": [
-        "ability:activated"
+        "ability:activated",
+        "selection:target"
       ],
-      "likely_primitives": [],
-      "provisional_route": "B",
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
       "blocked_count": 1,
       "complete_unlock_count": 1,
       "prerequisite_reuse": 1,
@@ -1694,14 +1700,13 @@
         "objectset::take at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:library move sequence across steps]",
         "operation::search at abilities[{number}].body.instructions[{number}].instructions[{number}].operation [engine:optional triggered search for this quality]",
         "playerrule::grantkeyword at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:player protection of this form]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
         "program at abilities[{number}].body.instructions[{number}].otherwise [engine:decision within a sequence]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 8,
-      "score": 8809,
+      "blocked_count": 7,
+      "complete_unlock_count": 7,
+      "score": 7708,
       "blocked_cards": [
         {
           "name": "Counterlash",
@@ -1721,11 +1726,6 @@
         {
           "name": "Faith's Shield",
           "oracle_id": "dd3cc9e5-b99a-429c-baeb-663a7af70081",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Havengul Lich",
-          "oracle_id": "1fb02bad-0d1f-437f-a269-f51cc19b280f",
           "remaining_blocker_count": 0
         },
         {
@@ -1760,10 +1760,6 @@
         {
           "name": "Faith's Shield",
           "oracle_id": "dd3cc9e5-b99a-429c-baeb-663a7af70081"
-        },
-        {
-          "name": "Havengul Lich",
-          "oracle_id": "1fb02bad-0d1f-437f-a269-f51cc19b280f"
         },
         {
           "name": "Increasing Vengeance",
@@ -1824,6 +1820,46 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "costpart::source at abilities[{number}].body.instructions[{number}].operation [engine:transformation of the source in an ability with targets]",
+        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for target cards]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 2,
+      "complete_unlock_count": 2,
+      "score": 2202,
+      "blocked_cards": [
+        {
+          "name": "Havengul Lich",
+          "oracle_id": "1fb02bad-0d1f-437f-a269-f51cc19b280f",
+          "remaining_blocker_count": 0
+        },
+        {
+          "name": "Soul Seizer // Ghastly Haunting",
+          "oracle_id": "98950aaf-d0b8-420b-9e6a-c7d07d0f8588",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Havengul Lich",
+          "oracle_id": "1fb02bad-0d1f-437f-a269-f51cc19b280f"
+        },
+        {
+          "name": "Soul Seizer // Ghastly Haunting",
+          "oracle_id": "98950aaf-d0b8-420b-9e6a-c7d07d0f8588"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
@@ -1851,7 +1887,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "proposal:zone-move"
@@ -1877,36 +1913,6 @@
         {
           "name": "Elbrus, the Binding Blade // Withengar Unbound",
           "oracle_id": "da5881ca-b86e-4582-ae0e-1570c59773ae"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "costpart::source at abilities[{number}].body.instructions[{number}].operation [engine:transformation of the source in an ability with targets]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "score": 1101,
-      "blocked_cards": [
-        {
-          "name": "Soul Seizer // Ghastly Haunting",
-          "oracle_id": "98950aaf-d0b8-420b-9e6a-c7d07d0f8588",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Soul Seizer // Ghastly Haunting",
-          "oracle_id": "98950aaf-d0b8-420b-9e6a-c7d07d0f8588"
         }
       ]
     }

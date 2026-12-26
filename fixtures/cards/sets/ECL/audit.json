@@ -8,8 +8,8 @@
   },
   "card_count": 273,
   "status_counts": {
-    "parsed": 245,
-    "unsupported": 28
+    "parsed": 246,
+    "unsupported": 27
   },
   "cards": [
     {
@@ -883,28 +883,9 @@
     {
       "name": "Glen Elendra's Answer",
       "oracle_id": "11ed8209-2184-4416-a8f0-72de00599574",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:selection that no choice of this program records]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Glister Bairn",
@@ -3171,29 +3152,6 @@
     {
       "rank": 32,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:selection that no choice of this program records]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Glen Elendra's Answer",
-          "oracle_id": "11ed8209-2184-4416-a8f0-72de00599574"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
         "ability:activated"
@@ -3215,30 +3173,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Glen Elendra's Answer",
-          "oracle_id": "11ed8209-2184-4416-a8f0-72de00599574"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 35,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
       "semantic_fragments": [
@@ -3261,7 +3196,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 36,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].ability.body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -3289,7 +3224,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 37,
+      "rank": 35,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].then[{number}].active [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -3312,7 +3247,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 38,
+      "rank": 36,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::firsteachturn at abilities[{number}].then[{number}].event [engine:no replacement of the first event each turn]",
       "semantic_fragments": [
@@ -3358,9 +3293,7 @@
         "objectfilter::chosen at abilities[{number}].body.instructions[{number}].operation.abilities[{number}].affected.objects.zone.filter [engine:choice that no single entry choice of the face makes]",
         "objectfilter::condition at abilities[{number}].ability.body.instructions[{number}].operation.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.zone.filter.allof[{number}].not [engine:record of an earlier object]",
-        "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countobjects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].ability.body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
-        "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
         "operation::effecton at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation [engine:a change to how a spell is cast or resolves]",
         "operation::keyword at abilities[{number}].ability.body.instructions[{number}].body.instructions[{number}].operation [engine:a keyword action that this player cannot perform here]",
@@ -3376,9 +3309,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 24,
-      "complete_unlock_count": 21,
-      "score": 23431,
+      "blocked_count": 23,
+      "complete_unlock_count": 20,
+      "score": 22329,
       "blocked_cards": [
         {
           "name": "Bark of Doran",
@@ -3418,11 +3351,6 @@
         {
           "name": "Foraging Wickermaw",
           "oracle_id": "11ceb2db-021e-422d-976e-7bfe3b67a8aa",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Glen Elendra's Answer",
-          "oracle_id": "11ed8209-2184-4416-a8f0-72de00599574",
           "remaining_blocker_count": 0
         },
         {
@@ -3529,10 +3457,6 @@
         {
           "name": "Foraging Wickermaw",
           "oracle_id": "11ceb2db-021e-422d-976e-7bfe3b67a8aa"
-        },
-        {
-          "name": "Glen Elendra's Answer",
-          "oracle_id": "11ed8209-2184-4416-a8f0-72de00599574"
         },
         {
           "name": "Goliath Daydreamer",

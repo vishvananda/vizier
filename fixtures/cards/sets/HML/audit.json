@@ -8,8 +8,8 @@
   },
   "card_count": 115,
   "status_counts": {
-    "parsed": 103,
-    "unsupported": 12
+    "parsed": 104,
+    "unsupported": 11
   },
   "cards": [
     {
@@ -206,33 +206,9 @@
     {
       "name": "Broken Visage",
       "oracle_id": "8e1d750e-44a7-47b1-8e0a-5f8b15d48b41",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:create-token",
-            "proposal:create-token"
-          ],
-          "likely_primitives": [
-            "EffectSpec::CreateToken",
-            "ProposalKind::CreateToken"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Carapace",
@@ -1339,34 +1315,6 @@
     {
       "rank": 12,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:create-token",
-        "proposal:create-token"
-      ],
-      "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Broken Visage",
-          "oracle_id": "8e1d750e-44a7-47b1-8e0a-5f8b15d48b41"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::difference at abilities[{number}].body.instructions[{number}].operation.placements[{number}].recipients.objects [engine:difference from a set that is no zone]",
       "semantic_fragments": [
         "ability:activated"
@@ -1388,7 +1336,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger for an untap of the source with these operands]",
       "semantic_fragments": [
@@ -1418,7 +1366,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]",
       "semantic_fragments": [
@@ -1444,7 +1392,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -1470,30 +1418,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Broken Visage",
-          "oracle_id": "8e1d750e-44a7-47b1-8e0a-5f8b15d48b41"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 18,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of two captured objects]",
       "semantic_fragments": [
@@ -1531,24 +1456,18 @@
         "operation::move at abilities[{number}].body.instructions[{number}].operation [engine:payment possibility of this instruction]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].body.instructions[{number}].operation [engine:a payment as one step of another owner's sequence]",
-        "powertoughness at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].recipe.power_toughness [engine:two values at the creation of a token]",
         "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of two captured objects]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
+      "blocked_count": 7,
       "complete_unlock_count": 5,
-      "score": 5810,
+      "score": 5709,
       "blocked_cards": [
         {
           "name": "Apocalypse Chime",
           "oracle_id": "995e2412-3f69-4aaf-a5d6-ae0ecbb95061",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Broken Visage",
-          "oracle_id": "8e1d750e-44a7-47b1-8e0a-5f8b15d48b41",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Dwarven Sea Clan",
@@ -1715,23 +1634,16 @@
         "action:create-token"
       ],
       "ability_clauses": [
-        "objectset::created at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:no record of the created tokens of this instruction]",
         "operation::createtrigger at abilities[{number}].body.instructions[{number}].operation [engine:created trigger duration]"
       ],
       "likely_primitives": [
-        "EffectSpec::CreateToken",
-        "ProposalKind::CreateToken"
+        "EffectSpec::CreateToken"
       ],
       "provisional_route": "A",
-      "blocked_count": 2,
+      "blocked_count": 1,
       "complete_unlock_count": 0,
-      "score": 202,
+      "score": 101,
       "blocked_cards": [
-        {
-          "name": "Broken Visage",
-          "oracle_id": "8e1d750e-44a7-47b1-8e0a-5f8b15d48b41",
-          "remaining_blocker_count": 1
-        },
         {
           "name": "Giant Oyster",
           "oracle_id": "062b4d84-5ba3-417b-b8e1-65afce7b05e3",

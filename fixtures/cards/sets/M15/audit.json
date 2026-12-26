@@ -8,8 +8,8 @@
   },
   "card_count": 269,
   "status_counts": {
-    "parsed": 259,
-    "unsupported": 10
+    "parsed": 260,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -1664,19 +1664,9 @@
     {
       "name": "Spectra Ward",
       "oracle_id": "effb99e6-db1b-4ada-879d-431d9d13d4b7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "ability::protectionexcept at abilities[{number}].ability.changes[{number}].grantability [engine:protection that keeps attachments]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Spirit Bonds",
@@ -2038,34 +2028,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "ability::protectionexcept at abilities[{number}].ability.changes[{number}].grantability [engine:protection that keeps attachments]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Spectra Ward",
-          "oracle_id": "effb99e6-db1b-4ada-879d-431d9d13d4b7"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Spectra Ward",
-          "oracle_id": "effb99e6-db1b-4ada-879d-431d9d13d4b7"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::replacement at abilities[{number}].abilities[{number}] [engine:emblem static rule]",
       "semantic_fragments": [
         "ability:activated"
@@ -2092,7 +2054,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem combat trigger]",
       "semantic_fragments": [
@@ -2120,7 +2082,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}] [engine:no static damage change of this kind]",
       "semantic_fragments": [
@@ -2153,7 +2115,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "movementdestination::library at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.destination [engine:library position choice for a moved set]",
       "semantic_fragments": [
@@ -2181,7 +2143,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body that reads an event of its creator]",
       "semantic_fragments": [
@@ -2212,7 +2174,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::target at abilities[{number}].body.instructions[{number}].operation.recipients [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2243,7 +2205,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::outcome at abilities[{number}].body.instructions[{number}].condition [engine:no guessing procedure]",
       "semantic_fragments": [
@@ -2266,7 +2228,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventhistory at abilities[{number}].intervening_if.left [engine:record of this event]",
       "semantic_fragments": [
@@ -2289,7 +2251,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::copies at abilities[{number}].body.instructions[{number}].body.cards [engine:copies of cards outside the offer that casts them]",
       "semantic_fragments": [
@@ -2312,7 +2274,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].objects [engine:copies of the cards of a zone that satisfy a condition]",
       "semantic_fragments": [
@@ -2335,7 +2297,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::guess at abilities[{number}].body.instructions[{number}].operation [engine:no hidden choice that another player guesses]",
       "semantic_fragments": [
@@ -2358,7 +2320,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].body.instructions[{number}].operation [engine:additional activation count of a turn]",
       "semantic_fragments": [
@@ -2388,7 +2350,6 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "ability::protectionexcept at abilities[{number}].ability.changes[{number}].grantability [engine:protection that keeps attachments]",
         "ability::replacement at abilities[{number}].abilities[{number}] [engine:emblem static rule]",
         "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem combat trigger]",
         "condition::outcome at abilities[{number}].body.instructions[{number}].condition [engine:no guessing procedure]",
@@ -2401,9 +2362,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 7,
-      "score": 7710,
+      "blocked_count": 6,
+      "complete_unlock_count": 6,
+      "score": 6609,
       "blocked_cards": [
         {
           "name": "Aetherspouts",
@@ -2428,11 +2389,6 @@
         {
           "name": "Master of Predicaments",
           "oracle_id": "503447d9-2489-46d7-b5aa-a14bbb22dcc8",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Spectra Ward",
-          "oracle_id": "effb99e6-db1b-4ada-879d-431d9d13d4b7",
           "remaining_blocker_count": 0
         },
         {
@@ -2461,10 +2417,6 @@
         {
           "name": "Master of Predicaments",
           "oracle_id": "503447d9-2489-46d7-b5aa-a14bbb22dcc8"
-        },
-        {
-          "name": "Spectra Ward",
-          "oracle_id": "effb99e6-db1b-4ada-879d-431d9d13d4b7"
         },
         {
           "name": "The Chain Veil",

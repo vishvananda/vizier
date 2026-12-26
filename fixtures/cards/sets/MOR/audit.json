@@ -379,7 +379,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
+          "ability_clause": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.filter.set.zone.filter.inset [engine:selection that no choice of this program records]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -1306,7 +1306,7 @@
     {
       "rank": 6,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]",
+      "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.filter.set.zone.filter.inset [engine:selection that no choice of this program records]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -1390,7 +1390,7 @@
         "objectfilter::allof at abilities[{number}].event.object.objects [engine:described permanent at the unblocked attacker observer]",
         "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:the object of this event at its observer]",
         "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
-        "objectset::zone at abilities[{number}].body.instructions[{number}].operation.objects [engine:action on each spell or ability on the stack]"
+        "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.filter.set.zone.filter.inset [engine:selection that no choice of this program records]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",

@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 134,
-    "unsupported": 9
+    "parsed": 135,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -375,19 +375,9 @@
     {
       "name": "Hidden Retreat",
       "oracle_id": "a116329a-343e-4f10-a122-38bf8b5ac2c8",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "costpart::playeraction at abilities[{number}].cost.parts[{number}] [engine:a cost part that a player performs]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Honor Guard",
@@ -1166,34 +1156,6 @@
     {
       "rank": 2,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "costpart::playeraction at abilities[{number}].cost.parts[{number}] [engine:a cost part that a player performs]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Hidden Retreat",
-          "oracle_id": "a116329a-343e-4f10-a122-38bf8b5ac2c8"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Hidden Retreat",
-          "oracle_id": "a116329a-343e-4f10-a122-38bf8b5ac2c8"
-        }
-      ]
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
       "semantic_fragments": [
         "ability:activated"
@@ -1220,7 +1182,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "modeselection at abilities[{number}].announcement.modes [engine:one target slot over two kinds of object]",
       "semantic_fragments": [
@@ -1251,7 +1213,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::decides at abilities[{number}].changes[{number}] [engine:no other player makes this decision]",
       "semantic_fragments": [
@@ -1279,7 +1241,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::alternate at abilities[{number}].changes[{number}] [engine:offered cost of another player]",
       "semantic_fragments": [
@@ -1307,7 +1269,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
       "semantic_fragments": [
@@ -1330,7 +1292,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::eventsubject at abilities[{number}].intervening_if.left.countobjects [engine:the object of this event at its observer]",
       "semantic_fragments": [
@@ -1353,7 +1315,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -1376,7 +1338,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
       "semantic_fragments": [
@@ -1399,7 +1361,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
       "semantic_fragments": [
@@ -1422,7 +1384,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "tokendefinition at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.tokens[{number}].recipe [engine:characteristic of a token chosen before its creation]",
       "semantic_fragments": [
@@ -1454,7 +1416,6 @@
       "ability_clauses": [
         "change::textof at abilities[{number}].ability.then[{number}].changes[{number}] [engine:rules text of another card]",
         "condition::valuechosen at abilities[{number}].body.instructions[{number}].condition.allof[{number}] [engine:record of the value that was chosen]",
-        "costpart::playeraction at abilities[{number}].cost.parts[{number}] [engine:a cost part that a player performs]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
         "objectref::eventsubject at abilities[{number}].intervening_if.left.countobjects [engine:the object of this event at its observer]",
         "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
@@ -1466,18 +1427,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 8,
-      "complete_unlock_count": 8,
-      "score": 8811,
+      "blocked_count": 7,
+      "complete_unlock_count": 7,
+      "score": 7710,
       "blocked_cards": [
         {
           "name": "Dream Halls",
           "oracle_id": "d901e17f-a5f4-49d9-8a6d-ab771949af24",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Hidden Retreat",
-          "oracle_id": "a116329a-343e-4f10-a122-38bf8b5ac2c8",
           "remaining_blocker_count": 0
         },
         {
@@ -1515,10 +1471,6 @@
         {
           "name": "Dream Halls",
           "oracle_id": "d901e17f-a5f4-49d9-8a6d-ab771949af24"
-        },
-        {
-          "name": "Hidden Retreat",
-          "oracle_id": "a116329a-343e-4f10-a122-38bf8b5ac2c8"
         },
         {
           "name": "Invasion Plans",

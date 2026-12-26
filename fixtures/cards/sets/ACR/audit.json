@@ -82,7 +82,7 @@
       "name": "Apple of Eden, Isu Relic",
       "oracle_id": "7849426d-895d-4dfe-a94d-b8df634618a5",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
@@ -98,12 +98,15 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
+          "ability_clause": "playerref::target at abilities[{number}].body.instructions[{number}].operation.effects.instructions[{number}].operation.players.one [engine:one player of a group of targets]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "selection:target"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -1800,12 +1803,15 @@
     {
       "rank": 23,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
+      "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].operation.effects.instructions[{number}].operation.players.one [engine:one player of a group of targets]",
       "semantic_fragments": [
-        "ability:activated"
+        "ability:activated",
+        "selection:target"
       ],
-      "likely_primitives": [],
-      "provisional_route": "B",
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
       "blocked_count": 1,
       "complete_unlock_count": 0,
       "prerequisite_reuse": 1,
@@ -1870,23 +1876,17 @@
         "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
         "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:search of another player's zones]",
         "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:no land play permission reads this filter]",
-        "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:ability or other effect that a permitted spell gets]",
         "tokenrecipe::copyeach at abilities[{number}].body.instructions[{number}].operation.tokens[{number}] [engine:several creations of attacking tokens in one event]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 14,
+      "blocked_count": 13,
       "complete_unlock_count": 11,
-      "score": 12421,
+      "score": 12320,
       "blocked_cards": [
         {
           "name": "Altaïr Ibn-La'Ahad",
           "oracle_id": "43dc4b0c-e437-4abc-a3fb-48bd3098de88",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Apple of Eden, Isu Relic",
-          "oracle_id": "7849426d-895d-4dfe-a94d-b8df634618a5",
           "remaining_blocker_count": 1
         },
         {
@@ -2004,16 +2004,22 @@
         "selection:target"
       ],
       "ability_clauses": [
-        "objectref::target at abilities[{number}].body.instructions[{number}].condition.left.event.allof[{number}].not [engine:a stored test that compares with a chosen target]"
+        "objectref::target at abilities[{number}].body.instructions[{number}].condition.left.event.allof[{number}].not [engine:a stored test that compares with a chosen target]",
+        "playerref::target at abilities[{number}].body.instructions[{number}].operation.effects.instructions[{number}].operation.players.one [engine:one player of a group of targets]"
       ],
       "likely_primitives": [
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 1,
+      "blocked_count": 2,
       "complete_unlock_count": 1,
-      "score": 1101,
+      "score": 1202,
       "blocked_cards": [
+        {
+          "name": "Apple of Eden, Isu Relic",
+          "oracle_id": "7849426d-895d-4dfe-a94d-b8df634618a5",
+          "remaining_blocker_count": 1
+        },
         {
           "name": "Chain Assassination",
           "oracle_id": "37addb87-234a-402f-b7fb-f88ef3f2a589",
