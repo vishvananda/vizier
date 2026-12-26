@@ -1374,9 +1374,16 @@ pub fn staged_gap(program: &Program) -> Option<StagedGap> {
             return Some(gap);
         }
     }
+    // A card from outside the game is brought by the resolution itself, so
+    // its choice is a step even when it is the one effect (rule 400.11b).
+    let outside = program
+        .operations
+        .iter()
+        .any(|operation| matches!(operation, Operation::ChooseOutsideCard { .. }));
     // A loop with one effect for each player is still one effect.
     let sequence = choices > 0
-        && (effects(program) > 1
+        && (outside
+            || effects(program) > 1
             || each::visit_effects(&program.operations) > 1
             || positions.iter().any(ChoicePosition::conditional));
     (!sequence).then_some(StagedGap::OneEffect)

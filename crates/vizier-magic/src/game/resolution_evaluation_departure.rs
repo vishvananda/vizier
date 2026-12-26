@@ -98,7 +98,13 @@ pub(in crate::game) fn concede(
         Some(EvaluationRequest::ManaPayment(request))
             if matches!(request.settlement, ManaPaymentSettlement::Answer(_))
     );
-    if instruction_payment
+    // The controller of the resolving object is also the only player who
+    // brings a card from outside the game for it.
+    let outside = matches!(
+        evaluation.requests.front(),
+        Some(EvaluationRequest::OutsideCard(_))
+    );
+    if (instruction_payment || outside)
         && cursor.address == engine.state.active_flow_address()
         && engine.rules_query().controller(cursor.subject.object()) == Some(meta.player)
     {
