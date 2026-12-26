@@ -1,19 +1,18 @@
 compliance = 5;
-id = "foundation.perms55.idol_casts_a_creature_for_free";
-case = "A creature card exiled with the idol is cast without its mana cost";
+id = "set.M21.idol-of-endurance-adventure-spell";
+case = "The Adventure of that card is no creature spell and cannot be cast";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
-tags = ["play-permission", "boundary:recipient-root-order"];
-covers = ["607.2a", "611.2c", "118.9"];
+tags = ["set:M21", "Idol of Endurance"];
+covers = ["715.3a", "601.3"];
 
 state {
-  mana A = { colorless: 3, white: 2 };
+  mana A = { colorless: 3, white: 2, red: 1 };
   turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
   priority { holder = A; started_with = A; passed = []; }
   card oracle "6b946317-8a66-41b7-b902-308784d69b90" as $idol { owner = A; zone = hand; }
-  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = graveyard; }
-  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $other { owner = A; zone = graveyard; }
+  card oracle "52e439d0-a263-4d53-9ae3-fa1f8aa8293e" as $breaker { owner = A; zone = graveyard; }
   zone A.library bottom_to_top {
     card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1 { owner = A; }
     card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2 { owner = A; }
@@ -29,5 +28,5 @@ state {
 actions {
   A cast $idol;
   A activate $idol ability printed 2;
-  A cast $elf;
+  A cast $breaker choosing { mode_group 1 = [mode 2]; target_group 1 = [$idol]; };
 }

@@ -155,6 +155,7 @@ impl MagicEngine {
         {
             choices.gift = elected.gift;
             choices.modes.clone_from(&elected.modes);
+            choices.waiver_declined = elected.waiver_declined;
             cursor.refresh_hash();
         }
         outcome

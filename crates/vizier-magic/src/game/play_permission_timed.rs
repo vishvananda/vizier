@@ -169,6 +169,67 @@ pub(in crate::game) fn free_rule(
     used(&limited).map(FreeRule::Once)
 }
 
+/// What a rule that waives the mana cost leaves to the caster of a card.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(in crate::game) enum Waiver {
+    /// The rule is the only permission for the cast.
+    Only,
+    /// Another permission lets the player cast the card and pay for it.
+    Choice,
+}
+
+/// The place of a waiving rule in the cast of the exiled `card`.
+pub(in crate::game) fn waiver(
+    engine: &MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    back: bool,
+) -> Option<Waiver> {
+    let query = engine.rules_query();
+    let exile = query.location(crate::state::ZoneKind::Exile, None);
+    if query.object(card).is_none_or(|row| row.location != exile)
+        || crate::game::player_rule_effect::play_permissions(query, player)
+            .next()
+            .is_none()
+    {
+        return None;
+    }
+    let face = super::announced_face(engine, card, back)?;
+    free_rule(engine, player, card, face)?;
+    Some(if pays(engine, player, card, face, back) {
+        Waiver::Choice
+    } else {
+        Waiver::Only
+    })
+}
+
+/// Whether a permission that keeps the cost lets `player` cast the card: a
+/// grant, a permission that is not of an exile record, or a rule of a record.
+fn pays(
+    engine: &MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    face: FaceDefId,
+    back: bool,
+) -> bool {
+    crate::game::play_grant::may_cast_for_cost(engine, player, card, back)
+        || crate::game::exile_play_permission::allows_without_grant(engine, player, card)
+        || rows(engine, player, card, PlayZone::Exile, |row, cards| {
+            row.permission.cards == cards && !row.permission.terms.free && row.permission.spells()
+        })
+        .iter()
+        .any(|permission| {
+            super::accepts(
+                &engine.pack,
+                Some((engine.rules_query(), card)),
+                face,
+                &std::collections::BTreeMap::new(),
+                &permission.row,
+                &permission.substitutions,
+            )
+        })
+}
+
 /// Whether a rule waives the mana cost of the cast of `card`, of the face
 /// that the player announces.
 pub(in crate::game) fn waives(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> bool {

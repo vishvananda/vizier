@@ -648,6 +648,19 @@ pub(super) fn bind_paid_request(
         .or(request.face)
         .or(*face)
         .unwrap_or(physical.face.face);
+    // A cast that a rule made free is the use of that rule, also where
+    // something else lets the player cast the card for its cost.
+    if exile && !spell.choices.waiver_declined {
+        use super::play_permission::timed::{FreeRule, free_rule};
+        match free_rule(engine, spell.controller, request.object, face) {
+            Some(FreeRule::Once(effect)) => {
+                request.used_rule = Some(effect);
+                return true;
+            }
+            Some(FreeRule::Lasting) => return true,
+            None => {}
+        }
+    }
     // A cast that something else allows takes nothing from a record.
     if exile
         && super::exile_play_permission::allows_unrecorded(
@@ -684,18 +697,6 @@ pub(super) fn bind_paid_request(
         face,
         &spell.choices,
     );
-    // A cast that a rule made free is the use of that rule.
-    if exile {
-        use super::play_permission::timed::{FreeRule, free_rule};
-        match free_rule(engine, spell.controller, request.object, face) {
-            Some(FreeRule::Once(effect)) => {
-                request.used_rule = Some(effect);
-                return true;
-            }
-            Some(FreeRule::Lasting) => return true,
-            None => {}
-        }
-    }
     if found.unlimited {
         return true;
     }

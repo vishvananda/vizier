@@ -21,6 +21,7 @@ fn fixture() -> (StackChoices, SemanticObjectReferences) {
         casualty_paid: false.into(),
         offspring: crate::state::OffspringCost::Paid,
         teamwork_paid: true.into(),
+        waiver_declined: false,
         buyback_paid: true,
         evoked: true,
         web_slinging: false,

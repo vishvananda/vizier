@@ -616,6 +616,7 @@ mod tests {
             bargained: false.into(),
             teamwork_paid: false.into(),
             casualty_paid: false.into(),
+            waiver_declined: false,
             buyback_paid: false,
             offspring: vizier_magic::state::OffspringCost::Unpaid,
             evoked: false,

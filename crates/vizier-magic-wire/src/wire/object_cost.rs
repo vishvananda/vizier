@@ -59,6 +59,7 @@ pub(crate) fn encode_choices_for_execution(value: &StackChoices) -> wire::StackC
         web_slinging,
         surged,
         offered,
+        waiver_declined,
         emerged,
         warped,
         blitzed,
@@ -107,6 +108,7 @@ pub(crate) fn encode_choices_for_execution(value: &StackChoices) -> wire::StackC
         web_slinging: u32::from(*web_slinging),
         surged: crate::wire::surge_cost::encode(*surged),
         offered_cost_ability: offered.map(vizier_content_magic::AbilityDefId::index),
+        waiver_declined: *waiver_declined,
         emerged: crate::wire::emerge_cost::encode(*emerged),
         warped: crate::wire::warp_cost::encode(*warped),
         blitzed: crate::wire::blitz_cost::encode(*blitzed),
@@ -287,6 +289,7 @@ pub(crate) fn decode_choices_for_execution(
         offered: value
             .offered_cost_ability
             .map(vizier_content_magic::AbilityDefId::from_index),
+        waiver_declined: value.waiver_declined,
         emerged: crate::wire::emerge_cost::decode(value.emerged)?,
         warped: crate::wire::warp_cost::decode(value.warped)?,
         blitzed: crate::wire::blitz_cost::decode(value.blitzed)?,
@@ -754,6 +757,7 @@ mod kicker_choice_tests {
                 evoked: false,
                 surged: false.into(),
                 offered: None,
+                waiver_declined: false,
                 warped: vizier_magic::state::WarpCost::Unpaid,
                 blitzed: vizier_magic::state::BlitzCost::Unpaid,
                 dashed: vizier_magic::state::DashCost::Unpaid,

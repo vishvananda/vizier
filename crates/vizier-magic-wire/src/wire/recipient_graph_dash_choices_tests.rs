@@ -38,6 +38,7 @@ fn dash_keeps_bargain_and_evidence_choices_and_wire_tags_distinct() {
             bargained: true.into(),
             teamwork_paid: false.into(),
             casualty_paid: false.into(),
+            waiver_declined: false,
             buyback_paid: false,
             evoked: false,
             web_slinging: false,

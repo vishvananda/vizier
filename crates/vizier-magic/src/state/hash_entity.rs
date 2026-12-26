@@ -460,6 +460,9 @@ pub(super) fn hash_stack_choices<H: StateHasher>(hash: &mut H, value: &StackChoi
         if value.buyback_paid {
             hash.tag(0xBB);
         }
+        if value.waiver_declined {
+            hash.bytes(b"waiver-declined-v1");
+        }
         if value.offspring == crate::state::OffspringCost::Paid {
             hash.bytes(b"offspring-paid-v1");
         }
@@ -1148,6 +1151,7 @@ mod tests {
             teamwork_paid: false.into(),
             casualty_paid: false.into(),
             buyback_paid: false,
+            waiver_declined: false,
             offspring: crate::state::OffspringCost::Unpaid,
             evoked: false,
             web_slinging: false,

@@ -20,6 +20,7 @@ use vizier_core::{ObjectId, PlayerId};
 use super::command::{faulted, rejected};
 use super::graveyard_spell_permission::{GrantKey, spent};
 use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
+use super::play_permission::timed::{self, Waiver};
 use super::{
     CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome,
     collect_evidence_cast,
@@ -33,6 +34,8 @@ pub(super) const CAST_TAG: RuleTag = RuleTag(70_160);
 /// The election of the mana cost, and of the collect-evidence cost.
 const PRINTED: ModeId = collect_evidence_cast::MODES[0];
 const EVIDENCE: ModeId = collect_evidence_cast::MODES[1];
+/// The election of a rule of a resolution that waives the mana cost.
+const FREE_RULE: ModeId = ModeId(701_593);
 /// The first offered cost. The others follow in the order of the list.
 const FIRST_OFFER: u32 = 701_600;
 /// The first permission with a gift that a cast can use in place of a plain
@@ -269,7 +272,10 @@ fn gifts(engine: &MagicEngine, player: PlayerId, subject: InFlightSubject) -> Ve
 }
 
 /// The election that the announcement of this spell asks, or `None` when the
-/// mana cost is the only way that this list holds.
+/// mana cost is the only way that this list holds. A rule that waives the
+/// cost is one entry, beside a permission that keeps it. Where the rule is the
+/// only permission, the cast takes it, and no other cost applies (rule
+/// 118.9a).
 pub(super) fn election(
     engine: &MagicEngine,
     player: PlayerId,
@@ -298,6 +304,11 @@ pub(super) fn election(
         return Some(gift_modes);
     }
     let mut modes = vec![PRINTED];
+    match timed::waiver(engine, player, subject.object(), back) {
+        Some(Waiver::Only) => return None,
+        Some(Waiver::Choice) => modes.push(FREE_RULE),
+        None => {}
+    }
     if collect_evidence_cast::can_elect_face(engine, subject.object(), player, back) {
         modes.push(EVIDENCE);
     }
@@ -378,6 +389,9 @@ pub(super) fn label(engine: &MagicEngine, cursor: &InFlightAction, mode: ModeId)
     if mode == EVIDENCE {
         return "Collect evidence".to_owned();
     }
+    if mode == FREE_RULE {
+        return "Cast without paying its mana cost".to_owned();
+    }
     if let Some(index) = mode.0.checked_sub(FIRST_GIFT) {
         return gift_label(engine, cursor, index);
     }
@@ -433,7 +447,80 @@ fn gift_label(engine: &MagicEngine, cursor: &InFlightAction, index: u32) -> Stri
         )
 }
 
+/// Whether the caster of `object` in the current announcement chose to pay
+/// for a cast that a permission lets them make without paying.
+pub(super) fn declined(engine: &MagicEngine, object: ObjectId) -> bool {
+    let Some(cursor) = engine.in_flight.as_ref().filter(|cursor| {
+        matches!(
+            cursor.subject,
+            InFlightSubject::Cast(_) | InFlightSubject::CastBack(_)
+        ) && cursor.subject.object() == object
+    }) else {
+        return false;
+    };
+    cursor.cast_choices.waiver_declined
+        || matches!(
+            &cursor.stage,
+            InFlightStage::Payment(choices)
+            | InFlightStage::Variables { choices, .. }
+            | InFlightStage::Targets { choices, .. }
+                if choices.waiver_declined
+        )
+}
+
+/// Keep on the announcement of `object` that its caster pays.
+fn decline(engine: &mut MagicEngine, object: ObjectId) {
+    if let Some(cursor) = engine
+        .in_flight
+        .as_mut()
+        .filter(|cursor| cursor.subject.object() == object)
+    {
+        cursor.cast_choices.waiver_declined = true;
+        cursor.refresh_hash();
+    }
+}
+
+/// Take the way to pay that the player chose. A choice beside the free rule
+/// declines that rule, for the whole announcement.
 pub(super) fn resume(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    subject: InFlightSubject,
+    selections: &[ModeId],
+) -> MagicOutcome {
+    let declines = selections != [FREE_RULE]
+        && engine.in_flight.as_ref().is_some_and(|cursor| {
+            matches!(
+                &cursor.stage,
+                InFlightStage::Modes { modes, .. } if modes.contains(&FREE_RULE)
+            )
+        });
+    if !declines {
+        return take(engine, meta, subject, selections);
+    }
+    let original = engine.in_flight.clone();
+    decline(engine, subject.object());
+    let outcome = take(engine, meta, subject, selections);
+    if matches!(
+        outcome,
+        MagicOutcome::Rejected(_) | MagicOutcome::Faulted(_)
+    ) {
+        engine.in_flight = original;
+    } else {
+        // A next step can open a mode decision of its own. The choices of
+        // any other step already state it.
+        if engine
+            .in_flight
+            .as_ref()
+            .is_some_and(|cursor| matches!(cursor.stage, InFlightStage::Modes { .. }))
+        {
+            decline(engine, subject.object());
+        }
+    }
+    outcome
+}
+
+fn take(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,
     subject: InFlightSubject,
@@ -454,7 +541,7 @@ pub(super) fn resume(
         };
         return engine.announce_elected_activation(meta, activation, offered);
     }
-    if *selected == PRINTED {
+    if *selected == PRINTED || *selected == FREE_RULE {
         return if matches!(subject, InFlightSubject::CastBack(_)) {
             engine.begin_cast_selected_face(meta, object, true, StackChoices::default(), false)
         } else {
@@ -488,7 +575,8 @@ pub(super) fn resume(
     else {
         return rejected(CommandRejection::CannotPay);
     };
-    let choices = choices_of(engine, subject, offer.ability);
+    let mut choices = choices_of(engine, subject, offer.ability);
+    choices.waiver_declined = declined(engine, object);
     if let Some(cursor) = engine.in_flight.as_mut() {
         cursor.cast_choices = choices.clone();
     }

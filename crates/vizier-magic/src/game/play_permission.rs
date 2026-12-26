@@ -499,6 +499,9 @@ pub(super) fn cast_grants(
         return grants;
     };
     for permission in live(engine, player, card, zone, PlayPermission::spells) {
+        if choices.waiver_declined && permission.row.permission.terms.free {
+            continue;
+        }
         if !accepts(
             &engine.pack,
             Some((engine.rules_query(), card)),

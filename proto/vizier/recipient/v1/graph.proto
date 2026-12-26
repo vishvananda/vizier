@@ -778,6 +778,8 @@ message EvidenceSelection {
 }
 
 message PendingModes {
+  // The caster pays a cost that a permission lets them waive.
+  bool waiver_declined = 186;
   PendingEvidenceSelection collect_evidence = 12;
   SuspendedManaAbility mana_ability = 13;
   PendingPayment suspended_payment = 14;
@@ -1132,6 +1134,8 @@ message Choices {
   uint32 warped = 8;
   uint32 dashed = 15;
   uint32 freerunning = 23;
+  // The caster pays a cost that a permission lets them waive.
+  bool waiver_declined = 185;
   uint32 spectacle = 24;
   uint32 prowl = 27; // 0 unpaid, 1 paid; other values refused.
   uint32 surged = 25; // 0 unpaid, 1 paid; other values refused.

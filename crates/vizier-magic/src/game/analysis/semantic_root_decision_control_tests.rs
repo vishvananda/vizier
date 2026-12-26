@@ -208,6 +208,7 @@ fn public_wait_admission_rejects_missing_foreign_and_conflicting_control() {
         suspended_payment: None,
         mana_ability: None,
         collect_evidence: None,
+        waiver_declined: false,
         gift: crate::state::GiftPromise::Unannounced,
         subject: SemanticPendingSubject::ResolutionSpell(
             multiple.pending_entry_values.as_ref().unwrap().spell,
@@ -352,6 +353,7 @@ fn a_wait_cannot_admit_private_choice_history_or_an_unannounced_subject() {
         suspended_payment: None,
         mana_ability: None,
         collect_evidence: None,
+        waiver_declined: false,
         gift: crate::state::GiftPromise::Unannounced,
         subject: SemanticPendingSubject::Cast(spell),
         command_player: PlayerId(1),

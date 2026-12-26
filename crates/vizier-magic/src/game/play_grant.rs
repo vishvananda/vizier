@@ -544,13 +544,18 @@ fn price(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> Price {
     if !awaits_cast(engine, object) {
         return Price::Mana;
     }
-    if super::play_permission::timed::waives(engine, player, object) {
+    // A caster who chose to pay takes no permission that waives the cost.
+    let declined = super::offered_cost::declined(engine, object);
+    if !declined && super::play_permission::timed::waives(engine, player, object) {
         return Price::Free;
     }
     let mut price = None;
     for grant in open_grants(engine.rules_query(), player, object) {
         if grant.terms.free {
-            return Price::Free;
+            if !declined {
+                return Price::Free;
+            }
+            continue;
         }
         let life = if grant.terms.life {
             Price::Life
@@ -723,6 +728,17 @@ pub(super) fn free_subject(
         subject,
         super::in_flight::InFlightSubject::Cast(_) | super::in_flight::InFlightSubject::CastBack(_)
     ) && caster(engine, subject).is_some_and(|player| free(engine, player, subject.object()))
+}
+
+/// Whether a grant that keeps the cost lets `player` cast this face.
+pub(super) fn may_cast_for_cost(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+    back: bool,
+) -> bool {
+    super::play_permission::announced_face(engine, object, back)
+        .is_some_and(|face| permitting(engine, player, object, face).any(|grant| !grant.terms.free))
 }
 
 /// Whether a grant lets `player` play this card as a land. A card with two
