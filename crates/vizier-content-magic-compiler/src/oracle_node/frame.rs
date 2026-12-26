@@ -1229,10 +1229,10 @@ fn lower_triggered(
     super::event_condition::restore(lowering, ability, &mut trigger, held)?;
     event_roles::check_event(lowering, ability, &trigger, &body, test, limited)?;
     Ok(NodeAbility::Triggered(Box::new(NodeTriggered {
+        zones: super::scoped::unstated_zones(lowering, &trigger),
         condition,
         trigger,
         body,
-        zones: None,
     })))
 }
 

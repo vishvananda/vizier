@@ -76,7 +76,10 @@ fn cycling_the_source_requires_its_controller_and_hand_incarnation() {
         *source_only = true;
     }
     let mut lowering = Lowering::default();
+    lowering.zones = Some(vec![AbilityZone::Graveyard]);
     assert!(lower_event(&mut lowering, &source).is_err());
+    // "When you cast or cycle this spell" states no zones for this half.
+    assert!(lower_event(&mut Lowering::default(), &source).is_ok());
     let mut lowering = Lowering::default();
     lowering.zones = Some(vec![AbilityZone::Hand]);
     let trigger = lower_event(&mut lowering, &source).unwrap();
