@@ -423,3 +423,17 @@ fn a_granted_self_prevention_is_read() {
     equipment("damage that would be dealt to this creature").unwrap();
     assert!(equipment("combat damage that would be dealt to you").is_err());
 }
+
+/// A granted look at the library top is read from the holder.
+#[test]
+fn a_granted_top_card_look_is_read() {
+    compiles(
+        "Artifact — Equipment",
+        "Equipped creature has \"You may look at the top card of your library any time\" \
+         and \"Whenever this creature attacks, it explores.\" (Reveal the top card of \
+         your library. Put that card into your hand if it's a land. Otherwise, put a +1/+1 \
+         counter on that creature, then put the card back or put it into your graveyard.)\n\
+         Equip {2}",
+    )
+    .unwrap();
+}
