@@ -176,6 +176,8 @@ fn target_supported(predicate: &ObjectPredicate, controllers: bool, chosen: bool
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
         | ObjectPredicate::SharesWithExiled { .. }
+        | ObjectPredicate::SharesWithPresent { .. }
+        | ObjectPredicate::ExtremeAmongPresent { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::TargetsPermanent(_)
@@ -251,7 +253,10 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         | ObjectPredicate::Colorless => true,
         // The reader of a rule of a permanent binds its source and can ask
         // the exiled cards. An effect that waits for a spell has no source.
-        ObjectPredicate::SharesWithExiled { .. } => reading != Reading::FaceDownSpell,
+        // It asks the objects that are present in the same way.
+        ObjectPredicate::SharesWithExiled { .. } | ObjectPredicate::SharesWithPresent { .. } => {
+            reading != Reading::FaceDownSpell
+        }
         // A spell has no basic land type.
         ObjectPredicate::ChosenBySource { kind, .. } => chosen_quality_supported(*kind),
         ObjectPredicate::Supertype(tag) => Supertype::from_runtime_tag(*tag).is_some(),
@@ -303,6 +308,7 @@ fn supported(predicate: &ObjectPredicate, creature: bool, reading: Reading) -> b
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::OnStack(_)
         | ObjectPredicate::AbilityOf(_)
+        | ObjectPredicate::ExtremeAmongPresent { .. }
         | ObjectPredicate::CardName(_) => false,
     }
 }
@@ -613,6 +619,8 @@ pub fn activation_source_predicate_is_supported(predicate: &ObjectPredicate) -> 
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
         | ObjectPredicate::SharesWithExiled { .. }
+        | ObjectPredicate::SharesWithPresent { .. }
+        | ObjectPredicate::ExtremeAmongPresent { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::TargetsPlayer(_)

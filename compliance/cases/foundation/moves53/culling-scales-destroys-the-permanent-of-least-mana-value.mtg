@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.moves53.culling_scales_destroys_the_permanent_of_least_mana_value";
+case = "Culling Scales targets the nonland permanent with the lowest mana value, so a land does not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["115.1", "202.3", "701.8a"];
+
+state {
+  turn { number = 3; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "ec4f2266-3e8e-4194-8f06-d95ebc543661" as $scales { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $scales choice 0 = [$ring];
+  A pass priority;
+  B pass priority;
+}

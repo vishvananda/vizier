@@ -596,6 +596,34 @@ impl CastZoneOwner {
     }
 }
 
+/// Objects that are present as a predicate is tested.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum PresentSet {
+    /// The permanents.
+    Battlefield,
+    /// The top card of each library.
+    LibraryTops,
+}
+
+impl PresentSet {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::Battlefield => 0,
+            Self::LibraryTops => 1,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            0 => Some(Self::Battlefield),
+            1 => Some(Self::LibraryTops),
+            _ => None,
+        }
+    }
+}
+
 /// The most nodes one predicate admits.
 pub const MAXIMUM_PREDICATE_NODES: usize = 64;
 /// The deepest nesting of connectives one predicate admits.
@@ -709,6 +737,25 @@ pub enum ObjectPredicate {
     SharesWithExiled {
         quality: SharedQuality,
         input: u16,
+    },
+    /// The candidate has a value of `quality` in common with some object of
+    /// `set` that satisfies the member (rules 105.2, 201.2a and 205). A rule
+    /// or a target asks it, which holds no computed set, so the objects are
+    /// found for each test. With `AnotherOf` the candidate is not one of
+    /// them.
+    SharesWithPresent {
+        quality: SharedQuality,
+        with: SharedWith,
+        set: PresentSet,
+        member: Box<ObjectPredicate>,
+    },
+    /// The candidate satisfies the member, and no permanent that satisfies it
+    /// has a greater number, or with `highest` false a smaller one (rule
+    /// 608.2h).
+    ExtremeAmongPresent {
+        number: ObjectNumber,
+        highest: bool,
+        member: Box<ObjectPredicate>,
     },
     /// The object has a keyword of this family.
     KeywordFamily(KeywordFamilyFact),
@@ -839,7 +886,9 @@ impl ObjectPredicate {
             }
             | Self::TargetsPermanent(member)
             | Self::AbilityOf(member)
-            | Self::ManaSpentFrom { source: member, .. } => std::slice::from_ref(member),
+            | Self::ManaSpentFrom { source: member, .. }
+            | Self::SharesWithPresent { member, .. }
+            | Self::ExtremeAmongPresent { member, .. } => std::slice::from_ref(member),
             Self::CardTypes(_)
             | Self::Supertype(_)
             | Self::Subtype(_)
@@ -966,6 +1015,8 @@ impl ObjectPredicate {
             | Self::NonManaActivatedAbility
             | Self::HasBasicLandType
             | Self::CardProperty(_)
+            | Self::SharesWithPresent { .. }
+            | Self::ExtremeAmongPresent { .. }
             | Self::Blocking => None,
         }
     }

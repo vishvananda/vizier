@@ -13,8 +13,8 @@
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    EntryValueKind, ObjectNumber, ObjectPredicate, ObjectStateFact, Operation, Program,
-    ProgramKind, ProhibitedAct,
+    EntryValueKind, ObjectNumber, ObjectPredicate, ObjectQuality, ObjectStateFact, Operation,
+    Program, ProgramKind, ProhibitedAct, SharedQuality,
 };
 
 use super::super::bindings::Scope;
@@ -534,6 +534,8 @@ fn before_abilities(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
         | ObjectPredicate::SharesWithExiled { .. }
+        | ObjectPredicate::SharesWithPresent { .. }
+        | ObjectPredicate::ExtremeAmongPresent { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::TargetsPermanent(_)
         | ObjectPredicate::TargetsPlayer(_)
@@ -598,6 +600,34 @@ fn readable(
         // An Aura or an Equipment is modifying by its type.
         | ObjectPredicate::Modified => TYPE_LAYER,
         ObjectPredicate::Colors(_) | ObjectPredicate::Colorless => COLOR,
+        // The other objects are read through the layers before abilities,
+        // as the candidate is.
+        ObjectPredicate::SharesWithPresent {
+            quality, member, ..
+        } => {
+            readable(member, layer, keeps_subtypes)?;
+            if layer < ABILITY {
+                return Err(UNSUPPORTED);
+            }
+            match quality {
+                SharedQuality::Of(ObjectQuality::Name) => TEXT,
+                SharedQuality::Of(ObjectQuality::Color) => COLOR,
+                SharedQuality::Of(ObjectQuality::CardType | ObjectQuality::CreatureType)
+                | SharedQuality::CardTypeAmong(_) => TYPE_LAYER,
+                SharedQuality::Of(ObjectQuality::CounterKind) => return Err(UNSUPPORTED),
+            }
+        }
+        ObjectPredicate::ExtremeAmongPresent {
+            number: ObjectNumber::ManaValue,
+            member,
+            ..
+        } => {
+            readable(member, layer, keeps_subtypes)?;
+            if layer < ABILITY {
+                return Err(UNSUPPORTED);
+            }
+            COPIABLE
+        }
         ObjectPredicate::Keyword(_) => ABILITY,
         ObjectPredicate::ChosenBySource { kind, .. } => match kind {
             EntryValueKind::Color
@@ -662,7 +692,8 @@ fn readable(
         | ObjectPredicate::DamagedThisTurnBy(_) | ObjectPredicate::ConvokedSource(_)
         | ObjectPredicate::DamagedPlayerThisTurn(_)
         | ObjectPredicate::NonManaActivatedAbility
-        | ObjectPredicate::HasBasicLandType => return Err(UNSUPPORTED),
+        | ObjectPredicate::HasBasicLandType
+        | ObjectPredicate::ExtremeAmongPresent { .. } => return Err(UNSUPPORTED),
     };
     if settled < layer {
         Ok(())

@@ -44,6 +44,8 @@ mod expansion;
 mod gift;
 #[path = "query_numeric_target.rs"]
 mod numeric_target;
+#[path = "query_present.rs"]
+pub(super) mod present;
 pub(super) use numeric_target::death_numeric_matches;
 #[cfg(test)]
 pub(super) use numeric_target::power_tests::{

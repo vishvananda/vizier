@@ -137,6 +137,8 @@ fn answered(predicate: &ObjectPredicate, from_battlefield: bool) -> bool {
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
         | ObjectPredicate::SharesWithExiled { .. }
+        | ObjectPredicate::SharesWithPresent { .. }
+        | ObjectPredicate::ExtremeAmongPresent { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::DamagedPlayerThisTurn(_)

@@ -20,6 +20,9 @@ use crate::state::{
     Color, MagicState, ObjectReference, ObjectState, TextWordSubstitution, TypedValue,
 };
 
+#[path = "evaluator_present_values.rs"]
+mod present_values;
+
 type CardNames =
     std::collections::BTreeMap<vizier_core::Hash256, Option<vizier_content_magic::CardNameId>>;
 
@@ -559,20 +562,7 @@ impl Context<'_> {
                 found
             }
             ObjectPredicate::ManaSpentFrom { activation, source } => {
-                let sources = if *activation {
-                    queries.activation_mana_sources()
-                } else {
-                    queries.mana_sources(object)
-                }
-                .ok_or_else(missing)?;
-                let mut found = false;
-                for paid in &sources {
-                    if self.holds(paid, source)? {
-                        found = true;
-                        break;
-                    }
-                }
-                found
+                self.mana_spent_from(object, *activation, source)?
             }
             ObjectPredicate::TargetsPermanent(test) => {
                 let targets = queries.object_stack_targets(object).ok_or_else(missing)?;
@@ -635,6 +625,17 @@ impl Context<'_> {
             ObjectPredicate::SharesWithExiled { quality, input } => {
                 self.shares_with_exiled(object, *quality, *input)?
             }
+            ObjectPredicate::SharesWithPresent {
+                quality,
+                with,
+                set,
+                member,
+            } => self.shares_with_present(object, (*quality, *with), *set, member)?,
+            ObjectPredicate::ExtremeAmongPresent {
+                number,
+                highest,
+                member,
+            } => self.extreme_among_present(object, (*number, *highest), member)?,
             ObjectPredicate::Shares {
                 quality,
                 with,
@@ -870,6 +871,27 @@ impl Context<'_> {
                 .ok_or(EvaluationError::MissingPredicateQuery),
             ObjectNumber::ManaValue | ObjectNumber::ColorCount => Ok(true),
         }
+    }
+
+    /// Whether mana from a source that the member matches was spent.
+    fn mana_spent_from(
+        &self,
+        object: &ObjectReference,
+        activation: bool,
+        source: &ObjectPredicate,
+    ) -> Result<bool, EvaluationError> {
+        let sources = if activation {
+            self.queries.activation_mana_sources()
+        } else {
+            self.queries.mana_sources(object)
+        }
+        .ok_or(EvaluationError::MissingPredicateQuery)?;
+        for paid in &sources {
+            if self.holds(paid, source)? {
+                return Ok(true);
+            }
+        }
+        Ok(false)
     }
 
     fn acted_with(

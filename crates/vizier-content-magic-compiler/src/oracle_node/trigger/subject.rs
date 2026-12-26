@@ -300,6 +300,11 @@ fn unretained(predicate: &ObjectPredicate) -> Option<&'static str> {
         // The history follows an object that left.
         | ObjectPredicate::ActedWith { .. }
         | ObjectPredicate::SharesWithExiled { .. } => None,
+        // The reader of a departed object finds no present objects.
+        ObjectPredicate::SharesWithPresent { .. }
+        | ObjectPredicate::ExtremeAmongPresent { .. } => {
+            Some("last known comparison with present objects")
+        }
         ObjectPredicate::State(fact) => (!fact.last_known()).then(|| state_gap(*fact)),
         ObjectPredicate::HasCardNameInput(_) => Some("last known chosen card name"),
         ObjectPredicate::AttackingPlayer { .. } => Some("last known attack"),

@@ -40,7 +40,10 @@ pub(super) fn extreme(
     filter: &ir::ObjectFilter,
     (among, property, highest): (&ir::ObjectSet, &ir::Property, bool),
 ) -> Lowered<ObjectPredicate> {
-    computed(lowering, inputs, filter)?;
+    if !inputs.reads.computed {
+        let extreme = (among, property, highest);
+        return super::present::extreme(lowering, scope, inputs, filter, extreme);
+    }
     let number = lowering.field("property", |lowering| {
         super::property_number(lowering, property)
     })?;

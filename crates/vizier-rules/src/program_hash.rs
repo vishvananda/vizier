@@ -883,6 +883,28 @@ pub fn hash_predicate(hash: &mut CanonicalHasher, predicate: &crate::ObjectPredi
             hash_shared_quality(hash, *quality);
             hash.u32(u32::from(*input));
         }
+        ObjectPredicate::SharesWithPresent {
+            quality,
+            with,
+            set,
+            member,
+        } => {
+            hash.tag(180);
+            hash_shared_quality(hash, *quality);
+            hash.tag(with.tag());
+            hash.tag(set.tag());
+            hash_predicate(hash, member);
+        }
+        ObjectPredicate::ExtremeAmongPresent {
+            number,
+            highest,
+            member,
+        } => {
+            hash.tag(181);
+            hash.tag(number.tag());
+            hash.tag(u8::from(*highest));
+            hash_predicate(hash, member);
+        }
         ObjectPredicate::ManaSpentFrom { activation, source } => {
             hash.tag(49);
             hash.tag(u8::from(*activation));

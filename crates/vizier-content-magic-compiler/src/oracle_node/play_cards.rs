@@ -867,6 +867,8 @@ impl SpellCondition {
             | ObjectPredicate::InBlockWith { .. }
             | ObjectPredicate::ActedWith { .. }
             | ObjectPredicate::SharesWithExiled { .. }
+            | ObjectPredicate::SharesWithPresent { .. }
+            | ObjectPredicate::ExtremeAmongPresent { .. }
             | ObjectPredicate::PairedWith(_)
             | ObjectPredicate::ManaSpentFrom { .. }
             | ObjectPredicate::TargetsPermanent(_)

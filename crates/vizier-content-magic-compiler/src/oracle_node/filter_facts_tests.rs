@@ -124,8 +124,17 @@ fn a_compared_set_is_one_input_of_a_performed_predicate() {
         })
     ));
     assert!(matches!(selection.inputs.as_slice(), [Input::Register(_)]));
-    // A target has no program that computes the set.
-    assert!(lowered(announced(), &another).is_none());
+    // A target has no program that computes the set, so its test finds it.
+    let target = lowered(announced(), &another).expect("a set that is present");
+    assert!(target.inputs.is_empty());
+    assert!(matches!(
+        target.predicate,
+        Some(ObjectPredicate::SharesWithPresent {
+            quality: SharedQuality::Of(ObjectQuality::Name),
+            with: SharedWith::AnotherOf,
+            ..
+        })
+    ));
 
     let common = ir::ObjectFilter::SharesMostCommonColor(Box::new(your_creatures()));
     assert!(matches!(
@@ -374,7 +383,16 @@ fn a_compared_set_and_its_extreme_value_are_computed_before_the_test() {
             ]
         )
     ));
-    assert!(lowered(announced(), &greatest).is_none());
+    let target = lowered(announced(), &greatest).expect("a set that is present");
+    assert!(target.inputs.is_empty());
+    assert!(matches!(
+        target.predicate,
+        Some(ObjectPredicate::ExtremeAmongPresent {
+            number: ObjectNumber::Power,
+            highest: true,
+            ..
+        })
+    ));
 }
 
 #[test]

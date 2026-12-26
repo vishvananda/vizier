@@ -13,7 +13,7 @@ use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{ObjectPredicate, ObjectStateFact, RegionKind};
 
 use super::evaluator::{
-    ChosenQuality, EvaluationError, PredicateInput, RuntimeQueries, predicate_holds,
+    ChosenQuality, EvaluationError, PredicateInput, QualityValue, RuntimeQueries, predicate_holds,
 };
 use super::query::RulesQuery;
 use crate::CardPack;
@@ -130,7 +130,9 @@ pub(crate) fn respell_colors(
         | ObjectPredicate::PairedWith(member)
         | ObjectPredicate::TargetsPermanent(member)
         | ObjectPredicate::AbilityOf(member)
-        | ObjectPredicate::ManaSpentFrom { source: member, .. } => {
+        | ObjectPredicate::ManaSpentFrom { source: member, .. }
+        | ObjectPredicate::SharesWithPresent { member, .. }
+        | ObjectPredicate::ExtremeAmongPresent { member, .. } => {
             respell_colors(member, substitutions);
         }
         ObjectPredicate::SharesWithExiled { .. }
@@ -426,6 +428,51 @@ impl RuntimeQueries for LayerView<'_> {
     }
     fn region(&self, _: RegionKind, _: Option<PlayerId>) -> Option<ObjectLocation> {
         None
+    }
+    fn present_objects(&self, set: vizier_rules::PresentSet) -> Option<Vec<ObjectReference>> {
+        self.raw.present_objects(set)
+    }
+    fn object_shared_values(
+        &self,
+        object: &ObjectReference,
+        quality: vizier_rules::SharedQuality,
+    ) -> Option<Vec<QualityValue>> {
+        use vizier_rules::{ObjectQuality, SharedQuality};
+        let current = self.settled(object)?;
+        let (quality, mask) = match quality {
+            SharedQuality::Of(quality) => (quality, u8::MAX),
+            SharedQuality::CardTypeAmong(mask) => (ObjectQuality::CardType, mask),
+        };
+        Some(match quality {
+            ObjectQuality::Name => vec![QualityValue::Name(current.name)],
+            ObjectQuality::Color => [1, 2, 4, 8, 16]
+                .into_iter()
+                .filter(|bit| current.colors.bits() & bit != 0)
+                .map(QualityValue::Color)
+                .collect(),
+            ObjectQuality::CardType => {
+                let admitted: Vec<_> = RegionCardType::ALL
+                    .into_iter()
+                    .filter(|kind| mask & kind.runtime_bit() != 0)
+                    .filter_map(|kind| self.pack.region_card_type_id(kind))
+                    .collect();
+                current
+                    .type_line
+                    .card_types
+                    .iter()
+                    .filter(|kind| mask == u8::MAX || admitted.contains(kind))
+                    .map(|kind| QualityValue::CardType(*kind))
+                    .collect()
+            }
+            ObjectQuality::CreatureType => self
+                .pack
+                .creature_types
+                .iter()
+                .filter(|kind| current.type_line.subtypes.contains(kind))
+                .map(|kind| QualityValue::CreatureType(*kind))
+                .collect(),
+            ObjectQuality::CounterKind => return None,
+        })
     }
     fn target_is_legal(&self, _: u32, _: &TargetRef) -> bool {
         false

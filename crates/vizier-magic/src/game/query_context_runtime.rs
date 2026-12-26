@@ -590,6 +590,10 @@ impl RuntimeQueries for RulesQuery<'_> {
         ))
     }
 
+    fn present_objects(&self, set: vizier_rules::PresentSet) -> Option<Vec<ObjectReference>> {
+        crate::game::query::present::objects(self, set)
+    }
+
     fn region_object_count(&self, region: ObjectLocation) -> Option<i64> {
         self.context.objects_in(region)?;
         let count = if let Some(domain) = self.cost_regions {
