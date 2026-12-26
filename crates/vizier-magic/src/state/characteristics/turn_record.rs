@@ -42,6 +42,7 @@ struct Index {
     buried: BTreeSet<ObjectReference>,
     buried_from_battlefield: BTreeSet<ObjectReference>,
     milled: BTreeSet<ObjectReference>,
+    buried_from_library: BTreeSet<ObjectReference>,
 }
 
 impl Index {
@@ -54,6 +55,7 @@ impl Index {
         let mut buried = BTreeSet::new();
         let mut buried_from_battlefield = BTreeSet::new();
         let mut milled = BTreeSet::new();
+        let mut buried_from_library = BTreeSet::new();
         for fact in facts.iter() {
             if let HistoryFactKind::DamagedThisGame { source, .. } = &fact.kind
                 && fact.flow == flow
@@ -103,6 +105,9 @@ impl Index {
                 if change.from == Some(HistoryZone::Battlefield) {
                     buried_from_battlefield.insert(object.clone());
                 }
+                if change.from == Some(HistoryZone::Library) {
+                    buried_from_library.insert(object.clone());
+                }
             }
         }
         Self {
@@ -117,6 +122,7 @@ impl Index {
             buried,
             buried_from_battlefield,
             milled,
+            buried_from_library,
         }
     }
 
@@ -224,6 +230,19 @@ pub(super) fn milled(
     object: &ObjectReference,
 ) -> bool {
     read(facts, flow, turn, |index| index.milled.contains(object))
+}
+
+/// Whether the graveyard card `object` was put there from a library in this
+/// turn.
+pub(super) fn put_into_graveyard_from_library(
+    facts: &Arc<Vec<HistoryFact>>,
+    flow: FlowId,
+    turn: TurnId,
+    object: &ObjectReference,
+) -> bool {
+    read(facts, flow, turn, |index| {
+        index.buried_from_library.contains(object)
+    })
 }
 
 /// Whether the graveyard card `object` was put there from the battlefield in

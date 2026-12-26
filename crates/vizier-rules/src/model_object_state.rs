@@ -50,6 +50,8 @@ pub enum ObjectStateFact {
     PutIntoGraveyardFromBattlefieldThisTurn,
     /// A mill put the card where it is in this turn (rule 701.17c).
     MilledThisTurn,
+    /// The graveyard card was put there from a library in this turn.
+    PutIntoGraveyardFromLibraryThisTurn,
     /// The creature is attacking and no other creature is (rule 506.5).
     AttackingAlone,
     /// The spell was kicked (rule 702.33d). The engine keeps this on the
@@ -138,6 +140,7 @@ impl ObjectStateFact {
             Self::DealtDamageThisTurn => 17,
             Self::PutIntoGraveyardThisTurn => 18,
             Self::PutIntoGraveyardFromBattlefieldThisTurn => 19,
+            Self::PutIntoGraveyardFromLibraryThisTurn => 144,
             Self::AttackingAlone => 20,
             Self::Kicked => 24,
             Self::KickedTwice => 25,
@@ -193,6 +196,7 @@ impl ObjectStateFact {
             17 => Some(Self::DealtDamageThisTurn),
             18 => Some(Self::PutIntoGraveyardThisTurn),
             19 => Some(Self::PutIntoGraveyardFromBattlefieldThisTurn),
+            144 => Some(Self::PutIntoGraveyardFromLibraryThisTurn),
             20 => Some(Self::AttackingAlone),
             24 => Some(Self::Kicked),
             25 => Some(Self::KickedTwice),
@@ -250,6 +254,7 @@ impl ObjectStateFact {
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
             | Self::MilledThisTurn
+            | Self::PutIntoGraveyardFromLibraryThisTurn
             | Self::AttackingAlone => true,
             Self::PowerBelowToughness
             | Self::PowerEqualsToughness
@@ -331,6 +336,7 @@ impl ObjectStateFact {
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
             | Self::MilledThisTurn
+            | Self::PutIntoGraveyardFromLibraryThisTurn
             | Self::ControlledSinceTurnBegan
             | Self::Damaged
             | Self::AttackingAlone
@@ -387,6 +393,7 @@ impl ObjectStateFact {
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
             | Self::MilledThisTurn
+            | Self::PutIntoGraveyardFromLibraryThisTurn
             | Self::ControlledSinceTurnBegan
             | Self::Damaged
             | Self::Saddled
@@ -442,6 +449,7 @@ impl ObjectStateFact {
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
             | Self::MilledThisTurn
+            | Self::PutIntoGraveyardFromLibraryThisTurn
             | Self::AttackingAlone
             | Self::ControlledSinceTurnBegan
             | Self::Damaged

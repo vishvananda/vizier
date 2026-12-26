@@ -86,6 +86,7 @@ pub(super) fn holds(
         | ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
         | ObjectStateFact::MilledThisTurn
+        | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
         | ObjectStateFact::AttackingAlone => {
             // A departed object keeps no combat role, attachment types or
             // place in a graveyard.

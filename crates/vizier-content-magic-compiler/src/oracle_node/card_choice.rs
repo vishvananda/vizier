@@ -105,8 +105,9 @@ pub(super) fn candidates(
     cards: Domain<'_>,
 ) -> Lowered<Register> {
     // The bound of a numeric test is read when the choice opens.
+    let graveyard = matches!(cards.pile, Pile::Graveyard(_) | Pile::AllGraveyards);
     let test = lowering.field("filter", |lowering| {
-        card_filter(lowering, scope, cards.filter)
+        card_filter_reading(lowering, scope, cards.filter, graveyard)
     })?;
     match cards.pile {
         Pile::Hand(owner) => {
@@ -140,7 +141,19 @@ pub(super) fn card_filter(
     scope: &mut Scope,
     printed: &ir::ObjectFilter,
 ) -> Lowered<filter::Filter> {
+    card_filter_reading(lowering, scope, printed, false)
+}
+
+/// `card_filter`, and with `arrivals` how each card of a graveyard arrived
+/// this turn (rule 400.7).
+fn card_filter_reading(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    printed: &ir::ObjectFilter,
+    arrivals: bool,
+) -> Lowered<filter::Filter> {
     let reads = filter::Reads {
+        arrivals,
         source: true,
         names: true,
         card_subtypes: true,
@@ -246,6 +259,9 @@ pub(super) fn on_a_card(atom: &ObjectPredicate) -> bool {
             fact,
             ObjectStateFact::HasAdventure
                 | ObjectStateFact::Commander
+                | ObjectStateFact::PutIntoGraveyardThisTurn
+                | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
+                | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
                 | ObjectStateFact::FaceDown
                 | ObjectStateFact::Foretold
                 | ObjectStateFact::Suspended

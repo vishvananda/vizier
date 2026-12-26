@@ -705,7 +705,7 @@ fn emit(
         .chain((!matches!(filter, ir::ObjectFilter::Any)).then_some(filter))
         .gather();
     let (predicate, words) =
-        super::library_access::permission_predicate(lowering, rule, conjuncts)?;
+        super::library_access::permission_predicate(lowering, rule, conjuncts, false)?;
     let (window, predicate, words) = if let Some(condition) = condition {
         // The window takes the one predicate of the instruction, and a count
         // of uses would be spent through a closed window.
