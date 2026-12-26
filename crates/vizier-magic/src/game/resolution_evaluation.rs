@@ -1543,6 +1543,7 @@ fn prepare(
                 }
             }
         })?;
+        movement_result::observe_answered(engine, evaluation, &step.events)?;
         creation_result::observe(engine, evaluation, &step.events)?;
         discard_receipt::observe(engine, evaluation, &step.events)?;
         performed_totals::observe(engine, evaluation, &step.events)?;

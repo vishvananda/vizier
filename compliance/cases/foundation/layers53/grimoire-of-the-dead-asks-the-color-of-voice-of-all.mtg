@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers53.grimoire-of-the-dead-asks-the-color-of-voice-of-all";
+case = "An ability that returns a group asks the entry choice of one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:layers53-grimoire_of_the_dead_asks_the_color_of_voice_of_all"];
+covers = ["614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "922c6e1b-abcf-40e0-847e-9ebb7d0b6fd4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"study": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "b1631e9c-a993-4d44-b009-b2624d79560c" as $theirs { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  checkpoint;
+  A choose for $card choice 0 = 4;
+}
