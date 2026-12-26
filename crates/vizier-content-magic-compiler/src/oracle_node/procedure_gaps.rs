@@ -20,13 +20,6 @@ pub(super) fn absent_part(operation: &ir::Operation) -> &'static str {
             "counters distributed at resolution among a bounded number of objects"
         };
     }
-    if let ir::Operation::PutCountersEach { up_to, .. } = operation {
-        return if *up_to {
-            "choosing how many counters each object gets"
-        } else {
-            "a counter number read from each recipient"
-        };
-    }
     // The instruction owner takes a search. One that reaches this owner
     // stands where no continuation can resume it.
     if matches!(operation, ir::Operation::Search { .. }) {
