@@ -48,6 +48,11 @@ pub(super) fn candidates(
                 .collect::<std::collections::BTreeSet<_>>();
         hand.retain(|card| drawn.contains(card));
     }
+    // A player whom the ability can't make discard chooses no card (rule
+    // 101.2).
+    if !crate::game::forbidden_change::can_discard(engine.rules_query(), request.player) {
+        hand.clear();
+    }
     hand.sort_unstable();
     let required = usize::try_from(request.count)
         .unwrap_or(usize::MAX)

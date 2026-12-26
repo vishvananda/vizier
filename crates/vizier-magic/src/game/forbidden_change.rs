@@ -125,6 +125,20 @@ pub(super) fn can_cause(
     !caused_by_opponent || player_prohibited(query, player, act).is_ok_and(|kept| !kept)
 }
 
+/// Whether the spell or ability that is the source of a commit can make
+/// `player` discard. A rule of the game as a source is stopped by no rule of
+/// the players.
+pub(super) fn source_can_discard(
+    query: RulesQuery<'_>,
+    source: &RulesSource,
+    player: PlayerId,
+) -> bool {
+    let RulesSource::Object(ObjectReference::Live(cause)) = source else {
+        return true;
+    };
+    can_cause(query, *cause, player, PlayerAct::MadeToDiscard)
+}
+
 /// Whether the move of a commit can happen: no rule keeps the permanent from
 /// being sacrificed, and no rule keeps its source from causing the sacrifice
 /// or the discard. A move for a turn-based or state-based action has a rule

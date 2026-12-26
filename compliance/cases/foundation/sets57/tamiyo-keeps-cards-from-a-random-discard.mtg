@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.sets57.tamiyo_keeps_cards_from_a_random_discard";
+case = "An opponent cannot make the controller discard at random";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static"];
+covers = ["101.2", "701.9b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 2 };
+  card oracle "75d56a0a-2f64-4e80-b83e-85942d3e6dd7" as $tam { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = hand; }
+  card oracle "992d9a72-d34d-47d7-96fb-37f0efb515ef" as $hymn { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la7; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb7; }
+}
+
+actions {
+  B cast $hymn targeting A;
+}
