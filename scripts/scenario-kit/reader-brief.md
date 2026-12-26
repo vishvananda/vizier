@@ -44,7 +44,7 @@ the engine share. The lead gives you a task directory.
    `payment activate $x; ... payment commit;` right after a cast only says which lands pay: after `commit` the spell goes on as if it had no `payment` lines, and it resolves by itself.
    `payment` lines directly after a `cast` without `hold` can also belong to its enters trigger: the spell has paid by itself before. A "may pay" or "unless you pay" without a `payment` line is paid if the player can.
    `payment auto` for a ward or an "unless" cost takes mana that a later spell of the script does not need, if there is such mana.
-   `upcoming = [A, B]` in the state block names who takes the next turns, in this order. **Read it first:** with `[A, B]` A also takes the next turn, untaps and draws; with `[B, A]` B does. `choose for $card` can also answer a question of the rules, such as the discard in the cleanup step.
+   `upcoming = [A, B]` in the state block names who takes the next turns, in this order. **Read it first:** with `[A, B]` A also takes the next turn, untaps and draws; with `[B, A]` B does. After the end of the list the normal order goes on from the active player of the state, so after A and `[A, B]` comes B once more. `choose for $card` can also answer a question of the rules, such as the discard in the cleanup step.
    Every `choose` line must answer a question that is really open: a line without a question makes the case fail, it is never skipped.
    `true` and `false` answer a "may". Numbers in a `choose` line start at 1 (only "enters with your choice of a ... counter" starts at 0) and follow the order of the offer: `choice 0 = 1` is the first mode or keyword. **For objects and cards the numbers follow the alphabet
    of the names**, of those that match the text: `$bear` comes before `$wurm`, also in a look at the top cards and in a search for "a card"; the order in the library has no effect. In a search for a kind of card basic lands can come before nonbasic ones. The offers of a land that asks for life are in the list at the end.
@@ -183,7 +183,7 @@ so it is not a legal target (115.1a, 601.2c), and the whole answer is `illegal;`
 - `activate $x ability printed 1` on a manifested card turns it face up. An activation in combat without `hold` runs on to the postcombat main phase.
 - Another defending player without a `block` line blocks nothing.
 - Learn asks first about the Lesson card outside the game, then about the discard. `true` and a `component "Name"` take the Lesson; `false`, `true` and a card of the hand discard that card.
-- `$x.supertypes` is a list: `["Legendary"]`, `["Basic", "Snow"]`, `[]` for none. "Add three mana in any combination of colors", all of one color, is one entry with 3.
+- `$x.supertypes` is a list: `["Legendary"]`, `["Basic", "Snow"]`, `[]` for none. "Add three mana in any combination of colors", all of one color, is one entry with 3. But when the script chooses each mana with a line of its own (a triggered ability: four `choose` lines for four mana, *Realm-Scorcher Hellkite*), each choice is an entry with 1, also when the colors are the same.
 - Surveil: `ordered [$x]`, or one `choose` line for each card, names the cards that go to the **graveyard**; the others stay on top. In the form with one line for each card a number stands for no object:
   `choice 0 = 2;` after `choice 0 = $second;` means that the other card stays on top.
 - "Venture into the dungeon" with a new dungeon enters its first room: Tomb of Annihilation: each player loses 1 life; Lost Mine of Phandelver: scry 1; Dungeon of the Mad Mage: you gain 1 life; Undercity (the initiative): search for a basic land card.
@@ -204,7 +204,7 @@ so it is not a legal target (115.1a, 601.2c), and the whole answer is `illegal;`
 - Declared mana goes away at the end of the step (rule 500.5). If a script pays with declared mana in a later step, the action is refused.
 - `component "NAME"` names a card from outside the game. If the same choice also allows a card in exile (Coax from the Blind Eternities), it can name that card too.
 - Clash: `[$top]` puts the revealed card on the bottom, `[]` leaves it on top. The active player decides first (701.30c): in the turn of B the line of B comes first. Exploit: `[]` sacrifices nothing. Fabricate and endure: `true` puts the counters, `false` makes the token.
-- "You may choose not to untap": `tap` keeps it tapped, `untap` untaps it. "Choose a number", "put up to X counters": the number is the count itself.
+- "You may choose not to untap": `tap` keeps it tapped, `untap` untaps it. "Put up to X counters": the number is the count itself. A player who **chooses a number between 0 and N** answers with the place in the list: 1 is the number 0, 2 is the number 1 (*By Invitation Only*). **Not so for X** of a spell that is cast while something resolves (miracle): there `choice 0 = 2` means X = 2.
 - *Camouflage*: one line for each creature of a pile, `[]` closes the pile. Blight as a cost and station name the creature after `sacrifice =`, and it is not sacrificed.
 - A refusal can have another reason than the limit that it shall show: a target with protection from a color of the spell, with hexproof or with shroud. Then the verdict is `problem`.
 
@@ -243,3 +243,5 @@ output of the tool.
 - The name of a token ends in " Token" (111.4). A shuffle is seen in `X.library.identity_epoch`.
 - The engine reports some refusals by timing or use limit as `cannot pay`. The line in `proof.jsonl` says so: check that the cost could be paid, and
   judge the case by its rule.
+- **Discover** puts the rest on the bottom at random, like cascade: `identity_epoch` does not go up.
+- *Tomorrow, Azami's Familiar*: the first card named for the bottom ends up higher.

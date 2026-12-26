@@ -238,7 +238,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - Scry 1 and surveil 1: `choice 0 = $top;` moves the card, `= [];` keeps it. (The trigger of *Clockwork Droid* takes `= ordered [$top];`.)
   If `= [];` gives `illegal_object_decision` (*Umbral Collar Zealot*, an activated ability with a sacrifice as its cost), the number `= 2;` keeps the card and
   `= 1;` moves it. A surveil 2 of this kind (*Kishla Village*) takes one line per card: `= $second;` for the card that goes, `= 2;` for the card that stays.
-  A search for "up to X" cards takes the list; one card too many is a setup error, so this limit has no case (*Point the Way*).
+  A search for "up to X" cards takes the list; one card too many, a card of the wrong kind and two cards of one name are refused with `illegal;` (kit B30: *Three Dreams*, *Gifts Ungiven*), so **each of these limits needs its case**.
 - Scry and surveil: `= ordered [$x]` lists the cards that go to the bottom (or to the graveyard); `= []` keeps all on top. A scry of 3 refuses this
   form. Answer it card by card: one line for each card that goes to the bottom, then `= [];`, then one line for each kept card from the top down (the
   last kept card needs no line).
@@ -610,7 +610,7 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
   library loses at the next check, and the case ends early.
 - A land that asks "you may reveal" takes a mode: `choice 0 = 2;` reveals and `choice 0 = 1;` declines, not a payment line. Without such
   a card in the hand some lands ask (then `1` is the only answer) and some do not: look with `./scn trace`.
-- Two piles: after the opponent has separated the cards (`B choose for $card choice 0 = [$c1, $c2];`), the player who takes a pile answers `choice 0 = false;` for the listed
+- Two piles: after the opponent has separated the cards (`B choose for $card choice 0 = [$c1, $c2];`), the player who takes a pile answers `choice 0 = 1;` for the listed and `2` for the other pile (*Fortune's Favor*); if that is refused, `choice 0 = false;` for the listed
   pile ($c1 and $c2) or `true;` for the other one, and the pile that is not taken can need `choice 0 = ordered [$c3, $c4];`. Without the last line the ability stays on the stack and no error says so.
 - Costs: two cards that are discarded are `discard = $x; discard = $y;`. A card that is revealed is `sacrifice = $card;`. "Two mana of different
   colors" is `mode_group 1 = [mode N]`, one mode for each pair of colors. "N mana in any combination of colors" too: the combinations count in the order WWWW, WWWU, ... GGGG (four mana: WUBR is 21, GGGG is 70; two mana: WW is 1, WU is 2).
@@ -1215,3 +1215,111 @@ line, each parked case with one sentence, each skip, each changed fact, and what
   `priority { holder = A; started_with = A; passed = []; }`, then two pairs of passes (upkeep, draw step) and one more pair for the visit ability. Give A a library, because the draw step draws. A target of the visit ability is named with
   `A choose for $booth choice 0 = $x;` after the second pair. Two cases with different `seed` lines are needed: one roll that shows a lit number and one that shows an unlit number, where nothing happens (`./scn seeds` tries seeds).
   The control that takes text away says nothing for an Attraction, so check by hand that each word of its text has a fact.
+- `UNSUPPORTED: PlayerView autotap ... IncompleteKnowledge ... AutoPay` on the player view only: the automatic payment cannot plan this cost (*Nexus of Fate* discarded as a cost, *Chance for Glory* with lands). Pay by hand: `A activate $x ability printed 1 hold choosing { discard = $card; };`,
+  `A payment commit;`, then the passes; with lands `A payment activate $land;` for each land before the commit. Do not replace the case with a weaker one.
+- A choice of one land or permanent **of each type** (*Planar Overlay*, *Global Ruin*, *Cataclysm*) takes one `choose` line for each type in the printed order and for each player, also when only one object fits. The same dual land can be named twice. A partner case needs the lines of all players.
+- **You** separate the cards and an opponent takes a pile (*Riddles in the Dark*, *Intrude on the Mind*): first the listed pile, `A choose for $card choice 0 = [$c1, $c4];`, then the opponent, `A choose for $card choice 0 = B;`, then `B choose for $card choice 0 = 1;` for the listed pile or `2` for the other one. An empty pile is `[]`. (If the **opponent** separates them, see "Two piles" above.)
+- "An opponent chooses" after a search (*Realms Uncharted*, *Elemental Teachings*): first the list of found cards, then `A choose for $card choice 0 = B;`, then `B choose ...`. The line that names the opponent is also needed if nothing was found.
+- An "enters" trigger that returns "up to" cards from the graveyard (*Invasion of Shandalar*) needs `A choose for $x choice 0 = [];` also if the graveyard is empty.
+- **"Mana as though it were mana of any color"** (609.4b): colorless mana may pay for a colored symbol too, so a Wastes pays {R} (*Covetous Urge*, *Chromatic Orrery*). Only the other direction is refused: colored mana does not pay {C} (*Spatial Contortion*). "Mana of any type" allows both.
+- `not_in_hand` is the right reason for a refusal if a card in exile or in the graveyard may not be played (any more), as long as a legal partner plays the same card with the permission.
+- "Choose a nonland card from that player's hand or graveyard" (*Agonizing Remorse*): first `choice 0 = 1;` (hand) or `2;` (graveyard), then `choice 0 = $x;`. *Covetous Urge* takes the card at once.
+- A target and `hold` in an activation: `B activate $x ability printed 1 hold targeting A;`.
+- The state cannot hold a face-down card in exile. Foretell one with an action (*Doomskar*, `ability printed 2`).
+- "The opponent sacrifices a creature that attacked": if only one creature fits, nobody is asked, so a refusal needs two that fit (*Gideon's Triumph*).
+- **Discover X** (*Ashaya's Enduring Bond*): `A choose for $card choice 0 = $hit;` casts the card, `= [];` puts it into the hand. If it cannot be cast, nobody is asked. A spell that is cast this way needs its own pair of passes.
+- "Choose a permanent type" (*Creeping Renaissance*): a bare word, `choice 0 = Creature;`; `Instant` is refused with `illegal;`.
+- `./scn seeds` finds no seed also if an action of the script is refused. Run the case once before you look for a seed.
+- "Search graveyard, hand, and library for **all** cards with that name" (*Cranial Extraction*, *Quash*, *Counterbore*): the list holds only hand and library cards (`[]` leaves the hidden ones); the graveyard cards go by themselves, and naming one is refused. With "any number of" or "up to four" (*Test of Talents*) the list holds the cards of all three zones, also the countered spell.
+- A card name that does not fit ("nonland", "creature card name") is refused with `chosen value is not eligible`: a good `illegal;` case.
+- *Turnabout*: first the type as a bare word, then `choice 0 = 1;` to tap or `2;` to untap.
+- **Jump-start**: `A cast $card choosing { discard = $h; };`, no mode line. **Manifest dread**: `A choose for $card choice 0 = $x;` names the card that goes face down.
+- A die roll whose legal results also fit another row (*Myrkul's Edict*): give the row a refused case that only this row refuses, with its own seed.
+- "Unless its controller pays" with mana in the pool (*Mystical Dispute*): if the run stops at the question, write `B payment auto;` and the passes for the spell that goes on.
+- "Move any number of counters" (*Bioshift*): the answer is the place in a list that begins with zero, so `choice 0 = 3;` moves two counters.
+- Counters that a card spreads as it resolves (*Call of the Death-Dweller*): one line for each counter, `A choose for $card choice 0 = [$x];`, also if only one creature is there.
+- A Trap or another alternative cost whose condition is false: a script with any `mode_group` line is refused for that reason alone. Write the case about a wrong target as a plain cast.
+- *Dismantle*: `A choose for $card choice 0 = 1;` takes +1/+1 counters, `2` charge counters, and a second line names the artifact.
+- "Target creature of an opponent's choice" on a **spell** (*Evangelize*): `A begin_cast $card;`, `B choose for $card choice 0 = $x;`, `A payment auto;` and the passes. `begin_cast` takes no more words, so an optional cost such as buyback cannot be declared for such a spell: park that case with kind `harness`.
+- *Endless Detour* (a spell, a permanent or a card in a graveyard as the one target): a plain `targeting $x`, no `mode_group` line.
+- A cost that puts an opponent's card from exile into their graveyard (*Processor Assault*): `choosing { exile = $y; }` in the cast line; a wrong card is refused with `illegal;`.
+- "Put a counter on either of them" (*Wicked Slumber*): one `A choose for $card choice 0 = $creature;` line for each counter.
+- Discover and cascade put the rest on the bottom at random: that is no shuffle, so `identity_epoch` stays 0. Write no fact with `= absent` for it.
+- "That player may choose a creature they control … instead" (*Flaming Gambit*): `B choose for $card choice 0 = true;`, then `B choose for $card choice 0 = $x;`; to decline, only `choice 0 = false;`.
+- **Miracle** with {X} (*Bonfire of the Damned*): `choose [$card]` reveals it, both players pass, `choose = $card` casts it, then one line for X, one for the target, and two more passes. A copy that is not the first card drawn gets no offer.
+- **Kicker** on some cards (*Highly Illogical*, *Mirror Universe Intrusion*) is `mode_group 1 = [mode 1]` (not kicked) or `[mode 2]` (kicked), also if the card that `scn show` prints uses `choice 0`.
+- A **commander** that leaves the battlefield: answer `A choose for $cmd choice 0 = [];` (it stays where it is) first; the "leaves the battlefield" trigger is then still on the stack and needs its own passes. If it dies in combat, one more round of passes comes between the `block` line and that answer.
+- Attack two players and a planeswalker in one line: `A attack [$a, $b -> C, $c -> B, $d -> $jace] at C;`.
+- **The turns after the list `upcoming`:** the test state enters the list as extra turns. When the list is used up, the normal order goes on from the active player of the state: with A active and `[A, B]` the turns are A, A, B, **B**, A. Write a list that reaches to the last turn of the case, or state no fact after it.
+- An **untap limit** (*Static Orb*, *Winter Moon*) asks once for each permanent: `A choose for $card choice 0 = $x;`, one line each, no list. After the last allowed answer nothing is asked, so a third line proves nothing; show the third permanent as `tapped = true;`.
+- **"If you would draw a card, … instead"** with a spell that draws two (*Divination*): each draw is replaced by itself, the first one completely before the second (121.2). Always write that case. *Abundance* and *Pavel Chekov* ask yes or no for both draws first, and *Sages of the Anima* asks for the first order twice: known faults, park them (kind `harness` if the script is refused, with "engine fault" in the note). *Eruth* and *Tomorrow* do it right.
+- "You may instead choose land or nonland": `true` or `false`, then `1` for land or `2` for nonland, then the order of the rest: `ordered [$x]`, also for one single card.
+- *Tomorrow, Azami's Familiar* (look at three, one to the hand, as a replacement): card by card, but the first one named ends up **higher**, as in the general form.
+- *Lich's Mirror*: one line `ordered [...]` with all cards that go into the library, although it is shuffled then; the spell that caused the draw from the empty library is among them.
+- "That many" after "return up to three target cards": one case in which a target leaves the graveyard in response (`B cast` *Test of Courage* with `mode_group 1 = [mode 1]`), so that fewer come back than were chosen.
+- A limit or count of **permanents** needs a permanent that is no land among those that count.
+- **"Permanents enter untapped" or "enter tapped"** (*Archelos*): write the case with a land that enters tapped by its own text (*Rakdos Guildgate*). Its controller chooses which effect is applied first (616.1), the last one decides. The engine does not ask: a known fault, park it (kind `harness`, "engine fault" in the note). Read each ruling and write a case for each one that names a choice.
+- "Enters as a copy of a card in a graveyard" (*Voq*): `choice 0 = $x;` at once, no `true` line; to decline, `choice 0 = [];`.
+- One attacker, two blockers, damage for only one of them: name both, `[$b1: 1, $b2: 0]`.
+- A lord with **two** extra votes or an "additional vote" (*Ballot Broker*): the second vote is asked for directly, `choice 0 = false;` declines it.
+- "One into your hand and the rest into your **graveyard**" (*Underrealm Lich*): one line for the card that goes to the hand, nothing for the rest.
+- "During your first, second, or third turn" (*Serra Avenger*): the number of the turn in the state is no history. Let the script play the turns; a case that starts with `number = 7` still counts as an early turn.
+- "Remove a counter from a creature you control" as a cost (*Sage of Fables*): the cast or activation needs `choosing { sacrifice = $creature; }`, also if only one creature fits; without it the answer is `cannot_pay`.
+- "Has no trample" as a refused case needs **two** blockers; with one blocker an `assign combat_damage` line is a setup error. `hold` on a mana ability is a setup error too.
+- **"If this card is in your opening hand, you may begin the game with it on the battlefield"** (Leylines): state `turn { number = 1; active = A; phase = beginning; step = untap; upcoming = [B, A]; }`, `priority { available = false; }`, no mana; actions `A keep opening_hand; B keep opening_hand;`, then `A choose for $card choice 0 = ordered [1];` (in play) or `= [];` (stays in the hand). Model: `./scn like Leyline of Sanctity`.
+- **Legend rule** with an old permanent in the state and a new one from the script: `choose for $new choice 0 = $new;` (the new one is the source).
+- **Devour**: `A choose for $card choice 0 = [$a, $b];`, or `[]`. "An opponent gains control" needs `choice 0 = B;` also with one opponent.
+- "**May** exile a card from a graveyard" while a trigger resolves (*Web of Inertia*, *God-Pharaoh's Gift*): `choice 0 = true;`, then `choice 0 = $x;` (no list); to decline, `choice 0 = false;`.
+- A cast without `hold` while a trigger waits below it on the stack also resolves that trigger. Use `hold` and passes if the case is about the moment between them.
+- To make a player discard or sacrifice in a script, use a **spell** (*Raven's Crime*, *Structural Collapse*), not a cost (*Tireless Tribe*, *Ashnod's Altar*): with such a cost the player view stops at `PlayerView autotap`, and `scn check` then calls the payment line removable.
+- An ability that a kicked creature gets from its kicker (*Anavolver*, *Degavolver*): `ability printed 1`. A regenerated creature leaves combat (701.19a): the blocker lives if the damage comes after that.
+- A **state trigger** ("When a player has no cards in hand, …", *Veiled Crocodile*): without its effect it repeats without end, and `scn check` reports "stack settlement exceeded". Add a case that casts with `hold`, passes exactly twice after the trigger went on the stack and states `stack.objects = [];`. "Becomes a 3/2 X creature" on an enchantment makes it **only** a creature (205.1a): state `card_types = ["Creature"];`.
+- "Was blocked this turn" means an attacker that became blocked; "blocked this turn" is the blocker. Write one case for each.
+- "Look at the top three cards, then put them back in any order" (*Pondering Mage*): one line, `choice 0 = ordered [$top, $second, $third];`, the first card named ends on top.
+- "That player reveals X cards from their hand. You choose one of them" (*Taster of Wares*): `B choose for $card choice 0 = [$a, $b];`, then `A choose for $card choice 0 = $a;`. *Thassa's Oracle*: `choice 0 = $card` or `[]`; no line for the order at the bottom.
+- "Your opponents can't …", "spells your opponents control": add the same action done by **you**, legal, and put something into that case that fails without the text of the card.
+- "That creature's controller may have it deal damage … to any target of their choice" (*Pandemonium*, *Death Match*): that player answers both lines, even if the other player controls the enchantment: first `choice 0 = <target>;`, after the passes `choice 0 = true;`.
+- "Exile target card …, exile the cards with the same name …, you may play one of the exiled cards" (*Kotose*): the targeted card is one of them too. Cast it in one case.
+- "You may have it get +4/+0. If you do, …" (*Attack-in-the-Box*): `choice 0 = true;` or `false;`, not `cancel decision`.
+- "You may sacrifice a Food **or** pay {2}{W}. When you do, …" (*Nimble Hobbit*): the first answer is a number: `choice 0 = 1;` the first way (with two Foods, then `choice 0 = $food;`), `choice 0 = 2;` the payment (then the `payment` lines), `choice 0 = 3;` neither; after that the target.
+- The legal partner of a refused payment ("costs {1} less") must itself need the card: let the player use the reduction first, then cast the spell that must cost its full price.
+- The player whose turn it is passes first in **every** step, also in the end step.
+- "Any player may exile N cards from their graveyard. If a player does, …" (*Carrion Wurm*, *Carrion Rats*): `B choose for $card choice 0 = true;`, then `B choose for $card choice 0 = [$b1, $b2, $b3];`; to decline `false`. The active player is asked first; a player with too few cards is not asked.
+- Look for an unknown answer form with a **probe card or a probe case name** of its own, not with the draft of the real case: `scn trace` and `scn run` freeze the facts of the case.
+- "Reveal the top card. You may cast it … if its mana value is less" (*Rashmi, Eternities Crafter*): name the card, `choice 0 = $top;`, not `true`; `[]` declines, and the engine asks (answer `[]`) even if the card cannot be cast.
+- "You may exile that card from your graveyard. If you do, you may play it" (*Containment Construct*): `choice 0 = true;` or `false;`. A second discover of the same trigger needs two passes before its `choose` line (*Curator of Sun's Creation*).
+- "Create a token that's tapped and attacking" with **three** players (*Rite of Ascension*): one line for each token says whom it attacks, `A choose for $card choice 0 = B;`. With two players nothing is asked.
+- With three players an empty `C block [];` of a player who is attacked alone stops in the player view. Let the attack go to B, or let C block with something.
+- *Twiddle*: `choice 0 = tap;` or `untap;`. It is the simplest spell that targets a noncreature permanent and leaves it on the battlefield.
+- **Trap:** "Mill four cards. You **may** put a land card from among them into your hand" (*Town Greeter*): `choice 0 = true;`, then `choice 0 = $land;`. If the `true` is missing, a case with a wrong card is refused only because the engine waits for yes or no, and it proves nothing. The refused case must have every line of its legal partner except the last.
+- "Each player may scry 1" (*Eager Construct*): first all players answer `true` or `false` in turn order, then each one scries (`ordered [$x]`).
+- "Each player may put counters on a creature they control" (*Agitator Ant*): for each player `true`, then `= $creature`, or `false`. "Goad up to one target creature": `[$x]` or `[]`.
+- "You may cast a permanent spell from your hand", "from your hand or graveyard" (*In Search of Greatness*, *Anrakyr*): name the card, no `true`; `[]` declines. "You may tap two untapped creatures. If you do, discover" (*Caparocti*): `true`, then `[$x, $y]`.
+- Attractions: a card still in the deck is in `A.attraction_deck`. Declining a myriad token: `[]`, not `false`; the exile at the end of combat needs its own passes.
+- A probe case must begin with the name of the card (`town-greeter-probe`), or `scn run` does not find it.
+- "Target player reveals N cards from their hand. You choose one of them" (*Klaw, Sonic Subjugator*): `B choose for $card choice 0 = [$h1, $h2, $h3];`, then `A choose for $card choice 0 = $h3;`. A script can't stop between the two.
+- "Each opponent may scry 1" with several opponents: first all answer `true` or `false` in turn order, then each one who said yes scries.
+- Enlist together with "whenever this creature enlists" (*Guardian of New Benalia*): `choice 0 = [$helper];`, then `choice 0 = ordered [1, 2];` for the two triggers. The scry answer comes after the first pair of passes.
+- "You may discard a card. Then …" (*Azula, Ruthless Firebender*): `true` and then the card, or `false`. The card alone or `[]` is refused with "chosen value is not eligible".
+- After a last `B block [];` the script is still in combat, also if `scn trace` shows `postcombat_main`. It takes 3 pairs of passes to the main phase, or 4 with a trigger on combat damage. A sorcery before that is refused with `sorcery_timing`.
+- Ninjutsu on a **blocked** attacker is refused with `cannot_pay` (the return is a part of the cost): the proof line needs the words "cannot pay".
+- A mana rock that you test must start tapped, or it pays for the spell of the case by itself (*Gatewatch Beacon*, *Ebony Fly*).
+- **`scn helper` cuts the text of a helper card after 160 characters without a mark.** If the line ends in the middle of a sentence, the card can do more than you see (*Moonstone Eulogist*: it also triggers for each artifact that you sacrifice; *Charitable Levy*: noncreature spells cost {1} more). Take a card with a short text, best a creature without text or a basic land.
+- Tokens as a cost ("sacrifice thirteen Blood tokens", "tap seven untapped Merfolk"): name each one in the order of the cost, `choosing { sacrifice = $created_token_1; sacrifice = $created_token_2; … }`. The names can have gaps in the order of creation; ask for the subtype of each name in a probe case. In the refused case name an object that exists and does not count (a Soldier token), never a name that does not exist.
+- "Choose a color" when a permanent enters: the number (`choice 0 = 5;` is green). "Your choice of trample, hexproof, or haste": the number in printed order. "Four mana in any combination of colors": one `choose` line with the number of the color for each mana.
+- "Any player may discard three cards" when you cast it (*Phantasmagorian*): the line names `$created_ability_1`, not `$card`: `true`, then `[$b1, $b2, $b3]`. "You may sacrifice a land. If you do" (*Tenured Tethermage*): `[$f1]` at once without `true`; `A cancel decision;` declines.
+- A player without energy: `A.counter["energy"] = absent;`, not 0.
+- "Add **X** mana in any combination of {U} and/or {R}" (*Vivi Ornitier*, *Selvala, Heart of the Wilds*): the line `activate … producing red;` makes all of it in one color, and `mode N` is refused with `mana_source_unavailable`. Show the mix by the automatic payment: cast a spell that needs both colors, and let the source be the only one that can pay.
+- "Search your graveyard, hand, and/or library for a card named X" (*Gate to the Afterlife*): `true` (search the library, then it is shuffled) or `false`, then `= $card`. If no card fits, only the first line.
+- "Sacrifices a creature of their choice" with only one creature that fits: nothing is asked, and a `choose` line is an error.
+- "Reveal cards until you reveal a Shrine card. You may put that card onto the battlefield" (*Hei Bai*): `= $shrine` or `[]`. "Discard any number of land cards. When you do" (*Borborygmos and Fblthp*): `true`, then the list, then at once the target of the second ability.
+- "Put a +1/+1 counter on a Snail you control" (*Wick*) asks even when there is only one: `= $snail`. Annihilator that a card gives: `B choose for $attacker choice 0 = [$permanent];`.
+- "You may exile three cards from your graveyard. If you do, repeat this process" (*Insatiable Frugivore*): `true`, then `[$a, $b, $c]`, and the same again; `false` declines.
+- Two abilities of different permanents that trigger together: `A choose for $card choice 0 = ordered [1, 2];`, then one pair of passes for each ability.
+- "You may exile an instant or sorcery card with mana value X from your hand" (*Panoptic Mirror*): `true`, then `= $card`. "You may copy a card exiled with this. If you do, you may cast the copy": `choice 0 = 1` names the copy (the card itself is refused), its target is asked by `$created_copy_1`, and `A cancel decision;` declines.
+- "Create a token that's a copy of a card exiled with this artifact" (*Mimic Vat*) asks for the card even when there is only one: `= $card`.
+- "Add {R} or {G}" of a **triggered** ability (*Dal R'El*) asks for the number of the color: `4` red, `5` green.
+- "Reveal the top X cards. You may put a card with … from among them" (*Lonis*): if no revealed card fits, nothing is asked, and `[]` is an error. A refused choice needs one card that fits among the revealed cards.
+- A copy of a spell with choices (*Mentor's Guidance*): the choices of the copy are asked by `$created_copy_1`, those of the spell by the card.
+- `C6-spare` with a land, a Sol Ring or a mana creature on the battlefield: the automatic payment uses it. Put it in tapped, or count it in the payment.
+- `C3-action` in a case "the effect has ended": end in the turn of the opponent, where the tapped lands or the tapped card still show that the ability was used.
