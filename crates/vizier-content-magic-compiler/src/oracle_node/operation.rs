@@ -2736,7 +2736,6 @@ mod attached_sacrifice_and_life_tests;
 #[path = "random_combat_tests.rs"]
 mod random_combat_tests;
 
-/// The cards that an earlier instruction of this resolution chose.
 /// The players whose hand a printed set names.
 fn hand_players(objects: &ir::ObjectSet) -> Option<&ir::PlayerSet> {
     if let ir::ObjectSet::Zone {
@@ -2754,6 +2753,17 @@ fn hand_players(objects: &ir::ObjectSet) -> Option<&ir::PlayerSet> {
     }
 }
 
+/// The cards that the players of a loop chose from their own hands.
+fn own_cards_of_each(scope: &Scope, objects: &ir::ObjectSet) -> Option<vizier_rules::Register> {
+    let result = super::objects::chosen_result(objects)?;
+    scope
+        .joint_choices
+        .get(&result)
+        .filter(|joint| joint.hands)?;
+    scope.selections.get(&result).map(|&(cards, _)| cards)
+}
+
+/// The cards that an earlier instruction of this resolution chose.
 fn chosen_cards(scope: &Scope, objects: &ir::ObjectSet) -> Option<vizier_rules::Register> {
     let result = super::objects::chosen_result(objects)?;
     scope.offered.get(&result)?;
@@ -2829,6 +2839,10 @@ fn reveal(
         super::card_sets::reveal_hand_part(lowering, scope, players, filter, None, false)
     } else if scope.paying_cost {
         top_card::reveal(lowering, scope, operation, objects)
+    } else if let Some(cards) = own_cards_of_each(scope, objects) {
+        super::card_sets::show(scope, cards);
+        scope.revealed_by_each = Some(cards);
+        Ok(())
     } else if let Some(cards) =
         chosen_cards(scope, objects).or_else(|| super::card_sets::chosen_union(scope, objects))
     {

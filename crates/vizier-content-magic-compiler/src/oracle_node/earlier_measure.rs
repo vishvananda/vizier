@@ -4,15 +4,41 @@
 
 use oracle_ir_grammar::model::ir;
 
-use vizier_rules::{ActionKind, Operation, ProposalKind};
+use vizier_rules::{
+    ActionKind, Capability, MAXIMUM_BOUNDED_ITEMS, ObjectPredicate, Operation, ProposalKind,
+    QueryKind, Register, ValueType,
+};
 
 use super::bindings::Scope;
+use super::context::{Lowered, Lowering, NodeCapability};
 use super::event_members::Crossing;
+use super::values::query_int;
+
+/// A measure that the event of the trigger or a reveal of each player
+/// answers. `None` is another measure.
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+) -> Option<Lowered<Register>> {
+    if let ir::Expr::Earlier {
+        what: ir::EarlierObjects::Revealed,
+        measure: ir::ObjectMeasure::Count,
+        result: None,
+        filter: None,
+        by: Some(by),
+    } = expr
+    {
+        return Some(revealed_by(lowering, scope, expr, by));
+    }
+    let read = of_event(scope, expr)?;
+    Some(super::values::lower_int(lowering, scope, &read))
+}
 
 /// The expression that reads the same objects, when an event of this trigger
 /// made the move that `expr` names. An earlier move of this program would be
 /// the nearer referent, so there must be none.
-pub(super) fn of_event(scope: &Scope, expr: &ir::Expr) -> Option<ir::Expr> {
+fn of_event(scope: &Scope, expr: &ir::Expr) -> Option<ir::Expr> {
     let ir::Expr::Earlier {
         what,
         measure,
@@ -41,6 +67,49 @@ pub(super) fn of_event(scope: &Scope, expr: &ir::Expr) -> Option<ir::Expr> {
         property: property.clone(),
         aggregation,
     })
+}
+
+/// "For each card they revealed this way": the cards of the player of this
+/// visit among those that the players of an earlier loop revealed. A second
+/// reveal of the program would be the nearer referent. Work: one pass over
+/// the revealed cards for each player.
+fn revealed_by(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+    by: &ir::PlayerRef,
+) -> Lowered<Register> {
+    let reveals = scope.emitter.effects().filter(|operation| {
+        matches!(
+            operation,
+            Operation::ProposeEvent {
+                kind: ProposalKind::Reveal,
+                ..
+            }
+        )
+    });
+    let one = reveals.count() == 1;
+    let visited = scope
+        .loop_player
+        .filter(|(binding, _)| matches!(by, ir::PlayerRef::Bound(id) if id.0 == *binding));
+    let (Some(revealed), Some((_, player)), true) = (scope.revealed_by_each, visited, one) else {
+        return Err(lowering.refuse(
+            "Expr",
+            expr,
+            NodeCapability::Engine("measure of cards that an earlier instruction or cost revealed"),
+        ));
+    };
+    let theirs = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::SelectMatching {
+        out: theirs,
+        objects: revealed,
+        predicate: ObjectPredicate::OwnedBy(0),
+        inputs: vec![player],
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    Ok(query_int(scope, QueryKind::ObjectSetSize, theirs))
 }
 
 /// Whether this program already moved something: a record of a move, or an

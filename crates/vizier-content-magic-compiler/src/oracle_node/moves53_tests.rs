@@ -298,3 +298,13 @@ fn a_gain_of_life_stops_the_read_of_the_top_cards() {
                   life equal to that card's mana value, then puts it into their hand.";
     assert!(compile(gained).is_none());
 }
+
+/// Each player's count is of the cards that this player revealed from their
+/// hand (rules 101.4 and 701.20a).
+#[test]
+fn each_player_counts_the_cards_that_they_revealed() {
+    let each = "Each player may reveal any number of creature cards from their hand. Then \
+                each player creates a 2/2 green Bear creature token for each card they \
+                revealed this way.";
+    assert!(compile(each).is_some());
+}

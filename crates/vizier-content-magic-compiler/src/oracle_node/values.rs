@@ -759,9 +759,9 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
             by: None,
         } => devoured(lowering, scope, expr, filter.as_deref()),
         ir::Expr::Earlier { .. }
-            if let Some(read) = super::earlier_measure::of_event(scope, expr) =>
+            if let Some(read) = super::earlier_measure::lower(lowering, scope, expr) =>
         {
-            lower_int(lowering, scope, &read)
+            read
         }
         ir::Expr::CountCounters {
             recipients,

@@ -674,6 +674,9 @@ pub struct Scope {
     pub(super) moved_objects: BTreeMap<u32, (Register, vizier_rules::RegionKind)>,
     /// The choices that each player of a loop made, by result number.
     pub(super) joint_choices: BTreeMap<u32, JointChoice>,
+    /// The cards that the players of a loop revealed from their own hands.
+    /// The owner of each card is the player who revealed it.
+    pub(super) revealed_by_each: Option<Register>,
     /// Last-known members of a committed destruction, available to counts.
     pub(super) destroyed: Option<DestroyedSet>,
     /// A battlefield exile awaiting its previous-controller draw consumer.
