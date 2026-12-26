@@ -111,11 +111,26 @@ pub(super) fn sequence(mut effects: Vec<ProgramEffect>) -> Option<Sequence> {
     let retarget = effects.remove(0);
     effects
         .iter()
-        .all(super::copy_spell::allowed_after_copy)
+        .all(allowed_after_change)
         .then_some(Sequence {
             retarget,
             beside: effects,
         })
+}
+
+/// The effects that commit with a change of targets (rule 608.2c).
+fn allowed_after_change(effect: &ProgramEffect) -> bool {
+    matches!(
+        effect,
+        ProgramEffect::CounterChange { .. }
+            | ProgramEffect::LifeChange { .. }
+            | ProgramEffect::Proposal(
+                crate::state::EvaluatedProposal::CounterChange { .. }
+                    | crate::state::EvaluatedProposal::CounterChangeBatch { .. }
+                    | crate::state::EvaluatedProposal::LifeChange { .. }
+                    | crate::state::EvaluatedProposal::Draw { .. }
+            )
+    )
 }
 
 pub(super) fn resolve_spell(

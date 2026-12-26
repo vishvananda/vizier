@@ -1072,6 +1072,7 @@ message EvaluationRequest {
     EvaluationOutsideCard outside_card = 42;
     EvaluationEntryDevour entry_devour = 27;
     EvaluationMiracleReveal miracle_reveal = 26;
+    EvaluationStackCopy stack_copy = 125;
   }
 }
 
@@ -1223,6 +1224,16 @@ message EvaluationAttackingCopies {
   uint32 ability = 3;
   vizier.core.v1.PlayerId controller = 4;
   vizier.core.v1.PlayerId defending_player = 5;
+}
+
+message EvaluationStackCopy {
+  vizier.mtg.v2.ObjectReference source = 1;
+  vizier.core.v1.PlayerId controller = 2;
+  uint32 count = 3;
+  bool loyalty_x = 4;
+  bool may_choose_new_targets = 5;
+  optional uint32 exceptions = 6;
+  bool permanent_exceptions = 7;
 }
 
 message EvaluationClashCard {

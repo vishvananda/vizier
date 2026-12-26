@@ -383,6 +383,7 @@ pub enum EvaluationRequest {
     ObjectSelection(ObjectSelectionInstruction),
     PublicLibraryPiles(super::PublicLibraryPileRequest),
     CounterDistribution(CounterDistributionInstruction),
+    StackCopy(StackCopyInstruction),
     BoundedPlayerDraws(BoundedDrawBatch),
     SimultaneousSacrifice(super::SimultaneousSacrificeInstruction),
     PlayersObjectSelection(super::PlayersObjectSelectionInstruction),
@@ -571,6 +572,21 @@ pub struct CounterAdjustmentInstruction {
     /// until every answer has been supplied.
     pub current_kind: Option<super::CounterKindId>,
     pub add: Vec<bool>,
+}
+
+/// The copies that one instruction makes of an object on the stack, while
+/// their controller chooses new targets (rules 707.10 and 707.10c).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StackCopyInstruction {
+    pub source: ObjectReference,
+    pub controller: PlayerId,
+    pub count: u16,
+    pub loyalty_x: bool,
+    pub may_choose_new_targets: bool,
+    /// The definition that lists the exceptions of each copy (rule 707.9).
+    pub exceptions: Option<TokenDefId>,
+    /// The exceptions apply only to a copy of a permanent spell.
+    pub permanent_exceptions: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

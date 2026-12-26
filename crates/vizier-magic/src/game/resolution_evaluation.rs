@@ -70,6 +70,8 @@ mod selected_exile;
 pub(in crate::game) mod selection_prefix;
 #[path = "resolution_evaluation_simultaneous_sacrifice.rs"]
 pub(in crate::game) mod simultaneous_sacrifice;
+#[path = "resolution_evaluation_stack_copy.rs"]
+pub(in crate::game) mod stack_copy;
 #[path = "resolution_evaluation_voting.rs"]
 pub(in crate::game) mod voting;
 #[path = "resolution_evaluation_voting_payoff.rs"]
@@ -481,8 +483,12 @@ fn reads_counters_after_destruction(program: &vizier_rules::Program) -> bool {
 
 pub(super) fn handles(program: &vizier_rules::Program) -> bool {
     use vizier_rules::{ActionKind, Capability};
+    // A copy beside other effects is one instruction of the sequence.
+    if stack_copy::sequenced(program) {
+        return true;
+    }
     // Only the effect path asks for the new targets of a copy of another
-    // object, so the instruction cursor never takes one.
+    // object that is the one effect of its program.
     if [
         ActionKind::CopyStackObject,
         ActionKind::CopyStackObjectForEach,
@@ -1183,6 +1189,9 @@ pub(super) fn validate(engine: &MagicEngine, cursor: &InFlightAction) -> Result<
         }
         Some(crate::state::EvaluationRequest::CounterDistribution(request)) => {
             counter_distribution::validate(engine, cursor, request)?;
+        }
+        Some(crate::state::EvaluationRequest::StackCopy(request)) => {
+            stack_copy::validate(engine, cursor, request)?;
         }
         Some(crate::state::EvaluationRequest::AttackingCopies(request)) => {
             attacking_copy::validate(engine, cursor, request)?;

@@ -95,6 +95,7 @@ variant_names!(request_name, REQUESTS, EvaluationRequest, {
     EvaluationRequest::Clash(_) => clash,
     EvaluationRequest::PublicLibraryPiles(_) => public_library_piles,
     EvaluationRequest::CounterDistribution(_) => counter_distribution,
+    EvaluationRequest::StackCopy(_) => stack_copy,
     EvaluationRequest::BoundedPlayerDraws(_) => bounded_player_draws,
     EvaluationRequest::SimultaneousSacrifice(_) => simultaneous_sacrifice,
     EvaluationRequest::PlayersObjectSelection(_) => players_object_selection,
@@ -456,6 +457,18 @@ fn bounded_draw_request() -> EvaluationRequest {
             next_draw: 1,
             payoff_index: Some(0),
         },
+    })
+}
+
+fn stack_copy_request() -> EvaluationRequest {
+    EvaluationRequest::StackCopy(crate::state::StackCopyInstruction {
+        source: crate::state::ObjectReference::Live(id(31)),
+        controller: PlayerId(2),
+        count: 2,
+        loyalty_x: true,
+        may_choose_new_targets: true,
+        exceptions: Some(vizier_content_magic::TokenDefId::from_index(4)),
+        permanent_exceptions: true,
     })
 }
 
@@ -837,6 +850,7 @@ fn requests() -> VecDeque<EvaluationRequest> {
 
 fn program_evaluation() -> ProgramEvaluation {
     let mut requests = requests();
+    requests.push_back(stack_copy_request());
     requests.push_back(EvaluationRequest::CalledCoinSeries(
         crate::state::CalledCoinSeriesInstruction {
             player: PlayerId(1),
@@ -979,6 +993,7 @@ fn every_bound_evaluation_variant_round_trips() {
             | EvaluationRequest::Clash(_)
             | EvaluationRequest::PublicLibraryPiles(_)
             | EvaluationRequest::CounterDistribution(_)
+            | EvaluationRequest::StackCopy(_)
             | EvaluationRequest::BoundedPlayerDraws(_)
             | EvaluationRequest::SimultaneousSacrifice(_)
             | EvaluationRequest::PlayersObjectSelection(_)

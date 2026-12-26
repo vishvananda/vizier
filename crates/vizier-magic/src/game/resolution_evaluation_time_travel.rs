@@ -41,6 +41,7 @@ fn request(
             | EvaluationRequest::BoundedPlayerDraws(_)
             | EvaluationRequest::PublicLibraryPiles(_)
             | EvaluationRequest::CounterDistribution(_)
+            | EvaluationRequest::StackCopy(_)
             | EvaluationRequest::SimultaneousSacrifice(_)
             | EvaluationRequest::PlayersObjectSelection(_)
             | EvaluationRequest::Draw(..)

@@ -144,6 +144,7 @@ fn selection_region(
             | crate::state::EvaluationRequest::BoundedPlayerDraws(_)
             | crate::state::EvaluationRequest::PublicLibraryPiles(_)
             | crate::state::EvaluationRequest::CounterDistribution(_)
+            | crate::state::EvaluationRequest::StackCopy(_)
             | crate::state::EvaluationRequest::SimultaneousSacrifice(_)
             | crate::state::EvaluationRequest::PlayersObjectSelection(_)
             | crate::state::EvaluationRequest::PhaseOutSubset(_)

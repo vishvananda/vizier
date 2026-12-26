@@ -157,6 +157,19 @@ impl CanonicalEncode for super::EvaluationRequest {
                     hash.value(object);
                 }
             }
+            Self::StackCopy(request) => {
+                hash.bytes(b"resolution-stack-copy-v1");
+                hash.value(&request.source);
+                hash.value(&request.controller);
+                hash.u32(u32::from(request.count));
+                hash.bool(request.loyalty_x);
+                hash.bool(request.may_choose_new_targets);
+                hash.bool(request.exceptions.is_some());
+                if let Some(definition) = request.exceptions {
+                    hash.u32(definition.index());
+                }
+                hash.bool(request.permanent_exceptions);
+            }
             Self::SimultaneousSacrifice(request) => {
                 hash.bytes(b"resolution-simultaneous-sacrifice-v1");
                 hash.value(request);

@@ -46,6 +46,15 @@ pub(in crate::game) fn rebuild_populate(
     rebuild_repetition(engine, object, chooser, remaining, ActionKind::Populate)
 }
 
+/// The wait of a copy instruction for its new targets.
+pub(super) fn rebuild_stack_copy(
+    engine: &MagicEngine,
+    object: ObjectId,
+    chooser: PlayerId,
+) -> Result<ProgramEvaluation, EngineFault> {
+    rebuild_repetition(engine, object, chooser, 1, ActionKind::CopyStackObject)
+}
+
 pub(in crate::game) fn rebuild_venture(
     engine: &MagicEngine,
     object: ObjectId,
@@ -208,6 +217,8 @@ fn rebuild_repetition_at_mode(
                 {
                     request.remaining = remaining;
                 }
+                EvaluationRequest::StackCopy(request)
+                    if kind == ActionKind::CopyStackObject && request.controller == chooser => {}
                 EvaluationRequest::Venture(request)
                     if matches!(
                         kind,
@@ -241,6 +252,7 @@ fn rebuild_repetition_at_mode(
                 | EvaluationRequest::BoundedPlayerDraws(_)
                 | EvaluationRequest::PublicLibraryPiles(_)
                 | EvaluationRequest::CounterDistribution(_)
+                | EvaluationRequest::StackCopy(_)
                 | EvaluationRequest::SimultaneousSacrifice(_)
                 | EvaluationRequest::PlayersObjectSelection(_)
                 | EvaluationRequest::PhaseOutSubset(_)

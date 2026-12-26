@@ -385,6 +385,9 @@ impl MagicEngine {
         }
         super::resolution_evaluation::counter_distribution::resume_pending(self, meta, selections)
             .or_else(|| {
+                super::resolution_evaluation::stack_copy::resume_pending(self, meta, selections)
+            })
+            .or_else(|| {
                 super::resolution_evaluation::attacking_copy::resume_pending(self, meta, selections)
             })
     }

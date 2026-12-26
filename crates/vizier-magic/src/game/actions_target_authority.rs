@@ -141,7 +141,9 @@ impl MagicEngine {
                     }
                     return Ok(true);
                 }
-                if crate::game::resolution_evaluation::counter_distribution::pending(in_flight) {
+                if crate::game::resolution_evaluation::counter_distribution::pending(in_flight)
+                    || crate::game::resolution_evaluation::stack_copy::pending(in_flight)
+                {
                     crate::game::resolution_evaluation::validate(self, in_flight)?;
                     return Ok(true);
                 }

@@ -146,6 +146,17 @@ pub(super) fn restore(
         cursor.evaluation = Some(evaluation);
         cursor.refresh_hash();
     }
+    if targets.purpose == Purpose::Targets
+        && let Some(object) = subject.object_opt()
+        && let Ok(evaluation) = crate::game::resolution_evaluation::stack_copy::rebuild(
+            engine,
+            object,
+            targets.decision_player,
+        )
+    {
+        cursor.evaluation = Some(evaluation);
+        cursor.refresh_hash();
+    }
     engine.in_flight = Some(cursor);
     engine
         .validate_in_flight()

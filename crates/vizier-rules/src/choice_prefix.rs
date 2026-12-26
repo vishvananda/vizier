@@ -1164,7 +1164,9 @@ fn removes_read_target(read: &Operation, later: &Operation) -> bool {
 }
 
 /// The actions that a rebuild can pause at after other effects.
-const STAGED_ACTIONS: [ActionKind; 23] = [
+const STAGED_ACTIONS: [ActionKind; 24] = [
+    // The controller of the copies chooses their new targets (707.10c).
+    ActionKind::CopyStackObject,
     // The voters answer inside it (rule 701.38).
     ActionKind::ConductVote,
     // Draw, discard and counter are one owned request sequence (701.50a).

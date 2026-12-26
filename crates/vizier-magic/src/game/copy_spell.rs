@@ -31,10 +31,6 @@ pub(super) struct CopyContext {
     exceptions: Option<vizier_content_magic::TokenDefId>,
     /// The uses of a limit that the resolution records with its copies.
     marks: Vec<MagicEventKind>,
-    /// Non-waiting effects that commit immediately before or after the copies
-    /// (rule 608.2c).
-    before_effects: Vec<ProgramEffect>,
-    after_effects: Vec<ProgramEffect>,
 }
 
 #[derive(Clone)]
@@ -83,23 +79,20 @@ pub(super) fn resolve_ability(
             source,
         ));
     }
-    let beside = split_ability_effects(effects)?;
+    let (copy, taken) = split_ability_effects(effects)?;
     if !matches!(
-        beside.copy,
+        copy,
         ProgramEffect::CopyStackObject { .. } | ProgramEffect::CopyTargetSpell { .. }
     ) {
         return None;
     }
-    let Some(mut context) = context_for_effect(engine, ability.controller, beside.copy, true)
-    else {
+    let Some(mut context) = context_for_effect(engine, ability.controller, copy, true) else {
         return Some(faulted(EngineFault::ProgramEvaluation));
     };
-    context.marks = match marks(engine, &ability.source, &beside.taken) {
+    context.marks = match marks(engine, &ability.source, &taken) {
         Ok(marks) => marks,
         Err(error) => return Some(faulted(error)),
     };
-    context.before_effects = beside.before;
-    context.after_effects = beside.after;
     context.epic = is_epic(engine, ability.definition);
     Some(if context.groups.is_empty() {
         finish(engine, meta, object, &context, None)
@@ -135,9 +128,6 @@ pub(super) fn resolve_paid_ability(
         )
         .then(|| {
             let context = resolving_context(view, object, controller, &effect, is_ability)?;
-            if !context.before_effects.is_empty() || !context.after_effects.is_empty() {
-                return Err(EngineFault::ProgramEvaluation);
-            }
             let created = context
                 .groups
                 .is_empty()
@@ -152,14 +142,7 @@ pub(super) fn resolve_paid_ability(
     };
     engine.in_flight = None;
     if let Some(created) = created {
-        return Some(commit_after(
-            engine,
-            meta,
-            object,
-            true,
-            prefix,
-            BesidePlans::only(created),
-        ));
+        return Some(commit_after(engine, meta, object, true, prefix, created));
     }
     let Some(reference) = engine.rules_query().resolution_reference(object) else {
         return Some(faulted(EngineFault::StackObject));
@@ -336,7 +319,7 @@ fn resolving_effect(
             &ability.choices,
         )
         .ok()?;
-        let effect = split_ability_effects(&effects)?.copy.clone();
+        let effect = split_ability_effects(&effects)?.0.clone();
         effects.clear();
         return Some((ability.controller, effect, true));
     }
@@ -347,21 +330,12 @@ fn resolving_effect(
     Some((copy_effect.controller, effect, false))
 }
 
-/// Effects beside a copy of an observed stack object (rules 603.2h and 608.2c).
-struct BesideCopy<'a> {
-    copy: &'a ProgramEffect,
-    taken: Vec<AbilityDefId>,
-    before: Vec<ProgramEffect>,
-    after: Vec<ProgramEffect>,
-}
-
-/// Separate the single copy effect from use marks and non-waiting proposals
-/// that may commit beside it.
-fn split_ability_effects(effects: &[ProgramEffect]) -> Option<BesideCopy<'_>> {
+/// Separate the single copy effect from the use marks that commit with it
+/// (rule 603.2h). A program with another effect resolves instruction by
+/// instruction (`resolution_evaluation::stack_copy`).
+fn split_ability_effects(effects: &[ProgramEffect]) -> Option<(&ProgramEffect, Vec<AbilityDefId>)> {
     let mut taken = Vec::new();
     let mut copy = None;
-    let mut before = Vec::new();
-    let mut after = Vec::new();
     for effect in effects {
         if let ProgramEffect::CoreAction(CoreActionEffect::TakeAbilityAction { ability }) = effect {
             taken.push(*ability);
@@ -375,45 +349,11 @@ fn split_ability_effects(effects: &[ProgramEffect]) -> Option<BesideCopy<'_>> {
             if copy.replace(effect).is_some() {
                 return None;
             }
-        } else if copy.is_none() {
-            if allowed_before_copy(effect) {
-                before.push(effect.clone());
-            } else {
-                return None;
-            }
-        } else if allowed_after_copy(effect) {
-            after.push(effect.clone());
         } else {
             return None;
         }
     }
-    copy.map(|copy| BesideCopy {
-        copy,
-        taken,
-        before,
-        after,
-    })
-}
-
-fn allowed_before_copy(effect: &ProgramEffect) -> bool {
-    matches!(
-        effect,
-        ProgramEffect::CounterChange { .. }
-            | ProgramEffect::LifeChange { .. }
-            | ProgramEffect::Proposal(
-                crate::state::EvaluatedProposal::CounterChange { .. }
-                    | crate::state::EvaluatedProposal::CounterChangeBatch { .. }
-                    | crate::state::EvaluatedProposal::LifeChange { .. }
-            )
-    )
-}
-
-pub(super) fn allowed_after_copy(effect: &ProgramEffect) -> bool {
-    allowed_before_copy(effect)
-        || matches!(
-            effect,
-            ProgramEffect::Proposal(crate::state::EvaluatedProposal::Draw { .. })
-        )
+    copy.map(|copy| (copy, taken))
 }
 
 /// The events that record the uses. They commit with the copies, so the
@@ -467,11 +407,37 @@ fn resolving_context(
         None,
         &ability.choices,
     )?;
-    let beside = split_ability_effects(&effects).ok_or(EngineFault::ProgramEvaluation)?;
+    let (_, taken) = split_ability_effects(&effects).ok_or(EngineFault::ProgramEvaluation)?;
     context.epic = is_epic(engine, ability.definition);
-    context.marks = marks(engine, &ability.source, &beside.taken)?;
-    context.before_effects = beside.before;
-    context.after_effects = beside.after;
+    context.marks = marks(engine, &ability.source, &taken)?;
+    Ok(context)
+}
+
+/// The context of the copies of one instruction of a sequence.
+pub(super) fn instruction_context(
+    engine: &MagicEngine,
+    stack_object: ObjectId,
+    request: &crate::state::StackCopyInstruction,
+) -> Result<CopyContext, EngineFault> {
+    let effect = ProgramEffect::CopyStackObject {
+        loyalty_x: request.loyalty_x,
+        source: request.source.clone(),
+        count: request.count,
+        may_choose_new_targets: request.may_choose_new_targets,
+        controller: Some(request.controller),
+        exceptions: request.exceptions,
+        permanent_exceptions: request.permanent_exceptions,
+    };
+    let mut context = context_for_effect(engine, request.controller, &effect, true)
+        .ok_or(EngineFault::ProgramEvaluation)?;
+    if let Some(ObjectRole::StackAbility(ability)) = engine
+        .state
+        .objects()
+        .get(stack_object)
+        .map(|object| &object.role)
+    {
+        context.epic = is_epic(engine, ability.definition);
+    }
     Ok(context)
 }
 
@@ -586,8 +552,6 @@ fn context_for_effect(
         base_choices,
         replacement_colors,
         marks: Vec::new(),
-        before_effects: Vec::new(),
-        after_effects: Vec::new(),
         loyalty_x: false,
         epic: false,
         exceptions: *exceptions,
@@ -733,33 +697,7 @@ fn finish(
             .map(|object| &object.role),
         Some(ObjectRole::StackAbility(_))
     );
-    commit_beside(
-        engine,
-        meta,
-        stack_object,
-        resolving_is_ability,
-        BesidePlans {
-            before: context.before_effects.clone(),
-            created,
-            after: context.after_effects.clone(),
-        },
-    )
-}
-
-struct BesidePlans {
-    before: Vec<ProgramEffect>,
-    created: Vec<MagicEventKind>,
-    after: Vec<ProgramEffect>,
-}
-
-impl BesidePlans {
-    const fn only(created: Vec<MagicEventKind>) -> Self {
-        Self {
-            before: Vec::new(),
-            created,
-            after: Vec::new(),
-        }
-    }
+    commit(engine, meta, stack_object, resolving_is_ability, created)
 }
 
 /// The copies of one copy instruction, with their targets.
@@ -840,22 +778,6 @@ pub(super) fn commit(
     resolving_is_ability: bool,
     created: Vec<MagicEventKind>,
 ) -> MagicOutcome {
-    commit_beside(
-        engine,
-        meta,
-        stack_object,
-        resolving_is_ability,
-        BesidePlans::only(created),
-    )
-}
-
-fn commit_beside(
-    engine: &mut MagicEngine,
-    meta: MagicCommandMeta,
-    stack_object: ObjectId,
-    resolving_is_ability: bool,
-    plans: BesidePlans,
-) -> MagicOutcome {
     // A spell that copies itself has resolved earlier instructions.
     let mut prefix = BoundaryPlan::default();
     if !engine.rules_query().is_resolving_object(stack_object) {
@@ -867,7 +789,7 @@ fn commit_beside(
         stack_object,
         resolving_is_ability,
         prefix,
-        plans,
+        created,
     )
 }
 
@@ -879,11 +801,9 @@ fn commit_after(
     stack_object: ObjectId,
     resolving_is_ability: bool,
     mut prefix: BoundaryPlan,
-    plans: BesidePlans,
+    created: Vec<MagicEventKind>,
 ) -> MagicOutcome {
-    if let Err(error) = append_beside_plans(engine, stack_object, &mut prefix, plans) {
-        return faulted(error);
-    }
+    prefix.post_middle.extend(created);
     let stack_exit = if resolving_is_ability {
         ZoneChangeRequest::retire(stack_object)
     } else {
@@ -907,66 +827,6 @@ fn commit_after(
         prefix,
         engine.priority_starter(),
     )
-}
-
-fn append_beside_plans(
-    engine: &MagicEngine,
-    stack_object: ObjectId,
-    prefix: &mut BoundaryPlan,
-    plans: BesidePlans,
-) -> Result<(), EngineFault> {
-    if let Some(mut before) = plan_beside(engine, stack_object, plans.before)? {
-        if !before.draws.is_empty() || !before.zone_change_batches.is_empty() {
-            return Err(EngineFault::InvalidResolutionEffect);
-        }
-        prefix.post_middle.append(&mut before.before);
-        prefix.post_middle.append(&mut before.post_middle);
-        prefix.after.append(&mut before.after);
-    }
-    prefix.post_middle.extend(plans.created);
-    if let Some(mut after) = plan_beside(engine, stack_object, plans.after)? {
-        prefix.post_middle.append(&mut after.before);
-        prefix.post_middle.append(&mut after.post_middle);
-        prefix.draws.append(&mut after.draws);
-        prefix
-            .zone_change_batches
-            .append(&mut after.zone_change_batches);
-        prefix.after.append(&mut after.after);
-    }
-    Ok(())
-}
-
-fn plan_beside(
-    engine: &MagicEngine,
-    stack_object: ObjectId,
-    effects: Vec<ProgramEffect>,
-) -> Result<Option<BoundaryPlan>, EngineFault> {
-    if effects.is_empty() {
-        return Ok(None);
-    }
-    let Some(ObjectRole::StackAbility(ability)) = engine
-        .state
-        .objects()
-        .get(stack_object)
-        .map(|object| &object.role)
-    else {
-        return Err(EngineFault::StackObject);
-    };
-    let reference = engine
-        .rules_query()
-        .resolution_reference(stack_object)
-        .ok_or(EngineFault::StackObject)?;
-    let mut plan =
-        super::triggers::plan_evaluated_chunk(engine, &reference, ability, effects, false)?;
-    if engine.active_flow().stack.resolving.as_ref() != Some(&reference)
-        && matches!(
-            plan.before.first(),
-            Some(MagicEventKind::StackResolvingChanged { .. })
-        )
-    {
-        plan.before.remove(0);
-    }
-    Ok(Some(plan))
 }
 
 /// The object on the stack, the groups that its targets can change in, one
@@ -1044,8 +904,6 @@ pub(super) fn context_for_source(
         loyalty_x,
         epic: false,
         marks: Vec::new(),
-        before_effects: Vec::new(),
-        after_effects: Vec::new(),
         count,
         is_ability: true,
         exceptions: None,
