@@ -24,8 +24,12 @@ pub(super) fn lower(
     event: TriggerEventKind,
     subject: TriggerSubject,
 ) -> Lowered<NodeTrigger> {
-    // An observer outside the battlefield has no collector.
-    if !lowering.battlefield_only() {
+    // Outside the battlefield only a card in a graveyard has a collector, for
+    // the declaration of attackers (rule 113.6k).
+    let from_graveyard = lowering.graveyard_only()
+        && event == TriggerEventKind::AttackersDeclared
+        && subject == TriggerSubject::Any;
+    if !lowering.battlefield_only() && !from_graveyard {
         return Err(lowering.field("objects", |lowering| {
             lowering.refuse(
                 "ObjectFilter",

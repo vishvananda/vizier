@@ -18,10 +18,13 @@ pub(super) fn lower(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<N
     if lowering.battlefield_only() {
         return declaration(lowering, event);
     }
-    // A card in a graveyard observes a group of attackers only.
+    // A card in a graveyard observes a group of attackers, or each attacker
+    // that a filter describes.
     if lowering.graveyard_only() {
         let trigger = declaration(lowering, event)?;
-        if trigger.spec.subject == TriggerSubject::SimultaneousMatching {
+        if trigger.spec.subject == TriggerSubject::SimultaneousMatching
+            || trigger.spec.subject == TriggerSubject::Any && trigger.spec.object_filter.is_some()
+        {
             return Ok(trigger);
         }
     }

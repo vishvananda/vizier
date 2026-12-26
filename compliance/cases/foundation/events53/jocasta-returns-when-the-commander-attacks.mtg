@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.events53.jocasta-returns-when-the-commander-attacks";
+case = "Jocasta returns from the graveyard tapped and attacking when the commander attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger", "Jocasta, Automaton Avenger"];
+covers = ["508.3c", "508.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "787e6a7b-64f9-48ba-bccd-68dda3489b0f" as $jocasta { owner = A; zone = graveyard; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $commander { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+}
+
+actions {
+  A attack [$commander] at B;
+  A choose for $jocasta choice 0 = true;
+}
