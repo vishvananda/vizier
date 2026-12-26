@@ -115,3 +115,11 @@ fn upkeep_steps_are_added_by_number() {
     let text = "Whenever this creature deals combat damage to a player, you get that many additional upkeep steps after this phase.";
     compile("Creature \u{2014} Bear", text).unwrap_or_else(|error| panic!("{text}: {error}"));
 }
+
+/// A kicker that changes the divided total is elected before the targets
+/// (rules 601.2b and 601.2d): the two totals are two forms of the spell.
+#[test]
+fn a_kicked_division_has_two_forms() {
+    let text = "Kicker\u{2014}Sacrifice a land.\nPrevent the next 3 damage that would be dealt this turn to any number of targets, divided as you choose. If this spell was kicked, prevent the next 6 damage this way instead.";
+    compile("Instant", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+}

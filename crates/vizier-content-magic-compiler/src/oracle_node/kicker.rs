@@ -61,14 +61,22 @@ pub(super) fn lower(
         };
         // Rule 601.2c: an additional target of the kicked spell is announced only
         // if the spell was kicked.
-        let mut body = super::cast_branch::select(
-            lowering,
-            ability,
-            ordinary,
-            other,
-            QueryKind::SpellWasKicked,
-            crate::CastingBranchSpec::Kicker,
-        )?;
+        // The divided total is read as the shares are announced, so the
+        // kicker is elected before the targets (rules 601.2b and 601.2d).
+        let divided = |spec: &ir::Announcement| {
+            spec.targets
+                .iter()
+                .map(|target| target.distribute.clone())
+                .collect::<Vec<_>>()
+        };
+        let branch = crate::CastingBranchSpec::Kicker;
+        let mut body = if format!("{:?}", divided(announcement)) == format!("{:?}", divided(kicked))
+        {
+            let fact = QueryKind::SpellWasKicked;
+            super::cast_branch::select(lowering, ability, ordinary, other, fact, branch)?
+        } else {
+            super::cast_branch::forms(lowering, ability, ordinary, other, branch)?
+        };
         if body.modes.is_none() {
             super::cast_branch::admit(lowering, paid, &mut body.program)?;
         }

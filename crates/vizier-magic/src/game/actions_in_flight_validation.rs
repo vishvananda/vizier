@@ -10,6 +10,7 @@ mod division;
 #[cfg(test)]
 pub(in crate::game) use division::assert_division_regressions;
 use division::validate_target_division;
+use vizier_content_magic::AbilityDefinition;
 #[path = "actions_in_flight_special_action.rs"]
 mod special_action;
 
@@ -82,6 +83,30 @@ fn valid_unannounced_modal_resolution(
         | crate::game::in_flight::InFlightStage::VentureChoice { .. }
         | crate::game::in_flight::InFlightStage::ComponentChoice { .. }
         | crate::game::in_flight::InFlightStage::DiscardPlacementChoice { .. } => false,
+    }
+}
+
+/// The ability with the program of the form that a casting fact selected:
+/// each form divides its own total (rules 601.2b and 601.2d).
+fn chosen_form<'a>(
+    ability: &'a AbilityDefinition,
+    choices: &StackChoices,
+) -> std::borrow::Cow<'a, AbilityDefinition> {
+    let form = ability
+        .mode_choice
+        .as_ref()
+        .filter(|choice| choice.branch.is_some())
+        .and_then(|choice| match choices.modes.as_slice() {
+            [selected] => choice.modes.iter().find(|mode| mode.ordinal == selected.0),
+            [] | [_, _, ..] => None,
+        });
+    match form {
+        Some(mode) => {
+            let mut ability = ability.clone();
+            ability.programs.resolution = Some(mode.program);
+            std::borrow::Cow::Owned(ability)
+        }
+        None => std::borrow::Cow::Borrowed(ability),
     }
 }
 
@@ -1357,9 +1382,10 @@ impl MagicEngine {
                 .map(|group| i64::from(group.maximum))
                 .ok_or(EngineFault::InvalidInFlightChoices)?;
             (total, true)
-        } else if let Some(amount) =
-            vizier_content_magic::announced_division_total(self.pack.catalog(), ability)
-        {
+        } else if let Some(amount) = vizier_content_magic::announced_division_total(
+            self.pack.catalog(),
+            &chosen_form(ability, choices),
+        ) {
             let total = super::super::additional_cost::evaluate_number(&amount, choices)
                 .ok_or(EngineFault::InvalidInFlightChoices)?;
             (total, true)
