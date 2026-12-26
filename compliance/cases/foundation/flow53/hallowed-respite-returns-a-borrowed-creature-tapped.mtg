@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.flow53.hallowed_respite_returns_a_borrowed_creature_tapped";
+case = "A creature that the caster controls and another player owns returns to its owner, so Hallowed Respite taps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "sorcery"];
+covers = ["608.2c", "400.7", "110.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1 };
+  card oracle "2d72454f-3d87-4acc-9f46-b8c579f44af8" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = battlefield; controller = A; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $theirs;
+}
