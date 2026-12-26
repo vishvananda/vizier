@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.sets53.porcuparrot_that_died_counts_its_mutations";
+case = "Porcuparrot destroyed with its ability on the stack deals damage by the mutations it last had";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "mutate", "persistence:sets53-porcuparrot_that_died"];
+covers = ["608.2h", "702.140c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 4, black: 2, colorless: 12 };
+  card oracle "e1efd99f-d918-4cd1-b85f-b90b106c3c88" as $parrot { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $am; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bm; }
+}
+
+actions {
+  A cast $parrot choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $parrot choice 0 = 1;
+  A activate $host ability printed 2 hold choosing { target_group 1 = [B]; };
+  A cast $murder targeting $host;
+  checkpoint;
+  A pass priority;
+  B pass priority;
+}
