@@ -246,6 +246,9 @@ pub(in crate::game) fn validate_answers(
             (EntryValueKind::AnchorWords { first, second }, Some(TypedValue::Integer(word))) => {
                 word.get() == i64::from(first.tag()) || word.get() == i64::from(second.tag())
             }
+            (EntryValueKind::Parity, Some(TypedValue::Integer(word))) => {
+                (0..=1).contains(&(word.get() - crate::state::CHOSEN_EVEN_WORD))
+            }
             _ => false,
         };
         if !valid {

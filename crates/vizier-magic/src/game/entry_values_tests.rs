@@ -74,7 +74,8 @@ pub(super) fn answer(engine: &MagicEngine, color: u32) -> (MagicCommandMeta, Mag
         | vizier_content_magic::EntryValueKind::CreatureType
         | vizier_content_magic::EntryValueKind::CardType
         | vizier_content_magic::EntryValueKind::Listed(_)
-        | vizier_content_magic::EntryValueKind::AnchorWords { .. } => MagicCommand::ChooseModes {
+        | vizier_content_magic::EntryValueKind::AnchorWords { .. }
+        | vizier_content_magic::EntryValueKind::Parity => MagicCommand::ChooseModes {
             decision_id: pending.decision,
             decision_revision: pending.decision_revision,
             modes: vec![ModeId(color)],

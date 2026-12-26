@@ -123,7 +123,8 @@ fn chosen_quality_supported(kind: EntryValueKind) -> bool {
         | EntryValueKind::ColorExceptBlack
         | EntryValueKind::ColorExceptRed
         | EntryValueKind::ColorExceptGreen
-        | EntryValueKind::ControllingOpponent => false,
+        | EntryValueKind::ControllingOpponent
+        | EntryValueKind::Parity => false,
     }
 }
 

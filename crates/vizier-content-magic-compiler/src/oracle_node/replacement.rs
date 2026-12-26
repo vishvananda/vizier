@@ -1814,6 +1814,7 @@ fn entry_value_kind(kind: ir::ValueKind, options: &[ir::Operand]) -> Option<Entr
         (ValueKind::BasicLandType, []) => Some(EntryValueKind::BasicLandType),
         (ValueKind::CreatureType, []) => Some(EntryValueKind::CreatureType),
         (ValueKind::CardType, []) => Some(EntryValueKind::CardType),
+        (ValueKind::Parity, []) => Some(EntryValueKind::Parity),
         (
             ValueKind::CreatureType
             | ValueKind::CardType

@@ -306,6 +306,7 @@ fn domain(kind: crate::EntryValueKind) -> String {
         crate::EntryValueKind::ColorExceptGreen => "a color other than green",
         crate::EntryValueKind::Opponent => "an opponent",
         crate::EntryValueKind::ControllingOpponent => "an opponent of your choice",
+        crate::EntryValueKind::Parity => "odd or even",
         crate::EntryValueKind::BasicLandType => "a basic land type",
         crate::EntryValueKind::CreatureType => "a creature type",
         crate::EntryValueKind::CardType => "a card type",

@@ -1838,6 +1838,22 @@ fn property_test(
             input: inputs.index(Input::Register(held?)),
         });
     }
+    // "Mana value of the chosen quality", of the parity that the source chose
+    // as it entered (rule 607.2d).
+    if let ir::NumberTest::Compare {
+        comparison: ir::Comparison::SameParity,
+        value: ir::Expr::ChosenParity,
+    } = test
+        && inputs.reads.source
+        && scope.chosen_parity.is_none()
+        && number == Ok(vizier_rules::ObjectNumber::ManaValue)
+        && super::chosen_filter::declared(lowering, crate::EntryValueKind::Parity)
+    {
+        return Ok(ObjectPredicate::ChosenBySource {
+            kind: crate::EntryValueKind::Parity,
+            source: inputs.index(Input::Source),
+        });
+    }
     let reads = inputs.reads;
     let negated = inputs.negated;
     let compared = lowering.field("test", |lowering| {

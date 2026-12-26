@@ -87,3 +87,12 @@ fn a_creature_cannot_attack_its_owner_or_their_planeswalkers() {
     let text = "Enchanted creature can't attack its owner or planeswalkers its owner controls.";
     assert!(compiles("Enchantment — Aura", text).is_err());
 }
+
+#[test]
+fn odd_or_even_is_chosen_as_the_permanent_enters_and_read_as_a_mana_value() {
+    let text = "As this creature enters, choose odd or even. (Zero is even.)\n\
+                This creature has protection from each mana value of the chosen quality.";
+    compiles("Creature — Human Soldier", text).unwrap();
+    let text = "This creature has protection from each mana value of the chosen quality.";
+    assert!(compiles("Creature — Human Soldier", text).is_err());
+}
