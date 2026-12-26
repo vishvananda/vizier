@@ -71,6 +71,9 @@ fn declaration(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTr
             ));
         }
     }
+    if let Some(trigger) = source_with_others(lowering, event) {
+        return trigger;
+    }
     if let ir::EventSpec::Batch {
         event: inner,
         per: per @ ir::BatchPer::Defender,
@@ -290,6 +293,47 @@ fn attack_with(
         objects: ir::ObjectFilter::AllOf(vec![attackers.clone(), yours]),
     };
     super::trigger::lower_event(lowering, &each)
+}
+
+/// "You attack with this creature and another legendary creature": the source
+/// and enough described creatures beside it (rule 508.3c).
+fn source_with_others(
+    lowering: &mut Lowering,
+    event: &ir::EventSpec,
+) -> Option<Lowered<NodeTrigger>> {
+    let ir::EventSpec::AttacksWith {
+        by,
+        count,
+        different_defenders: false,
+        object: ir::ObjectRef::Source,
+        others,
+    } = event
+    else {
+        return matches!(event, ir::EventSpec::AttacksWith { .. })
+            .then(|| Err(relation_refused(lowering, event)));
+    };
+    let yours = matches!(
+        by,
+        None | Some(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+    );
+    if !yours || all_attackers(others) || names_source(others) {
+        return Some(Err(relation_refused(lowering, event)));
+    }
+    let beside = attackers_beside(
+        lowering,
+        others,
+        by.as_ref(),
+        (Some(count), Some(&ir::ObjectRef::Source)),
+    );
+    Some(beside.unwrap_or_else(|| Err(relation_refused(lowering, event))))
+}
+
+fn relation_refused(lowering: &mut Lowering, event: &ir::EventSpec) -> super::context::Refused {
+    lowering.refuse(
+        "EventSpec",
+        event,
+        NodeCapability::Engine("declaration that relates one attacker to the others"),
+    )
 }
 
 /// "Whenever this creature and at least one Human attack" and "equipped
