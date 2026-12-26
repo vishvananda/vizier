@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.sets53.a_slimed_creature_that_dies_gives_a_slug";
+case = "Toxrill gives a Slug for a creature with a slime counter and none for a creature without";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["603.6c", "608.2h"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 6, colorless: 2 };
+  card oracle "c71b2325-bde6-4364-a93b-8477ffeb25d8" as $toxrill { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $slimed { owner = B; zone = battlefield; controlled_since = before_current_turn; counters = {"slime": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $clean { owner = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $am; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bm; }
+}
+
+actions {
+  A cast $m1 targeting $slimed;
+  A cast $m2 targeting $clean;
+}
