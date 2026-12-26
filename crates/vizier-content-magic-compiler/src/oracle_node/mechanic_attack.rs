@@ -159,6 +159,13 @@ pub(super) fn reinforce(
     ability: &ir::Ability,
     parameters: Parameters<'_>,
 ) -> Lowered<NodeAbility> {
+    let announced = matches!(parameters.amount, Some(ir::Expr::AnnouncedX));
+    if announced
+        && parameters.filter.is_none()
+        && let Some(cost) = parameters.cost
+    {
+        return reinforce_announced(lowering, ability, cost);
+    }
     let Parameters {
         cost: Some(cost),
         amount: Some(ir::Expr::Constant(amount)),
@@ -198,6 +205,28 @@ pub(super) fn reinforce(
         Some("Reinforce"),
         vec![NodePart::new(
             node,
+            "keyword.reinforce_mana",
+            "keyword.reinforce",
+        )],
+    ))
+}
+
+/// The activation of the ordinary frame, moved to the hand.
+fn reinforce_announced(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    cost: &ir::Cost,
+) -> Lowered<NodeAbility> {
+    let NodeAbility::Activated(mut node) = crate::oracle_node::reinforce_x::lower(lowering, cost)?
+    else {
+        return Err(lowering.refuse(TYPE, ability, NodeCapability::Slot("reinforce parameters")));
+    };
+    node.activation.zones = Some(vec![crate::AbilityZone::Hand]);
+    node.activation.source_disposition = crate::ActivationSourceDisposition::Discard;
+    Ok(mechanic(
+        Some("Reinforce"),
+        vec![NodePart::new(
+            NodeAbility::Activated(node),
             "keyword.reinforce_mana",
             "keyword.reinforce",
         )],

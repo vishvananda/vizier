@@ -246,6 +246,7 @@ mod play_terms;
 mod player_rule;
 mod procedure_gaps;
 mod protection_choice;
+mod reinforce_x;
 mod revealed_mana;
 pub(crate) use earthbend::earthbend_target;
 #[cfg(test)]
