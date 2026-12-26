@@ -1,4 +1,5 @@
 use vizier_core::PlayerId;
+use vizier_magic::state::ObjectRole;
 use vizier_magic::{
     MagicCommand, MagicEngine, MagicOutcome, ManaAbilityActivation, ManaPaymentChoice,
     PendingManaPaymentDecision,
@@ -69,7 +70,8 @@ impl Driver {
             .then(|| super::named_mana_pick(action.choices.as_ref()))
             .transpose()?
             .flatten();
-        let direct_mana_ability = is_direct_mana_ability(engine, source, ordinal);
+        let direct_mana_ability = is_direct_mana_ability(engine, source, ordinal)
+            && !is_hidden_behind_tapped_mana(engine, source, ordinal);
         if mana_kind.is_none() && !direct_mana_ability {
             return Ok(None);
         }
@@ -257,6 +259,28 @@ fn chosen_mana_kind(
         )),
     }
 }
+/// A face-down permanent can have a mana ability and a turn-face-up action
+/// with the same ordinal (rule 702.37e). Once the permanent is tapped, the
+/// printed ordinal names the action.
+fn is_hidden_behind_tapped_mana(
+    engine: &vizier_magic::MagicEngine,
+    source: vizier_core::ObjectId,
+    ordinal: u32,
+) -> bool {
+    let tapped = engine.state().objects().get(source).is_some_and(
+        |object| matches!(&object.role, ObjectRole::Permanent(permanent) if permanent.tapped),
+    );
+    tapped
+        && engine
+            .effective_activated_ability_definition(source, ordinal)
+            .is_some_and(|ability| {
+                ability
+                    .activation
+                    .as_ref()
+                    .is_some_and(|activation| !activation.is_mana_ability)
+            })
+}
+
 fn is_direct_mana_ability(
     engine: &vizier_magic::MagicEngine,
     source: vizier_core::ObjectId,
