@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rules53.conflagrate_flashback_zero";
+case = "Conflagrate with flashback and X of zero has no target and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["casting", "flashback", "variable-cost", "boundary:recipient-root-order"];
+covers = ["107.3a", "601.2c", "702.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 2 };
+  card oracle "0de0bc10-9699-47f9-bb98-b5bac2063756" as $spell { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell hold choosing { variable x = 0; target_group 1 = []; };
+  A pass priority;
+  B pass priority;
+}
