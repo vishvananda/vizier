@@ -1363,13 +1363,7 @@ fn lower_activated(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<No
     let target_limits = super::stack_target::player_change_limits(origin, cost, limits, body);
     let target_defines_x = target_limits.is_some();
     let limits = target_limits.as_ref().unwrap_or(limits);
-    let activation = activation::with_variable_mana(
-        lowering,
-        origin,
-        cost,
-        limits,
-        announcement.modes.is_none(),
-    );
+    let activation = activation::with_variable_mana(lowering, origin, cost, limits, true);
     if matches!(origin, ir::ActivationOrigin::Ordinary)
         && let Ok(cost) = &activation
         && let Some(node) = super::delayed_activation::lower(cost, announcement, body)
@@ -2089,14 +2083,13 @@ fn frame_scope(lowering: &Lowering, frame: Frame, modal: bool) -> Scope {
             None
         },
         variable_x: frame == Frame::Spell && lowering.spell_x
-            || !modal
-                && matches!(
-                    frame,
-                    Frame::Activated {
-                        variable_x: true,
-                        ..
-                    }
-                ),
+            || matches!(
+                frame,
+                Frame::Activated {
+                    variable_x: true,
+                    ..
+                }
+            ),
         step_event: matches!(
             frame,
             Frame::Triggered {

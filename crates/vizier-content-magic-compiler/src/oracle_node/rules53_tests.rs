@@ -479,3 +479,11 @@ fn a_requirement_toward_a_chosen_player_stands_beside_another_effect() {
         "At the beginning of combat on your turn, mill a card and choose an opponent at random. This creature attacks that player this combat if able. Until end of turn, this creature gains indestructible and gets +1/+1 for each card type among cards in your graveyard.",
     );
 }
+
+#[test]
+fn each_mode_of_an_activated_ability_reads_the_announced_x() {
+    lowers(
+        "Legendary Creature \u{2014} Human Cleric",
+        "{X}, {T}: Choose one \u{2014}\n\u{2022} Prevent the next X damage that would be dealt to target creature this turn. Spend only white mana on X.\n\u{2022} You gain X life. Spend only white mana on X.",
+    );
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.rules53.modal_x_prevent";
+case = "The X of the other mode sets the prevented amount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["700.2a", "615.7", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white = 2; };
+  card oracle "84587724-af96-4396-a0b3-1133d492d915" as $atalya { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  mana B = { red = 1; };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $atalya ability printed 1 hold choosing { mode_group 1 = [mode 1]; variable x = 2; target_group 1 = [$bears]; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $shock choosing { target_group 1 = [$bears]; };
+}
