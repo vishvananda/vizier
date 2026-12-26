@@ -603,3 +603,14 @@ fn a_listed_choice_of_two_land_types_or_colors_is_stored() {
         .is_err()
     );
 }
+
+#[test]
+fn a_manifested_pile_after_another_action_refuses() {
+    let text = "You gain 1 life.\nExile all creature cards from target player's graveyard \
+                in a face-down pile, shuffle that pile, then manifest those cards.";
+    let refusal = compiles("Sorcery", text).unwrap_err();
+    assert!(
+        refusal.contains("a manifested pile after another action"),
+        "{refusal}"
+    );
+}

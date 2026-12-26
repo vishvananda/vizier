@@ -134,6 +134,14 @@ fn finish_manifest(
             NodeCapability::Binding("manifest pile arrival"),
         ));
     }
+    // The engine resolves the pile as the one effect of its program.
+    if !scope.emitter.changes_nothing_yet() {
+        return Err(lowering.refuse(
+            "Operation",
+            operation,
+            NodeCapability::Engine("a manifested pile after another action"),
+        ));
+    }
     let player = scope.controller();
     emit(scope, player, cards, CloakProcedure::ManifestPile);
     scope.keyword_actions.insert("Manifest");
