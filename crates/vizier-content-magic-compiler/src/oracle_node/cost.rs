@@ -2506,6 +2506,30 @@ pub(super) fn revealed_card(filter: &ir::ObjectFilter) -> Option<RevealedCard> {
     } else {
         std::slice::from_ref(filter)
     };
+    if matches!(filter, ir::ObjectFilter::CardType(CardType::Artifact)) {
+        return Some(RevealedCard::Artifact);
+    }
+    if matches!(filter, ir::ObjectFilter::State(ir::ObjectState::HasX)) {
+        return Some(RevealedCard::ManaCostWithX);
+    }
+    if let ir::ObjectFilter::AllOf(parts) = filter
+        && let [
+            ir::ObjectFilter::CardType(CardType::Creature),
+            ir::ObjectFilter::Property {
+                property: ir::Property::Power,
+                test:
+                    ir::NumberTest::Compare {
+                        comparison: ir::Comparison::GreaterOrEqual,
+                        value: ir::Expr::Constant(power),
+                    },
+            },
+        ] = parts.as_slice()
+    {
+        return u8::try_from(*power)
+            .ok()
+            .filter(|power| *power < 128)
+            .map(RevealedCard::CreaturePowerAtLeast);
+    }
     let (mut creature, mut colorless, mut color) = (false, false, None);
     for part in parts {
         if matches!(part, ir::ObjectFilter::CardType(CardType::Creature)) {

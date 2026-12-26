@@ -1235,7 +1235,8 @@ fn uses_stack(activation: Option<&NodeActivation>, body: &ir::Program) -> bool {
     }) || super::mana::moves_library_card(body)
 }
 
-/// The cost part whose removed counters the announced X counts (rule 601.2b).
+/// The cost part whose removed counters or revealed cards the announced X
+/// counts (rule 601.2b).
 fn counter_x_part(activation: &NodeActivation, cost: &ir::Cost) -> Option<u32> {
     activation.additional_costs.iter().find(|part| {
         matches!(
@@ -1244,11 +1245,18 @@ fn counter_x_part(activation: &NodeActivation, cost: &ir::Cost) -> Option<u32> {
                 count: crate::NumberExpr::Variable(crate::NumberVariable::ChosenX),
                 ..
             }
-        )
+        ) || super::counted_cost::reveals_announced(part)
     })?;
     let part = cost.parts.iter().position(|part| {
         matches!(part, ir::CostPart::RemoveCounters { removals }
             if super::cost::announced_removal(removals).is_some())
+            || matches!(
+                part,
+                ir::CostPart::Reveal {
+                    count: ir::Count::Exactly(ir::Expr::AnnouncedX),
+                    ..
+                }
+            )
     })?;
     u32::try_from(part).ok()
 }
@@ -1282,6 +1290,8 @@ fn announces_x(cost: &NodeActivation) -> bool {
 }
 
 fn lower_activated(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeAbility> {
+    let announced = super::revealed_mana::announced(ability);
+    let ability = announced.as_ref().unwrap_or(ability);
     let ir::Ability::Activated {
         origin,
         cost,

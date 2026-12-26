@@ -352,3 +352,21 @@ fn a_resolved_effect_states_a_cost_to_attack_or_to_block() {
         NodeCapability::Engine("this cost of a declaration for a duration"),
     );
 }
+
+#[test]
+fn a_mana_ability_counts_the_cards_that_its_player_reveals() {
+    lowers(
+        "Artifact Creature \u{2014} Construct",
+        "{T}: Reveal any number of artifact cards in your hand. Add {C}{C} for each card revealed this way.",
+    );
+    lowers(
+        "Creature \u{2014} Elf Druid",
+        "{T}: Reveal any number of creature cards with power 5 or greater from your hand. Add {G} for each card revealed this way.",
+    );
+    // No kind of revealed card states this filter.
+    refuses(
+        "Creature \u{2014} Elf Druid",
+        "{T}: Reveal any number of creature cards with power 4 or less from your hand. Add {G} for each card revealed this way.",
+        NodeCapability::Engine("a counted cost of this object pool"),
+    );
+}

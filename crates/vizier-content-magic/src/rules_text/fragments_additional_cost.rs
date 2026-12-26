@@ -268,10 +268,17 @@ pub(super) fn append(
             output.text("Reveal ");
             output.text(count.to_string());
             output.text(" ");
+            let power;
             output.text(match card {
                 crate::RevealedCard::Color(color) => color_name(*color),
                 crate::RevealedCard::Creature => "creature",
                 crate::RevealedCard::ColorlessCreature => "colorless creature",
+                crate::RevealedCard::Artifact => "artifact",
+                crate::RevealedCard::ManaCostWithX => "{X}",
+                crate::RevealedCard::CreaturePowerAtLeast(least) => {
+                    power = format!("power {least} or greater creature");
+                    power.as_str()
+                }
             });
             output.text(" cards from your hand");
         }

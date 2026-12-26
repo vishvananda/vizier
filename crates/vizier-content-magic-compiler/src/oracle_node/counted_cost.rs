@@ -167,6 +167,18 @@ fn half_life(life: &ir::Expr) -> bool {
     )
 }
 
+/// Whether the part is a reveal of X cards, with X announced.
+pub(super) fn reveals_announced(part: &AdditionalCostSpec) -> bool {
+    matches!(
+        part,
+        AdditionalCostSpec::Extension(Extension::Counted {
+            each,
+            amount: CostAmount::ChosenX,
+            ..
+        }) if matches!(each.as_ref(), AdditionalCostSpec::Extension(Extension::RevealCardsFromHand { .. }))
+    )
+}
+
 /// The number of a part that this owner lowers, or `None` for another part.
 pub(super) fn part_amount(part: &ir::CostPart) -> Option<CostAmount> {
     match part {
@@ -346,16 +358,13 @@ pub(super) fn lower(
             return every_counter(lowering, part, removals, amount);
         }
         ir::CostPart::Reveal {
-            filter: ir::ObjectFilter::Color(color),
+            filter,
             random: false,
             ..
         } => {
-            let Some(color) = vocabulary::fixed_color(color)
-                .filter(|color| *color != crate::ManaColor::Colorless)
-            else {
+            let Some(card) = cost::revealed_card(filter) else {
                 return Err(unstated(lowering, part));
             };
-            let card = vizier_content_magic::RevealedCard::Color(color);
             Extension::RevealCardsFromHand { card, count: 1 }
         }
         ir::CostPart::Life(life) if half_life(life) => {

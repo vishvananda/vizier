@@ -64,11 +64,12 @@ pub(super) fn unsupported_mana_cost(activation: &NodeActivation) -> Option<&'sta
     {
         return Some("blight mana ability");
     }
-    // A mana ability is activated inside a payment, which announces no X.
-    if costs
-        .iter()
-        .any(|cost| matches!(cost, Spec::Extension(Cost::Counted { .. })))
-    {
+    // A mana ability is activated inside a payment, which announces no X
+    // but that of a reveal, as that of removed counters.
+    if costs.iter().any(|cost| {
+        matches!(cost, Spec::Extension(Cost::Counted { .. }))
+            && !super::super::counted_cost::reveals_announced(cost)
+    }) {
         return Some("a cost with a number that the payer fixes in a mana ability");
     }
     // A mana ability is activated inside a payment, which names no counters.
@@ -298,6 +299,11 @@ pub(super) fn mana_program_kind(
         return Ok(Some(ProgramKind::ActivatedCost));
     }
     let chooses = !body.mana_kinds.is_empty();
+    // The number of revealed cards is the announced X.
+    let reveals = activation
+        .additional_costs
+        .iter()
+        .any(super::super::counted_cost::reveals_announced);
     let parameters = &body.program.parameters;
     // The scheduler receives the ability definition after the mana choice.
     // Its linked program executes later, under the delayed trigger's controller.
@@ -349,7 +355,7 @@ pub(super) fn mana_program_kind(
         && parameters.iter().all(|parameter| {
             (reads_source && parameter.value_type == ValueType::Object)
                 || parameter.value_type == ValueType::Player
-                || (chooses && parameter.value_type == ValueType::Int)
+                || ((chooses || reveals) && parameter.value_type == ValueType::Int)
                 || (skips_untap && parameter.value_type == ValueType::Target)
                 || (schedules && parameter.value_type == ValueType::Ability)
         })

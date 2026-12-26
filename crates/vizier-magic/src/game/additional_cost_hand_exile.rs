@@ -206,24 +206,58 @@ impl MagicEngine {
         card: RevealedCard,
         object: ObjectId,
     ) -> bool {
-        let colorless = match card {
-            RevealedCard::Color(color) => {
-                return self.hand_exile_cost_matches(player, subject, Some(color), object);
-            }
-            RevealedCard::Creature => false,
-            RevealedCard::ColorlessCreature => true,
-        };
         let in_hand = self.state.objects().get(object).is_some_and(|state| {
             state.location == self.location(ZoneKind::Hand, Some(player))
                 && matches!(&state.role, ObjectRole::ZoneCard)
         });
-        let creature = self.pack.catalog().registries.card_types.id_for("Creature");
-        object != subject.object()
-            && in_hand
-            && self.current_characteristics(object).is_ok_and(|current| {
-                creature.is_some_and(|kind| current.type_line.card_types.contains(&kind))
-                    && (!colorless || current.colors.bits() == 0)
-            })
+        if let RevealedCard::Color(color) = card {
+            return self.hand_exile_cost_matches(player, subject, Some(color), object);
+        }
+        object != subject.object() && in_hand && self.hand_card_is(card, object)
+    }
+
+    fn hand_card_has_x(&self, object: ObjectId) -> bool {
+        let query = self.rules_query();
+        let reference = ObjectReference::Live(object);
+        self.state.objects().get(object).is_some_and(|state| {
+            state
+                .representation
+                .card_like()
+                .is_some_and(|card| query.object_mana_cost_contains_x(&reference, state, card))
+        })
+    }
+
+    /// Whether the card in hand is of the revealed kind.
+    fn hand_card_is(&self, card: RevealedCard, object: ObjectId) -> bool {
+        let types = &self.pack.catalog().registries.card_types;
+        let has_type = |name: &str, current: &crate::state::CurrentCharacteristics| {
+            types
+                .id_for(name)
+                .is_some_and(|kind| current.type_line.card_types.contains(&kind))
+        };
+        match card {
+            RevealedCard::ManaCostWithX => self.hand_card_has_x(object),
+            RevealedCard::Color(_)
+            | RevealedCard::Artifact
+            | RevealedCard::Creature
+            | RevealedCard::ColorlessCreature
+            | RevealedCard::CreaturePowerAtLeast(_) => self
+                .current_characteristics(object)
+                .is_ok_and(|current| match card {
+                    RevealedCard::Artifact => has_type("Artifact", &current),
+                    RevealedCard::Creature => has_type("Creature", &current),
+                    RevealedCard::ColorlessCreature => {
+                        has_type("Creature", &current) && current.colors.bits() == 0
+                    }
+                    RevealedCard::CreaturePowerAtLeast(power) => {
+                        has_type("Creature", &current)
+                            && current
+                                .power
+                                .is_some_and(|found| found.get() >= i64::from(power))
+                    }
+                    RevealedCard::Color(_) | RevealedCard::ManaCostWithX => false,
+                }),
+        }
     }
 
     pub(super) fn plan_hand_exile_cost(

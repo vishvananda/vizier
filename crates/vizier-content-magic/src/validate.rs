@@ -1635,6 +1635,20 @@ fn continuous_group_is_valid(catalog: &DefinitionCatalog, ability: &AbilityDefin
     })
 }
 
+/// Whether the payer reveals a number of cards that they announce.
+fn reveals_announced_number(ability: &AbilityDefinition) -> bool {
+    ability.additional_costs.iter().any(|cost| {
+        matches!(
+            cost,
+            crate::AdditionalCostDefinition::Counted { each, .. }
+                if matches!(
+                    each.as_ref(),
+                    crate::AdditionalCostDefinition::RevealCardsFromHand { .. }
+                )
+        )
+    })
+}
+
 fn valid_mana_ability_parameters(
     ability: &AbilityDefinition,
     program: &vizier_rules::Program,
@@ -1649,7 +1663,10 @@ fn valid_mana_ability_parameters(
     if parameters.next() != Some(ValueType::Player) {
         return false;
     }
-    if !activation.mana_kind_choices.is_empty() && parameters.next() != Some(ValueType::Int) {
+    // The number of revealed cards is a parameter, as a choice of mana is.
+    if (!activation.mana_kind_choices.is_empty() || reveals_announced_number(ability))
+        && parameters.next() != Some(ValueType::Int)
+    {
         return false;
     }
     if crate::mana_next_untap::valid(program) {

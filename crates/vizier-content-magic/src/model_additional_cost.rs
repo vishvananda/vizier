@@ -32,6 +32,11 @@ pub enum RevealedCard {
     Color(ManaColor),
     Creature,
     ColorlessCreature,
+    Artifact,
+    /// A card with {X} in its mana cost.
+    ManaCostWithX,
+    /// A creature card with at least this power.
+    CreaturePowerAtLeast(u8),
 }
 
 impl RevealedCard {
@@ -48,6 +53,9 @@ impl RevealedCard {
             Self::Color(ManaColor::Colorless) => 6,
             Self::Creature => 100,
             Self::ColorlessCreature => 101,
+            Self::Artifact => 102,
+            Self::ManaCostWithX => 103,
+            Self::CreaturePowerAtLeast(power) => 128 | (power & 127),
         }
     }
 
@@ -63,6 +71,9 @@ impl RevealedCard {
             5 => Self::Color(ManaColor::Green),
             100 => Self::Creature,
             101 => Self::ColorlessCreature,
+            102 => Self::Artifact,
+            103 => Self::ManaCostWithX,
+            128..=255 => Self::CreaturePowerAtLeast(tag - 128),
             _ => return None,
         })
     }
