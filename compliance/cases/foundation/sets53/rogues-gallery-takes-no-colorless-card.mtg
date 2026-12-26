@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.sets53.rogues_gallery_takes_no_colorless_card";
+case = "Rogues' Gallery cannot return a colorless card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["105.2c", "601.2c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 8, green: 8, colorless: 8 };
+  card oracle "7ea1b0e8-a577-47e2-b4cb-a6ca973742d0" as $s { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = A.graveyard; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $w1 { owner = A; zone = A.graveyard; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $w2 { owner = A; zone = A.graveyard; }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $u1 { owner = A; zone = A.graveyard; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $gw { owner = A; zone = A.graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $c1 { owner = A; zone = A.graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; }
+}
+
+actions {
+  A cast $s choosing { target_group 1 = [$c1]; };
+}

@@ -649,6 +649,7 @@ fn other_than_group(relation: &TargetRelation<TargetPredicateInput>) -> Option<u
         | TargetRelation::SharedCardType
         | TargetRelation::SharedCreatureType
         | TargetRelation::OneOfEachCardType
+        | TargetRelation::OneOfEachColor
         | TargetRelation::TotalAtMost { .. }
         | TargetRelation::ControlledByTargetPlayer { .. }
         | TargetRelation::SharesTypeWithTargets { .. }

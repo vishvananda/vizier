@@ -71,7 +71,7 @@ impl RulesQuery<'_> {
             | Relation::DifferentManaValues
             | Relation::DifferentPowers => TargetGroupRule::Distinct,
             Relation::SharedCardType | Relation::SharedCreatureType => TargetGroupRule::Shared,
-            Relation::OneOfEachCardType => TargetGroupRule::OnePerKey,
+            Relation::OneOfEachCardType | Relation::OneOfEachColor => TargetGroupRule::OnePerKey,
             Relation::TotalAtMost { limit: stated, .. } => {
                 TargetGroupRule::TotalAtMost(match stated {
                     vizier_content_magic::TargetLimit::Constant(value) => i64::from(*value),
@@ -300,6 +300,7 @@ impl RulesQuery<'_> {
         };
         match relation {
             Relation::DifferentNames => quality(ObjectQuality::Name),
+            Relation::OneOfEachColor => quality(ObjectQuality::Color),
             Relation::SharedCardType | Relation::OneOfEachCardType => {
                 quality(ObjectQuality::CardType)
             }

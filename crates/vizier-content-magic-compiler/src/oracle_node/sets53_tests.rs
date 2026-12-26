@@ -920,3 +920,12 @@ fn a_body_reads_each_member_of_a_printed_number_of_targets() {
          third target.",
     );
 }
+
+#[test]
+fn a_card_of_each_color_takes_a_color_of_its_own() {
+    accepts(
+        "Sorcery",
+        "For each color, return up to one target card of that color from your graveyard to your \
+         hand.",
+    );
+}

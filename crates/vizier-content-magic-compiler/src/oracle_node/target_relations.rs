@@ -70,6 +70,7 @@ fn stated(constraint: &ir::SelectionConstraint, base: u16) -> Result<Stated<'_>,
             | Distinct::UnlockedDoorNames => return Err("targets that share this quality"),
         },
         C::OneForEachCardType(ir::CardTypeDomain::All) => TargetRelation::OneOfEachCardType,
+        C::OneForEach(classes) if each_color(classes) => TargetRelation::OneOfEachColor,
         C::DifferentFromTarget(slot) => TargetRelation::OtherThanTargets {
             target_group: slot
                 .0
@@ -108,6 +109,23 @@ fn stated(constraint: &ir::SelectionConstraint, base: u16) -> Result<Stated<'_>,
         | C::Primitive { .. } => return Err("target group relation"),
     };
     Ok(Stated::Relation(relation))
+}
+
+/// "Of each color": one class for each of the five colors.
+fn each_color(classes: &[ir::ObjectFilter]) -> bool {
+    let colors = [
+        ir::ManaColor::White,
+        ir::ManaColor::Blue,
+        ir::ManaColor::Black,
+        ir::ManaColor::Red,
+        ir::ManaColor::Green,
+    ];
+    classes.len() == colors.len()
+        && colors.iter().all(|color| {
+            classes
+                .iter()
+                .any(|class| matches!(class, ir::ObjectFilter::Color(stated) if stated == color))
+        })
 }
 
 /// The engine part that the constraints of a slot still need, if any.
