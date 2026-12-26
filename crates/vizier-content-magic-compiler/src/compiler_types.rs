@@ -18,6 +18,8 @@ pub struct CompiledAbility {
     pub intrinsic: bool,
     pub class_level: Option<u32>,
     pub solved: bool,
+    /// "X can't be 0".
+    pub x_not_zero: bool,
     pub level_range: Option<(u32, Option<u32>)>,
     pub source: String,
     /// Cold parser-package provenance, alongside the returned leaf IDs below.

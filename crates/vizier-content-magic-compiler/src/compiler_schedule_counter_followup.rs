@@ -35,6 +35,7 @@ pub(super) fn ability(
         level_range: None,
         source,
         syntax_origin: None,
+        x_not_zero: false,
         context_syntax: Vec::new(),
         syntax_form: LINKED_SYNTAX.to_owned(),
         mechanic_id: "counter.destroyed_this_way_next_end_step".to_owned(),

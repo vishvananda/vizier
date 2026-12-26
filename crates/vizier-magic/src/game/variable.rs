@@ -19,6 +19,12 @@ pub(in crate::game) fn activation_minimum_x(
     engine: &MagicEngine,
     ability: &vizier_content_magic::AbilityDefinition,
 ) -> i64 {
+    if ability
+        .traits
+        .contains(&vizier_content_magic::AbilityTrait::XNotZero)
+    {
+        return 1;
+    }
     i64::from(
         ability
             .programs

@@ -1444,7 +1444,7 @@ fn lower_activated(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<No
         limits.modifiers.as_slice(),
         [ir::Change::ActivationRule(ir::ActivationRule::XNotZero)]
     );
-    check_activation_x(lowering, ability, frame, &body, nonzero_x)?;
+    activation.x_not_zero = check_activation_x(lowering, ability, frame, &body, nonzero_x)?;
     staged::check(lowering, ability, &activation, &body)?;
     library::after_object_costs(lowering, ability, &activation, &body)?;
     if matches!(origin, ir::ActivationOrigin::Equip) {

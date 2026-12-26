@@ -636,9 +636,9 @@ pub(super) fn check_activation_x(
     frame: super::Frame,
     body: &NodeBody,
     nonzero_x: bool,
-) -> Lowered<()> {
-    // These deployed procedures enforce X >= 1 during activation. The AST
-    // restriction and the runtime contract must agree in both directions.
+) -> Lowered<bool> {
+    // Two deployed procedures enforce X >= 1 by their program, so their text
+    // must state it. Another ability takes the trait from its text.
 
     let procedure_nonzero_x =
         vizier_content_magic::is_library_selection_draw_replacement(&body.program)
@@ -657,14 +657,21 @@ pub(super) fn check_activation_x(
     {
         return Err(lowering.refuse(TYPE, ability, NodeCapability::Binding("mill target and X")));
     }
-    if nonzero_x != procedure_nonzero_x {
+    let announces = matches!(
+        frame,
+        super::Frame::Activated {
+            variable_x: true,
+            ..
+        }
+    );
+    if procedure_nonzero_x && !nonzero_x || nonzero_x && !procedure_nonzero_x && !announces {
         return Err(lowering.refuse(
             TYPE,
             ability,
             NodeCapability::Engine("minimum X that this ability does not enforce"),
         ));
     }
-    Ok(())
+    Ok(nonzero_x && !procedure_nonzero_x)
 }
 
 pub(super) fn aura_successor(

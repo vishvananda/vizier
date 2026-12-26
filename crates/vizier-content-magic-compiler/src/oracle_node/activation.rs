@@ -28,6 +28,8 @@ pub struct NodeActivation {
     /// One generic mana per counter on the source. This is a computed
     /// cost, with no X to announce or bind in the body.
     pub variable_mana_cost_counter: Option<crate::CounterKind>,
+    /// "X can't be 0".
+    pub x_not_zero: bool,
     /// "X is ...": the number that this program states.
     pub variable_mana_cost_value:
         Option<vizier_content_magic::StaticContributionValue<vizier_rules::Program>>,
@@ -654,6 +656,7 @@ pub(super) fn empty() -> NodeActivation {
         mana_cost: None,
         dynamic_mana_cost: None,
         variable_mana_cost_counter: None,
+        x_not_zero: false,
         variable_mana_cost_value: None,
         taps_source: false,
         untaps_source: false,

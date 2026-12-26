@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.rules53.technomancer_x_zero";
+case = "Ruthless Technomancer does not take 0 for X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["activated-ability", "variable-x", "boundary:recipient-root-order"];
+covers = ["107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4e58ad76-37c7-4531-b207-6890b39a2679" as $tech { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = graveyard; }
+  mana A = { black: 1, colorless: 2 };
+}
+
+actions {
+  A activate $tech ability printed 2 choosing { variable x = 0; target_group 1 = [$elf]; };
+  A pass priority; B pass priority;
+}

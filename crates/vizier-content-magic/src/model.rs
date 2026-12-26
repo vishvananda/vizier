@@ -750,6 +750,9 @@ pub enum AbilityTrait {
     /// "This ability triggers only twice each turn": this many uses, two or
     /// more.
     TriggerTimesEachTurn(u32),
+    /// "X can't be 0": the announced X of an activation is at least 1
+    /// (rule 107.3a).
+    XNotZero,
 }
 
 /// Candidate source for a target's object predicate (rules 115.1 and

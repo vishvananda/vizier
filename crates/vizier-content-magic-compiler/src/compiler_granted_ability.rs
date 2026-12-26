@@ -240,6 +240,7 @@ pub(super) fn lower(
         level_range: None,
         source,
         syntax_origin: None,
+        x_not_zero: false,
         context_syntax: Vec::new(),
         syntax_form: syntax.to_owned(),
         mechanic_id: mechanic.to_owned(),

@@ -514,6 +514,7 @@ fn compiled_node(
             if let Some(adjustment) = &cost_adjustment {
                 ruleset.verify(&adjustment.program)?;
             }
+            let x_not_zero = activation.x_not_zero;
             let resolution_objects = body.resolution_objects.clone();
             let notes_paid_mana_kind = body.notes_paid_mana_kind;
             compiled_body(printed, NODE_ACTIVATED, body, ruleset, |frame| {
@@ -558,6 +559,7 @@ fn compiled_node(
                     ability.condition_program.clone_from(&condition);
                 }
                 ability.activation_cost_adjustment = cost_adjustment;
+                ability.x_not_zero = x_not_zero;
                 ability.spec.variable_mana_requirement = x_mana;
                 ability
                     .activation_mana_colors_among
@@ -1422,6 +1424,7 @@ fn activation_spec(
         authority,
         zones,
         x_mana: _,
+        x_not_zero: _,
     } = activation;
     let mut spec = crate::ability_spec::ordinary_activation(
         crate::ManaCostExpr {
@@ -1610,6 +1613,7 @@ fn compiled(
         level_range: None,
         source,
         syntax_origin: None,
+        x_not_zero: false,
         context_syntax: Vec::new(),
         syntax_form: mechanic.to_owned(),
         mechanic_id: mechanic.to_owned(),

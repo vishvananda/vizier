@@ -434,3 +434,15 @@ fn a_counted_combat_cost_stands_beside_another_combat_rule() {
         "This creature can't block.\nThis creature can't attack unless you pay {1} for each +1/+1 counter on it.",
     );
 }
+
+#[test]
+fn an_activation_keeps_its_nonzero_x() {
+    lowers(
+        "Land",
+        "{X}{G}: Until end of turn, this land becomes an X/X green Hydra creature. It's still a land. X can't be 0.",
+    );
+    lowers(
+        "Creature \u{2014} Wizard",
+        "{2}{B}, Sacrifice X artifacts: Return target creature card with power X or less from your graveyard to the battlefield. X can't be 0.",
+    );
+}
