@@ -7,7 +7,7 @@ use crate::game::{CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, 
 use crate::state::{EvaluationRequest, ModeId, OfferCast, StackChoices};
 use vizier_content_magic::{CardDefId, ExpansionCode, FaceDefId};
 use vizier_core::{ObjectId, PlayerId, StateRevision};
-use vizier_rules::ObjectPredicate;
+use vizier_rules::{FaceTypes, ObjectPredicate};
 
 const FRONT: ModeId = ModeId(264_001);
 const BACK: ModeId = ModeId(264_002);
@@ -153,9 +153,25 @@ fn accepts(
         {
             return false;
         }
-        let has = |types| crate::game::cost_spell_filter::face_has_card_type(pack, face, types);
-        (terms.card_types == 0 || has(terms.card_types))
-            && (terms.excluded_types == 0 || !has(terms.excluded_types))
+        let holds = |predicate: ObjectPredicate, inputs: &[PredicateInput<'_>]| {
+            crate::game::cost_spell_filter::offered_face_holds(pack, face, &predicate, inputs)
+        };
+        let subtype = || {
+            offer.subtype.as_deref().map(|subtype| {
+                holds(
+                    ObjectPredicate::Subtype(0),
+                    &[PredicateInput::SubtypeName(subtype)],
+                )
+            })
+        };
+        offered_types_hold(pack, face, terms, subtype)
+            && (!terms.nonlegendary
+                || !holds(
+                    ObjectPredicate::Supertype(
+                        vizier_content_magic::Supertype::Legendary.runtime_tag(),
+                    ),
+                    &[],
+                ))
             && (terms.colors == 0
                 || crate::game::cost_spell_filter::offered_face_holds(
                     pack,
@@ -167,14 +183,6 @@ fn accepts(
                 || pack
                     .mana_value(face, &std::collections::BTreeMap::new())
                     .is_some_and(|value| value.get() >= i64::from(terms.minimum_value)))
-            && offer.subtype.as_deref().is_none_or(|subtype| {
-                crate::game::cost_spell_filter::offered_face_holds(
-                    pack,
-                    face,
-                    &ObjectPredicate::Subtype(0),
-                    &[PredicateInput::SubtypeName(subtype)],
-                )
-            })
             && offer.maximum_mana_value.is_none_or(|maximum| {
                 pack.mana_value(face, &std::collections::BTreeMap::new())
                     .is_some_and(|value| {
@@ -182,6 +190,33 @@ fn accepts(
                     })
             })
     })
+}
+
+/// The card types and the subtype of the offered face, joined as the offer
+/// states. `subtype` is absent when the offer states none.
+fn offered_types_hold(
+    pack: &crate::CardPack,
+    face: vizier_content_magic::FaceDefId,
+    terms: vizier_rules::OfferFace,
+    subtype: impl Fn() -> Option<bool>,
+) -> bool {
+    let has = |types| crate::game::cost_spell_filter::face_has_card_type(pack, face, types);
+    let excluded = terms.excluded_types != 0 && has(terms.excluded_types);
+    match terms.types {
+        FaceTypes::OneOf => {
+            !excluded
+                && (terms.card_types == 0 || has(terms.card_types))
+                && subtype().unwrap_or(true)
+        }
+        FaceTypes::SubtypeOrEvery => {
+            let every = !excluded
+                && (0..u8::BITS)
+                    .map(|bit| 1_u8 << bit)
+                    .filter(|bit| terms.card_types & bit != 0)
+                    .all(has);
+            every || subtype().unwrap_or(false)
+        }
+    }
 }
 
 fn options(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> Vec<(ModeId, Play)> {

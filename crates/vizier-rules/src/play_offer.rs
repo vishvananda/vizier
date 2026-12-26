@@ -188,6 +188,17 @@ impl OfferTerms {
     }
 }
 
+/// How the card types and the subtype of an offer join.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum FaceTypes {
+    /// The face has one of the card types, and the subtype if one is stated.
+    #[default]
+    OneOf,
+    /// "A Vehicle or artifact creature spell": the face has the stated
+    /// subtype, or every one of the card types and none of the excluded ones.
+    SubtypeOrEvery,
+}
+
 /// What the face of an offered spell must be (rule 601.3e), apart from its
 /// mana value and its subtype, which have their own operands. Zero accepts
 /// every face.
@@ -206,6 +217,10 @@ pub struct OfferFace {
     pub exact_value: bool,
     /// The spell is cast transformed: only the back face of the card.
     pub transformed: bool,
+    /// How the card types and the subtype join.
+    pub types: FaceTypes,
+    /// The spell is not legendary.
+    pub nonlegendary: bool,
     /// The mana value is at least this, below 16.
     pub minimum_value: u8,
 }
@@ -221,12 +236,14 @@ impl OfferFace {
             | ((self.exact_value as u32) << 21)
             | ((self.transformed as u32) << 22)
             | (((self.minimum_value & 0xf) as u32) << 23)
+            | (matches!(self.types, FaceTypes::SubtypeOrEvery) as u32) << 27
+            | ((self.nonlegendary as u32) << 28)
     }
 
     /// The face of a code. An unknown bit gives none.
     #[must_use]
     pub const fn from_code(code: u32) -> Option<Self> {
-        if code >= 1 << 27 {
+        if code >= 1 << 29 {
             return None;
         }
         let bytes = code.to_le_bytes();
@@ -237,6 +254,12 @@ impl OfferFace {
             exact_value: code & (1 << 21) != 0,
             transformed: code & (1 << 22) != 0,
             minimum_value: ((code >> 23) & 0xf) as u8,
+            types: if code & (1 << 27) == 0 {
+                FaceTypes::OneOf
+            } else {
+                FaceTypes::SubtypeOrEvery
+            },
+            nonlegendary: code & (1 << 28) != 0,
         })
     }
 }
