@@ -558,6 +558,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::objects_in_region(&self.query, region)
     }
 
+    fn present_objects(&self, set: vizier_rules::PresentSet) -> Option<Vec<ObjectReference>> {
+        self.query.present_objects(set)
+    }
+
     fn region_object_count(&self, region: ObjectLocation) -> Option<i64> {
         RuntimeQueries::region_object_count(&self.query, region)
     }

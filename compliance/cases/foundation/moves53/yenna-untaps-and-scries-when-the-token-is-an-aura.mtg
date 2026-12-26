@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.moves53.yenna_untaps_and_scries_when_the_token_is_an_aura";
+case = "Yenna untaps and scries 2 when the token that she created is an Aura";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["707.2", "303.4f", "701.22a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "0adede77-5181-4190-8066-4797cefe0189" as $yenna { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pac { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $pac targeting $bears;
+  A activate $yenna ability printed 1 targeting $pac;
+  A choose for $yenna choice 0 = [$bears];
+  A choose for $yenna choice 0 = [];
+  A choose for $yenna choice 0 = ordered [$a2, $a3];
+}

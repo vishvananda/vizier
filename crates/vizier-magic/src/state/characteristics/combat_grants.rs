@@ -75,7 +75,9 @@ pub(super) fn substitute_quality_color(
         | ObjectPredicate::AttachedTo(member)
         | ObjectPredicate::TargetsPermanent(member)
         | ObjectPredicate::AbilityOf(member)
-        | ObjectPredicate::ManaSpentFrom { source: member, .. } => {
+        | ObjectPredicate::ManaSpentFrom { source: member, .. }
+        | ObjectPredicate::SharesWithPresent { member, .. }
+        | ObjectPredicate::ExtremeAmongPresent { member, .. } => {
             substitute_quality_color(member, from, to);
         }
         ObjectPredicate::Colors(mask) => {

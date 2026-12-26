@@ -20,6 +20,8 @@ pub(super) use history::became_blocked;
 mod keywords;
 #[path = "filter_mana_source.rs"]
 pub(super) mod mana_source;
+#[path = "filter_present.rs"]
+mod present;
 #[path = "filter_sets.rs"]
 mod sets;
 #[path = "filter_shares.rs"]
@@ -915,6 +917,8 @@ pub(super) fn last_known(
             | ObjectPredicate::InBlockWith { .. }
             | ObjectPredicate::ActedWith { .. }
             | ObjectPredicate::SharesWithExiled { .. }
+            | ObjectPredicate::SharesWithPresent { .. }
+            | ObjectPredicate::ExtremeAmongPresent { .. }
             | ObjectPredicate::PairedWith(_)
             | ObjectPredicate::TargetsPermanent(_)
             | ObjectPredicate::TargetsPlayer(_)
@@ -2605,6 +2609,8 @@ fn any(members: Vec<Option<ObjectPredicate>>) -> Option<ObjectPredicate> {
             | ObjectPredicate::InBlockWith { .. }
             | ObjectPredicate::ActedWith { .. }
             | ObjectPredicate::SharesWithExiled { .. }
+            | ObjectPredicate::SharesWithPresent { .. }
+            | ObjectPredicate::ExtremeAmongPresent { .. }
             | ObjectPredicate::PairedWith(_)
             | ObjectPredicate::ManaSpentFrom { .. }
             | ObjectPredicate::TargetsPermanent(_)

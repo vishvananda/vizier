@@ -177,7 +177,7 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
     MatchingScope {
         sources: scope,
         include_retained,
-        granted,
+        granted: from_abilities,
         defer_keywords,
     }: MatchingScope,
 ) -> Result<Vec<MatchingStaticContribution<'a>>, CharacteristicError> {
@@ -198,7 +198,7 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
 
     let mut contributions = Vec::new();
     let mut no_abilities_gated = Vec::new();
-    let granted = if granted {
+    let granted = if from_abilities {
         static_granted::statics(state, catalog, rules, target.game)?
     } else {
         None
@@ -302,15 +302,21 @@ pub(super) fn matching_static_contributions_for_scope<'a>(
                 {
                     selector.to_mut().object_filter = None;
                 }
-                if !contribution_matches(
-                    state,
-                    catalog,
-                    rules,
-                    (object, current),
-                    (source_id, source_controller),
-                    &selector,
-                    contribution.program,
-                )? {
+                // A selector that reads present objects selects for layer 6
+                // and later alone, which the readers of granted abilities
+                // apply. Its test reads other objects before abilities, which
+                // must not ask it again.
+                if (!from_abilities && reads_present_objects(&selector))
+                    || !contribution_matches(
+                        state,
+                        catalog,
+                        rules,
+                        (object, current),
+                        (source_id, source_controller),
+                        &selector,
+                        contribution.program,
+                    )?
+                {
                     continue;
                 }
                 let operations = catalog
@@ -620,6 +626,22 @@ fn selected_keyword(
             }),
         _ => None,
     }
+}
+
+/// Whether the selector compares its object with the objects that are
+/// present.
+fn reads_present_objects(selector: &vizier_content_magic::StaticSelectorDefinition) -> bool {
+    let mut reads = false;
+    if let Some(definition) = selector.predicate.as_deref() {
+        definition.predicate.visit(&mut |atom| {
+            reads |= matches!(
+                atom,
+                vizier_rules::ObjectPredicate::SharesWithPresent { .. }
+                    | vizier_rules::ObjectPredicate::ExtremeAmongPresent { .. }
+            );
+        });
+    }
+    reads
 }
 
 fn contribution_matches(

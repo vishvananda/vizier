@@ -238,6 +238,8 @@ pub(crate) fn validate_matching_predicate(
             | ObjectPredicate::InBlockWith { .. }
             | ObjectPredicate::ActedWith { .. }
             | ObjectPredicate::SharesWithExiled { .. }
+            | ObjectPredicate::SharesWithPresent { .. }
+            | ObjectPredicate::ExtremeAmongPresent { .. }
             | ObjectPredicate::PairedWith(_)
             | ObjectPredicate::ManaSpentFrom { .. }
             // The engine reads the targets and the cast record of a spell.

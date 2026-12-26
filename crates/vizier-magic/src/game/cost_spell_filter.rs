@@ -649,7 +649,7 @@ impl<'a> AsCast<'a> {
     }
 
     /// The same spell with the queries of the other objects, when the
-    /// predicate compares it with cards on the record of the source.
+    /// predicate compares it with them.
     fn with_sets<'b>(
         &'b self,
         query: RulesQuery<'b>,
@@ -657,7 +657,12 @@ impl<'a> AsCast<'a> {
     ) -> Cow<'b, AsCast<'b>> {
         let mut reads = false;
         predicate.visit(&mut |atom| {
-            reads |= matches!(atom, ObjectPredicate::SharesWithExiled { .. });
+            reads |= matches!(
+                atom,
+                ObjectPredicate::SharesWithExiled { .. }
+                    | ObjectPredicate::SharesWithPresent { .. }
+                    | ObjectPredicate::ExtremeAmongPresent { .. }
+            );
         });
         if !reads {
             return Cow::Borrowed(self);

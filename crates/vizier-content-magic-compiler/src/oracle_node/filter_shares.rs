@@ -181,11 +181,8 @@ pub(super) fn set(
         return Ok(shares_with_exiled(inputs, quality));
     }
     if !inputs.reads.computed {
-        return Err(lowering.refuse(
-            "ObjectFilter",
-            filter,
-            NodeCapability::Engine(SET_AT_ANNOUNCEMENT),
-        ));
+        let compared = (quality, with);
+        return super::present::shared(lowering, scope, inputs, filter, compared, others);
     }
     let others = lowering.field("set", |lowering| {
         objects::counted_set(lowering, scope, others)

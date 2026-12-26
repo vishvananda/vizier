@@ -183,6 +183,28 @@ pub fn encode_predicate<E: From<CodecError>>(
             encode_shared_quality(encoder, *quality);
             encoder.u16(*input);
         }
+        ObjectPredicate::SharesWithPresent {
+            quality,
+            with,
+            set,
+            member,
+        } => {
+            encoder.u8(180);
+            encode_shared_quality(encoder, *quality);
+            encoder.u8(with.tag());
+            encoder.u8(set.tag());
+            encode_predicate(encoder, member)?;
+        }
+        ObjectPredicate::ExtremeAmongPresent {
+            number,
+            highest,
+            member,
+        } => {
+            encoder.u8(181);
+            encoder.u8(number.tag());
+            encoder.u8(u8::from(*highest));
+            encode_predicate(encoder, member)?;
+        }
         ObjectPredicate::InBlockWith { role, member } => {
             encoder.u8(57);
             encoder.u8(role.tag());
@@ -438,6 +460,8 @@ fn decode_node<E: From<CodecError>>(
             quality: decode_shared_quality(decoder)?,
             input: decoder.u16()?,
         },
+        180 => decode_shares_with_present(decoder, depth, nodes)?,
+        181 => decode_extreme_among_present(decoder, depth, nodes)?,
         58 => ObjectPredicate::PairedWith(Box::new(decode_node(decoder, depth + 1, nodes)?)),
         40 => ObjectPredicate::TargetsPermanent(Box::new(decode_node(decoder, depth + 1, nodes)?)),
         41 => ObjectPredicate::TargetsPlayer(decode_targeted_players(decoder)?),
@@ -520,6 +544,47 @@ fn decode_targeted_players<E: From<CodecError>>(
         2 => TargetedPlayers::Player(decoder.u16()?),
         3 => TargetedPlayers::OpponentOf(decoder.u16()?),
         tag => return Err(unknown("targeted_players", tag)),
+    })
+}
+
+fn decode_shares_with_present<E: From<CodecError>>(
+    decoder: &mut Decoder<'_, E>,
+    depth: usize,
+    nodes: &mut usize,
+) -> Result<ObjectPredicate, E> {
+    let quality = decode_shared_quality(decoder)?;
+    let tag = decoder.u8()?;
+    let with = SharedWith::from_tag(tag)
+        .filter(|with| matches!(with, SharedWith::AnyOf | SharedWith::AnotherOf))
+        .ok_or_else(|| unknown::<E>("shared_with", tag))?;
+    let tag = decoder.u8()?;
+    let set =
+        vizier_rules::PresentSet::from_tag(tag).ok_or_else(|| unknown::<E>("present_set", tag))?;
+    Ok(ObjectPredicate::SharesWithPresent {
+        quality,
+        with,
+        set,
+        member: Box::new(decode_node(decoder, depth + 1, nodes)?),
+    })
+}
+
+fn decode_extreme_among_present<E: From<CodecError>>(
+    decoder: &mut Decoder<'_, E>,
+    depth: usize,
+    nodes: &mut usize,
+) -> Result<ObjectPredicate, E> {
+    let tag = decoder.u8()?;
+    let number = vizier_rules::ObjectNumber::from_tag(tag)
+        .ok_or_else(|| unknown::<E>("object_number", tag))?;
+    let highest = match decoder.u8()? {
+        0 => false,
+        1 => true,
+        tag => return Err(unknown("extreme_among_present", tag)),
+    };
+    Ok(ObjectPredicate::ExtremeAmongPresent {
+        number,
+        highest,
+        member: Box::new(decode_node(decoder, depth + 1, nodes)?),
     })
 }
 

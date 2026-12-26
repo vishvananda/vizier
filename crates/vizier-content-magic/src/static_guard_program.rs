@@ -513,6 +513,8 @@ fn settled_predicate(predicate: &ObjectPredicate, reading: Reading) -> bool {
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
         | ObjectPredicate::SharesWithExiled { .. }
+        | ObjectPredicate::SharesWithPresent { .. }
+        | ObjectPredicate::ExtremeAmongPresent { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::ManaSpentFrom { .. }
         | ObjectPredicate::BlockRelation { .. }

@@ -517,6 +517,11 @@ pub(in crate::game) trait RuntimeQueries {
     }
 
     fn region(&self, kind: RegionKind, owner: Option<PlayerId>) -> Option<ObjectLocation>;
+    /// The objects of a set that a rule or a target compares with. A query of
+    /// one announced object asks the queries of the other objects.
+    fn present_objects(&self, set: vizier_rules::PresentSet) -> Option<Vec<ObjectReference>> {
+        self.related_queries()?.present_objects(set)
+    }
     fn objects_in_region(&self, _region: ObjectLocation) -> Option<RuntimeRegionObjects> {
         None
     }

@@ -338,7 +338,9 @@ pub(in crate::oracle_node) fn spell_quality(predicate: &ObjectPredicate) -> bool
         | ObjectPredicate::TargetsPlayer(_)
         | ObjectPredicate::OnStack(_)
         | ObjectPredicate::AbilityOf(_)
-        | ObjectPredicate::CastFrom { .. } => true,
+        | ObjectPredicate::CastFrom { .. }
+        // The candidate's own values are the spell's.
+        | ObjectPredicate::SharesWithPresent { .. } => true,
         ObjectPredicate::State(fact) => fact.on_spell(),
         // A rule gives only a spell these two (rules 702.51 and 702.85).
         ObjectPredicate::KeywordFamily(family) => matches!(
@@ -372,6 +374,7 @@ pub(in crate::oracle_node) fn spell_quality(predicate: &ObjectPredicate) -> bool
         | ObjectPredicate::InBlockWith { .. }
         | ObjectPredicate::ActedWith { .. }
         | ObjectPredicate::SharesWithExiled { .. }
+        | ObjectPredicate::ExtremeAmongPresent { .. }
         | ObjectPredicate::PairedWith(_)
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. } => false,

@@ -423,3 +423,23 @@ fn an_optional_choice_of_two_is_offered_only_when_two_exist() {
     // "When you do" reads the size of the tapped set for both.
     assert!(sizes("two untapped creatures") > sizes("an untapped creature"));
 }
+
+/// A rule and a target hold no computed set, so their predicate asks the
+/// objects that are present (rule 608.2h).
+#[test]
+fn a_rule_compares_with_the_objects_that_are_present() {
+    let lowers = |text: &str| compiled("Enchantment", text).is_some();
+    assert!(lowers(
+        "Spells that share a card type with the top card of a library can't be cast."
+    ));
+    assert!(lowers(
+        "Players can't cast spells with the same name as a nontoken permanent."
+    ));
+    assert!(lowers(
+        "Each creature with the greatest mana value gets +1/+1."
+    ));
+    // No power is kept for an object that a selector reads inside the layers.
+    assert!(!lowers(
+        "Each creature with the greatest power has protection from each color."
+    ));
+}

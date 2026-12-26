@@ -604,6 +604,8 @@ fn token_quality_holds(
         | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::Shares { .. }
         | ObjectPredicate::CardName(_)
+        | ObjectPredicate::SharesWithPresent { .. }
+        | ObjectPredicate::ExtremeAmongPresent { .. }
         | ObjectPredicate::ManaSpentFrom { .. } => Err(EngineFault::AbilityDefinition),
     })
 }
@@ -687,6 +689,8 @@ fn quality_holds(
         | ObjectPredicate::State(vizier_rules::ObjectStateFact::RingBearer)
         | ObjectPredicate::CounterCount { kind: Some(_), .. }
         | ObjectPredicate::SharesWithExiled { .. }
+        | ObjectPredicate::SharesWithPresent { .. }
+        | ObjectPredicate::ExtremeAmongPresent { .. }
         | ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
         | ObjectPredicate::ChosenBySource { .. } => atom(predicate)?,
