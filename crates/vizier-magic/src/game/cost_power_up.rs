@@ -84,6 +84,10 @@ fn same_type(left: ManaRequirement, right: ManaRequirement) -> bool {
         (ManaRequirement::Colored(a, _), ManaRequirement::Colored(b, _)) => a == b,
         (ManaRequirement::Hybrid(a, b, _), ManaRequirement::Colored(c, _))
         | (ManaRequirement::Colored(c, _), ManaRequirement::Hybrid(a, b, _)) => a == c || b == c,
+        // The payer takes one half of each symbol (rules 118.7e and 601.2b).
+        (ManaRequirement::Hybrid(a, b, _), ManaRequirement::Hybrid(c, d, _)) => {
+            a == c || a == d || b == c || b == d
+        }
         (ManaRequirement::Colorless(_), ManaRequirement::Colorless(_))
         | (ManaRequirement::Snow(_), ManaRequirement::Snow(_)) => true,
         _ => false,
