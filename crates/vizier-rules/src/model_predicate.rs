@@ -334,6 +334,9 @@ pub enum AttackedKind {
     /// An opponent of the player, or a planeswalker that such an opponent
     /// controls, is attacked.
     OpponentPlayerOrPlaneswalker,
+    /// A battle is attacked, whoever controls or protects it. The player of
+    /// the atom is not read.
+    Battle,
 }
 
 impl AttackedKind {
@@ -345,6 +348,7 @@ impl AttackedKind {
             Self::DefendingPlayer => 3,
             Self::OpponentPlayer => 4,
             Self::OpponentPlayerOrPlaneswalker => 5,
+            Self::Battle => 25,
         }
     }
 
@@ -356,6 +360,7 @@ impl AttackedKind {
             3 => Some(Self::DefendingPlayer),
             4 => Some(Self::OpponentPlayer),
             5 => Some(Self::OpponentPlayerOrPlaneswalker),
+            25 => Some(Self::Battle),
             _ => None,
         }
     }
