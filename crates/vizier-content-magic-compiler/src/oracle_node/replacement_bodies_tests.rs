@@ -45,18 +45,17 @@ fn refuses(type_line: &str, text: &str, capability: NodeCapability) {
     assert!(refusals.contains(&capability), "{text}: {refusals:?}");
 }
 
-/// The life gain of an opponent has an owner now; `event_programs_tests` holds
-/// its program and its near misses.
+/// `event_programs_tests` holds the program of a replaced life gain and its
+/// near misses.
 #[test]
-fn a_replaced_event_without_an_owner_names_its_engine_gap() {
+fn a_replaced_number_of_tokens_or_proliferations_lowers() {
     compiles(
         "Enchantment",
         "If an effect would create one or more tokens under your control, it creates twice that many of those tokens instead.",
     );
-    refuses(
+    compiles(
         "Enchantment",
         "If you would proliferate, proliferate twice instead.",
-        NodeCapability::Engine("no replacement of proliferating"),
     );
 }
 

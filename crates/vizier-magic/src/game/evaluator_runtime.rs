@@ -892,6 +892,11 @@ pub(in crate::game) trait RuntimeQueries {
     fn scried_number(&self, _player: PlayerId, _count: i64) -> Option<i64> {
         None
     }
+    /// The number of times that `player` proliferates for one instruction to
+    /// proliferate `times` times.
+    fn proliferated_number(&self, _player: PlayerId, _times: i64) -> Option<i64> {
+        None
+    }
     fn ability_resolutions_this_turn(&self) -> Option<i64> {
         None
     }

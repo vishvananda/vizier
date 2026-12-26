@@ -263,6 +263,19 @@ fn orders_mill(answer: &RuleReplacementSelection, player: PlayerId, source: Obje
         && answer.selected.and_then(|selected| selected.source) == Some(source)
 }
 
+/// The number of times that `player` proliferates when one instruction would
+/// have them proliferate `times` times (rules 614.1a and 701.34a).
+pub(in crate::game) fn proliferated_number(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    times: i64,
+) -> Result<i64, EngineFault> {
+    if times <= 0 || !query.pack.has_count_rules() {
+        return Ok(times);
+    }
+    CountRules::gather(query)?.proliferations(query, player, times)
+}
+
 /// The size of the top window that a mill of `count` cards takes.
 pub(in crate::game) fn milled_cards(
     query: RulesQuery<'_>,
@@ -751,6 +764,25 @@ impl CountRules {
                         .is_some_and(|set| stands(query, set, rule.controller, Some(player)))
             })
             .try_fold(amount, |amount, rule| changed(amount, rule.change))
+    }
+
+    /// What `times` proliferations by `player` become. Each rule applies
+    /// once. These rules only multiply, so their order changes nothing.
+    fn proliferations(
+        &self,
+        query: RulesQuery<'_>,
+        player: PlayerId,
+        times: i64,
+    ) -> Result<i64, EngineFault> {
+        self.rules
+            .iter()
+            .filter(|rule| {
+                rule.event == CountEvent::Proliferate
+                    && rule
+                        .players
+                        .is_some_and(|set| stands(query, set, rule.controller, Some(player)))
+            })
+            .try_fold(times, |times, rule| changed(times, rule.change))
     }
 
     pub(in crate::game) fn is_empty(&self) -> bool {

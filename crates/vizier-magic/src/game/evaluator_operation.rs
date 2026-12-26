@@ -109,6 +109,9 @@ pub(super) fn evaluate_operation(
                 if *kind == vizier_rules::ActionKind::ReorderRegionTop {
                     count_scry(queries, effects)?;
                 }
+                if *kind == vizier_rules::ActionKind::Proliferate {
+                    count_proliferation(queries, effects);
+                }
             } else if *kind == vizier_rules::ActionKind::BindLibrarySelection {
                 // A skipped search finds no objects (rule 609.3).
                 state.captures.insert(
@@ -698,4 +701,16 @@ fn count_scry(
             .map_err(|_| EvaluationError::InvalidActionCount(number))?;
     }
     Ok(())
+}
+
+/// The rules that replace how often a player proliferates apply when the
+/// instruction is performed (rules 614.1a and 701.34a).
+fn count_proliferation(queries: &dyn RuntimeQueries, effects: &mut [ProgramEffect]) {
+    if let Some(ProgramEffect::CoreAction(CoreActionEffect::Proliferate { controller, times })) =
+        effects.last_mut()
+    {
+        *times = queries
+            .proliferated_number(*controller, *times)
+            .unwrap_or(*times);
+    }
 }

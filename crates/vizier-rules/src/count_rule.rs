@@ -24,6 +24,9 @@ pub enum CountEvent {
     /// A player would scry (rule 701.22a). The players of the rule are the
     /// players who scry.
     Scry,
+    /// A player would proliferate (rule 701.34a). The players of the rule are
+    /// the players who proliferate.
+    Proliferate,
 }
 
 /// What the event becomes. A token of the rule is one that the ability of the
@@ -202,6 +205,7 @@ impl CountRule {
             CountEvent::Mill => 4,
             CountEvent::LoseLife => 5,
             CountEvent::Scry => 6,
+            CountEvent::Proliferate => 26,
         };
         [
             event * 16 + change,
@@ -228,6 +232,7 @@ impl CountRule {
             4 => CountEvent::Mill,
             5 => CountEvent::LoseLife,
             6 => CountEvent::Scry,
+            26 => CountEvent::Proliferate,
             _ => return None,
         };
         // A computed change states a register, not an amount.
@@ -311,6 +316,13 @@ impl CountRule {
                 };
                 counters && self.permanents && self.players.is_none() && !self.effect_only
             }
+            CountEvent::Proliferate | CountEvent::LoseLife => {
+                matches!(self.change, CountChange::Times(_))
+                    && self.players.is_some()
+                    && !self.permanents
+                    && self.counter.is_none()
+                    && !self.effect_only
+            }
             CountEvent::Mill => {
                 matches!(self.change, CountChange::Times(_) | CountChange::Plus(_))
                     && self.players.is_some()
@@ -320,13 +332,6 @@ impl CountRule {
             }
             CountEvent::Scry => {
                 matches!(self.change, CountChange::Plus(_))
-                    && self.players.is_some()
-                    && !self.permanents
-                    && self.counter.is_none()
-                    && !self.effect_only
-            }
-            CountEvent::LoseLife => {
-                matches!(self.change, CountChange::Times(_))
                     && self.players.is_some()
                     && !self.permanents
                     && self.counter.is_none()

@@ -31,3 +31,10 @@ fn a_replaced_action_is_of_your_creatures() {
     let refusal = compiles("Enchantment", tribe).unwrap_err();
     assert!(refusal.contains("but of your creatures"), "{refusal}");
 }
+
+/// "Proliferate twice" is read for your proliferation.
+#[test]
+fn a_repeated_proliferation_is_read() {
+    let text = "If you would proliferate, proliferate twice instead.";
+    compiles("Enchantment", text).unwrap();
+}
