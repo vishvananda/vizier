@@ -39,12 +39,16 @@ pub struct OfferTerms {
 pub enum OfferedPart {
     /// Discard one card.
     DiscardCard,
+    /// Pay the suspend cost of the card (rule 702.62a). Only a card that has
+    /// one can be cast so.
+    SuspendCost,
 }
 
 impl OfferedPart {
     const fn bit(self) -> u8 {
         match self {
             Self::DiscardCard => 1,
+            Self::SuspendCost => 2,
         }
     }
 }
@@ -55,13 +59,18 @@ pub struct OfferedParts(u8);
 
 impl OfferedParts {
     /// Each kind of part, in the order of payment.
-    const KINDS: [OfferedPart; 1] = [OfferedPart::DiscardCard];
+    const KINDS: [OfferedPart; 2] = [OfferedPart::DiscardCard, OfferedPart::SuspendCost];
 
     pub const NONE: Self = Self(0);
 
     #[must_use]
     pub const fn with(self, part: OfferedPart) -> Self {
         Self(self.0 | part.bit())
+    }
+
+    #[must_use]
+    pub const fn has(self, part: OfferedPart) -> bool {
+        self.0 & part.bit() != 0
     }
 
     #[must_use]
@@ -94,7 +103,7 @@ impl OfferTerms {
     /// The place of the parts of an alternative cost, above the terms.
     const PARTS: i64 = 2 * Self::MANDATORY;
     /// Above each set of parts.
-    const END: i64 = 2 * Self::PARTS;
+    const END: i64 = 4 * Self::PARTS;
 
     #[must_use]
     pub const fn code(self) -> i64 {

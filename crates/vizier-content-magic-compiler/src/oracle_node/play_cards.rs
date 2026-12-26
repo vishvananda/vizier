@@ -13,8 +13,8 @@ use oracle_ir_grammar::model::ir;
 use vizier_content_magic::{PermanentType, RegionCardType};
 use vizier_rules::{
     ActionKind, Capability, EntryTerm, GrantMana, IntegerComparison, MAXIMUM_BOUNDED_ITEMS,
-    MAXIMUM_OFFERED_PLAYS, ObjectNumber, ObjectPredicate, OfferFace, OfferTerms, OfferedParts,
-    Operation, QueryKind, Register, SelectorKind, ValueType,
+    MAXIMUM_OFFERED_PLAYS, ObjectNumber, ObjectPredicate, OfferFace, OfferTerms, OfferedPart,
+    OfferedParts, Operation, QueryKind, Register, SelectorKind, ValueType,
 };
 
 use super::bindings::{Extent, Scope};
@@ -421,6 +421,16 @@ fn read(
             ));
         }
         conditions.push(filter);
+    }
+    // Only a card with suspend has a suspend cost, so the offer that asks
+    // that cost has already left out each other card.
+    if offered_terms.parts.has(OfferedPart::SuspendCost) {
+        conditions.retain(|condition| {
+            !matches!(
+                condition,
+                ir::ObjectFilter::HasKeywordFamily(ir::KeywordFamily::Suspend)
+            )
+        });
     }
     // A card has its counters where it is, and the spell has none, so this
     // condition selects the cards before the offer (rule 122.2).

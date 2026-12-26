@@ -137,7 +137,22 @@ fn accepts(
         CastFace::Split(face) => Some(face),
     };
     let terms = offer.face;
+    // Only a card with a printed suspend cost can pay one. "Suspend X" is
+    // refused: the cast would have to announce the X.
+    let suspend = offer
+        .terms
+        .parts
+        .has(vizier_rules::OfferedPart::SuspendCost);
     face.is_some_and(|face| {
+        if suspend
+            && pack
+                .catalog()
+                .face(face)
+                .and_then(|face| face.suspend)
+                .is_none_or(|suspend| suspend.time_counters == 0)
+        {
+            return false;
+        }
         let has = |types| crate::game::cost_spell_filter::face_has_card_type(pack, face, types);
         (terms.card_types == 0 || has(terms.card_types))
             && (terms.excluded_types == 0 || !has(terms.excluded_types))
