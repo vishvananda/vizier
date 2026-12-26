@@ -154,3 +154,12 @@ fn a_description_of_described_milled_cards_asks_for_both() {
          this way, repeat this process.",
     );
 }
+
+#[test]
+fn a_search_reads_the_name_of_a_card_chosen_from_a_hand() {
+    verified(
+        "Target player reveals their hand, then you choose a card other than a basic land card \
+         from it. Search that player's graveyard, hand, and library for all cards with the same \
+         name as the chosen card and exile them. Then that player shuffles.",
+    );
+}

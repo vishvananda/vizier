@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.moves53.lobotomy_exiles_every_card_with_the_chosen_name";
+case = "Lobotomy exiles the chosen card and every card with its name from the graveyard, hand and library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves", "persistence:moves53-lobotomy-search"];
+covers = ["701.23a", "201.2a"];
+
+state {
+  mana A = { white: 6, blue: 6, black: 6, red: 6, green: 6, colorless: 9 };
+  mana B = {};
+  card oracle "a7ebe748-c3de-402f-8a6e-236a6413c0f8" as $spell { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inhand { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $spare { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inyard { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $otheryard { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $inlib; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $spell targeting B;
+  A choose for $spell choice 0 = $inhand;
+  checkpoint;
+  A choose for $spell choice 0 = [$inhand, $inlib];
+}

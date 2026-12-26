@@ -50,7 +50,8 @@ impl Emitter {
                             }
                             | Operation::ApplyAction {
                                 kind: ActionKind::ObjectSelection
-                                    | ActionKind::PlayersObjectSelection,
+                                    | ActionKind::PlayersObjectSelection
+                                    | ActionKind::InspectHand,
                                 ..
                             }
                     )
