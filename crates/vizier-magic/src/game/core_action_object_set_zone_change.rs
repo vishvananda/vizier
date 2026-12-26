@@ -158,12 +158,13 @@ pub(super) fn plan_conditional(
 }
 
 pub(super) struct AttachedEntry<'a> {
-    pub(super) host: &'a ObjectReference,
+    pub(super) host: Option<&'a ObjectReference>,
     pub(super) owners_control: bool,
 }
 
 /// One batch of entries, each attached to the host where that is legal. A
-/// host that is gone is an undefined object (rule 303.4i).
+/// host that is gone or is no permanent is an undefined object (rules 301.5e
+/// and 303.4i).
 pub(super) fn plan_attached(
     query: RulesQuery<'_>,
     source: &CoreActionSource<'_>,
@@ -196,8 +197,11 @@ pub(super) fn plan_attached(
         )?);
     }
     let host = match entry.host {
-        ObjectReference::Live(host) => Some(*host),
-        ObjectReference::LastKnown(_) => None,
+        Some(ObjectReference::Live(host)) => query
+            .object(*host)
+            .is_some_and(|state| state.location == battlefield)
+            .then_some(*host),
+        Some(ObjectReference::LastKnown(_)) | None => None,
     };
     sink.requests
         .extend(crate::game::aura_entry::entering_attached(

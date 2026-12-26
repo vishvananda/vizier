@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.moves53.unfinished_business_leaves_an_aura_that_cannot_enchant_it";
+case = "An Aura that cannot enchant the returned creature stays in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["303.4i"];
+
+state {
+  mana A = { white: 6, blue: 6, black: 6, red: 6, green: 6, colorless: 9 };
+  mana B = {};
+  card oracle "800cfd70-6a97-40eb-8dc0-40b762e4db76" as $business { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = graveyard; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $axe { owner = A; zone = graveyard; }
+  card oracle "706ae742-1807-44b7-a4fa-f2e26f61519a" as $aura { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $business choosing { target_group 1 = [$bears]; target_group 2 = [$axe, $aura]; };
+}

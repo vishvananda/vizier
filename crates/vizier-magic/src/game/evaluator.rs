@@ -823,6 +823,15 @@ fn evaluate_result_proposal(
         registers.insert(out.index, RuntimeValue::Int(0));
     } else if has_invalid_register(inputs, &state.invalid_registers) {
         state.invalid_registers.insert(out.index);
+        // A skipped move moves nothing, so a later read of what arrived
+        // finds no objects (rules 608.2b and 609.3).
+        if kind == ProposalKind::ZoneMove
+            && let Some(capture) = vizier_rules::zone_move_arrivals_capture(out)
+        {
+            state
+                .captures
+                .insert(capture.tag, RuntimeValue::ObjectSet(Vec::new()));
+        }
     } else {
         evaluate_proposal_with_result(out, kind, inputs, registers, effects)?;
         if kind == ProposalKind::CounterChange {

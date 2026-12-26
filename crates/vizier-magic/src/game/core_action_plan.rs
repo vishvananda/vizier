@@ -553,7 +553,7 @@ fn plan_worded_entry(
     } = action
     {
         let entry = object_set_zone_change::AttachedEntry {
-            host,
+            host: host.as_ref(),
             owners_control: *owners_control,
         };
         object_set_zone_change::plan_attached(query, source, objects, &entry, sink)?;

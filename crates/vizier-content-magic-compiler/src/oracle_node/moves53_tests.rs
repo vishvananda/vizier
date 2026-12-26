@@ -258,3 +258,12 @@ fn a_chosen_card_is_still_named_after_it_is_revealed() {
         .is_some()
     );
 }
+
+#[test]
+fn cards_enter_attached_to_the_creature_that_the_spell_returned() {
+    verified(
+        "Return target creature card from your graveyard to the battlefield, then return up to \
+         two target Aura and/or Equipment cards from your graveyard to the battlefield attached \
+         to that creature.",
+    );
+}

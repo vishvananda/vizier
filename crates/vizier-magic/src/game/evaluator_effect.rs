@@ -308,7 +308,8 @@ pub(in crate::game) enum CoreActionEffect {
     /// Cards that enter the battlefield together, attached to `host`.
     AttachedEntry {
         objects: Vec<ObjectReference>,
-        host: ObjectReference,
+        /// `None` is a host that the program could not name.
+        host: Option<ObjectReference>,
         owners_control: bool,
     },
     /// The resolving spell moves itself to this zone now.

@@ -7,7 +7,10 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
-use vizier_rules::{ActionKind, Capability, Operation, QueryKind, Register, ValueType};
+use vizier_rules::{
+    ActionKind, Capability, IntegerComparison, IterationAuthority, Operation, QueryKind, Register,
+    ValueType,
+};
 
 use super::super::bindings::Scope;
 use super::super::context::{Lowered, Lowering, NodeCapability};
@@ -38,6 +41,17 @@ pub(super) fn lower(
     objects: Objects,
     (host, owners_control): (&ir::ObjectRef, bool),
 ) -> Lowered<()> {
+    // The card that the earlier instruction moved, which is no permanent.
+    if let ir::ObjectRef::Result { result, .. } = host
+        && let Some(&card) = scope.battlefield_transition_producers.get(&result.0)
+        && (scope.bindings.card_targets.contains(&card)
+            || scope.bindings.controller_graveyard_targets.contains(&card)
+            || scope.bindings.returnable_creatures.contains(&card))
+        && let Some(hosts) = super::super::result_objects::one(scope, host)
+    {
+        to_each(scope, objects, (hosts, card), owners_control);
+        return Ok(());
+    }
     if !matches!(
         host,
         ir::ObjectRef::Source | ir::ObjectRef::Target { .. } | ir::ObjectRef::EventSubject
@@ -51,17 +65,7 @@ pub(super) fn lower(
     let target = super::super::objects::lower_object(lowering, scope, host)?;
     let (set, bound) = objects.into_set(scope);
     scope.emitter.require(Capability::StateQuery);
-    let object = if target.value_type == ValueType::Object {
-        target
-    } else {
-        let object = scope.emitter.register(ValueType::Object);
-        scope.emitter.push(Operation::Query {
-            out: object,
-            kind: QueryKind::TargetObject,
-            inputs: vec![target],
-        });
-        object
-    };
+    let object = target_object(scope, target);
     let owners = scope.emitter.register(ValueType::Bool);
     scope.emitter.push(Operation::ConstBool {
         out: owners,
@@ -69,6 +73,69 @@ pub(super) fn lower(
     });
     apply(scope, [set, object, owners], bound);
     Ok(())
+}
+
+/// "Attached to that creature": the permanent that an earlier instruction
+/// made. `hosts` holds at most one. With none the host is undefined (rules
+/// 301.5e and 303.4i): an Equipment enters unattached and an Aura stays. The
+/// card that did not become that permanent stands for that host.
+fn to_each(
+    scope: &mut Scope,
+    objects: Objects,
+    (hosts, card): (Register, Register),
+    owners_control: bool,
+) {
+    let (set, bound) = objects.into_set(scope);
+    scope.emitter.require(Capability::StateQuery);
+    let owners = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::ConstBool {
+        out: owners,
+        value: owners_control,
+    });
+    let host = scope.emitter.register(ValueType::Object);
+    scope.emitter.open_block();
+    apply(scope, [set, host, owners], bound);
+    let operations = scope.emitter.close_block();
+    scope.emitter.push(Operation::ForEach {
+        collection: hosts,
+        item: host,
+        maximum: 1,
+        authority: IterationAuthority::FiniteCollection,
+        operations,
+    });
+    let size = super::super::values::query_int(scope, QueryKind::ObjectSetSize, hosts);
+    let none = scope.emitter.constant(0);
+    let undefined = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out: undefined,
+        left: size,
+        right: none,
+        comparison: IntegerComparison::Equal,
+    });
+    scope.emitter.open_block();
+    let card = target_object(scope, card);
+    apply(scope, [set, card, owners], bound);
+    let then_operations = scope.emitter.close_block();
+    scope.emitter.push(Operation::If {
+        condition: undefined,
+        then_operations,
+        else_operations: Vec::new(),
+    });
+}
+
+/// The object that a target value names.
+fn target_object(scope: &mut Scope, target: Register) -> Register {
+    if target.value_type == ValueType::Object {
+        return target;
+    }
+    scope.emitter.require(Capability::StateQuery);
+    let object = scope.emitter.register(ValueType::Object);
+    scope.emitter.push(Operation::Query {
+        out: object,
+        kind: QueryKind::TargetObject,
+        inputs: vec![target],
+    });
+    object
 }
 
 fn apply(scope: &mut Scope, inputs: [Register; 3], bound: u16) {

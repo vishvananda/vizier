@@ -19,7 +19,7 @@ mod keyword_cast;
 #[path = "evaluator_action_perpetual.rs"]
 mod perpetual;
 #[path = "evaluator_action_relocation.rs"]
-mod relocation;
+pub(super) mod relocation;
 #[path = "evaluator_action_target_relation.rs"]
 mod target_relation;
 #[path = "evaluator_action_win.rs"]
@@ -267,7 +267,7 @@ pub(super) fn evaluate(
         return relocation::move_resolving_spell(inputs, registers, effects);
     }
     if kind == ActionKind::AttachedEntry {
-        return relocation::attached_entry(inputs, registers, item_bound, effects);
+        return relocation::attached_entry(inputs, registers, item_bound, effects, false);
     }
     if kind == ActionKind::ReturnCardTransformed {
         return relocation::transformed(inputs, registers, effects);

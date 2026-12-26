@@ -37,11 +37,12 @@ fn countered_set(
 
 /// A set of cards that enters the battlefield together, attached to one
 /// permanent.
-pub(super) fn attached_entry(
+pub(in crate::game) fn attached_entry(
     inputs: &[Register],
     registers: &RegisterFile,
     item_bound: u16,
     effects: &mut Vec<ProgramEffect>,
+    undefined_host: bool,
 ) -> Result<(), EvaluationError> {
     let [objects, host, owners_control] = inputs else {
         return Err(EvaluationError::UnsupportedAction(
@@ -57,7 +58,11 @@ pub(super) fn attached_entry(
     }
     effects.push(ProgramEffect::CoreAction(CoreActionEffect::AttachedEntry {
         objects: objects.to_vec(),
-        host: object_value(registers, host.index)?.clone(),
+        host: if undefined_host {
+            None
+        } else {
+            Some(object_value(registers, host.index)?.clone())
+        },
         owners_control: bool_value(registers, owners_control.index)?,
     }));
     Ok(())

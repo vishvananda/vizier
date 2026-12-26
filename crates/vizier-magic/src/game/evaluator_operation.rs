@@ -81,7 +81,10 @@ pub(super) fn evaluate_operation(
             ..
         } => {
             let lost = action::lost_rider_target(*kind, inputs, registers, state)?;
-            if lost || !has_invalid_register(inputs, &state.invalid_registers) {
+            if undefined_host(*kind, inputs, state) {
+                // The cards still enter (rules 301.5e and 303.4i).
+                action::relocation::attached_entry(inputs, registers, *item_bound, effects, true)?;
+            } else if lost || !has_invalid_register(inputs, &state.invalid_registers) {
                 action::continuous_capture::dispatch(
                     queries,
                     *kind,
@@ -633,4 +636,16 @@ fn no_discard(capture_tag: u16, wanted: ValueType) -> Option<RuntimeValue> {
         }
         _ => None,
     }
+}
+
+/// Whether only the host of an attached entry is absent.
+fn undefined_host(
+    kind: vizier_rules::ActionKind,
+    inputs: &[Register],
+    state: &EvaluationState,
+) -> bool {
+    matches!(inputs, [objects, host, owners]
+        if kind == vizier_rules::ActionKind::AttachedEntry
+            && state.invalid_registers.contains(&host.index)
+            && !has_invalid_register(&[*objects, *owners], &state.invalid_registers))
 }
