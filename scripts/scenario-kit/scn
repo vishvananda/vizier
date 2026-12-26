@@ -259,7 +259,7 @@ def helper(words):
             found.append((rank, n, r))
     for _, _, r in sorted(found, key=lambda x: x[:2])[:15]:
         stats = f" {r['power']}/{r['toughness']}" if r["power"] else ""
-        print(f"card oracle \"{r['oracle_id']}\"  {r['name']} {r['mana_cost'] or ''} {r['type_line']}{stats}: " + (r["oracle_text"] or "no text").replace("\n", " / ")[:160])
+        print(f"card oracle \"{r['oracle_id']}\"  {r['name']} {r['mana_cost'] or ''} {r['type_line']}{stats}: " + (r["oracle_text"] or "no text").replace("\n", " / "))
     if len(found) > 15:
         print("... more. Add a word.")
     if not found:
@@ -518,7 +518,7 @@ def controls(task, card, cases, partners, agreed=()):
             aliases = {"$" + a for a in re.findall(r'oracle\s+"%s"\s+as\s+\$(\w+)' % card["oracle_id"], case.source.decode())}
             uses = [n for n, a in enumerate(acts) if len(a.head) > 2 and E.words(a)[1] in ("cast", "activate", "play", "begin_cast") and
                     (E.syntax._token_text(a.head[2]) in aliases or card["oracle_id"] in E.text_of(a))]
-            event = uses or [n for n, a in enumerate(acts) if len(a.head) > 1 and E.words(a)[1] not in ("pass", "choose", "block") and E.words(a)[0] != "payment"][-1:]
+            event = uses or [n for n, a in enumerate(acts) if len(a.head) > 1 and E.words(a)[1] not in ("pass", "choose", "block") and "payment" not in E.words(a)[:2]][-1:]
             for drop in event:
                 code, payload = adapter.run(E.with_actions(case.input_document, acts[:drop] + acts[drop + 1:]))
                 if not E.judge(text, code, payload):
