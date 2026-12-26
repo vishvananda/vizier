@@ -494,6 +494,13 @@ fn concede_entry(
     if !removed && cursor.decision_player == meta.player {
         return None;
     }
+    // Nothing of the entry is left, so the program goes on past it.
+    let empty = matches!(evaluation.requests.front(),
+        Some(EvaluationRequest::EntryInteger(request))
+            if request.mutations.iter().all(super::entry_integer::departed::is_empty));
+    if empty {
+        evaluation.requests.pop_front();
+    }
     let mut plan = super::resolution_prefix(engine, object);
     plan.before.extend_from_slice(departure);
     let cause = CauseRef::Command(meta.command_id);

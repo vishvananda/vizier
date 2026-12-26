@@ -115,6 +115,12 @@ fn remove(
     }
 }
 
+/// Whether the mutation changes nothing once the objects are out of it.
+pub(in crate::game::resolution_evaluation) fn is_empty(mutation: &ResolutionMutation) -> bool {
+    matches!(mutation, ResolutionMutation::Events(events) if events.is_empty())
+        || matches!(mutation, ResolutionMutation::ZoneChanges(requests) if requests.is_empty())
+}
+
 pub(in crate::game::resolution_evaluation) fn retain(
     mutations: &mut Vec<ResolutionMutation>,
     gone: &BTreeSet<ObjectId>,
