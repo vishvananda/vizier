@@ -146,7 +146,8 @@ pub(in crate::game) fn range(
         available = available.min(i64::try_from(MAXIMUM_COST_LIST_OBJECTS).ok()?);
     }
     let (minimum, maximum) = match amount {
-        CostAmount::ChosenX => (0, available),
+        // A number beside X bounds Y and not X; see `beside_x`.
+        CostAmount::ChosenX | CostAmount::AnyNumberBesideX => (0, available),
         CostAmount::All => (available, available),
         CostAmount::HalfLife => {
             let half = available - available / 2;
@@ -156,10 +157,8 @@ pub(in crate::game) fn range(
             i64::from(least),
             most.map_or(available, |most| available.min(i64::from(most))),
         ),
-        // Read above: the part keeps its printed count. A number beside X
-        // bounds Y and not X; see `beside_x`.
+        // Read above: the part keeps its printed count.
         CostAmount::Optional => return None,
-        CostAmount::AnyNumberBesideX => (0, available),
     };
     Some(ChosenXCostRange {
         minimum,
