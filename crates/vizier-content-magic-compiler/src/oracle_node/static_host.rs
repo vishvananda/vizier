@@ -5,7 +5,71 @@ use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 
 use super::super::context::{AbilityOrigin, Host, Lowered, Lowering};
-use super::{PermanentType, lower_contributions};
+use super::{PermanentType, StaticControllerScope, lower_contributions};
+
+/// Whether this face has an enchant-player ability, establishing the attachment binding.
+pub(in crate::oracle_node) fn enchanted_controller(
+    abilities: &[ir::Ability],
+) -> Option<StaticControllerScope> {
+    abilities
+        .iter()
+        .any(|ability| {
+            let ability = if let ir::Ability::WithPresentation { ability, .. } = ability {
+                ability.as_ref()
+            } else {
+                ability
+            };
+            matches!(
+                ability,
+                ir::Ability::Enchant {
+                    hosts: ir::EnchantHosts::Players(..)
+                }
+            )
+        })
+        .then_some(StaticControllerScope::EnchantedPlayer)
+}
+
+/// The permanent type a card's attached-object text names: the type its
+/// Enchant ability names, or the creature an Equipment attaches to (rule
+/// 301.5) or the land a Fortification attaches to (rule 301.6).
+pub(in crate::oracle_node) fn card_host(card: &ir::Card) -> Option<Host> {
+    use oracle_ir_grammar::model::mtg_types::SubType;
+    let subtypes = &card.characteristics.subtypes;
+    if subtypes
+        .iter()
+        .any(|kind| matches!(kind, SubType::Equipment))
+    {
+        Some(Host::EquippedCreature)
+    } else if subtypes
+        .iter()
+        .any(|kind| matches!(kind, SubType::Fortification))
+    {
+        Some(Host::Typed(PermanentType::Land))
+    } else {
+        super::enchant_host(&card.abilities)
+    }
+}
+
+/// A static ability whose affected object is its source's attachment.
+/// The granting effect supplies the source and duration independently.
+pub(in crate::oracle_node) fn attached_keyword_loss(ability: &ir::Ability) -> Option<&ir::Operand> {
+    let ir::Ability::Static {
+        kind: ir::StaticKind::Ordinary,
+        affected: ir::EffectSubjects::Objects(ir::ObjectSet::One(ir::ObjectRef::AttachedTo(host))),
+        changes,
+    } = ability
+    else {
+        return None;
+    };
+    if !matches!(host.as_ref(), ir::ObjectRef::Source) {
+        return None;
+    }
+    if let [ir::Change::LosesAbility(operand)] = changes.as_slice() {
+        Some(operand)
+    } else {
+        None
+    }
+}
 
 /// A quoted ability names no type for the object that its holder is attached
 /// to: the host of this face does not describe it.

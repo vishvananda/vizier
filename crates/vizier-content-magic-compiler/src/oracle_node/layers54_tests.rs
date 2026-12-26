@@ -103,3 +103,11 @@ fn a_creature_chosen_as_the_permanent_enters_is_the_chosen_creature_of_its_abili
                 Sacrifice this creature: The chosen creature gains indestructible until end of turn.";
     compiles("Creature — Human Soldier", text).unwrap();
 }
+
+#[test]
+fn the_chosen_creature_takes_a_static_change_and_is_sacrificed() {
+    let text = "As this creature enters, choose another creature you control.\n\
+                The chosen creature gets +3/+3 and has flying.\n\
+                When this creature leaves the battlefield, sacrifice the chosen creature.";
+    compiles("Creature — Demon", text).unwrap();
+}

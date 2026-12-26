@@ -164,6 +164,8 @@ pub enum StaticObjectRelation {
     CardsInSourceControllerGraveyard,
     /// Permanents of the color that the source chose as it entered.
     ChosenColor,
+    /// The permanent that the source chose as it entered (rule 607.2d).
+    ChosenObject,
     /// The objects in a set of zones, whether or not they are permanents
     /// (rules 113.6 and 613.1).
     InZones(StaticZoneDomain),

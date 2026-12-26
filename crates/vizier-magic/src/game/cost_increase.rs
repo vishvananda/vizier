@@ -1246,6 +1246,7 @@ impl MagicEngine {
                     | StaticObjectRelation::ChosenCreatureType
                     | StaticObjectRelation::ChosenColor
                     | StaticObjectRelation::PairedWithSource
+                    | StaticObjectRelation::ChosenObject
                     | StaticObjectRelation::EnchantedByAnyAura
                     | StaticObjectRelation::EquippedByAnyEquipment
                     | StaticObjectRelation::SpellsCastBySourceController(_)

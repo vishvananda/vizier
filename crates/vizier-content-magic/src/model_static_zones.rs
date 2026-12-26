@@ -120,6 +120,7 @@ impl super::StaticObjectRelation {
             | Self::AttachedToSource
             | Self::ChosenCreatureType
             | Self::PairedWithSource
+            | Self::ChosenObject
             | Self::EnchantedByAnyAura
             | Self::EquippedByAnyEquipment
             | Self::SpellsCastBySourceController(_)

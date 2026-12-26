@@ -681,6 +681,7 @@ fn reaches_beyond_permanents(
         | StaticObjectRelation::AttachedToSource
         | StaticObjectRelation::ChosenCreatureType
         | StaticObjectRelation::PairedWithSource
+        | StaticObjectRelation::ChosenObject
         | StaticObjectRelation::EnchantedByAnyAura
         | StaticObjectRelation::EquippedByAnyEquipment
         | StaticObjectRelation::ChosenColor => false,

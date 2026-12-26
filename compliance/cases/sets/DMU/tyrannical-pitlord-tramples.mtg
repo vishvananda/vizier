@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DMU.tyrannical-pitlord-tramples";
+case = "Tyrannical Pitlord deals the damage that is not lethal to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Tyrannical Pitlord"];
+covers = ["702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B]; }
+  card oracle "776ea0c7-fc5b-44b4-9302-5a3514ff843b" as $pitlord { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A attack [$pitlord] at B hold;
+  B block [$spider -> $pitlord];
+  A assign combat_damage from $pitlord = [$spider: 4, B: 2];
+}

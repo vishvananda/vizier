@@ -561,6 +561,7 @@ impl RulesTextRenderer<'_> {
                 relation,
                 crate::StaticObjectRelation::AttachedToSource
                     | crate::StaticObjectRelation::PairedWithSource
+                    | crate::StaticObjectRelation::ChosenObject
             ) {
                 " has \""
             } else {
