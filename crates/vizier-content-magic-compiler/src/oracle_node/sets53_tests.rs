@@ -996,3 +996,12 @@ fn the_controller_of_the_first_target_can_choose_the_second() {
          the flip, destroy the creature your opponent chose.",
     );
 }
+
+#[test]
+fn a_countered_spell_shows_its_power() {
+    accepts(
+        "Instant",
+        "Counter target creature spell. Node Probe deals damage equal to that spell's \
+         power to its controller.",
+    );
+}

@@ -522,7 +522,7 @@ fn referenced(
         .map(|held| held.map(super::super::references::Held::register))
 }
 
-/// An announced permanent or card, or the mana value of an announced spell.
+/// An announced permanent or card, or a number of an announced spell.
 /// An "up to one" slot gives the set of its legal target, so an absent one
 /// counts as zero (rule 107.2).
 fn targeted(
@@ -545,7 +545,9 @@ fn targeted(
         {
             return Err(lowering.refuse("ObjectRef", object, moved));
         }
-        let spell = matches!(read, Read::ManaValue)
+        // A spell shows its mana value, power and toughness on the stack; a
+        // read before the counter gives the last known value (rule 608.2h).
+        let spell = matches!(read, Read::ManaValue | Read::Power | Read::Toughness)
             && scope.bindings.spell_targets.contains(&target.register);
         if target.permanent || card || spell {
             return Ok(target.register);
