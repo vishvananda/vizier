@@ -152,7 +152,8 @@ fn tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::Specializes
         | TriggerEventKind::AttractionVisited
         | TriggerEventKind::RoomFullyUnlocked
-        | TriggerEventKind::RoomDoorUnlocked => true,
+        | TriggerEventKind::RoomDoorUnlocked
+        | TriggerEventKind::LandPlayed => true,
         TriggerEventKind::EvidenceCollected
         | TriggerEventKind::Reflexive
         | TriggerEventKind::LastCounterRemoved(_)
@@ -162,7 +163,6 @@ fn tests_condition(event: TriggerEventKind) -> bool {
         | TriggerEventKind::MiracleRevealed
         | TriggerEventKind::BecomesMonstrous
         | TriggerEventKind::AbilityActivated
-        | TriggerEventKind::LandPlayed
         | TriggerEventKind::BecomesUntapped
         | TriggerEventKind::ControllerChanged
         | TriggerEventKind::BecomesTarget

@@ -2701,6 +2701,15 @@ pub(super) fn intervening(
         && std::iter::once(&trigger.spec)
             .chain(&trigger.alternatives)
             .any(|spec| spec.event == TriggerEventKind::LandPlayed)
+        // A test of the played land can name the order of the play. A test
+        // of another object reads it as for any event.
+        && matches!(
+            condition,
+            ir::Condition::ObjectMatches {
+                object: ir::ObjectRef::EventSubject,
+                ..
+            }
+        )
     {
         return super::player_action::later_land_play(lowering, condition, trigger);
     }

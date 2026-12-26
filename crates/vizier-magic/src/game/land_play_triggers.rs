@@ -151,8 +151,9 @@ pub(super) fn collect(
                 .as_ref()
                 .filter(|condition| condition.marks_card_play());
             let each_play = mark.is_some();
-            if trigger.condition_program.is_some()
-                || trigger.step.is_some()
+            // The command boundary tests the programs of an intervening "if"
+            // as the event happens (rule 603.4).
+            if trigger.step.is_some()
                 || trigger.source_tap_condition != SourceTapCondition::Any
                 || trigger.intervening_condition.is_some()
                 || trigger.from_zone.is_some()

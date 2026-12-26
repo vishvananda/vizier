@@ -824,7 +824,11 @@ fn only_event_condition(catalog: &DefinitionCatalog, trigger: &TriggerDefinition
 }
 
 /// An observer of a card play watches a land play or a spell, and no more.
-fn card_play_observer(ability: &crate::AbilityDefinition, trigger: &TriggerDefinition) -> bool {
+fn card_play_observer(
+    catalog: &DefinitionCatalog,
+    ability: &crate::AbilityDefinition,
+    trigger: &TriggerDefinition,
+) -> bool {
     ability.kind == crate::AbilityKind::Triggered
         && matches!(
             trigger.event,
@@ -837,7 +841,12 @@ fn card_play_observer(ability: &crate::AbilityDefinition, trigger: &TriggerDefin
         && trigger.subject == crate::TriggerSubject::Any
         && !trigger.exclude_source
         && trigger.captures.is_empty()
-        && trigger.condition_program.is_none()
+        // A program beside the play is the intervening "if" (rule 603.4).
+        && trigger.condition_program.is_none_or(|id| {
+            catalog
+                .program(id)
+                .is_some_and(|program| program.kind == vizier_rules::ProgramKind::TriggerCondition)
+        })
         && trigger.intervening_condition.is_none()
 }
 
@@ -1108,7 +1117,7 @@ pub(super) fn validate_trigger(
         .ok_or(ArtifactError::InvalidReference);
     }
     if condition.marks_card_play() {
-        return card_play_observer(ability, trigger)
+        return card_play_observer(catalog, ability, trigger)
             .then_some(())
             .ok_or(ArtifactError::InvalidReference);
     }
