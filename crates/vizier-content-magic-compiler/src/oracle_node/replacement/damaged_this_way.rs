@@ -193,11 +193,21 @@ fn install(
     event: &ir::ReplacementEvent,
     rule: CapturedRuleKind,
 ) -> Lowered<bool> {
-    // A chosen cost object would take the parameter that names the spell.
-    let Some(spell) = scope
-        .spell_source_count()
-        .filter(|_| lowering.casting_input.is_none())
-    else {
+    // A chosen cost object takes the parameter that names the spell, so a
+    // spell with one names itself as its implicit target.
+    let subject = if lowering.casting_input.is_some() {
+        scope.spell_target_beside_cost_object()
+    } else {
+        scope.spell_source_count().map(|spell| {
+            let subject = scope.emitter.register(ValueType::Target);
+            scope.emitter.push(Operation::AsTarget {
+                out: subject,
+                input: spell,
+            });
+            subject
+        })
+    };
+    let Some(subject) = subject else {
         return Err(lowering.field("event", |lowering| {
             lowering.refuse(
                 "ReplacementEvent",
@@ -206,11 +216,6 @@ fn install(
             )
         }));
     };
-    let subject = scope.emitter.register(ValueType::Target);
-    scope.emitter.push(Operation::AsTarget {
-        out: subject,
-        input: spell,
-    });
     scope.emitter.read_spell_damage();
     continuous::apply_rule(scope, rule, subject, DurationKind::UntilEndOfTurn);
     Ok(true)

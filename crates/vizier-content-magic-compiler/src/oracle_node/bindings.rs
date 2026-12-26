@@ -1370,12 +1370,23 @@ impl Scope {
         if !self.whole_spell_form || self.bindings.announces() {
             return None;
         }
-        Some(
-            *self
-                .bindings
-                .spell_source_target
-                .get_or_insert_with(|| self.emitter.target(ValueType::Target)),
-        )
+        Some(self.implicit_target())
+    }
+
+    /// The same parameter for a spell whose cost object takes the parameter
+    /// that would otherwise name it.
+    pub(super) fn spell_target_beside_cost_object(&mut self) -> Option<Register> {
+        if self.resolution != Resolution::Spell || self.bindings.announces() {
+            return None;
+        }
+        Some(self.implicit_target())
+    }
+
+    fn implicit_target(&mut self) -> Register {
+        *self
+            .bindings
+            .spell_source_target
+            .get_or_insert_with(|| self.emitter.target(ValueType::Target))
     }
 
     /// A resolving spell's own stack object supplies source-relative counts.
