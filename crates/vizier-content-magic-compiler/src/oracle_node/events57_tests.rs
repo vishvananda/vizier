@@ -48,3 +48,12 @@ fn the_number_of_counters_that_were_put_or_moved_is_read() {
         assert_eq!(refusals("Sorcery", text), Vec::<String>::new(), "{text}");
     }
 }
+
+#[test]
+fn a_permanent_and_a_spell_are_watched_by_one_ability() {
+    let text = "Flying\nHaste (This creature can attack and {T} as soon as it comes under your \
+                control.)\nWhenever an opponent is dealt damage by a red instant or sorcery spell \
+                you control or by a red planeswalker you control, return this card from your \
+                graveyard to your hand.";
+    assert_eq!(refusals("Creature — Phoenix", text), Vec::<String>::new());
+}
