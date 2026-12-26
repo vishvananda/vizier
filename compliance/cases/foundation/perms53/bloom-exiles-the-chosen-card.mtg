@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.perms53.bloom_exiles_the_chosen_card";
+case = "Exiling one card from the hand gives two black mana and exiling another one gives two green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["mana-ability", "boundary:recipient-root-order"];
+covers = ["605.1a", "605.3b", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fbb0f73b-5e30-4632-99c1-e49582e41f8d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $y { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $keep { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 producing black choosing { exile = $x; };
+  A activate $card ability printed 1 producing green choosing { exile = $y; };
+}
