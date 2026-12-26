@@ -956,9 +956,11 @@ fn plan_spell_change(
 
 /// Adds the zone batches of the effects to the batches that are staged before
 /// the other mutations. A random order of cards that a batch moves was made
-/// from the cards as they are now, so it is recorded before that batch. Any
-/// other random record keeps its place, after the batches. The work is linear
-/// in the mutations, the requests and the candidates of the records.
+/// from the cards as they are now, so it is recorded before that batch. A
+/// reveal of such a card names the object that the batch retires, so it is
+/// staged before the batch too (rule 608.2c). Any other record keeps its
+/// place, after the batches. The work is linear in the mutations, the
+/// requests, the candidates of the records and the grants.
 fn stage_before_requests(
     before_requests: Vec<Vec<ZoneChangeRequest>>,
     mutations: &mut Vec<MagicEventKind>,
@@ -979,6 +981,10 @@ fn stage_before_requests(
                 mutation,
                 MagicEventKind::RegionRandomSelection(record)
                     if record.candidates.iter().any(|card| moved.contains(card))
+            ) || matches!(
+                mutation,
+                MagicEventKind::ObjectKnowledgeGranted { grants, .. }
+                    if grants.iter().any(|grant| moved.contains(&grant.object))
             )
         });
     *mutations = rest;
