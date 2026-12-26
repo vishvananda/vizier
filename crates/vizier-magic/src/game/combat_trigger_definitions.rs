@@ -1,6 +1,9 @@
 //! Trigger observation retains each printed and independently granted instance.
 use super::{EngineFault, MagicEngine};
-use vizier_content_magic::{AbilityDefinition, AbilityKind, AbilityTrait, TriggerEventKind};
+use crate::state::ObjectRole;
+use vizier_content_magic::{
+    AbilityDefinition, AbilityKind, AbilityTrait, AbilityZone, TriggerEventKind,
+};
 use vizier_core::ObjectId;
 
 pub(super) fn definitions(
@@ -30,6 +33,9 @@ pub(super) fn current_instances<'a>(
     event: TriggerEventKind,
     abilities: &[vizier_content_magic::AbilityDefId],
 ) -> Result<Vec<&'a AbilityDefinition>, EngineFault> {
+    let permanent = query
+        .object(source)
+        .is_some_and(|object| matches!(object.role, ObjectRole::Permanent(_)));
     let definitions = abilities
         .iter()
         .copied()
@@ -42,6 +48,7 @@ pub(super) fn current_instances<'a>(
                     .as_ref()
                     .is_some_and(|trigger| trigger.observes(event))
                 && ability.programs.resolution.is_some()
+                && !(permanent && waits_elsewhere(ability))
         })
         .map(|ability| ability.id);
     Ok(vizier_engine::trigger::expand_instances(definitions, |id| {
@@ -52,4 +59,11 @@ pub(super) fn current_instances<'a>(
     .into_iter()
     .filter_map(|id| query.pack.catalog().ability(id))
     .collect())
+}
+
+/// An ability that names its zones and leaves out the battlefield does not
+/// function on a permanent (rules 113.6 and 113.6m).
+fn waits_elsewhere(ability: &AbilityDefinition) -> bool {
+    let zones = &ability.active_zones.zones;
+    !zones.is_empty() && !zones.contains(&AbilityZone::Battlefield)
 }
