@@ -63,3 +63,12 @@ fn an_offered_removal_may_leave_the_counter_kind_to_the_payer() {
         NodeCapability::Engine("choosing which counters to remove"),
     );
 }
+
+#[test]
+fn an_unread_offer_of_an_exile_until_the_source_leaves_is_a_may() {
+    lowers(
+        "Creature — Bat",
+        "When this creature enters, look at target opponent's hand. You may exile a nonland \
+         card from it until this creature leaves the battlefield.",
+    );
+}
