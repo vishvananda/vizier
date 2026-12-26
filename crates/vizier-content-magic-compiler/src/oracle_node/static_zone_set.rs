@@ -129,6 +129,12 @@ pub(super) fn takes_grant(domain: StaticZoneDomain, ability: &NodeAbility) -> bo
         return domain.zones.contains(StaticZones::GRAVEYARD);
     }
     let primary = attachment::printed_part(ability).unwrap_or(ability);
+    // A graveyard card is asked for its dredge as its owner would draw.
+    if matches!(primary, NodeAbility::Static(node) if super::super::granted_static::is_read(node)
+        && node.zones.as_deref() == Some(&[AbilityZone::Graveyard]))
+    {
+        return domain.zones.contains(StaticZones::GRAVEYARD);
+    }
     let NodeAbility::Activated(activation) = primary else {
         return false;
     };

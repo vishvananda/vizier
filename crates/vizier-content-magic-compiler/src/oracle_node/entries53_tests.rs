@@ -314,3 +314,15 @@ fn a_rule_watches_the_first_draw_of_a_turn() {
     );
     assert!(compiles("Legendary Creature — Human Scientist Hero", &every).is_err());
 }
+
+/// A graveyard card is asked for a granted dredge as its owner would draw.
+#[test]
+fn graveyard_cards_are_granted_dredge() {
+    compiles(
+        "Legendary Creature — Plant",
+        "Land cards in your graveyard have dredge 2. (You may return a land card \
+         from your graveyard to your hand and mill two cards instead of drawing \
+         a card.)",
+    )
+    .unwrap();
+}
