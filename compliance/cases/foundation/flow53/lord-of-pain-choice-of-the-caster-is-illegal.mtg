@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.flow53.lord_of_pain_choice_of_the_caster_is_illegal";
+case = "The Lord of Pain cannot choose the player who cast the spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["flow53", "targeting"];
+covers = ["603.2", "115.1", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1, red: 1, white: 1 };
+  mana B = { white: 1 };
+  card oracle "b194f277-5045-4391-8b48-d555a6d657a7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $ha { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $hb { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $m targeting $b1;
+  A choose for $card choice 0 = A;
+}
