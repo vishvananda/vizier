@@ -33,6 +33,13 @@ pub(super) fn lower(
         ) && (!names_an_opponent(&target.filter)
             || super::targets::chooser_controlled_creature(target).is_some()))
         .then_some(TargetChooser::OpponentChosenByAbilityController)
+    } else if controls_first_target(player) {
+        (scope.first_target_of_opponent
+            && matches!(
+                scope.resolution,
+                Resolution::Triggered | Resolution::Activated | Resolution::Spell
+            ))
+        .then_some(TargetChooser::ControllerOfFirstTarget)
     } else if !triggered {
         None
     } else if matches!(player, ir::PlayerRef::EventSubject) {
@@ -62,6 +69,34 @@ fn an_opponent(player: &ir::PlayerRef) -> bool {
     matches!(player, ir::PlayerRef::OneOf(players)
         if matches!(players.as_ref(),
             ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)))
+}
+
+/// "That opponent", after a first target that an opponent controls.
+fn controls_first_target(player: &ir::PlayerRef) -> bool {
+    matches!(player, ir::PlayerRef::ControllerOf(object)
+        if matches!(object.as_ref(), ir::ObjectRef::Target { index: 0, slot }
+            if slot.0 == 0))
+}
+
+/// Whether the target is one object that an opponent of the controller
+/// controls, and the controller chooses it.
+pub(super) fn one_of_opponent(target: &ir::TargetSpec) -> bool {
+    let opponents = |filter: &ir::ObjectFilter| {
+        matches!(
+            filter,
+            ir::ObjectFilter::ControlledBy(ir::PlayerSet::OpponentsOf(
+                ir::PlayerRef::AbilityController
+            ))
+        )
+    };
+    let of_opponent = if let ir::ObjectFilter::AllOf(parts) = &target.filter {
+        parts.iter().any(opponents)
+    } else {
+        opponents(&target.filter)
+    };
+    of_opponent
+        && target.chooser.is_none()
+        && matches!(target.count, ir::Count::Exactly(ir::Expr::Constant(1)))
 }
 
 /// Whether the filter says "an opponent" as one player, who must then be the

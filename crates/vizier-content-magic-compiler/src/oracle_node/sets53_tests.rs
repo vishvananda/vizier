@@ -986,3 +986,13 @@ fn a_revealed_card_of_the_same_mana_value_is_offered() {
          mana value.",
     );
 }
+
+#[test]
+fn the_controller_of_the_first_target_can_choose_the_second() {
+    accepts(
+        "Creature — Goblin Assassin",
+        "{T}: You choose target creature an opponent controls, and that opponent chooses target \
+         creature. Flip a coin. If you win the flip, destroy the creature you chose. If you lose \
+         the flip, destroy the creature your opponent chose.",
+    );
+}

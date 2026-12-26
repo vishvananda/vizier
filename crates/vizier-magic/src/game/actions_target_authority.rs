@@ -395,7 +395,7 @@ impl MagicEngine {
                     *definitions.get(usize::try_from(group.id.checked_sub(1)?).ok()?)?
                 };
                 let (authority, fixed) =
-                    self.target_authority(subject, ability, definition.chooser);
+                    self.target_authority(subject, ability, choices, definition.chooser);
                 // A chooser that the ability names is one player: no other
                 // player is offered the group.
                 if let (Some(fixed), Some(selected)) = (fixed, selected_player)
@@ -438,6 +438,7 @@ impl MagicEngine {
         &self,
         subject: InFlightSubject,
         ability: &vizier_content_magic::AbilityDefinition,
+        choices: &StackChoices,
         chooser: vizier_content_magic::TargetChooser,
     ) -> (vizier_content_magic::TargetChooser, Option<PlayerId>) {
         use vizier_content_magic::TargetChooser;
@@ -452,6 +453,12 @@ impl MagicEngine {
             }
             // No player is asked for these: `random_targets` draws them.
             TargetChooser::Random => (TargetChooser::Random, None),
+            // The compiler takes this only where the first target is of an
+            // opponent, so the player is never the controller.
+            TargetChooser::ControllerOfFirstTarget => (
+                TargetChooser::OpponentChosenByAbilityController,
+                super::super::target_chooser::of_first_target(self, choices),
+            ),
             TargetChooser::EventPlayer
             | TargetChooser::EventObjectController
             | TargetChooser::DefendingPlayer => {
@@ -483,10 +490,17 @@ impl MagicEngine {
         }
     }
 
-    fn names_target_chooser(&self, subject: InFlightSubject, player: PlayerId) -> bool {
+    fn names_target_chooser(
+        &self,
+        subject: InFlightSubject,
+        choices: &StackChoices,
+        player: PlayerId,
+    ) -> bool {
         self.ability_for_subject(subject).is_some_and(|ability| {
             ability.targets.iter().any(|group| {
-                self.target_authority(subject, ability, group.chooser).1 == Some(player)
+                self.target_authority(subject, ability, choices, group.chooser)
+                    .1
+                    == Some(player)
             })
         })
     }
@@ -560,7 +574,7 @@ impl MagicEngine {
                     return false;
                 }
                 if !crate::game::query::players_are_opponents(&self.state, controller, player)
-                    && !self.names_target_chooser(subject, player)
+                    && !self.names_target_chooser(subject, choices, player)
                 {
                     return false;
                 }

@@ -143,6 +143,7 @@ pub(super) fn hash_choice(hash: &mut CanonicalHasher, choice: Option<&crate::Mod
                         crate::TargetChooser::EventObjectController => 6,
                         crate::TargetChooser::DefendingPlayer => 7,
                         crate::TargetChooser::Random => 8,
+                        crate::TargetChooser::ControllerOfFirstTarget => 9,
                     });
                 }
                 hash_len(hash, mode.effects.len());

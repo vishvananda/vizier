@@ -25,6 +25,7 @@ pub(crate) fn encode_target(
         crate::TargetChooser::EventObjectController => 6,
         crate::TargetChooser::DefendingPlayer => 7,
         crate::TargetChooser::Random => 8,
+        crate::TargetChooser::ControllerOfFirstTarget => 9,
     });
     Ok(())
 }
@@ -57,6 +58,7 @@ pub(crate) fn decode_target(
             6 => crate::TargetChooser::EventObjectController,
             7 => crate::TargetChooser::DefendingPlayer,
             8 => crate::TargetChooser::Random,
+            9 => crate::TargetChooser::ControllerOfFirstTarget,
             tag => return Err(unknown("target_chooser", tag)),
         },
     })

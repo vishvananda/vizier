@@ -373,6 +373,8 @@ pub struct Scope {
     pub(super) block_pump: Option<bool>,
     /// An opponent-selected target needs a consumer with the deployed chooser contract.
     pub(super) opponent_target_chooser: bool,
+    /// The first target is one object that an opponent controls.
+    pub(super) first_target_of_opponent: bool,
     /// Equal damage to two independently announced targets was bound by the damage owner.
     pub(super) opponent_target_damage: bool,
     /// Cards publicly revealed from one player's hand in the previous step.
