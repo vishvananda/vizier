@@ -472,7 +472,7 @@ pub(super) fn replay_answer(
     Ok(())
 }
 
-fn store_selection(evaluation: &mut ProgramEvaluation, selected: &[ObjectId]) {
+pub(super) fn store_selection(evaluation: &mut ProgramEvaluation, selected: &[ObjectId]) {
     evaluation.continuation.state.captures.insert(
         vizier_rules::SELECTED_OBJECTS_CAPTURE,
         EvaluationValue::ObjectSet(

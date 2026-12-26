@@ -162,17 +162,18 @@ pub(super) fn lower_ordered(
     let (minimum, maximum) = bounds(count, may)?;
     // "A different card" leaves out what an earlier visit chose. "An
     // artifact, a creature, and a land" is one choice for each kind.
-    let unchosen = matches!(constraints.as_slice(), [ir::SelectionConstraint::Unpicked]);
-    let kinds: &[ir::ObjectFilter] = if constraints.is_empty() || unchosen {
-        &[]
-    } else if let [ir::SelectionConstraint::OneForEach(each)] = constraints.as_slice()
-        && !each.is_empty()
-        && each.len() == usize::from(maximum)
-    {
-        each
-    } else {
-        return None;
-    };
+    let mut unchosen = false;
+    let mut kinds: &[ir::ObjectFilter] = &[];
+    match constraints.as_slice() {
+        [] => {}
+        [ir::SelectionConstraint::Unpicked] => unchosen = true,
+        [ir::SelectionConstraint::OneForEach(each)]
+            if !each.is_empty() && each.len() == usize::from(maximum) =>
+        {
+            kinds = each;
+        }
+        _ => return None,
+    }
     let pick = Pick {
         result: result.0,
         objects: Cow::Borrowed(objects),
