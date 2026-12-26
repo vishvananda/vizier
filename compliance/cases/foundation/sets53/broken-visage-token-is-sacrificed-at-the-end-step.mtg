@@ -1,0 +1,41 @@
+compliance = 5;
+id = "foundation.sets53.broken_visage_token_is_sacrificed_at_the_end_step";
+case = "The token is sacrificed at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "token"];
+covers = ["603.7", "701.21a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { counters = {"+1/+1": 1}; owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8e1d750e-44a7-47b1-8e0a-5f8b15d48b41" as $visage { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$spider] at A hold;
+  B pass priority;
+  A activate $s0 ability printed 1;
+  A activate $s1 ability printed 1;
+  A activate $s2 ability printed 1;
+  A activate $s3 ability printed 1;
+  A activate $s4 ability printed 1;
+  A cast $visage targeting $spider;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}
