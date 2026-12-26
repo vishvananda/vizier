@@ -22,6 +22,20 @@ pub enum CostAmount {
     AnyNumberBesideX,
 }
 
+/// What a behold cost shows: a permanent that the payer controls, or one card
+/// elsewhere (rule 701.4a).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BeholdQuality<S = SubtypeId> {
+    /// A permanent of this subtype, or a card of it from hand.
+    Subtype(S),
+    /// "Choose a creature you control or reveal a creature card from your
+    /// hand."
+    Creature,
+    /// "Choose a creature you control or a warped creature card you own in
+    /// exile."
+    CreatureOrWarped,
+}
+
 /// Where a library-top cost puts its cards.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LibraryTopDestination {
@@ -135,7 +149,7 @@ pub enum AdditionalCostDefinition {
     },
     /// CR 701.4; the mana alternative and conditional timing belong to this cost.
     Behold {
-        subtype: SubtypeId,
+        quality: BeholdQuality,
         or_pay: Option<u16>,
         grants_flash: bool,
         /// Only a card revealed from hand is a witness.

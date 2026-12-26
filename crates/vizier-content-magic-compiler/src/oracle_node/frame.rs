@@ -718,8 +718,8 @@ fn ability_frame(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<Node
         }
         ir::Ability::TriggerRule { .. } => trigger_rule::lower(lowering, ability),
         ir::Ability::FlashIf(condition) => casting::flash_if(lowering, ability, condition),
-        ir::Ability::CostOptions { .. } => {
-            gap(lowering, ability, "one resolution for each casting cost")
+        ir::Ability::CostOptions { keyword, options } => {
+            super::cost_options::lower(lowering, ability, keyword, options)
         }
         ir::Ability::Named(..) | ir::Ability::Primitive { .. } => {
             gap(lowering, ability, "rule that the grammar has not reduced")

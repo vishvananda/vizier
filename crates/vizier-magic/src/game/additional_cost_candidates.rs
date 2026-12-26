@@ -23,8 +23,8 @@ impl MagicEngine {
             cost @ AdditionalCostDefinition::Alternatives { .. } => {
                 super::sacrifice_or_pay::pending_objects(self, player, subject, cost, choices)
             }
-            AdditionalCostDefinition::Behold { subtype, .. } => {
-                behold::candidates(self, player, subject, *subtype)
+            AdditionalCostDefinition::Behold { quality, .. } => {
+                behold::candidates(self, player, subject, *quality)
             }
             AdditionalCostDefinition::ReturnUnblockedAttacker
             | AdditionalCostDefinition::RevealSourceReturnUnblockedAttacker => self

@@ -129,33 +129,45 @@ pub(super) fn payment_options(
     Some(options)
 }
 
+/// "You may cast it from exile on a later turn" (rule 702.185a).
 pub(super) fn can_cast_exiled(engine: &MagicEngine, object: ObjectId, player: PlayerId) -> bool {
+    let current = engine.rules_query().active_flow().turn.turn.0;
+    exiled_by_warp(engine, object, player).is_some_and(|turn| turn < current)
+}
+
+/// The turn in which warp exiled this card, for a warped card that `player`
+/// owns in exile (rule 702.185b). Work: one pass over the effects.
+pub(super) fn exiled_by_warp(
+    engine: &MagicEngine,
+    object: ObjectId,
+    player: PlayerId,
+) -> Option<u64> {
     let query = engine.rules_query();
-    let Some(card) = query.object(object) else {
-        return false;
-    };
-    card.location == query.location(ZoneKind::Exile, None)
-        && query.owner(object) == Some(player)
-        && query.effects().any(|(_, effect)| {
-            let EffectKind::Query(permission) = &effect.kind else {
-                return false;
-            };
-            let [
-                crate::state::TypedValue::Object(reference),
-                crate::state::TypedValue::Integer(turn),
-            ] = effect.captured.as_slice()
-            else {
-                return false;
-            };
-            permission.query == WARP_PERMISSION
-                && u64::try_from(turn.get())
-                    .is_ok_and(|turn| turn < query.active_flow().turn.turn.0)
-                && permission.kind == crate::state::RuleQueryKind::Permission
-                && effect.controller == Some(player)
-                && query.duration_active(&effect.duration)
-                && super::linked_exile_mana::current_exiled_card(query, reference)
-                    == Some(ObjectReference::Live(object))
-        })
+    let card = query.object(object)?;
+    if card.location != query.location(ZoneKind::Exile, None) || query.owner(object) != Some(player)
+    {
+        return None;
+    }
+    query.effects().find_map(|(_, effect)| {
+        let EffectKind::Query(permission) = &effect.kind else {
+            return None;
+        };
+        let [
+            crate::state::TypedValue::Object(reference),
+            crate::state::TypedValue::Integer(turn),
+        ] = effect.captured.as_slice()
+        else {
+            return None;
+        };
+        (permission.query == WARP_PERMISSION
+            && permission.kind == crate::state::RuleQueryKind::Permission
+            && effect.controller == Some(player)
+            && query.duration_active(&effect.duration)
+            && super::linked_exile_mana::current_exiled_card(query, reference)
+                == Some(ObjectReference::Live(object)))
+        .then(|| u64::try_from(turn.get()).ok())
+        .flatten()
+    })
 }
 
 pub(super) fn entry_schedule(

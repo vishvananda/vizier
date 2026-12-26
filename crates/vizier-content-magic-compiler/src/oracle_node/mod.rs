@@ -137,6 +137,7 @@ mod cost_branches_tests;
 mod cost_chosen_together;
 mod cost_gaps;
 mod cost_mana_value;
+mod cost_options;
 mod cost_parts_library;
 pub(crate) mod cost_x;
 mod counted_cost;
@@ -1459,3 +1460,5 @@ mod scenario_faults_tests;
 mod sets52_tests;
 #[cfg(test)]
 mod sets53_tests;
+#[cfg(test)]
+mod sets54_tests;

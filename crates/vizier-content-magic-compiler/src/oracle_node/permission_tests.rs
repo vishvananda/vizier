@@ -349,7 +349,7 @@ fn behold_announces_a_subtype_witness_or_a_generic_payment() {
             .iter()
             .flat_map(|ability| &ability.spec.additional_costs);
         let Some(AdditionalCostSpec::Extension(Behold {
-            subtype,
+            quality: vizier_content_magic::BeholdQuality::Subtype(subtype),
             or_pay,
             grants_flash,
             ..

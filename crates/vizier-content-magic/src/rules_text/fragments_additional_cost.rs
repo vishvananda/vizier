@@ -48,12 +48,12 @@ pub(super) fn append(
             output.text("Sacrifice an artifact, enchantment, or token");
         }
         crate::AdditionalCostDefinition::Behold {
-            subtype,
+            quality,
             or_pay,
             exiled,
             ..
         } => {
-            super::super::behold_render::append_cost(catalog, output, *subtype, *or_pay)?;
+            super::super::behold_render::append_cost(catalog, output, *quality, *or_pay)?;
             if *exiled {
                 output.text(" and exile it");
             }

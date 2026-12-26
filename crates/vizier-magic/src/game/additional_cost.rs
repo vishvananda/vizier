@@ -315,8 +315,8 @@ impl MagicEngine {
                     &choices.counter_picks,
                 );
             }
-            [AdditionalCostDefinition::Behold { subtype, .. }] => {
-                return behold::has_completion(self, player, subject, *subtype, choices);
+            [AdditionalCostDefinition::Behold { quality, .. }] => {
+                return behold::has_completion(self, player, subject, *quality, choices);
             }
             [
                 cost @ (AdditionalCostDefinition::SacrificePermanentOrPay { .. }
@@ -535,9 +535,9 @@ impl MagicEngine {
                 counter_removal::satisfied(self, player, cost, choices)
             }
             (
-                [AdditionalCostDefinition::Behold { subtype, .. }],
+                [AdditionalCostDefinition::Behold { quality, .. }],
                 [ObjectReference::Live(object)],
-            ) => behold::matches(self, player, subject, *subtype, *object),
+            ) => behold::matches(self, player, subject, *quality, *object),
             (
                 [
                     AdditionalCostDefinition::Behold {
@@ -781,8 +781,8 @@ impl MagicEngine {
                 self.static_sacrifice_options(player, subject, &[], &choices.ordered_objects)
             };
         };
-        if let [AdditionalCostDefinition::Behold { subtype, .. }] = costs.as_slice() {
-            return behold::pending_objects(self, player, subject, *subtype, choices);
+        if let [AdditionalCostDefinition::Behold { quality, .. }] = costs.as_slice() {
+            return behold::pending_objects(self, player, subject, *quality, choices);
         }
         if let [
             cost @ (AdditionalCostDefinition::SacrificePermanentOrPay { .. }
@@ -969,8 +969,8 @@ impl MagicEngine {
         if let [AdditionalCostDefinition::CraftMaterials(recipe)] = costs.as_slice() {
             return craft::pending(self, player, subject, recipe, choices);
         }
-        if let [AdditionalCostDefinition::Behold { subtype, .. }] = costs.as_slice() {
-            return behold::pending_objects(self, player, subject, *subtype, choices);
+        if let [AdditionalCostDefinition::Behold { quality, .. }] = costs.as_slice() {
+            return behold::pending_objects(self, player, subject, *quality, choices);
         }
         let Some(printed_count) = additional_cost_object_choice_count(
             &costs,
