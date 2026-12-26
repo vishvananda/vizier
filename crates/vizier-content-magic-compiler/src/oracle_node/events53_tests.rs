@@ -762,3 +762,23 @@ fn a_card_exiled_from_the_hand_may_be_cast_and_ends_its_grant_then() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn the_attacking_player_is_named_behind_an_intervening_if() {
+    assert_eq!(
+        refusals(
+            "Enchantment",
+            "Whenever a player attacks, if one or more players being attacked are poisoned, the \
+             attacking player draws a card."
+        ),
+        Vec::<String>::new()
+    );
+    // The condition itself cannot read the attacking player yet.
+    assert!(
+        !refusals(
+            "Enchantment",
+            "Whenever a player attacks, if they aren't attacking you, that player draws a card."
+        )
+        .is_empty()
+    );
+}
