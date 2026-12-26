@@ -944,7 +944,9 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
         } if matches!(inner.as_ref(), ir::EventSpec::Pair { .. }) => {
             grouped_combat_pair(lowering, event, inner)
         }
-        ir::EventSpec::Attack { .. } | ir::EventSpec::Batch { .. } => batch::lower(lowering, event),
+        ir::EventSpec::Attack { .. }
+        | ir::EventSpec::Batch { .. }
+        | ir::EventSpec::AttacksWith { .. } => batch::lower(lowering, event),
         ir::EventSpec::ObjectBecomes(filter) => event_state::object_state(lowering, event, filter),
         ir::EventSpec::State { condition } => {
             if lowering.battlefield_only()
@@ -1016,7 +1018,6 @@ fn event_part(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTri
         | ir::EventSpec::TargetsChosen { .. }
         | ir::EventSpec::ControlChanges { .. }
         | ir::EventSpec::CountersOnPlayer { .. }
-        | ir::EventSpec::AttacksWith { .. }
         | ir::EventSpec::AttacksAsGroup { .. }
         | ir::EventSpec::SpellTargeting { .. }
         | ir::EventSpec::SpellOrActivation { .. }
