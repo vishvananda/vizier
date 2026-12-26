@@ -245,3 +245,16 @@ fn a_later_step_excludes_the_object_that_this_exile_made() {
         .is_some()
     );
 }
+
+#[test]
+fn a_chosen_card_is_still_named_after_it_is_revealed() {
+    assert!(
+        compiled(
+            "Creature",
+            "When this creature enters, look at target player's hand. You may choose a nonland \
+             card from it. If you do, that player reveals the chosen card, puts it on the bottom \
+             of their library, then draws a card.",
+        )
+        .is_some()
+    );
+}

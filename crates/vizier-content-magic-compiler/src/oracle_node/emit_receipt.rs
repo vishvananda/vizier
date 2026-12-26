@@ -35,7 +35,7 @@ impl Emitter {
 
     /// Whether nothing has moved an object since the program loaded this
     /// chosen value, so each chosen object is still the one that was chosen
-    /// (rule 400.7). A change of a life total moves none.
+    /// (rule 400.7). A change of a life total or a reveal moves none.
     pub(in crate::oracle_node) fn unchanged_since(&self, value: Register) -> bool {
         let mut loaded = false;
         for operation in self.open_operations() {
@@ -45,7 +45,8 @@ impl Emitter {
                         operation,
                         Operation::LoadCapture { .. }
                             | Operation::ProposeEvent {
-                                kind: ProposalKind::LifeChange,
+                                // A reveal moves nothing (rule 701.20b).
+                                kind: ProposalKind::LifeChange | ProposalKind::Reveal,
                                 ..
                             }
                             | Operation::ApplyAction {
