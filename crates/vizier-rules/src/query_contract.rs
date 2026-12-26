@@ -107,6 +107,7 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
         | QueryKind::ObjectChosenColor
         | QueryKind::ObjectColorMask
         | QueryKind::ObjectEntryLifePaid
+        | QueryKind::ObjectTimesMutated
         | QueryKind::ObjectCastingManaColors => object_integer_signature(),
         QueryKind::EmergeSacrificeToughness
         | QueryKind::ObjectCharacteristicCount

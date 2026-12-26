@@ -1387,6 +1387,15 @@
         "\"Onto the battlefield attached to a creature you control\" and \"attached to that token\" with several tokens (`movement/attached.rs`).",
         "AttachedEntry names one permanent before the move, and a choice made first could offer a creature that the card cannot be attached to."
       ]
+    },
+    {
+      "vocabulary": "QueryKind",
+      "variant": "ObjectTimesMutated",
+      "operation": "How often a spell merged with one permanent, as it is or as it last was (rule 702.140).",
+      "consumers": [
+        "\"Where X is the number of times this creature has mutated\" (`values/object_property.rs`).",
+        "No query reads the arrangement of the components of a permanent, and the count is no counter."
+      ]
     }
   ]
 }

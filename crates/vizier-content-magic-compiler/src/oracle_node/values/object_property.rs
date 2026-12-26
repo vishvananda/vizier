@@ -226,6 +226,36 @@ fn loyalty(
     )
 }
 
+/// How often a permanent mutated (rule 702.140). A departed permanent answers
+/// as it last existed (rule 608.2h). A static value has no such read.
+pub(super) fn times_mutated(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+    object: &ir::ObjectRef,
+) -> Lowered<Register> {
+    // A permanent is bound where its mana value is read.
+    let input = bind(lowering, scope, expr, object, Read::ManaValue)?;
+    if scope.static_value || input.value_type != ValueType::Object {
+        return Err(lowering.refuse(
+            "Expr",
+            expr,
+            NodeCapability::Engine("times that this object mutated"),
+        ));
+    }
+    scope.emitter.require(Capability::StateQuery);
+    let out = scope.emitter.register(ValueType::Int);
+    scope.emitter.read_property(
+        input,
+        Operation::Query {
+            out,
+            kind: QueryKind::ObjectTimesMutated,
+            inputs: vec![input],
+        },
+    );
+    Ok(out)
+}
+
 /// The X of a spell is the X that it announced (rules 107.3a and 107.3i).
 /// The resolving spell reads its own announcement. A trigger or an effect
 /// reads a spell that it observed or targets, also after it left the stack

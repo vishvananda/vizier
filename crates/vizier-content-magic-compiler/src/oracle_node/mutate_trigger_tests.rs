@@ -50,12 +50,11 @@ fn a_watcher_describes_the_creature_that_mutated() {
 }
 
 #[test]
-fn a_count_of_mutations_is_not_read() {
-    assert!(
-        compile(
-            "Whenever this creature mutates, you gain X life, where X is the number of times this \
-             creature has mutated."
-        )
-        .is_none()
-    );
+fn the_source_counts_its_own_mutations() {
+    let specs = compile(
+        "Whenever this creature mutates, you gain X life, where X is the number of times this \
+         creature has mutated.",
+    )
+    .unwrap();
+    assert_eq!(specs.len(), 1);
 }

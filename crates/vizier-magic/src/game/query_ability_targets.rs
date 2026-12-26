@@ -799,6 +799,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::object_payable_mana_cost(&self.query, object)
     }
 
+    fn object_times_mutated(&self, object: &ObjectReference) -> Option<i64> {
+        RuntimeQueries::object_times_mutated(&self.query, object)
+    }
+
     fn emerge_sacrifice_toughness(&self, object: &ObjectReference, otherwise: i64) -> Option<i64> {
         RuntimeQueries::emerge_sacrifice_toughness(&self.query, object, otherwise)
     }

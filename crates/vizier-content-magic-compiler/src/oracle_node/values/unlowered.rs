@@ -35,7 +35,7 @@ pub(super) fn gap(expr: &ir::Expr) -> NodeCapability {
         E::PartySize(..) => Engine("party of another player or after an effect"),
         E::TimesActivatedThisTurn => Engine("activations of an ability this turn"),
         E::ExcessDamage { .. } => Engine("damage beyond lethal damage"),
-        E::TimesMutated(..) => Engine("times that a creature mutated"),
+        E::TimesMutated(..) => Engine("times that this object mutated"),
         E::Earlier { what, .. } => earlier(what),
         E::Stickers { .. } => Engine("no sticker sheets"),
         E::Noted { .. } => Engine("number that an instruction noted"),

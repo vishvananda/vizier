@@ -1702,6 +1702,16 @@ impl RuntimeQueries for RulesQuery<'_> {
         self.payable_reference_mana_requirements(object)
     }
 
+    fn object_times_mutated(&self, object: &ObjectReference) -> Option<i64> {
+        let known = self.as_it_last_was(object)?;
+        let representation = &self.reference_object(known.as_ref())?.representation;
+        Some(
+            representation
+                .card_like()
+                .map_or(0, |card| i64::from(card.times_mutated())),
+        )
+    }
+
     fn emerge_sacrifice_toughness(&self, object: &ObjectReference, otherwise: i64) -> Option<i64> {
         crate::game::emerge::sacrificed_toughness(*self, object, otherwise)
     }
