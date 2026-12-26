@@ -61,6 +61,7 @@ pub(super) fn hash_interception(
         StaticDamageRecipient::All => 5,
         StaticDamageRecipient::AttachedObjectAndSource => 6,
         StaticDamageRecipient::ControllerCreatures => 7,
+        StaticDamageRecipient::ControllerAndOtherPermanents => 8,
     });
     hash.tag(match condition {
         StaticDamageCondition::Always => 1,

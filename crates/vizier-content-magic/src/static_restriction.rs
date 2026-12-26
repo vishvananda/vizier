@@ -233,6 +233,8 @@ pub enum StaticDamageRecipient {
     ControllerCreatures,
     AttachedObjectAndSource,
     Controller,
+    /// The controller and each other permanent that they control.
+    ControllerAndOtherPermanents,
     All,
 }
 

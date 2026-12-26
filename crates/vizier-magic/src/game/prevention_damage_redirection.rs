@@ -120,3 +120,25 @@ pub(super) fn apply(
     }
     Ok(())
 }
+
+impl RulesQuery<'_> {
+    /// The controller of `source` and each other permanent that they
+    /// control. One pass over the battlefield.
+    pub(super) fn controller_and_other_permanents(
+        &self,
+        source: ObjectId,
+    ) -> Result<(std::collections::BTreeSet<ObjectId>, Option<PlayerId>), EngineFault> {
+        let controller = self
+            .controller(source)
+            .ok_or(EngineFault::ProgramEvaluation)?;
+        let mut others = std::collections::BTreeSet::new();
+        for object in
+            self.rules_objects_in(self.location(crate::state::ZoneKind::Battlefield, None))
+        {
+            if object != source && self.controller(object) == Some(controller) {
+                others.insert(object);
+            }
+        }
+        Ok((others, Some(controller)))
+    }
+}

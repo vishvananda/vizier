@@ -38,6 +38,7 @@ pub(super) fn decode_damage_recipient(
         5 => Ok(StaticDamageRecipient::All),
         6 => Ok(StaticDamageRecipient::AttachedObjectAndSource),
         7 => Ok(StaticDamageRecipient::ControllerCreatures),
+        8 => Ok(StaticDamageRecipient::ControllerAndOtherPermanents),
         _ => Err(StaticRestrictionError),
     }
 }
@@ -79,6 +80,6 @@ mod tests {
             decode_damage_recipient(7),
             Ok(StaticDamageRecipient::ControllerCreatures)
         );
-        assert!(decode_damage_recipient(8).is_err());
+        assert!(decode_damage_recipient(9).is_err());
     }
 }

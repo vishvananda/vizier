@@ -708,3 +708,11 @@ fn a_permanent_answers_how_it_was_cast() {
         "Creatures played by your opponents enter tapped.",
     );
 }
+
+#[test]
+fn a_creature_takes_the_damage_of_its_controller_and_their_permanents() {
+    accepts(
+        "Creature",
+        "All damage that would be dealt to you and other permanents you control is dealt to this creature instead.",
+    );
+}

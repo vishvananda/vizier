@@ -108,6 +108,7 @@ pub(crate) fn program(
         StaticDamageRecipient::All => 5,
         StaticDamageRecipient::AttachedObjectAndSource => 6,
         StaticDamageRecipient::ControllerCreatures => 7,
+        StaticDamageRecipient::ControllerAndOtherPermanents => 8,
     };
     let mut condition = match condition {
         StaticDamageCondition::Always => 1,

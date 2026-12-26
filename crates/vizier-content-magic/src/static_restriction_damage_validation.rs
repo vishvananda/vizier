@@ -9,7 +9,10 @@ pub(super) fn allows(
     outcome: StaticDamageOutcome,
 ) -> bool {
     match outcome {
-        StaticDamageOutcome::RedirectToSource => recipient == StaticDamageRecipient::Controller,
+        StaticDamageOutcome::RedirectToSource => matches!(
+            recipient,
+            StaticDamageRecipient::Controller | StaticDamageRecipient::ControllerAndOtherPermanents
+        ),
         StaticDamageOutcome::RedirectToAttachedObject => {
             source == &StaticDamageSource::Any
                 && recipient == StaticDamageRecipient::Controller

@@ -407,9 +407,36 @@ fn damage_recipient(
         ir::DamageRecipients::Players(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
     ) {
         Some(StaticDamageRecipient::Controller)
+    } else if you_and_other_permanents(recipient) {
+        Some(StaticDamageRecipient::ControllerAndOtherPermanents)
     } else {
         None
     }
+}
+
+/// "You and other permanents you control".
+fn you_and_other_permanents(recipient: &ir::DamageRecipients) -> bool {
+    use ir::ObjectFilter as F;
+    let ir::DamageRecipients::ObjectsAndPlayers { objects, players } = recipient else {
+        return false;
+    };
+    let ir::PlayerSet::One(ir::PlayerRef::AbilityController) = players else {
+        return false;
+    };
+    let F::AllOf(parts) = objects else {
+        return false;
+    };
+    let yours = |part: &F| {
+        matches!(
+            part,
+            F::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+        )
+    };
+    let other = |part: &F| {
+        matches!(part, F::Not(inner)
+            if matches!(inner.as_ref(), F::SameObject(ir::ObjectRef::Source)))
+    };
+    parts.len() == 2 && parts.iter().any(yours) && parts.iter().any(other)
 }
 
 fn redirect(lowering: &Lowering, recipients: &ir::Recipients) -> Option<StaticDamageOutcome> {

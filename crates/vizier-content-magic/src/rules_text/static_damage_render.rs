@@ -52,6 +52,13 @@ pub(super) fn render_damage_interception(
             ))])
         }
         (
+            StaticDamageRecipient::ControllerAndOtherPermanents,
+            StaticDamageCondition::Always,
+            StaticDamageOutcome::RedirectToSource,
+        ) if source == &StaticDamageSource::Any => Ok(vec![RulesTextToken::Text(
+            "All damage that would be dealt to you and other permanents you control is dealt to this creature instead.".to_owned(),
+        )]),
+        (
             StaticDamageRecipient::Controller,
             StaticDamageCondition::Always,
             StaticDamageOutcome::RedirectToAttachedObject,

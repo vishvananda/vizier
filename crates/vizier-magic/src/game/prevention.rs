@@ -1173,6 +1173,9 @@ impl RulesQuery<'_> {
                 }
                 Ok((creatures, None))
             }
+            StaticDamageRecipient::ControllerAndOtherPermanents => {
+                self.controller_and_other_permanents(source)
+            }
             StaticDamageRecipient::Controller => Ok((
                 BTreeSet::new(),
                 Some(
@@ -1265,7 +1268,7 @@ impl RulesQuery<'_> {
                 }
             }
             StaticDamageOutcome::RedirectToSource => {
-                let player = player.ok_or(EngineFault::ProgramEvaluation)?;
+                player.ok_or(EngineFault::ProgramEvaluation)?;
                 for assignment in &mut damage.assignments {
                     if !self.static_damage_source_matches(
                         &assignment.source,
@@ -1275,9 +1278,13 @@ impl RulesQuery<'_> {
                         continue;
                     }
                     for recipient in &mut assignment.recipients {
-                        if matches!(recipient, DamageRecipient::Player { player: target, amount, .. }
-                            if *target == player && *amount > CheckedI64::ZERO)
-                        {
+                        if self.static_damage_recipient_matches(
+                            &assignment.source,
+                            recipient_kind,
+                            recipient,
+                            &objects,
+                            player,
+                        ) {
                             let amount = recipient_amount(recipient);
                             *recipient = DamageRecipient::Object {
                                 object: source,
