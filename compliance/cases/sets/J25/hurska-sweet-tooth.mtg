@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.J25.hurska-sweet-tooth";
+case = "Hurska attacks and makes a Food, and the 3 life from it gives +3/+3 after the payment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Hurska Sweet-Tooth"];
+covers = ["603.12", "119.3", "608.2h", "510.1a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al3 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al4 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al5 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl3 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl4 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl5 { owner = B; } }
+  mana A = {};
+  mana B = {};
+  card oracle "8d49b6a1-4ae2-4443-a6b3-9ef806cb6fc4" as $hurska { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$hurska] at B hold;
+  A pass priority;
+  B pass priority;
+  A activate $f1 ability printed 1;
+  A activate $f2 ability printed 1;
+  A activate $created_token_1 ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+  A choose for $hurska choice 0 = [$hurska];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

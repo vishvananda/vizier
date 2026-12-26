@@ -578,6 +578,7 @@ fn readable(scope: &Scope, performed: Option<u32>, given: Option<Given>) -> Lift
     Lifting::new(performed, scope.offered_x, paid)
         .with_rolls(rolled)
         .with_excess(excess)
+        .with_amount(scope.damage_amount)
 }
 
 /// Put the one object parameter of the child before its targets: the captures
