@@ -191,6 +191,8 @@ pub enum AttackGroupDefenders {
     Controller,
     /// The player that the source Aura enchants (rules 303.4b and 508.3b).
     Enchanted,
+    /// Each attacked planeswalker of the ability's controller, and no player.
+    ControllersPlaneswalkers,
 }
 
 impl AttackGroupDefenders {
@@ -201,6 +203,7 @@ impl AttackGroupDefenders {
             Self::Opponents => 1,
             Self::Controller => 2,
             Self::Enchanted => 3,
+            Self::ControllersPlaneswalkers => 23,
         }
     }
 
@@ -211,6 +214,7 @@ impl AttackGroupDefenders {
             1 => Some(Self::Opponents),
             2 => Some(Self::Controller),
             3 => Some(Self::Enchanted),
+            23 => Some(Self::ControllersPlaneswalkers),
             _ => None,
         }
     }

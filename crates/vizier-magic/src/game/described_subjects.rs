@@ -306,7 +306,9 @@ impl<'a> Watcher<'a> {
                 },
             );
             let watched = match &defender {
-                DefenderRef::Player(_) => true,
+                DefenderRef::Player(_) => {
+                    defenders != AttackGroupDefenders::ControllersPlaneswalkers
+                }
                 DefenderRef::Planeswalker(_) => planeswalkers,
                 DefenderRef::Battle(_) => false,
             } && match defenders {
@@ -314,7 +316,10 @@ impl<'a> Watcher<'a> {
                 AttackGroupDefenders::Opponents => {
                     self.query.players_are_opponents(self.controller, player)
                 }
-                AttackGroupDefenders::Controller => self.controller == player,
+                // The defending player of an attacked planeswalker is its
+                // controller (rule 508.5).
+                AttackGroupDefenders::Controller
+                | AttackGroupDefenders::ControllersPlaneswalkers => self.controller == player,
                 AttackGroupDefenders::Enchanted => matches!(&self.source,
                     ObjectReference::Live(aura)
                         if self.query.attached_player(*aura) == Some(player)),

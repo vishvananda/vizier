@@ -523,11 +523,10 @@ fn defender_groups(
     minimum: u16,
 ) -> Lowered<NodeTrigger> {
     let (players, planeswalkers) = match defenders {
-        ir::AttackDefenders::Players(players) => (players, false),
-        ir::AttackDefenders::PlayersAndPlaneswalkers(players) => (players, true),
-        ir::AttackDefenders::Any
-        | ir::AttackDefenders::Objects(_)
-        | ir::AttackDefenders::DefendingPlayers(_) => {
+        ir::AttackDefenders::Players(players) => (Some(players), false),
+        ir::AttackDefenders::PlayersAndPlaneswalkers(players) => (Some(players), true),
+        ir::AttackDefenders::Objects(_) => (None, true),
+        ir::AttackDefenders::Any | ir::AttackDefenders::DefendingPlayers(_) => {
             return Err(lowering.refuse(
                 "AttackDefenders",
                 defenders,
@@ -535,23 +534,10 @@ fn defender_groups(
             ));
         }
     };
-    let watched = if let ir::PlayerSet::All = players {
-        AttackGroupDefenders::Each
-    } else if let ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController) = players {
-        AttackGroupDefenders::Opponents
-    } else if let ir::PlayerSet::One(ir::PlayerRef::AbilityController) = players {
-        AttackGroupDefenders::Controller
-    } else if let ir::PlayerSet::One(ir::PlayerRef::EnchantedBy(aura)) = players
-        && matches!(aura.as_ref(), ir::ObjectRef::Source)
-        && !planeswalkers
-    {
-        AttackGroupDefenders::Enchanted
+    let watched = if let Some(players) = players {
+        watched_players(lowering, players, planeswalkers)?
     } else {
-        return Err(lowering.refuse(
-            "PlayerSet",
-            players,
-            NodeCapability::Engine("attack group of a described player"),
-        ));
+        watched_planeswalkers(lowering, defenders)?
     };
     let predicate = attacker_predicate(lowering, attackers, by)?;
     let own = matches!(
@@ -589,6 +575,124 @@ fn defender_groups(
     trigger.attacker_is_active = attacked;
     trigger.captures = Some(named.into_iter().collect());
     Ok(trigger)
+}
+
+/// The players whose attackers a group watches.
+fn watched_players(
+    lowering: &mut Lowering,
+    players: &ir::PlayerSet,
+    planeswalkers: bool,
+) -> Lowered<AttackGroupDefenders> {
+    if let ir::PlayerSet::All = players {
+        Ok(AttackGroupDefenders::Each)
+    } else if let ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController) = players {
+        Ok(AttackGroupDefenders::Opponents)
+    } else if let ir::PlayerSet::One(ir::PlayerRef::AbilityController) = players {
+        Ok(AttackGroupDefenders::Controller)
+    } else if let ir::PlayerSet::One(ir::PlayerRef::EnchantedBy(aura)) = players
+        && matches!(aura.as_ref(), ir::ObjectRef::Source)
+        && !planeswalkers
+    {
+        Ok(AttackGroupDefenders::Enchanted)
+    } else {
+        Err(lowering.refuse(
+            "PlayerSet",
+            players,
+            NodeCapability::Engine("attack group of a described player"),
+        ))
+    }
+}
+
+/// "Attacks a planeswalker you control": one group for each such
+/// planeswalker, and none for a player (rule 508.3).
+fn watched_planeswalkers(
+    lowering: &mut Lowering,
+    defenders: &ir::AttackDefenders,
+) -> Lowered<AttackGroupDefenders> {
+    let yours = |filter: &ir::ObjectFilter| {
+        matches!(
+            filter,
+            ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+        )
+    };
+    if let ir::AttackDefenders::Objects(ir::ObjectFilter::AllOf(parts)) = defenders
+        && let [a, b] = parts.as_slice()
+        && (planeswalker(a) && yours(b) || yours(a) && planeswalker(b))
+    {
+        return Ok(AttackGroupDefenders::ControllersPlaneswalkers);
+    }
+    Err(lowering.refuse(
+        "AttackDefenders",
+        defenders,
+        NodeCapability::Engine("attack group of these defenders"),
+    ))
+}
+
+fn planeswalker(filter: &ir::ObjectFilter) -> bool {
+    matches!(filter, ir::ObjectFilter::CardType(CardType::Planeswalker))
+}
+
+/// "Attack a player or planeswalker" is printed as two events of the same
+/// declaration, one for players and one for planeswalkers. Grouped by
+/// defender they are one group event of both (rule 508.3).
+pub(super) fn player_or_planeswalker(events: &[ir::EventSpec]) -> Option<ir::EventSpec> {
+    let [first, second] = events else {
+        return None;
+    };
+    let parts = |event: &ir::EventSpec| {
+        let ir::EventSpec::Batch {
+            event: inner,
+            per: ir::BatchPer::Defender,
+            count,
+            including: None,
+        } = event
+        else {
+            return None;
+        };
+        let ir::EventSpec::Attack {
+            attackers,
+            by,
+            defenders,
+        } = inner.as_ref()
+        else {
+            return None;
+        };
+        Some((
+            attackers.clone(),
+            by.clone(),
+            defenders.clone(),
+            count.clone(),
+        ))
+    };
+    let (first, second) = (parts(first)?, parts(second)?);
+    let (players, objects) = if matches!(first.2, ir::AttackDefenders::Objects(_)) {
+        (second, first)
+    } else {
+        (first, second)
+    };
+    let ir::AttackDefenders::Players(ir::PlayerSet::All) = players.2 else {
+        return None;
+    };
+    let ir::AttackDefenders::Objects(filter) = &objects.2 else {
+        return None;
+    };
+    // The syntax types have no equality; their printed form states each
+    // field.
+    let same = format!("{:?}", (&players.0, &players.1, &players.3))
+        == format!("{:?}", (&objects.0, &objects.1, &objects.3));
+    if !planeswalker(filter) || !same {
+        return None;
+    }
+    Some(ir::EventSpec::Batch {
+        event: Box::new(ir::EventSpec::Attack {
+            attackers: players.0,
+            by: players.1,
+            defenders: ir::AttackDefenders::PlayersAndPlaneswalkers(ir::PlayerSet::All),
+        }),
+        per: ir::BatchPer::Defender,
+        count: players.3,
+        including: None,
+    })
 }
 
 /// Every object of the filter is one that the ability controller controls.
