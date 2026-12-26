@@ -1211,3 +1211,33 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - "Flashback—{R}{R}, Discard X cards" (*Conflagrate*): `A cast $card choosing { variable x = 2; discard = $a; discard = $b; target_group 1 = [$crab]; divisions 1 = [2]; };`, no mode for the flashback. Too few cards: `chosen X is not payable`.
 - "Its controller may search their library …" (*Path to Exile*): `A choose for $spell choice 0 = false;` declines, `= [];` is refused.
 - An alternative cost whose condition is not met (*Skyshroud Cutter* without a Forest) is refused with `spell did not offer the declared mode choice`: that is the right refusal, not a wrong form.
+- "The attacking player chooses how each creature blocks each combat" (*Invasion Plans*): the attacking player writes the block line, `A attack [$a1, $a2] at B hold; A pass priority; B pass priority; A block [$b1 -> $a1, $b2 -> $a1];`; the same line of the defending player is refused (`not_defending_player`).
+- The back half of a Room is cast with `mode_group 1 = [mode 2]`, not with `face back`.
+- Counters of any name in the state: `counters = {"velocity": 1};` (*Tornado*), and "pay 3 life for each velocity counter" needs no form.
+- Plot (*Freestrider Commando*): `A activate $card ability printed 2;` plots the card from the hand (the number of the plot line), and a plain `A cast $card;` in a later turn casts it without mana.
+- "At the beginning of the first upkeep" (*Sentinel Dispatch*): start before the game begins: turn 1, `step = untap`, `priority { available = false; }`, then `A keep opening_hand; B keep opening_hand;`. A start in the upkeep of turn 1 triggers nothing.
+- "You may reveal the top card of your library. If you do, …" (*Counterbalance*, *Powerbalance*): `A choose for $card choice 0 = true;` or `= false;`. The form with a number is refused here (`chosen value is not eligible`).
+- "You may cast that card … if the two spells have the same mana value" (*Powerbalance*): the engine asks also when the value differs or the card is a land; `A choose for $card choice 0 = [];`.
+- A free cast of a card with {X} in its cost: `A choose for $spell choice 0 = 0;`; any other X is refused (107.3b).
+- "Counter that spell unless that player pays {X}" (*Invoke Prejudice*): the engine pays by itself when the mana is there; `B payment cancel;` declines; with too little mana nothing is asked. The paid case needs one more pair of passes.
+- "You may choose new targets for the copy" (*Twincast*): the new target itself, `B choose for $twin choice 0 = A;`; `true` and `false` are refused.
+- "An opponent chooses a nonland card exiled this way … cast up to two spells" (*Plargg and Nassari*): `A choose for $card choice 0 = B;`, `B choose for $card choice 0 = $x;`, then one line for each spell, `= [];` to stop.
+- "Sacrifice this creature unless you put two cards from your graveyard on the bottom of your library" (*Gurzigost*): `A choose for $card choice 0 = true;`, then `= [$g1, $g3];`, then `= ordered [$g1, $g3];`; `= false;` declines.
+- A spell cast through suspend that another card gave (*Gandalf*): the question comes from the exiled card, `A choose for $spell choice 0 = $spell;`, then its target.
+- "Two target creatures that share no creature types" (*Rivals' Duel*): `target_group 1 = [$a]; target_group 2 = [$b];`.
+- "You may cast a Vehicle or artifact creature spell from among them" (*Sanwell, Avenger Ace*): `A choose for $card choice 0 = $truck;`, or `= [];`; a list with one card is a script error.
+- "Target player discards two cards" (*Kaito's Pursuit*): one line for each card, `B choose for $spell choice 0 = $h1;`, then `= $h2;`.
+- "You may reveal the top card of your library and put it into your hand" (*Stronghold Arena*): `A choose for $card choice 0 = true;` or `= false;`.
+- "Kicker {G} and/or {W}" (*Stronghold Arena*): `choosing { choice 0 = true; choice 1 = false; }`, one line for each kicker in the printed order.
+- Suspend with an own trigger for the last time counter (*Riftmarked Knight*, *Veiling Oddity*): `A choose for $card choice 0 = ordered [1, 2];`, a pair of passes for each ability, then `= $card;` casts it and `= [];` declines.
+- A mana ability that a land got from a card (*Rakish Revelers*, *Glamorous Outlaw*, *Masked Bandits*): `A activate $land ability printed 2 producing white;`; `printed 1` is the own ability of a basic land.
+- "Whenever you cast a multicolored spell" together with prowess (*Lilah*): `A choose for $card choice 0 = ordered [1, 2];` directly after the `cast` line; the spell still needs its passes.
+- "Look at the top three cards. Put one of them into your hand and the rest on the bottom in any order" (*Satoru Umezawa*): the card for the hand, then one line for one of the two others, `A choose for $card choice 0 = $t1;`; `ordered [..]` is refused.
+- "You may cast that card by discarding a card rather than paying its mana cost" while the ability resolves (*The Infamous Cruelclaw*): `A choose for $card choice 0 = $bear;`, then for the card that is cast `A choose for $bear choice 0 = [$fodder];` (a list). `= [];` on the first line declines.
+- "You may exile a nonland card … If you do, it becomes plotted" (*Kellan Joins Up*): `cast … hold`, two pairs of passes, `A choose for $card choice 0 = true;`, then `= $three;`; `= false;` declines.
+- "Add {R} or {G} for each Raccoon you control" (*Muerra*): one line for all the mana, a number that is one more than the red ones: with one Raccoon `1` is {G} and `2` is {R}, with two Raccoons `2` is one of each.
+- "You may cast any number of spells from among them" (*Glorious Purpose*): one card at a time with its target line; when no castable card is left, no closing `= [];` is needed, and it is refused.
+- "Whenever a player mills a nonland card", several at once (*Glowing One*): `A choose for $card choice 0 = ordered [1, 2];`, then the passes.
+- "Attach all Auras enchanting target permanent to another permanent" (*Glamer Spinners*): the target with the trigger, then `A choose for $card choice 0 = $new;`; a permanent that cannot take all the Auras is no choice.
+- "Return two creatures you control to their owner's hand" (*Stormfront Riders*): `= [$bear, $mem];`; with one creature `= [$card];`.
+- "Ward—Sacrifice three permanents" (*Emrakul, the Exigent Doom*): only `B payment cancel;` works; the engine offers no permanent (parked).
