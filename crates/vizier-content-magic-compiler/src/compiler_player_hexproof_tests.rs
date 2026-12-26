@@ -79,6 +79,10 @@ pub(crate) fn a_rule_that_ignores_the_hexproof_of_opponents_compiles() {
     let players =
         format!("Your opponents and permanents your opponents control with hexproof {spells}");
     assert!(compile("Legendary Planeswalker — Jace", &players).is_ok());
+    let resolved = format!(
+        "{{1}}, {{T}}: Until end of turn, your opponents and creatures your opponents control with hexproof {spells}"
+    );
+    assert!(compile("Land", &resolved).is_ok());
     for text in [
         "Creatures your opponents control with shroud can be the targets of spells and abilities you control as though they didn't have shroud.",
         "Creatures your opponents control with hexproof can be the targets of spells and abilities your opponents control as though they didn't have hexproof.",

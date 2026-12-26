@@ -428,6 +428,8 @@ pub enum StaticRestriction {
     /// The spells and abilities of the controller ignore the hexproof of the
     /// controller's opponents.
     ControllerIgnoresOpponentsHexproof,
+    /// As above, for the creatures of the opponents alone.
+    ControllerIgnoresOpponentsCreatureHexproof,
     /// The controller can't be the target of spells or abilities (rule
     /// 702.18a).
     ControllerHasShroud,
@@ -1839,6 +1841,9 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
         }
         RestrictionKind::RollExtraDieIgnoreLowest => Some(StaticRestriction::RollExtraDie),
         RestrictionKind::ControllerHasHexproof => Some(StaticRestriction::ControllerHasHexproof),
+        RestrictionKind::ControllerIgnoresOpponentsCreatureHexproof => {
+            Some(StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof)
+        }
         RestrictionKind::ControllerIgnoresOpponentsHexproof => {
             Some(StaticRestriction::ControllerIgnoresOpponentsHexproof)
         }

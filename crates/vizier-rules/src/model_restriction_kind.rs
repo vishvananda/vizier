@@ -147,6 +147,8 @@ tagged_kinds! {
         /// The spells and abilities of the controller ignore the hexproof of
         /// that player's opponents (rule 702.11b).
         ControllerIgnoresOpponentsHexproof = 183,
+        /// As above, for the creatures of the opponents alone.
+        ControllerIgnoresOpponentsCreatureHexproof = 184,
         CantBeBlockedByLowerPower = 122,
         MustBeBlockedIfAble = 124,
         SelfSpellCostReductionIfTargetsTappedCreature = 125,
@@ -508,6 +510,7 @@ impl RestrictionKind {
             | Self::DiscardMayTopdeck
             | Self::ControllerHasHexproof
             | Self::ControllerIgnoresOpponentsHexproof
+            | Self::ControllerIgnoresOpponentsCreatureHexproof
             | Self::ControllerHasShroud
             | Self::ControllerHasProtection
             | Self::GraveyardCardsCantBeTargeted

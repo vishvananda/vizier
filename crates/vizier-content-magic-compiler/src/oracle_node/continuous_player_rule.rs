@@ -33,6 +33,21 @@ pub(in crate::oracle_node) fn lower(
     operation: &ir::Operation,
     effect: &Effect<'_>,
 ) -> Option<Lowered<()>> {
+    if let Some(rule) = ignored_creature_hexproof(effect) {
+        // The player who targets holds this rule, though the printed
+        // sentence names the creatures. It changes no characteristic, so it
+        // also reaches a creature that an opponent gets later (rule 611.2c).
+        let players = ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController);
+        let program = rule_change::ignored_creature_hexproof_program();
+        return Some(create(
+            lowering,
+            scope,
+            operation,
+            effect,
+            (&players, Some(program)),
+            &[&rule],
+        ));
+    }
     let ir::EffectSubjects::Players(affected) = effect.affected else {
         return None;
     };
@@ -74,7 +89,50 @@ pub(in crate::oracle_node) fn lower(
             Stated::Rule(stated),
         ));
     }
-    Some(create(lowering, scope, operation, effect, affected, &rules))
+    Some(create(
+        lowering,
+        scope,
+        operation,
+        effect,
+        (affected, None),
+        &rules,
+    ))
+}
+
+/// "Creatures your opponents control with hexproof can be the targets of
+/// spells and abilities you control as though they didn't have hexproof", as
+/// the player rule that states the same thing for errors and players.
+fn ignored_creature_hexproof(effect: &Effect<'_>) -> Option<ir::PlayerRule> {
+    let ir::EffectSubjects::Objects(ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: ir::ObjectFilter::AllOf(parts),
+    }) = effect.affected
+    else {
+        return None;
+    };
+    let [
+        ir::ObjectFilter::CardType(CardType::Creature),
+        ir::ObjectFilter::ControlledBy(ir::PlayerSet::OpponentsOf(opponents_of)),
+    ] = parts.as_slice()
+    else {
+        return None;
+    };
+    let [
+        ir::Change::Rule(ir::RuleChange::TargetableDespite {
+            sources: sources @ ir::ObjectFilter::ControlledBy(by),
+            keyword: keyword @ ir::TargetingKeyword::Hexproof,
+        }),
+    ] = effect.changes
+    else {
+        return None;
+    };
+    let yours = matches!(opponents_of, ir::PlayerRef::AbilityController)
+        && matches!(by, ir::PlayerSet::One(ir::PlayerRef::AbilityController));
+    yours.then(|| ir::PlayerRule::TargetableDespite {
+        sources: sources.clone(),
+        keyword: *keyword,
+    })
 }
 
 /// "That player can't attack you" and "each creature that the player controls
@@ -168,7 +226,7 @@ fn create(
     scope: &mut Scope,
     operation: &ir::Operation,
     effect: &Effect<'_>,
-    affected: &ir::PlayerSet,
+    (affected, stated): (&ir::PlayerSet, Option<vizier_rules::Program>),
     rules: &[&ir::PlayerRule],
 ) -> Lowered<()> {
     check_effect_source(lowering, effect)?;
@@ -200,9 +258,13 @@ fn create(
         relative(lowering, scope, affected, rules[0])
     })?;
     let mut programs = Vec::with_capacity(rules.len());
-    for rule in rules {
+    if let Some(program) = stated {
+        programs.push(program);
+    } else {
         let this_turn = matches!(effect.duration, ir::Duration::EndOfTurn);
-        programs.push(rule_change::resolved(lowering, &named, rule, this_turn)?);
+        for rule in rules {
+            programs.push(rule_change::resolved(lowering, &named, rule, this_turn)?);
+        }
     }
     let tag = if scope.continuous.is_empty() {
         AFFECTED.tag

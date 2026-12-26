@@ -2153,6 +2153,17 @@ pub(super) fn source_effects(
     }
 }
 
+/// The static rule of a player who ignores the hexproof of the creatures of
+/// opponents.
+pub(super) fn ignored_creature_hexproof_program() -> vizier_rules::Program {
+    let mut emitter = Emitter::default();
+    emitter.push(Operation::EmitRestriction {
+        kind: RestrictionKind::ControllerIgnoresOpponentsCreatureHexproof,
+        inputs: Vec::new(),
+    });
+    emitter.finish(ProgramKind::ContinuousContribution)
+}
+
 /// The restrictions of a rule list, in order, without the second half of a
 /// pair that one restriction holds.
 pub(super) fn emit_all(rules: &[Rule], emitter: &mut Emitter) {

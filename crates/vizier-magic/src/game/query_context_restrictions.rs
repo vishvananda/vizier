@@ -424,6 +424,19 @@ impl RulesQuery<'_> {
         else {
             return false;
         };
+        // A resolved effect gives the player a rule over creatures.
+        if self
+            .object_has_permanent_type(target, vizier_content_magic::PermanentType::Creature)
+            .is_ok_and(|creature| creature)
+            && crate::game::loss::has_restriction(
+                *self,
+                controller,
+                &vizier_content_magic::StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof,
+            )
+            .is_ok_and(|present| present)
+        {
+            return true;
+        }
         crate::state::ignored_hexproof_controllers(
             self.state,
             self.pack.catalog(),
