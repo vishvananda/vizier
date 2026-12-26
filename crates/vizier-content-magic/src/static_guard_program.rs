@@ -165,6 +165,7 @@ pub const fn asks_guard_where_read(operation: &StaticOperation) -> bool {
             | StaticOperation::CantAttackSourceController
             | StaticOperation::CantAttackSourceControllerOrPlaneswalkers
             | StaticOperation::CantAttackSourceControllerUnlessPaid { .. }
+            | StaticOperation::CantBlockSourceControllerUnlessPaid { .. }
             | StaticOperation::CantAttackUnlessControllerPays { .. }
             | StaticOperation::CantBlockUnlessControllerPays { .. }
             | StaticOperation::CantAttackUnlessControllerSacrificesLand

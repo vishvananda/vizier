@@ -1,8 +1,10 @@
+use std::collections::BTreeSet;
 use vizier_content_magic::{
     BlockOperand, DefinitionCatalog, ManaColor, PermanentType, RuleOperand, StaticOperation,
     StaticTargetingOrigin,
 };
 use vizier_core::{ObjectId, PlayerId};
+use vizier_rules::CombatCharge;
 
 use super::{
     CharacteristicError, CharacteristicRules, derive_characteristics_shared, derive_without_static,
@@ -199,6 +201,41 @@ pub(crate) fn block_controller_mana_cost(
             total = total
                 .checked_add(cost)
                 .ok_or(CharacteristicError::NumericOverflow)?;
+        }
+    }
+    Ok(total)
+}
+
+/// What blocking the creatures of these controllers costs `object` by the
+/// rules that charge for blocking their source's controller (rules 509.1d-f).
+/// Each static ability charges once, while its condition holds.
+pub(crate) fn block_source_controller_charge(
+    state: &MagicState,
+    catalog: &DefinitionCatalog,
+    rules: &CharacteristicRules,
+    object: ObjectId,
+    blocked_controllers: &BTreeSet<PlayerId>,
+) -> Result<CombatCharge, CharacteristicError> {
+    let current = derive_characteristics_shared(state, catalog, rules, object)?;
+    let mut query = super::CharacteristicQuery::reference(state, catalog, rules);
+    let mut total = CombatCharge::default();
+    for contribution in matching_static_contributions(state, catalog, rules, object, &current)? {
+        let StaticOperation::CantBlockSourceControllerUnlessPaid { amount, unit } =
+            contribution.operation
+        else {
+            continue;
+        };
+        if blocked_controllers.contains(&contribution.source_controller)
+            && contribution.condition_holds(&mut query)?
+        {
+            let cost = counted_cost(
+                state,
+                rules,
+                contribution.source,
+                contribution.value,
+                amount,
+            )?;
+            total = total.and(CombatCharge::of(unit, cost));
         }
     }
     Ok(total)

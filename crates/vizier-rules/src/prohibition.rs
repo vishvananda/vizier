@@ -101,7 +101,7 @@ pub enum ProhibitedAct {
     /// that satisfies the predicate, as it is declared in this way (rules
     /// 508.1h and 509.1d). The second capture is the generic mana for one
     /// creature, which the effect fixed as it began (rule 608.2h).
-    Tax(CombatTax),
+    Tax(CombatTax, CombatCostUnit),
     /// Counting the object that receives the rule for the legend rule (rule
     /// 704.5j).
     LegendRule,
@@ -646,6 +646,76 @@ pub enum LiveWindow {
     NamedPlayerUntapStep,
 }
 
+/// What a cost of a declaration is paid in (rules 508.1h and 509.1d).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CombatCostUnit {
+    GenericMana,
+    Life,
+}
+
+/// What one declaration of attackers or blockers costs: each part of the
+/// cost list by what it is paid in. All parts are paid together.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct CombatCharge {
+    pub generic: u32,
+    pub life: u32,
+}
+
+impl CombatCharge {
+    #[must_use]
+    pub const fn of(unit: CombatCostUnit, amount: u32) -> Self {
+        match unit {
+            CombatCostUnit::GenericMana => Self {
+                generic: amount,
+                life: 0,
+            },
+            CombatCostUnit::Life => Self {
+                generic: 0,
+                life: amount,
+            },
+        }
+    }
+
+    /// The two costs together. A part beyond the domain stays at its limit,
+    /// which nobody can pay.
+    #[must_use]
+    pub const fn and(self, other: Self) -> Self {
+        Self {
+            generic: self.generic.saturating_add(other.generic),
+            life: self.life.saturating_add(other.life),
+        }
+    }
+
+    /// Whether there is nothing to pay.
+    #[must_use]
+    pub const fn is_nothing(self) -> bool {
+        self.generic == 0 && self.life == 0
+    }
+}
+
+/// The second tag of a tax holds its declaration and, above it, its unit.
+const TAX_UNITS: u8 = 16;
+
+impl CombatCostUnit {
+    #[must_use]
+    pub const fn tag(self) -> u8 {
+        match self {
+            Self::GenericMana => 0,
+            Self::Life => 1,
+        }
+    }
+
+    /// Refuses every unknown tag.
+    #[must_use]
+    pub const fn from_tag(tag: u8) -> Option<Self> {
+        match tag {
+            0 => Some(Self::GenericMana),
+            1 => Some(Self::Life),
+            _ => None,
+        }
+    }
+}
+
 /// The declaration that a combat tax is a cost of.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CombatTax {
@@ -894,7 +964,7 @@ impl ProhibitedAct {
             Self::EntersUncastExiled => (13, 6),
             Self::CounterSpell(players) => (14, players.tag()),
             Self::Live(rule, window) => (LIVE_TAG, window.tag() * 16 + rule.tag()),
-            Self::Tax(tax) => (TAX_TAG, tax.tag()),
+            Self::Tax(tax, unit) => (TAX_TAG, unit.tag() * TAX_UNITS + tax.tag()),
             Self::LegendRule => (41, 0),
             Self::DamageRemoval => (42, 0),
             // The second tag names the evasion ability.
@@ -1053,9 +1123,12 @@ impl ProhibitedAct {
             };
         }
         if act == TAX_TAG {
-            return match CombatTax::from_tag(players) {
-                Some(tax) => Some(Self::Tax(tax)),
-                None => None,
+            return match (
+                CombatTax::from_tag(players % TAX_UNITS),
+                CombatCostUnit::from_tag(players / TAX_UNITS),
+            ) {
+                (Some(tax), Some(unit)) => Some(Self::Tax(tax, unit)),
+                (None, _) | (_, None) => None,
             };
         }
         // The second tag of a live rule holds its window and its rule.

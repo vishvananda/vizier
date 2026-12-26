@@ -71,6 +71,7 @@ pub(super) fn is_non_characteristic(operation: &StaticOperation) -> bool {
             | StaticOperation::CantAttackSourceController
             | StaticOperation::CantAttackSourceControllerOrPlaneswalkers
             | StaticOperation::CantAttackSourceControllerUnlessPaid { .. }
+            | StaticOperation::CantBlockSourceControllerUnlessPaid { .. }
             | StaticOperation::SetBasicLandType(_)
             | StaticOperation::SetNonbasicLandType(_)
             | StaticOperation::SetCapturedCreatureType { .. }

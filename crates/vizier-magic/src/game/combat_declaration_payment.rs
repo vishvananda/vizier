@@ -38,6 +38,7 @@ pub(super) enum Declaration {
 /// What a declaration's payment did, committed with the declaration: the
 /// sources' costs and taps and the mana spent, then the sources that left
 /// the battlefield as they were activated.
+#[derive(Default)]
 pub(super) struct DeclarationPayment {
     pub before: Vec<MagicEventKind>,
     pub zone_change_batches: Vec<Vec<crate::state::ZoneChangeRequest>>,
@@ -79,6 +80,38 @@ fn declaration(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<Decla
     }
 }
 
+/// Adds the life that a declaration costs `player` to what its payment does
+/// (rules 118.3 and 119.4). It is paid with the rest, after the mana
+/// abilities, so the life total counts what those did.
+pub(super) fn with_life(
+    engine: &MagicEngine,
+    player: PlayerId,
+    life: u32,
+    payment: Option<DeclarationPayment>,
+) -> Result<Option<DeclarationPayment>, CommandRejection> {
+    if life == 0 {
+        return Ok(payment);
+    }
+    if !super::life_paid_mana::can_pay_life(engine, player, life.into()) {
+        return Err(CommandRejection::CannotPay);
+    }
+    let mut payment = payment.unwrap_or_default();
+    let initial = engine
+        .player(player)
+        .ok_or(CommandRejection::UnknownPlayer)?
+        .life;
+    let paid = super::additional_cost::life_payment_mutation(
+        initial,
+        engine.state.active_game_id(),
+        player,
+        &payment.before,
+        life,
+    )
+    .ok_or(CommandRejection::CannotPay)?;
+    payment.before.push(paid);
+    Ok(Some(payment))
+}
+
 /// Whether `in_flight` is a declaration's payment.
 pub(super) fn is_pending(engine: &MagicEngine, in_flight: &InFlightAction) -> bool {
     in_flight.subject == InFlightSubject::CombatDeclaration
@@ -109,7 +142,7 @@ fn cost(engine: &MagicEngine, player: PlayerId, declaration: &Declaration) -> Op
             attackers,
             &super::combat_attack_payment::targets(attackers, *defender, attacker_defenders),
         ),
-        Declaration::Block { blocks } => Some(engine.block_cost(blocks)),
+        Declaration::Block { blocks } => Some(engine.block_cost(blocks).generic),
     }
 }
 

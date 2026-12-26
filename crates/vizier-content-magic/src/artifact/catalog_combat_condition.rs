@@ -33,6 +33,7 @@ pub(super) fn permits(
                 | StaticOperation::Prohibited(_)
                 | StaticOperation::CanAttackAsThoughNoDefender
                 | StaticOperation::CantAttackSourceControllerUnlessPaid { .. }
+                | StaticOperation::CantBlockSourceControllerUnlessPaid { .. }
                 | StaticOperation::CantAttackUnlessControllerPays { .. }
                 | StaticOperation::CantBlockUnlessControllerPays { .. }
                 | StaticOperation::CantBeBlockedExceptByThreeOrMore

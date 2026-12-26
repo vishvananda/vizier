@@ -11,7 +11,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_content_magic::PermanentType;
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::CombatTax;
+use vizier_rules::{CombatCharge, CombatCostUnit, CombatTax};
 
 use super::command::{faulted, rejected};
 use super::in_flight::{InFlightAction, InFlightStage, InFlightSubject, ObjectGroupChoiceSpec};
@@ -68,7 +68,7 @@ pub(super) fn is_pending(engine: &MagicEngine, in_flight: &InFlightAction) -> bo
 
 struct PaymentSpec {
     required: u32,
-    generic_cost: u32,
+    charge: CombatCharge,
     requirements: Vec<crate::state::AttackLandSacrificeRequirement>,
     candidates: Vec<ObjectId>,
 }
@@ -92,21 +92,21 @@ pub(super) fn targets(
     targets
 }
 
-/// The generic mana that attacking `target` adds to this attacker's cost.
+/// What attacking `target` adds to this attacker's cost.
 pub(super) fn target_cost(
     engine: &MagicEngine,
     attacker: ObjectId,
     target: &DefenderRef,
-) -> Result<u32, EngineFault> {
+) -> Result<CombatCharge, EngineFault> {
     let Some(defending) = engine.controller(attacker).and_then(|controller| {
         super::attack_defenders::defending_player(engine, controller, target)
     }) else {
-        return Ok(0);
+        return Ok(CombatCharge::default());
     };
     // A creature that attacks a battle attacks neither its protector nor a
     // planeswalker of that player (rule 508.1b).
     if matches!(target, DefenderRef::Battle(_)) {
-        return Ok(0);
+        return Ok(CombatCharge::default());
     }
     defender_charge(
         engine,
@@ -117,7 +117,7 @@ pub(super) fn target_cost(
 }
 
 /// The taxes of resolved effects on every attack of this creature.
-fn any_attack_tax(engine: &MagicEngine, attacker: ObjectId) -> Option<u32> {
+fn any_attack_tax(engine: &MagicEngine, attacker: ObjectId) -> Option<CombatCharge> {
     super::live_rules::tax(engine, attacker, |kind, _| kind == CombatTax::Attack)
 }
 
@@ -128,7 +128,7 @@ fn defender_tax(
     attacker: ObjectId,
     defending: PlayerId,
     planeswalker: bool,
-) -> u32 {
+) -> CombatCharge {
     super::live_rules::tax(engine, attacker, move |kind, controller| {
         controller == Some(defending)
             && match kind {
@@ -137,7 +137,7 @@ fn defender_tax(
                 CombatTax::Attack | CombatTax::Block => false,
             }
     })
-    .unwrap_or(0)
+    .unwrap_or_default()
 }
 
 fn defender_charge(
@@ -145,7 +145,7 @@ fn defender_charge(
     attacker: ObjectId,
     defending: PlayerId,
     planeswalker: bool,
-) -> Result<u32, EngineFault> {
+) -> Result<CombatCharge, EngineFault> {
     crate::state::attack_defender_mana_cost(
         &engine.state,
         engine.pack.catalog(),
@@ -154,7 +154,14 @@ fn defender_charge(
         defending,
         planeswalker,
     )
-    .map(|printed| printed.saturating_add(defender_tax(engine, attacker, defending, planeswalker)))
+    .map(|printed| {
+        CombatCharge::of(CombatCostUnit::GenericMana, printed).and(defender_tax(
+            engine,
+            attacker,
+            defending,
+            planeswalker,
+        ))
+    })
     .map_err(|_| EngineFault::Characteristics)
 }
 
@@ -167,7 +174,7 @@ fn any_defender_charges(
 ) -> Result<bool, EngineFault> {
     for &defender in defenders {
         for planeswalker in [false, true] {
-            if defender_charge(engine, attacker, defender, planeswalker)? != 0 {
+            if !defender_charge(engine, attacker, defender, planeswalker)?.is_nothing() {
                 return Ok(true);
             }
         }
@@ -200,25 +207,28 @@ fn payment_spec(
             .checked_add(u32::from(requirement.count))
             .ok_or(EngineFault::ProgramEvaluation)
     })?;
-    let generic_cost = attackers.iter().try_fold(0_u32, |cost, attacker| {
-        let generic_cost = crate::state::attack_controller_mana_cost(
-            &engine.state,
-            engine.pack.catalog(),
-            &engine.characteristic_rules,
-            *attacker,
-        )
-        .map_err(|_| EngineFault::Characteristics)?;
-        let defender_cost = targets
-            .get(attacker)
-            .map(|target| target_cost(engine, *attacker, target))
-            .transpose()?
-            .unwrap_or(0);
-        cost.checked_add(generic_cost)
-            .and_then(|cost| cost.checked_add(defender_cost))
-            .and_then(|cost| cost.checked_add(any_attack_tax(engine, *attacker).unwrap_or(0)))
-            .ok_or(EngineFault::ProgramEvaluation)
-    })?;
-    if required == 0 && generic_cost == 0 {
+    let charge = attackers
+        .iter()
+        .try_fold(CombatCharge::default(), |cost, attacker| {
+            let printed = crate::state::attack_controller_mana_cost(
+                &engine.state,
+                engine.pack.catalog(),
+                &engine.characteristic_rules,
+                *attacker,
+            )
+            .map_err(|_| EngineFault::Characteristics)?;
+            let defender = targets
+                .get(attacker)
+                .map(|target| target_cost(engine, *attacker, target))
+                .transpose()?
+                .unwrap_or_default();
+            Ok::<_, EngineFault>(
+                cost.and(CombatCharge::of(CombatCostUnit::GenericMana, printed))
+                    .and(defender)
+                    .and(any_attack_tax(engine, *attacker).unwrap_or_default()),
+            )
+        })?;
+    if required == 0 && charge.is_nothing() {
         return Ok(None);
     }
     let candidates = engine
@@ -239,7 +249,7 @@ fn payment_spec(
         .collect();
     Ok(Some(PaymentSpec {
         required,
-        generic_cost,
+        charge,
         requirements,
         candidates,
     }))
@@ -269,7 +279,7 @@ pub(super) fn attacker_has_cost(
             if !engine.can_attack_target(object, player, &target) {
                 continue;
             }
-            if target_cost(engine, object, &target)? == 0 {
+            if target_cost(engine, object, &target)?.is_nothing() {
                 return Ok(false);
             }
             charged = true;
@@ -313,7 +323,7 @@ pub(super) fn generic_cost(
 ) -> Option<u32> {
     payment_spec(engine, player, attackers, targets)
         .ok()
-        .map(|spec| spec.map_or(0, |spec| spec.generic_cost))
+        .map(|spec| spec.map_or(0, |spec| spec.charge.generic))
 }
 
 /// The lands a declaration sacrifices with no choice to make: none, or
@@ -388,10 +398,19 @@ fn commit_or_ask_for_mana(
     cursor: Option<InFlightAction>,
 ) -> MagicOutcome {
     let (attackers, defender, band_ids) = declared;
-    if spec.generic_cost == 0
-        || super::combat_declaration_payment::is_free(engine, meta.player, spec.generic_cost)
-    {
-        return engine.commit_declared_attackers(meta, attackers, defender, band_ids, lands, None);
+    let generic = spec.charge.generic;
+    if generic == 0 || super::combat_declaration_payment::is_free(engine, meta.player, generic) {
+        let payment = match super::combat_declaration_payment::with_life(
+            engine,
+            meta.player,
+            spec.charge.life,
+            None,
+        ) {
+            Ok(payment) => payment,
+            Err(rejection) => return rejected(rejection),
+        };
+        return engine
+            .commit_declared_attackers(meta, attackers, defender, band_ids, lands, payment);
     }
     let command = cursor.is_none().then(|| MagicCommand::DeclareAttackers {
         attacker_defenders: band_ids
@@ -439,7 +458,16 @@ pub(super) fn commit_paid(
     let Some(lands) = lands.or_else(|| forced_lands(&spec)) else {
         return faulted(EngineFault::InvalidInFlightCursor);
     };
-    engine.commit_declared_attackers(meta, attackers, defender, &band_ids, lands, Some(payment))
+    let payment = match super::combat_declaration_payment::with_life(
+        engine,
+        meta.player,
+        spec.charge.life,
+        Some(payment),
+    ) {
+        Ok(payment) => payment,
+        Err(rejection) => return rejected(rejection),
+    };
+    engine.commit_declared_attackers(meta, attackers, defender, &band_ids, lands, payment)
 }
 
 fn matches_requirement(
@@ -534,7 +562,8 @@ pub(super) fn begin(
     let Ok(required) = usize::try_from(spec.required) else {
         return Some(faulted(EngineFault::ProgramEvaluation));
     };
-    if spec.candidates.len() < required
+    if !super::life_paid_mana::can_pay_life(&*engine, meta.player, spec.charge.life.into())
+        || spec.candidates.len() < required
         || !requirements_assignable(engine, &spec.requirements, &spec.candidates)
     {
         return Some(rejected(CommandRejection::IllegalAttacker));

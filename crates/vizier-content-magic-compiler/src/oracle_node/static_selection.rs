@@ -758,6 +758,7 @@ fn reads_after_every_layer(operation: &StaticOperation) -> bool {
             | StaticOperation::CantAttackSourceController
             | StaticOperation::CantAttackSourceControllerOrPlaneswalkers
             | StaticOperation::CantAttackSourceControllerUnlessPaid { .. }
+            | StaticOperation::CantBlockSourceControllerUnlessPaid { .. }
             | StaticOperation::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent
             | StaticOperation::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand { .. }
             | StaticOperation::CantBeTargetedByPermanentTypes { .. }

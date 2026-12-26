@@ -9,7 +9,7 @@ use crate::state::{
 use std::collections::{BTreeMap, BTreeSet};
 use vizier_content_magic::StaticRestriction;
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::LiveRule;
+use vizier_rules::{CombatCharge, LiveRule};
 
 #[derive(Default)]
 struct Requirements {
@@ -321,7 +321,9 @@ impl AttackConditions {
         target: &DefenderRef,
     ) -> usize {
         self.required.get(&object).map_or(0, |required| {
-            if super::super::combat_attack_payment::target_cost(engine, object, target) != Ok(0) {
+            if !super::super::combat_attack_payment::target_cost(engine, object, target)
+                .is_ok_and(CombatCharge::is_nothing)
+            {
                 return 0;
             }
             obeyed(
@@ -544,7 +546,8 @@ fn meets(
 /// An attack that a defender charges for is not a required one.
 fn free(engine: &MagicEngine, object: ObjectId, player: PlayerId, target: &DefenderRef) -> bool {
     engine.can_attack_target(object, player, target)
-        && super::super::combat_attack_payment::target_cost(engine, object, target) == Ok(0)
+        && super::super::combat_attack_payment::target_cost(engine, object, target)
+            .is_ok_and(CombatCharge::is_nothing)
 }
 
 fn maximum_for_defender(

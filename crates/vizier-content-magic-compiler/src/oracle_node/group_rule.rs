@@ -256,6 +256,7 @@ fn restriction(rule: Rule) -> Option<Program> {
         | Rule::CantAttackController
         | Rule::CantAttackControllerOrPlaneswalkers
         | Rule::CantAttackControllerUnlessPaid { .. }
+        | Rule::CantBlockControllersCreaturesUnlessPaid { .. }
         | Rule::CantBlock
         | Rule::CantBeBlockedByMoreThanOne
         | Rule::CantActivateAbilities

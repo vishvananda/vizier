@@ -345,10 +345,19 @@ fn a_resolved_effect_states_a_cost_to_attack_or_to_block() {
         "Creature \u{2014} Spirit",
         "When this creature enters, until your next turn, creatures can't attack you or planeswalkers you control unless their controller pays {2} for each of those creatures.",
     );
-    // The engine asks for generic mana only.
-    refuses(
+    // Life for each attacking or blocking creature (rules 508.1h and 509.1d).
+    lowers(
         "Sorcery",
         "Until your next turn, creatures can't attack you or planeswalkers you control unless their controller pays 2 life for each of those creatures.",
+    );
+    lowers(
+        "Enchantment",
+        "Nonblue creatures can't block creatures you control unless their controller pays 1 life for each blocking creature they control.",
+    );
+    // A cost with colored mana has no unit of a declaration.
+    refuses(
+        "Sorcery",
+        "Until your next turn, creatures can't attack you or planeswalkers you control unless their controller pays {G} for each of those creatures.",
         NodeCapability::Engine("this cost of a declaration for a duration"),
     );
 }

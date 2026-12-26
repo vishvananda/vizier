@@ -439,7 +439,8 @@ fn perform(
         | StaticOperation::GrantKeywordsFromSet { .. }
         | StaticOperation::SetCreatureTypesFromSet { .. }
         | StaticOperation::CantAttackSourceControllerOrPlaneswalkers
-        | StaticOperation::CantAttackSourceControllerUnlessPaid { .. } => return None,
+        | StaticOperation::CantAttackSourceControllerUnlessPaid { .. }
+        | StaticOperation::CantBlockSourceControllerUnlessPaid { .. } => return None,
     }
     Some(())
 }

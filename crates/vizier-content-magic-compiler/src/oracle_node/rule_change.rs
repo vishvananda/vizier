@@ -20,7 +20,7 @@
 
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::{ir, mtg_types::CardType, mtg_types::SubType};
-use vizier_rules::{Operation, Program, ProgramKind, RestrictionKind, ValueType};
+use vizier_rules::{CombatCostUnit, Operation, Program, ProgramKind, RestrictionKind, ValueType};
 
 use super::bindings::Scope;
 use super::context::{Lowered, Lowering, NodeCapability};
@@ -140,6 +140,11 @@ pub(super) enum Rule {
         planeswalkers: bool,
     },
     CantBlockUnlessControllerPays(u32),
+    /// "Can't block creatures you control unless their controller pays ...".
+    CantBlockControllersCreaturesUnlessPaid {
+        amount: u32,
+        unit: CombatCostUnit,
+    },
     CantBlockPowerUnlessPaid(i64, u32),
     AttacksAlone,
     IgnoreSummoningSickness,
@@ -467,6 +472,9 @@ pub(super) fn lower(lowering: &mut Lowering, rule: &ir::RuleChange) -> Lowered<R
             payer: ir::PlayerRef::DeclaringPlayer,
             cost,
         } => {
+            if creature_and(filters).is_some_and(controlled_by_you) {
+                return attack_charge::lower_block(lowering, rule, action, cost);
+            }
             let minimum = creature_and(filters).and_then(power_bound);
             let [ir::CostPart::Mana(mana)] = cost.parts.as_slice() else {
                 return Err(lowering.refuse(TYPE, rule, gap::cost(action, &cost.parts)));
@@ -871,6 +879,13 @@ fn creature_and(filters: &[ir::ObjectFilter]) -> Option<&ir::ObjectFilter> {
         | [other, ir::ObjectFilter::CardType(CardType::Creature)] => Some(other),
         _ => None,
     }
+}
+
+fn controlled_by_you(filter: &ir::ObjectFilter) -> bool {
+    matches!(
+        filter,
+        ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+    )
 }
 
 /// A bound on a creature's power.
@@ -1791,6 +1806,10 @@ impl Rule {
                 },
                 vec![i64::from(cost)],
             )],
+            Self::CantBlockControllersCreaturesUnlessPaid { amount, unit } => vec![(
+                RestrictionKind::CantBlockSourceControllersCreaturesUnlessPaid,
+                vec![i64::from(amount), i64::from(unit.tag())],
+            )],
             Self::CantActivateAbilities => none(RestrictionKind::CantActivateAbilities),
             Self::TargetingByColor(origin, color) => vec![(
                 RestrictionKind::CantBeTargetedByColor,
@@ -1951,6 +1970,7 @@ impl Rule {
             | Self::CantAttackControllerOrPlaneswalkers
             | Self::CantAttackUnlessControllerPays(..)
             | Self::CantAttackControllerUnlessPaid { .. }
+            | Self::CantBlockControllersCreaturesUnlessPaid { .. }
             | Self::CantBlockUnlessControllerPays(..)
             | Self::CantActivateAbilities
             | Self::TapPowerBonus { .. }
@@ -2053,6 +2073,7 @@ impl Rule {
             | Self::MustBeBlockedByAllFlying
             | Self::IgnoreSummoningSickness
             | Self::CantBlockPowerUnlessPaid(..)
+            | Self::CantBlockControllersCreaturesUnlessPaid { .. }
             | Self::DoesNotUntap
             | Self::BlocksEachCombat
             | Self::Goaded

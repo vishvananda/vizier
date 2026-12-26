@@ -22,6 +22,7 @@ pub(crate) fn valid(contribution: &StaticContribution, catalog: &DefinitionCatal
                 StaticOperation::CantAttackUnlessControllerPays { .. }
                     | StaticOperation::CantBlockUnlessControllerPays { .. }
                     | StaticOperation::CantAttackSourceControllerUnlessPaid { .. }
+                    | StaticOperation::CantBlockSourceControllerUnlessPaid { .. }
             )
         })
     });

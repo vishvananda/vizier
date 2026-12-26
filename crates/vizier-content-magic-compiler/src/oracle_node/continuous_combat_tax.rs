@@ -6,7 +6,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
-use vizier_rules::{CombatTax, Register, ValueType};
+use vizier_rules::{CombatCostUnit, CombatTax, Register, ValueType};
 
 use super::{Effect, live};
 use crate::oracle_node::bindings::Scope;
@@ -39,16 +39,21 @@ fn declaration(action: &ir::ObjectAction) -> Option<CombatTax> {
     }
 }
 
-/// The generic mana for one creature, in a register.
+/// The cost for one creature: what it is paid in, and its amount in a
+/// register.
 fn amount(
     lowering: &mut Lowering,
     scope: &mut Scope,
     cost: &ir::Cost,
-) -> Option<Lowered<Register>> {
+) -> Option<(CombatCostUnit, Lowered<Register>)> {
     let [part] = cost.parts.as_slice() else {
         return None;
     };
-    let value = if let ir::CostPart::Mana(mana) = part {
+    let mut unit = CombatCostUnit::GenericMana;
+    let value = if let ir::CostPart::Life(life @ ir::Expr::Constant(_)) = part {
+        unit = CombatCostUnit::Life;
+        life.clone()
+    } else if let ir::CostPart::Mana(mana) = part {
         match mana.as_slice() {
             [ir::ManaSymbol::Generic(amount)] => ir::Expr::Constant(i64::from(*amount)),
             [ir::ManaSymbol::X] => ir::Expr::AnnouncedX,
@@ -64,7 +69,7 @@ fn amount(
     } else {
         return None;
     };
-    Some(values::lower_int(lowering, scope, &value))
+    Some((unit, values::lower_int(lowering, scope, &value)))
 }
 
 pub(super) fn create(
@@ -84,12 +89,12 @@ pub(super) fn create(
     let Some(tax) = declaration(action) else {
         return Err(refuse(lowering));
     };
-    let Some(amount) = amount(lowering, scope, cost) else {
+    let Some((unit, amount)) = amount(lowering, scope, cost) else {
         return Err(refuse(lowering));
     };
     let amount = amount?;
     if amount.value_type != ValueType::Int {
         return Err(refuse(lowering));
     }
-    live::create_tax(lowering, scope, operation, effect, tax, amount)
+    live::create_tax(lowering, scope, operation, effect, (tax, unit), amount)
 }

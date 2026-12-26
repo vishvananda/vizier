@@ -9,6 +9,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::{ir, mtg_types::CardType};
+use vizier_rules::CombatCostUnit;
 
 use super::{Rule, TYPE, gap};
 use crate::oracle_node::context::{Lowered, Lowering};
@@ -65,4 +66,24 @@ pub(super) fn lower(
         });
     }
     Err(lowering.refuse(TYPE, rule, gap::cost(action, &cost.parts)))
+}
+
+/// "Can't block creatures you control unless their controller pays 1 life for
+/// each blocking creature they control" (rules 509.1d-f).
+pub(super) fn lower_block(
+    lowering: &mut Lowering,
+    rule: &ir::RuleChange,
+    action: &ir::ObjectAction,
+    cost: &ir::Cost,
+) -> Lowered<Rule> {
+    let life = if let [ir::CostPart::Life(ir::Expr::Constant(life))] = cost.parts.as_slice() {
+        u32::try_from(*life).ok().filter(|life| *life > 0)
+    } else {
+        None
+    };
+    life.map(|amount| Rule::CantBlockControllersCreaturesUnlessPaid {
+        amount,
+        unit: CombatCostUnit::Life,
+    })
+    .ok_or_else(|| lowering.refuse(TYPE, rule, gap::cost(action, &cost.parts)))
 }

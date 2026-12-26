@@ -271,6 +271,10 @@ tagged_kinds! {
         CantAttackSourceControllerOrPlaneswalkersUnlessPaid = 198,
         /// The same for their planeswalkers only.
         CantAttackSourceControllersPlaneswalkersUnlessPaid = 199,
+        /// The selected object blocks a creature of the source's controller
+        /// only if its controller pays for it (rules 509.1d-f). The operands
+        /// state the amount and the tag of its [`crate::CombatCostUnit`].
+        CantBlockSourceControllersCreaturesUnlessPaid = 182,
         /// Another short body happens in place of a described player's draw
         /// (rules 121.6 and 614.11). The operands state a [`crate::DrawRule`].
         ReplaceDraw = 235,
@@ -400,6 +404,7 @@ impl RestrictionKind {
             | Self::OpponentDiscardToBattlefield
             | Self::KeywordCostOffer => &[ValueType::Int, ValueType::Int],
             Self::CantBlockAttackerPowerAtLeastUnlessPaid
+            | Self::CantBlockSourceControllersCreaturesUnlessPaid
             | Self::CantBlockAttackerColorPowerAtLeast
             | Self::MaximumHandSize
             | Self::ManaSpendAs

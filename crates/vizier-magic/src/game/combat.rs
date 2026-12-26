@@ -9,6 +9,7 @@ mod damage_defaults;
 use std::collections::{BTreeMap, BTreeSet};
 
 use vizier_core::{CheckedI64, ObjectId, PlayerId, StateRevision};
+use vizier_rules::{CombatCharge, CombatCostUnit};
 
 use super::combat_blocker_count::AttackIndex;
 use super::command::{BoundaryPlan, faulted, rejected};
@@ -133,8 +134,8 @@ impl MagicEngine {
         self.commit_declared_attackers(meta, attackers, defender, &plan, Vec::new(), None)
     }
 
-    /// The generic mana each blocking creature costs its controller.
-    fn blocker_costs(&self, blocks: &[BlockAssignment]) -> Vec<(ObjectId, u32)> {
+    /// What each blocking creature costs its controller.
+    fn blocker_costs(&self, blocks: &[BlockAssignment]) -> Vec<(ObjectId, CombatCharge)> {
         let Some(combat) = self.active_flow().combat.as_ref() else {
             return Vec::new();
         };
@@ -156,7 +157,7 @@ impl MagicEngine {
             .into_iter()
             .filter_map(|(blocker, attackers)| {
                 let cost = self.paid_block_cost(blocker, &attackers);
-                (cost > 0).then_some((blocker, cost))
+                (!cost.is_nothing()).then_some((blocker, cost))
             })
             .collect()
     }
@@ -168,14 +169,14 @@ impl MagicEngine {
             kind == vizier_rules::CombatTax::Block
         })
         .is_none()
-            && self.paid_block_cost(blocker, attackers) == 0
+            && self.paid_block_cost(blocker, attackers).is_nothing()
     }
 
-    pub(super) fn block_cost(&self, blocks: &[BlockAssignment]) -> u32 {
+    pub(super) fn block_cost(&self, blocks: &[BlockAssignment]) -> CombatCharge {
         self.blocker_costs(blocks)
             .into_iter()
             .map(|(_, cost)| cost)
-            .fold(0_u32, u32::saturating_add)
+            .fold(CombatCharge::default(), CombatCharge::and)
     }
 
     /// The player who pays for the assigned blockers can differ from the
@@ -531,16 +532,20 @@ impl MagicEngine {
         }) {
             return rejected(CommandRejection::IllegalBlocker);
         }
-        if payment.is_none() {
-            let block_cost = after.blockers[earlier..]
-                .iter()
-                .map(|block| self.paid_block_cost(block.blocker, &block.attackers))
-                .fold(0_u32, u32::saturating_add);
-            if block_cost > 0 {
-                let Some(payer) = self.block_cost_payer(blocks) else {
-                    return rejected(CommandRejection::IllegalPaymentDecision);
-                };
-                if !super::combat_declaration_payment::is_free(self, payer, block_cost) {
+        let mut payment = payment;
+        let charge = after.blockers[earlier..]
+            .iter()
+            .map(|block| self.paid_block_cost(block.blocker, &block.attackers))
+            .fold(CombatCharge::default(), CombatCharge::and);
+        if !charge.is_nothing() {
+            let Some(payer) = self.block_cost_payer(blocks) else {
+                return rejected(CommandRejection::IllegalPaymentDecision);
+            };
+            if !super::life_paid_mana::can_pay_life(&*self, payer, charge.life.into()) {
+                return rejected(CommandRejection::CannotPay);
+            }
+            if payment.is_none() && charge.generic > 0 {
+                if !super::combat_declaration_payment::is_free(self, payer, charge.generic) {
                     return super::combat_declaration_payment::suspend(
                         self,
                         meta,
@@ -551,6 +556,15 @@ impl MagicEngine {
                     );
                 }
             }
+            payment = match super::combat_declaration_payment::with_life(
+                self,
+                payer,
+                charge.life,
+                payment,
+            ) {
+                Ok(payment) => payment,
+                Err(rejection) => return rejected(rejection),
+            };
         }
         let source = RulesSource::Rule(RuleTag(31));
         let waiting = before.defending_players.iter().any(|player| {
@@ -678,7 +692,11 @@ impl MagicEngine {
         Ok(mutations)
     }
 
-    pub(super) fn paid_block_cost(&self, blocker: ObjectId, attackers: &[ObjectId]) -> u32 {
+    pub(super) fn paid_block_cost(
+        &self,
+        blocker: ObjectId,
+        attackers: &[ObjectId],
+    ) -> CombatCharge {
         let conditional_cost: u32 = self
             .static_restrictions(blocker)
             .unwrap_or_default()
@@ -702,16 +720,33 @@ impl MagicEngine {
         let tax = super::live_rules::tax(self, blocker, |kind, _| {
             kind == vizier_rules::CombatTax::Block
         })
-        .unwrap_or(0);
-        conditional_cost.saturating_add(tax).saturating_add(
-            crate::state::characteristics::block_controller_mana_cost(
-                &self.state,
-                self.pack.catalog(),
-                &self.characteristic_rules,
-                blocker,
-            )
-            .unwrap_or(u32::MAX),
+        .unwrap_or_default();
+        let printed = crate::state::characteristics::block_controller_mana_cost(
+            &self.state,
+            self.pack.catalog(),
+            &self.characteristic_rules,
+            blocker,
         )
+        .unwrap_or(u32::MAX);
+        let blocked = attackers
+            .iter()
+            .filter_map(|attacker| self.controller(*attacker))
+            .collect::<BTreeSet<_>>();
+        // A cost that cannot be read is a cost that nobody can pay.
+        let against_controller = crate::state::characteristics::block_source_controller_charge(
+            &self.state,
+            self.pack.catalog(),
+            &self.characteristic_rules,
+            blocker,
+            &blocked,
+        )
+        .unwrap_or_else(|_| CombatCharge::of(CombatCostUnit::GenericMana, u32::MAX));
+        CombatCharge::of(
+            CombatCostUnit::GenericMana,
+            conditional_cost.saturating_add(printed),
+        )
+        .and(tax)
+        .and(against_controller)
     }
 
     pub(super) fn combat_block_history_mutations(

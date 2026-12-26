@@ -839,6 +839,12 @@ pub enum StaticOperation {
         player: bool,
         planeswalkers: bool,
     },
+    /// The selected object blocks a creature that the source's controller
+    /// controls only if its controller pays this for it (rules 509.1d-f).
+    CantBlockSourceControllerUnlessPaid {
+        amount: u32,
+        unit: vizier_rules::CombatCostUnit,
+    },
 }
 
 impl StaticOperation {

@@ -222,7 +222,7 @@ impl HypotheticalPosition {
                 || attacks.as_ref().is_some_and(|index| {
                     index
                         .groups()
-                        .any(|members| engine.paid_block_cost(*object, members) > 0)
+                        .any(|members| engine.paid_block_cost(*object, members).generic > 0)
                 })
         })
     }
@@ -252,7 +252,7 @@ impl HypotheticalPosition {
                 )
                 .is_some_and(|cost| cost > 0),
                 crate::MagicCommand::DeclareBlockers { blocks } => {
-                    self.engine.block_cost(&blocks) > 0
+                    self.engine.block_cost(&blocks).generic > 0
                 }
                 _ => false,
             },

@@ -11,8 +11,9 @@
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    CaptureKind, CaptureSpec, CombatTax, DurationKind, IterationAuthority, LiveRule, LiveWindow,
-    ObjectPredicate, Operation, ProgramKind, ProhibitedAct, Register, ValueType,
+    CaptureKind, CaptureSpec, CombatCostUnit, CombatTax, DurationKind, IterationAuthority,
+    LiveRule, LiveWindow, ObjectPredicate, Operation, ProgramKind, ProhibitedAct, Register,
+    ValueType,
 };
 
 use super::{
@@ -29,7 +30,7 @@ pub(in crate::oracle_node) enum Stated {
     CantBlock,
     Rule(LiveRule),
     /// A cost to attack or to block (rules 508.1h and 509.1d).
-    Tax(CombatTax),
+    Tax(CombatTax, CombatCostUnit),
 }
 
 /// The permanents that the effect describes.
@@ -203,7 +204,7 @@ pub(super) fn create_tax(
     scope: &mut Scope,
     operation: &ir::Operation,
     effect: &Effect<'_>,
-    tax: CombatTax,
+    (tax, unit): (CombatTax, CombatCostUnit),
     amount: Register,
 ) -> Lowered<()> {
     state(
@@ -211,7 +212,7 @@ pub(super) fn create_tax(
         scope,
         operation,
         effect,
-        Stated::Tax(tax),
+        Stated::Tax(tax, unit),
         Second::Amount(amount),
     )
 }
@@ -224,7 +225,7 @@ enum Second<'a> {
     /// One member of a fixed set, already in a register, and its attacker.
     Member(Register, &'a ir::ObjectRef),
     Blockers(&'a ir::ObjectFilter),
-    /// The generic mana of a tax, already in a register.
+    /// The amount of a tax, already in a register.
     Amount(Register),
 }
 
@@ -366,7 +367,7 @@ fn state(
     let act = match stated {
         Stated::CantBlock => ProhibitedAct::Block,
         Stated::Rule(rule) => ProhibitedAct::Live(rule, window),
-        Stated::Tax(tax) => ProhibitedAct::Tax(tax),
+        Stated::Tax(tax, unit) => ProhibitedAct::Tax(tax, unit),
     };
     contribution.emitter.push(Operation::EmitProhibition {
         act,

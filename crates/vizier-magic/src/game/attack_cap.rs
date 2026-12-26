@@ -121,7 +121,7 @@ impl Caps {
                     | ProhibitedAct::LiftActivationLimit(..)
                     | ProhibitedAct::CastAnotherSpell(_)
                     | ProhibitedAct::Live(..)
-                    | ProhibitedAct::Tax(_)
+                    | ProhibitedAct::Tax(..)
                     | ProhibitedAct::LegendRule
                     | ProhibitedAct::DamageRemoval
                     | ProhibitedAct::EvasionOfRecipient(_)

@@ -18,7 +18,7 @@ use crate::state::{
 };
 use vizier_content_magic::{MatchingOperand, ProgramId, StaticOperation, decode_static_operation};
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{CombatTax, LiveRule, LiveWindow, ProhibitedAct};
+use vizier_rules::{CombatCharge, CombatTax, LiveRule, LiveWindow, ProhibitedAct};
 
 /// The effect's program is the contribution that holds the predicate.
 pub(super) const LIVE_RULE: RuleTag = RuleTag(509_001);
@@ -357,7 +357,7 @@ pub(super) fn prohibits_defender<'a>(
     .any(|(_, controller)| controller == Some(defender))
 }
 
-/// The generic mana that the combat taxes of resolved effects add to one
+/// The cost that the combat taxes of resolved effects add to one
 /// declaration of `object`, for the taxes that `wanted` takes by their kind
 /// and the controller of their effect (rules 508.1h and 509.1d). `None` is
 /// no tax; a tax of zero is still a cost that nothing has to pay (rule
@@ -366,27 +366,25 @@ pub(super) fn tax<'a>(
     engine: impl Into<RulesQuery<'a>>,
     object: ObjectId,
     wanted: impl Fn(CombatTax, Option<PlayerId>) -> bool + 'a,
-) -> Option<u32> {
+) -> Option<CombatCharge> {
     binding_acts(engine.into(), object, None, |act| {
-        matches!(act, ProhibitedAct::Tax(_))
+        matches!(act, ProhibitedAct::Tax(..))
     })
     .filter_map(|(act, effect)| {
-        let ProhibitedAct::Tax(kind) = act else {
+        let ProhibitedAct::Tax(kind, unit) = act else {
             return None;
         };
         if !wanted(kind, effect.controller) {
             return None;
         }
         // An amount that cannot be read is a cost that nobody can pay.
-        Some(
-            match effect.captured.get(1) {
-                Some(TypedValue::Integer(amount)) => u32::try_from(amount.get().max(0)).ok(),
-                Some(_) | None => None,
-            }
-            .unwrap_or(u32::MAX),
-        )
+        let amount = match effect.captured.get(1) {
+            Some(TypedValue::Integer(amount)) => u32::try_from(amount.get().max(0)).ok(),
+            Some(_) | None => None,
+        };
+        Some(CombatCharge::of(unit, amount.unwrap_or(u32::MAX)))
     })
-    .reduce(u32::saturating_add)
+    .reduce(CombatCharge::and)
 }
 
 #[cfg(test)]

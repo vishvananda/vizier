@@ -197,6 +197,35 @@ pub(super) fn decode(
         [
             Operation::ConstInt {
                 out: cost_register,
+                value: amount,
+            },
+            Operation::ConstInt {
+                out: unit_register,
+                value: unit,
+            },
+            Operation::EmitRestriction {
+                kind: RestrictionKind::CantBlockSourceControllersCreaturesUnlessPaid,
+                inputs,
+            },
+            ..,
+        ] if cost_register.value_type == ValueType::Int
+            && unit_register.value_type == ValueType::Int
+            && inputs.as_slice() == [*cost_register, *unit_register] =>
+        {
+            Ok(Some((
+                StaticOperation::CantBlockSourceControllerUnlessPaid {
+                    amount: u32::try_from(*amount).map_err(|_| StaticProgramError)?,
+                    unit: u8::try_from(*unit)
+                        .ok()
+                        .and_then(vizier_rules::CombatCostUnit::from_tag)
+                        .ok_or(StaticProgramError)?,
+                },
+                3,
+            )))
+        }
+        [
+            Operation::ConstInt {
+                out: cost_register,
                 value: generic_cost,
             },
             Operation::EmitRestriction {
