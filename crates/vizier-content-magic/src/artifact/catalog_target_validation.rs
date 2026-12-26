@@ -179,6 +179,7 @@ pub(crate) fn validate_matching_predicate(
             | crate::TargetPredicateInput::DefendingPlayer
             | crate::TargetPredicateInput::ActivePlayer => Ok(vizier_rules::ValueType::Player),
             crate::TargetPredicateInput::SourceTimesKicked
+            | crate::TargetPredicateInput::ScaledX { .. }
             | crate::TargetPredicateInput::EventAmount
             | crate::TargetPredicateInput::EventObject(_) => Ok(vizier_rules::ValueType::Int),
             crate::TargetPredicateInput::Subtype(subtype) => {

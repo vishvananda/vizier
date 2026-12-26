@@ -251,6 +251,12 @@ impl RulesQuery<'_> {
                     i64::from(super::kicker_record::times_kicked(object))
                 })
             }
+            TargetPredicateInput::ScaledX { times, plus } => bindings
+                .variables?
+                .get(&VariableId(0))?
+                .get()
+                .saturating_mul(i64::from(*times))
+                .saturating_add(i64::from(*plus)),
             TargetPredicateInput::Source
             | TargetPredicateInput::Controller
             | TargetPredicateInput::SourceSuccessor

@@ -54,6 +54,11 @@ fn hash_filter(hash: &mut CanonicalHasher, filter: Option<&TriggerRuleFilter>) {
             TargetPredicateInput::EventPlayer => hash.tag(6),
             TargetPredicateInput::EventAmount => hash.tag(7),
             TargetPredicateInput::SourceTimesKicked => hash.tag(12),
+            TargetPredicateInput::ScaledX { times, plus } => {
+                hash.tag(14);
+                hash.tag(*times);
+                hash.tag(*plus);
+            }
             TargetPredicateInput::SourceSuccessor => hash.tag(8),
             TargetPredicateInput::EventSuccessor => hash.tag(13),
             TargetPredicateInput::DefendingPlayer => hash.tag(9),

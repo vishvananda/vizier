@@ -212,6 +212,7 @@ pub(super) fn selection_predicate_with_programs(
                 | crate::TargetSpecPredicateInput::ActivePlayer
                 | crate::TargetSpecPredicateInput::EventObject(_)
                 | crate::TargetSpecPredicateInput::SourceTimesKicked
+                | crate::TargetSpecPredicateInput::ScaledX { .. }
                 | crate::TargetSpecPredicateInput::EventAmount => {
                     return Err(CatalogError::InvalidReference);
                 }
@@ -260,6 +261,7 @@ pub(super) fn selection_predicate(
                         | crate::TargetSpecPredicateInput::ActivePlayer
                         | crate::TargetSpecPredicateInput::EventObject(_)
                         | crate::TargetSpecPredicateInput::SourceTimesKicked
+                        | crate::TargetSpecPredicateInput::ScaledX { .. }
                         | crate::TargetSpecPredicateInput::EventAmount => {
                             return Err(CatalogError::InvalidReference);
                         }

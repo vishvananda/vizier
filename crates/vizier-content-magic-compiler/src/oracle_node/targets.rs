@@ -953,7 +953,8 @@ fn target_count(
     // "X target creatures" beside other targets, and "that many": the engine
     // reads both bounds of the group as the targets are chosen.
     if let Some(value) = computed_exact(&target.count, count_x)
-        && let Some(input) = lowering.trial(|lowering| count_input(lowering, scope, value))
+        && let Some(input) = super::target_count_announced::read(value, scope)
+            .or_else(|| lowering.trial(|lowering| count_input(lowering, scope, value)))
     {
         *exact = Some(input);
         return Ok((
@@ -965,7 +966,8 @@ fn target_count(
     // "Up to X targets": the group takes the printed bounds, and the engine
     // reads the number as the targets are chosen.
     if let Some(value) = computed_maximum(&target.count, scope)
-        && let Some(input) = source_kicks(value)
+        && let Some(input) = super::target_count_announced::read(value, scope)
+            .or_else(|| source_kicks(value))
             .or_else(|| lowering.trial(|lowering| count_input(lowering, scope, value)))
     {
         *limit = Some(input);

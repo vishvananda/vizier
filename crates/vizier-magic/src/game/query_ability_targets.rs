@@ -1507,6 +1507,7 @@ impl AbilityTargetQueries<'_> {
             | Input::ActivePlayer
             | Input::EventObject(_)
             | Input::SourceTimesKicked
+            | Input::ScaledX { .. }
             | Input::Subtype(_) => None,
         }
     }

@@ -863,3 +863,24 @@ fn a_moved_card_can_be_tested_for_the_zone_that_it_reached() {
          of those cards into your hand and the rest into your graveyard.",
     );
 }
+
+/// Like [`accepts`], for a card whose mana cost has an X.
+fn accepts_with_x(type_line: &str, text: &str) {
+    let rules = crate::default_ruleset().unwrap();
+    let mut card = probe_source(type_line, text);
+    card.mana_cost = Some("{X}{R}".into());
+    let (path, result) = OracleGrammarCompiler::shared()
+        .unwrap()
+        .compile_with_path(&card, &rules);
+    assert_eq!(path, CompilePath::Node, "{text}");
+    assert!(result.is_ok(), "{text}: {result:?}");
+}
+
+#[test]
+fn a_target_count_scales_the_announced_x() {
+    accepts_with_x(
+        "Sorcery",
+        "Choose one —\n• Target creature gets -X/-X until end of turn. You gain X life.\n• Exile \
+         up to twice X target cards from graveyards.",
+    );
+}

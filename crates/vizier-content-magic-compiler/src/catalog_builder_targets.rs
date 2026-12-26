@@ -202,6 +202,12 @@ fn target_inputs(
                 crate::TargetSpecPredicateInput::SourceTimesKicked => {
                     vizier_content_magic::TargetPredicateInput::SourceTimesKicked
                 }
+                crate::TargetSpecPredicateInput::ScaledX { times, plus } => {
+                    vizier_content_magic::TargetPredicateInput::ScaledX {
+                        times: *times,
+                        plus: *plus,
+                    }
+                }
                 crate::TargetSpecPredicateInput::EventAmount => {
                     vizier_content_magic::TargetPredicateInput::EventAmount
                 }

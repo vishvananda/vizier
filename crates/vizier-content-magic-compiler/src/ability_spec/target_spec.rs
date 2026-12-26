@@ -135,6 +135,11 @@ pub enum TargetSpecPredicateInput {
     /// The number of times the source was kicked, which a count of targets
     /// reads.
     SourceTimesKicked,
+    /// A multiple of the announced X, which a count of targets reads.
+    ScaledX {
+        times: u8,
+        plus: u8,
+    },
 }
 
 impl TargetSpecPredicate {
@@ -214,6 +219,7 @@ impl TargetSpecPredicate {
                 | TargetSpecPredicateInput::ActivePlayer
                 | TargetSpecPredicateInput::EventObject(_)
                 | TargetSpecPredicateInput::SourceTimesKicked
+                | TargetSpecPredicateInput::ScaledX { .. }
                 | TargetSpecPredicateInput::EventAmount => None,
             })
     }
