@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.layers53.one_last_job_leaves_an_equipment_unattached_beside_a_protected_creature";
+case = "An Equipment that cannot equip your only creature enters unattached";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "arrivals"];
+covers = ["301.5e", "702.16d", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "d83d784e-e95b-48a1-9b4a-362f4fccc529" as $outrider { owner = A; controller = A; zone = battlefield; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $gear { owner = A; zone = graveyard; }
+  card oracle "55cba59c-932c-4295-87dc-9179fbdfbd53" as $job { owner = A; zone = hand; }
+  mana A = { white: 3, black: 1, colorless: 6 };
+}
+
+actions {
+  A cast $job choosing { mode_group 1 = [mode 3]; target_group 1 = [$gear]; };
+}

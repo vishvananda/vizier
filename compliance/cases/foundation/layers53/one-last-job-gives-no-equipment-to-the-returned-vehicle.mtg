@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.layers53.one_last_job_gives_no_equipment_to_the_returned_vehicle";
+case = "The Vehicle that One Last Job returned is no creature and cannot take the Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "arrivals"];
+covers = ["301.5e", "700.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "49136bdc-bc50-49a2-999a-1ef9c16ea130" as $copter { owner = A; zone = graveyard; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $gear { owner = A; zone = graveyard; }
+  card oracle "55cba59c-932c-4295-87dc-9179fbdfbd53" as $job { owner = A; zone = hand; }
+  mana A = { white: 3, black: 1, colorless: 6 };
+}
+
+actions {
+  A cast $job choosing { mode_group 1 = [mode 2, mode 3]; target_group 1 = [$copter]; target_group 2 = [$gear]; };
+}

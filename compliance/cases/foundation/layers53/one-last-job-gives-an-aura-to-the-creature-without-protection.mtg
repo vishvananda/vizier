@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers53.one_last_job_gives_an_aura_to_the_creature_without_protection";
+case = "An Aura takes the one creature of yours that has no protection from its color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "arrivals"];
+covers = ["303.4f", "702.16c", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $knight { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; }
+  card oracle "090d88a9-7f2d-4bd1-a30a-7c48d05068be" as $gear { owner = A; zone = graveyard; }
+  card oracle "55cba59c-932c-4295-87dc-9179fbdfbd53" as $job { owner = A; zone = hand; }
+  mana A = { white: 3, black: 1, colorless: 6 };
+}
+
+actions {
+  A cast $job choosing { mode_group 1 = [mode 3]; target_group 1 = [$gear]; };
+}
