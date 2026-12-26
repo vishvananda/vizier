@@ -9,10 +9,11 @@ use crate::state::{
     DesignationKindId, DesignationOccurrenceId, DesignationState, Duration, MagicEventKind, ModeId,
     ObjectReference, RulesSource, TurnIdRef, TypedValue,
 };
-use vizier_content_magic::{AbilityDefinition, ModeHistory};
+use vizier_content_magic::{AbilityDefId, AbilityDefinition, ModeHistory};
 use vizier_core::PlayerId;
 
-/// One chosen mode: the slot holds its ordinal and the value its ability.
+/// One chosen mode: the slot holds its ordinal and the value the ability that
+/// holds the record of its printed line.
 pub(in crate::game) const MARKER: DesignationKindId = DesignationKindId(700_002);
 
 fn chosen(
@@ -23,17 +24,26 @@ fn chosen(
     let ObjectReference::Live(source) = source else {
         return Vec::new();
     };
+    let key = record_key(query, ability);
     query.object(*source).map_or_else(Vec::new, |object| {
         object
             .designations
             .iter()
             .filter(|record| {
                 record.kind == MARKER
-                    && record.value == TypedValue::AbilityDefinition(ability.id)
+                    && record.value == TypedValue::AbilityDefinition(key)
                     && query.duration_active(&record.duration)
             })
             .map(|record| record.slot)
             .collect()
+    })
+}
+
+/// The ability that holds the record of the modes that `ability` chose.
+fn record_key(query: RulesQuery<'_>, ability: &AbilityDefinition) -> AbilityDefId {
+    super::trigger_once_each_turn::line_key(query.pack.catalog(), ability.id, |line| {
+        let choice = line.mode_choice.as_ref()?;
+        Some((choice.unchosen?, choice.modes.len()))
     })
 }
 
@@ -128,13 +138,14 @@ pub(in crate::game) fn record(
         .unwrap_or(0)
         .max(query.next_transaction().0);
     let mut after = before.clone();
+    let key = record_key(query, ability);
     for mode in modes {
         next = next.checked_add(1)?;
         after.push(DesignationState {
             id: DesignationOccurrenceId(next),
             kind: MARKER,
             slot: u16::try_from(mode.0).ok()?,
-            value: TypedValue::AbilityDefinition(ability.id),
+            value: TypedValue::AbilityDefinition(key),
             source: RulesSource::Object(ObjectReference::Live(*source)),
             created_at: query.next_timestamp(),
             duration: duration.clone(),
