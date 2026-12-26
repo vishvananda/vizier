@@ -570,7 +570,7 @@ pub(in crate::oracle_node) fn possible(
         program: std::borrow::Cow::Borrowed(option),
         need: Some(need),
     };
-    match prepare(lowering, scope, player, &cost) {
+    match prepare(lowering, scope, (player, false), &cost) {
         // A test of the named cards includes the public test of their number.
         Ok(prepared) => Some(Ok(prepared.hidden.or(prepared.offered))),
         Err(refusal) => Some(Err(refusal)),
@@ -645,7 +645,7 @@ fn offer_alternatives(
     for costs in alternatives {
         let mut offered = Vec::new();
         for cost in costs {
-            offered.extend(prepare(lowering, scope, player, cost)?.offered);
+            offered.extend(prepare(lowering, scope, (player, pair.optional), cost)?.offered);
         }
         // One register answers for one alternative.
         if offered.len() > 1 {
@@ -719,7 +719,7 @@ fn offer(
     let recorded = paid::named_by(outcomes(pair).0, pair.receipt);
     let prepared = costs
         .iter()
-        .map(|cost| prepare(lowering, scope, player, cost))
+        .map(|cost| prepare(lowering, scope, (player, pair.optional), cost))
         .collect::<Lowered<Vec<_>>>()?;
     let offered: Vec<_> = prepared.iter().filter_map(|part| part.offered).collect();
     // The payer looked at the top card of their library, so a card that the
@@ -768,7 +768,7 @@ fn offer(
                     .iter()
                     .any(|earlier| !matches!(earlier, Cost::Mana(_)));
                 let fresh = if changed && (cost.selects() || matches!(cost, Cost::Objects { .. })) {
-                    Some(prepare(lowering, scope, player, cost)?)
+                    Some(prepare(lowering, scope, (player, pair.optional), cost)?)
                 } else {
                     None
                 };
@@ -799,7 +799,15 @@ fn offer(
             };
             let accepted = payment_mana::pay(lowering, scope, player, mana, !pair.optional)?;
             let rest = |lowering: &mut Lowering, scope: &mut Scope| {
-                after_mana(lowering, scope, player, costs, &prepared, &carry, refused)
+                after_mana(
+                    lowering,
+                    scope,
+                    (player, pair.optional),
+                    costs,
+                    &prepared,
+                    &carry,
+                    refused,
+                )
             };
             branch_on(lowering, scope, accepted, rest, refused)
         };
@@ -829,7 +837,7 @@ type Carry<'a> = &'a dyn Fn(&mut Lowering, &mut Scope, &[&Prepared<'_, '_>]) -> 
 fn after_mana(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    player: Register,
+    payer: (Register, bool),
     costs: &[Cost<'_>],
     prepared: &[Prepared<'_, '_>],
     carry: Carry<'_>,
@@ -839,7 +847,7 @@ fn after_mana(
         .iter()
         .map(|cost| {
             (cost.selects() || matches!(cost, Cost::Objects { .. } | Cost::Life { .. }))
-                .then(|| prepare(lowering, scope, player, cost))
+                .then(|| prepare(lowering, scope, payer, cost))
                 .transpose()
         })
         .collect::<Lowered<Vec<_>>>()?;
@@ -899,11 +907,11 @@ pub(in crate::oracle_node) fn branch_on(
 }
 
 /// Read the objects that the payer can pay with, once, and the tests of the
-/// offer.
+/// offer. The payer can decline an `optional` payment.
 fn prepare<'c, 'a>(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    player: Register,
+    (player, optional): (Register, bool),
     cost: &'c Cost<'a>,
 ) -> Lowered<Prepared<'c, 'a>> {
     let prepared = match cost {
@@ -955,12 +963,14 @@ fn prepare<'c, 'a>(
             act,
         } => {
             let candidates = candidates(lowering, scope, objects)?;
-            // "Up to" targets can be none, and the payer can still choose to
-            // pay (CR 118.12). With a required target gone, the action is
-            // impossible (CR 608.2d and 118.3).
+            // "Up to" targets can be none. A payer who may pay can still
+            // choose to do it (CR 118.12). An instruction that the player
+            // must follow does nothing then, so they did not do it. With a
+            // required target gone, the action is impossible (CR 608.2d and
+            // 118.3).
             let up_to = matches!(objects, ir::ObjectSet::Targets(slot)
                 if scope.bindings.optional_groups.contains(&slot.0));
-            let least = count.unwrap_or(u16::from(!up_to));
+            let least = count.unwrap_or(u16::from(!(optional && up_to)));
             let needed = scope.emitter.constant(i64::from(least));
             Prepared {
                 offered: Some(at_least(scope, candidates, needed)),
