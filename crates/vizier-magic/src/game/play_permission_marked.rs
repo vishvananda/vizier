@@ -46,12 +46,12 @@ pub(super) fn names_card(
         return false;
     };
     let owned = query.owner(card) == Some(player);
-    let owner = match mark {
+    let mark_applies = match mark {
         ExileMark::Owned => owned,
         ExileMark::NotOwned => !owned,
     };
     let kind = crate::game::source_counter::kind_id(kind);
-    owner
+    mark_applies
         && query.object(card).is_some_and(|object| {
             object
                 .counters

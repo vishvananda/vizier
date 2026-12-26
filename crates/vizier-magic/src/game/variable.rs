@@ -43,6 +43,10 @@ pub(in crate::game) fn minimum_x(
         .map_or(0, |ability| activation_minimum_x(engine, ability))
 }
 
+/// The values of an X that the text of an activation states (rule 107.3c).
+/// There are none when X has no value and cannot be paid.
+struct StatedRange(Option<PendingVariable>);
+
 impl MagicEngine {
     /// Expose only cancellation outcomes the native variable owner admits.
     pub(super) fn variable_choice_can_cancel(
@@ -945,7 +949,7 @@ impl MagicEngine {
             .ok_or(EngineFault::AbilityDefinition)?;
             return Ok(self.fixed_variable_range(player, subject, value));
         }
-        if let Some(range) = self.stated_variable_range(player, subject)? {
+        if let Some(StatedRange(range)) = self.stated_variable_range(player, subject)? {
             return Ok(range);
         }
         if self
@@ -1093,7 +1097,7 @@ impl MagicEngine {
         &self,
         player: PlayerId,
         subject: super::in_flight::InFlightSubject,
-    ) -> Result<Option<Option<PendingVariable>>, EngineFault> {
+    ) -> Result<Option<StatedRange>, EngineFault> {
         let super::in_flight::InFlightSubject::ActivatedAbility(activation) = subject else {
             return Ok(None);
         };
@@ -1107,7 +1111,7 @@ impl MagicEngine {
         let source = crate::state::ObjectReference::Live(activation.source);
         // With no exiled card to read, X has no value and cannot be paid.
         if self.reads_missing_exiled_card(stated.program, &source) {
-            return Ok(Some(None));
+            return Ok(Some(StatedRange(None)));
         }
         let value = super::condition_program::count(
             self.rules_query(),
@@ -1116,7 +1120,8 @@ impl MagicEngine {
             &source,
             player,
         )?;
-        Ok(Some(self.fixed_variable_range(player, subject, value)))
+        let range = self.fixed_variable_range(player, subject, value);
+        Ok(Some(StatedRange(range)))
     }
 
     /// Whether `program` reads a number of the one card exiled with `source`

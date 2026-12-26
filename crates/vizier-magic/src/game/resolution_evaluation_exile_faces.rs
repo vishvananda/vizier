@@ -4,7 +4,7 @@ use crate::game::command::{faulted, rejected};
 use crate::game::evaluator::PredicateInput;
 use crate::game::in_flight::{InFlightAction, InFlightStage, InFlightSubject};
 use crate::game::{CommandRejection, EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
-use crate::state::{EvaluationRequest, ModeId, OfferCast};
+use crate::state::{EvaluationRequest, ModeId, OfferCast, StackChoices};
 use vizier_content_magic::{CardDefId, ExpansionCode, FaceDefId};
 use vizier_core::{ObjectId, PlayerId, StateRevision};
 use vizier_rules::ObjectPredicate;
@@ -236,7 +236,7 @@ pub(in crate::game::resolution_evaluation) fn can_cast_from_pool(
         }
         view.in_flight = Some(preview);
         let subject = face.subject(card);
-        view.requirements_options_with_static_modifiers(subject, &Default::default())
+        view.requirements_options_with_static_modifiers(subject, &StackChoices::default())
             .is_some_and(|options| {
                 options.iter().any(|(requirements, _)| {
                     view.subject_pool_can_pay_requirements(player, subject, requirements)
@@ -333,7 +333,7 @@ pub(in crate::game) fn expected(
         if legal.len() == 2
             && *gift == crate::state::GiftPromise::Unannounced
             && cursor.cast_face.is_none()
-            && cursor.cast_choices == crate::state::StackChoices::default()
+            && cursor.cast_choices == StackChoices::default()
         {
             legal.into_iter().map(|(mode, _)| mode).collect()
         } else {
