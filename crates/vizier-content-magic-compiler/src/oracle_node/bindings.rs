@@ -735,6 +735,9 @@ pub struct Scope {
     pub(super) static_instance: bool,
     /// Moves that can be promoted when their arrivals are first read.
     pub transition_producers: BTreeSet<u32>,
+    /// The exiles of cards from the top of the ability controller's own
+    /// library, by IR result. That player owns each of the arrivals.
+    pub(super) own_top_exiles: BTreeSet<u32>,
     /// A successor grant waiting for its departure replacement.
     pub(super) arrival_grant: Option<(u32, Box<super::group::NodePart>)>,
     /// Plain single-target battlefield moves available to a linked followup.

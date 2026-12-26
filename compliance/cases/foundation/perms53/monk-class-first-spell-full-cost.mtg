@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.perms53.monk_class_first_spell_full_cost";
+case = "The first spell of the turn gets no reduction from Monk Class";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1 };
+  card oracle "65b28ec7-1099-4f9d-8d57-2ffd8a5b0e91" as $monk { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; zone = library; }
+}
+
+actions {
+  A cast $bear;
+}

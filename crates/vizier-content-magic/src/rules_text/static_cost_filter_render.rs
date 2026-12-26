@@ -118,7 +118,10 @@ pub(super) fn play_permissions(
             (PlayFrequency::Total(_), _)
             | (
                 _,
-                PlayWindow::Attacked(_) | PlayWindow::AttackedWithSource | PlayWindow::Controls,
+                PlayWindow::Attacked(_)
+                | PlayWindow::AttackedWithSource
+                | PlayWindow::Controls
+                | PlayWindow::CastSpell,
             ) => {
                 return Err(RulesTextErrorKind::InvalidProgramShape("play permission"));
             }

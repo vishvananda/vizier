@@ -189,6 +189,42 @@ fn grant(
     emit(lowering, scope, effect, rule, &stated)
 }
 
+/// "You may cast this card from exile as long as ...", gained by cards in
+/// exile that `player` owns: one grant of each card of `cards`, for as long as
+/// it remains there (rule 400.7), while the condition holds.
+pub(super) fn gained(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    rule: &ir::PlayerRule,
+    condition: &ir::Condition,
+    (cards, player): (Register, Register),
+) -> Lowered<()> {
+    let source = ir::ObjectRef::Source;
+    let affected =
+        ir::EffectSubjects::Players(ir::PlayerSet::One(ir::PlayerRef::AbilityController));
+    let effect = Effect {
+        source: &source,
+        affected: &affected,
+        changes: &[],
+        duration: &ir::Duration::Indefinite,
+        evaluation: &ir::EffectEvaluation::Snapshot,
+    };
+    // The set register replaces this set.
+    let stated = Stated {
+        cards: &ir::ObjectSet::One(ir::ObjectRef::Source),
+        origins: None,
+        action: &ir::CardPlayAction::CastSpell,
+        filter: &ir::ObjectFilter::Any,
+        terms: PlayTerms::NORMAL,
+        frequency: PlayFrequency::Unlimited,
+        condition: Some(condition),
+        owner: Some(Owned { cards, player }),
+        used: None,
+        cost: None,
+    };
+    emit(lowering, scope, &effect, rule, &stated)
+}
+
 /// "You may play one of those cards this turn" can be written as an action
 /// with a use limit each turn. For an effect that ends with the turn, the
 /// limit is the count of the grant's uses. `None` is another action.
