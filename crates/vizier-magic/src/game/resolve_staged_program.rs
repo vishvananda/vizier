@@ -62,6 +62,7 @@ impl MagicEngine {
             recipients: Vec::new(),
             source_assignments: Vec::new(),
             fight_after_modifier: None,
+            from_each_after_modifier: Vec::new(),
             effect_ids: effect_ids.into_iter(),
             arrivals: Vec::new(),
             turn_before: turn.clone(),

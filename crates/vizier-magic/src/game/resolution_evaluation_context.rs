@@ -408,7 +408,8 @@ impl<'a> Context<'a> {
                 // The instruction cursor has staged earlier modifiers and
                 // counters. A fight's two sources deal the damage (701.14a),
                 // independently of any recipients of spell damage.
-                if plan.fight_after_modifier.is_some() {
+                if plan.fight_after_modifier.is_some() || !plan.from_each_after_modifier.is_empty()
+                {
                     return Err(EngineFault::InvalidResolutionEffect);
                 }
                 match crate::game::trigger_damage::resolve_assignments(

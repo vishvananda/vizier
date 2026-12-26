@@ -268,7 +268,8 @@ impl MagicEngine {
                     )?);
                 }
                 ProgramEffect::DamageFromEach(proposal) => {
-                    self.plan_damage_from_each(&proposal, &mut source_assignments)?;
+                    self.rules_query()
+                        .plan_damage_from_each(&proposal, &mut source_assignments)?;
                 }
                 ProgramEffect::CoreAction(action @ CoreActionEffect::SearchRegion { .. }) => {
                     append_library_search(
