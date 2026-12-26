@@ -61,6 +61,7 @@ fn spell_program_inputs_inner(
             ValueType::Player
                 if !super::trigger_parameter_role::is_validated_target(program, *parameter)
                     && (reads_player_group(program, ability)
+                        || own.has_read()
                         || !matches!(targets.peek(), Some(TargetRef::Player(_)))) =>
             {
                 Some(RuntimeValue::Player(controller))
@@ -175,6 +176,13 @@ impl<'a> GroupReads<'a> {
                 .any(|group| (group.minimum, group.maximum) != (1, 1)),
             read: std::collections::BTreeMap::new(),
         }
+    }
+
+    /// Whether a parameter has read its own group. The program then validates
+    /// its targets, so a later player parameter that it does not validate is
+    /// no target: a group before it can leave the flat order behind.
+    pub(super) fn has_read(&self) -> bool {
+        !self.read.is_empty()
     }
 
     /// The target of the parameter's own group, or `None` for a parameter
