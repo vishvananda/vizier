@@ -501,8 +501,25 @@ fn cast_forbidden(
     }
 }
 
+/// Whether a team takes this act together: it wins, loses, gains and loses
+/// life and counts poison as one (rules 810.8a, 810.9g, 810.9h and 810.10c).
+/// Each player draws, sacrifices, discards and gets other counters alone.
+const fn shared_by_a_team(act: PlayerAct) -> bool {
+    match act {
+        PlayerAct::GainLife
+        | PlayerAct::LoseLife
+        | PlayerAct::LoseGame
+        | PlayerAct::WinGame
+        | PlayerAct::GetPoisonCounters => true,
+        PlayerAct::GetCounters
+        | PlayerAct::Draw
+        | PlayerAct::MadeToSacrifice
+        | PlayerAct::MadeToDiscard => false,
+    }
+}
+
 /// Whether a live rule forbids `player` this act. A rule that binds a player
-/// binds that player's team (rules 810.8a and 810.9g).
+/// also binds that player's team for an act that the team takes together.
 pub(super) fn player_prohibited(
     query: RulesQuery<'_>,
     player: PlayerId,
@@ -516,7 +533,7 @@ pub(super) fn player_prohibited(
         .active_game()
         .teams
         .values()
-        .find(|team| team.members.contains(&player));
+        .find(|team| shared_by_a_team(act) && team.members.contains(&player));
     Ok(live.iter().any(|live| {
         forbidden(&live.restriction, act).is_some_and(|players| {
             team.map_or_else(
@@ -814,4 +831,30 @@ pub(super) fn untaps_in_other_steps(
         return Ok(true);
     }
     Ok(query.contributed_restrictions(object)?.iter().any(shares))
+}
+
+#[cfg(test)]
+mod team_tests {
+    use super::{PlayerAct, shared_by_a_team};
+
+    #[test]
+    fn a_rule_about_one_player_leaves_the_teammate_free() {
+        for act in [
+            PlayerAct::Draw,
+            PlayerAct::GetCounters,
+            PlayerAct::MadeToSacrifice,
+            PlayerAct::MadeToDiscard,
+        ] {
+            assert!(!shared_by_a_team(act), "{act:?}");
+        }
+        for act in [
+            PlayerAct::GainLife,
+            PlayerAct::LoseLife,
+            PlayerAct::LoseGame,
+            PlayerAct::WinGame,
+            PlayerAct::GetPoisonCounters,
+        ] {
+            assert!(shared_by_a_team(act), "{act:?}");
+        }
+    }
 }
