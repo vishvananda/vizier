@@ -7,7 +7,18 @@
     "338"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.fixed_token_owners.source_departs"
+  ],
+  "set_cases": [
+    "set.EOE.terminal-velocity",
+    "set.EOE.terminal-velocity-artifact",
+    "set.EOE.terminal-velocity-graveyard",
+    "set.EOE.terminal-velocity-land",
+    "set.EOE.terminal-velocity-own",
+    "set.EOE.terminal-velocity-partner",
+    "set.EOE.terminal-velocity-returned"
+  ]
 }

@@ -9,7 +9,19 @@
     "459"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.play_cards.mana_value_bound_two_attackers",
+    "foundation.player_rules.flash_after_opponent_spell"
+  ],
+  "set_cases": [
+    "set.FRA.omnipresence",
+    "set.FRA.omnipresence-above",
+    "set.FRA.omnipresence-above-partner",
+    "set.FRA.omnipresence-graveyard",
+    "set.FRA.omnipresence-hand",
+    "set.FRA.omnipresence-own",
+    "set.FRA.omnipresence-paid",
+    "set.FRA.omnipresence-theirs"
+  ]
 }

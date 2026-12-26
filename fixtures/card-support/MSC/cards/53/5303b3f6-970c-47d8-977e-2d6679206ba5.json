@@ -6,7 +6,18 @@
     "700"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_mana_value.opponent",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.MSC.nico-minoru-runaway",
+    "set.MSC.nico-minoru-runaway-decline",
+    "set.MSC.nico-minoru-runaway-graveyard",
+    "set.MSC.nico-minoru-runaway-nocard",
+    "set.MSC.nico-minoru-runaway-opponents",
+    "set.MSC.nico-minoru-runaway-tapped",
+    "set.MSC.nico-minoru-runaway-untapped"
+  ]
 }

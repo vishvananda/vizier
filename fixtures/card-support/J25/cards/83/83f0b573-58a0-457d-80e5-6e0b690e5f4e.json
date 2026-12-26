@@ -6,7 +6,18 @@
     "10"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life.joined_drain_self",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.J25.revoke-demise",
+    "set.J25.revoke-demise-exiled",
+    "set.J25.revoke-demise-high-value",
+    "set.J25.revoke-demise-low-value",
+    "set.J25.revoke-demise-noncreature",
+    "set.J25.revoke-demise-opponent-graveyard",
+    "set.J25.revoke-demise-own-creature"
+  ]
 }

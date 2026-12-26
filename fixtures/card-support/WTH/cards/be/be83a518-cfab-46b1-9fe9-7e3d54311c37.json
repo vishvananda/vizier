@@ -6,7 +6,16 @@
     "104"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.library_top.defending_library_bottom"
+  ],
+  "set_cases": [
+    "set.WTH.goblin-grenadiers",
+    "set.WTH.goblin-grenadiers-illegal-creature",
+    "set.WTH.goblin-grenadiers-illegal-land",
+    "set.WTH.goblin-grenadiers-partner",
+    "set.WTH.goblin-grenadiers-targets"
+  ]
 }

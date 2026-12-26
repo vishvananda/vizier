@@ -6,7 +6,18 @@
     "109"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.library_movement.spell_moves_two_tapped",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.BRO.no-one-left-behind",
+    "set.BRO.no-one-left-behind-exiled",
+    "set.BRO.no-one-left-behind-high-value",
+    "set.BRO.no-one-left-behind-low-value",
+    "set.BRO.no-one-left-behind-noncreature",
+    "set.BRO.no-one-left-behind-opponent-graveyard",
+    "set.BRO.no-one-left-behind-own-creature"
+  ]
 }

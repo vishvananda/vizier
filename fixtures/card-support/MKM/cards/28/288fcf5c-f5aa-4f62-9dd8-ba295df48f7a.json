@@ -6,7 +6,18 @@
     "60"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.event_condition.dies_own_turn"
+  ],
+  "set_cases": [
+    "set.MKM.hotshot-investigators",
+    "set.MKM.hotshot-investigators-owner",
+    "set.MKM.hotshot-investigators-partner",
+    "set.MKM.hotshot-investigators-ring",
+    "set.MKM.hotshot-investigators-self",
+    "set.MKM.hotshot-investigators-theirs",
+    "set.MKM.hotshot-investigators-two"
+  ]
 }

@@ -6,7 +6,18 @@
     "238"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.TRK.gray-and-adira-forever-joined",
+    "set.TRK.gray-and-adira-forever-joined-before-end",
+    "set.TRK.gray-and-adira-forever-joined-later-turn",
+    "set.TRK.gray-and-adira-forever-joined-noncreature",
+    "set.TRK.gray-and-adira-forever-joined-own-creature",
+    "set.TRK.gray-and-adira-forever-joined-their-creature",
+    "set.TRK.gray-and-adira-forever-joined-their-turn"
+  ]
 }

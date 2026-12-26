@@ -6,7 +6,16 @@
     "102"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.draw_then_discard_chosen",
+    "foundation.library_top.land_taken"
+  ],
+  "set_cases": [
+    "set.MOR.sensation-gorger",
+    "set.MOR.sensation-gorger-bear",
+    "set.MOR.sensation-gorger-declined",
+    "set.MOR.sensation-gorger-no-look",
+    "set.MOR.sensation-gorger-turn"
+  ]
 }

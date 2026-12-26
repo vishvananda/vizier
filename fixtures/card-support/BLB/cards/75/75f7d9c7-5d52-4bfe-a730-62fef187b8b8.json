@@ -6,7 +6,16 @@
     "141"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.effects.second_draw_late_source"
+  ],
+  "set_cases": [
+    "set.BLB.hoarder-s-overflow",
+    "set.BLB.hoarder-s-overflow-b-spends",
+    "set.BLB.hoarder-s-overflow-once",
+    "set.BLB.hoarder-s-overflow-three",
+    "set.BLB.hoarder-s-overflow-three-counters"
+  ]
 }

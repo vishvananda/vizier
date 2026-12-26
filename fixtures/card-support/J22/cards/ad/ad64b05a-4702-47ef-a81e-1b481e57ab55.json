@@ -6,7 +6,19 @@
     "18"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.self_cost_condition.creature_died",
+    "foundation.target_owner_library.fallow_earth_stolen_land"
+  ],
+  "set_cases": [
+    "set.J22.synchronized-eviction",
+    "set.J22.synchronized-eviction-full-price",
+    "set.J22.synchronized-eviction-land",
+    "set.J22.synchronized-eviction-no-shared-type",
+    "set.J22.synchronized-eviction-nonland",
+    "set.J22.synchronized-eviction-opponent-bears",
+    "set.J22.synchronized-eviction-own-bears",
+    "set.J22.synchronized-eviction-shared-type"
+  ]
 }

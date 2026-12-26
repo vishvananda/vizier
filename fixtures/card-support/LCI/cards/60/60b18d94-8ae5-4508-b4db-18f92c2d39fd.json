@@ -7,7 +7,20 @@
     "368"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.LCI.queen-s-bay-paladin",
+    "set.LCI.queen-s-bay-paladin-attack",
+    "set.LCI.queen-s-bay-paladin-none",
+    "set.LCI.queen-s-bay-paladin-target-creature",
+    "set.LCI.queen-s-bay-paladin-target-exile",
+    "set.LCI.queen-s-bay-paladin-target-opponents",
+    "set.LCI.queen-s-bay-paladin-target-partner",
+    "set.LCI.queen-s-bay-paladin-target-permanent",
+    "set.LCI.queen-s-bay-paladin-target-two"
+  ]
 }

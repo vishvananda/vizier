@@ -6,7 +6,16 @@
     "137"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.targeted_double_strike_spell_hits_twice",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.AFR.critical-hit",
+    "set.AFR.critical-hit-legal",
+    "set.AFR.critical-hit-natural-20",
+    "set.AFR.critical-hit-noncreature",
+    "set.AFR.critical-hit-opponent-roll"
+  ]
 }

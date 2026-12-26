@@ -7,7 +7,16 @@
     "414"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.self_cost_condition.creature_died"
+  ],
+  "set_cases": [
+    "set.DSK.drag-to-the-roots",
+    "set.DSK.drag-to-the-roots-creature",
+    "set.DSK.drag-to-the-roots-four",
+    "set.DSK.drag-to-the-roots-land",
+    "set.DSK.drag-to-the-roots-three"
+  ]
 }

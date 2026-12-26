@@ -6,7 +6,18 @@
     "169"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.library_movement.spell_moves_two_tapped"
+  ],
+  "set_cases": [
+    "set.RNA.emergency-powers",
+    "set.RNA.emergency-powers-combat",
+    "set.RNA.emergency-powers-decline",
+    "set.RNA.emergency-powers-eight",
+    "set.RNA.emergency-powers-exiled",
+    "set.RNA.emergency-powers-instant",
+    "set.RNA.emergency-powers-other-turn"
+  ]
 }

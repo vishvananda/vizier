@@ -6,7 +6,18 @@
     "56"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.supplemental.beam_me_up_returns_a_creature"
+  ],
+  "set_cases": [
+    "set.TRK.energize",
+    "set.TRK.energize-beam",
+    "set.TRK.energize-beam-ring",
+    "set.TRK.energize-beam-theirs",
+    "set.TRK.energize-own",
+    "set.TRK.energize-partner",
+    "set.TRK.energize-ring"
+  ]
 }

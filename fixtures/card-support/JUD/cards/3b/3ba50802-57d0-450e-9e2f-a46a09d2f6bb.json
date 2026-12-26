@@ -6,7 +6,16 @@
     "130"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_proofs.cast_without_another_spell",
+    "foundation.turn.extra_turn"
+  ],
+  "set_cases": [
+    "set.JUD.seedtime",
+    "set.JUD.seedtime-earlier-first",
+    "set.JUD.seedtime-own-turn",
+    "set.JUD.seedtime-red-first",
+    "set.JUD.seedtime-their-turn"
+  ]
 }

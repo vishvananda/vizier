@@ -6,7 +6,21 @@
     "204"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_paid",
+    "foundation.effects.aura_activation_lock_rejects_nonmana"
+  ],
+  "set_cases": [
+    "set.KLD.deadlock-trap",
+    "set.KLD.deadlock-trap-artifact",
+    "set.KLD.deadlock-trap-creature",
+    "set.KLD.deadlock-trap-later",
+    "set.KLD.deadlock-trap-locked",
+    "set.KLD.deadlock-trap-no-energy",
+    "set.KLD.deadlock-trap-other",
+    "set.KLD.deadlock-trap-walker",
+    "set.KLD.deadlock-trap-walker-free",
+    "set.KLD.deadlock-trap-walker-tapped"
+  ]
 }

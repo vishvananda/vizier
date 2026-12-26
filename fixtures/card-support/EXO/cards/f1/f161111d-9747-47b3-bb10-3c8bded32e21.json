@@ -6,7 +6,15 @@
     "143"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.turn_history.land_played"
+  ],
+  "set_cases": [
+    "set.EXO.city-of-traitors",
+    "set.EXO.city-of-traitors-mana",
+    "set.EXO.city-of-traitors-scout",
+    "set.EXO.city-of-traitors-their-land"
+  ]
 }

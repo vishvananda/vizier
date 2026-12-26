@@ -6,7 +6,14 @@
     "372"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_receipt.self",
+    "foundation.effects.activated_creates_defined_token"
+  ],
+  "set_cases": [
+    "set.MOC.replicating-ring",
+    "set.MOC.replicating-ring-nine",
+    "set.MOC.replicating-ring-seven"
+  ]
 }

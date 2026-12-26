@@ -6,7 +6,21 @@
     "57"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.uniform-counter-placement.other-controlled-at-resolution"
+  ],
+  "set_cases": [
+    "set.DST.dismantle",
+    "set.DST.dismantle-artifact-target",
+    "set.DST.dismantle-charge",
+    "set.DST.dismantle-creature-choice",
+    "set.DST.dismantle-creature-target",
+    "set.DST.dismantle-indestructible",
+    "set.DST.dismantle-legal-choice",
+    "set.DST.dismantle-no-artifact",
+    "set.DST.dismantle-no-counters",
+    "set.DST.dismantle-their-artifact"
+  ]
 }

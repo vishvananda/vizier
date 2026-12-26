@@ -6,7 +6,17 @@
     "231"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.TRK.dal-r-el-augment-orphan-amount",
+    "set.TRK.dal-r-el-augment-orphan-creature",
+    "set.TRK.dal-r-el-augment-orphan-draw",
+    "set.TRK.dal-r-el-augment-orphan-forest",
+    "set.TRK.dal-r-el-augment-orphan-mountain",
+    "set.TRK.dal-r-el-augment-orphan-their-land"
+  ]
 }

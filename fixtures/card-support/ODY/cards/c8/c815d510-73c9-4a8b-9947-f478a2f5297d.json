@@ -6,7 +6,21 @@
     "141"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.ODY.gravestorm",
+    "set.ODY.gravestorm-battlefield",
+    "set.ODY.gravestorm-draw",
+    "set.ODY.gravestorm-empty",
+    "set.ODY.gravestorm-exiled",
+    "set.ODY.gravestorm-no-draw",
+    "set.ODY.gravestorm-not-theirs",
+    "set.ODY.gravestorm-opponent",
+    "set.ODY.gravestorm-self",
+    "set.ODY.gravestorm-theirs-partner"
+  ]
 }

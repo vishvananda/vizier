@@ -6,7 +6,20 @@
     "53"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.flash_after_opponent_spell",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.JUD.web-of-inertia",
+    "set.JUD.web-of-inertia-declined",
+    "set.JUD.web-of-inertia-empty-graveyard",
+    "set.JUD.web-of-inertia-jace",
+    "set.JUD.web-of-inertia-own-graveyard",
+    "set.JUD.web-of-inertia-own-hand",
+    "set.JUD.web-of-inertia-own-turn",
+    "set.JUD.web-of-inertia-paid",
+    "set.JUD.web-of-inertia-their-graveyard"
+  ]
 }

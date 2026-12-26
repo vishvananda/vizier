@@ -19,11 +19,13 @@ foundation.attachments.destroy_equipment_after_lethal_damage	operation:DealDamag
 foundation.attachments.equip_pay_life	parts:Life	yes	A.life = 17 needs 3 life paid
 foundation.attack-treasure.source-attack	operation:CreateContinuousEffect	yes	Without the crew effect, attacking with $cart is refused.
 foundation.attack-treasure.source-attack	operation:CreateTokens	yes	Treasure $created_token_1 would not exist.
+foundation.attractions.open_two	action:OpenAttraction	yes	$bin.zone and $booth.zone = battlefield
 foundation.auras.attached-ward-paid	changes:Ward	yes	Without ward, B's "payment auto" has nothing to pay and is refused.
 foundation.auras.attached_artifact_copy_win	action:WinGame	yes	result.A = win needs the win effect.
 foundation.awaken.repeated_animation	ability:CostBranch	yes	Awaken cost branch gives seven counters and Elemental type.
 foundation.awaken.repeated_animation	action:Awaken	yes	Land would lack counters, power 7 and Elemental subtype.
 foundation.backup.backup_target_leaves	ability:Backup	yes	Without backup, choosing the trigger target would be impossible.
+foundation.backup.typecycling_backup_menace	abilities:Menace	yes	The single blocker would be legal without menace.
 foundation.backup.typecycling_backup_self_no_menace	abilities:Menace	weak	Mauler never attacks; only absent granted menace is shown.
 foundation.bargain.exile_artifact	operation:WithSelections	yes	$target.zone = exile needs the selected target.
 foundation.batch_events.dies_two_events	abilities:Flying	no	Flying is only printed; no combat happens.
@@ -89,6 +91,7 @@ foundation.changes.static_legendary	changes:AddSupertype	yes	$bear.supertypes wo
 foundation.choice_sequence.destroy_then_populate	operation:CreateTokens	weak	No fact checks any token; only the populate choice refers to one.
 foundation.choice_sequence.destroyed_target_is_gone	action:Proliferate	yes	$bears.counter["+1/+1"] = 2 needs proliferate.
 foundation.choice_sequence.discard_then_scry	operation:Scry	yes	A.library.objects reordered to [$first, $bottom, $second]
+foundation.choices51.computed_discover_declines_to_hand	action:Discover	yes	$hit.zone = A.hand needs the discover
 foundation.choose_objects.revealed_hand_small_card	operation:Reveal	weak	Both cards stay in hand; nothing observes the reveal.
 foundation.cleave.cleaved_controller	abilities:CostBranch	yes	$opposing.zone = B.hand; without cleave that target is illegal.
 foundation.cleave.printed_controller_own_control	abilities:CostBranch	weak	Own creature is legal under either cost; payment is unchecked.
@@ -121,6 +124,8 @@ foundation.combat.gaze_of_pain_unblocked_damage	changes:CombatDamage	yes	Unblock
 foundation.combat.goad_allows_other_defender	action:Goad	weak	Attack at C is made by choice; legal without goad.
 foundation.combat.goad_allows_unable	changes:Block	weak	Nothing tries to block, so can't-block is never exercised
 foundation.combat.goad_requires_attack	action:Goad	yes	Empty attack is illegal only because goad requires attacking.
+foundation.combat.granted_horsemanship_rejects_a_ground_blocker	changes:Horsemanship	yes	The block would be legal without horsemanship.
+foundation.combat.horsemanship_rejects_reach_blockers	keyword:Horsemanship	yes	The two blocks would be legal without horsemanship.
 foundation.combat.parsed_artifact_creature_evasion_rejects_artifact	changes:BeBlocked	yes	The artifact creature may not block only because of the restriction.
 foundation.combat.regenerating_attacker_leaves_its_blocker_behind	abilities:FirstStrike	weak	Unblocked Land Leeches deals the same damage without first strike.
 foundation.combat.source_blocks_keyword_pump_expires	event:Blocks	yes	Flying attacker dies only through the blocker's blocks trigger.
@@ -240,6 +245,8 @@ foundation.effects.amass_zombies_creates_army	action:Amass	yes	Zombie Army token
 foundation.effects.artifact_protection_rejects_blocker	abilities:Protection	yes	Block is illegal only because of protection from artifacts.
 foundation.effects.attached-keyword-removal-earlier-grant	changes:LosesAbility	yes	Beetle blocking the flyer needs flying lost.
 foundation.effects.attached-multicolored-protection-rejects-blocker	changes:Protection	yes	Protection is why the block is illegal.
+foundation.effects.attached_clue_enchants_noncreature_clue	keyword:SplitSecond	weak	No spell or ability is refused while it is on the stack.
+foundation.effects.attached_clue_sacrifice_draw	keyword:SplitSecond	weak	No spell or ability is refused while it is on the stack.
 foundation.effects.attached_land_animation_active	changes:SetBasePowerToughness	yes	$land.power = 3 and toughness = 2.
 foundation.effects.attached_lock_rejects_block	changes:Activate	no	Refusal comes from can't block; no ability activation is attempted.
 foundation.effects.attached_opponent_combat_draw_accept	changes:Fear	yes	Without fear, Lure forces Dromedary to block; no draw.
@@ -361,6 +368,15 @@ foundation.events.source_transforms	action:Transform	yes	Name would not become C
 foundation.events.source_transforms	event:Transforms	yes	Top card would not be exiled without transforms trigger.
 foundation.events.state_trigger_waits_once	event:State	yes	$croc.zone = A.graveyard needs the state trigger.
 foundation.events.targeted_by_your_own_spell	event:BecomesTarget	yes	A.cards_drawn = 1 would change; opponent's spell must not count.
+foundation.events34.a_commander_reduces_a_flashback_cost	ability:Modified	yes	Nine mana pay the cost only with the reduction.
+foundation.events34.a_commander_reduces_a_flashback_cost	keyword:Flashback	yes	The cast from the graveyard, and $visions.zone = exile
+foundation.events34.an_explore_observer_chooses_its_target	event:Explores	yes	$prey.zone = B.graveyard needs the explore trigger
+foundation.events34.clash_won	event:WinsClash	yes	$mine.zone = A.hand needs the trigger for the won clash
+foundation.events34.lifelink_gain_is_doubled	event:GainLife	yes	A.life = 22 needs the doubled gain
+foundation.events34.protection_does_not_prevent_unpreventable_damage	abilities:DamageCantBePrevented	yes	$knight.zone = B.graveyard in spite of its protection
+foundation.events53.a_discover_is_seen_once_each_turn	action:Discover	yes	$first.zone = A.hand
+foundation.events53.a_discover_is_seen_once_each_turn	event:Discovers	yes	$second.zone = A.hand needs the trigger for the first discover
+foundation.events53.cobra_trap_costs_green_after_an_opponent_destroys	event:Caused	yes	{G} pays only after the destruction that an opponent caused.
 foundation.evolve.both_greater_one_counter	keyword:Evolve	yes	$subject would get no +1/+1 counter.
 foundation.exert.vigilance	abilities:Vigilance	yes	Subject untapped after attacking requires granted vigilance.
 foundation.exile_links.phase_out_chosen_set	action:PhaseOut	yes	$first.phased_out = true and $second.phased_out = true.
@@ -378,6 +394,14 @@ foundation.fixed_token_owners.departing_food	operation:CreateTokens	yes	battlefi
 foundation.fixed_token_owners.second_draw	operation:CreateTokens	yes	Two Rat tokens would not exist.
 foundation.fixed_token_owners.source_departs	event:LeavesBattlefield	yes	Beast token needs the leaves-battlefield trigger.
 foundation.fixed_token_owners.source_taps	event:BecomesTapped	yes	Soldier token needs the becomes-tapped trigger.
+foundation.flow53.bioshift_moves_a_chosen_number_of_counters	operation:MoveCounters	yes	$from.power = 3 and $to.power = 4
+foundation.flow53.contest_of_claws_discovers_the_excess	action:Discover	yes	$hit.zone = battlefield
+foundation.flow53.daring_discovery_discovers_after_the_block_ban	action:Discover	yes	$hit.zone = battlefield
+foundation.flow53.pantlaza_discovers_only_once_each_turn	action:Discover	yes	$egg.zone = battlefield
+foundation.flow53.pantlaza_discovers_only_once_each_turn	body:Program	yes	$egg.zone = battlefield needs the body of the trigger
+foundation.flow53.pantlaza_discovers_only_once_each_turn	operation:PlayersDo	yes	$egg.zone = battlefield needs the action that the player may take
+foundation.flow53.unwanted_remake_of_an_indestructible_creature	action:ManifestDread	yes	$bfirst.zone = battlefield and $bsecond.zone = B.graveyard
+foundation.flow53.zoyowas_justice_owner_takes_the_card	action:Discover	yes	$maw.zone = B.hand
 foundation.game_actions.additional_combat	action:AdditionalPhase	yes	Second attack and B.life 16 need the extra combat.
 foundation.game_actions.skip_combat_phases	action:Skip	yes	Pass sequence reaches turn.phase = postcombat_main only if combat skipped.
 foundation.game_actions.skip_turn	action:Skip	yes	turn.active_player = B on turn 3 needs the skip.
@@ -419,6 +443,7 @@ foundation.land-subtype-lowering.snow-forestwalk	keyword:Landwalk	yes	Without sn
 foundation.land-subtype-lowering.snow-forestwalk-separate-lands	keyword:Landwalk	weak	Block is legal because no snow Forest; ignoring landwalk passes.
 foundation.land_entry_return.self_desert	operation:AddMana	no	The mana ability is never activated.
 foundation.layers.a_granted_flashback_casts_from_the_graveyard	changes:Permission	yes	$shock could not be cast from the graveyard.
+foundation.layers.a_granted_flashback_casts_from_the_graveyard	parts:ManaCostOf	yes	The cast from the graveyard needs the granted cost.
 foundation.layers.a_granted_flying_reaches_a_keyword_borrower	changes:GainAbilitiesOf	yes	Without the gained flying the block of a flying creature is illegal.
 foundation.layers.flash_test_reads_the_printed_keyword	keyword:Flash	yes	Without flash on $bear, B.life would stay 20.
 foundation.layers.group_needs_three_blockers	abilities:Menace	weak	Two blockers satisfy menace; facts do not show its part.
@@ -454,9 +479,12 @@ foundation.life_gain_source_counter.source_removed	event:GainsLife	weak	Source d
 foundation.life_gain_source_counter.source_removed	operation:PutCounters	weak	Only absence: source dies before counter; power 2 either way
 foundation.living_weapon.other_entry	operation:Attach	no	Living weapon never triggers and no equip happens; nothing is attached.
 foundation.loop_decisions.replaced_draw_waits_in_loop	keyword:Dredge	yes	Thug returns to hand and four cards mill.
+foundation.loops48.once_each_turn_copy_taken_once	body:Program	yes	The choice for $donal exists only when the body runs.
+foundation.loops48.once_each_turn_copy_taken_once	operation:PlayersDo	yes	The choice for $donal is the action that the player may take.
 foundation.mana.assist_sources	keyword:Assist	yes	Assist payment by B would be impossible.
 foundation.mana.cumulative_upkeep_mixed_mana	restriction:Purpose	weak	No payment is refused; only the mana is counted.
 foundation.mana.delve_casts_sorcery	keyword:Delve	yes	One blue mana cannot cast Cruise without delve.
+foundation.mana.global_land_triggered_mana_composes	event:TapsForMana	yes	One Mountain pays {R}{R}{R} only with both triggers.
 foundation.mana.improvise_sick_artifact_creature	keyword:Improvise	yes	Casting with four mana needs improvise; $helper1.tapped = true.
 foundation.mana_limits.rider_counter_condition	mana:ChooseOne	yes	Without the white mana, casting $cat would be refused.
 foundation.mana_limits.rider_counter_condition	restriction:SpentGives	yes	$cat.power = 3 needs the spent-mana counter rider
@@ -468,7 +496,9 @@ foundation.mana_restriction.dragon_changeling_spell	keyword:WithReminder	yes	Ign
 foundation.mana_restriction.myr_union_keeps_unspent	restriction:ActivateAbility	weak	Only the restriction label is checked; no ability activation is tried.
 foundation.mana_restriction.myr_union_keeps_unspent	restriction:CastSpell	yes	A.mana[0].restrictions lists the Myr casting restriction
 foundation.mechanics3.earthbend_dead_power	action:Earthbend	yes	Forest with two +1/+1 counters and power 2 requires earthbend.
+foundation.mechanics47.move_every_counter_kind	operation:MoveCounters	yes	$recipient.counter["+1/+1"] = 2 and $recipient.counter["charge"] = 1
 foundation.meld.unearth_hand_reset	parts:DiscardHand	yes	$hand.zone = A.graveyard needs the hand discard.
+foundation.mobilize.multiple_instances	keyword:Mobilize	yes	B.life = 15 needs the three attacking tokens
 foundation.modal_trigger_alternatives.attack_choice	operation:PutCounters	yes	$ally.counter["+1/+1"] = 1
 foundation.modifier_and_tap.reach_block	changes:Reach	yes	Blocking Storm Crow needs reach.
 foundation.modifier_and_tap.untap_replaced	event:BecomesUntapped	weak	Stun stops the untap; only the absent trigger is shown.
@@ -479,6 +509,8 @@ foundation.morbid.entry_no_death	event:ZoneChange	weak	Morbid condition blocks; 
 foundation.move_results.exiled_creature_cards	operation:Move to Exile	yes	$first.zone and $second.zone = exile
 foundation.move_results.revealed_hand_count	operation:Reveal	weak	Draw count comes from hand contents; reveal itself is unobserved.
 foundation.move_successors.control	operation:Move to Battlefield	yes	$borrowed.zone = battlefield, untapped, power 2 after return
+foundation.moves53.fall_discards_the_nonland_card	operation:DiscardObjects	yes	$bears.zone = B.graveyard
+foundation.moves53.fall_discards_the_nonland_card	operation:RevealFromHand	yes	$bears.zone = B.graveyard: only a revealed card is discarded
 foundation.myriad.multiple_instances	keyword:Myriad	yes	Two token copies in battlefield.objects need myriad.
 foundation.next-spell-copy.mountain-titan-repeats	operation:CreateTrigger	yes	$titan.power = 4 needs the created trigger.
 foundation.next_spell.granted_affinity	keyword:Affinity	yes	Two Islands cannot pay Inspiration without granted affinity.
@@ -499,6 +531,8 @@ foundation.object_moments.tapped_land_allows_block	changes:BeBlocked	weak	Land i
 foundation.object_moments.third_counter_transforms	instructions:If	yes	$climb.name would stay Hadana's Climb without the conditional transform.
 foundation.object_operations.attach_chosen_any_number	operation:AttachChosen	yes	$bears.power = 5 and toughness = 3 need attaching.
 foundation.object_operations.attach_chosen_none	operation:AttachChosen	weak	None chosen; Bears unchanged.
+foundation.object_rules.counters_infect	changes:ReceiveCounters	yes	$keepers.power = 4 after damage from a creature with infect
+foundation.object_rules.equip_prohibited	changes:BeAttachedBy	yes	$brawler.power = 2 after the equip ability resolves
 foundation.object_sets.standing_convoke_source_left	keyword:Convoke	weak	Cast is illegal; an engine without convoke also refuses it.
 foundation.observed-counter-copy.controlled-donor	operation:DuplicateCounters	yes	$recipient gets 1 +1/+1 counter and charge rises to 3
 foundation.offered_mana.cards_in_hand_fall	parts:Repeated	weak	One card in hand, so paying once without repetition also passes.
@@ -507,6 +541,8 @@ foundation.offered_mana.mana_value_unpayable	parts:ManaWithX	yes	If X were not 2
 foundation.offered_mana.sacrificed_source_power	condition:PaymentChosen	yes	Countering despite payment would put $shock in graveyard, not on stack.
 foundation.offered_mana.zero_declined	parts:Repeated	weak	Count is zero and payment declined; same facts if ignored.
 foundation.offspring.colored_paid	operation:PutCounters	no	No opponent casts anything; no counter is ever placed.
+foundation.opening_battlefield.selection	abilities:OpeningHand	yes	$selected.zone = battlefield before the first turn
+foundation.opening_battlefield.selection	operation:BeginOnBattlefield	yes	$selected.zone = battlefield before the first turn
 foundation.ordered_object_effects.burst_of_strength_stun_replacement	operation:PutCounters	yes	$target.counter["+1/+1"] = 1
 foundation.overload.wrong_color	operation:CreateContinuousEffect	no	Refused for missing red mana; no effect is created.
 foundation.partner.search	ability:Partner	yes	$partner.zone = A.hand needs the partner search.
@@ -543,6 +579,7 @@ foundation.player_rules.defender_group_attacks	keyword:Defender	weak	Defender is
 foundation.player_rules.defender_metalcraft	changes:AttackException	yes	Defender creature attacks only through the exception.
 foundation.player_rules.flash_after_opponent_spell	changes:PlayerRule	yes	Casting Elves on B's turn needs the flash permission.
 foundation.postcombat_phase.wrong_type	changes:Pump	no	No other Plant or Treefolk in play; refusal concerns the target.
+foundation.predicates51.kraken_of_the_straits_allows_power_equal_islands	changes:SameObject	weak	The block is allowed; no block is refused.
 foundation.presentation_label.blast	keyword:Ravenous	yes	$source.counter["+1/+1"] = 2
 foundation.presentation_label.defense	abilities:Flash	yes	Casting on B's turn is impossible without flash.
 foundation.presentation_label.defense	event:ZoneChange	yes	$first and $second would stay untapped.
@@ -577,6 +614,9 @@ foundation.ring.four_temptations_drain_opponents	action:RingTempts	yes	B would n
 foundation.riot.repeated_mixed	keyword:Riot	yes	Attack and counter require both riot choices.
 foundation.rule_changes.timed_block_capacity_admits_two	changes:Additional	yes	Blocking two attackers needs the additional block.
 foundation.rule_changes.timed_block_capacity_admits_two	changes:BlockCapacity	yes	Blocking two attackers needs raised block capacity.
+foundation.rules51.samut_split_second_blocks_counter	keyword:SplitSecond	yes	The answer of B would be legal without split second.
+foundation.rules53.untap_limit_permanents	changes:UntapLimit	yes	$first.tapped = true after the untap step
+foundation.rules53.untap_limit_yours	changes:UntapLimit	yes	$second.tapped = true after the untap step
 foundation.sacrifice_observer.creature_accept	event:Sacrifices	yes	$beetle would get no +1/+1 counter.
 foundation.scavenge.zero_power	keyword:Scavenge	yes	Activating the granted ability and $source.zone = exile need scavenge.
 foundation.scavenge.zero_power	parts:ManaCostOf	weak	Mana cost is zero; free activation gives the same facts.
@@ -615,6 +655,7 @@ foundation.source_count_after_placement.blink	operation:Move to Exile	yes	$sourc
 foundation.source_trigger_alternatives.entry_and_death_surveil	operation:Surveil	yes	$first and $second reach graveyard only by surveil
 foundation.source_trigger_alternatives.entry_and_leave_food	operation:CreateTokens	yes	The two Food tokens would not exist.
 foundation.spell_cost.source_leaves	changes:SpellCost	yes	One colorless mana remains only with the reduction.
+foundation.spell_limit.curse_controller	changes:LimitPerTurn	weak	No second spell of the cursed player is refused.
 foundation.spell_limit.law_leaves	action:CastSpell	weak	Only casting after the limit leaves; an absent limit passes too.
 foundation.spell_limit.law_leaves	changes:LimitPerTurn	weak	Limit never refuses a cast; an absent limit passes too.
 foundation.spree.wrong_color_funded	ability:Spree	yes	$creature.zone = B.graveyard needs the chosen spree mode.
@@ -656,6 +697,7 @@ foundation.strive.untargeted	ability:AdditionalCost	weak	Ignoring strive cost le
 foundation.strive.zero_targets	ability:AdditionalCost	weak	Zero targets adds no cost; ignoring strive changes nothing.
 foundation.subtype_change.animation_ends_at_cleanup	changes:Creature	yes	B.life = 16 needs the Bear to attack as a creature.
 foundation.subtype_change.equipment_adds_type	changes:Subtypes	yes	$bearer.subtypes = ["Bird", "Rat"].
+foundation.supplemental.beam_me_up_returns_a_creature	keyword:BeamMeUp	yes	The cast from the graveyard, and $bears.zone = A.hand
 foundation.tapped-creature-tokens.adventure-skeleton	operation:Move to Battlefield	no	Only a token is created; no card moves to the battlefield.
 foundation.tapped-creature-tokens.adventure-skeleton	parts:Move	no	Only the Adventure is cast; the exile-a-creature cost is unused.
 foundation.tapped-creature-tokens.death-creates-tapped	abilities:Flying	no	Flying is only printed; there is no combat.
@@ -672,6 +714,7 @@ foundation.tests_i.interface_ace_own_turn	changes:TapCostUsesToughness	yes	Power
 foundation.timed_rules.cease_fire_instant	changes:CastSpell	weak	Instant is allowed; no creature spell is refused.
 foundation.timed_rules.explore_second_land	changes:AdditionalLandPlays	yes	Second land play would be impossible without the extra play.
 foundation.timed_rules.explore_second_land	changes:Exactly	yes	Without the one extra play, second Forest is refused.
+foundation.timed_rules.silence_controller	changes:CastSpell	weak	Only the controller casts; no spell is refused.
 foundation.timed_sets.attack_requirement_later_creature_attacks	action:Attack	weak	Goblin attacks by choice; requirement never forces it.
 foundation.timed_sets.blocking_strips_first_strike	changes:LosesAbility	yes	$champion.damage = 0 needs the Knight losing first strike.
 foundation.timed_sets.hunted_creature_blocks_the_named_attacker	action:Block	weak	Bears block Giant by choice; no other block refused.

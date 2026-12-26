@@ -6,7 +6,17 @@
     "83"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.keyword_actions.exchange_both"
+  ],
+  "set_cases": [
+    "set.CLB.modify-memory",
+    "set.CLB.modify-memory-land",
+    "set.CLB.modify-memory-one",
+    "set.CLB.modify-memory-others",
+    "set.CLB.modify-memory-same-player",
+    "set.CLB.modify-memory-three"
+  ]
 }

@@ -6,7 +6,19 @@
     "119"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cost_parts.energy_paid",
+    "foundation.static_rules.temporary_block_requirement_rejects_other_block"
+  ],
+  "set_cases": [
+    "set.AER.peema-aether-seer",
+    "set.AER.peema-aether-seer-alone",
+    "set.AER.peema-aether-seer-artifact",
+    "set.AER.peema-aether-seer-blocks",
+    "set.AER.peema-aether-seer-must",
+    "set.AER.peema-aether-seer-next-turn",
+    "set.AER.peema-aether-seer-three-energy",
+    "set.AER.peema-aether-seer-two-energy"
+  ]
 }

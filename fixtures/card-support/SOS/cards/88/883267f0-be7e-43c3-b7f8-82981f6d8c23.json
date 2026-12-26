@@ -7,7 +7,23 @@
     "357"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_rules.flash_after_opponent_spell",
+    "foundation.source_count_after_placement.blink"
+  ],
+  "set_cases": [
+    "set.SOS.suspend-aggression",
+    "set.SOS.suspend-aggression-a-in-time",
+    "set.SOS.suspend-aggression-a-late",
+    "set.SOS.suspend-aggression-b-in-time",
+    "set.SOS.suspend-aggression-b-late",
+    "set.SOS.suspend-aggression-caster",
+    "set.SOS.suspend-aggression-earlier-exile",
+    "set.SOS.suspend-aggression-land",
+    "set.SOS.suspend-aggression-not-owner",
+    "set.SOS.suspend-aggression-other-player",
+    "set.SOS.suspend-aggression-target-artifact",
+    "set.SOS.suspend-aggression-target-land"
+  ]
 }

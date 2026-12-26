@@ -6,7 +6,17 @@
     "104"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.VOC.flood-of-tears",
+    "set.VOC.flood-of-tears-declined",
+    "set.VOC.flood-of-tears-graveyard",
+    "set.VOC.flood-of-tears-instant",
+    "set.VOC.flood-of-tears-returned",
+    "set.VOC.flood-of-tears-three"
+  ]
 }

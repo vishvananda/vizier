@@ -7,7 +7,17 @@
     "359"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.FRA.flickering-hound",
+    "set.FRA.flickering-hound-target-artifact",
+    "set.FRA.flickering-hound-target-opponents",
+    "set.FRA.flickering-hound-target-partner",
+    "set.FRA.flickering-hound-target-self",
+    "set.FRA.flickering-hound-target-two"
+  ]
 }

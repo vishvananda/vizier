@@ -9,7 +9,14 @@
     "124"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.investigate_death_creates_clue",
+    "foundation.flow53.pantlaza_discovers_only_once_each_turn"
+  ],
+  "set_cases": [
+    "set.LCC.pantlaza-sun-favored",
+    "set.LCC.pantlaza-sun-favored-next-turn",
+    "set.LCC.pantlaza-sun-favored-self"
+  ]
 }

@@ -6,7 +6,21 @@
     "95"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cycling_events.type",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.IKO.memory-leak",
+    "set.IKO.memory-leak-battlefield",
+    "set.IKO.memory-leak-cycling",
+    "set.IKO.memory-leak-exiled",
+    "set.IKO.memory-leak-gy-land",
+    "set.IKO.memory-leak-hand",
+    "set.IKO.memory-leak-hand-land",
+    "set.IKO.memory-leak-own-gy",
+    "set.IKO.memory-leak-own-hand",
+    "set.IKO.memory-leak-self"
+  ]
 }

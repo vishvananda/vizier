@@ -6,7 +6,17 @@
     "120"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.LEG.the-abyss",
+    "set.LEG.the-abyss-artifact",
+    "set.LEG.the-abyss-land",
+    "set.LEG.the-abyss-others",
+    "set.LEG.the-abyss-own",
+    "set.LEG.the-abyss-regenerate"
+  ]
 }

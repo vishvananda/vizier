@@ -7,7 +7,18 @@
     "303"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.effects.destroy_all_without_regeneration"
+  ],
+  "set_cases": [
+    "set.MKM.anzrag-s-rampage",
+    "set.MKM.anzrag-s-rampage-before-end",
+    "set.MKM.anzrag-s-rampage-creature-died",
+    "set.MKM.anzrag-s-rampage-earlier-turn",
+    "set.MKM.anzrag-s-rampage-library",
+    "set.MKM.anzrag-s-rampage-noncreature",
+    "set.MKM.anzrag-s-rampage-old"
+  ]
 }

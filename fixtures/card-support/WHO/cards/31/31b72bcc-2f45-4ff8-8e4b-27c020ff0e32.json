@@ -7,7 +7,15 @@
     "661"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.source_trigger_alternatives.entry_and_death_surveil"
+  ],
+  "set_cases": [
+    "set.WHO.start-the-tardis",
+    "set.WHO.start-the-tardis-jumpstart",
+    "set.WHO.start-the-tardis-jumpstart-cast",
+    "set.WHO.start-the-tardis-nodiscard"
+  ]
 }

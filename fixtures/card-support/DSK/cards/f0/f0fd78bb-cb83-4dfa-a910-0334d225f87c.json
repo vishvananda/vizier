@@ -6,7 +6,14 @@
     "242"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.draw_life.fixed_source_attacks",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.DSK.attack-in-the-box",
+    "set.DSK.attack-in-the-box-before-end-step",
+    "set.DSK.attack-in-the-box-declined"
+  ]
 }

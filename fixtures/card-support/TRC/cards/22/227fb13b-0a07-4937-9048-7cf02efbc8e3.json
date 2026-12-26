@@ -6,7 +6,12 @@
     "152"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.drain_loss.activated",
+    "foundation.fixed_token_owners.source_taps"
+  ],
+  "set_cases": [
+    "set.TRC.badgey-malicious-glitch"
+  ]
 }

@@ -6,7 +6,17 @@
     "116"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.created.tapped_trigger_once_each_turn",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.VOC.verity-circle-all",
+    "set.VOC.verity-circle-decline",
+    "set.VOC.verity-circle-flying",
+    "set.VOC.verity-circle-land",
+    "set.VOC.verity-circle-tapped",
+    "set.VOC.verity-circle-vigilance"
+  ]
 }

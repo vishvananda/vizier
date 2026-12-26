@@ -7,7 +7,17 @@
     "306"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.flow53.unwanted_remake_of_an_indestructible_creature"
+  ],
+  "set_cases": [
+    "set.DSK.unwanted-remake",
+    "set.DSK.unwanted-remake-beside-land",
+    "set.DSK.unwanted-remake-indestructible",
+    "set.DSK.unwanted-remake-land",
+    "set.DSK.unwanted-remake-own",
+    "set.DSK.unwanted-remake-third"
+  ]
 }

@@ -6,7 +6,20 @@
     "41"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_casting.permanent",
+    "foundation.effects.conditional_enters_tapped_at_threshold"
+  ],
+  "set_cases": [
+    "set.ZEN.archive-trap",
+    "set.ZEN.archive-trap-both",
+    "set.ZEN.archive-trap-lastturn",
+    "set.ZEN.archive-trap-nosearch",
+    "set.ZEN.archive-trap-own",
+    "set.ZEN.archive-trap-paid",
+    "set.ZEN.archive-trap-self",
+    "set.ZEN.archive-trap-thirteen",
+    "set.ZEN.archive-trap-thisturn"
+  ]
 }

@@ -7,7 +7,20 @@
     "489"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.fixed_modifier_when_blocking",
+    "foundation.effects.combat_pair_regeneration_restriction"
+  ],
+  "set_cases": [
+    "set.LTR.you-cannot-pass",
+    "set.LTR.you-cannot-pass-blocker",
+    "set.LTR.you-cannot-pass-did-not-block",
+    "set.LTR.you-cannot-pass-land",
+    "set.LTR.you-cannot-pass-last-turn",
+    "set.LTR.you-cannot-pass-legend-itself",
+    "set.LTR.you-cannot-pass-next-turn",
+    "set.LTR.you-cannot-pass-nonlegendary-blocker",
+    "set.LTR.you-cannot-pass-this-turn"
+  ]
 }

@@ -6,7 +6,15 @@
     "108"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.events.state_trigger_waits_once",
+    "foundation.subtype_change.animation_ends_at_cleanup"
+  ],
+  "set_cases": [
+    "set.USG.veiled-crocodile",
+    "set.USG.veiled-crocodile-once",
+    "set.USG.veiled-crocodile-one",
+    "set.USG.veiled-crocodile-opponent"
+  ]
 }

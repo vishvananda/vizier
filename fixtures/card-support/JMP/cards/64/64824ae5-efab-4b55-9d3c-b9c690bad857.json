@@ -6,7 +6,15 @@
     "151"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.source_count_after_placement.blink"
+  ],
+  "set_cases": [
+    "set.JMP.essence-flux",
+    "set.JMP.essence-flux-artifact",
+    "set.JMP.essence-flux-legal",
+    "set.JMP.essence-flux-opponent"
+  ]
 }

@@ -7,7 +7,22 @@
     "372"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counted_tap.clock",
+    "foundation.play_cards.mana_value_bound_two_attackers"
+  ],
+  "set_cases": [
+    "set.TLA.boiling-rock-rioter",
+    "set.TLA.boiling-rock-rioter-choice",
+    "set.TLA.boiling-rock-rioter-cost",
+    "set.TLA.boiling-rock-rioter-cost-nonally",
+    "set.TLA.boiling-rock-rioter-cost-tapped",
+    "set.TLA.boiling-rock-rioter-cost-theirs",
+    "set.TLA.boiling-rock-rioter-decline",
+    "set.TLA.boiling-rock-rioter-nonally",
+    "set.TLA.boiling-rock-rioter-old",
+    "set.TLA.boiling-rock-rioter-owner",
+    "set.TLA.boiling-rock-rioter-target-field"
+  ]
 }

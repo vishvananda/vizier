@@ -6,7 +6,15 @@
     "17"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.FRA.prophesied-end",
+    "set.FRA.prophesied-end-artifact",
+    "set.FRA.prophesied-end-blocker",
+    "set.FRA.prophesied-end-creature"
+  ]
 }

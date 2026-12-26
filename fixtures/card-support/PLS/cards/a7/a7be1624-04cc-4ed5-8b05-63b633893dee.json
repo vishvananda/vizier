@@ -6,7 +6,19 @@
     "28"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.each_player.curfew_player_without_creature",
+    "foundation.effects.fixed_target_return_owner_hand"
+  ],
+  "set_cases": [
+    "set.PLS.planar-overlay",
+    "set.PLS.planar-overlay-foreign",
+    "set.PLS.planar-overlay-legal",
+    "set.PLS.planar-overlay-omit",
+    "set.PLS.planar-overlay-ring",
+    "set.PLS.planar-overlay-two-forests",
+    "set.PLS.planar-overlay-two-lands",
+    "set.PLS.planar-overlay-wrong-type"
+  ]
 }
