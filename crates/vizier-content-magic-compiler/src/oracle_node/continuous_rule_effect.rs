@@ -235,6 +235,20 @@ pub(super) fn rule_effect(
     if let Some((slot, index)) = super::super::rule_change::directed_attack_target(rule) {
         return directed_attack(lowering, scope, operation, effect, slot, index);
     }
+    // One permanent attacks a player that the effect names (rule 508.1d).
+    // The effect controller has a rule of its own.
+    if let ir::RuleChange::RequireCombat {
+        action: ir::ObjectAction::Attack(ir::AttackDefenders::Players(ir::PlayerSet::One(player))),
+        amount: ir::RequirementAmount::AtLeast(ir::Expr::Constant(1)),
+    } = rule
+        && !matches!(player, ir::PlayerRef::AbilityController)
+        && matches!(
+            effect.affected,
+            ir::EffectSubjects::Objects(ir::ObjectSet::One(..))
+        )
+    {
+        return live::create_attack_requirement(lowering, scope, operation, effect, player);
+    }
     if let ir::RuleChange::RequireCombat {
         action: ir::ObjectAction::Block(ir::ObjectFilter::SameObject(attacker)),
         amount: ir::RequirementAmount::AtLeast(ir::Expr::Constant(1)),

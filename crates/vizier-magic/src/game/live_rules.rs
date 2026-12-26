@@ -280,6 +280,24 @@ pub(super) fn requirements<'a>(
     })
 }
 
+/// The players that active requirements make `attacker` attack, each the one
+/// that its effect captured (rule 508.1d).
+pub(super) fn attacked_players<'a>(
+    engine: impl Into<RulesQuery<'a>>,
+    attacker: ObjectId,
+) -> impl Iterator<Item = PlayerId> {
+    binding_acts(engine.into(), attacker, None, |act| {
+        matches!(
+            act,
+            ProhibitedAct::Live(LiveRule::AttacksCapturedPlayerIfAble, _)
+        )
+    })
+    .filter_map(|(_, effect)| match effect.captured.get(1) {
+        Some(TypedValue::Player(player)) => Some(*player),
+        Some(_) | None => None,
+    })
+}
+
 /// Each active requirement that `blocker` block `attacker`, the creature
 /// that its effect captured (rule 509.1c).
 pub(super) fn pair_requirements<'a>(

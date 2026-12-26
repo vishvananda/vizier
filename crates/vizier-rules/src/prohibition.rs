@@ -632,6 +632,9 @@ pub enum LiveRule {
     /// It can't attack the controller of the effect or a planeswalker that
     /// player controls (rule 508.1c).
     CantAttackControllerOrPlaneswalkers,
+    /// It attacks the player that the effect captured, its second capture,
+    /// if able (rule 508.1d).
+    AttacksCapturedPlayerIfAble,
 }
 
 /// When within the duration of its effect a live rule applies.
@@ -758,6 +761,13 @@ const TAX_TAG: u8 = 98;
 
 /// The act tag of the live rules, below the activation prohibitions.
 const LIVE_TAG: u8 = 15;
+/// Set in the second tag of a live rule whose own tag is 16 or more. The low
+/// four bits and this one hold the rule, and the two between them the window.
+const LIVE_HIGH_RULES: u8 = 64;
+
+const fn live_byte(rule: LiveRule, window: LiveWindow) -> u8 {
+    rule.tag() / 16 * LIVE_HIGH_RULES + window.tag() * 16 + rule.tag() % 16
+}
 
 impl LiveRule {
     #[must_use]
@@ -778,6 +788,7 @@ impl LiveRule {
             Self::CantBeBlockedByDescribed => 13,
             Self::CantAttackController => 14,
             Self::CantAttackControllerOrPlaneswalkers => 15,
+            Self::AttacksCapturedPlayerIfAble => 16,
         }
     }
 
@@ -800,6 +811,7 @@ impl LiveRule {
             13 => Some(Self::CantBeBlockedByDescribed),
             14 => Some(Self::CantAttackController),
             15 => Some(Self::CantAttackControllerOrPlaneswalkers),
+            16 => Some(Self::AttacksCapturedPlayerIfAble),
             _ => None,
         }
     }
@@ -964,7 +976,7 @@ impl ProhibitedAct {
             Self::EntersTappedUnderController => (13, 5),
             Self::EntersUncastExiled => (13, 6),
             Self::CounterSpell(players) => (14, players.tag()),
-            Self::Live(rule, window) => (LIVE_TAG, window.tag() * 16 + rule.tag()),
+            Self::Live(rule, window) => (LIVE_TAG, live_byte(rule, window)),
             Self::Tax(tax, unit) => (TAX_TAG, unit.tag() * TAX_UNITS + tax.tag()),
             Self::LegendRule => (41, 0),
             Self::DamageRemoval => (42, 0),
@@ -1135,8 +1147,8 @@ impl ProhibitedAct {
         // The second tag of a live rule holds its window and its rule.
         if act == LIVE_TAG {
             return match (
-                LiveRule::from_tag(players % 16),
-                LiveWindow::from_tag(players / 16),
+                LiveRule::from_tag(players % 16 + players / LIVE_HIGH_RULES * 16),
+                LiveWindow::from_tag(players % LIVE_HIGH_RULES / 16),
             ) {
                 (Some(rule), Some(window)) => Some(Self::Live(rule, window)),
                 (None, _) | (_, None) => None,

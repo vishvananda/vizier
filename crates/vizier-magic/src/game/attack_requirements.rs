@@ -446,7 +446,8 @@ fn requirements(
                     | LiveRule::BlocksCapturedIfAble
                     | LiveRule::CantBeBlockedByDescribed
                     | LiveRule::CantAttackController
-                    | LiveRule::CantAttackControllerOrPlaneswalkers,
+                    | LiveRule::CantAttackControllerOrPlaneswalkers
+                    | LiveRule::AttacksCapturedPlayerIfAble,
                     _,
                 )
                 | (
@@ -454,6 +455,9 @@ fn requirements(
                     None,
                 ) => {}
             }
+        }
+        for attacked in super::super::live_rules::attacked_players(engine, *object) {
+            required.entry(*object).or_default().at.push(attacked);
         }
         if !stated.goaders.is_empty() {
             required

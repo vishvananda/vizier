@@ -463,3 +463,19 @@ fn a_creature_attacks_only_if_its_controller_sacrifices_a_land() {
         "Flying\nThis creature can't attack unless you sacrifice a land. (This cost is paid as attackers are declared.)",
     );
 }
+
+#[test]
+fn a_creature_attacks_the_player_that_the_effect_names() {
+    lowers(
+        "Legendary Creature \u{2014} Alien",
+        "Whenever Node Probe deals combat damage to a player, until the end of your next turn, target creature attacks that player each combat if able.",
+    );
+}
+
+#[test]
+fn a_requirement_toward_a_chosen_player_stands_beside_another_effect() {
+    lowers(
+        "Creature \u{2014} Bear Mutant",
+        "At the beginning of combat on your turn, mill a card and choose an opponent at random. This creature attacks that player this combat if able. Until end of turn, this creature gains indestructible and gets +1/+1 for each card type among cards in your graveyard.",
+    );
+}

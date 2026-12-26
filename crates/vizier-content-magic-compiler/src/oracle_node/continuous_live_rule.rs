@@ -126,6 +126,20 @@ pub(in crate::oracle_node) fn create(
     state(lowering, scope, operation, effect, stated, Second::None)
 }
 
+/// "Target creature attacks that player each combat if able": the effect
+/// captures the player too (rules 508.1d and 608.2h).
+pub(super) fn create_attack_requirement(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    player: &ir::PlayerRef,
+) -> Lowered<()> {
+    let stated = Stated::Rule(LiveRule::AttacksCapturedPlayerIfAble);
+    let second = Second::Player(player);
+    state(lowering, scope, operation, effect, stated, second)
+}
+
 /// "Target creature blocks it this turn if able": the effect captures the
 /// attacker too (rules 509.1c and 608.2h).
 pub(in crate::oracle_node) fn create_block_requirement(
@@ -227,6 +241,8 @@ enum Second<'a> {
     Blockers(&'a ir::ObjectFilter),
     /// The amount of a tax, already in a register.
     Amount(Register),
+    /// The player that the permanent attacks.
+    Player(&'a ir::PlayerRef),
 }
 
 fn state(
@@ -253,6 +269,7 @@ fn state(
                         | LiveRule::BlocksCapturedIfAble
                         | LiveRule::CantAttackController
                         | LiveRule::CantAttackControllerOrPlaneswalkers
+                        | LiveRule::AttacksCapturedPlayerIfAble
                 )
             ) =>
         {
@@ -319,6 +336,16 @@ fn state(
         captured.add(ValueType::Object, attacker);
     }
     // The engine reads the amount of a tax as the second capture.
+    if let Second::Player(player) = second {
+        if captured.captures.len() != 1 {
+            return Err(unsupported(lowering, operation));
+        }
+        let player = lowering.field("changes", |lowering| {
+            players::lower_player(lowering, scope, player)
+        })?;
+        let player = objects::as_target(scope, player);
+        captured.add(ValueType::Target, player);
+    }
     if let Second::Amount(amount) = second {
         if captured.captures.len() != 1 {
             return Err(unsupported(lowering, operation));
@@ -329,7 +356,11 @@ fn state(
         Second::Blockers(blockers) => Some(lowering.field("changes", |lowering| {
             describe(lowering, scope, operation, &Members::Matching(blockers))
         })?),
-        Second::None | Second::Attacker(..) | Second::Member(..) | Second::Amount(..) => None,
+        Second::None
+        | Second::Attacker(..)
+        | Second::Member(..)
+        | Second::Amount(..)
+        | Second::Player(..) => None,
     };
     let mut contribution = Scope::default();
     let mut registers = Vec::with_capacity(inputs.len());
