@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events53.wkabi-two-partner-commanders-attack";
+case = "Two commanders that attack together trigger once for each and make two Rhinos";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger", "W'Kabi, Shield of the Nation"];
+covers = ["508.3c", "603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "66950068-adf4-42d7-ad72-fdb4a0e58922" as $wkabi { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9a02a9a7-39d9-4763-85d3-747a0540b60b" as $lotus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3e0a0276-b640-41c7-95bd-ba3067f5c911" as $commander { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "584cee10-f18c-4633-95cc-f2e7a11841ac" as $partner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+}
+
+actions {
+  A attack [$commander, $partner] at B;
+  A choose for $wkabi choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
