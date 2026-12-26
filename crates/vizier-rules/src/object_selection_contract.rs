@@ -101,6 +101,10 @@ pub const MOVE_ORIGINS: [RegionKind; 5] = [
     RegionKind::Library,
 ];
 
+/// The arrivals that an offered exile keeps for a later instruction. The set
+/// is empty until the program's own capture writes it.
+pub const OFFERED_ARRIVALS_CAPTURE: u16 = 65_453;
+
 /// Whether a capture is one of the sets of objects that the zone changes of a
 /// resolution moved.
 #[must_use]
@@ -167,6 +171,7 @@ const _: () = {
         PILE_CHOSEN_CAPTURE,
         PILE_OTHER_CAPTURE,
         PILE_FACES_CAPTURE,
+        OFFERED_ARRIVALS_CAPTURE,
         PERFORMED_DAMAGE_CAPTURE,
         PERFORMED_LIFE_LOSS_CAPTURE,
         PERFORMED_LIFE_GAIN_CAPTURE,
