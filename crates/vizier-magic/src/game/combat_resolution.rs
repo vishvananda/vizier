@@ -1119,6 +1119,7 @@ impl MagicEngine {
                 | StaticRestriction::EffectDiscardMayTopdeck
                 | StaticRestriction::ControllerHasHexproof
                 | StaticRestriction::ControllerIgnoresOpponentsHexproof
+                | StaticRestriction::ControllerIgnoresOpponentsCreatureHexproof
                 | StaticRestriction::ControllerHasShroud
                 | StaticRestriction::ControllerHasProtection(_)
                 | StaticRestriction::GraveyardCardsCantBeTargeted
