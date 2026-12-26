@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.flow53.cloud_cover_returns_the_targeted_creature";
+case = "Cloud Cover returns another permanent of its controller that an opposing Shock targets, and Shock has no target left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["flow53", "targeting", "persistence:flow53-cloud-cover"];
+covers = ["603.2", "603.5", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "a4cd8dd1-adb9-4c4c-bda9-6f6b6c167702" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 targeting $a hold;
+  B pass priority;
+  checkpoint;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+}
