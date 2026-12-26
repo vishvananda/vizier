@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MBC.euru-acorn-scrounger-acorn";
+case = "A Squirrel hits, a token is sacrificed and each own Chitterspitter gets an acorn counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Euru, Acorn Scrounger"];
+covers = ["603.2c", "118.12", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "b01657ad-120f-4d00-a367-fd112d403700" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a338863-d599-46e7-9c30-e11b898ae1b0" as $spit { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a338863-d599-46e7-9c30-e11b898ae1b0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1; }
+}
+
+actions {
+  A activate $spit ability printed 3;
+  A attack [$card] at B;
+  A choose for $card choice 0 = [$created_token_1];
+}
