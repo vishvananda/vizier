@@ -249,3 +249,15 @@ fn a_payment_destroys_one_target() {
     let two = one.replace("target artifact", "up to two target artifacts");
     assert!(compiles("Creature — Elemental", &two).is_err());
 }
+
+/// A Vehicle card is no Aura, so a payment can put it from the hand; a card of
+/// any type can be an Aura, which needs a host.
+#[test]
+fn a_payment_puts_a_vehicle_from_hand() {
+    let vehicle = "{T}: You may put a creature or Vehicle card from your hand \
+                   onto the battlefield. If you put an artifact onto the \
+                   battlefield this way, put two +1/+1 counters on it.";
+    compiles("Creature — Elemental", vehicle).unwrap();
+    let permanent = vehicle.replace("creature or Vehicle card", "permanent card");
+    assert!(compiles("Creature — Elemental", &permanent).is_err());
+}

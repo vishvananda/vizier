@@ -312,7 +312,7 @@ fn excludes_aura(printed: &ir::ObjectFilter) -> bool {
             ir::ObjectFilter::CardType(
                 CardType::Artifact | CardType::Creature | CardType::Land | CardType::Planeswalker
             ) | ir::ObjectFilter::Supertype(SuperType::Basic)
-                | ir::ObjectFilter::Subtype(SubType::Equipment)
+                | ir::ObjectFilter::Subtype(SubType::Equipment | SubType::Vehicle)
         )
     }
 }
