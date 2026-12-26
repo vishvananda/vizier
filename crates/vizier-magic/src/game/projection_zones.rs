@@ -105,7 +105,13 @@ impl MagicEngine {
             && let Some((searching_player, candidates)) = in_flight
                 .subject
                 .object_opt()
-                .filter(|subject| !crate::game::optional_resolution::is_pending(self, *subject))
+                // The question of an entry offers no card of the library, also
+                // after a search of it.
+                .filter(|subject| {
+                    !crate::game::optional_resolution::is_pending(self, *subject)
+                        && crate::game::resolution_evaluation::recorded_entry_cards(self, viewer)
+                            .is_none()
+                })
                 .and_then(|subject| {
                     crate::game::resolution_object_set_choice::current_library_choice(self, subject)
                         .or_else(|| {
