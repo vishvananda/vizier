@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.layers53.a-plasma-and-a-clay-that-enter-together-each-choose";
+case = "Primal Plasma and Primal Clay that one effect returns each take their own profile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:layers53-a_plasma_and_a_clay_that_enter_together_each_choose"];
+covers = ["614.12a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4l; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4l; }
+  mana A = { white: 4, black: 8, blue: 8, colorless: 10 };
+  card oracle "540c5225-845e-4498-baae-0fbb836c1f38" as $card { owner = A; controller = A; zone = graveyard; }
+  card oracle "dccf2ca8-8c87-41c9-8373-351859396d05" as $clay { owner = A; controller = A; zone = graveyard; }
+  card oracle "e5223a09-f732-4747-8914-e6546ab0ef4c" as $rise { owner = A; controller = A; zone = hand; }
+}
+
+actions {
+  A cast $rise hold;
+  A pass priority; B pass priority;
+  A choose for $rise choice 0 = 2;
+  checkpoint;
+  A choose for $rise choice 0 = 3;
+}

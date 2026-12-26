@@ -57,6 +57,32 @@ pub(super) fn take_profile(engine: &MagicEngine, copy: &mut CopyState, ordinal: 
     apply(engine, &mut copy.copiable, choice.options.get(index)?)
 }
 
+/// [`take_profile`] for an entrant that a resolving effect moves or creates.
+/// One that is no copy takes its profile over its own values.
+pub(super) fn take_entry_profile(
+    engine: &MagicEngine,
+    entrant: ObjectId,
+    copy: &mut Option<Box<CopyState>>,
+    ordinal: i64,
+) -> Option<()> {
+    if copy.is_none() {
+        let copiable = derive_copiable_values(
+            &engine.state,
+            engine.pack.catalog(),
+            &engine.characteristic_rules,
+            entrant,
+        )
+        .ok()?;
+        *copy = Some(Box::new(CopyState {
+            copiable,
+            copied_from: ObjectReference::Live(entrant),
+            established_at: engine.state.next_timestamp,
+            beneath: Vec::new(),
+        }));
+    }
+    take_profile(engine, copy.as_mut()?, ordinal)
+}
+
 /// Whether `copied` is `values`, or `values` with one of its profiles.
 pub(super) fn holds_values(
     engine: &MagicEngine,
