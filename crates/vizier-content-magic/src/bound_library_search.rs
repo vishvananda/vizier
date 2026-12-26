@@ -583,7 +583,7 @@ pub fn supports_optional(
         && ability
             .trigger
             .as_deref()
-            .is_some_and(crate::card_shape::is_source_entry_trigger)
+            .is_some_and(crate::card_shape::is_conditional_source_entry_trigger)
         && if ability.targets.is_empty() {
             decode(catalog, program).is_some()
         } else {
