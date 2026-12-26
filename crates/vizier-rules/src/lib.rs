@@ -125,7 +125,7 @@ pub use object_selection_contract::{
     next_capture_tag, performed_move_capture, performed_total_capture,
 };
 pub use players_selection_contract::{
-    ChoosingPlayers, MAXIMUM_DESCRIPTIONS, UNSELECTED_OBJECTS_CAPTURE,
+    ChoosingPlayers, MAXIMUM_DESCRIPTIONS, TESTED_CHOICE, UNSELECTED_OBJECTS_CAPTURE,
 };
 mod warp_action;
 mod waterbend_action_contract;

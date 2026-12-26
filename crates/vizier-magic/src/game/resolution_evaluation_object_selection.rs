@@ -18,7 +18,7 @@ pub(in crate::game) mod descriptions;
 #[path = "resolution_evaluation_object_selection_request.rs"]
 mod request;
 #[path = "resolution_evaluation_object_selection_set_test.rs"]
-mod set_test;
+pub(in crate::game) mod set_test;
 pub(in crate::game) use request::current;
 
 pub(super) fn evaluated_request(effects: &[ProgramEffect]) -> Option<EvaluationRequest> {
@@ -227,13 +227,17 @@ pub(in crate::game) fn hide_library_order(
 pub(in crate::game) fn tested_answers(engine: &MagicEngine) -> Option<Vec<Vec<ObjectId>>> {
     let cursor = engine.in_flight.as_ref()?;
     let request = current(cursor.evaluation.as_ref()?.requests.front()).ok()?;
-    request.test.as_ref()?;
+    let test = request.test.as_ref()?;
     let selection = choice(engine, cursor.subject.object_opt()?, request).ok()?;
     Some(set_test::answers(
         engine.rules_query(),
-        request,
-        usize::try_from(selection.minimum).ok()?,
-        usize::try_from(selection.maximum).ok()?,
+        test,
+        request.policy.require_count,
+        &request.candidates,
+        (
+            usize::try_from(selection.minimum).ok()?,
+            usize::try_from(selection.maximum).ok()?,
+        ),
     ))
 }
 

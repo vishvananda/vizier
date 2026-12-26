@@ -249,6 +249,14 @@ pub(in crate::game) fn resume(
     {
         return rejected(CommandRejection::IllegalObjectDecision);
     }
+    if let Some(EvaluationRequest::PlayersObjectSelection(request)) = cursor
+        .evaluation
+        .as_ref()
+        .and_then(|evaluation| evaluation.requests.front())
+        && !super::players_selection::answer_meets_condition(engine, request, objects)
+    {
+        return rejected(CommandRejection::IllegalObjectDecision);
+    }
     let Some(mut evaluation) = cursor.evaluation.clone() else {
         return faulted(EngineFault::InvalidInFlightCursor);
     };

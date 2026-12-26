@@ -494,6 +494,7 @@ fn players_object_selection_request() -> EvaluationRequest {
             objects: vec![id(21)],
         }],
         descriptions: vec![vec![id(21)], vec![id(21), id(22)]],
+        test: None,
     })
 }
 
