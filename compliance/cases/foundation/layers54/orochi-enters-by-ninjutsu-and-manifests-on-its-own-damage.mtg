@@ -1,0 +1,40 @@
+compliance = 5;
+id = "foundation.layers54.orochi_enters_by_ninjutsu_and_manifests_on_its_own_damage";
+case = "Orochi enters attacking by ninjutsu and its damage makes a Treasure and a manifest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "face-down"];
+covers = ["702.49a", "701.40a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  card oracle "6d9ab641-ba99-4b27-a84e-8c2ae57a2fc1" as $orochi { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s4 { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; }
+}
+
+actions {
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [];
+  A activate $s1 ability printed 1;
+  A activate $s2 ability printed 1;
+  A activate $s3 ability printed 1;
+  A activate $s4 ability printed 1;
+  A activate $orochi ability printed 1 choosing { sacrifice = $bear; };
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}
