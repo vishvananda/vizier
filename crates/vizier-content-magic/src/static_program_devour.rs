@@ -1,5 +1,8 @@
 //! Strict decoding of the typed devour entry replacement.
-use super::{DevourQuality, EntryExiledCards, EntryResult, StaticOperation, StaticProgramError};
+use super::{
+    DevourQuality, EntryExiledCards, EntryProducer, EntryReader, StaticOperation,
+    StaticProgramError,
+};
 use vizier_rules::{ActionKind, Operation, Program, ProgramKind, ValueType};
 pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, StaticProgramError> {
     if let [
@@ -106,6 +109,10 @@ pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, Stati
             value: number,
         },
         Operation::ConstInt {
+            out: read,
+            value: read_code,
+        },
+        Operation::ConstInt {
             out: counted,
             value: each,
         },
@@ -118,26 +125,26 @@ pub(super) fn decode(program: &Program) -> Result<Option<StaticOperation>, Stati
         Operation::Return,
     ] = program.operations.as_slice()
     {
-        let ([incoming], Some(result), Ok(each)) = (
+        let ([incoming], Some(producer), Some(reader)) = (
             program.parameters.as_slice(),
-            EntryResult::named_by(*value, *number),
-            u32::try_from(*each),
+            EntryProducer::named_by(*value, *number),
+            EntryReader::named_by(*read_code, *each),
         ) else {
             return Err(StaticProgramError);
         };
         if program.kind != ProgramKind::Replacement
             || !program.captures.is_empty()
             || incoming.value_type != ValueType::Target
-            || [out, numbered, counted]
+            || [out, numbered, read, counted]
                 .iter()
                 .any(|register| register.value_type != ValueType::Int)
-            || inputs.as_slice() != [*incoming, *out, *numbered, *counted]
+            || inputs.as_slice() != [*incoming, *out, *numbered, *read, *counted]
             || *item_bound == 0
-            || each == 0
+            || !producer.supplies(reader)
         {
             return Err(StaticProgramError);
         }
-        return Ok(Some(StaticOperation::EntersCountingResult { result, each }));
+        return Ok(Some(StaticOperation::EntersReading { producer, reader }));
     }
     let [
         Operation::ConstInt { out, value },

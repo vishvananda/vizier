@@ -92,22 +92,22 @@ pub(super) fn lower(
                 .map(|face| face.name.as_str()),
         )
         .flatten();
+    let entry = lowering.single_entry_value();
+    let printed = lowering.origin == super::context::AbilityOrigin::Printed;
+    let forests = lowering
+        .printed_face
+        .as_ref()
+        .is_some_and(|face| face.sacrifices_forests);
+    let bound = |expr: &ir::Expr| {
+        sacrificed_forests(expr, forests && printed)
+            .or_else(|| bound_expression(expr, entry, source_name, printed))
+    };
     let power = match power {
-        Some(expr) => Some(bound_expression(
-            expr,
-            lowering.single_entry_value(),
-            source_name,
-            lowering.origin == super::context::AbilityOrigin::Printed,
-        )?),
+        Some(expr) => Some(bound(expr)?),
         None => None,
     };
     let toughness = match toughness {
-        Some(expr) => Some(bound_expression(
-            expr,
-            lowering.single_entry_value(),
-            source_name,
-            lowering.origin == super::context::AbilityOrigin::Printed,
-        )?),
+        Some(expr) => Some(bound(expr)?),
         None => None,
     };
     if power.is_none() && toughness.is_none() {
@@ -244,9 +244,35 @@ fn property_count(expr: &ir::Expr, allow_craft: bool) -> Option<CharacteristicEx
     None
 }
 
+/// "The number of Forests sacrificed as it entered": each permanent that the
+/// face sacrifices is a Forest, so this is the number that the entry records.
+fn sacrificed_forests(expr: &ir::Expr, face_sacrifices: bool) -> Option<CharacteristicExpression> {
+    let ir::Expr::CountObjects(set) = expr else {
+        return None;
+    };
+    let ir::ObjectSet::Matching {
+        objects,
+        filter: ir::ObjectFilter::Subtype(oracle_ir_grammar::model::mtg_types::SubType::Forest),
+    } = set.as_ref()
+    else {
+        return None;
+    };
+    (face_sacrifices
+        && matches!(
+            objects.as_ref(),
+            ir::ObjectSet::SacrificedAsEntered(ir::ObjectRef::Source)
+        ))
+    .then_some(CharacteristicExpression::StoredInteger {
+        slot: vizier_content_magic::devour_count::SLOT,
+        default: 0,
+    })
+}
+
 fn uses_stored_integer(expr: &CharacteristicExpression) -> bool {
     match expr {
-        CharacteristicExpression::StoredInteger { .. } => true,
+        CharacteristicExpression::StoredInteger { slot, .. } => {
+            *slot != vizier_content_magic::devour_count::SLOT
+        }
         CharacteristicExpression::Add(left, right)
         | CharacteristicExpression::Subtract(left, right) => {
             uses_stored_integer(left) || uses_stored_integer(right)

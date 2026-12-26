@@ -128,6 +128,8 @@ pub(super) struct PrintedFace {
     pub reveals_top: bool,
     /// A devour ability of the face takes permanents that are no creature.
     pub devours_other_than_creatures: bool,
+    /// The face sacrifices untapped Forests as it enters (rule 614.1c).
+    pub sacrifices_forests: bool,
 }
 
 impl PrintedFace {
@@ -191,6 +193,31 @@ pub(super) fn devours_other_than_creatures(ability: &ir::Ability) -> bool {
                 oracle_ir_grammar::model::mtg_types::CardType::Creature
             ))
         )
+    )
+}
+
+/// Whether the ability sacrifices any number of untapped Forests as its
+/// permanent enters.
+pub(super) fn sacrifices_forests(ability: &ir::Ability) -> bool {
+    if let ir::Ability::WithPresentation { ability, .. } | ir::Ability::Scoped { ability, .. } =
+        ability
+    {
+        return sacrifices_forests(ability);
+    }
+    let ir::Ability::Replacement { body, .. } = ability else {
+        return false;
+    };
+    matches!(
+        body.instructions.as_slice(),
+        [ir::Instruction::Effect {
+            operation:
+                ir::Operation::Sacrifice {
+                    objects: ir::ObjectSet::Zone { filter, .. },
+                    choose: Some(ir::Count::AnyNumber),
+                    ..
+                },
+            ..
+        }] if super::replacement::takes_untapped_forests(filter)
     )
 }
 

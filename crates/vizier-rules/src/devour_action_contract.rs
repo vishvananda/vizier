@@ -42,12 +42,13 @@ pub(super) const fn exiled_cards() -> ActionContract {
     }
 }
 
-/// An operation of an entry and what its result does: the source of the
-/// result, its number, and how often each unit of it counts.
+/// An operation of an entry and how the permanent reads it: the producer and
+/// its number, the reader and its number.
 pub(super) const fn entry_result() -> ActionContract {
     ActionContract {
         inputs: &[
             ValueType::Target,
+            ValueType::Int,
             ValueType::Int,
             ValueType::Int,
             ValueType::Int,

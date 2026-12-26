@@ -128,9 +128,16 @@ pub(super) fn validate_pinned(
         {
             !pack.amplify_multipliers(abilities).is_empty()
         } else {
-            pack.entry_takes(abilities)
-                .iter()
-                .any(|take| matches!(take, crate::cardpack::EntryTake::Devour { .. }))
+            pack.entry_takes(abilities).iter().any(|take| {
+                matches!(
+                    take,
+                    crate::cardpack::EntryTake::Devour { .. }
+                        | crate::cardpack::EntryTake::Read {
+                            producer: vizier_content_magic::EntryProducer::Sacrificed(_),
+                            ..
+                        }
+                )
+            })
         }
     };
     if entrant(graph).is_some_and(|row| supports_entry(&row.characteristics.abilities))

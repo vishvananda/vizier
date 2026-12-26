@@ -603,8 +603,8 @@ pub use static_program::object_protection::{
 pub use static_program::{
     CardTypeChangeMode, DefinedChoice, DevourQuality, EntryChange, EntryCharacteristicsChoice,
     EntryCharacteristicsOption, EntryCopyChanges, EntryCopyCondition, EntryCopyCounter,
-    EntryCopyPool, EntryCopyZone, EntryCost, EntryExiledCards, EntryInput, EntryProgram,
-    EntryQuestion, EntryResult, EntryTest, KeptAttachments, MAXIMUM_ENTRY_SACRIFICES,
+    EntryCopyPool, EntryCopyZone, EntryCost, EntryExiledCards, EntryInput, EntryProducer,
+    EntryProgram, EntryQuestion, EntryReader, EntryTest, KeptAttachments, MAXIMUM_ENTRY_SACRIFICES,
     StaticOperation, StaticProgramError, StoredIntegerChoice, decode_entry_characteristics,
     decode_entry_life_payment, decode_entry_program, decode_entry_stored_integer,
     decode_object_stored_integer, decode_static_global_keyword_removal, decode_static_operation,

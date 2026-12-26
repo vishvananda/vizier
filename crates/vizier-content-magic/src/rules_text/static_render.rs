@@ -284,6 +284,7 @@ pub(super) fn render_ordinary_static(
             crate::DevourQuality::Food => " Food",
             crate::DevourQuality::CreatureOrPlaneswalker => " creature or planeswalker",
             crate::DevourQuality::Permanent => " permanent",
+            crate::DevourQuality::UntappedForest => " untapped Forest",
         };
         return Ok(vec![RulesTextToken::Text(format!(
             "Devour{named} {multiplier}"
@@ -302,19 +303,9 @@ pub(super) fn render_ordinary_static(
             "As this permanent enters, exile {number} from your graveyard."
         ))]);
     }
-    if let StaticOperation::EntersCountingResult { result, each } = operation {
-        let (action, unit) = match result {
-            crate::EntryResult::CountersRemovedFromAll => (
-                "remove all counters from all permanents".to_owned(),
-                "counter removed this way".to_owned(),
-            ),
-            crate::EntryResult::DiceTotal { sides } => (
-                format!("roll X d{sides}"),
-                "point of the total of those results".to_owned(),
-            ),
-        };
-        return Ok(vec![RulesTextToken::Text(format!(
-            "As this permanent enters, {action}. It enters with {each} +1/+1 counters on it for each {unit}."
+    if let StaticOperation::EntersReading { producer, reader } = operation {
+        return Ok(vec![RulesTextToken::Text(entry_reading(
+            *producer, *reader,
         ))]);
     }
     if let StaticOperation::Toxic { amount } = operation {
@@ -1797,3 +1788,61 @@ fn render_expansion_cast_and_land_prohibition(
 include!("static_render_subject.rs");
 include!("static_render_combat.rs");
 include!("static_render_snow.rs");
+
+/// The sentences of an entry whose permanent reads what an instruction gave.
+fn entry_reading(producer: crate::EntryProducer, reader: crate::EntryReader) -> String {
+    use crate::{DevourQuality, EntryExiledCards, EntryProducer, EntryReader};
+    let (action, unit) = match producer {
+        EntryProducer::CountersRemovedFromAll => (
+            "remove all counters from all permanents".to_owned(),
+            "counter removed this way",
+        ),
+        EntryProducer::DiceTotal { sides } => (
+            format!("roll X d{sides}"),
+            "point of the total of those results",
+        ),
+        EntryProducer::Sacrificed(quality) => {
+            let kind = match quality {
+                DevourQuality::Creature => "creatures",
+                DevourQuality::Artifact => "artifacts",
+                DevourQuality::Land => "lands",
+                DevourQuality::Food => "Foods",
+                DevourQuality::CreatureOrPlaneswalker => "creatures and/or planeswalkers",
+                DevourQuality::Permanent => "permanents",
+                DevourQuality::UntappedForest => "untapped Forests",
+            };
+            (
+                format!("sacrifice any number of {kind}"),
+                "permanent sacrificed this way",
+            )
+        }
+        EntryProducer::Exiled {
+            cards,
+            up_to_announced,
+        } => {
+            let kind = match cards {
+                EntryExiledCards::Creature => "creature cards",
+                EntryExiledCards::InstantOrSorcery => "instant or sorcery cards",
+            };
+            let number = if up_to_announced {
+                "up to X"
+            } else {
+                "any number of"
+            };
+            (
+                format!("exile {number} {kind} from your graveyard"),
+                "card exiled this way",
+            )
+        }
+    };
+    let read = match reader {
+        EntryReader::Counters { each } => {
+            format!("It enters with {each} +1/+1 counters on it for each {unit}.")
+        }
+        EntryReader::TotalPowerToughness => {
+            "Its base power and toughness become their total power and toughness.".to_owned()
+        }
+        EntryReader::Record => "It keeps the number.".to_owned(),
+    };
+    format!("As this permanent enters, {action}. {read}")
+}

@@ -15,6 +15,8 @@ pub enum DevourQuality {
     /// A creature or a planeswalker.
     CreatureOrPlaneswalker,
     Permanent,
+    /// Untapped permanents with the subtype Forest.
+    UntappedForest,
 }
 
 impl DevourQuality {
@@ -28,6 +30,7 @@ impl DevourQuality {
             Self::Food => 3,
             Self::CreatureOrPlaneswalker => 4,
             Self::Permanent => 5,
+            Self::UntappedForest => 6,
         }
     }
 
@@ -41,6 +44,7 @@ impl DevourQuality {
             3 => Some(Self::Food),
             4 => Some(Self::CreatureOrPlaneswalker),
             5 => Some(Self::Permanent),
+            6 => Some(Self::UntappedForest),
             _ => None,
         }
     }
@@ -103,31 +107,116 @@ impl KeptAttachments {
     }
 }
 
-/// The number that an entry operation gives.
+/// What an instruction of an entry does before the permanent enters, and so
+/// what a later instruction can read of it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum EntryResult {
-    /// Every counter is removed from every permanent; the number removed.
+pub enum EntryProducer {
+    /// Every counter is removed from every permanent. It gives their number.
     CountersRemovedFromAll,
     /// X dice of this many sides are rolled, X being the announced number of
-    /// the spell; the total.
+    /// the spell. It gives their total.
     DiceTotal { sides: u32 },
+    /// Any number of the controller's permanents of one kind are sacrificed.
+    /// It gives those permanents.
+    Sacrificed(DevourQuality),
+    /// Cards of the controller's graveyard are exiled: at most the announced
+    /// number, or else any number. It gives those cards.
+    Exiled {
+        cards: EntryExiledCards,
+        up_to_announced: bool,
+    },
 }
 
-impl EntryResult {
+/// How the permanent reads what the producer gives.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum EntryReader {
+    /// It enters with `each` +1/+1 counters for each unit of the number, or
+    /// for each object.
+    Counters { each: u32 },
+    /// Its base power and toughness are the totals of those of the objects.
+    TotalPowerToughness,
+    /// It keeps how many permanents it took.
+    Record,
+}
+
+impl EntryProducer {
     /// The source code and the number of the source in a program.
     #[must_use]
     pub const fn code(self) -> (i64, i64) {
         match self {
             Self::CountersRemovedFromAll => (0, 0),
             Self::DiceTotal { sides } => (1, sides as i64),
+            Self::Sacrificed(quality) => (2, quality.code()),
+            Self::Exiled {
+                cards,
+                up_to_announced: true,
+            } => (3, cards.code()),
+            Self::Exiled {
+                cards,
+                up_to_announced: false,
+            } => (4, cards.code()),
         }
     }
 
     #[must_use]
     pub fn named_by(code: i64, number: i64) -> Option<Self> {
-        match (code, u32::try_from(number).ok()?) {
-            (0, 0) => Some(Self::CountersRemovedFromAll),
-            (1, sides) if sides > 0 => Some(Self::DiceTotal { sides }),
+        match code {
+            0 if number == 0 => Some(Self::CountersRemovedFromAll),
+            1 => u32::try_from(number)
+                .ok()
+                .filter(|sides| *sides > 0)
+                .map(|sides| Self::DiceTotal { sides }),
+            // The devour quality codes leave zero to creatures.
+            2 if number == 0 => Some(Self::Sacrificed(DevourQuality::Creature)),
+            2 => DevourQuality::named_by(number).map(Self::Sacrificed),
+            3 | 4 => EntryExiledCards::named_by(number).map(|cards| Self::Exiled {
+                cards,
+                up_to_announced: code == 3,
+            }),
+            _ => None,
+        }
+    }
+
+    /// Whether the producer gives objects, and so their characteristics.
+    #[must_use]
+    pub const fn gives_objects(self) -> bool {
+        matches!(self, Self::Sacrificed(_) | Self::Exiled { .. })
+    }
+
+    /// Whether its controller chooses as the permanent enters.
+    #[must_use]
+    pub const fn asks(self) -> bool {
+        self.gives_objects()
+    }
+
+    /// Whether `reader` can read what this producer gives.
+    #[must_use]
+    pub const fn supplies(self, reader: EntryReader) -> bool {
+        match reader {
+            EntryReader::Counters { each } => each > 0,
+            EntryReader::TotalPowerToughness => self.gives_objects(),
+            EntryReader::Record => matches!(self, Self::Sacrificed(_)),
+        }
+    }
+}
+
+impl EntryReader {
+    /// The reader code and its number in a program.
+    #[must_use]
+    pub const fn code(self) -> (i64, i64) {
+        match self {
+            Self::Counters { each } => (0, each as i64),
+            Self::TotalPowerToughness => (1, 0),
+            Self::Record => (2, 0),
+        }
+    }
+
+    #[must_use]
+    pub fn named_by(code: i64, number: i64) -> Option<Self> {
+        match (code, number) {
+            (0, each) => u32::try_from(each).ok().map(|each| Self::Counters { each }),
+            (1, 0) => Some(Self::TotalPowerToughness),
+            (2, 0) => Some(Self::Record),
             _ => None,
         }
     }
@@ -159,11 +248,11 @@ pub enum StaticOperation {
         /// One card, or else any number.
         one: bool,
     },
-    /// As it enters, an operation gives a number, and the permanent enters
-    /// with that many +1/+1 counters, `each` times (rule 614.1c).
-    EntersCountingResult {
-        result: EntryResult,
-        each: u32,
+    /// As it enters, an instruction runs, and the permanent reads what it
+    /// gives (rule 614.1c).
+    EntersReading {
+        producer: EntryProducer,
+        reader: EntryReader,
     },
     /// Counters that go on the permanent as it is turned face up.
     TurnedFaceUpCounters {

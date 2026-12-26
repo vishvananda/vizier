@@ -261,6 +261,32 @@ impl EntryOperand<'_> {
         }
     }
 
+    /// Give the entrant a base power and toughness.
+    pub(in crate::game) fn set_base(
+        &mut self,
+        view: &MagicEngine,
+        power: crate::state::GameInt,
+        toughness: crate::state::GameInt,
+    ) -> Result<(), EngineFault> {
+        match self {
+            Self::Move(request) => {
+                let ZoneDestination::Move { copy, .. } = &mut request.destination else {
+                    return Err(EngineFault::InvalidResolutionEffect);
+                };
+                let held = copy.take().map(|held| *held);
+                *copy = Some(Box::new(crate::game::entry_base::copy(
+                    view,
+                    request.object,
+                    held,
+                    (power, toughness),
+                )?));
+                Ok(())
+            }
+            // A token copy of such a card is a permanent that no card brings.
+            Self::Created(_) | Self::Meld(_) => Err(EngineFault::UnsupportedSpellProgram),
+        }
+    }
+
     pub(in crate::game) fn add_counters(
         self,
         count: crate::state::GameInt,

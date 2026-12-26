@@ -1001,6 +1001,7 @@ pub(crate) fn lower_printed<'a>(
             .abilities
             .iter()
             .any(context::devours_other_than_creatures),
+        sacrifices_forests: card.abilities.iter().any(context::sacrifices_forests),
     });
     // The printed diagram numbers rooms in source order. An entry
     // restriction is metadata and does not occupy a room.

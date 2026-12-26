@@ -183,3 +183,29 @@ fn an_entry_counts_the_number_of_its_operation() {
         assert!(compiles("Creature — Vampire", &text).is_err(), "{text}");
     }
 }
+
+/// The instruction that takes something and the part that reads it are read
+/// each by itself (rules 614.1c and 607.2a).
+#[test]
+fn an_entry_reads_what_it_took() {
+    let forests = |kind: &str| {
+        format!(
+            "As this creature enters, sacrifice any number of untapped {kind}.\n\
+             Node Probe's power and toughness are each equal to the number of \
+             {kind} sacrificed as it entered."
+        )
+    };
+    let total = "As this creature enters, sacrifice any number of creatures. This \
+                 creature's power becomes the total power of those creatures and \
+                 its toughness becomes their total toughness.";
+    let exiled = "As this creature enters, exile up to X creature cards from your \
+                  graveyard. It enters with three +1/+1 counters on it for each \
+                  creature card exiled this way.";
+    for text in [forests("Forests"), total.to_owned(), exiled.to_owned()] {
+        compiles("Creature — Elemental", &text).unwrap();
+    }
+    let lands = exiled.replace("creature card", "land card");
+    for text in [forests("Islands"), lands] {
+        assert!(compiles("Creature — Elemental", &text).is_err(), "{text}");
+    }
+}

@@ -89,13 +89,13 @@ pub(super) fn per_devoured_program() -> Program {
     program
 }
 
-/// "As this enters, ..." with an operation whose result counts the +1/+1
-/// counters that the permanent enters with.
-pub(super) fn result_program(result: vizier_content_magic::EntryResult, each: u32) -> Program {
+/// "As this enters, ..." with an instruction, and how the permanent reads
+/// what it gives.
+pub(super) fn reading_program(
+    producer: vizier_content_magic::EntryProducer,
+    reader: vizier_content_magic::EntryReader,
+) -> Program {
     let incoming = Register::new(0, ValueType::Target);
-    let source = Register::new(1, ValueType::Int);
-    let number = Register::new(2, ValueType::Int);
-    let counted = Register::new(3, ValueType::Int);
     let mut program = program(0);
     program.required_capabilities = BTreeSet::from([
         Capability::CoreAction(ActionKind::EntryResult),
@@ -103,25 +103,24 @@ pub(super) fn result_program(result: vizier_content_magic::EntryResult, each: u3
         Capability::ZoneMoveProposal,
         Capability::CounterChangeProposal,
     ]);
-    let (code, value) = result.code();
-    program.operations = vec![
-        Operation::ConstInt {
-            out: source,
-            value: code,
-        },
-        Operation::ConstInt { out: number, value },
-        Operation::ConstInt {
-            out: counted,
-            value: i64::from(each),
-        },
+    let (source, number) = producer.code();
+    let (read, each) = reader.code();
+    program.operations = Vec::new();
+    let mut inputs = vec![incoming];
+    for (slot, value) in (1..).zip([source, number, read, each]) {
+        let out = Register::new(slot, ValueType::Int);
+        program.operations.push(Operation::ConstInt { out, value });
+        inputs.push(out);
+    }
+    program.operations.extend([
         Operation::ApplyAction {
             kind: ActionKind::EntryResult,
-            inputs: vec![incoming, source, number, counted],
+            inputs,
             continuation_slot: Some(0),
             item_bound: vizier_rules::MAXIMUM_BOUNDED_ITEMS,
         },
         Operation::Return,
-    ];
+    ]);
     program
 }
 

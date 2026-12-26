@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.entries53.entry_takes_no_power";
+case = "A creature that sacrifices nothing for its power and toughness dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "counters"];
+covers = ["614.1c", "704.5f"];
+
+state {
+  mana A = { blue: 1, red: 1 };
+
+  card oracle "3155c833-8170-4166-8f47-c3c1fad1575a" as $draco { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $draco;
+  A choose for $draco choice 0 = [];
+}

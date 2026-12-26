@@ -219,6 +219,7 @@ mod dungeon;
 mod earthbend;
 mod effect_capture_layout;
 mod energy_cast;
+mod entry_base;
 mod entry_effects;
 mod entry_life_payment;
 mod entry_operations;

@@ -6,7 +6,7 @@
 //! each die, at most the item bound.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::{AbilityDefId, EntryResult};
+use vizier_content_magic::{AbilityDefId, EntryProducer, EntryReader};
 use vizier_core::{ObjectId, PlayerId};
 
 use super::command::InitialMutation;
@@ -35,9 +35,13 @@ pub(super) fn run(
     let mut changes = Vec::new();
     let mut counters = 0_i64;
     let mut view = None::<MagicEngine>;
-    for (result, each) in engine.pack.entry_results(abilities) {
+    for (producer, reader) in engine.pack.entry_results(abilities) {
+        // Only a number is given without a choice.
+        let EntryReader::Counters { each } = reader else {
+            return Err(EngineFault::UnsupportedSpellProgram);
+        };
         let current = view.as_ref().unwrap_or(engine);
-        let (events, number) = give(current, entrant, controller, result)?;
+        let (events, number) = give(current, entrant, controller, producer)?;
         counters = number
             .checked_mul(i64::from(each))
             .and_then(|more| counters.checked_add(more))
@@ -75,19 +79,15 @@ fn give(
     engine: &MagicEngine,
     entrant: ObjectId,
     controller: PlayerId,
-    result: EntryResult,
+    producer: EntryProducer,
 ) -> Result<(Vec<MagicEventKind>, i64), EngineFault> {
-    match result {
-        EntryResult::CountersRemovedFromAll => remove_every_counter(engine),
-        EntryResult::DiceTotal { sides } => {
-            let announced = engine.state.objects().get(entrant).and_then(|state| {
-                let ObjectRole::Spell(spell) = &state.role else {
-                    return None;
-                };
-                spell.cost.chosen_variables.get(&VariableId(0)).copied()
-            });
-            // A permanent that no spell brings has an X of zero (rule 107.3m).
-            let dice = u16::try_from(announced.map_or(0, GameInt::get))
+    match producer {
+        EntryProducer::Sacrificed(_) | EntryProducer::Exiled { .. } => {
+            Err(EngineFault::UnsupportedSpellProgram)
+        }
+        EntryProducer::CountersRemovedFromAll => remove_every_counter(engine),
+        EntryProducer::DiceTotal { sides } => {
+            let dice = u16::try_from(announced(engine, entrant))
                 .ok()
                 .filter(|dice| *dice <= vizier_rules::MAXIMUM_BOUNDED_ITEMS)
                 .ok_or(EngineFault::ProgramEvaluation)?;
@@ -95,6 +95,22 @@ fn give(
             Ok((roll.events, roll.total))
         }
     }
+}
+
+/// The X of the spell that enters. A permanent that no spell brings has an X
+/// of zero (rule 107.3m).
+pub(super) fn announced(engine: &MagicEngine, entrant: ObjectId) -> i64 {
+    engine
+        .state
+        .objects()
+        .get(entrant)
+        .and_then(|state| {
+            let ObjectRole::Spell(spell) = &state.role else {
+                return None;
+            };
+            spell.cost.chosen_variables.get(&VariableId(0)).copied()
+        })
+        .map_or(0, GameInt::get)
 }
 
 /// The removals, and how many counters they take.

@@ -278,7 +278,7 @@ fn perform(
         | StaticOperation::Devour { .. }
         | StaticOperation::DevourPerDevoured
         | StaticOperation::EntersExilingCards { .. }
-        | StaticOperation::EntersCountingResult { .. }
+        | StaticOperation::EntersReading { .. }
         | StaticOperation::TurnedFaceUpCounters { .. }
         | StaticOperation::EntersPrepared
         | StaticOperation::InitializeDayAsEnters

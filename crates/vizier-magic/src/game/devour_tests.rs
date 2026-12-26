@@ -167,11 +167,11 @@ fn hand_entry_freezes_the_exact_proposal() {
     assert!(!choice.candidates.contains(&entrant));
     request.answers.push(vec![choice.candidates[0]]);
     assert!(current(&engine, entrant, &request).unwrap().is_none());
-    let (counters, sacrifices, reveals, devoured) = payments(&engine, &request).unwrap();
-    assert_eq!(counters[&entrant], GameInt::new(2));
-    assert_eq!(devoured[&entrant], 1);
-    assert_eq!(sacrifices[0].object, choice.candidates[0]);
-    assert!(reveals.is_empty());
+    let paid = payments(&engine, &request).unwrap();
+    assert_eq!(paid.counters[&entrant], GameInt::new(2));
+    assert_eq!(paid.devoured[&entrant], 1);
+    assert_eq!(paid.moves[0].object, choice.candidates[0]);
+    assert!(paid.reveals.is_empty());
 }
 
 pub(crate) fn repeated_devour_uses_each_sacrifice_once_and_rejects_foreign_or_duplicate_choices() {

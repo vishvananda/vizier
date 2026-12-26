@@ -1,7 +1,7 @@
 //! Collect each separate printed devour instance from typed replacement programs.
 use super::CardPack;
 use vizier_content_magic::{
-    AbilityDefId, DevourQuality, EntryExiledCards, EntryResult, StaticOperation,
+    AbilityDefId, DevourQuality, EntryExiledCards, EntryProducer, EntryReader, StaticOperation,
 };
 
 /// What one replacement ability takes with the choice it asks as a permanent
@@ -18,19 +18,29 @@ pub(crate) enum EntryTake {
     Amplify { multiplier: u32 },
     /// Exile cards from the graveyard, one or any number.
     Exile { cards: EntryExiledCards, one: bool },
+    /// An instruction with a choice, and how the permanent reads what it
+    /// took.
+    Read {
+        producer: EntryProducer,
+        reader: EntryReader,
+    },
 }
 impl CardPack {
-    /// The numbers that entry operations of these abilities give without a
-    /// question, with the counters for each unit.
-    pub(crate) fn entry_results(&self, abilities: &[AbilityDefId]) -> Vec<(EntryResult, u32)> {
+    /// The entry instructions of these abilities that ask nothing, with
+    /// their readers.
+    pub(crate) fn entry_results(
+        &self,
+        abilities: &[AbilityDefId],
+    ) -> Vec<(EntryProducer, EntryReader)> {
         abilities
             .iter()
             .filter_map(|id| {
                 let ability = self.catalog.ability(*id)?;
-                if let Some(StaticOperation::EntersCountingResult { result, each }) =
+                if let Some(StaticOperation::EntersReading { producer, reader }) =
                     self.replacement_operation(ability)
+                    && !producer.asks()
                 {
-                    Some((result, each))
+                    Some((producer, reader))
                 } else {
                     None
                 }
@@ -57,6 +67,9 @@ impl CardPack {
                         multiplier: None,
                         quality: DevourQuality::Creature,
                     }),
+                    StaticOperation::EntersReading { producer, reader } if producer.asks() => {
+                        Some(EntryTake::Read { producer, reader })
+                    }
                     StaticOperation::EntersExilingCards { cards, one } => {
                         Some(EntryTake::Exile { cards, one })
                     }

@@ -31,6 +31,8 @@ pub(super) struct EntryExileResolution {
     pub(super) sacrificed: Vec<ZoneChangeRequest>,
     /// How many permanents the entrant devoured.
     pub(super) devoured: i64,
+    /// The base power and toughness that the entry gives.
+    pub(super) base: Option<(crate::state::GameInt, crate::state::GameInt)>,
     pub(super) revealed: Vec<ObjectId>,
 }
 
@@ -458,6 +460,13 @@ impl MagicEngine {
             || applied
                 .as_ref()
                 .is_some_and(|(applied, _)| applied.tapped());
+        let copy = match entry_exile.base {
+            Some(base) => match super::entry_base::copy(entry_view, object, copy, base) {
+                Ok(copy) => Some(copy),
+                Err(error) => return faulted(error),
+            },
+            None => copy,
+        };
         let state = EntryState {
             counters,
             designations,

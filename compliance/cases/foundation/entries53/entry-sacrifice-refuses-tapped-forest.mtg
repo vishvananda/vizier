@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.entries53.entry_sacrifice_refuses_tapped_forest";
+case = "A tapped Forest cannot be sacrificed for an entry that names untapped ones";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "counters"];
+covers = ["614.1c", "701.21a"];
+
+state {
+  mana A = { green: 4 };
+
+  card oracle "2b6da458-e075-4696-a74f-c8846e0cc370" as $wood { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $tapped { owner = A; controller = A; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $wood;
+  A choose for $wood choice 0 = [$tapped];
+}

@@ -1338,9 +1338,9 @@
     {
       "vocabulary": "ActionKind",
       "variant": "EntryResult",
-      "operation": "As a permanent enters, run an operation without a question and use the number that it gives for the entry (rules 614.1c and 614.12).",
+      "operation": "As a permanent enters, run an instruction and let the permanent read what it gives: a number, or the objects that it took (rules 614.1c and 614.12).",
       "consumers": [
-        "\"A +1/+1 counter on it for each counter removed this way\" and \"equal to the total of those results\" (`replacement/entry_result.rs`).",
+        "Counters for each removed counter, die point or exiled card, total power and toughness, and the recorded number of a sacrifice (`replacement/entry_result.rs`).",
         "An entry operation program changes the game and returns nothing, and the printed entry counters are evaluated on the game before it."
       ]
     },
