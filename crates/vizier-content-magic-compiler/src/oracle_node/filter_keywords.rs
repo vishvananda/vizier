@@ -78,13 +78,8 @@ pub(super) fn family(
                 "suspend ability that an effect gives",
             ));
         }
-        // A rule gives a spell these as it is cast, outside its
-        // characteristics.
-        K::Convoke | K::Cascade => {
-            return refuse(NodeCapability::Engine(
-                "keyword that a rule gives to a spell",
-            ));
-        }
+        K::Convoke => return Ok(ObjectPredicate::KeywordFamily(KeywordFamilyFact::Convoke)),
+        K::Cascade => return Ok(ObjectPredicate::KeywordFamily(KeywordFamilyFact::Cascade)),
         // The keyword list of a face also holds words that its text only
         // mentions, so it is no fact about the object.
         K::CumulativeUpkeep

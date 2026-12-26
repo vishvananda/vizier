@@ -239,3 +239,21 @@ fn a_hidden_agenda_names_one_card_of_the_command_zone() {
         "Double agenda\nCreatures you control with the chosen name have haste."
     ));
 }
+
+/// Rules 702.51 and 702.85: "a spell that has convoke" or "with cascade"
+/// reads the spell that is cast. A rule can give either to a spell.
+#[test]
+fn a_cast_trigger_reads_convoke_and_cascade_of_the_spell() {
+    let rules = crate::default_ruleset().unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let compiles = |text| {
+        let source = super::tests::probe_source("Enchantment", text);
+        grammar.compile_with_path(&source, &rules).1.is_ok()
+    };
+    assert!(compiles(
+        "Whenever you cast a spell that has convoke, draw a card."
+    ));
+    assert!(compiles(
+        "Whenever you cast a spell with cascade, draw a card."
+    ));
+}

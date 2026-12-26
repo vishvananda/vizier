@@ -850,7 +850,7 @@ pub(super) fn cant_be_countered(
 ) -> Result<bool, EngineFault> {
     Ok(
         changes_to(query, spell)?.contains(&&SpellChange::CantBeCountered)
-            || ruled_uncounterable(query, spell)?
+            || ruled(query, spell, &SpellChange::CantBeCountered)?
             || timed_uncounterable(query, spell)?,
     )
 }
@@ -886,9 +886,22 @@ fn timed_uncounterable(query: RulesQuery<'_>, spell: ObjectId) -> Result<bool, E
     .any(|(_, _, changes)| changes.contains(&SpellChange::CantBeCountered)))
 }
 
-/// Whether a static rule says that the spell can't be countered. A copy that
-/// is not cast is not a spell that its controller cast (rule 707.10).
-fn ruled_uncounterable(query: RulesQuery<'_>, spell: ObjectId) -> Result<bool, EngineFault> {
+/// Whether an effect or a static rule makes `change` to the spell.
+pub(in crate::game) fn spell_has_change(
+    query: RulesQuery<'_>,
+    spell: ObjectId,
+    change: &SpellChange,
+) -> Result<bool, EngineFault> {
+    Ok(changes_to(query, spell)?.contains(&change) || ruled(query, spell, change)?)
+}
+
+/// Whether a static rule makes `change` to the spell. A copy that is not cast
+/// is not a spell that its controller cast (rule 707.10).
+fn ruled(
+    query: RulesQuery<'_>,
+    spell: ObjectId,
+    change: &SpellChange,
+) -> Result<bool, EngineFault> {
     let live_restrictions = query.live_static_restrictions()?;
     if live_restrictions.is_empty() {
         return Ok(false);
@@ -903,8 +916,8 @@ fn ruled_uncounterable(query: RulesQuery<'_>, spell: ObjectId) -> Result<bool, E
         return Ok(false);
     }
     let caster = state.controller;
-    let uncounterable = |change: &SpellChange| *change == SpellChange::CantBeCountered;
-    let live = super::standing_spells::rules(query, &live_restrictions, caster, uncounterable);
+    let wanted = |candidate: &SpellChange| candidate == change;
+    let live = super::standing_spells::rules(query, &live_restrictions, caster, wanted);
     if live.is_empty() {
         return Ok(false);
     }
@@ -915,7 +928,7 @@ fn ruled_uncounterable(query: RulesQuery<'_>, spell: ObjectId) -> Result<bool, E
         cost_spell_filter::announced(query, spell, None, &characteristics, &BTreeMap::new())
             .ok_or(EngineFault::Characteristics)?;
     Ok(
-        !super::standing_spells::changes_to(query, &live, caster, spell, &announced, uncounterable)
+        !super::standing_spells::changes_to(query, &live, caster, spell, &announced, wanted)
             .is_empty(),
     )
 }

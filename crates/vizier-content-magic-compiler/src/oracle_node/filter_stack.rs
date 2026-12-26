@@ -10,8 +10,8 @@
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    CardProperty, CastZone, CastZoneOwner, ObjectPredicate, ObjectStateFact, StackFact,
-    TargetedPlayers,
+    CardProperty, CastZone, CastZoneOwner, KeywordFamilyFact, ObjectPredicate, ObjectStateFact,
+    StackFact, TargetedPlayers,
 };
 
 use super::{Inputs, keywords};
@@ -343,6 +343,11 @@ pub(in crate::oracle_node) fn spell_quality(predicate: &ObjectPredicate) -> bool
         | ObjectPredicate::AbilityOf(_)
         | ObjectPredicate::CastFrom { .. } => true,
         ObjectPredicate::State(fact) => fact.on_spell(),
+        // A rule gives only a spell these two (rules 702.51 and 702.85).
+        ObjectPredicate::KeywordFamily(family) => matches!(
+            family,
+            KeywordFamilyFact::Convoke | KeywordFamilyFact::Cascade
+        ),
         // Only a permanent is transformed (rule 701.27g).
         ObjectPredicate::CardProperty(property) => *property != CardProperty::Transformed,
         ObjectPredicate::DamagedThisTurnBy(_) | ObjectPredicate::ConvokedSource(_)
@@ -360,7 +365,6 @@ pub(in crate::oracle_node) fn spell_quality(predicate: &ObjectPredicate) -> bool
         | ObjectPredicate::HasCardNameInput(_)
         | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::AttachedTo(_)
-        | ObjectPredicate::KeywordFamily(_)
         | ObjectPredicate::AttackingPlayer { .. }
         | ObjectPredicate::InSet { .. }
         | ObjectPredicate::AttachedToPlayer { .. }

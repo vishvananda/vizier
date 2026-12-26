@@ -542,7 +542,7 @@ fn settled_predicate(predicate: &ObjectPredicate, reading: Reading) -> bool {
 
 /// A guard reads no ability that a static ability gives. No static ability
 /// gives these keywords, except toxic and decayed, which layer 6 can give a
-/// permanent.
+/// permanent, and convoke and cascade, which a rule can give a spell.
 const fn settled_family(family: KeywordFamilyFact) -> bool {
     match family {
         KeywordFamilyFact::Flashback
@@ -564,6 +564,8 @@ const fn settled_family(family: KeywordFamilyFact) -> bool {
         | KeywordFamilyFact::Eternalize
         | KeywordFamilyFact::Warp
         | KeywordFamilyFact::Blitz
-        | KeywordFamilyFact::Foretell => false,
+        | KeywordFamilyFact::Foretell
+        | KeywordFamilyFact::Convoke
+        | KeywordFamilyFact::Cascade => false,
     }
 }

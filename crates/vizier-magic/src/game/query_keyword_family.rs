@@ -9,14 +9,18 @@
 //! outside the battlefield one of these keywords. The catalog refuses a guard
 //! that asks for toxic, which a static ability can give a permanent.
 //!
-//! Work: one read of the object and one pass over its abilities.
+//! A rule can give a spell convoke or cascade outside its characteristics, so
+//! these two also read the rules that describe the spell.
+//!
+//! Work: one read of the object and one pass over its abilities; for convoke
+//! and cascade, one pass over the live rules of spells.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_content_magic::{
     AbilityDefinition, ActivationSourceDisposition, CardDeckRestriction, FaceDefinition,
     GrantedCasting, PartnerAbility, StaticRestriction,
 };
-use vizier_rules::KeywordFamilyFact;
+use vizier_rules::{KeywordFamilyFact, SpellAbility, SpellChange};
 
 use super::RulesQuery;
 use crate::state::{ObjectReference, ObjectRole, ObjectState};
@@ -132,7 +136,28 @@ impl RulesQuery<'_> {
                         .is_some_and(|card| card.deck_restrictions.contains(&companion))
                 }))
             }
+            KeywordFamilyFact::Convoke => {
+                let keyword = self.pack.catalog().registries.keywords.id_for("Convoke");
+                let printed = self.prints(object, |face| {
+                    keyword.is_some_and(|keyword| face.keywords.contains(&keyword))
+                })?;
+                Some(printed || self.rule_gives(&reference, &SpellAbility::Convoke)?)
+            }
+            KeywordFamilyFact::Cascade => Some(
+                self.has_mechanic(&reference, "casting.cascade")?
+                    || self.rule_gives(&reference, &SpellAbility::Cascade)?,
+            ),
         }
+    }
+
+    /// Whether a rule gives the spell this ability. A permission or a card
+    /// that is no spell has none.
+    fn rule_gives(&self, reference: &ObjectReference, ability: &SpellAbility) -> Option<bool> {
+        let ObjectReference::Live(spell) = reference else {
+            return Some(false);
+        };
+        let granted = SpellChange::GrantAbility(ability.clone());
+        crate::game::spell_change::spell_has_change(*self, *spell, &granted).ok()
     }
 
     fn has_mechanic(&self, reference: &ObjectReference, name: &str) -> Option<bool> {

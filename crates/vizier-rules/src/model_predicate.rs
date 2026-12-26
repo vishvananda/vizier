@@ -254,6 +254,10 @@ pub enum KeywordFamilyFact {
     Foretell,
     /// The card has doctor's companion (rule 702.124).
     DoctorsCompanion,
+    /// The spell has convoke, printed or given by a rule (rule 702.51).
+    Convoke,
+    /// The spell has cascade, printed or given by a rule (rule 702.85).
+    Cascade,
 }
 
 impl KeywordFamilyFact {
@@ -280,6 +284,8 @@ impl KeywordFamilyFact {
             Self::Blitz => 18,
             Self::Foretell => 19,
             Self::DoctorsCompanion => 20,
+            Self::Convoke => 21,
+            Self::Cascade => 22,
         }
     }
 
@@ -306,6 +312,8 @@ impl KeywordFamilyFact {
             18 => Some(Self::Blitz),
             19 => Some(Self::Foretell),
             20 => Some(Self::DoctorsCompanion),
+            21 => Some(Self::Convoke),
+            22 => Some(Self::Cascade),
             _ => None,
         }
     }
