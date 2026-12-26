@@ -1199,13 +1199,11 @@ fn connive(
     } else if let ir::ObjectRef::Target { slot, index } = object
         && matches!(subject.as_ref(),ir::ObjectRef::Target {slot: who, index: i} if who.0 == slot.0 && i == index)
         && (resolving_ability || scope.resolution == Resolution::Spell)
-        && scope
-            .bindings
-            .target(slot.0, *index)
-            .is_some_and(|target| target.permanent)
+        && connive_target(scope, slot.0, *index)
     {
         // The resolution validates each announced target, and the action on an
-        // illegal one is skipped whole (rule 608.2b).
+        // illegal one is skipped whole (rule 608.2b). So is the action on the
+        // member of an "up to one target" group that has none.
         let target = objects::lower_object(lowering, scope, object)?;
         (
             target,
@@ -1239,6 +1237,20 @@ fn connive(
     );
     scope.keyword_actions.insert("Connive");
     Ok(())
+}
+
+/// One announced permanent, also as the only member of "up to one target".
+fn connive_target(scope: &Scope, slot: u16, index: u16) -> bool {
+    scope.bindings.target(slot, index).map_or_else(
+        || {
+            index == 0
+                && scope
+                    .bindings
+                    .group(slot)
+                    .is_some_and(|group| group.permanent && group.maximum == 1)
+        },
+        |target| target.permanent,
+    )
 }
 
 /// Learn owns the decision slots. It can follow a straight-line
