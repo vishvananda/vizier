@@ -495,3 +495,32 @@ fn life_is_exchanged_with_the_toughness_of_the_source() {
     let text = "{T}: Exchange your life total with this creature's toughness.";
     compile("Creature", text).unwrap_or_else(|error| panic!("{error}"));
 }
+
+/// Rules 608.2c and 608.2d: a distribution among any number of objects is one
+/// instruction of the sequence. A recipient that must take part is refused.
+#[test]
+fn counters_are_distributed_beside_other_instructions() {
+    for (type_line, text) in [
+        (
+            "Instant",
+            "Distribute X +1/+1 counters among any number of creatures you control, where \
+             X is the amount of {S} spent to cast this spell. Then draw a card for each \
+             creature you control with power 4 or greater.",
+        ),
+        (
+            "Sorcery",
+            "Return target permanent card from your graveyard to the battlefield, then \
+             distribute four +1/+1 counters among any number of creatures and/or Vehicles \
+             target player controls.",
+        ),
+    ] {
+        compile(type_line, text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+    let text = "When this creature enters, distribute X +1/+1 counters among it and any \
+                number of commanders.";
+    let found = compile("Creature — Hydra", text).expect_err(text);
+    assert!(
+        found.contains("a counter distribution that some object must take part in"),
+        "{found}"
+    );
+}

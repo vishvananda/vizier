@@ -349,11 +349,6 @@ fn rebuild_at_mode(
         .pack
         .verified_program(evaluation.program)
         .ok_or(EngineFault::AbilityProgram)?;
-    if matches!(family, Family::CounterDistribution)
-        && vizier_content_magic::counter_distribution::decode(program).is_none()
-    {
-        return Err(EngineFault::InvalidInFlightCursor);
-    }
     if matches!(family, Family::LibraryChoice)
         && let Some(result) = library_procedure(engine, object, chooser, program)
     {

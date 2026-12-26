@@ -32,6 +32,7 @@ mod damage;
 mod damage_from_each;
 mod divided_counters;
 mod draw_up_to;
+mod resolution_counters;
 mod top_card;
 use damage::deal_damage;
 pub(super) use damage::{deals_damage, unpreventable_branches};
@@ -564,6 +565,13 @@ fn dispatch_operation(
         ir::Operation::PutCounters { placements } => put_placements(lowering, scope, placements),
         ir::Operation::PutCountersCapped { .. } => put_counters_capped(lowering, scope, operation),
         ir::Operation::DoubleCounters { .. } => double_counters(lowering, scope, operation),
+        ir::Operation::DistributeCounters {
+            objects,
+            kind,
+            amount,
+            any_number: true,
+            required: None,
+        } => resolution_counters::lower(lowering, scope, objects, kind, amount),
         ir::Operation::RemoveCounters { removals } => {
             remove_counters(lowering, scope, operation, removals)
         }

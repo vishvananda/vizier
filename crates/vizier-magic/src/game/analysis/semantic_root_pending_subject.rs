@@ -155,6 +155,13 @@ pub(super) fn restore_subject(
                                             program,
                                         )
                                         .is_some()
+                                            // Its controller divides counters
+                                            // while the spell resolves.
+                                            || program.required_capabilities.contains(
+                                                &vizier_rules::Capability::CoreAction(
+                                                    vizier_rules::ActionKind::DistributeCountersAtResolution,
+                                                ),
+                                            )
                                             || (graph.bounded_draw_progress.is_some()
                                                 && vizier_content_magic::bounded_player_draws::decode(program).is_some())
                                     })

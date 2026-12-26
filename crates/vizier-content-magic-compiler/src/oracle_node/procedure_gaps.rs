@@ -12,11 +12,10 @@ pub(super) fn absent_part(operation: &ir::Operation) -> &'static str {
     if matches!(operation, ir::Operation::RetargetEach { .. }) {
         return "new targets for each of several stack objects";
     }
-    // The engine distributes at resolution only as the whole program of one
-    // ability, which the body owner reads before this point.
+    // The operation owner takes a distribution among any number of objects.
     if let ir::Operation::DistributeCounters { any_number, .. } = operation {
         return if *any_number {
-            "counters distributed at resolution beside other instructions or objects"
+            "a counter distribution that some object must take part in"
         } else {
             "counters distributed at resolution among a bounded number of objects"
         };
