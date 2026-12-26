@@ -50,6 +50,13 @@ pub(super) fn evaluate_operation(
                 && state
                     .invalid_captures
                     .contains(&vizier_rules::DAMAGE_SOURCE_CAPTURE);
+            // A token still enters when only the creature that it would
+            // block has left (rule 509.4a).
+            let inputs = if unblocked_entry(*kind, inputs, state) {
+                &inputs[..4]
+            } else {
+                inputs.as_slice()
+            };
             if !absent_source && !has_invalid_register(inputs, &state.invalid_registers) {
                 evaluate_proposal(queries, *kind, inputs, registers, effects)?;
             }
@@ -639,6 +646,19 @@ fn no_discard(capture_tag: u16, wanted: ValueType) -> Option<RuntimeValue> {
         }
         _ => None,
     }
+}
+
+/// Whether only the blocked creature of a blocking token entry is absent.
+fn unblocked_entry(
+    kind: vizier_rules::ProposalKind,
+    inputs: &[Register],
+    state: &EvaluationState,
+) -> bool {
+    kind == vizier_rules::ProposalKind::CreateToken
+        && inputs.len() == 5
+        && inputs[4].value_type == vizier_rules::ValueType::Target
+        && state.invalid_registers.contains(&inputs[4].index)
+        && !has_invalid_register(&inputs[..4], &state.invalid_registers)
 }
 
 /// Whether only the host of an attached entry is absent.
