@@ -684,6 +684,18 @@ pub(super) fn bind_paid_request(
         face,
         &spell.choices,
     );
+    // A cast that a rule made free is the use of that rule.
+    if exile {
+        use super::play_permission::timed::{FreeRule, free_rule};
+        match free_rule(engine, spell.controller, request.object, face) {
+            Some(FreeRule::Once(effect)) => {
+                request.used_rule = Some(effect);
+                return true;
+            }
+            Some(FreeRule::Lasting) => return true,
+            None => {}
+        }
+    }
     if found.unlimited {
         return true;
     }

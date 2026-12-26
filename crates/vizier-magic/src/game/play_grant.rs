@@ -544,6 +544,9 @@ fn price(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> Price {
     if !awaits_cast(engine, object) {
         return Price::Mana;
     }
+    if super::play_permission::timed::waives(engine, player, object) {
+        return Price::Free;
+    }
     let mut price = None;
     for grant in open_grants(engine.rules_query(), player, object) {
         if grant.terms.free {

@@ -405,7 +405,6 @@ impl PlayPermission {
             },
             PlayPermissionCards::ExiledWith => {
                 matches!(self.zone, PlayZone::Exile)
-                    && !self.terms.free
                     && !self.terms.life
                     && matches!(self.terms.entry, EntryTerm::None)
             }
