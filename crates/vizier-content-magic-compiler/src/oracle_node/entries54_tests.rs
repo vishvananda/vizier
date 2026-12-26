@@ -38,3 +38,11 @@ fn a_repeated_proliferation_is_read() {
     let text = "If you would proliferate, proliferate twice instead.";
     compiles("Enchantment", text).unwrap();
 }
+
+/// A counted number is read at entry and again for the turn face up.
+#[test]
+fn a_counted_number_is_read_for_entry_and_face_up() {
+    let text = "As this creature enters or is turned face up, put X +1/+1 counters on it, where X is the \
+                number of other creatures you control.";
+    compiles("Creature — Centaur", text).unwrap();
+}

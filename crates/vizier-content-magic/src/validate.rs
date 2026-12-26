@@ -1350,6 +1350,7 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
                             | crate::StaticOperation::EntersExilingCards { .. }
                             | crate::StaticOperation::EntersReading { .. }
                             | crate::StaticOperation::TurnedFaceUpCounters { .. }
+                            | crate::StaticOperation::TurnedFaceUpCountersByCount { .. }
                             | crate::StaticOperation::InitializeDayAsEnters
                             | crate::StaticOperation::EntersPrepared
                             | crate::StaticOperation::EntersTapped

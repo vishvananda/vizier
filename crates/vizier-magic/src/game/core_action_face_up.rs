@@ -1,6 +1,7 @@
 use super::core_action_plan::CoreActionSink;
 use super::{EngineFault, MagicEngine};
-use crate::state::TargetRef;
+use crate::state::{ObjectReference, TargetRef};
+use vizier_content_magic::StaticOperation;
 
 pub(super) fn plan(
     engine: &MagicEngine,
@@ -68,18 +69,29 @@ pub(super) fn as_turned_face_up(
     };
     let catalog = engine.pack.catalog();
     let mut totals = std::collections::BTreeMap::<i64, i64>::new();
-    for program in abilities
+    for id in abilities
         .iter()
         .filter_map(|id| catalog.ability(*id))
         .filter_map(|ability| ability.programs.replacement)
-        .filter_map(|id| catalog.program(id))
     {
-        if let Ok(vizier_content_magic::StaticOperation::TurnedFaceUpCounters { counter, count }) =
-            vizier_content_magic::decode_static_operation(program)
+        let Some(Ok(operation)) = catalog
+            .program(id)
+            .map(vizier_content_magic::decode_static_operation)
+        else {
+            continue;
+        };
+        let (counter, count) = if let StaticOperation::TurnedFaceUpCounters { counter, count } =
+            operation
         {
-            let total = totals.entry(counter.runtime_tag()).or_default();
-            *total = total.saturating_add(i64::from(count));
-        }
+            (counter, i64::from(count))
+        } else if let StaticOperation::TurnedFaceUpCountersByCount { counter, register } = operation
+        {
+            (counter, counted(engine, object, id, register)?)
+        } else {
+            continue;
+        };
+        let total = totals.entry(counter.runtime_tag()).or_default();
+        *total = total.saturating_add(count.max(0));
     }
     for (counter, count) in totals {
         super::source_counter::change_target(
@@ -91,6 +103,32 @@ pub(super) fn as_turned_face_up(
         )?;
     }
     Ok(())
+}
+
+/// The number that the program of `object` counts as it turns face up.
+fn counted(
+    engine: &MagicEngine,
+    object: vizier_core::ObjectId,
+    program: vizier_content_magic::ProgramId,
+    register: u16,
+) -> Result<i64, EngineFault> {
+    let controller = engine
+        .state
+        .objects()
+        .get(object)
+        .and_then(super::trigger_reference::object_controller)
+        .ok_or(EngineFault::StackObject)?;
+    let source = ObjectReference::Live(object);
+    super::entry_count::count(
+        engine.rules_query(),
+        program,
+        register,
+        super::entry_count::EntryCountSource {
+            object: Some(&source),
+            controller,
+            chosen_x: 0,
+        },
+    )
 }
 
 /// Counter placement belongs to the same transaction as revealing the object.
