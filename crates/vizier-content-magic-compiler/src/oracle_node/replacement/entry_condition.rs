@@ -192,6 +192,9 @@ fn cast_fact(filter: &ir::ObjectFilter) -> bool {
         return parts.iter().all(cast_fact);
     }
     if let ir::ObjectFilter::Condition(condition) = filter {
+        if matches!(condition.as_ref(), ir::Condition::AsCast { .. }) {
+            return true;
+        }
         return matches!(
             condition.as_ref(),
             ir::Condition::Compare {

@@ -101,6 +101,17 @@ fn build(
     let outer = std::mem::replace(&mut lowering.held_condition, true);
     let spell = super::frame::lower_plain_spell(lowering, announcement, program);
     lowering.held_condition = outer;
+    let spell = spell.map(NodeAbility::Spell);
+    beside(lowering, ability, condition, spell)
+}
+
+/// The ability and the one that holds the condition of its card.
+fn beside(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    condition: &ir::Condition,
+    held: Lowered<NodeAbility>,
+) -> Lowered<NodeAbility> {
     let condition = super::casting::caster_program(lowering, ability, condition)?;
     let holder = NodeAbility::Static(NodeStatic {
         contribution: None,
@@ -127,11 +138,98 @@ fn build(
         listed: false,
         declaration: None,
         parts: vec![
-            part(NodeAbility::Spell(spell?), None, None),
+            part(held?, None, None),
             part(holder, Some(condition), Some(MECHANIC)),
         ],
         catalog: None,
     })))
+}
+
+/// The body of the spell of a line, also where an ability that holds its
+/// condition stands beside it.
+pub(crate) fn spell_body(ability: &mut NodeAbility) -> Option<&mut super::frame::NodeBody> {
+    if let NodeAbility::Spell(body) = ability {
+        return Some(body);
+    }
+    let NodeAbility::Group(group) = ability else {
+        return None;
+    };
+    let [spell, holder] = group.parts.as_mut_slice() else {
+        return None;
+    };
+    if let NodeAbility::Spell(body) = &mut spell.ability
+        && holder.mechanic_id == Some(MECHANIC)
+    {
+        Some(body)
+    } else {
+        None
+    }
+}
+
+/// The ability that reads "if you revealed a Dragon card or controlled a
+/// Dragon as you cast this spell" ([`cast_facts`](super::cast_facts) reads the
+/// condition itself), or `None` for every other ability. Only a face with the
+/// optional cost that reveals such a card has one, so no other face is read.
+pub(super) fn holding(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+) -> Option<Lowered<NodeAbility>> {
+    let reveal = matches!(
+        lowering.optional_cost(),
+        Some(super::cast_facts::OptionalCost::Reveal(_))
+    );
+    if lowering.held_condition || !reveal {
+        return None;
+    }
+    let tree = serde_json::to_value(ability).ok()?;
+    let condition = ir::Condition::Compare {
+        left: ir::Expr::CountObjects(Box::new(of_the_caster(controlled(&tree)?)?)),
+        test: ir::NumberTest::Compare {
+            comparison: ir::Comparison::GreaterOrEqual,
+            value: ir::Expr::Constant(1),
+        },
+    };
+    lowering.held_condition = true;
+    let held = super::frame::lower_ability(lowering, ability);
+    lowering.held_condition = false;
+    Some(beside(lowering, ability, &condition, held))
+}
+
+/// The members of a set that the caster controls: "you controlled" names the
+/// player beside the set.
+fn of_the_caster(set: ir::ObjectSet) -> Option<ir::ObjectSet> {
+    let ir::ObjectSet::Zone {
+        scope,
+        kind,
+        filter,
+    } = set
+    else {
+        return None;
+    };
+    let own = ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController));
+    Some(ir::ObjectSet::Zone {
+        scope,
+        kind,
+        filter: ir::ObjectFilter::AllOf(vec![filter, own]),
+    })
+}
+
+/// The set of the first "you controlled ... as you cast this spell" in the
+/// syntax tree. One pass over the tree.
+fn controlled(tree: &serde_json::Value) -> Option<ir::ObjectSet> {
+    match tree {
+        serde_json::Value::Object(members) => members
+            .get("kind")
+            .filter(|kind| kind.as_str() == Some("AsCast"))
+            .and_then(|_| tree.pointer("/args/action/Controlled"))
+            .and_then(|set| serde_json::from_value(set.clone()).ok())
+            .or_else(|| members.values().find_map(controlled)),
+        serde_json::Value::Array(items) => items.iter().find_map(controlled),
+        serde_json::Value::Null
+        | serde_json::Value::Bool(_)
+        | serde_json::Value::Number(_)
+        | serde_json::Value::String(_) => None,
+    }
 }
 
 /// The answer that the resolving spell keeps, for the condition that
@@ -141,29 +239,45 @@ pub(super) fn read(
     scope: &mut Scope,
     condition: &ir::Condition,
 ) -> Option<Register> {
-    if !lowering.held_condition
-        || scope.resolution != Resolution::Spell
-        || !matches!(
-            condition,
-            ir::Condition::AsCast {
-                player: ir::PlayerRef::AbilityController,
-                action: ir::AsCastAction::Controlled(_),
-            }
-        )
-    {
+    if !lowering.held_condition {
         return None;
     }
-    let test = CastTest {
-        fact: CastFact::HeldAsCast,
-        negated: false,
+    let test = if let Some(test) =
+        super::cast_facts::held_condition(condition, lowering.optional_cost())
+    {
+        test
+    } else if matches!(
+        condition,
+        ir::Condition::AsCast {
+            player: ir::PlayerRef::AbilityController,
+            action: ir::AsCastAction::Controlled(_),
+        }
+    ) {
+        CastTest {
+            fact: CastFact::HeldAsCast,
+            negated: false,
+        }
+    } else {
+        return None;
+    };
+    // A resolving spell asks about itself; an entry change asks about the
+    // card that has not moved yet (rule 614.12).
+    let subject = if scope.resolution == Resolution::Spell {
+        None
+    } else {
+        Some(scope.source_object()?)
     };
     let code = scope.emitter.constant(i64::from(test.code()));
     let out = scope.emitter.register(ValueType::Bool);
     scope.emitter.require(Capability::StateQuery);
     scope.emitter.push(Operation::Query {
         out,
-        kind: QueryKind::SpellCastTest,
-        inputs: vec![code],
+        kind: if subject.is_some() {
+            QueryKind::ObjectCastTest
+        } else {
+            QueryKind::SpellCastTest
+        },
+        inputs: subject.into_iter().chain([code]).collect(),
     });
     Some(out)
 }

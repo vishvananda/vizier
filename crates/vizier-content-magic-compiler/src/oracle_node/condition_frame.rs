@@ -253,11 +253,14 @@ fn program(
     let (test, inverted) = flow::polarity(condition);
     let equivalent = condition_leaf::normalized(test);
     let test = equivalent.as_ref().unwrap_or(test);
-    let compound = matches!(
-        test,
-        ir::Condition::AllOf(_) | ir::Condition::AnyOf(_) | ir::Condition::ExistsPlayer { .. }
-    ) || quantified(test).is_some()
-        || host_can_be_absent(lowering, test);
+    // What the card keeps of its cast is one test, not two.
+    let held = super::cast_facts::held_condition(test, lowering.optional_cost()).is_some();
+    let compound = !held
+        && (matches!(
+            test,
+            ir::Condition::AllOf(_) | ir::Condition::AnyOf(_) | ir::Condition::ExistsPlayer { .. }
+        ) || quantified(test).is_some()
+            || host_can_be_absent(lowering, test));
     if compound {
         if !frame.general {
             return Err(frame.refuse(lowering, condition));
@@ -659,6 +662,9 @@ fn leaf(
     (frame, source): (Frame, Option<Register>),
     condition: &ir::Condition,
 ) -> Lowered<Register> {
+    if let Some(holds) = super::held_as_cast::read(lowering, scope, condition) {
+        return Ok(holds);
+    }
     // A comparison and the active player have their own owners. The other
     // readings of `flow` depend on the frame of a resolving ability.
     if counts_defender(condition) && frame.source_attacked && source.is_some() {

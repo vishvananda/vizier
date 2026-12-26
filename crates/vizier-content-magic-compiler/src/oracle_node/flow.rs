@@ -1381,6 +1381,11 @@ pub(super) fn lower_condition(
     scope: &mut Scope,
     condition: &ir::Condition,
 ) -> Lowered<Register> {
+    // Before the reading of the source as a candidate, which would split the
+    // two halves of what the card keeps.
+    if let Some(out) = super::held_as_cast::read(lowering, scope, condition) {
+        return Ok(out);
+    }
     if let Some(equivalent) = condition_leaf::arrived_in(condition) {
         return lower_condition(lowering, scope, &equivalent);
     }
@@ -1569,9 +1574,6 @@ pub(super) fn lower_condition(
         return lower_comparison(lowering, scope, &left, test);
     }
     if let Some(out) = cast_in_own_main_phase(scope, condition) {
-        return Ok(out);
-    }
-    if let Some(out) = super::held_as_cast::read(lowering, scope, condition) {
         return Ok(out);
     }
     let optional = lowering.optional_cost();

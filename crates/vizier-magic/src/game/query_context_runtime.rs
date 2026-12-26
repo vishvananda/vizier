@@ -133,6 +133,25 @@ impl RulesQuery<'_> {
 }
 
 impl RuntimeQueries for RulesQuery<'_> {
+    fn object_cast_test(
+        &self,
+        object: &ObjectReference,
+        test: vizier_content_magic::CastTest,
+    ) -> Option<bool> {
+        let role = &self.reference_object(object)?.role;
+        let record = crate::game::cast_record::CastRecord::from_role(role);
+        let Some(record) = record else {
+            return Some(test.negated);
+        };
+        Some(crate::game::cast_record::holds(
+            *self,
+            Some(record),
+            None,
+            record.caster(),
+            test,
+        ))
+    }
+
     fn entering_matches(
         &self,
         objects: &[ObjectReference],

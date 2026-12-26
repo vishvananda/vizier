@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.flow53.sentinels-controls-a-dragon";
+case = "A Dragon that the caster controls gives the entry counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["601.2b", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 2, white: 2, blue: 2, green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "5c0c01c1-c207-4348-aaec-fbefa77cfcd4" as $spell { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell choosing { variable x = 0; };
+}

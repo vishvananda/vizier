@@ -17,6 +17,8 @@ use crate::{AbilityZone, TriggerConditionSpec, TriggerEventKind, TriggerSubject}
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum OptionalCost {
     Evidence,
+    /// A card of one creature type revealed from hand (rule 701.20a).
+    Reveal(&'static str),
     Other,
 }
 
@@ -43,6 +45,8 @@ pub(super) fn optional_cost(abilities: &[ir::Ability]) -> Option<OptionalCost> {
                 }]
             ) {
                 OptionalCost::Evidence
+            } else if let Some(subtype) = super::cost::revealed_creature_type(cost) {
+                OptionalCost::Reveal(subtype)
             } else {
                 OptionalCost::Other
             },
@@ -243,7 +247,7 @@ fn cast_test(mut filter: &ir::ObjectFilter, optional: Option<OptionalCost>) -> O
         negated = !negated;
     }
     let fact = if let ir::ObjectFilter::AnyOf(parts) = filter {
-        arrived(parts)?
+        held_or_revealed(parts, optional).or_else(|| arrived(parts))?
     } else if let ir::ObjectFilter::Cast { by, from } = filter {
         cast_origin(by.as_ref(), from.as_ref())?
     } else if let ir::ObjectFilter::State(state) = filter {
@@ -260,6 +264,76 @@ fn cast_test(mut filter: &ir::ObjectFilter, optional: Option<OptionalCost>) -> O
         return None;
     };
     Some(CastTest { fact, negated })
+}
+
+/// "If you revealed a Dragon card or controlled a Dragon as you cast this
+/// spell", beside the optional cost that reveals such a card.
+fn held_or_revealed(
+    parts: &[ir::ObjectFilter],
+    optional: Option<OptionalCost>,
+) -> Option<CastFact> {
+    let [
+        ir::ObjectFilter::Condition(controlled),
+        ir::ObjectFilter::Condition(revealed),
+    ] = parts
+    else {
+        return None;
+    };
+    let ir::Condition::AsCast {
+        player: ir::PlayerRef::AbilityController,
+        action: ir::AsCastAction::Controlled(_),
+    } = controlled.as_ref()
+    else {
+        return None;
+    };
+    let ir::Condition::AsCast {
+        player: ir::PlayerRef::AbilityController,
+        action: ir::AsCastAction::Revealed(ir::ObjectFilter::Subtype(subtype)),
+    } = revealed.as_ref()
+    else {
+        return None;
+    };
+    matches!(optional, Some(OptionalCost::Reveal(paid))
+        if super::vocabulary::creature_type_name(subtype) == Some(paid))
+    .then_some(CastFact::HeldOrPaid)
+}
+
+/// The test of the condition "if you revealed a Dragon card or controlled a
+/// Dragon as you cast this spell". It is one filter of the source, or two
+/// conditions about it, as the reading of the sentence left it.
+pub(super) fn held_condition(
+    condition: &ir::Condition,
+    optional: Option<OptionalCost>,
+) -> Option<CastTest> {
+    let fact = if let ir::Condition::ObjectMatches {
+        object: ir::ObjectRef::Source,
+        filter: ir::ObjectFilter::AnyOf(parts),
+    } = condition
+    {
+        held_or_revealed(parts, optional)?
+    } else if let ir::Condition::AnyOf(parts) = condition {
+        let [first, second] = parts.as_slice() else {
+            return None;
+        };
+        held_or_revealed(&[about_source(first)?, about_source(second)?], optional)?
+    } else {
+        return None;
+    };
+    Some(CastTest {
+        fact,
+        negated: false,
+    })
+}
+
+fn about_source(condition: &ir::Condition) -> Option<ir::ObjectFilter> {
+    let ir::Condition::ObjectMatches {
+        object: ir::ObjectRef::Source,
+        filter,
+    } = condition
+    else {
+        return None;
+    };
+    Some(filter.clone())
 }
 
 /// "If it entered from your graveyard or you cast it from your graveyard"

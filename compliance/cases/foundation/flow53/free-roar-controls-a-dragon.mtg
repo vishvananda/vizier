@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.flow53.free-roar-controls-a-dragon";
+case = "A spell cast without paying its mana cost keeps the answer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "4a59d86e-405d-4c70-b2a5-c64f5cecfd9e" as $electro { owner = A; zone = hand; }
+  card oracle "843af5d3-447e-40e4-a562-f5a7ed09ca3e" as $spell { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7744bae4-a8b7-44a5-9b4c-0048ad4cc448" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $electro hold choosing { target_group 1 = [B]; variable x = 2; };
+  A pass priority;
+  B pass priority;
+  A choose for $electro choice 0 = $spell;
+  A choose for $spell choice 0 = 0;
+  A choose for $spell choice 0 = [$big];
+  A pass priority;
+  B pass priority;
+}
