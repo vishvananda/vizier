@@ -121,9 +121,11 @@ fn a_static_rule_changes_the_cost_of_a_keyword_cast() {
     );
     lowers("Creature", "Dash costs you pay cost {2} less.");
     lowers("Artifact", "Buyback costs cost {2} less.");
+    lowers("Artifact", "Unlock costs you pay cost {1} less.");
+    lowers("Artifact", "Plotting cards from your hand costs {2} less.");
     refuses(
         "Artifact",
-        "Unlock costs you pay cost {1} less.",
+        "Foretelling cards from your hand costs {1} less.",
         NodeCapability::Engine("no cost change of this keyword action"),
     );
 }

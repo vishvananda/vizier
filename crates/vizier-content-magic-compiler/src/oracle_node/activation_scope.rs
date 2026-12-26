@@ -341,6 +341,8 @@ pub(super) fn keyword_cost(
         ir::CostedKeyword::Equip => ActivationClass::Equip,
         ir::CostedKeyword::Cycling => ActivationClass::Cycling,
         ir::CostedKeyword::Ninjutsu => ActivationClass::Ninjutsu,
+        ir::CostedKeyword::Unlock => ActivationClass::Unlock,
+        ir::CostedKeyword::Plot => ActivationClass::Plot,
         ir::CostedKeyword::Adventure
         | ir::CostedKeyword::Bestow
         | ir::CostedKeyword::Blitz
@@ -353,13 +355,11 @@ pub(super) fn keyword_cost(
         | ir::CostedKeyword::Foretell
         | ir::CostedKeyword::Morph
         | ir::CostedKeyword::Mutate
-        | ir::CostedKeyword::Plot
         | ir::CostedKeyword::PowerUp
         | ir::CostedKeyword::Sneak
         | ir::CostedKeyword::Suspend
         | ir::CostedKeyword::TurnFaceUp
         | ir::CostedKeyword::Unearth
-        | ir::CostedKeyword::Unlock
         | ir::CostedKeyword::Warp => return None,
     };
     let (amount, increase) = match change {

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.perms53.plot_cost_less";
+case = "Plotting a card from your hand costs two less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["cost-change", "boundary:recipient-root-order"];
+covers = ["116.2", "601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  card oracle "3ca32660-bf5f-4398-bef6-a0ec8bc767cf" as $doc { owner = A; controller = A; zone = battlefield; }
+  card oracle "15030c1d-7c0a-4273-a022-eb98d6c7a1ce" as $shark { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l0;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m0;
+  }
+}
+
+actions {
+  A activate $shark ability printed 2;
+}

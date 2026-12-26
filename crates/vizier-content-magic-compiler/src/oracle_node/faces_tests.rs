@@ -3,7 +3,7 @@ use super::CompilePath;
 use crate::{CardSource, CatalogRulesTextPolicy, OracleGrammarCompiler};
 
 /// A printed sentence that no card pack can hold yet.
-const UNSUPPORTED: &str = "Unlock costs you pay cost {1} less.";
+const UNSUPPORTED: &str = "Foretelling cards from your hand costs {1} less.";
 
 /// The card is refused for that sentence and for no other reason.
 fn refused_for_the_unsupported_sentence(source: &CardSource) {

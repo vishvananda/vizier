@@ -56,7 +56,9 @@ pub(super) fn keyword(
         | crate::ActivationClass::Nonmana
         | crate::ActivationClass::Exhaust
         | crate::ActivationClass::Loyalty
-        | crate::ActivationClass::Ninjutsu => "activation",
+        | crate::ActivationClass::Ninjutsu
+        | crate::ActivationClass::Unlock
+        | crate::ActivationClass::Plot => "activation",
     };
     let which = match activations {
         crate::OfferedActivations::Each => "costs",

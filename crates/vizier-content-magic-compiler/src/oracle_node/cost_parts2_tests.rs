@@ -96,7 +96,7 @@ fn a_resolving_spell_asks_for_one_color_for_each_mana() {
 fn a_cost_rule_names_the_alternative_or_the_keyword_it_cannot_read() {
     refuses(
         "Artifact",
-        "Unlock costs you pay cost {1} less.",
+        "Foretelling cards from your hand costs {1} less.",
         NodeCapability::Engine("no cost change of this keyword action"),
     );
 }

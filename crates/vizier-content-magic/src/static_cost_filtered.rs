@@ -495,6 +495,10 @@ pub enum ActivationClass {
     Loyalty,
     /// Ninjutsu abilities (rule 702.49a).
     Ninjutsu,
+    /// The unlock costs of Room doors (rule 709.5e).
+    Unlock,
+    /// The plot costs of cards in a hand (rule 702.170a).
+    Plot,
 }
 
 impl ActivationSourceControl {
@@ -527,6 +531,8 @@ impl ActivationClass {
             Self::PowerUp => 5,
             Self::Loyalty => 6,
             Self::Ninjutsu => 7,
+            Self::Unlock => 8,
+            Self::Plot => 9,
         }
     }
 
@@ -540,6 +546,8 @@ impl ActivationClass {
             Self::PowerUp,
             Self::Loyalty,
             Self::Ninjutsu,
+            Self::Unlock,
+            Self::Plot,
         ]
         .into_iter()
         .find(|class| class.operand() == operand)

@@ -58,9 +58,17 @@ fn payable(
 ) -> Option<super::mana::ManaPayment> {
     let ability = ability(engine, activation)?;
     let cost = ability.activation.as_ref()?.mana_cost?;
-    let options = engine
+    let mut options = engine
         .pack
         .locked_cost_options(cost, &BTreeMap::new(), false)?;
+    // A cost change of plotting applies to this special action (rule 118.7).
+    for requirements in &mut options {
+        engine.apply_static_cost_modifiers(
+            super::in_flight::InFlightSubject::ActivatedAbility(activation),
+            &crate::state::StackChoices::default(),
+            requirements,
+        )?;
+    }
     let pool = &engine.player(player)?.mana;
     let permissions = engine.mana_spend_permissions_for_subject(
         player,

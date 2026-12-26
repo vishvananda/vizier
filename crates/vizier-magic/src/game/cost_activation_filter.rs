@@ -308,5 +308,19 @@ pub(super) fn class_holds(
         ActivationClass::PowerUp => activation.tracking == ActivationTracking::PowerUp,
         ActivationClass::Loyalty => activation.loyalty_cost.is_some(),
         ActivationClass::Ninjutsu => super::ninjutsu::is_ability(ability),
+        ActivationClass::Unlock => {
+            super::room::unlock_selection(engine.pack.catalog(), ability.id).is_some()
+        }
+        // "From your hand": a plot from another zone is not this cost.
+        ActivationClass::Plot => {
+            super::plot::is_plot_action(engine, action)
+                && engine.owner(action.source).is_some_and(|owner| {
+                    engine.object_in_player_region(
+                        action.source,
+                        crate::state::ZoneKind::Hand,
+                        owner,
+                    )
+                })
+        }
     }
 }

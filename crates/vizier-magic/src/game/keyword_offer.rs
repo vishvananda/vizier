@@ -50,7 +50,9 @@ fn counted(class: ActivationClass) -> Option<PlayerTally> {
         | ActivationClass::Nonmana
         | ActivationClass::Exhaust
         | ActivationClass::Loyalty
-        | ActivationClass::Ninjutsu => None,
+        | ActivationClass::Ninjutsu
+        | ActivationClass::Unlock
+        | ActivationClass::Plot => None,
     }
 }
 
