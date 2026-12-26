@@ -140,9 +140,9 @@ pub(super) fn manifest(
     Ok(())
 }
 
-/// A player manifests from the top of that player's own library (rule
-/// 701.40a). The engine puts onto the battlefield only a card from the hand
-/// or the library of the player who manifests it.
+/// A player manifests the top cards of a library, their own or another
+/// player's (rule 701.40a). The cards enter under the control of the player
+/// who manifests them, and only that player may look at them (rule 708.5).
 fn manifest_top(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -157,18 +157,24 @@ fn manifest_top(
     else {
         return Err(refuse_face_down(lowering, operation));
     };
-    if !players::same_player(actor, player)
-        || entry.controller.is_some()
+    if entry.controller.is_some()
         || entry.tapped
         || !entry.counters.is_empty()
         || !entry.states.is_empty()
     {
         return Err(refuse_face_down(lowering, operation));
     }
-    let player = lowering.field("actor", |lowering| {
+    let manifester = lowering.field("actor", |lowering| {
         players::lower_player(lowering, scope, actor)
     })?;
-    let library = movement::resolve_region(scope, RegionKind::Library, Some(player));
+    let owner = if players::same_player(actor, player) {
+        manifester
+    } else {
+        lowering.field("source", |lowering| {
+            players::lower_player(lowering, scope, player)
+        })?
+    };
+    let library = movement::resolve_region(scope, RegionKind::Library, Some(owner));
     let (amount, bound) = if let ir::Expr::Constant(count) = count {
         let Some(bound) = u16::try_from(*count)
             .ok()
@@ -181,7 +187,12 @@ fn manifest_top(
         (values::nonnegative(lowering, scope, count)?, MANIFEST_LIMIT)
     };
     let cards = objects::top_cards(scope, library, amount, bound);
-    apply(scope, ActionKind::ManifestCards, vec![cards, player], bound);
+    apply(
+        scope,
+        ActionKind::ManifestCards,
+        vec![cards, manifester],
+        bound,
+    );
     scope.keyword_actions.insert("Manifest");
     Ok(())
 }
@@ -199,30 +210,22 @@ fn refuse_face_down(lowering: &mut Lowering, operation: &ir::Operation) -> super
 
 /// What the engine or its bindings lack for a manifest or cloak form.
 fn face_down_gap(operation: &ir::Operation) -> &'static str {
-    let ir::Operation::Manifest {
-        actor,
-        source,
-        entry,
-        ..
-    } = operation
-    else {
+    let ir::Operation::Manifest { source, entry, .. } = operation else {
         return "face-down entry of this form";
     };
     match source {
         ir::ManifestSource::Cards(..) => {
             "face-down entry of the cards that an earlier instruction moved"
         }
-        ir::ManifestSource::TopOfLibrary { player, .. } => {
-            if !matches!(actor, ir::PlayerSet::One(actor) if players::same_player(actor, player)) {
-                "face-down entry of another player's card"
-            } else if entry.controller.is_some()
+        ir::ManifestSource::TopOfLibrary { .. } => {
+            if entry.controller.is_some()
                 || entry.tapped
                 || !entry.counters.is_empty()
                 || !entry.states.is_empty()
             {
                 "face-down entry that is tapped, holds counters or changes controller"
             } else {
-                "cloak by another player, or of a computed number of cards"
+                "cloak of another library, or of a computed number of cards"
             }
         }
     }
