@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.layers53.a-token-copy-that-a-trigger-makes-may-devour";
+case = "An upkeep trigger makes a token copy of Thunder-Thrash Elder that devours the Elder and gets three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:layers53-a_token_copy_that_a_trigger_makes_may_devour"];
+covers = ["702.82a", "707.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4l; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4l; }
+  card oracle "3a646245-b8b7-4f91-a312-d5eea9a9e49a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aef6c5b3-824f-4b7d-9671-1ed61d547717" as $elder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = $elder;
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $card choice 0 = [$elder];
+}
