@@ -259,6 +259,7 @@ impl MagicEngine {
             if let ObjectRole::Spell(spell) = &state.role {
                 return spell.controller == snapshot.effective_owner
                     && (self.paid_spell_discard_selection(state, spell, id)
+                        || self.paid_permission_discard(state, spell, id)
                         || crate::game::blitz_recipient::paid_discard(self, state) == Some(id)
                         || crate::game::escalate_recipient::paid_discard(self, state, id)
                         || crate::game::replicate::paid_discard(self, state, id));
@@ -294,6 +295,30 @@ impl MagicEngine {
                     && announcement.visibility == VisibilityScope::Public
                     && selects(&announcement.object)
             })
+    }
+
+    /// A permission for a card can ask for discards in addition to the mana
+    /// cost. A permanent spell has no printed cost of its own, so when each
+    /// object it selected is one paid cost, a hand card among them was
+    /// discarded or shown, and every player saw it (rule 404.2).
+    fn paid_permission_discard(
+        &self,
+        state: &ObjectState,
+        spell: &SpellState,
+        id: LastKnownId,
+    ) -> bool {
+        let selected = &spell.choices.ordered_objects;
+        spell.cast_via != CastMethod::Copy
+            && state.representation.card_like().is_some_and(|card| {
+                self.pack
+                    .spell_ability_definition_for_face(card.face.face)
+                    .is_none()
+            })
+            && spell
+                .cost
+                .additional_object_cost_group_count(ActivationSourceDisposition::None)
+                == Some(selected.len())
+            && selected.contains(&ObjectReference::LastKnown(id))
     }
 
     fn paid_spell_discard_selection(
