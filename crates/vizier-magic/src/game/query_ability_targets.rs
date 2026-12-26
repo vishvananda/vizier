@@ -717,6 +717,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::object_is_suspected(&self.query, object)
     }
 
+    fn object_may_be_given_up(&self, object: &ObjectReference) -> Option<bool> {
+        self.query.object_may_be_given_up(object)
+    }
+
     fn object_is_tapped(&self, object: &ObjectReference) -> Option<bool> {
         RuntimeQueries::object_is_tapped(&self.query, object)
     }

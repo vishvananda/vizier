@@ -1293,6 +1293,15 @@ impl RuntimeQueries for RulesQuery<'_> {
         ))
     }
 
+    fn object_may_be_given_up(&self, object: &ObjectReference) -> Option<bool> {
+        match object {
+            ObjectReference::Live(object) => {
+                Some(crate::game::forbidden_change::can_give_up(*self, *object))
+            }
+            ObjectReference::LastKnown(_) => None,
+        }
+    }
+
     fn object_is_tapped(&self, object: &ObjectReference) -> Option<bool> {
         let state = match object {
             ObjectReference::Live(object) => self.object(*object)?,

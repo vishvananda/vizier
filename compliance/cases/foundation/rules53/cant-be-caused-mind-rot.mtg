@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules53.cant_be_caused_mind_rot";
+case = "Mind Rot discards nothing from the Tamiyo player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["player-rule", "sacrifice", "boundary:recipient-root-order"];
+covers = ["101.2", "701.9a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 3 };
+  card oracle "ad44cf74-b717-48fb-9fa2-77512024d76a" as $rot { owner = A; zone = hand; }
+  card oracle "75d56a0a-2f64-4e80-b83e-85942d3e6dd7" as $tam { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $rot choosing { target_group 1 = [B]; };
+}

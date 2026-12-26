@@ -397,7 +397,9 @@ pub(crate) fn restriction(
         | ProhibitedAct::KeepsCounters(_)
         | ProhibitedAct::GetCounters(_)
         | ProhibitedAct::GetPoisonCounters(_)
-        | ProhibitedAct::Draw(_) => {
+        | ProhibitedAct::Draw(_)
+        | ProhibitedAct::MadeToSacrifice(_)
+        | ProhibitedAct::MadeToDiscard(_) => {
             value.predicate.is_none() && value.words.is_empty()
         }
         ProhibitedAct::HaveKeyword(keyword) => {

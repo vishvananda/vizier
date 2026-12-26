@@ -570,7 +570,13 @@ pub(in crate::oracle_node) fn possible(
         program: std::borrow::Cow::Borrowed(option),
         need: Some(need),
     };
-    match prepare(lowering, scope, (player, false), &cost) {
+    // An option that nobody has chosen yet counts as an instruction.
+    let instructed = Payer {
+        player,
+        other: false,
+        optional: false,
+    };
+    match prepare(lowering, scope, instructed, &cost) {
         // A test of the named cards includes the public test of their number.
         Ok(prepared) => Some(Ok(prepared.hidden.or(prepared.offered))),
         Err(refusal) => Some(Err(refusal)),
@@ -645,7 +651,8 @@ fn offer_alternatives(
     for costs in alternatives {
         let mut offered = Vec::new();
         for cost in costs {
-            offered.extend(prepare(lowering, scope, (player, pair.optional), cost)?.offered);
+            let payment = prepare(lowering, scope, Payer::of(player, pair), cost)?;
+            offered.extend(payment.offered);
         }
         // One register answers for one alternative.
         if offered.len() > 1 {
@@ -719,7 +726,7 @@ fn offer(
     let recorded = paid::named_by(outcomes(pair).0, pair.receipt);
     let prepared = costs
         .iter()
-        .map(|cost| prepare(lowering, scope, (player, pair.optional), cost))
+        .map(|cost| prepare(lowering, scope, Payer::of(player, pair), cost))
         .collect::<Lowered<Vec<_>>>()?;
     let offered: Vec<_> = prepared.iter().filter_map(|part| part.offered).collect();
     // The payer looked at the top card of their library, so a card that the
@@ -768,7 +775,7 @@ fn offer(
                     .iter()
                     .any(|earlier| !matches!(earlier, Cost::Mana(_)));
                 let fresh = if changed && (cost.selects() || matches!(cost, Cost::Objects { .. })) {
-                    Some(prepare(lowering, scope, (player, pair.optional), cost)?)
+                    Some(prepare(lowering, scope, Payer::of(player, pair), cost)?)
                 } else {
                     None
                 };
@@ -799,14 +806,9 @@ fn offer(
             };
             let accepted = payment_mana::pay(lowering, scope, player, mana, !pair.optional)?;
             let rest = |lowering: &mut Lowering, scope: &mut Scope| {
+                let taken_from = Payer::of(player, pair);
                 after_mana(
-                    lowering,
-                    scope,
-                    (player, pair.optional),
-                    costs,
-                    &prepared,
-                    &carry,
-                    refused,
+                    lowering, scope, taken_from, costs, &prepared, &carry, refused,
                 )
             };
             branch_on(lowering, scope, accepted, rest, refused)
@@ -837,7 +839,7 @@ type Carry<'a> = &'a dyn Fn(&mut Lowering, &mut Scope, &[&Prepared<'_, '_>]) -> 
 fn after_mana(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    payer: (Register, bool),
+    payer: Payer,
     costs: &[Cost<'_>],
     prepared: &[Prepared<'_, '_>],
     carry: Carry<'_>,
@@ -907,13 +909,18 @@ pub(in crate::oracle_node) fn branch_on(
 }
 
 /// Read the objects that the payer can pay with, once, and the tests of the
-/// offer. The payer can decline an `optional` payment.
+/// offer.
 fn prepare<'c, 'a>(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    (player, optional): (Register, bool),
+    payer: Payer,
     cost: &'c Cost<'a>,
 ) -> Lowered<Prepared<'c, 'a>> {
+    let Payer {
+        player,
+        other,
+        optional,
+    } = payer;
     let prepared = match cost {
         Cost::Mana(_) => Prepared {
             offered: None,
@@ -962,7 +969,10 @@ fn prepare<'c, 'a>(
             count,
             act,
         } => {
-            let candidates = candidates(lowering, scope, objects)?;
+            let mut candidates = candidates(lowering, scope, objects)?;
+            if matches!(act, Act::Sacrifice) {
+                candidates = given_up(scope, candidates, other);
+            }
             // "Up to" targets can be none. A payer who may pay can still
             // choose to do it (CR 118.12). An instruction that the player
             // must follow does nothing then, so they did not do it. With a
@@ -984,7 +994,10 @@ fn prepare<'c, 'a>(
             }
         }
         Cost::AnyNumber { objects, act } => {
-            let candidates = candidates(lowering, scope, objects)?;
+            let mut candidates = candidates(lowering, scope, objects)?;
+            if matches!(act, Act::Sacrifice) {
+                candidates = given_up(scope, candidates, other);
+            }
             let needed = scope.emitter.constant(1);
             Prepared {
                 offered: Some(at_least(scope, candidates, needed)),
@@ -1013,11 +1026,17 @@ fn prepare<'c, 'a>(
             let one = *count == 1;
             let count = scope.emitter.constant(i64::from(*count));
             let hand = hand_test(lowering, scope, player, filter, count)?;
+            let offered = if other {
+                let held = hand_to_give(lowering, scope, payer)?;
+                compare_at_least(scope, held, count)
+            } else {
+                hand.offered
+            };
             Prepared {
-                offered: Some(hand.offered),
+                offered: Some(offered),
                 hidden: hand.hidden,
                 step: Step::Discard {
-                    candidates: hand.candidates,
+                    candidates: given_up(scope, hand.candidates, other),
                     count,
                     one,
                 },
@@ -1104,8 +1123,10 @@ fn prepare<'c, 'a>(
         }
         Cost::DiscardOrSacrifice { filter, sacrifice } => {
             let permanents = candidates(lowering, scope, sacrifice)?;
+            let permanents = given_up(scope, permanents, other);
             let hand = movement::resolve_region(scope, RegionKind::Hand, Some(player));
             let cards = hand_cards(lowering, scope, hand, filter)?;
+            let cards = given_up(scope, cards, other);
             let either = scope.emitter.register(ValueType::ObjectSet);
             scope.emitter.require(Capability::CandidateSelection);
             scope.emitter.push(Operation::Select {
@@ -1115,7 +1136,7 @@ fn prepare<'c, 'a>(
                 maximum: MAXIMUM_BOUNDED_ITEMS,
             });
             let count = scope.emitter.constant(1);
-            let held = hand_size(scope, player);
+            let held = hand_to_give(lowering, scope, payer)?;
             let controlled = size_of(scope, permanents);
             let total = scope.emitter.register(ValueType::Int);
             scope.emitter.push(Operation::CheckedAdd {
@@ -1138,6 +1159,56 @@ fn prepare<'c, 'a>(
         }
     };
     Ok(prepared)
+}
+
+/// The player who pays.
+#[derive(Clone, Copy)]
+struct Payer {
+    player: Register,
+    /// It is another player than the controller of the ability.
+    other: bool,
+    /// They can decline the payment.
+    optional: bool,
+}
+
+impl Payer {
+    fn of(player: Register, pair: &Payment<'_>) -> Self {
+        Self {
+            player,
+            other: !matches!(pair.player, ir::PlayerRef::AbilityController),
+            optional: pair.optional,
+        }
+    }
+}
+
+/// The objects that the payer can give up now. The ability that asks another
+/// player can be unable to make them sacrifice or discard (rules 101.2 and
+/// 118.3).
+fn given_up(scope: &mut Scope, objects: Register, other: bool) -> Register {
+    if !other {
+        return objects;
+    }
+    let out = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::Select {
+        out,
+        selector: SelectorKind::ObjectsThatMayBeGivenUp,
+        inputs: vec![objects],
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    out
+}
+
+/// The size of the whole hand for a discard. It counts no card while the
+/// ability can't make the payer discard.
+fn hand_to_give(lowering: &mut Lowering, scope: &mut Scope, payer: Payer) -> Lowered<Register> {
+    if !payer.other {
+        return Ok(hand_size(scope, payer.player));
+    }
+    let hand = movement::resolve_region(scope, RegionKind::Hand, Some(payer.player));
+    let cards = hand_cards(lowering, scope, hand, &ir::ObjectFilter::Any)?;
+    let cards = given_up(scope, cards, payer.other);
+    Ok(size_of(scope, cards))
 }
 
 /// The card that the event moved is a new object (CR 400.7). The payer can pay

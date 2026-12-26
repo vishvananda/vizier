@@ -408,3 +408,21 @@ fn a_casting_election_takes_taps_and_discards_beside_mana() {
         NodeCapability::Engine("a keyword cost with parts that its payment does not hold"),
     );
 }
+
+#[test]
+fn an_opponent_cannot_cause_a_sacrifice_or_a_discard() {
+    lowers(
+        "Creature \u{2014} Angel",
+        "Spells and abilities your opponents control can't cause you to sacrifice permanents.",
+    );
+    lowers(
+        "Legendary Planeswalker \u{2014} Tamiyo",
+        "Spells and abilities your opponents control can't cause you to discard cards or sacrifice permanents.",
+    );
+    // The rule reads only an opponent as the cause.
+    refuses(
+        "Enchantment",
+        "Spells and abilities you control can't cause you to sacrifice permanents.",
+        NodeCapability::Engine("no action reads which object causes it"),
+    );
+}

@@ -1159,8 +1159,19 @@ impl MagicEngine {
         predicate: &vizier_content_magic::TargetPredicate,
         object: ObjectId,
     ) -> bool {
+        use super::in_flight::InFlightSubject as Subject;
+        // A payment that a resolving spell or ability asks for is one that it
+        // causes (rule 101.2). The cost of a cast or an activation is not.
+        let can = if matches!(
+            subject,
+            Subject::ResolutionAbility(_) | Subject::ResolutionSpell(_)
+        ) {
+            super::forbidden_change::can_sacrifice
+        } else {
+            super::forbidden_change::can_be_sacrificed
+        };
         self.controlled_cost_object_matches(player, subject, predicate, object)
-            && super::forbidden_change::can_sacrifice(self.rules_query(), object)
+            && can(self.rules_query(), object)
     }
 
     /// A permanent of the player that a cost can name.

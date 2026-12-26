@@ -93,6 +93,7 @@ pub(in crate::game) fn choice_with_history(
                     .collect();
                 let predicate = vizier_content_magic::TargetPredicate::PermanentTypes(types);
                 query.controller(*id) == Some(request.player)
+                    && crate::game::forbidden_change::can_sacrifice(query, *id)
                     && crate::game::query::predicate_matches(
                         query,
                         &predicate,

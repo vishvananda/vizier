@@ -36,6 +36,10 @@ fn all_candidates(
         .objects_in(engine.location(ZoneKind::Hand, Some(player)))
         .to_vec();
     candidates.sort_unstable();
+    // A card that the ability can't make the player discard is no candidate.
+    if !super::forbidden_change::can_discard(engine, player) {
+        candidates.clear();
+    }
     Some((player, count, candidates))
 }
 

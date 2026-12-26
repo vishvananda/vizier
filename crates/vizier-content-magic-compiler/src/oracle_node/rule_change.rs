@@ -2749,6 +2749,12 @@ pub(super) fn player_static(
     {
         return Ok(program);
     }
+    if let ir::PlayerRule::CantBeCaused { action, by } = rule
+        && battlefield
+        && let Some(program) = prohibition::opponent_cause(players, action, by)
+    {
+        return Ok(program);
+    }
     if let ir::PlayerRule::DamageLifeFloor(ir::Expr::Constant(minimum @ 1..)) = rule
         && controller
     {

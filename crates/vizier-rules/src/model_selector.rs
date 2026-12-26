@@ -191,6 +191,9 @@ pub enum SelectorKind {
     ObjectsInSetByRegionCardType,
     /// The members of the first set and then the other members of the second.
     ObjectSetUnion,
+    /// The permanents and hand cards of a set that the resolving spell or
+    /// ability can make their player give up.
+    ObjectsThatMayBeGivenUp,
     /// The hand cards of each player, in player order and then in hand order.
     ObjectsInHandsOfPlayers,
     /// The domain of a choice among this many instructions.
@@ -336,6 +339,7 @@ impl SelectorKind {
             Self::ObjectsInGraveyardsOfPlayers => 63,
             Self::ObjectsInSetByRegionCardType => 64,
             Self::ObjectSetUnion => 65,
+            Self::ObjectsThatMayBeGivenUp => 254,
             Self::ObjectsInHandsOfPlayers => 66,
             Self::BranchOptions => 67,
             Self::PresentObjects => 116,
@@ -433,6 +437,7 @@ impl SelectorKind {
             63 => Some(Self::ObjectsInGraveyardsOfPlayers),
             64 => Some(Self::ObjectsInSetByRegionCardType),
             65 => Some(Self::ObjectSetUnion),
+            254 => Some(Self::ObjectsThatMayBeGivenUp),
             66 => Some(Self::ObjectsInHandsOfPlayers),
             67 => Some(Self::BranchOptions),
             116 => Some(Self::PresentObjects),

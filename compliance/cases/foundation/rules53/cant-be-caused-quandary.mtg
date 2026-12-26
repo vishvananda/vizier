@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.rules53.cant_be_caused_quandary";
+case = "Painful Quandary takes life and no card under Tamiyo";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["player-rule", "sacrifice", "boundary:recipient-root-order"];
+covers = ["101.2", "118.12a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana B = { black: 2 };
+  card oracle "c37051cc-6683-4dbb-b5ff-5c3a5bdab1df" as $quan { owner = A; controller = A; zone = battlefield; }
+  card oracle "75d56a0a-2f64-4e80-b83e-85942d3e6dd7" as $tam { owner = B; controller = B; zone = battlefield; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "058917c1-21ab-488a-9f9c-591c55f3c596" as $edict { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $edict choosing { target_group 1 = [A]; };
+}

@@ -152,13 +152,18 @@ pub(in crate::game) fn choice(
         let query = engine.rules_query();
         candidates.retain(|equipment| query.can_attach_equipment(*equipment, host));
     }
+    let sacrifice = request.library_owner.is_none() && is_sacrifice_choice(engine, object);
+    // A permanent that can't be sacrificed now is no choice (rule 101.2).
+    if sacrifice {
+        let query = engine.rules_query();
+        candidates.retain(|object| super::super::forbidden_change::can_sacrifice(query, *object));
+    }
     let count = u32::from(request.count)
         .min(u32::try_from(candidates.len()).map_err(|_| EngineFault::InvalidInFlightChoices)?);
     let count = set_test::most(engine.rules_query(), request, count);
     let optional = !request.policy.require_count
         || (request.library_owner.is_none()
             && (host.is_some() || optional_attachment(engine, object)));
-    let sacrifice = request.library_owner.is_none() && is_sacrifice_choice(engine, object);
     let maximum = if (optional || request.library_owner.is_some())
         && !engine.rules_query().player_is_playing(request.player)
     {

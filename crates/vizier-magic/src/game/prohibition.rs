@@ -33,6 +33,10 @@ pub(super) enum PlayerAct {
     GetPoisonCounters,
     /// Drawing a card.
     Draw,
+    /// Sacrificing because of an opponent's spell or ability.
+    MadeToSacrifice,
+    /// Discarding because of an opponent's spell or ability.
+    MadeToDiscard,
 }
 
 /// Whether a live rule about these players names `player`.
@@ -79,6 +83,12 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
             (act == PlayerAct::GetPoisonCounters).then_some(players)
         }
         ProhibitedAct::Draw(players) => (act == PlayerAct::Draw).then_some(players),
+        ProhibitedAct::MadeToSacrifice(players) => {
+            (act == PlayerAct::MadeToSacrifice).then_some(players)
+        }
+        ProhibitedAct::MadeToDiscard(players) => {
+            (act == PlayerAct::MadeToDiscard).then_some(players)
+        }
         ProhibitedAct::BlockAffected
         | ProhibitedAct::Block
         | ProhibitedAct::ByPlayer(_)
@@ -483,6 +493,8 @@ fn cast_forbidden(
         | ProhibitedAct::GetCounters(_)
         | ProhibitedAct::GetPoisonCounters(_)
         | ProhibitedAct::Draw(_)
+        | ProhibitedAct::MadeToSacrifice(_)
+        | ProhibitedAct::MadeToDiscard(_)
         | ProhibitedAct::HaveKeyword(_)
         | ProhibitedAct::AttachOnlyTo
         | ProhibitedAct::EnterBattlefieldFrom(_) => None,

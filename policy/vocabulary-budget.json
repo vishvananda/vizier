@@ -10,6 +10,15 @@
   },
   "growth": [
     {
+      "vocabulary": "SelectorKind",
+      "variant": "ObjectsThatMayBeGivenUp",
+      "operation": "Keep the permanents and hand cards that the resolving spell or ability can make their player sacrifice or discard (rules 101.2 and 118.3).",
+      "consumers": [
+        "A payment that an ability offers to another player counts and offers only these objects, so a player who can't be caused to sacrifice or discard isn't offered that action.",
+        "No existing selector reads the restrictions on the cause. A query of controlled permanents or of hand cards can't know which ability asks."
+      ]
+    },
+    {
       "vocabulary": "QueryKind",
       "variant": "SamePlayer",
       "operation": "Compare two player identities independently of team and opponent relationships (rules 102.2 and 102.3).",

@@ -19,8 +19,8 @@ use super::prohibition::{PlayerAct, player_prohibited};
 use super::query::RulesQuery;
 use super::query_environment::RulesEnvironment;
 use crate::state::{
-    CauseRef, CounterKindId, DamageRecipient, MagicEventKind, MagicState, ObjectRole, ObjectState,
-    RuleTag, RulesSource,
+    CauseRef, CounterKindId, DamageRecipient, MagicEventKind, MagicState, ObjectReference,
+    ObjectRole, ObjectState, RuleTag, RulesSource, ZoneChangeRequest, ZoneMoveReason,
 };
 
 const ENTRY_COUNTER_RULE: RuleTag = RuleTag(122);
@@ -55,9 +55,99 @@ pub(super) fn can_get(
     Ok(!player_prohibited(query, player, act)?)
 }
 
-/// Whether the permanent can be sacrificed.
-pub(super) fn can_sacrifice(query: RulesQuery<'_>, object: ObjectId) -> bool {
+/// Whether the permanent can be sacrificed, whatever causes it: the question
+/// of a rule and of a cost that its controller chose to pay.
+pub(super) fn can_be_sacrificed(query: RulesQuery<'_>, object: ObjectId) -> bool {
     !super::object_change::prohibited(query, object, ObjectChange::Sacrifice)
+}
+
+/// Whether the spell or ability that resolves can make the controller of the
+/// permanent sacrifice it, also as a payment that it asks for.
+pub(super) fn can_sacrifice(query: RulesQuery<'_>, object: ObjectId) -> bool {
+    can_be_sacrificed(query, object)
+        && query
+            .controller(object)
+            .is_none_or(|player| resolving_can_cause(query, player, PlayerAct::MadeToSacrifice))
+}
+
+/// Whether the spell or ability that resolves can make `player` discard.
+pub(super) fn can_discard(query: RulesQuery<'_>, player: PlayerId) -> bool {
+    resolving_can_cause(query, player, PlayerAct::MadeToDiscard)
+}
+
+/// Whether the player of a permanent or a hand card can give it up now.
+pub(super) fn can_give_up(query: RulesQuery<'_>, object: ObjectId) -> bool {
+    let Some(state) = query.object(object) else {
+        return true;
+    };
+    if state.location == query.location(crate::state::ZoneKind::Battlefield, None) {
+        return can_sacrifice(query, object);
+    }
+    query.owner(object).is_none_or(|owner| {
+        state.location != query.location(crate::state::ZoneKind::Hand, Some(owner))
+            || can_discard(query, owner)
+    })
+}
+
+/// The question for a choice that a resolution offers. The first choice of a
+/// resolution is offered before the stack records its object as resolving, so
+/// the top object stands for it (rule 608.1).
+fn resolving_can_cause(query: RulesQuery<'_>, player: PlayerId, act: PlayerAct) -> bool {
+    query
+        .active_flow()
+        .stack
+        .live_resolving()
+        .or_else(|| query.stack_objects().last().copied())
+        .is_none_or(|cause| can_cause(query, cause, player, act))
+}
+
+/// Whether the spell or ability `cause` can make `player` do this act. A rule
+/// keeps only the spells and abilities of an opponent from it (rule 101.2).
+/// A rule that cannot be read forbids the act.
+pub(super) fn can_cause(
+    query: RulesQuery<'_>,
+    cause: ObjectId,
+    player: PlayerId,
+    act: PlayerAct,
+) -> bool {
+    let caused_by_opponent = query
+        .resolution_object(cause)
+        .or_else(|| query.object(cause))
+        .and_then(|object| match &object.role {
+            ObjectRole::Spell(spell) => Some(spell.controller),
+            ObjectRole::StackAbility(ability) => Some(ability.controller),
+            ObjectRole::ZoneCard
+            | ObjectRole::Permanent(_)
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Emblem { .. } => None,
+        })
+        .is_some_and(|controller| query.players_are_opponents(controller, player));
+    !caused_by_opponent || player_prohibited(query, player, act).is_ok_and(|kept| !kept)
+}
+
+/// Whether the move of a commit can happen: no rule keeps the permanent from
+/// being sacrificed, and no rule keeps its source from causing the sacrifice
+/// or the discard. A move for a turn-based or state-based action has a rule
+/// as its source and no rule of the players stops it.
+pub(super) fn admits_move(
+    query: RulesQuery<'_>,
+    source: &RulesSource,
+    request: &ZoneChangeRequest,
+) -> bool {
+    let (act, player) = if request.reason == ZoneMoveReason::Sacrifice {
+        if !can_be_sacrificed(query, request.object) {
+            return false;
+        }
+        (PlayerAct::MadeToSacrifice, query.controller(request.object))
+    } else if matches!(request.reason, ZoneMoveReason::Discard(_)) {
+        (PlayerAct::MadeToDiscard, query.owner(request.object))
+    } else {
+        return true;
+    };
+    let RulesSource::Object(ObjectReference::Live(cause)) = source else {
+        return true;
+    };
+    player.is_none_or(|player| can_cause(query, *cause, player, act))
 }
 
 /// Whether the permanent can become untapped.

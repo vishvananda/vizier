@@ -77,6 +77,10 @@ impl HandAccess for Access<'_> {
     type Card = ObjectId;
     type Error = EngineFault;
     fn candidates(&self, player: PlayerId) -> Result<Vec<ObjectId>, EngineFault> {
+        // The hand is still looked at; nothing in it can be discarded.
+        if !super::super::forbidden_change::can_discard(self.engine.rules_query(), player) {
+            return Ok(Vec::new());
+        }
         super::super::hand_discard_filter::candidates(self.engine, player, self.filter)
     }
 }

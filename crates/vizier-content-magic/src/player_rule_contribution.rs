@@ -62,7 +62,9 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | ProhibitedAct::EntersUncastExiled
             | ProhibitedAct::GetCounters(_)
             | ProhibitedAct::GetPoisonCounters(_)
-            | ProhibitedAct::Draw(_) => true,
+            | ProhibitedAct::Draw(_)
+            | ProhibitedAct::MadeToSacrifice(_)
+            | ProhibitedAct::MadeToDiscard(_) => true,
             ProhibitedAct::BlockAffected
             | ProhibitedAct::Block
             | ProhibitedAct::BlockByAffected

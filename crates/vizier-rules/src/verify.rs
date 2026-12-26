@@ -1927,6 +1927,8 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::GetCounters(_)
         | crate::ProhibitedAct::GetPoisonCounters(_)
         | crate::ProhibitedAct::Draw(_)
+        | crate::ProhibitedAct::MadeToSacrifice(_)
+        | crate::ProhibitedAct::MadeToDiscard(_)
         | crate::ProhibitedAct::HaveKeyword(_) => predicate.is_none() && inputs.is_empty(),
         crate::ProhibitedAct::ByPlayer(rule) => {
             predicate.is_some() == rule.reads_permanents()

@@ -282,6 +282,48 @@ pub(super) fn player_act(
     ))
 }
 
+/// "Spells and abilities your opponents control can't cause you to discard
+/// cards or sacrifice permanents" (rule 101.2). The engine reads the
+/// controller of the spell or ability where the act happens. `None` leaves
+/// every other act and every other cause to the caller.
+pub(super) fn opponent_cause(
+    players: &ir::PlayerSet,
+    action: &ir::PlayerAction,
+    by: &ir::ObjectFilter,
+) -> Option<Program> {
+    if !matches!(
+        players,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+    ) || !matches!(
+        by,
+        ir::ObjectFilter::ControlledBy(ir::PlayerSet::OpponentsOf(
+            ir::PlayerRef::AbilityController,
+        ))
+    ) {
+        return None;
+    }
+    let act = if matches!(action, ir::PlayerAction::DiscardCards) {
+        ProhibitedAct::MadeToDiscard(ProhibitedPlayers::Controller)
+    } else if matches!(
+        action,
+        ir::PlayerAction::Sacrifice {
+            objects: ir::ObjectFilter::Any,
+            paying: None,
+        }
+    ) {
+        ProhibitedAct::MadeToSacrifice(ProhibitedPlayers::Controller)
+    } else {
+        return None;
+    };
+    let mut scope = Scope::default();
+    scope.emitter.push(Operation::EmitProhibition {
+        act,
+        predicate: None,
+        inputs: Vec::new(),
+    });
+    Some(scope.emitter.finish(ProgramKind::ContinuousContribution))
+}
+
 /// What one player prohibition names.
 enum Named<'a> {
     Act(fn(ProhibitedPlayers) -> ProhibitedAct),

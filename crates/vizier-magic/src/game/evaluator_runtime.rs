@@ -678,6 +678,11 @@ pub(in crate::game) trait RuntimeQueries {
     fn object_is_tapped(&self, _object: &ObjectReference) -> Option<bool> {
         None
     }
+    /// Whether the resolving spell or ability can make the player of this
+    /// permanent or hand card give it up. `None` leaves it in the set.
+    fn object_may_be_given_up(&self, _object: &ObjectReference) -> Option<bool> {
+        None
+    }
     fn object_was_tapped_for_ability_this_turn(
         &self,
         _object: &ObjectReference,

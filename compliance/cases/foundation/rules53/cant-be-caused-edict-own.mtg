@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.rules53.cant_be_caused_edict_own";
+case = "An own edict still sacrifices under Tajuru Preserver";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["player-rule", "sacrifice", "boundary:recipient-root-order"];
+covers = ["101.2", "701.21a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 2 };
+  card oracle "058917c1-21ab-488a-9f9c-591c55f3c596" as $edict { owner = A; zone = hand; }
+  card oracle "d12d4b54-a13a-46ba-b176-3aaa453ce3e2" as $taj { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $edict choosing { target_group 1 = [A]; };
+}

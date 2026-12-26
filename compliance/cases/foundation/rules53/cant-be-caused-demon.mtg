@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.rules53.cant_be_caused_demon";
+case = "An opponent gets no offer to sacrifice to Desecration Demon under Tajuru Preserver";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["player-rule", "sacrifice", "boundary:recipient-root-order"];
+covers = ["101.2", "701.21a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "ef75be00-1a88-47a1-a1ae-fe2c9881a798" as $demon { owner = A; controller = A; zone = battlefield; }
+  card oracle "d12d4b54-a13a-46ba-b176-3aaa453ce3e2" as $taj { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

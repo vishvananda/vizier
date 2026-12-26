@@ -442,6 +442,8 @@ const fn entry_act(act: ProhibitedAct) -> Option<(bool, bool, bool)> {
         | ProhibitedAct::GetCounters(_)
         | ProhibitedAct::GetPoisonCounters(_)
         | ProhibitedAct::Draw(_)
+        | ProhibitedAct::MadeToSacrifice(_)
+        | ProhibitedAct::MadeToDiscard(_)
         | ProhibitedAct::HaveKeyword(_)
         | ProhibitedAct::AttachOnlyTo
         | ProhibitedAct::EnterBattlefieldFrom(_)

@@ -273,7 +273,7 @@ pub(super) fn completion_request(
         return Ok(None);
     }
     // A Saga that can't be sacrificed stays (rule 714.4).
-    if !super::forbidden_change::can_sacrifice(query, object.id) {
+    if !super::forbidden_change::can_be_sacrificed(query, object.id) {
         return Ok(None);
     }
     let owner = query.owner(object.id).ok_or(EngineFault::CreatureOwner)?;

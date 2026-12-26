@@ -182,6 +182,11 @@ pub enum ProhibitedAct {
     GetPoisonCounters(ProhibitedPlayers),
     /// The players of the set can't draw cards (rule 101.2, 614.17c).
     Draw(ProhibitedPlayers),
+    /// Sacrificing a permanent because of a spell or ability that an
+    /// opponent of the player controls (rule 101.2).
+    MadeToSacrifice(ProhibitedPlayers),
+    /// [`Self::MadeToSacrifice`] for discarding a card.
+    MadeToDiscard(ProhibitedPlayers),
     /// The object can't have or gain the keyword that the runtime tag of the
     /// content crate names (rule 613.1f).
     HaveKeyword(u8),
@@ -919,6 +924,8 @@ impl ProhibitedAct {
             Self::GetCounters(players) => (51, players.tag()),
             Self::GetPoisonCounters(players) => (52, players.tag()),
             Self::Draw(players) => (57, players.tag()),
+            Self::MadeToSacrifice(players) => (99, players.tag()),
+            Self::MadeToDiscard(players) => (100, players.tag()),
             Self::AttachOnlyTo => (58, 0),
             // No keyword has the tag zero.
             Self::HaveKeyword(keyword) => (55, keyword),
@@ -1107,6 +1114,8 @@ impl ProhibitedAct {
             51 => Some(Self::GetCounters(players)),
             52 => Some(Self::GetPoisonCounters(players)),
             57 => Some(Self::Draw(players)),
+            99 => Some(Self::MadeToSacrifice(players)),
+            100 => Some(Self::MadeToDiscard(players)),
             88 => Some(Self::LoseLife(players)),
             89 => Some(Self::ChangeLife(players)),
             _ => None,

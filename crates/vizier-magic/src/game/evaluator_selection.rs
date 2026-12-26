@@ -1352,8 +1352,7 @@ fn evaluate_object_identity_filter(
     Ok(RuntimeValue::ObjectSet(bounded(selected, maximum)?))
 }
 
-/// Selectors that keep the objects of a set whose own combat or tapped state
-/// matches.
+/// Selectors that keep the objects of a set whose own state matches.
 const fn filters_by_object_state(selector: SelectorKind) -> bool {
     matches!(
         selector,
@@ -1361,6 +1360,7 @@ const fn filters_by_object_state(selector: SelectorKind) -> bool {
             | SelectorKind::ObjectsInSetBlocking
             | SelectorKind::ObjectsInSetUntapped
             | SelectorKind::ObjectsInSetTapped
+            | SelectorKind::ObjectsThatMayBeGivenUp
     )
 }
 
@@ -1376,6 +1376,10 @@ fn combat_role_objects(
             SelectorKind::ObjectsInSetBlocking => queries.object_is_blocking(object),
             SelectorKind::ObjectsInSetUntapped => queries.object_is_untapped(object),
             SelectorKind::ObjectsInSetTapped => queries.object_is_tapped(object),
+            // A query without the restrictions on the cause keeps each object.
+            SelectorKind::ObjectsThatMayBeGivenUp => {
+                Some(queries.object_may_be_given_up(object) != Some(false))
+            }
             _ => unreachable!("object-state selector"),
         }
         .ok_or(EvaluationError::MissingSelectorQuery(selector))?;
