@@ -1613,23 +1613,30 @@ fn name_copied_cast_by_role(trigger: &trigger::NodeTrigger, body: &mut NodeBody)
 }
 
 /// Two watches of one ability could both see one damage, and the ability
-/// would trigger twice (rule 603.2c), so their recipients must differ.
+/// would trigger twice (rule 603.2c), so their recipients or the kinds of
+/// their sources must differ.
 fn check_damage_watch(
     lowering: &mut Lowering,
     ability: &ir::Ability,
     trigger: &trigger::NodeTrigger,
 ) -> Lowered<()> {
     let (mut watches, mut players, mut permanents, mut extended) = (0, 0, 0, false);
+    let mut dealers = Vec::new();
     for spec in std::iter::once(&trigger.spec).chain(&trigger.alternatives) {
         extended |= !spec.additional_events.is_empty();
         if let crate::TriggerSubject::MatchingDamage(watch) = spec.subject {
             watches += 1;
             players += usize::from(watch.players != vizier_content_magic::DamagedPlayers::Excluded);
             permanents += usize::from(watch.permanents);
+            dealers.push(watch.dealer);
         }
     }
-    let shared = !super::super::held_dealer::disjoint_dealers(ability) && players > 1;
-    if watches > 0 && (extended || shared || permanents > 1) {
+    // A permanent and a spell are never the same source of one damage.
+    let apart = watches == 2
+        && dealers.contains(&vizier_content_magic::DamageDealer::Permanent)
+        && dealers.contains(&vizier_content_magic::DamageDealer::Spell);
+    let players_shared = players > 1 && !super::super::held_dealer::disjoint_dealers(ability);
+    if watches > 0 && (extended || !apart && (players_shared || permanents > 1)) {
         return Err(lowering.refuse(TYPE, ability, damage_watch_gap()));
     }
     Ok(())
