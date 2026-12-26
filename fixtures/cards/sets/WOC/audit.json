@@ -8,8 +8,8 @@
   },
   "card_count": 143,
   "status_counts": {
-    "parsed": 126,
-    "unsupported": 17
+    "parsed": 127,
+    "unsupported": 16
   },
   "cards": [
     {
@@ -1137,19 +1137,9 @@
     {
       "name": "Tithe Taker",
       "oracle_id": "c916b81f-700e-4a1a-8c8e-c4685ceaecd2",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "activationcostchange::increase at abilities[{number}].then[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Transcendent Envoy",
@@ -1335,34 +1325,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "activationcostchange::increase at abilities[{number}].then[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Tithe Taker",
-          "oracle_id": "c916b81f-700e-4a1a-8c8e-c4685ceaecd2"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Tithe Taker",
-          "oracle_id": "c916b81f-700e-4a1a-8c8e-c4685ceaecd2"
-        }
-      ]
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "cost at abilities[{number}] [engine:a flash cost beyond mana or a behold]",
       "semantic_fragments": [
         "ability:activated"
@@ -1389,7 +1351,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::attachedcount at abilities[{number}].condition.filter [engine:number of attachments]",
       "semantic_fragments": [
@@ -1417,7 +1379,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::couldenchant at abilities[{number}].ability.body.instructions[{number}].operation.objects.zone.filter.allof[{number}] [engine:what an aura could enchant]",
       "semantic_fragments": [
@@ -1445,7 +1407,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -1473,7 +1435,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].ability.body.instructions[{number}].operation.destination [engine:entry attached to this host]",
       "semantic_fragments": [
@@ -1501,7 +1463,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:second linked payload]",
       "semantic_fragments": [
@@ -1532,7 +1494,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::eachobject at abilities[{number}].body.instructions[{number}].operation [engine:no instruction repeated for each object of a set]",
       "semantic_fragments": [
@@ -1560,7 +1522,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:use limit of a permission other than once each turn]",
       "semantic_fragments": [
@@ -1588,7 +1550,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "subtype::food at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.tokens[{number}].exceptions.subtypes[{number}] [engine:copy that adds a subtype of another card type]",
       "semantic_fragments": [
@@ -1616,7 +1578,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
       "semantic_fragments": [
@@ -1639,7 +1601,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "activationlimits at abilities[{number}].limits [engine:a mana restriction on an ability]",
       "semantic_fragments": [
@@ -1662,7 +1624,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "duration::extracombat at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
       "semantic_fragments": [
@@ -1685,7 +1647,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::attachedto at abilities[{number}].ability.affected.objects.zone.filter [engine:static selector that reads a related object]",
       "semantic_fragments": [
@@ -1708,7 +1670,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1731,7 +1693,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].operation.objects.zone [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1754,7 +1716,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1777,7 +1739,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::addmana at abilities[{number}].body.instructions[{number}].operation [engine:a spell quality that payment does not record]",
       "semantic_fragments": [
@@ -1800,7 +1762,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keywordeach at abilities[{number}].body.instructions[{number}].operation [engine:removal of a set from combat]",
       "semantic_fragments": [
@@ -1823,7 +1785,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::commonproperty at abilities[{number}].body.instructions[{number}].operation [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -1856,7 +1818,6 @@
         "ability::mechanic at abilities[{number}].ability.changes[{number}].grantability [engine:granted static rule that the recipient is not asked for]",
         "ability::static at abilities[{number}] [engine:changes that one contribution cannot hold]",
         "ability::static at abilities[{number}] [engine:rule that an attached permanent cannot hold]",
-        "activationcostchange::increase at abilities[{number}].then[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
         "activationlimits at abilities[{number}].limits [engine:a mana restriction on an ability]",
         "cost at abilities[{number}] [engine:a flash cost beyond mana or a behold]",
         "duration::extracombat at abilities[{number}].body.instructions[{number}].operation.duration [engine:duration that ends at another point of a turn]",
@@ -1877,9 +1838,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 15,
-      "complete_unlock_count": 15,
-      "score": 16521,
+      "blocked_count": 14,
+      "complete_unlock_count": 14,
+      "score": 15420,
       "blocked_cards": [
         {
           "name": "Brenard, Ginger Sculptor",
@@ -1942,11 +1903,6 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Tithe Taker",
-          "oracle_id": "c916b81f-700e-4a1a-8c8e-c4685ceaecd2",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Umbra Mystic",
           "oracle_id": "c0a4f47c-c7f9-4b95-aa1b-30580e4cf030",
           "remaining_blocker_count": 0
@@ -2005,10 +1961,6 @@
         {
           "name": "Timber Paladin",
           "oracle_id": "0be44c76-9e3f-45c2-9b2c-6a5f00678780"
-        },
-        {
-          "name": "Tithe Taker",
-          "oracle_id": "c916b81f-700e-4a1a-8c8e-c4685ceaecd2"
         },
         {
           "name": "Umbra Mystic",

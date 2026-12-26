@@ -2103,7 +2103,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
+          "ability_clause": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.amount [engine:colored mana spent on the spell of an event]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2304,7 +2304,7 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
+      "normalized_template": "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.amount [engine:colored mana spent on the spell of an event]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -2889,7 +2889,7 @@
         "ability::triggered at abilities[{number}].abilities[{number}] [engine:emblem life trigger]",
         "costpart::move at abilities[{number}] [engine:a cost alternative that no alternative kind states]",
         "expr::eventhistory at abilities[{number}].intervening_if.left [engine:total of this recorded event]",
-        "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
+        "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.amount [engine:colored mana spent on the spell of an event]",
         "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:colored mana spent on the spell of an event]",
         "expr::manaspent at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:colored mana spent on the spell of an event]",
         "objectfilter::chosen at abilities[{number}].affected.objects.zone.filter [engine:card name chosen for a filter]",

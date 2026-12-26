@@ -8,8 +8,8 @@
   },
   "card_count": 310,
   "status_counts": {
-    "parsed": 270,
-    "unsupported": 40
+    "parsed": 271,
+    "unsupported": 39
   },
   "cards": [
     {
@@ -2843,39 +2843,9 @@
     {
       "name": "Wood Elemental",
       "oracle_id": "2b6da458-e075-4696-a74f-c8846e0cc370",
-      "status": "unsupported",
+      "status": "parsed",
       "provisional_route": "A",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
-          "semantic_fragments": [
-            "ability:activated",
-            "proposal:tap-state",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ActionKind::SetObjectTapped",
-            "ProposalKind::TapState",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectset::matching at abilities[{number}].changes.characteristic.countobjects [engine:record of the sacrificed permanents]",
-          "semantic_fragments": [
-            "ability:activated",
-            "action:sacrifice",
-            "proposal:zone-move"
-          ],
-          "likely_primitives": [
-            "ActionKind::SacrificeObject",
-            "ProposalKind::ZoneMove"
-          ],
-          "provisional_route": "A"
-        }
-      ]
+      "blockers": []
     },
     {
       "name": "Xira Arien",
@@ -4146,34 +4116,6 @@
     {
       "rank": 46,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::matching at abilities[{number}].changes.characteristic.countobjects [engine:record of the sacrificed permanents]",
-      "semantic_fragments": [
-        "ability:activated",
-        "action:sacrifice",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Wood Elemental",
-          "oracle_id": "2b6da458-e075-4696-a74f-c8846e0cc370"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 47,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::recorded at abilities[{number}].body.instructions[{number}].condition.left.countobjects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
         "ability:activated"
@@ -4195,7 +4137,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 48,
+      "rank": 47,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -4218,7 +4160,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 49,
+      "rank": 48,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].ability.body.instructions[{number}].operation.options[{number}] [engine:chosen ability that is no keyword]",
       "semantic_fragments": [
@@ -4244,7 +4186,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 50,
+      "rank": 49,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createcontinuouseffect at abilities[{number}].body.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
       "semantic_fragments": [
@@ -4270,7 +4212,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 51,
+      "rank": 50,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::createdelayedtrigger at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger of a created set that waits for an event]",
       "semantic_fragments": [
@@ -4296,7 +4238,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 52,
+      "rank": 51,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no action that ends the game as a draw]",
       "semantic_fragments": [
@@ -4324,7 +4266,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 53,
+      "rank": 52,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::performphysicalaction at abilities[{number}].body.instructions[{number}].operation [engine:no action at the physical table]",
       "semantic_fragments": [
@@ -4347,7 +4289,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 54,
+      "rank": 53,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementactive::battlefield at abilities[{number}].active [engine:no replacement of putting onto the battlefield]",
       "semantic_fragments": [
@@ -4370,7 +4312,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 55,
+      "rank": 54,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::putontobattlefield at abilities[{number}].event [engine:no replacement of putting onto the battlefield]",
       "semantic_fragments": [
@@ -4393,7 +4335,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 56,
+      "rank": 55,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::counterlimit at abilities[{number}].changes[{number}].rule [engine:limit on counters]",
       "semantic_fragments": [
@@ -4416,7 +4358,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 57,
+      "rank": 56,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "selectionconstraint::unpicked at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.constraints [engine:constraint on a chosen set]",
       "semantic_fragments": [
@@ -4439,7 +4381,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 58,
+      "rank": 57,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::players at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
@@ -4457,35 +4399,6 @@
         {
           "name": "Puppet Master",
           "oracle_id": "42c7e933-f169-444b-917d-b4dca918d989"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 59,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]",
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state",
-        "proposal:zone-move"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 2,
-      "exceptional_interactions": 0,
-      "score": 80,
-      "blocked_cards": [
-        {
-          "name": "Wood Elemental",
-          "oracle_id": "2b6da458-e075-4696-a74f-c8846e0cc370"
         }
       ],
       "unlocked_cards": []
@@ -5109,32 +5022,6 @@
       "rank": 11,
       "semantic_fragments": [
         "ability:activated",
-        "action:sacrifice"
-      ],
-      "ability_clauses": [
-        "objectset::matching at abilities[{number}].changes.characteristic.countobjects [engine:record of the sacrificed permanents]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SacrificeObject",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Wood Elemental",
-          "oracle_id": "2b6da458-e075-4696-a74f-c8846e0cc370",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 12,
-      "semantic_fragments": [
-        "ability:activated",
         "choice:choose"
       ],
       "ability_clauses": [
@@ -5151,34 +5038,6 @@
         {
           "name": "Gabriel Angelfire",
           "oracle_id": "e8521fdf-0896-4747-8c66-ea3bb69eb876",
-          "remaining_blocker_count": 1
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 13,
-      "semantic_fragments": [
-        "ability:activated",
-        "proposal:tap-state",
-        "proposal:zone-move"
-      ],
-      "ability_clauses": [
-        "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no action but tapping and entry counters as a permanent enters]"
-      ],
-      "likely_primitives": [
-        "ActionKind::SetObjectTapped",
-        "ProposalKind::TapState",
-        "ProposalKind::ZoneMove"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "score": 101,
-      "blocked_cards": [
-        {
-          "name": "Wood Elemental",
-          "oracle_id": "2b6da458-e075-4696-a74f-c8846e0cc370",
           "remaining_blocker_count": 1
         }
       ],

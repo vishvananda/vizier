@@ -1483,7 +1483,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
+          "ability_clause": "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:measure of cards that an earlier instruction or cost revealed]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2929,7 +2929,7 @@
     {
       "rank": 3,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
+      "normalized_template": "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:measure of cards that an earlier instruction or cost revealed]",
       "semantic_fragments": [
         "ability:activated"
       ],
@@ -3974,7 +3974,7 @@
         "expr::announcedx at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:an x that this program does not hold]",
         "expr::announcedx at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:an x that this program does not hold]",
         "expr::countplayers at abilities[{number}].body.instructions[{number}].operation [engine:search limit the pending search cannot replay]",
-        "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
+        "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:measure of cards that an earlier instruction or cost revealed]",
         "instruction at abilities[{number}].body.instructions[{number}] [engine:repeat of a process while its result passes a test]",
         "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:player loop in a chosen order or direction]",
         "manaproduction::repeat at abilities[{number}].body.instructions[{number}].operation.mana [engine:mana amount from a value that a payment does not give]",

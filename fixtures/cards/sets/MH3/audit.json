@@ -1251,16 +1251,19 @@
       "name": "Invert Polarity",
       "oracle_id": "69e12b1f-0fd9-43a9-b3db-fe08290442c6",
       "status": "unsupported",
-      "provisional_route": "B",
+      "provisional_route": "A",
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::takespell at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no control change of a spell on the stack]",
+          "ability_clause": "program at abilities[{number}].body [engine:new targets within a sequence]",
           "semantic_fragments": [
-            "ability:activated"
+            "ability:activated",
+            "selection:target"
           ],
-          "likely_primitives": [],
-          "provisional_route": "B"
+          "likely_primitives": [
+            "TargetSpec"
+          ],
+          "provisional_route": "A"
         }
       ]
     },
@@ -3499,34 +3502,6 @@
     {
       "rank": 25,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::takespell at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no control change of a spell on the stack]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Invert Polarity",
-          "oracle_id": "69e12b1f-0fd9-43a9-b3db-fe08290442c6"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Invert Polarity",
-          "oracle_id": "69e12b1f-0fd9-43a9-b3db-fe08290442c6"
-        }
-      ]
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::lifeformana at abilities[{number}].changes[{number}] [engine:life paid for a mana symbol]",
       "semantic_fragments": [
         "ability:activated"
@@ -3553,7 +3528,7 @@
       ]
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:spending rule for one kind of mana]",
       "semantic_fragments": [
@@ -3581,7 +3556,7 @@
       ]
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].changes[{number}] [engine:flash timing of a permission]",
       "semantic_fragments": [
@@ -3605,6 +3580,37 @@
         {
           "name": "Primal Prayers",
           "oracle_id": "8d087fe0-d554-4d7c-ba22-32db2cf71887"
+        }
+      ]
+    },
+    {
+      "rank": 28,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "program at abilities[{number}].body [engine:new targets within a sequence]",
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Invert Polarity",
+          "oracle_id": "69e12b1f-0fd9-43a9-b3db-fe08290442c6"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Invert Polarity",
+          "oracle_id": "69e12b1f-0fd9-43a9-b3db-fe08290442c6"
         }
       ]
     },
@@ -4341,7 +4347,6 @@
         "operation::changespell at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation [engine:granted ability on a set that is not of fixed permanents]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no receipt of whether control was exchanged]",
         "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:choosing which counters to remove]",
-        "operation::takespell at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation [engine:no control change of a spell on the stack]",
         "playerrule::lifeformana at abilities[{number}].changes[{number}] [engine:life paid for a mana symbol]",
         "playerrule::playpermission at abilities[{number}].ability.changes[{number}] [engine:keyword cost that a permission gives to other cards]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:spending rule for one kind of mana]",
@@ -4354,9 +4359,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 36,
-      "complete_unlock_count": 32,
-      "score": 35644,
+      "blocked_count": 35,
+      "complete_unlock_count": 31,
+      "score": 34543,
       "blocked_cards": [
         {
           "name": "Abstruse Appropriation",
@@ -4431,11 +4436,6 @@
         {
           "name": "Grist, Voracious Larva // Grist, the Plague Swarm",
           "oracle_id": "196f8f13-d4df-4740-8746-8fed3bc71840",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Invert Polarity",
-          "oracle_id": "69e12b1f-0fd9-43a9-b3db-fe08290442c6",
           "remaining_blocker_count": 0
         },
         {
@@ -4593,10 +4593,6 @@
           "oracle_id": "196f8f13-d4df-4740-8746-8fed3bc71840"
         },
         {
-          "name": "Invert Polarity",
-          "oracle_id": "69e12b1f-0fd9-43a9-b3db-fe08290442c6"
-        },
-        {
           "name": "Izzet Generatorium",
           "oracle_id": "6a618c4a-e604-4dce-a078-755fd35ac5d9"
         },
@@ -4714,6 +4710,50 @@
       "rank": 3,
       "semantic_fragments": [
         "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
+        "modeselection at abilities[{number}].body.instructions[{number}].operation.announcement.modes [engine:one target slot over two kinds of object]",
+        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
+        "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:removing counters from a target that may not be a permanent]",
+        "program at abilities[{number}].body [engine:new targets within a sequence]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 3,
+      "complete_unlock_count": 1,
+      "score": 1305,
+      "blocked_cards": [
+        {
+          "name": "Chthonian Nightmare",
+          "oracle_id": "c7a360f5-725e-4864-93cc-87f96f95975e",
+          "remaining_blocker_count": 1
+        },
+        {
+          "name": "Etched Slith",
+          "oracle_id": "f1bd0d32-7513-4d1d-94aa-d06101a940c0",
+          "remaining_blocker_count": 2
+        },
+        {
+          "name": "Invert Polarity",
+          "oracle_id": "69e12b1f-0fd9-43a9-b3db-fe08290442c6",
+          "remaining_blocker_count": 0
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Invert Polarity",
+          "oracle_id": "69e12b1f-0fd9-43a9-b3db-fe08290442c6"
+        }
+      ]
+    },
+    {
+      "rank": 4,
+      "semantic_fragments": [
+        "ability:activated",
         "action:create-token"
       ],
       "ability_clauses": [
@@ -4742,7 +4782,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 5,
       "semantic_fragments": [
         "ability:activated",
         "action:draw"
@@ -4773,7 +4813,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 6,
       "semantic_fragments": [
         "ability:activated",
         "action:exile",
@@ -4806,7 +4846,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "semantic_fragments": [
         "ability:activated",
         "timing:upkeep"
@@ -4832,39 +4872,6 @@
           "oracle_id": "2ee9d018-02c7-43e7-ba2e-95e36d8ac0e8"
         }
       ]
-    },
-    {
-      "rank": 7,
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "expr::announcedx at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].test.value [engine:target bound by an x that the ability does not announce]",
-        "modeselection at abilities[{number}].body.instructions[{number}].operation.announcement.modes [engine:one target slot over two kinds of object]",
-        "objectref::target at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:a target that this frame does not hold]",
-        "operation::removecounters at abilities[{number}].body.instructions[{number}].operation.announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:removing counters from a target that may not be a permanent]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 204,
-      "blocked_cards": [
-        {
-          "name": "Chthonian Nightmare",
-          "oracle_id": "c7a360f5-725e-4864-93cc-87f96f95975e",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Etched Slith",
-          "oracle_id": "f1bd0d32-7513-4d1d-94aa-d06101a940c0",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
     },
     {
       "rank": 8,

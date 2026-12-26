@@ -485,18 +485,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::spelltargeting at abilities[{number}].abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::eventgroup at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
           "semantic_fragments": [
             "ability:activated"
@@ -2275,6 +2263,34 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::eventgroup at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Dack Fayden",
+          "oracle_id": "9d4b1e44-3c66-4b1b-8a1d-308aa4f841f8"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Dack Fayden",
+          "oracle_id": "9d4b1e44-3c66-4b1b-8a1d-308aa4f841f8"
+        }
+      ]
+    },
+    {
+      "rank": 6,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:player choice outside the resolution of a stack object]",
       "semantic_fragments": [
         "ability:activated",
@@ -2304,7 +2320,7 @@
       ]
     },
     {
-      "rank": 6,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].intervening_if.filter [engine:a filter atom for an attack on one of several players]",
       "semantic_fragments": [
@@ -2332,7 +2348,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::unique at [engine:no conspiracy in the command zone]",
       "semantic_fragments": [
@@ -2359,7 +2375,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::unique at abilities[{number}] [engine:rule that one or two cards print]",
       "semantic_fragments": [
@@ -2386,7 +2402,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::draftnoted at abilities[{number}].body.instructions[{number}].operation.amount [engine:number noted during a draft]",
       "semantic_fragments": [
@@ -2413,7 +2429,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::conditional at [engine:no conspiracy in the command zone]",
       "semantic_fragments": [
@@ -2436,7 +2452,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::draftrule at [engine:no conspiracy in the command zone]",
       "semantic_fragments": [
@@ -2459,7 +2475,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ability::triggered at [engine:no conspiracy in the command zone]",
       "semantic_fragments": [
@@ -2482,7 +2498,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "ballot::words at abilities[{number}].ability.body.instructions[{number}].body [engine:no vote in a resolution with targets]",
       "semantic_fragments": [
@@ -2508,7 +2524,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerstate at abilities[{number}].condition [engine:no card pool]",
       "semantic_fragments": [
@@ -2531,7 +2547,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::searched at abilities[{number}].body.instructions[{number}].body.instructions[{number}].condition [engine:no receipt of a search]",
       "semantic_fragments": [
@@ -2554,7 +2570,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::votedas at abilities[{number}].body.instructions[{number}].operation.players.intersection[{number}].matching [engine:no receipt of each player's vote]",
       "semantic_fragments": [
@@ -2580,7 +2596,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firsteachgame at abilities[{number}].event [engine:event count of the whole game]",
       "semantic_fragments": [
@@ -2603,7 +2619,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::player at abilities[{number}].event [engine:observer of this player act]",
       "semantic_fragments": [
@@ -2621,32 +2637,6 @@
         {
           "name": "Grudge Keeper",
           "oracle_id": "ffbf8459-fda2-4c1d-9841-c001c37d2141"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 19,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::spelltargeting at abilities[{number}].abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dack Fayden",
-          "oracle_id": "9d4b1e44-3c66-4b1b-8a1d-308aa4f841f8"
         }
       ],
       "unlocked_cards": []
@@ -2746,29 +2736,6 @@
     {
       "rank": 24,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::eventgroup at abilities[{number}].abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Dack Fayden",
-          "oracle_id": "9d4b1e44-3c66-4b1b-8a1d-308aa4f841f8"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 25,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.cards [engine:selection that no choice of this program records]",
       "semantic_fragments": [
         "ability:activated"
@@ -2790,7 +2757,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -2813,7 +2780,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].operation [engine:no stored entry value of this kind]",
       "semantic_fragments": [
@@ -2839,7 +2806,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].ability.body.instructions[{number}].then [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -2862,7 +2829,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 29,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::requirecombat at abilities[{number}].changes[{number}].rule [engine:attack requirement toward these defenders]",
       "semantic_fragments": [
@@ -2885,7 +2852,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 30,
+      "rank": 29,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "voteoption::word at abilities[{number}].ability.body.instructions[{number}].condition [engine:no vote in this program]",
       "semantic_fragments": [
@@ -2943,8 +2910,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 25,
-      "complete_unlock_count": 21,
-      "score": 23524,
+      "complete_unlock_count": 22,
+      "score": 24524,
       "blocked_cards": [
         {
           "name": "Advantageous Proclamation",
@@ -2999,7 +2966,7 @@
         {
           "name": "Dack Fayden",
           "oracle_id": "9d4b1e44-3c66-4b1b-8a1d-308aa4f841f8",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Deal Broker",
@@ -3112,6 +3079,10 @@
         {
           "name": "Cogwork Tracker",
           "oracle_id": "c60ba5e9-dbfa-441b-a96f-9cc7fdfd2d76"
+        },
+        {
+          "name": "Dack Fayden",
+          "oracle_id": "9d4b1e44-3c66-4b1b-8a1d-308aa4f841f8"
         },
         {
           "name": "Deal Broker",
@@ -3290,37 +3261,6 @@
       "rank": 4,
       "semantic_fragments": [
         "ability:activated",
-        "selection:target"
-      ],
-      "ability_clauses": [
-        "ballot::words at abilities[{number}].ability.body.instructions[{number}].body [engine:no vote in a resolution with targets]",
-        "eventspec::spelltargeting at abilities[{number}].abilities[{number}].event [engine:announced targets of a spell at the cast observer]"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "score": 202,
-      "blocked_cards": [
-        {
-          "name": "Dack Fayden",
-          "oracle_id": "9d4b1e44-3c66-4b1b-8a1d-308aa4f841f8",
-          "remaining_blocker_count": 1
-        },
-        {
-          "name": "Split Decision",
-          "oracle_id": "5f725d51-e133-488c-9ca9-1c7b0523b5bd",
-          "remaining_blocker_count": 2
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "semantic_fragments": [
-        "ability:activated",
         "scope:each-player"
       ],
       "ability_clauses": [
@@ -3338,6 +3278,31 @@
           "name": "Grudge Keeper",
           "oracle_id": "ffbf8459-fda2-4c1d-9841-c001c37d2141",
           "remaining_blocker_count": 1
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 5,
+      "semantic_fragments": [
+        "ability:activated",
+        "selection:target"
+      ],
+      "ability_clauses": [
+        "ballot::words at abilities[{number}].ability.body.instructions[{number}].body [engine:no vote in a resolution with targets]"
+      ],
+      "likely_primitives": [
+        "TargetSpec"
+      ],
+      "provisional_route": "A",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "score": 101,
+      "blocked_cards": [
+        {
+          "name": "Split Decision",
+          "oracle_id": "5f725d51-e133-488c-9ca9-1c7b0523b5bd",
+          "remaining_blocker_count": 2
         }
       ],
       "unlocked_cards": []

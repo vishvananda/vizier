@@ -8,8 +8,8 @@
   },
   "card_count": 254,
   "status_counts": {
-    "parsed": 245,
-    "unsupported": 9
+    "parsed": 246,
+    "unsupported": 8
   },
   "cards": [
     {
@@ -1744,19 +1744,9 @@
     {
       "name": "Ugin's Nexus",
       "oracle_id": "fe2afa18-54d0-4595-af27-256398793a42",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Unyielding Krumar",
@@ -2096,34 +2086,6 @@
     {
       "rank": 7,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Ugin's Nexus",
-          "oracle_id": "fe2afa18-54d0-4595-af27-256398793a42"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Ugin's Nexus",
-          "oracle_id": "fe2afa18-54d0-4595-af27-256398793a42"
-        }
-      ]
-    },
-    {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::ownactivationcost at abilities[{number}].changes[{number}].rule [engine:activation cost change by a property of the target]",
       "semantic_fragments": [
         "ability:activated",
@@ -2153,7 +2115,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::removecounters at abilities[{number}].cost.parts[{number}] [engine:a counter removal amount that the payer divides or bounds]",
       "semantic_fragments": [
@@ -2176,7 +2138,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2199,7 +2161,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:an x that this program does not hold]",
       "semantic_fragments": [
@@ -2234,14 +2196,13 @@
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power.multiply[{number}] [engine:an x that this program does not hold]",
         "expr::announcedx at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:an x that this program does not hold]",
         "objectfilter::allof at abilities[{number}].event.abilities [engine:test of the source of an observed activation]",
-        "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]",
-        "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]"
+        "objectfilter::condition at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter.allof[{number}] [engine:candidate condition other than an event of this turn]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 5,
-      "complete_unlock_count": 5,
-      "score": 5507,
+      "blocked_count": 4,
+      "complete_unlock_count": 4,
+      "score": 4406,
       "blocked_cards": [
         {
           "name": "Herald of Anafenza",
@@ -2262,11 +2223,6 @@
           "name": "Sorin, Solemn Visitor",
           "oracle_id": "1f1f1ae7-dd00-4825-832e-3a049cf8ce73",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Ugin's Nexus",
-          "oracle_id": "fe2afa18-54d0-4595-af27-256398793a42",
-          "remaining_blocker_count": 0
         }
       ],
       "unlocked_cards": [
@@ -2285,10 +2241,6 @@
         {
           "name": "Sorin, Solemn Visitor",
           "oracle_id": "1f1f1ae7-dd00-4825-832e-3a049cf8ce73"
-        },
-        {
-          "name": "Ugin's Nexus",
-          "oracle_id": "fe2afa18-54d0-4595-af27-256398793a42"
         }
       ]
     },

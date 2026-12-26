@@ -1999,15 +1999,6 @@
           ],
           "likely_primitives": [],
           "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
         }
       ]
     },
@@ -2644,6 +2635,34 @@
     {
       "rank": 8,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:library search has no single place]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Stranglehold",
+          "oracle_id": "b66c6e3a-daed-43a3-95d6-4f9d6223bbf1"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Stranglehold",
+          "oracle_id": "b66c6e3a-daed-43a3-95d6-4f9d6223bbf1"
+        }
+      ]
+    },
+    {
+      "rank": 9,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "program at abilities[{number}].body [engine:new targets within a sequence]",
       "semantic_fragments": [
         "ability:activated",
@@ -2673,7 +2692,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "spellcostmodifier::optionaladditional at abilities[{number}].changes[{number}] [engine:no static offers a spell an optional additional cost]",
       "semantic_fragments": [
@@ -2702,7 +2721,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer that moves cards and reads them as the permanent enters]",
       "semantic_fragments": [
@@ -2733,7 +2752,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "change::playerrule at abilities[{number}].body.instructions[{number}].operation [engine:control of blocks only by you until end of combat]",
       "semantic_fragments": [
@@ -2760,7 +2779,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "count::exactly at abilities[{number}].announcement.targets[{number}].count [engine:target count that the game computes at announcement]",
       "semantic_fragments": [
@@ -2786,7 +2805,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::earlier at abilities[{number}].body.instructions[{number}].players.matching.left [engine:measure of cards that an earlier instruction or cost revealed]",
       "semantic_fragments": [
@@ -2809,7 +2828,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::foreachplayer at abilities[{number}].body.instructions[{number}] [engine:instruction of this kind that a permanent does as it enters]",
       "semantic_fragments": [
@@ -2835,7 +2854,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::affected at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:record of the objects that an earlier instruction affected]",
       "semantic_fragments": [
@@ -2858,7 +2877,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -2881,7 +2900,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::choosevalue at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:value choice that another player makes or that leaves out values]",
       "semantic_fragments": [
@@ -2907,7 +2926,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging control of a spell or of sets]",
       "semantic_fragments": [
@@ -2930,7 +2949,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::decides at abilities[{number}].body.instructions[{number}].operation [engine:no other player makes this decision]",
       "semantic_fragments": [
@@ -2948,29 +2967,6 @@
         {
           "name": "Master Warcraft",
           "oracle_id": "f9bca7af-29b6-46ba-b847-56715d09d1da"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 20,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:library search has no single place]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Stranglehold",
-          "oracle_id": "b66c6e3a-daed-43a3-95d6-4f9d6223bbf1"
         }
       ],
       "unlocked_cards": []
@@ -3073,29 +3069,6 @@
     {
       "rank": 25,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Stranglehold",
-          "oracle_id": "b66c6e3a-daed-43a3-95d6-4f9d6223bbf1"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 26,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:counters that follow a card between zones]",
       "semantic_fragments": [
         "ability:activated"
@@ -3117,7 +3090,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].power.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
@@ -3140,7 +3113,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 28,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].toughness.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
@@ -3184,7 +3157,6 @@
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no attack prohibition of a player]",
         "playerrule::prohibit at abilities[{number}].changes[{number}] [engine:no prohibition of this set of players]",
         "playerset::matching at abilities[{number}].affected.objects.zone.filter.controlledby [engine:object predicate for this set of controllers]",
-        "replacementevent::player at abilities[{number}] [engine:no replacement of this turn]",
         "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:counters that follow a card between zones]",
         "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].power.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]",
         "zonescope::shared at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.changes[{number}].toughness.countobjects.filter.inzone [engine:zone condition in a predicate of this reader]"
@@ -3193,7 +3165,7 @@
       "provisional_route": "B",
       "blocked_count": 13,
       "complete_unlock_count": 10,
-      "score": 11318,
+      "score": 11317,
       "blocked_cards": [
         {
           "name": "Angelic Arbiter",

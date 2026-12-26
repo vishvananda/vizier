@@ -8,8 +8,8 @@
   },
   "card_count": 136,
   "status_counts": {
-    "parsed": 129,
-    "unsupported": 7
+    "parsed": 130,
+    "unsupported": 6
   },
   "cards": [
     {
@@ -322,28 +322,9 @@
     {
       "name": "Enigma Sphinx",
       "oracle_id": "6fb84ecd-ab60-4c2c-987d-8a0749db5777",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Enlisted Wurm",
@@ -1223,29 +1204,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Enigma Sphinx",
-          "oracle_id": "6fb84ecd-ab60-4c2c-987d-8a0749db5777"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::couldenchant at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.filter.allof[{number}] [engine:what an aura could enchant]",
       "semantic_fragments": [
         "ability:activated"
@@ -1267,7 +1225,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::couldenchant at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.filter.allof[{number}] [engine:what an aura could enchant]",
       "semantic_fragments": [
@@ -1290,30 +1248,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 8,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Enigma Sphinx",
-          "oracle_id": "6fb84ecd-ab60-4c2c-987d-8a0749db5777"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1336,7 +1271,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1359,7 +1294,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reorderlibrary at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reorder of cards that no register holds]",
       "semantic_fragments": [
@@ -1382,7 +1317,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -1405,7 +1340,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::reveal at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation [engine:reveal of cards that no instruction holds]",
       "semantic_fragments": [
@@ -1428,7 +1363,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -1451,7 +1386,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::shuffle at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].operation [engine:shuffle that leaves named cards out]",
       "semantic_fragments": [
@@ -1482,11 +1417,9 @@
       ],
       "ability_clauses": [
         "eventchange::entry at abilities[{number}].body.instructions[{number}].operation [engine:no entry change that adds a card type the face lacks]",
-        "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
         "objectfilter::couldenchant at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.filter.allof[{number}] [engine:what an aura could enchant]",
         "objectfilter::couldenchant at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.filter.allof[{number}] [engine:what an aura could enchant]",
         "objectfilter::state at abilities[{number}].condition.filter [engine:object history]",
-        "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].then.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::keyword at abilities[{number}].body.instructions[{number}].operation [engine:no planar deck]",
@@ -1499,9 +1432,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 7,
-      "score": 7715,
+      "blocked_count": 6,
+      "complete_unlock_count": 6,
+      "score": 6613,
       "blocked_cards": [
         {
           "name": "Auratouched Mage",
@@ -1511,11 +1444,6 @@
         {
           "name": "Brutalizer Exarch",
           "oracle_id": "bdec14d1-1b38-4223-869e-a0ffc76b2b0c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Enigma Sphinx",
-          "oracle_id": "6fb84ecd-ab60-4c2c-987d-8a0749db5777",
           "remaining_blocker_count": 0
         },
         {
@@ -1547,10 +1475,6 @@
         {
           "name": "Brutalizer Exarch",
           "oracle_id": "bdec14d1-1b38-4223-869e-a0ffc76b2b0c"
-        },
-        {
-          "name": "Enigma Sphinx",
-          "oracle_id": "6fb84ecd-ab60-4c2c-987d-8a0749db5777"
         },
         {
           "name": "Fractured Powerstone",

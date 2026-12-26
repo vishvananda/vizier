@@ -8,8 +8,8 @@
   },
   "card_count": 87,
   "status_counts": {
-    "parsed": 73,
-    "unsupported": 14
+    "parsed": 75,
+    "unsupported": 12
   },
   "cards": [
     {
@@ -392,28 +392,9 @@
     {
       "name": "Omnath, Locus of the Void",
       "oracle_id": "579225b5-50e2-4891-8871-0bf6dbc07e33",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::playernumber at abilities[{number}].changes[{number}].power [engine:unspent mana of a player]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::playernumber at abilities[{number}].changes[{number}].toughness [engine:unspent mana of a player]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Overlord of the Mistmoors",
@@ -463,19 +444,9 @@
     {
       "name": "Proteus Staff",
       "oracle_id": "97024e8e-dfde-4769-bc27-c3d6fad19e7c",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body [engine:controller read before a control change]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Radiant Summit",
@@ -1075,34 +1046,6 @@
     {
       "rank": 10,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body [engine:controller read before a control change]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Proteus Staff",
-          "oracle_id": "97024e8e-dfde-4769-bc27-c3d6fad19e7c"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Proteus Staff",
-          "oracle_id": "97024e8e-dfde-4769-bc27-c3d6fad19e7c"
-        }
-      ]
-    },
-    {
-      "rank": 11,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]",
       "semantic_fragments": [
         "ability:activated"
@@ -1129,7 +1072,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
       "semantic_fragments": [
@@ -1152,53 +1095,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::playernumber at abilities[{number}].changes[{number}].power [engine:unspent mana of a player]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Omnath, Locus of the Void",
-          "oracle_id": "579225b5-50e2-4891-8871-0bf6dbc07e33"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 14,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::playernumber at abilities[{number}].changes[{number}].toughness [engine:unspent mana of a player]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Omnath, Locus of the Void",
-          "oracle_id": "579225b5-50e2-4891-8871-0bf6dbc07e33"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 15,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
       "semantic_fragments": [
@@ -1221,7 +1118,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
       "semantic_fragments": [
@@ -1244,7 +1141,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
       "semantic_fragments": [
@@ -1279,22 +1176,19 @@
         "duration::untilnextturn at abilities[{number}].ability.body.instructions[{number}].operation.duration [engine:duration that ends on another player's turn]",
         "expr::earlier at abilities[{number}].ability.body.instructions[{number}].operation.amount [engine:measure of an earlier instruction or payment of this kind]",
         "expr::eventactivationx at abilities[{number}].ability.body.instructions[{number}].operation.tokens[{number}].power_toughness [engine:record of the x of an activated ability]",
-        "expr::playernumber at abilities[{number}].changes[{number}].power [engine:unspent mana of a player]",
-        "expr::playernumber at abilities[{number}].changes[{number}].toughness [engine:unspent mana of a player]",
         "manasymbol::x at abilities[{number}].ability.ability.cost.parts[{number}].mana[{number}] [engine:announced x in this cost]",
         "objectfilter::haskeywordfamily at abilities[{number}].ability.then[{number}].affected.objects.zone.filter [engine:static selector that reads a keyword family]",
         "objectfilter::shareswithany at abilities[{number}].ability.body.instructions[{number}].operation.event.spells.allof[{number}] [engine:comparison with a set of an announcement or a rule]",
         "objectref::earlier at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.affected.objects.one [engine:record of an earlier object]",
         "objectset::matching at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.objects [engine:looked-at cards that no register holds here]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.count.countobjects [engine:record of the objects that this instruction changed]",
-        "program at abilities[{number}].body [engine:controller read before a control change]",
         "rulechange::prohibit at abilities[{number}].body.instructions[{number}].operation.otherwise.instructions[{number}].operation.changes [engine:attack restriction toward these defenders for a duration]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 12,
-      "complete_unlock_count": 12,
-      "score": 13215,
+      "blocked_count": 10,
+      "complete_unlock_count": 10,
+      "score": 11012,
       "blocked_cards": [
         {
           "name": "Dack Fayden, Helping Hand",
@@ -1312,18 +1206,8 @@
           "remaining_blocker_count": 0
         },
         {
-          "name": "Omnath, Locus of the Void",
-          "oracle_id": "579225b5-50e2-4891-8871-0bf6dbc07e33",
-          "remaining_blocker_count": 0
-        },
-        {
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Proteus Staff",
-          "oracle_id": "97024e8e-dfde-4769-bc27-c3d6fad19e7c",
           "remaining_blocker_count": 0
         },
         {
@@ -1371,16 +1255,8 @@
           "oracle_id": "cf9b0bb5-d545-4efd-9255-39b10c2be0ee"
         },
         {
-          "name": "Omnath, Locus of the Void",
-          "oracle_id": "579225b5-50e2-4891-8871-0bf6dbc07e33"
-        },
-        {
           "name": "Path of Ancestry",
           "oracle_id": "b473e293-59e3-4e04-acf2-622604aeb25f"
-        },
-        {
-          "name": "Proteus Staff",
-          "oracle_id": "97024e8e-dfde-4769-bc27-c3d6fad19e7c"
         },
         {
           "name": "Restless Spire",

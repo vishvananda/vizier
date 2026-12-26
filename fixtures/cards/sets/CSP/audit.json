@@ -8,8 +8,8 @@
   },
   "card_count": 155,
   "status_counts": {
-    "parsed": 127,
-    "unsupported": 28
+    "parsed": 128,
+    "unsupported": 27
   },
   "cards": [
     {
@@ -230,19 +230,9 @@
     {
       "name": "Commandeer",
       "oracle_id": "ad7d854b-d303-40eb-acd6-03a8023e05e7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "operation::takespell at abilities[{number}].ability.body.instructions[{number}].operation [engine:no control change of a spell on the stack]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Controvert",
@@ -1939,34 +1929,6 @@
     {
       "rank": 15,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "operation::takespell at abilities[{number}].ability.body.instructions[{number}].operation [engine:no control change of a spell on the stack]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Commandeer",
-          "oracle_id": "ad7d854b-d303-40eb-acd6-03a8023e05e7"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Commandeer",
-          "oracle_id": "ad7d854b-d303-40eb-acd6-03a8023e05e7"
-        }
-      ]
-    },
-    {
-      "rank": 16,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
       "semantic_fragments": [
         "ability:activated"
@@ -1993,7 +1955,7 @@
       ]
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation [engine:creature that another creature attacks or blocks]",
       "semantic_fragments": [
@@ -2019,7 +1981,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::countcounters at abilities[{number}].body.instructions[{number}].operation.amount.add[{number}] [engine:counters of a source that no reference holds]",
       "semantic_fragments": [
@@ -2042,7 +2004,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].power [engine:number of mana symbols that mana has]",
       "semantic_fragments": [
@@ -2065,7 +2027,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::manaof at abilities[{number}].body.instructions[{number}].operation.changes[{number}].toughness.multiply[{number}] [engine:number of mana symbols that mana has]",
       "semantic_fragments": [
@@ -2088,7 +2050,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectevent::cumulativeupkeeppaid at abilities[{number}].event.object [engine:cumulative upkeep payment observer]",
       "semantic_fragments": [
@@ -2112,7 +2074,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].condition.filter [engine:card of a cost, a move or a linked exile as a filter operand]",
       "semantic_fragments": [
@@ -2140,7 +2102,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
       "semantic_fragments": [
@@ -2163,7 +2125,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:block assigned by a resolving ability]",
       "semantic_fragments": [
@@ -2186,7 +2148,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].ability.body.instructions[{number}] [engine:new targets for this stack object]",
       "semantic_fragments": [
@@ -2212,7 +2174,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:casting a card while its library is searched]",
       "semantic_fragments": [
@@ -2256,15 +2218,14 @@
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].operation.body.instructions[{number}].then.instructions[{number}].operation.amount [engine:new object of a move where this instruction reads it]",
         "objectset::anyzone at abilities[{number}].affected.objects [engine:cards in every zone]",
         "operation::changecombat at abilities[{number}].body.instructions[{number}].operation [engine:block assigned by a resolving ability]",
-        "operation::takespell at abilities[{number}].ability.body.instructions[{number}].operation [engine:no control change of a spell on the stack]",
         "playerrule::spellshaveabilities at abilities[{number}].ability.changes[{number}] [engine:no rule grants spells this ability]",
         "rulechange::unique at abilities[{number}].changes[{number}].rule [engine:casting a card while its library is searched]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 18,
-      "complete_unlock_count": 15,
-      "score": 16817,
+      "blocked_count": 17,
+      "complete_unlock_count": 14,
+      "score": 15716,
       "blocked_cards": [
         {
           "name": "Balduvian Fallen",
@@ -2279,11 +2240,6 @@
         {
           "name": "Braid of Fire",
           "oracle_id": "796009b3-73b5-42c0-a490-66f12be5a42e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Commandeer",
-          "oracle_id": "ad7d854b-d303-40eb-acd6-03a8023e05e7",
           "remaining_blocker_count": 0
         },
         {
@@ -2361,10 +2317,6 @@
         {
           "name": "Braid of Fire",
           "oracle_id": "796009b3-73b5-42c0-a490-66f12be5a42e"
-        },
-        {
-          "name": "Commandeer",
-          "oracle_id": "ad7d854b-d303-40eb-acd6-03a8023e05e7"
         },
         {
           "name": "Counterbalance",

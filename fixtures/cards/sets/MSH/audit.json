@@ -1829,18 +1829,6 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "eventspec::spelltargeting at abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
-          "semantic_fragments": [
-            "ability:activated",
-            "selection:target"
-          ],
-          "likely_primitives": [
-            "TargetSpec"
-          ],
-          "provisional_route": "A"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
           "ability_clause": "objectset::eventgroup at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
           "semantic_fragments": [
             "ability:activated"
@@ -2960,6 +2948,34 @@
     {
       "rank": 17,
       "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectset::eventgroup at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 1,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 1095,
+      "blocked_cards": [
+        {
+          "name": "Storm, Windrider",
+          "oracle_id": "06e9287b-56d4-443e-97ba-b5dcdc4fa989"
+        }
+      ],
+      "unlocked_cards": [
+        {
+          "name": "Storm, Windrider",
+          "oracle_id": "06e9287b-56d4-443e-97ba-b5dcdc4fa989"
+        }
+      ]
+    },
+    {
+      "rank": 18,
+      "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::retarget at abilities[{number}].body.instructions[{number}] [engine:new targets for this stack object]",
       "semantic_fragments": [
         "ability:activated",
@@ -2989,7 +3005,7 @@
       ]
     },
     {
-      "rank": 18,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::towardplayer at abilities[{number}].ability.body.instructions[{number}].operation.body.instructions[{number}].operation [engine:control of a player during their turn]",
       "semantic_fragments": [
@@ -3017,7 +3033,7 @@
       ]
     },
     {
-      "rank": 19,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::activationgrant at abilities[{number}].changes[{number}] [engine:activation limit lifted for another player]",
       "semantic_fragments": [
@@ -3045,7 +3061,7 @@
       ]
     },
     {
-      "rank": 20,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -3078,7 +3094,7 @@
       ]
     },
     {
-      "rank": 21,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].operation [engine:condition on the spell that a resolution permits]",
       "semantic_fragments": [
@@ -3106,7 +3122,7 @@
       ]
     },
     {
-      "rank": 22,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::object at abilities[{number}] [engine:no replacement of conniving]",
       "semantic_fragments": [
@@ -3134,7 +3150,7 @@
       ]
     },
     {
-      "rank": 23,
+      "rank": 24,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].ability.ability.body.instructions[{number}].condition.filter.inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
@@ -3162,7 +3178,7 @@
       ]
     },
     {
-      "rank": 24,
+      "rank": 25,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "announcement at abilities[{number}] [engine:a program or target shared by the modes]",
       "semantic_fragments": [
@@ -3188,7 +3204,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 25,
+      "rank": 26,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "costpart::constrained at abilities[{number}].ability.cost.parts[{number}] [engine:a cost that constrains the chosen objects together]",
       "semantic_fragments": [
@@ -3211,7 +3227,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 26,
+      "rank": 27,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::becomestarget at abilities[{number}].event.events[{number}].by [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
@@ -3237,7 +3253,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 27,
+      "rank": 28,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::firstforobjecteachturn at abilities[{number}].event.event [engine:turn history of the events of one object]",
       "semantic_fragments": [
@@ -3255,32 +3271,6 @@
         {
           "name": "Captain America, Living Legend",
           "oracle_id": "67aa946d-e694-494e-ba0c-44880d5bc03e"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 28,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "eventspec::spelltargeting at abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
-      "semantic_fragments": [
-        "ability:activated",
-        "selection:target"
-      ],
-      "likely_primitives": [
-        "TargetSpec"
-      ],
-      "provisional_route": "A",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Storm, Windrider",
-          "oracle_id": "06e9287b-56d4-443e-97ba-b5dcdc4fa989"
         }
       ],
       "unlocked_cards": []
@@ -3501,29 +3491,6 @@
     {
       "rank": 38,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectset::eventgroup at abilities[{number}].body.instructions[{number}].operation.affected.objects [engine:objects of a grouped event]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Storm, Windrider",
-          "oracle_id": "06e9287b-56d4-443e-97ba-b5dcdc4fa989"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 39,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::one at abilities[{number}].body.instructions[{number}].operation.tokens[{number}].amount.countmanasymbols.objects [engine:number of one player over this set]",
       "semantic_fragments": [
         "ability:activated"
@@ -3545,7 +3512,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 40,
+      "rank": 39,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -3568,7 +3535,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 41,
+      "rank": 40,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}] [engine:temporary exile of objects that may not be permanents]",
       "semantic_fragments": [
@@ -3596,7 +3563,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 42,
+      "rank": 41,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::keyword at abilities[{number}].ability.body.instructions[{number}].operation [engine:no harnessed designation]",
       "semantic_fragments": [
@@ -3619,7 +3586,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 43,
+      "rank": 42,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::payrepeatedly at abilities[{number}].ability.body.instructions[{number}].operation [engine:no repeated payment counted during a resolution]",
       "semantic_fragments": [
@@ -3642,7 +3609,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 44,
+      "rank": 43,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::returnafter at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:temporary exile that is not a face-up exile until the source leaves]",
       "semantic_fragments": [
@@ -3672,7 +3639,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 45,
+      "rank": 44,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::search at abilities[{number}].announcement.modes.options[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:decision within a sequence]",
       "semantic_fragments": [
@@ -3695,7 +3662,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 46,
+      "rank": 45,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].ability.announcement.targets[{number}] [engine:target predicate]",
       "semantic_fragments": [
@@ -3763,8 +3730,8 @@
       "likely_primitives": [],
       "provisional_route": "B",
       "blocked_count": 24,
-      "complete_unlock_count": 22,
-      "score": 24431,
+      "complete_unlock_count": 23,
+      "score": 25431,
       "blocked_cards": [
         {
           "name": "Avengers Disassembled",
@@ -3849,7 +3816,7 @@
         {
           "name": "Storm, Windrider",
           "oracle_id": "06e9287b-56d4-443e-97ba-b5dcdc4fa989",
-          "remaining_blocker_count": 1
+          "remaining_blocker_count": 0
         },
         {
           "name": "Swordsman, Sharp Scoundrel",
@@ -3949,6 +3916,10 @@
           "oracle_id": "25443ea4-3177-4e29-a2b1-f3fee60b3205"
         },
         {
+          "name": "Storm, Windrider",
+          "oracle_id": "06e9287b-56d4-443e-97ba-b5dcdc4fa989"
+        },
+        {
           "name": "Swordsman, Sharp Scoundrel",
           "oracle_id": "2f15abe7-54aa-40ed-a15d-5b827f1c3923"
         },
@@ -3987,7 +3958,6 @@
       "ability_clauses": [
         "announcement at abilities[{number}] [engine:a program or target shared by the modes]",
         "eventspec::becomestarget at abilities[{number}].event.events[{number}].by [engine:kind or source of the targeting ability]",
-        "eventspec::spelltargeting at abilities[{number}].event [engine:announced targets of a spell at the cast observer]",
         "objectfilter::allof at abilities[{number}].event.events[{number}] [engine:kind or source of the targeting ability]",
         "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation [engine:connive of an optional target or of each target of a group]",
         "objectref::target at abilities[{number}].ability.body.instructions[{number}].operation.object [engine:a target that this frame does not hold]",
@@ -3998,9 +3968,9 @@
         "TargetSpec"
       ],
       "provisional_route": "A",
-      "blocked_count": 6,
+      "blocked_count": 5,
       "complete_unlock_count": 4,
-      "score": 4608,
+      "score": 4507,
       "blocked_cards": [
         {
           "name": "Call Damage Control",
@@ -4016,11 +3986,6 @@
           "name": "Speedball, New Warrior",
           "oracle_id": "53d3ef8f-8e0f-4119-8cdc-a0bf076b4e91",
           "remaining_blocker_count": 0
-        },
-        {
-          "name": "Storm, Windrider",
-          "oracle_id": "06e9287b-56d4-443e-97ba-b5dcdc4fa989",
-          "remaining_blocker_count": 1
         },
         {
           "name": "Taskmaster, Mercenary Mimic",

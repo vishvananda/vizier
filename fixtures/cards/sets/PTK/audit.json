@@ -8,8 +8,8 @@
   },
   "card_count": 170,
   "status_counts": {
-    "parsed": 167,
-    "unsupported": 3
+    "parsed": 169,
+    "unsupported": 1
   },
   "cards": [
     {
@@ -336,28 +336,9 @@
     {
       "name": "Guan Yu, Sainted Warrior",
       "oracle_id": "f7ee3935-4510-485a-a863-ac38dffa1908",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Heavy Fog",
@@ -1153,28 +1134,9 @@
     {
       "name": "Zodiac Dragon",
       "oracle_id": "e5c2cf0f-c1c0-4fd6-9b5f-7d4aa25246a7",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Zodiac Goat",
@@ -1285,102 +1247,11 @@
           "oracle_id": "e34f8aae-bf55-4bba-9524-c841591bb14b"
         }
       ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Guan Yu, Sainted Warrior",
-          "oracle_id": "f7ee3935-4510-485a-a863-ac38dffa1908"
-        },
-        {
-          "name": "Zodiac Dragon",
-          "oracle_id": "e5c2cf0f-c1c0-4fd6-9b5f-7d4aa25246a7"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 3,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 195,
-      "blocked_cards": [
-        {
-          "name": "Guan Yu, Sainted Warrior",
-          "oracle_id": "f7ee3935-4510-485a-a863-ac38dffa1908"
-        },
-        {
-          "name": "Zodiac Dragon",
-          "oracle_id": "e5c2cf0f-c1c0-4fd6-9b5f-7d4aa25246a7"
-        }
-      ],
-      "unlocked_cards": []
     }
   ],
   "semantic_clusters": [
     {
       "rank": 1,
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "ability_clauses": [
-        "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
-        "objectref::query at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 2,
-      "complete_unlock_count": 2,
-      "score": 2202,
-      "blocked_cards": [
-        {
-          "name": "Guan Yu, Sainted Warrior",
-          "oracle_id": "f7ee3935-4510-485a-a863-ac38dffa1908",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Zodiac Dragon",
-          "oracle_id": "e5c2cf0f-c1c0-4fd6-9b5f-7d4aa25246a7",
-          "remaining_blocker_count": 0
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Guan Yu, Sainted Warrior",
-          "oracle_id": "f7ee3935-4510-485a-a863-ac38dffa1908"
-        },
-        {
-          "name": "Zodiac Dragon",
-          "oracle_id": "e5c2cf0f-c1c0-4fd6-9b5f-7d4aa25246a7"
-        }
-      ]
-    },
-    {
-      "rank": 2,
       "semantic_fragments": [
         "ability:activated",
         "action:create-token"

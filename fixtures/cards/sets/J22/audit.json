@@ -8,8 +8,8 @@
   },
   "card_count": 819,
   "status_counts": {
-    "parsed": 800,
-    "unsupported": 19
+    "parsed": 801,
+    "unsupported": 18
   },
   "cards": [
     {
@@ -4395,19 +4395,9 @@
     {
       "name": "Runadi, Behemoth Caller",
       "oracle_id": "95dc1f55-9dad-4a35-ac5e-abc53d442ffb",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::subtract at abilities[{number}].body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Runed Servitor",
@@ -6119,34 +6109,6 @@
     {
       "rank": 5,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::subtract at abilities[{number}].body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Runadi, Behemoth Caller",
-          "oracle_id": "95dc1f55-9dad-4a35-ac5e-abc53d442ffb"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Runadi, Behemoth Caller",
-          "oracle_id": "95dc1f55-9dad-4a35-ac5e-abc53d442ffb"
-        }
-      ]
-    },
-    {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:instruction after an uncommitted move]",
       "semantic_fragments": [
         "ability:activated"
@@ -6173,7 +6135,7 @@
       ]
     },
     {
-      "rank": 7,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "manaproduction::chooseone at abilities[{number}].body.instructions[{number}].otherwise.instructions[{number}].operation.mana [engine:mana choice kinds]",
       "semantic_fragments": [
@@ -6204,7 +6166,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::sameobject at abilities[{number}].event.objects [engine:trigger subscription that tests its subject with a predicate]",
       "semantic_fragments": [
@@ -6232,7 +6194,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::result at abilities[{number}].body.instructions[{number}].operation.then.instructions[{number}].operation.objects.one [engine:object of an instruction that records no receipt]",
       "semantic_fragments": [
@@ -6260,7 +6222,7 @@
       ]
     },
     {
-      "rank": 10,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::exchange at abilities[{number}].body.instructions[{number}].operation [engine:exchanging a life total with a power or toughness]",
       "semantic_fragments": [
@@ -6291,7 +6253,7 @@
       ]
     },
     {
-      "rank": 11,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::restartgame at abilities[{number}].body.instructions[{number}].operation [engine:no procedure that restarts the game]",
       "semantic_fragments": [
@@ -6319,7 +6281,7 @@
       ]
     },
     {
-      "rank": 12,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",
       "semantic_fragments": [
@@ -6347,7 +6309,7 @@
       ]
     },
     {
-      "rank": 13,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::intersection at abilities[{number}].body.instructions[{number}].operation.players [engine:several players for this instruction]",
       "semantic_fragments": [
@@ -6375,7 +6337,7 @@
       ]
     },
     {
-      "rank": 14,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "recipients::target at abilities[{number}].body.instructions[{number}].operation.recipients [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -6406,7 +6368,7 @@
       ]
     },
     {
-      "rank": 15,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "replacementevent::player at abilities[{number}] [engine:no replacement of scrying]",
       "semantic_fragments": [
@@ -6434,7 +6396,7 @@
       ]
     },
     {
-      "rank": 16,
+      "rank": 15,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "condition::playerdid at abilities[{number}].ability.ability.body.instructions[{number}].condition [engine:no record of this act of a player]",
       "semantic_fragments": [
@@ -6457,7 +6419,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 17,
+      "rank": 16,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "eventspec::becomestarget at abilities[{number}].ability.event.by [engine:kind or source of the targeting ability]",
       "semantic_fragments": [
@@ -6483,7 +6445,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 18,
+      "rank": 17,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power [engine:object named by a query that no capture keeps]",
       "semantic_fragments": [
@@ -6506,7 +6468,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 19,
+      "rank": 18,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -6529,7 +6491,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 20,
+      "rank": 19,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].then.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
       "semantic_fragments": [
@@ -6552,7 +6514,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 21,
+      "rank": 20,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::copyonstack at abilities[{number}].ability.body.instructions[{number}].operation.then.instructions[{number}].operation [engine:this copy of an observed stack object]",
       "semantic_fragments": [
@@ -6575,7 +6537,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 22,
+      "rank": 21,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamage at abilities[{number}].body.instructions[{number}].operation [engine:a damage rider other than excess to a player]",
       "semantic_fragments": [
@@ -6603,7 +6565,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 23,
+      "rank": 22,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::dealdamagefromeach at abilities[{number}].body.instructions[{number}].operation [engine:damage from sources that can have left the battlefield]",
       "semantic_fragments": [
@@ -6631,7 +6593,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 24,
+      "rank": 23,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playterms at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:added cost of a cast that a resolution permits]",
       "semantic_fragments": [
@@ -6667,7 +6629,6 @@
         "eventspec::firsteachturn at abilities[{number}].event [engine:investigation count of a turn]",
         "eventspec::firsteachturn at abilities[{number}].event [engine:ordinal of an attack or a simultaneous event]",
         "expr::objectproperty at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.body.instructions[{number}].operation.changes[{number}].power [engine:object named by a query that no capture keeps]",
-        "expr::subtract at abilities[{number}].body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
         "instruction::effect at abilities[{number}].ability.body.instructions[{number}] [engine:instruction after an uncommitted move]",
         "objectfilter::sameobject at abilities[{number}].event.objects [engine:trigger subscription that tests its subject with a predicate]",
         "objectref::query at abilities[{number}].ability.ability.body.instructions[{number}].otherwise.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
@@ -6682,9 +6643,9 @@
       ],
       "likely_primitives": [],
       "provisional_route": "D",
-      "blocked_count": 15,
-      "complete_unlock_count": 14,
-      "score": 15518,
+      "blocked_count": 14,
+      "complete_unlock_count": 13,
+      "score": 14417,
       "blocked_cards": [
         {
           "name": "Agrus Kos, Eternal Soldier",
@@ -6729,11 +6690,6 @@
         {
           "name": "Plaguecrafter",
           "oracle_id": "2e3ee458-fa3f-4452-ab95-5a7fb5a0483b",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Runadi, Behemoth Caller",
-          "oracle_id": "95dc1f55-9dad-4a35-ac5e-abc53d442ffb",
           "remaining_blocker_count": 0
         },
         {
@@ -6794,10 +6750,6 @@
         {
           "name": "Plaguecrafter",
           "oracle_id": "2e3ee458-fa3f-4452-ab95-5a7fb5a0483b"
-        },
-        {
-          "name": "Runadi, Behemoth Caller",
-          "oracle_id": "95dc1f55-9dad-4a35-ac5e-abc53d442ffb"
         },
         {
           "name": "Trove of Temptation",

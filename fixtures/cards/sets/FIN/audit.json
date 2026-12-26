@@ -2212,7 +2212,7 @@
       "blockers": [
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "expr::countobjects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
+          "ability_clause": "objectfilter::allof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -2221,7 +2221,7 @@
         },
         {
           "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
+          "ability_clause": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.subject [engine:no operand for this spell as the object of a direct change]",
           "semantic_fragments": [
             "ability:activated"
           ],
@@ -3496,29 +3496,6 @@
     {
       "rank": 32,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "expr::countobjects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Torgal, A Fine Hound",
-          "oracle_id": "9d6ab594-aea9-4f13-8802-f3794ee45425"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 33,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:meld beside an instruction that is none of its steps]",
       "semantic_fragments": [
         "ability:activated"
@@ -3540,7 +3517,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 34,
+      "rank": 33,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::allof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
       "semantic_fragments": [
@@ -3563,7 +3540,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 35,
+      "rank": 34,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inset at abilities[{number}].event.object.objects [engine:comparison with a set of an announcement or a rule]",
       "semantic_fragments": [
@@ -3581,6 +3558,29 @@
         {
           "name": "Zenos yae Galvus // Shinryu, Transcendent Rival",
           "oracle_id": "8f52fc65-a914-421a-9426-21eb520d55d5"
+        }
+      ],
+      "unlocked_cards": []
+    },
+    {
+      "rank": 35,
+      "gap_kind": "unsupported_syntax",
+      "normalized_template": "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.subject [engine:no operand for this spell as the object of a direct change]",
+      "semantic_fragments": [
+        "ability:activated"
+      ],
+      "likely_primitives": [],
+      "provisional_route": "B",
+      "blocked_count": 1,
+      "complete_unlock_count": 0,
+      "prerequisite_reuse": 1,
+      "new_primitives": 1,
+      "exceptional_interactions": 0,
+      "score": 95,
+      "blocked_cards": [
+        {
+          "name": "Torgal, A Fine Hound",
+          "oracle_id": "9d6ab594-aea9-4f13-8802-f3794ee45425"
         }
       ],
       "unlocked_cards": []
@@ -3747,12 +3747,12 @@
         "eventspec::filtered at abilities[{number}].event [engine:program condition at this event observer]",
         "expr::announcedx at abilities[{number}].ability.body.instructions[{number}].operation [engine:an x that this program does not hold]",
         "expr::countersremoved at abilities[{number}].body.instructions[{number}].operation.placements[{number}].amount [engine:no receipt of how many counters this removal took]",
-        "expr::countobjects at abilities[{number}].body.instructions[{number}].operation.changes[{number}].amount [engine:entry counters that a resolving ability counts]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:meld beside an instruction that is none of its steps]",
         "movementdestination::battlefield at abilities[{number}].changes[{number}].grantability.body.instructions[{number}].body.instructions[{number}].operation.destination [engine:entry state decided by the arriving object]",
         "objectfilter::allof at abilities[{number}].event.spells [engine:count of casts that tests each spell with a predicate]",
         "objectfilter::anyof at abilities[{number}].changes[{number}].grantability.abilities [engine:rule over abilities that no permanent predicate describes]",
         "objectfilter::inset at abilities[{number}].event.object.objects [engine:comparison with a set of an announcement or a rule]",
+        "objectref::eventsubject at abilities[{number}].body.instructions[{number}].operation.subject [engine:no operand for this spell as the object of a direct change]",
         "objectset::one at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation [engine:move of a resolving spell before the end of its resolution]",
         "objectset::transition at abilities[{number}].ability.body.instructions[{number}].then.instructions[{number}].operation.objects [engine:move arrivals of an instruction that states no receipt]",
         "operation::attach at abilities[{number}].ability.body.instructions[{number}].operation [engine:payment possibility of this instruction]",

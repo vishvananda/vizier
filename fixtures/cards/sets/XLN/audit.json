@@ -8,8 +8,8 @@
   },
   "card_count": 274,
   "status_counts": {
-    "parsed": 263,
-    "unsupported": 11
+    "parsed": 265,
+    "unsupported": 9
   },
   "cards": [
     {
@@ -315,19 +315,9 @@
     {
       "name": "Conqueror's Galleon // Conqueror's Foothold",
       "oracle_id": "88b18901-50cd-461c-b1bc-be900210be8e",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Contract Killing",
@@ -997,19 +987,9 @@
     {
       "name": "Kopala, Warden of Waves",
       "oracle_id": "0237cccc-3161-4d91-8e69-e3d315dcb246",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "activationcostchange::increase at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Kumena's Speaker",
@@ -2123,34 +2103,6 @@
     {
       "rank": 1,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "activationcostchange::increase at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Kopala, Warden of Waves",
-          "oracle_id": "0237cccc-3161-4d91-8e69-e3d315dcb246"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Kopala, Warden of Waves",
-          "oracle_id": "0237cccc-3161-4d91-8e69-e3d315dcb246"
-        }
-      ]
-    },
-    {
-      "rank": 2,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::inzone at abilities[{number}].changes[{number}].activate.inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
         "ability:activated"
@@ -2177,7 +2129,7 @@
       ]
     },
     {
-      "rank": 3,
+      "rank": 2,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerref::target at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.first [engine:one player of a group of targets]",
       "semantic_fragments": [
@@ -2208,7 +2160,7 @@
       ]
     },
     {
-      "rank": 4,
+      "rank": 3,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",
       "semantic_fragments": [
@@ -2236,7 +2188,7 @@
       ]
     },
     {
-      "rank": 5,
+      "rank": 4,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission cards outside exile]",
       "semantic_fragments": [
@@ -2269,35 +2221,7 @@
       ]
     },
     {
-      "rank": 6,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 1,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 1095,
-      "blocked_cards": [
-        {
-          "name": "Conqueror's Galleon // Conqueror's Foothold",
-          "oracle_id": "88b18901-50cd-461c-b1bc-be900210be8e"
-        }
-      ],
-      "unlocked_cards": [
-        {
-          "name": "Conqueror's Galleon // Conqueror's Foothold",
-          "oracle_id": "88b18901-50cd-461c-b1bc-be900210be8e"
-        }
-      ]
-    },
-    {
-      "rank": 7,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "zonescope::shared at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter.allof[{number}].inzone [engine:zone condition in a predicate of this reader]",
       "semantic_fragments": [
@@ -2325,7 +2249,7 @@
       ]
     },
     {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
       "semantic_fragments": [
@@ -2353,7 +2277,7 @@
       ]
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "expr::distributedshare at abilities[{number}].body.instructions[{number}].operation [binding:damage division]",
       "semantic_fragments": [
@@ -2381,7 +2305,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::damagedby at abilities[{number}].body.instructions[{number}].operation.affected.objects.zone.filter [engine:recipients of an earlier damage instruction]",
       "semantic_fragments": [
@@ -2409,7 +2333,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::target at abilities[{number}].body.instructions[{number}].operation.affected.objects.one [engine:a target that this frame does not hold]",
       "semantic_fragments": [
@@ -2435,7 +2359,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 12,
+      "rank": 10,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
       "semantic_fragments": [
@@ -2458,7 +2382,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 13,
+      "rank": 11,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::unpaid at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that were not paid]",
       "semantic_fragments": [
@@ -2481,7 +2405,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 14,
+      "rank": 12,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::batchoptionalpayments at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation [engine:optional payments by several players outside damage unless paid]",
       "semantic_fragments": [
@@ -2510,7 +2434,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 15,
+      "rank": 13,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerset::matching at abilities[{number}].announcement.targets[{number}].filter.allof[{number}].controlledby [engine:object predicate for this set of controllers]",
       "semantic_fragments": [
@@ -2536,7 +2460,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 16,
+      "rank": 14,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "targetspec at abilities[{number}].announcement.targets[{number}].distribute [engine:a division over targets of a later slot or another object]",
       "semantic_fragments": [
@@ -2569,34 +2493,22 @@
         "ability:activated"
       ],
       "ability_clauses": [
-        "activationcostchange::increase at abilities[{number}].changes[{number}] [engine:no cost program states this change of an activation cost]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry program that runs an operation and reads its result]",
         "objectfilter::inzone at abilities[{number}].changes[{number}].activate.inzone [engine:zone condition in a predicate of this reader]",
         "objectset::transition at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the cards that the rest leaves out]",
         "objectset::unpaid at abilities[{number}].body.instructions[{number}].operation.objects [engine:record of the objects that were not paid]",
         "playerrule::mustattack at abilities[{number}].changes[{number}] [engine:no attack requirement of a player rule]",
-        "program at abilities[{number}].body.instructions[{number}].operation [engine:delayed trigger body with a whole-ability decision]",
         "zonescope::shared at abilities[{number}].body.instructions[{number}].condition.left.countobjects.filter.allof[{number}].inzone [engine:zone condition in a predicate of this reader]"
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 7,
-      "complete_unlock_count": 6,
-      "score": 6708,
+      "blocked_count": 5,
+      "complete_unlock_count": 4,
+      "score": 4506,
       "blocked_cards": [
         {
           "name": "Ashes of the Abhorrent",
           "oracle_id": "a75d5b54-5cc9-49c4-8e8c-3bef22d4c01c",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Conqueror's Galleon // Conqueror's Foothold",
-          "oracle_id": "88b18901-50cd-461c-b1bc-be900210be8e",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Kopala, Warden of Waves",
-          "oracle_id": "0237cccc-3161-4d91-8e69-e3d315dcb246",
           "remaining_blocker_count": 0
         },
         {
@@ -2624,14 +2536,6 @@
         {
           "name": "Ashes of the Abhorrent",
           "oracle_id": "a75d5b54-5cc9-49c4-8e8c-3bef22d4c01c"
-        },
-        {
-          "name": "Conqueror's Galleon // Conqueror's Foothold",
-          "oracle_id": "88b18901-50cd-461c-b1bc-be900210be8e"
-        },
-        {
-          "name": "Kopala, Warden of Waves",
-          "oracle_id": "0237cccc-3161-4d91-8e69-e3d315dcb246"
         },
         {
           "name": "Siren's Ruse",

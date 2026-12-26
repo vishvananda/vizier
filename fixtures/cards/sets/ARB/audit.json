@@ -8,8 +8,8 @@
   },
   "card_count": 145,
   "status_counts": {
-    "parsed": 139,
-    "unsupported": 6
+    "parsed": 140,
+    "unsupported": 5
   },
   "cards": [
     {
@@ -228,28 +228,9 @@
     {
       "name": "Enigma Sphinx",
       "oracle_id": "6fb84ecd-ab60-4c2c-987d-8a0749db5777",
-      "status": "unsupported",
-      "provisional_route": "B",
-      "blockers": [
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        },
-        {
-          "gap_kind": "unsupported_syntax",
-          "ability_clause": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-          "semantic_fragments": [
-            "ability:activated"
-          ],
-          "likely_primitives": [],
-          "provisional_route": "B"
-        }
-      ]
+      "status": "parsed",
+      "provisional_route": "A",
+      "blockers": []
     },
     {
       "name": "Enlisted Wurm",
@@ -1211,29 +1192,6 @@
     {
       "rank": 4,
       "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Enigma Sphinx",
-          "oracle_id": "6fb84ecd-ab60-4c2c-987d-8a0749db5777"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 5,
-      "gap_kind": "unsupported_syntax",
       "normalized_template": "objectfilter::couldenchant at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}] [engine:what an aura could enchant]",
       "semantic_fragments": [
         "ability:activated"
@@ -1255,7 +1213,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 6,
+      "rank": 5,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectref::attachedto at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:attached permanent as an operand of a stored test]",
       "semantic_fragments": [
@@ -1278,30 +1236,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 7,
-      "gap_kind": "unsupported_syntax",
-      "normalized_template": "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
-      "semantic_fragments": [
-        "ability:activated"
-      ],
-      "likely_primitives": [],
-      "provisional_route": "B",
-      "blocked_count": 1,
-      "complete_unlock_count": 0,
-      "prerequisite_reuse": 1,
-      "new_primitives": 1,
-      "exceptional_interactions": 0,
-      "score": 95,
-      "blocked_cards": [
-        {
-          "name": "Enigma Sphinx",
-          "oracle_id": "6fb84ecd-ab60-4c2c-987d-8a0749db5777"
-        }
-      ],
-      "unlocked_cards": []
-    },
-    {
-      "rank": 8,
+      "rank": 6,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
       "semantic_fragments": [
@@ -1324,7 +1259,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 9,
+      "rank": 7,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
       "semantic_fragments": [
@@ -1347,7 +1282,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 10,
+      "rank": 8,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
       "semantic_fragments": [
@@ -1370,7 +1305,7 @@
       "unlocked_cards": []
     },
     {
-      "rank": 11,
+      "rank": 9,
       "gap_kind": "unsupported_syntax",
       "normalized_template": "playerrule::visibility at abilities[{number}].body.instructions[{number}].operation [engine:visibility of these objects]",
       "semantic_fragments": [
@@ -1403,10 +1338,8 @@
         "expr::objectproperty at abilities[{number}].changes[{number}].power [engine:value of each affected object]",
         "expr::objectproperty at abilities[{number}].changes[{number}].toughness [engine:value of each affected object]",
         "instruction::effect at abilities[{number}].body.instructions[{number}] [engine:no entry offer cost but a life payment or a revealed card]",
-        "objectfilter::allof at abilities[{number}].event.zonechange.objects [engine:identity of a departed permanent]",
         "objectfilter::couldenchant at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.filter.allof[{number}] [engine:what an aura could enchant]",
         "objectref::attachedto at abilities[{number}].event.zonechange.objects.allof[{number}] [engine:attached permanent as an operand of a stored test]",
-        "objectref::query at abilities[{number}].body.instructions[{number}].operation.objects.one [engine:capture of the card that this trigger's event made]",
         "objectset::selected at abilities[{number}].body.instructions[{number}].body.instructions[{number}].operation.objects [engine:selection that no choice of this program records]",
         "operation::paycost at abilities[{number}].body.instructions[{number}].operation [engine:a payment that moves these objects]",
         "playerrule::playpermission at abilities[{number}].body.instructions[{number}].operation [engine:permission for this set of cards]",
@@ -1414,18 +1347,13 @@
       ],
       "likely_primitives": [],
       "provisional_route": "B",
-      "blocked_count": 6,
-      "complete_unlock_count": 6,
-      "score": 6611,
+      "blocked_count": 5,
+      "complete_unlock_count": 5,
+      "score": 5509,
       "blocked_cards": [
         {
           "name": "Arsenal Thresher",
           "oracle_id": "76bdc626-f51b-420a-ac5c-5ab33772fabe",
-          "remaining_blocker_count": 0
-        },
-        {
-          "name": "Enigma Sphinx",
-          "oracle_id": "6fb84ecd-ab60-4c2c-987d-8a0749db5777",
           "remaining_blocker_count": 0
         },
         {
@@ -1453,10 +1381,6 @@
         {
           "name": "Arsenal Thresher",
           "oracle_id": "76bdc626-f51b-420a-ac5c-5ab33772fabe"
-        },
-        {
-          "name": "Enigma Sphinx",
-          "oracle_id": "6fb84ecd-ab60-4c2c-987d-8a0749db5777"
         },
         {
           "name": "Knight of New Alara",
