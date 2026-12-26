@@ -542,6 +542,9 @@ tagged_kinds! {
         DamageUntilLethalFromResolving = 241,
         /// Whether a set of players contains the player.
         PlayerInSet = 253,
+        /// Whether the player's life total can become the number (rules
+        /// 119.7, 119.8 and 701.12g).
+        PlayerLifeMayBecome = 154,
         /// The number of spells on the stack that are copies of a member of a
         /// set of cards (rule 707.12).
         StackCopiesOfCards = 251,

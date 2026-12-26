@@ -487,3 +487,11 @@ fn friend_or_foe_lowers_and_another_pair_of_words_does_not() {
         "{found}"
     );
 }
+
+/// A life total is exchanged with the power or toughness of the source
+/// (rule 701.12g). The grammar reads no other form.
+#[test]
+fn life_is_exchanged_with_the_toughness_of_the_source() {
+    let text = "{T}: Exchange your life total with this creature's toughness.";
+    compile("Creature", text).unwrap_or_else(|error| panic!("{error}"));
+}

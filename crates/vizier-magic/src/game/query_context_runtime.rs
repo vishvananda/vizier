@@ -2097,6 +2097,11 @@ impl RuntimeQueries for RulesQuery<'_> {
         RulesQuery::controlled_snow_land_count(self, player).ok()
     }
 
+    fn player_life_may_become(&self, player: PlayerId, total: i64) -> Option<bool> {
+        self.player(player)?;
+        crate::game::life_gain_prohibition::may_become(*self, player, total).ok()
+    }
+
     fn player_controls_snow_swamp(&self, player: PlayerId) -> Option<bool> {
         self.player(player)?;
         crate::game::trigger_effect::controlled_snow_swamp(*self, player).ok()

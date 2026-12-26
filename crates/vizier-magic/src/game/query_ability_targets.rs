@@ -1007,6 +1007,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::controlled_snow_land_count(&self.query, player)
     }
 
+    fn player_life_may_become(&self, player: PlayerId, total: i64) -> Option<bool> {
+        RuntimeQueries::player_life_may_become(&self.query, player, total)
+    }
+
     fn player_controls_snow_swamp(&self, player: PlayerId) -> Option<bool> {
         RuntimeQueries::player_controls_snow_swamp(&self.query, player)
     }

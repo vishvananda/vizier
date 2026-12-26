@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.flow53.tree_of_redemption_exchanges_nothing_after_it_leaves";
+case = "A destroyed Tree of Redemption gives no life and takes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice"];
+covers = ["701.12a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 5; }
+  mana A = { black: 2, colorless: 1 };
+  card oracle "1372dd15-cdb9-470c-b3e8-3423697e46e8" as $t { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $t ability printed 2 hold;
+  A cast $m targeting $t;
+}

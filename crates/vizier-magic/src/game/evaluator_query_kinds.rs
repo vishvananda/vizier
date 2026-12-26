@@ -50,6 +50,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::SpellCastTest
             | QueryKind::ObjectIsSnow
             | QueryKind::PlayerControlsSnowSwamp
+            | QueryKind::PlayerLifeMayBecome
             | QueryKind::ControlledPermanentColorCount
             | QueryKind::PlayerControlsOwnCommander
             | QueryKind::PlayerHandSize

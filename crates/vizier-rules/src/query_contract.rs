@@ -364,6 +364,9 @@ fn core_query_signature(kind: QueryKind) -> (&'static [ValueType], ValueType, Op
             ValueType::Int,
             None,
         ),
+        QueryKind::PlayerLifeMayBecome => {
+            (&[ValueType::Player, ValueType::Int], ValueType::Bool, None)
+        }
         QueryKind::PlayerInSet => (
             &[ValueType::Player, ValueType::PlayerSet],
             ValueType::Bool,

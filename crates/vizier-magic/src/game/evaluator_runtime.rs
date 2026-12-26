@@ -977,6 +977,9 @@ pub(in crate::game) trait RuntimeQueries {
     fn player_controls_snow_swamp(&self, _player: PlayerId) -> Option<bool> {
         None
     }
+    fn player_life_may_become(&self, _player: PlayerId, _total: i64) -> Option<bool> {
+        None
+    }
     fn opponents_damage_this_turn(&self, _player: PlayerId) -> Option<i64> {
         None
     }

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.flow53.evra_takes_the_life_total_as_power";
+case = "The controller gets Evra's power as life total and Evra gets the old total as power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice"];
+covers = ["701.12g", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  player A { life = 20; }
+  mana A = { colorless: 4 };
+  card oracle "cf4b538d-7115-406d-94bf-bfa25197b6ef" as $e { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $e ability printed 2;
+}

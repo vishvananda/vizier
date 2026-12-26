@@ -538,6 +538,7 @@ fn query_and_proposal_tags_remain_stable() {
         (QueryKind::SpellObjectTarget, 244),
         (QueryKind::DamageUntilLethalFromResolving, 241),
         (QueryKind::PlayerInSet, 253),
+        (QueryKind::PlayerLifeMayBecome, 154),
         (QueryKind::StackCopiesOfCards, 251),
         (QueryKind::PlayerSeatedAfter, 160),
         (QueryKind::GrantingObject, 230),

@@ -37,6 +37,10 @@ pub(super) fn evaluate(
         (QueryKind::PlayerControlsOwnCommander, [player]) => {
             queries.player_controls_own_commander(player_value(registers, player.index)?)
         }
+        (QueryKind::PlayerLifeMayBecome, [player, total]) => queries.player_life_may_become(
+            player_value(registers, player.index)?,
+            int_value(registers, total.index)?,
+        ),
         (QueryKind::PlayerControlsSnowSwamp, [player]) => {
             queries.player_controls_snow_swamp(player_value(registers, player.index)?)
         }

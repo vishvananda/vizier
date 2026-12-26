@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.flow53.tree_of_perdition_exchanges_nothing_when_the_total_is_locked";
+case = "A life total that cannot change keeps the total and the tree its toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice"];
+covers = ["701.12a", "119.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 20; }
+  mana B = { white: 1, colorless: 2 };
+  card oracle "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29" as $t { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d4ecdb1-ec90-497f-a7a4-1c68092b8757" as $p { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $t ability printed 2 targeting B hold;
+  A pass priority;
+  B cast $p;
+}

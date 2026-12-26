@@ -40,6 +40,33 @@ pub(super) fn gain_allowed(query: RulesQuery<'_>, player: PlayerId) -> Result<bo
     Hooks(query).gain_allowed(&player)
 }
 
+/// Whether an exchange can give the player this life total (rules 119.7,
+/// 119.8 and 701.12a).
+pub(super) fn may_become(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    total: i64,
+) -> Result<bool, EngineFault> {
+    let Some(before) = query.player(player).map(|state| state.life.get()) else {
+        return Ok(false);
+    };
+    if total == before {
+        return Ok(true);
+    }
+    if super::rule_query_effect::player_has_rule(
+        query,
+        player,
+        super::rule_query_effect::PLAYER_LIFE_TOTAL_LOCKED,
+    ) {
+        return Ok(false);
+    }
+    if total > before {
+        gain_allowed(query, player)
+    } else {
+        loss_prohibited(query, player).map(|prohibited| !prohibited)
+    }
+}
+
 pub(super) fn change(
     query: RulesQuery<'_>,
     player: PlayerId,

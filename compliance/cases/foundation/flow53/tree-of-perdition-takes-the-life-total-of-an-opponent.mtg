@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.flow53.tree_of_perdition_takes_the_life_total_of_an_opponent";
+case = "The opponent gets the toughness as life total and the tree gets the old total as toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice"];
+covers = ["701.12g", "119.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  player B { life = 7; }
+  card oracle "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29" as $t { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $t ability printed 2 targeting B;
+}

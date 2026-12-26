@@ -4,11 +4,14 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir::EventZone;
-use vizier_rules::{MAXIMUM_BOUNDED_ITEMS, SelectorKind};
+use vizier_rules::{MAXIMUM_BOUNDED_ITEMS, QueryKind, SelectorKind};
+
+use crate::oracle_node::body::lower_program;
+use crate::oracle_node::{flow, values};
 
 use super::{
     ActionKind, Capability, Lowered, Lowering, NodeCapability, Operation, ProposalKind, RegionKind,
-    Register, Scope, ValueType, apply, ir, movement, objects, players,
+    Register, Scope, ValueType, apply, ir, movement, objects, players, propose,
 };
 
 pub(super) fn exchange(
@@ -38,10 +41,22 @@ pub(super) fn exchange(
         ir::ExchangeKind::Ante | ir::ExchangeKind::LifeTotals | ir::ExchangeKind::Zones(..) => {
             "an exchange that ends"
         }
-        // Both halves must be possible, and no action sets a life total and a
-        // base power or toughness together.
+        ir::ExchangeKind::LifeWithPower if until.is_none() => {
+            return life_with_stat(
+                lowering,
+                scope,
+                operation,
+                first,
+                second,
+                ir::Property::Power,
+            );
+        }
+        ir::ExchangeKind::LifeWithToughness if until.is_none() => {
+            let stat = ir::Property::Toughness;
+            return life_with_stat(lowering, scope, operation, first, second, stat);
+        }
         ir::ExchangeKind::LifeWithPower | ir::ExchangeKind::LifeWithToughness => {
-            "exchanging a life total with a power or toughness"
+            "an exchange that ends"
         }
         // Two permanents use the keyword action. The other forms name a
         // spell or two sets.
@@ -83,6 +98,131 @@ fn life_totals(
     })?;
     total_exchange(scope, first, second);
     Ok(())
+}
+
+/// A life total and the power or toughness of the source (rule 701.12g).
+/// Both halves happen or neither (rule 701.12a): the source must be on the
+/// battlefield and the life total must be able to become the statistic. The
+/// statistic then has a base value that other effects and counters change
+/// (rule 613.4b). Both old values are read before either half takes effect.
+fn life_with_stat(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    first: &ir::Operand,
+    second: &ir::Operand,
+    stat: ir::Property,
+) -> Lowered<()> {
+    let (
+        ir::Operand::Players(ir::PlayerSet::One(player)),
+        ir::Operand::Object(ir::ObjectRef::Source),
+    ) = (first, second)
+    else {
+        return Err(gap(
+            lowering,
+            operation,
+            "exchanging a life total with the statistic of another object",
+        ));
+    };
+    let Some(source) = scope.source_object() else {
+        return Err(gap(
+            lowering,
+            operation,
+            "the source as an object in this frame",
+        ));
+    };
+    let life = ir::Expr::PlayerNumber {
+        player: player.clone(),
+        number: ir::PlayerNumber::Life,
+    };
+    let value = ir::Expr::ObjectProperty {
+        object: ir::ObjectRef::Source,
+        property: stat.clone(),
+        // The source is on the battlefield where the value is read.
+        information: ir::Information::CurrentOrLastKnown,
+    };
+    let (power, toughness) = if matches!(stat, ir::Property::Power) {
+        (Some(life), None)
+    } else {
+        (None, Some(life))
+    };
+    let half = ir::Program {
+        instructions: vec![ir::Instruction::Effect {
+            result: ir::ResultId(u32::MAX),
+            operation: ir::Operation::CreateContinuousEffect {
+                source: ir::ObjectRef::Source,
+                affected: ir::EffectSubjects::Objects(ir::ObjectSet::One(ir::ObjectRef::Source)),
+                changes: vec![ir::Change::SetBasePowerToughness { power, toughness }],
+                duration: ir::Duration::Indefinite,
+                evaluation: ir::EffectEvaluation::Snapshot,
+            },
+        }],
+    };
+    let player = lowering.field("first", |lowering| {
+        players::lower_player(lowering, scope, player)
+    })?;
+    let region = scope.emitter.register(ValueType::Region);
+    scope.emitter.require(Capability::RegionQuery);
+    scope.emitter.push(Operation::ResolveRegion {
+        out: region,
+        kind: RegionKind::Battlefield,
+        owner: None,
+    });
+    let battlefield = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::Select {
+        out: battlefield,
+        selector: SelectorKind::ObjectsInRegion,
+        inputs: vec![region],
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+    });
+    let present = query_bool(scope, QueryKind::ObjectInSet, vec![source, battlefield]);
+    scope.emitter.open_block();
+    let total = lowering.field("second", |lowering| {
+        values::lower_int(lowering, scope, &value)
+    });
+    let lowered = total.and_then(|total| {
+        let possible = query_bool(scope, QueryKind::PlayerLifeMayBecome, vec![player, total]);
+        scope.emitter.open_block();
+        // The change of the total is computed before the new base value,
+        // which counts in the statistic at once.
+        let current = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::Query {
+            out: current,
+            kind: QueryKind::PlayerLifeTotal,
+            inputs: vec![player],
+        });
+        let change = scope.emitter.register(ValueType::Int);
+        scope.emitter.push(Operation::CheckedSubtract {
+            out: change,
+            left: total,
+            right: current,
+        });
+        let lowered = lowering.field("halves", |lowering| lower_program(lowering, scope, &half));
+        propose(
+            scope,
+            ProposalKind::LifeChange,
+            Capability::LifeChangeProposal,
+            &[player, change],
+        );
+        let operations = scope.emitter.close_block();
+        scope
+            .emitter
+            .push(flow::conditional(possible, false, operations, Vec::new()));
+        lowered
+    });
+    let operations = scope.emitter.close_block();
+    scope
+        .emitter
+        .push(flow::conditional(present, false, operations, Vec::new()));
+    lowered
+}
+
+fn query_bool(scope: &mut Scope, kind: QueryKind, inputs: Vec<Register>) -> Register {
+    let out = scope.emitter.register(ValueType::Bool);
+    scope.emitter.require(Capability::StateQuery);
+    scope.emitter.push(Operation::Query { out, kind, inputs });
+    out
 }
 
 /// The one emission of the life total exchange, for both grammar forms.
