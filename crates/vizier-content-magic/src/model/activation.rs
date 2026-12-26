@@ -17,6 +17,9 @@ pub enum ActivationTiming {
     OpponentTurnBeforeAttackers,
     Combat,
     ContinuouslyControlledSinceTurnStart,
+    /// "Activate only as an instant": while the player has priority. A mana
+    /// ability with this limit is never part of a payment (rule 605.3a).
+    Instant,
 }
 
 impl ActivationTiming {
@@ -50,6 +53,7 @@ impl ActivationTiming {
             Self::ContinuouslyControlledSinceTurnStart => 8,
             Self::BeforeAttackers => 10,
             Self::ActivatorTurnBeforeAttackers => 11,
+            Self::Instant => 12,
         }
     }
 

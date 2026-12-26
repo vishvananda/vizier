@@ -976,10 +976,6 @@ fn activation_costs_and_limits_the_catalog_cannot_hold_are_refused() {
             "{T}, Remove all charge counters from this artifact: Add {C}.",
             NodeCapability::Engine("a cost with a number that the payer fixes in a mana ability"),
         ),
-        (
-            "{T}: You gain 1 life. Activate only as an instant.",
-            NodeCapability::Engine("a mana ability that a payment cannot activate"),
-        ),
     ] {
         let audits = audit("Artifact", text);
         assert!(audits[0].lowered.is_none(), "{text}");

@@ -89,7 +89,11 @@ pub(super) fn unsupported_mana_cost(activation: &NodeActivation) -> Option<&'sta
     {
         return Some("source counter placement mana ability");
     }
-    if costs.contains(&Spec::Extension(Cost::DiscardHand)) {
+    // The hand holds the spell that a payment is for, so only an ability
+    // that no payment includes can discard it.
+    if costs.contains(&Spec::Extension(Cost::DiscardHand))
+        && activation.timing != crate::ActivationTiming::Instant
+    {
         return Some("discard hand mana ability");
     }
     if costs.contains(&Spec::Extension(Cost::TapAttachedPermanent)) {

@@ -1283,6 +1283,7 @@ pub(super) fn append_activation_timing(
         }
         ActivationTiming::ControllerTurn => output.text("during your turn"),
         ActivationTiming::Sorcery => output.text("as a sorcery"),
+        ActivationTiming::Instant => output.text("as an instant"),
         ActivationTiming::BeforeAttackers => output.text("before attackers are declared"),
         ActivationTiming::ActivatorTurnBeforeAttackers => {
             output.text("during your turn, before attackers are declared");

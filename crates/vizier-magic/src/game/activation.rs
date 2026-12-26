@@ -1833,6 +1833,13 @@ pub fn mana_ability_needs_activation(ability: &vizier_content_magic::AbilityDefi
     !ability.additional_costs.is_empty()
         || ability.mode_choice.is_some()
         || ability.activation_time_source_counter_payment().is_some()
+        // No payment asks for an ability that waits for priority.
+        || ability
+            .activation
+            .as_ref()
+            .is_some_and(|activation| {
+                activation.timing == vizier_content_magic::ActivationTiming::Instant
+            })
 }
 
 pub(super) fn source_symbol_is_ready(

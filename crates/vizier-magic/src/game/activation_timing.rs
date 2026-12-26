@@ -303,7 +303,9 @@ impl MagicEngine {
         timing: ActivationTiming,
     ) -> bool {
         match timing {
-            ActivationTiming::Any => true,
+            // Only the activation of a player with priority asks this of
+            // such an ability; no payment includes it.
+            ActivationTiming::Any | ActivationTiming::Instant => true,
             ActivationTiming::Step {
                 step,
                 on_activators_turn,

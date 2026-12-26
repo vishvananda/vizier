@@ -70,6 +70,7 @@ pub fn lower_limits(lowering: &mut Lowering, limits: &ir::ActivationLimits) -> L
     let mut snow_maximum = None;
     let mut cost_adjustment = None;
     let mut x_mana = None;
+    let mut as_an_instant = false;
     match modifiers.as_slice() {
         [] => {}
         [
@@ -134,6 +135,12 @@ pub fn lower_limits(lowering: &mut Lowering, limits: &ir::ActivationLimits) -> L
                 return Err(unheld(lowering, limits, modifiers));
             }
         }
+        // No other window combines with it.
+        [ir::Change::ActivationRule(ir::ActivationRule::AnyTimeOfInstant)]
+            if !*sorcery && condition.is_none() && keyword.is_none() =>
+        {
+            as_an_instant = true;
+        }
         _ => return Err(unheld(lowering, limits, modifiers)),
     }
     let attached = condition.as_ref().and_then(attached_condition);
@@ -171,6 +178,9 @@ pub fn lower_limits(lowering: &mut Lowering, limits: &ir::ActivationLimits) -> L
         ),
         Some(condition) => lower_condition(lowering, limits, condition, *sorcery)?,
     };
+    if as_an_instant {
+        timing = ActivationTiming::Instant;
+    }
     // This timing tests the activator's upkeep; the AST names the ability
     // controller. They coincide only for controller-only activations.
     if authority != ActivationAuthority::Controller

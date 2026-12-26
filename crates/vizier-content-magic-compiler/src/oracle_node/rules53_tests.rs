@@ -382,3 +382,11 @@ fn each_player_may_play_more_lands() {
         "Each player may play two additional lands on each of their turns.",
     );
 }
+
+#[test]
+fn a_mana_ability_waits_for_priority() {
+    lowers(
+        "Artifact",
+        "Discard your hand, Sacrifice this artifact: Add three mana of any one color. Activate only as an instant.",
+    );
+}

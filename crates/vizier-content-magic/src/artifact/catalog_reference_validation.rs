@@ -72,7 +72,12 @@ pub(in crate::artifact) fn validate_catalog(
                 || ability
                     .activation
                     .as_ref()
-                    .is_none_or(|activation| activation.is_mana_ability)
+                    // A payment holds its spell in the hand, so no mana
+                    // ability that a payment includes discards it.
+                    .is_none_or(|activation| {
+                        activation.is_mana_ability
+                            && activation.timing != crate::ActivationTiming::Instant
+                    })
             {
                 return Err(ArtifactError::InvalidReference);
             }
