@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.rules53.willie-lumpkin-declined-may-attack-battle";
+case = "A player who did not draw may attack a Siege that the player of the ability controls";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:rules53", "boundary:recipient-root-order", "battle", "multiplayer"];
+covers = ["508.1b", "310.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { white: 1, colorless: 2 };
+  card oracle "b08633e9-7b8f-4f69-a3b7-8d982b17574c" as $willie { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dcbd8b15-e5fd-4f0d-ba2d-06f018b64fb3" as $siege { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA1 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lA2 { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB1 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lB2 { owner = B; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lC1 { owner = C; zone = library; }
+}
+
+actions {
+  A cast $siege;
+  A choose for $siege choice 0 = C;
+  A attack [$willie] at B;
+  B choose for $willie choice 0 = false;
+  B attack [$bear -> $siege] at C;
+}
