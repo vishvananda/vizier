@@ -132,6 +132,18 @@ pub(super) fn evaluate_action(
 #[path = "ascend_tests.rs"]
 pub(crate) mod tests;
 
+/// Whether the resolving spell has ascend, so that its controller can get the
+/// blessing as it starts to resolve (rule 702.131a). A pack without ascend
+/// derives nothing.
+pub(super) fn spell_ascends(engine: &super::MagicEngine, object: vizier_core::ObjectId) -> bool {
+    engine.pack.ascend_keyword.is_some_and(|keyword| {
+        engine
+            .rules_query()
+            .current_characteristics(object)
+            .is_ok_and(|current| current.keywords.contains(&keyword))
+    })
+}
+
 /// Ascend's spell form is evaluated once when an instant or sorcery actually
 /// begins resolving. Illegal-target and countered spells never reach this event.
 pub(super) fn after_event(

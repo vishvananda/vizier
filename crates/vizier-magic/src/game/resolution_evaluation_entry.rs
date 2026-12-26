@@ -53,7 +53,10 @@ pub(in crate::game) fn begin_spell(
     {
         return None;
     }
-    let reads_blessing = super::is_blessing_branch(program);
+    // A spell with ascend that reads the blessing after its first operation
+    // previews it too: the ascend check is the start of its resolution.
+    let reads_blessing =
+        super::is_blessing_branch(program) || crate::game::ascend::spell_ascends(engine, object);
     let context = super::context::Context::Spell {
         object,
         spell,
