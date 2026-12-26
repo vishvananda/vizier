@@ -32,6 +32,9 @@ pub(super) fn lower(
     if let Some(lowered) = super::play_grant::to_owners(lowering, scope, instruction) {
         return lowered;
     }
+    if let Some(lowered) = super::assimilate::each(lowering, scope, objects, binding.0, body) {
+        return lowered;
+    }
     if role::for_each_target(scope, objects, binding, body).is_some() {
         return Ok(());
     }

@@ -21,6 +21,37 @@ pub(super) fn lower(
     scope: &mut Scope,
     object: &ir::ObjectRef,
 ) -> Lowered<()> {
+    arrive(lowering, scope, ir::ObjectSet::One(object.clone()))
+}
+
+/// "For each of those cards, assimilate it" over at most one card is the move
+/// of the set, so it needs no loop. `None` for any other loop.
+pub(super) fn each(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+    binding: u32,
+    body: &ir::Program,
+) -> Option<Lowered<()>> {
+    let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::Keyword {
+                    action: ir::KeywordAction::Assimilate { object },
+                    actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+                },
+            ..
+        },
+    ] = body.instructions.as_slice()
+    else {
+        return None;
+    };
+    let named = matches!(object, ir::ObjectRef::Bound(bound) if bound.0 == binding);
+    (named && super::performed::takes_one(scope, objects))
+        .then(|| arrive(lowering, scope, objects.clone()))
+}
+
+fn arrive(lowering: &mut Lowering, scope: &mut Scope, objects: ir::ObjectSet) -> Lowered<()> {
     let borg = vec![
         ir::Change::AddCardType(CardType::Artifact),
         ir::Change::AddCardType(CardType::Creature),
@@ -29,7 +60,7 @@ pub(super) fn lower(
         ))),
     ];
     let enters = ir::Operation::Move {
-        objects: ir::ObjectSet::One(object.clone()),
+        objects,
         destination: ir::MovementDestination::Battlefield {
             controller: ir::EntryController::Player(ir::PlayerRef::AbilityController),
             arrival: ir::BattlefieldArrival {
