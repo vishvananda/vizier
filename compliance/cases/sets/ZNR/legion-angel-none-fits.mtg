@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ZNR.legion-angel-none-fits";
+case = "With no own Legion Angel outside the game nothing is taken and the old one stays in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Legion Angel"];
+covers = ["400.11b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  player A { outside_game = [oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0"]; }
+  player B { outside_game = [oracle "843c9962-dee1-449d-8106-6383df32bcf6"]; }
+  card oracle "843c9962-dee1-449d-8106-6383df32bcf6" as $card { owner = A; zone = hand; }
+  card oracle "843c9962-dee1-449d-8106-6383df32bcf6" as $old { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+}

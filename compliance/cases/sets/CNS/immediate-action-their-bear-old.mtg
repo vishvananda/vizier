@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CNS.immediate-action-their-bear-old";
+case = "A Bear that the opponent has had since before the turn attacks in the same state";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Immediate Action"];
+covers = ["702.10b", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { green: 1, colorless: 1 };
+  card oracle "5a9c1c2d-d4d7-4df3-a853-f1b81c67b3e3" as $card { owner = A; zone = command; agenda = ["Grizzly Bears"]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1;
+  A pass priority;
+  B cast $bear;
+  B attack [$old] at A;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.40K.toxicrene-colorless";
+case = "A Wastes loses its colorless mana ability and cannot pay a colorless symbol";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Toxicrene"];
+covers = ["613.1f", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "fbfe98f0-110b-4d4b-9240-2767b08acf68" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $wb { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7346337e-ac12-4dd2-826d-77ec0013e74f" as $sc { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $sc targeting $victim;
+}

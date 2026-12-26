@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.avenge";
+case = "At full price Avenge destroys the creatures of both players and A gains one life for each creature destroyed, not for the indestructible one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Avenge"];
+covers = ["701.8a", "702.12b", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = {};
+  card oracle "65a64759-3a93-4542-84fc-3af5ccb741f4" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $card;
+}

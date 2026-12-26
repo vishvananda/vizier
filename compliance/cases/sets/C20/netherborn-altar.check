@@ -1,0 +1,10 @@
+legal;
+$card.tapped = true;
+$card.counter["soul"] = 3;
+$card.counter["charge"] = 2;
+$other.counter["soul"] = 4;
+$mine.zone = A.hand;
+$theirs.zone = command;
+A.life = 11;
+B.life = 20;
+stack.objects = [];

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMM.commandeer-graveyard-ok";
+case = "The two blue cards from the hand pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Commandeer"];
+covers = ["118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "ad7d854b-d303-40eb-acd6-03a8023e05e7" as $card { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $m1 { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $m2 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $g { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting A hold;
+  B pass priority;
+  A cast $card hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$bolt]; exile = $m1; exile = $m2; };
+}

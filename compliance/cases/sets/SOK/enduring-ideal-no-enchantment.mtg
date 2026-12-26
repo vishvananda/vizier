@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOK.enduring-ideal-no-enchantment";
+case = "With no enchantment card in the library nothing is put onto the battlefield, and the library is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Enduring Ideal"];
+covers = ["701.23a", "701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 5 };
+  mana B = {};
+  card oracle "d2045055-197c-436a-9874-199db5fe1c96" as $card { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bears2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+}
+
+actions {
+  A cast $card;
+}

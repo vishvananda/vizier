@@ -1,0 +1,8 @@
+legal;
+$dead.zone = battlefield;
+$countered.zone = B.graveyard;
+$card.zone = battlefield;
+$bear.zone = B.graveyard;
+$created_token_1.subtypes = ["Incubator"];
+battlefield.objects = [$card, $dead, $land, $created_token_1];
+stack.objects = [];

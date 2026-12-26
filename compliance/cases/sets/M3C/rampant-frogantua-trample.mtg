@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.M3C.rampant-frogantua-trample";
+case = "Blocked by Grizzly Bears, one damage tramples over and one card is milled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Rampant Frogantua"];
+covers = ["702.19b", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a08393b5-603b-41c4-aa03-2ae9c74884a7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $t3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$wall -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$wall: 2, B: 1];
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$t1];
+}

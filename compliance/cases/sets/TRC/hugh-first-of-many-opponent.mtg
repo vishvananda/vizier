@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRC.hugh-first-of-many-opponent";
+case = "The artifact spell of the caster is replicated, and an artifact spell of the opponent makes no copy although the script declares one payment for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Hugh, First of Many"];
+covers = ["702.56a", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { colorless: 2 };
+  card oracle "9964f2fe-b7f4-40f5-8e71-948756d27f0a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $spell { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $deck; }
+}
+
+actions {
+  A cast $memnite choosing { choice 0 = 1; };
+  A pass priority;
+  B cast $spell choosing { choice 0 = 1; };
+}

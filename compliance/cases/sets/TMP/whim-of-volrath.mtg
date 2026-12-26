@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TMP.whim-of-volrath";
+case = "With buyback, swampwalk of the targeted Bog Wraith becomes islandwalk, so a defender with only a Swamp blocks it, and the Whim returns to hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Whim of Volrath"];
+covers = ["702.27a", "612.1", "612.2", "702.14c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "51a20c9f-68d2-471b-8622-67d481b53b92" as $card { owner = A; zone = hand; }
+  card oracle "9456c5b6-946d-403a-8ed0-dff9f921d98c" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $wraith { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = B; controller = B; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold choosing { choice 0 = true; target_group 1 = [$wraith]; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = basic_land_words swamp island;
+  A attack [$wraith] at B hold;
+  A pass priority; B pass priority;
+  B block [$crab -> $wraith];
+}

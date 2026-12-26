@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FDN.progenitus-damage";
+case = "All combat damage to the blocking Progenitus is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Progenitus"];
+covers = ["702.16e", "702.16b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "2d7e00b6-12f0-4b03-82a6-50e3d1b5395e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$att] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $att];
+}

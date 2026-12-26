@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BLC.rapid-augmenter";
+case = "A creature token that enters without being cast gives the Augmenter one counter each, gets haste with base power 1 and the Augmenter cannot be blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Rapid Augmenter"];
+covers = ["603.2", "603.4", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "098a43e3-341d-4b27-8c17-ef5990e21b0a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $ra { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ra;
+  A choose for $card choice 0 = ordered [1, 2, 3, 4];
+  A attack [$card, $created_token_1] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

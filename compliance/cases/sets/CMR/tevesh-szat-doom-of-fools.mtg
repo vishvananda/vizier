@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CMR.tevesh-szat-doom-of-fools";
+case = "The plus two ability creates two black Thrull tokens that are zero one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Tevesh Szat, Doom of Fools"];
+covers = ["606.3", "606.4", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "79a1783f-ea7e-4cdf-95f5-53b383d38c66" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

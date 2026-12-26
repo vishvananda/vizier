@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AFC.neverwinter-hydra-ward-own";
+case = "Ward does not trigger for a Bolt of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Neverwinter Hydra"];
+covers = ["702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "e71e7a68-d96e-4ebb-8d4f-9c45ff8b8b66" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 6}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bolt targeting $card;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$bear -> $card];
+  A assign combat_damage from $card = [$bear: 2, B: 4];
+}

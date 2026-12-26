@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.UNF.pair-o-dice-lost-low";
+case = "With two ones a card of mana value three cannot be returned";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Pair o' Dice Lost"];
+seed = 267;
+covers = ["706.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "6562ab6b-6f18-42fd-9365-f058a71465cc" as $card { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $shiv { owner = A; zone = graveyard; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $serra { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$div];
+}

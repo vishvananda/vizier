@@ -1,0 +1,14 @@
+legal;
+$c1.zone = A.graveyard;
+$c3.zone = A.graveyard;
+A.cards_drawn = 3;
+A.mana[0].amount = absent;
+$d3.zone = A.hand;
+$d4.zone = A.library;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [red, white];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Dinosaur", "Cat"];
+battlefield.objects = [$card, $created_token_1];
+stack.objects = [];

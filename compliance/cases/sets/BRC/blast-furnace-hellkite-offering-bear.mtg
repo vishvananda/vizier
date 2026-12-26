@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BRC.blast-furnace-hellkite-offering-bear";
+case = "A creature that is no artifact cannot be offered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRC", "Blast-Furnace Hellkite"];
+covers = ["702.48a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, colorless: 7 }; mana B = {};
+  card oracle "c13079d5-6749-43e5-a8ee-ef3af31ff679" as $card { owner = A; zone = hand; }
+  card oracle "b5eb72bb-897f-4911-a797-3153c31df3e0" as $hound { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5eb72bb-897f-4911-a797-3153c31df3e0" as $bhound { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; sacrifice = $bear; };
+}

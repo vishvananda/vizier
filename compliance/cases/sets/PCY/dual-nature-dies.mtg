@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.PCY.dual-nature-dies";
+case = "A Bears that dies takes its token, while a nontoken Bears of the opponent and the Sailor token stay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PCY", "Dual Nature"];
+covers = ["603.6c", "603.10a", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2, black: 2, blue: 1 };
+  mana B = {};
+  card oracle "7a8fcf6f-3bda-485c-b960-62a37112f0eb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $sailor { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bearb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sailor;
+  A cast $bear;
+  A cast $murder targeting $bear;
+}

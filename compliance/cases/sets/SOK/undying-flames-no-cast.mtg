@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOK.undying-flames-no-cast";
+case = "After the epic spell its controller cannot cast spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOK", "Undying Flames"];
+covers = ["702.50a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 4 };
+  mana B = { red: 1 };
+  card oracle "5db128ed-69c0-41f3-b8b4-fb7cefdb236c" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $extra; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $m3; }
+}
+
+actions {
+  A cast $card targeting B;
+  A cast $shock targeting B;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.VIS.brood-of-cockroaches-lent";
+case = "A Brood controlled by another player than its owner goes to a graveyard that is not that of its controller and does not trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Brood of Cockroaches"];
+covers = ["603.6c", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "7a22d694-29d1-4e7b-8fca-d7008aede489" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a22d694-29d1-4e7b-8fca-d7008aede489" as $card { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $card;
+  A cast $second targeting $mine;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

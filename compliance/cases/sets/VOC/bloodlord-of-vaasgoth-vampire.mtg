@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.VOC.bloodlord-of-vaasgoth-vampire";
+case = "Vampire creature spells of A gain bloodthirst three, in addition to their own, and a Bear spell does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Bloodlord of Vaasgoth"];
+covers = ["603.2", "702.54a", "702.54c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 3, green: 1, colorless: 7 };
+  mana B = {};
+  card oracle "d8560ee9-8cbb-440b-a132-e102a1eb3e89" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $vamp { owner = A; zone = hand; }
+  card oracle "b1b6a840-2dc6-4af3-869a-b3bfe64ff7c0" as $rage { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $early { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $early;
+  A cast $shock targeting B;
+  A cast $vamp;
+  A cast $rage;
+  A cast $bear;
+}

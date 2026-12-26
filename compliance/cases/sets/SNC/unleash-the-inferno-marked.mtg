@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SNC.unleash-the-inferno-marked";
+case = "Damage already marked lowers lethal damage, so the excess is three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Unleash the Inferno"];
+covers = ["120.10", "120.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 2, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d305d2dd-578c-4964-a7c2-26490bb2ef2e" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bd9e416a-89b3-4912-be9b-49fce6a93dc9" as $manalith { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shock targeting $crab;
+  A cast $card targeting $crab;
+  A choose for $card choice 0 = [$manalith];
+  A pass priority;
+  B pass priority;
+}

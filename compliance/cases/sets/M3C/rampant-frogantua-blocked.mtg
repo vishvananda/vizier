@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.M3C.rampant-frogantua-blocked";
+case = "Frogantua blocked with no damage to a player mills nothing, although another creature deals combat damage to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Rampant Frogantua"];
+covers = ["603.2", "510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 2; }
+  mana A = { red: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "a08393b5-603b-41c4-aa03-2ae9c74884a7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mybear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $t2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1; }
+}
+
+actions {
+  A cast $s1 targeting C;
+  A attack [$card -> B, $mybear -> B] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$spider -> $card];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $card = [$spider: 13];
+}

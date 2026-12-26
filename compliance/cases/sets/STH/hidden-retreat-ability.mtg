@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.STH.hidden-retreat-ability";
+case = "An activated ability that deals damage is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STH", "Hidden Retreat"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "a116329a-343e-4f10-a122-38bf8b5ac2c8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $wizard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $keep { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $back { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $old; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A hold;
+  B activate $wizard ability printed 1 targeting A hold creating $ping;
+  B pass priority;
+  A activate $card ability printed 1 hold choosing { target_group 1 = [$ping]; sacrifice = $back; };
+}

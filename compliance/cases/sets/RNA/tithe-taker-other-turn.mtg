@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.RNA.tithe-taker-other-turn";
+case = "In the turn of the opponent nothing costs more, and it leaves a white and black Spirit when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Tithe Taker"];
+covers = ["601.2f", "702.135a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "c916b81f-700e-4a1a-8c8e-c4685ceaecd2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $bpyro { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $their { owner = B; zone = hand; }
+}
+
+actions {
+  B activate $bpyro ability printed 1 targeting A;
+  B cast $their targeting $card;
+}

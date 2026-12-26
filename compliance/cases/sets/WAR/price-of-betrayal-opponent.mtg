@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WAR.price-of-betrayal-opponent";
+case = "Five counters of two kinds are removed from the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Price of Betrayal"];
+covers = ["122.1", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { counters = {"poison": 6, "energy": 2}; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "43a2bfe4-9705-4d0f-901a-21f9803b50f1" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = 6;
+  A choose for $card choice 0 = poison;
+  A choose for $card choice 0 = poison;
+  A choose for $card choice 0 = poison;
+  A choose for $card choice 0 = poison;
+  A choose for $card choice 0 = energy;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CMM.elite-scaleguard";
+case = "Entering it bolsters the Myr, the only creature of A with toughness one, by two counters, although B has a creature with the same toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Elite Scaleguard"];
+covers = ["701.39a", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { white: 1, colorless: 4 };
+  card oracle "b90af42d-edb6-4654-b7dc-10f0f272c883" as $card { owner = A; zone = hand; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $myr;
+}

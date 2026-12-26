@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRC.jefferies-tube-yard";
+case = "A land card in the graveyard cannot be put onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Jefferies Tube"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { colorless: 4 };
+  card oracle "2ca270f1-a8a2-438f-9321-2c653165f3e4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $dead { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $dead;
+}

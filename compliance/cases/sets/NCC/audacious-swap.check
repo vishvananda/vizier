@@ -1,0 +1,11 @@
+legal;
+$giant.zone = A.graveyard;
+$forest.zone = battlefield;
+$forest.tapped = false;
+$forest.controller = B;
+$bear.zone = battlefield;
+$bear.controller = B;
+$card.zone = A.graveyard;
+$mine.zone = A.library;
+A.library.identity_epoch = 0;
+stack.objects = [];

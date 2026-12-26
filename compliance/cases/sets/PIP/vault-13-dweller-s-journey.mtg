@@ -1,0 +1,148 @@
+compliance = 5;
+id = "set.PIP.vault-13-dweller-s-journey";
+case = "Chapter one exiles one permanent of each player, chapter two gains two life and scries two, chapter three returns two cards to their owners and puts the third on the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Vault 13: Dweller's Journey"];
+covers = ["714.2b", "607.2a", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "586fb987-cd77-420f-978c-2ce140bcdcfb" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $stolen { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $spare { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $e2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $e1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bb4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bb3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bb2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bb1; }
+  zone C.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $cc4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $cc3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $cc2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $cc1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$stolen];
+  A choose for $card choice 1 = [$giant];
+  A choose for $card choice 2 = [$seal];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B attack [] at C;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C attack [] at A;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = ordered [$c1, $c2];
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B attack [] at C;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C attack [] at A;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = [$stolen, $giant];
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B attack [] at C;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+}

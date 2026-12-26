@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.BBD.generous-patron-mixed";
+case = "One draw for one of two supported creatures, and none for a counter on a land of the opponent or for counters that the opponent puts on their own creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Generous Patron"];
+covers = ["701.41a", "603.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "fb084141-cb80-479e-b5d4-114c1f31eb6c" as $card { owner = A; zone = hand; }
+  card oracle "d02befcb-3e2c-4cfe-a913-9bb648e5bb2c" as $will { owner = A; zone = hand; }
+  card oracle "fb084141-cb80-479e-b5d4-114c1f31eb6c" as $bpatron { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $b2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bsecond; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $btop; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$mine, $b1];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $will targeting $f1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $bpatron;
+  B choose for $bpatron choice 0 = [$b2];
+  B pass priority; A pass priority;
+}

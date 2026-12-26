@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FIN.the-water-crystal";
+case = "With three cards in hand the opponent mills seven and you mill nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "The Water Crystal"];
+covers = ["602.2b", "701.17a", "614.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4, blue: 2 };
+  mana B = {};
+  card oracle "f8d2a94f-7be1-4b17-8556-398dde531360" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h3 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2 { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b5; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b6; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b7; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b8; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b9; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

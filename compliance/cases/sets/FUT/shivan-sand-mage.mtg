@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FUT.shivan-sand-mage";
+case = "Shivan Sand-Mage is suspended with four time counters, and a second one removes exactly two of them from the suspended card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FUT", "Shivan Sand-Mage"];
+covers = ["702.62a", "702.62b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "3afe854a-7daa-4745-a5d9-04879e5d940a" as $card { owner = A; zone = hand; }
+  card oracle "3afe854a-7daa-4745-a5d9-04879e5d940a" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A cast $second;
+  A choose for $second choice 0 = 1;
+  A choose for $second choice 0 = $card;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.RAV.reroute-trigger";
+case = "A triggered ability is no activated ability and cannot be the target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Reroute"];
+covers = ["113.3b", "113.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "997f5a5a-9ee1-4b66-9ffc-d1a2e996e615" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $pyro { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d7d8f4f-abf3-408b-a289-1dd6a3ebdbf6" as $rager { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $rager hold;
+  B pass priority;
+  A pass priority;
+  B choose for $rager choice 0 = A;
+  A pass priority;
+  B activate $pyro ability printed 1 targeting A hold;
+  B pass priority;
+  A cast $card targeting $created_ability_1 hold;
+}

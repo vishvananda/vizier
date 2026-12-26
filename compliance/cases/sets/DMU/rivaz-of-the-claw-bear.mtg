@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DMU.rivaz-of-the-claw-bear";
+case = "The mana cannot cast a creature spell that is no Dragon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Rivaz of the Claw"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ecff46b9-fcc9-4895-8b6f-c697fd15d01a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 15]; };
+  A cast $d;
+}

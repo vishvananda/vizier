@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BLC.communal-brewing-opponent";
+case = "A creature spell of the opponent gets no counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Communal Brewing"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "99deac41-584b-43f2-804e-c56ae0fef047" as $card { owner = A; controller = A; zone = battlefield; counters = {"ingredient": 2}; }
+  card oracle "4d19ea6d-cabe-4a25-a911-dd744517dd73" as $mage { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bear;
+  B pass priority;
+  A cast $mage;
+}

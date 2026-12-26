@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.FIN.ether";
+case = "The mana of Ether pays Unsummon, which is copied with a new target; the instant of the opponent, the creature spell and the second instant of A are not copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Ether"];
+covers = ["605.1a", "603.7a", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "566533af-5e67-463f-ac33-dfcf1ec735c9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $wizard { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $bshock targeting A;
+  A cast $wizard;
+  A payment activate $card;
+  A payment commit;
+  A cast $unsummon targeting $b1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $b2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.NPH.chancellor-of-the-tangle";
+case = "The revealed Chancellor adds one green mana in the first main phase and it pays for a green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Chancellor of the Tangle"];
+covers = ["103.6", "603.7a", "106.1b"];
+
+state {
+  priority { available = false; }
+  player A { life = 20; }
+  player B { life = 20; }
+  turn { number = 1; active = A; phase = beginning; step = untap; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2a521811-7106-4531-b69c-631e207b8988" as $card { owner = A; zone = hand; }
+  card oracle "2a521811-7106-4531-b69c-631e207b8988" as $second { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; }
+}
+
+actions {
+  A keep opening_hand;
+  B keep opening_hand;
+  A choose for $card choice 0 = ordered [1];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $elf;
+}

@@ -1,0 +1,10 @@
+legal;
+B.life = 18;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Thopter"];
+$created_token_1.card_types = ["Artifact", "Creature"];
+battlefield.objects = [$card, $wall, $mine, $created_token_1, $created_token_2];
+$card.counter["loyalty"] = 1;
+stack.objects = [];

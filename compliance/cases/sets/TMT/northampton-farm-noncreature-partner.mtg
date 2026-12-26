@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TMT.northampton-farm-noncreature-partner";
+case = "A creature of the player can be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Northampton Farm"];
+covers = ["115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { colorless: 1 };
+  card oracle "e05f1a43-16ce-4e88-b0ad-2202efb25516" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cdc0a1a5-d9e4-4923-b472-2fa78212167f" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $mine;
+}

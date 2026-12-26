@@ -1,0 +1,57 @@
+compliance = 5;
+id = "set.MOC.kasla-the-broken-halo-convoke";
+case = "Only a convoke spell of A scries two and then draws one, not a Shock of A or a convoke spell of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Kasla, the Broken Halo"];
+covers = ["603.2", "701.22a", "702.51a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b2d4ce3c-00b1-4a72-b652-4c129475080f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "ff192482-3808-4291-a31e-3dfaeb49cda2" as $ref { owner = A; zone = hand; }
+  card oracle "ff192482-3808-4291-a31e-3dfaeb49cda2" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e1;
+  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b6 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A pass priority;
+  B cast $theirs choosing { mode_group 1 = [mode 2]; };
+  B choose for $theirs choice 0 = $e1;
+  A cast $ref choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = ordered [$d1, $d2];
+  A pass priority;
+  B pass priority;
+  A choose for $ref choice 0 = $d4;
+}

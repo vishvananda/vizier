@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CMR.gilanra-caller-of-wirewood";
+case = "Mana from Gilanra spent on a spell with mana value six draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Gilanra, Caller of Wirewood"];
+covers = ["605.1a", "106.6", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "4bda947d-493f-47a0-b0d2-516a6ef6b2c0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $big { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+}
+
+actions {
+  A cast $big;
+}

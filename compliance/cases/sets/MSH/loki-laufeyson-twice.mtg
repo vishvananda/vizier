@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MSH.loki-laufeyson-twice";
+case = "The power-up cannot be activated a second time although the mana is there";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Loki Laufeyson"];
+covers = ["602.5b", "702.193a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { red: 2, colorless: 8 };
+  card oracle "9c78778a-6335-4949-8ade-11d0f085cb2b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+}

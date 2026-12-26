@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BLB.jackdaw-savior-noncreature";
+case = "A noncreature card cannot be returned";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Jackdaw Savior"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "9e31ef54-b2f2-4f3f-9779-151b74470ce4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $flyer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = A; zone = graveyard; }
+  card oracle "17969b71-9612-45ff-b789-1c033f832154" as $three { owner = A; zone = graveyard; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $six { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ringcard { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $card;
+  A choose for $card choice 0 = $ringcard;
+}

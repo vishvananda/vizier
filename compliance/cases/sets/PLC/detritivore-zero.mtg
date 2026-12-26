@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.PLC.detritivore-zero";
+case = "Detritivore cannot be suspended with X equal to zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Detritivore"];
+covers = ["702.62a", "107.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "ba5fa5ca-f72d-49dd-9f86-e6e1292f5bf0" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 0; };
+}

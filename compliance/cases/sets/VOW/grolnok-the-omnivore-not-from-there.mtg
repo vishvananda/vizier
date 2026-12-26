@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.VOW.grolnok-the-omnivore-not-from-there";
+case = "A creature card from the hand and the milled cards of the opponent are not exiled, while the own milled creature card is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Grolnok, the Omnivore"];
+covers = ["603.2", "404.1", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "53029460-50a0-4934-8fa9-0271517cd5d0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "abe06b4d-e7f0-4125-8cfc-e36296e8bacd" as $frog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gone { owner = A; zone = hand; }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $glimpse { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $isl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b5; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b7; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b8; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b9; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b10; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $gone; };
+  A cast $glimpse targeting B;
+  A attack [$frog] at B;
+}

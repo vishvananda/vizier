@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FRA.your-fate-ends-here-big";
+case = "A creature of mana value four is a legal target and is destroyed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Your Fate Ends Here"];
+covers = ["115.1a", "202.3", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "28a362c2-0c99-48e0-b9cb-485a6c1f350b" as $c1 { owner = A; zone = hand; }
+  card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $courser { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cda93cf5-da51-4117-b461-f4448aa2d16c" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bd9e416a-89b3-4912-be9b-49fce6a93dc9" as $rock { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+}
+
+actions {
+  A cast $c1 targeting $giant;
+  A choose for $c1 choice 0 = [];
+}

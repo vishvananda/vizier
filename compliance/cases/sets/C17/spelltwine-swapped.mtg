@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.C17.spelltwine-swapped";
+case = "The own instant and the sorcery of the opponent are copied and the caster draws from the copy of the sorcery";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Spelltwine"];
+covers = ["707.12", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "307e68e0-5095-474c-af02-bfcb2e463763" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$shock]; target_group 2 = [$div]; };
+  A choose for $card choice 0 = $created_copy_1;
+  A choose for $created_copy_1 choice 0 = B;
+  A choose for $card choice 0 = $created_copy_2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

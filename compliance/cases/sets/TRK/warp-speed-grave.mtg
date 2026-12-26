@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.warp-speed-grave";
+case = "A basic land in the graveyard of A cannot be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Warp Speed"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5a824931-2b65-42b1-8653-d4313a6693d2" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gy { owner = A; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "93d7f6e7-b6b0-48f3-891a-73970826af3b" as $planet; card oracle "4474ecee-0ec3-409b-90df-738d9313fe3c" as $cave; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $gy;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TRC.worf-chief-tactical-officer";
+case = "Attacking does not tap the creature with vigilance, while another attacker becomes tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Worf, Chief Tactical Officer"];
+covers = ["702.20b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "26e86be4-52e1-47cb-b548-c434482bd3ad" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $bear] at B;
+}

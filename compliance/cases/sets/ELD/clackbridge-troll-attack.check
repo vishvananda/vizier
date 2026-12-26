@@ -1,0 +1,16 @@
+legal;
+$card.zone = battlefield;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = B;
+$created_token_1.power = 0;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Goat"];
+$created_token_2.controller = B;
+$card.tapped = true;
+$card.damage = 0;
+B.life = 13;
+A.life = 20;
+A.cards_drawn = 0;
+$top.zone = A.library;
+battlefield.objects = [$card, $abear, $swamp, $created_token_1, $created_token_2];

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DFT.mimeoplasm-revered-one-just-one";
+case = "With X one one creature card is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Mimeoplasm, Revered One"];
+covers = ["107.3m", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, green: 1, blue: 1, colorless: 1};
+  mana B = {};
+  card oracle "2b8c2882-dbca-466a-a0af-dd1d65edfe7c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = A; zone = exile; }
+}
+
+actions {
+  A cast $card choosing { variable x = 1; };
+  A choose for $card choice 0 = [$bear];
+}

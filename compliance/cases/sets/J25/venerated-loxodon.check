@@ -1,0 +1,14 @@
+legal;
+$card.zone = battlefield;
+$cadet.tapped = true;
+$mem.tapped = true;
+$cadet.counter["+1/+1"] = 1;
+$mem.counter["+1/+1"] = 1;
+$cadet.power = 2;
+$cadet.toughness = 2;
+$mem.power = 2;
+$idle.counter["+1/+1"] = absent;
+$theirs.counter["+1/+1"] = absent;
+$card.counter["+1/+1"] = absent;
+A.mana[0].amount = absent;
+stack.objects = [];

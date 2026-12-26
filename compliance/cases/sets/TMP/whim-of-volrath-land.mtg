@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TMP.whim-of-volrath-land";
+case = "A Forest of the caster becomes an Island and pays for the bought back Whim, which is then cast without buyback and goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Whim of Volrath"];
+covers = ["612.1", "305.7", "702.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "51a20c9f-68d2-471b-8622-67d481b53b92" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gy { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card hold choosing { choice 0 = true; target_group 1 = [$forest]; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = basic_land_words forest island;
+  A cast $card hold choosing { choice 0 = false; target_group 1 = [$forest]; };
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = basic_land_words island swamp;
+}

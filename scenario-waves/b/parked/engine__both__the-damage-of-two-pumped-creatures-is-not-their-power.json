@@ -1,0 +1,79 @@
+{
+ "key": "engine/both/the-damage-of-two-pumped-creatures-is-not-their-power",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/the-damage-of-two-pumped-creatures-is-not-their-power",
+   "kind": "engine",
+   "card": "e8b0edb8-6a69-4760-9bcd-969c6c898a16",
+   "name": "Tandem Takedown",
+   "case": "set.MOM.tandem-takedown-battle",
+   "task": "B1076",
+   "kit": "B33",
+   "catalog_hash": "5f70978a9f66e0c7f8dd6360636e89d5fb93dcd568d9c7b2c43ef58ed0f715d6",
+   "boundary": "both",
+   "rule": "120.3",
+   "note": "Same fault as tandem-takedown: the damage that the pumped creatures deal is not their power after +1/+0 (3 each), so the fact about the damaged object differs.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='siege', key='defense'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=4); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='siege', key='defense'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=4); ",
+   "check_sha": "87994fda2e292163",
+   "mtg_sha": "b6964f6fd9402bef",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/the-damage-of-two-pumped-creatures-is-not-their-power",
+   "kind": "engine",
+   "card": "e8b0edb8-6a69-4760-9bcd-969c6c898a16",
+   "name": "Tandem Takedown",
+   "case": "set.MOM.tandem-takedown-walker",
+   "task": "B1076",
+   "kit": "B33",
+   "catalog_hash": "5f70978a9f66e0c7f8dd6360636e89d5fb93dcd568d9c7b2c43ef58ed0f715d6",
+   "boundary": "both",
+   "rule": "120.3",
+   "note": "Same fault as tandem-takedown: the damage that the pumped creatures deal is not their power after +1/+0 (3 each), so the fact about the damaged object differs.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='walker', key='loyalty'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=3); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='walker', key='loyalty'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=1); observed TypedValue(kind='integer', value=3); ",
+   "check_sha": "5cbac24c35bab5af",
+   "mtg_sha": "f8aefd939d414e95",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/the-damage-of-two-pumped-creatures-is-not-their-power",
+   "kind": "engine",
+   "card": "e8b0edb8-6a69-4760-9bcd-969c6c898a16",
+   "name": "Tandem Takedown",
+   "case": "set.MOM.tandem-takedown",
+   "task": "B1076",
+   "kit": "B33",
+   "catalog_hash": "5f70978a9f66e0c7f8dd6360636e89d5fb93dcd568d9c7b2c43ef58ed0f715d6",
+   "boundary": "both",
+   "rule": "120.3e",
+   "note": "Bear and Gray Ogre get +1/+0 and then each deals damage equal to its power (3+3) to the 4/8 of B, so it must have 6 damage. The engine result differs from 6 (and from 3 with the Ogre alone, case -one; planeswalker and battle cases -walker and -battle differ too).",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='z', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=4); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='z', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=6); observed TypedValue(kind='integer', value=4); ",
+   "check_sha": "89371795565cf94b",
+   "mtg_sha": "fb9db7927746c6b2",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/the-damage-of-two-pumped-creatures-is-not-their-power",
+   "kind": "engine",
+   "card": "e8b0edb8-6a69-4760-9bcd-969c6c898a16",
+   "name": "Tandem Takedown",
+   "case": "set.MOM.tandem-takedown-one",
+   "task": "B1076",
+   "kit": "B33",
+   "catalog_hash": "5f70978a9f66e0c7f8dd6360636e89d5fb93dcd568d9c7b2c43ef58ed0f715d6",
+   "boundary": "both",
+   "rule": "120.3",
+   "note": "Same fault as tandem-takedown: the damage that the pumped creatures deal is not their power after +1/+0 (3 each), so the fact about the damaged object differs.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='z', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_DAMAGE: 'OBJECT_FACT_KIND_DAMAGE'>, subject='z', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); ",
+   "check_sha": "80f2033dc9f01a23",
+   "mtg_sha": "834322a0b320ecd3",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MOM.tandem-takedown-battle",
+  "mtg": "compliance = 5;\nid = \"set.MOM.tandem-takedown-battle\";\ncase = \"The two creatures damage a battle\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MOM\", \"Tandem Takedown\"];\ncovers = [\"120.3h\", \"310.6\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 2, colorless: 1 };\n  mana B = {};\n  card oracle \"e8b0edb8-6a69-4760-9bcd-969c6c898a16\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"83c8a3a6-2e1a-4e26-8847-6d066f42d906\" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"cfb756dd-6fe1-430a-8f04-8b10cac62a86\" as $c { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"7da0e5de-3e4c-420a-8685-991206100b9d\" as $z { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"186b4def-4fff-4a2b-bcbf-5318b0ac5fa9\" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {\"loyalty\": 7}; }\n  card oracle \"73c7fdb3-4742-4d08-8658-daa4435c49b1\" as $siege { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"defense\": 8}; }\n  card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $eb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $mland { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }\n  zone A.library bottom_to_top { card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $a1; }\n  zone B.library bottom_to_top { card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b1; }\n}\n\nactions {\n  A cast $card choosing { target_group 1 = [$a, $b]; target_group 2 = [$siege]; };\n}\n",
+  "check": "legal;\n$siege.counter[\"defense\"] = 2;\n$siege.zone = battlefield;\n$z.damage = 0;\n"
+ }
+}

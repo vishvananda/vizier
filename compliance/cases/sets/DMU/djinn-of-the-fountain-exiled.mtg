@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DMU.djinn-of-the-fountain-exiled";
+case = "Before the end step the Djinn is still in exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Djinn of the Fountain"];
+covers = ["603.7a", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "dcf28f91-1bf4-48be-a3d0-e061f443fd9e" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A choose for $card choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

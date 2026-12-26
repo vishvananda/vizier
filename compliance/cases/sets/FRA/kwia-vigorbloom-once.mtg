@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.kwia-vigorbloom-once";
+case = "Two life gains in one turn make only one Lotus, a colorless artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Kwia Vigorbloom"];
+covers = ["603.2h", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "07a28621-e617-46b0-af3e-2efb03b5056a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1;
+  A cast $m2;
+}

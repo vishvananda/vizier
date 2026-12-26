@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.10E.mind-bend-spell-ok";
+case = "A land beside the spell is a permanent and a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Mind Bend"];
+covers = ["115.1", "110.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1 };
+  mana B = {};
+  card oracle "d8377869-f8f7-4b4b-93ad-3ad3c4826b1a" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A cast $card targeting $forest hold;
+}

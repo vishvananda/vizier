@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SNC.incriminate-one-left";
+case = "When one target has left before resolution the player sacrifices the other target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Incriminate"];
+covers = ["608.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = { blue: 1 };
+  card oracle "d8b59cc3-766f-4350-971f-edf721fcc5be" as $card { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold choosing { target_group 1 = [$bear, $giant]; };
+  A pass priority;
+  B cast $unsummon targeting $giant hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

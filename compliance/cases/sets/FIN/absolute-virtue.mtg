@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FIN.absolute-virtue";
+case = "Counterspell resolves against Absolute Virtue and does not counter it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Absolute Virtue"];
+covers = ["113.6g", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 6 };
+  mana B = { blue: 2 };
+  card oracle "d4fddf20-6b3a-42c3-a245-002dacbb4725" as $card { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B cast $counter targeting $card;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NCC.skyship-plunderer-poison";
+case = "The damaged player B with two poison counters gets exactly one more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Skyship Plunderer"];
+covers = ["122.1", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = {};
+  player A { life = 20; counters = {"energy": 3}; }
+  player B { life = 20; counters = {"poison": 2}; }
+  card oracle "c5e47644-c72c-40f9-b65f-57fcea075466" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

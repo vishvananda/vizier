@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FRA.chandra-chill-of-compliance-mana-kind";
+case = "The mana is blue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Chandra, Chill of Compliance"];
+covers = ["106.1b", "606.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c3dfa1e2-6785-49a0-a194-fb842a8eb63c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

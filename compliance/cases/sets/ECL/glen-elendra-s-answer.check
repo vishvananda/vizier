@@ -1,0 +1,17 @@
+legal;
+$card.zone = A.graveyard;
+$counter.zone = B.graveyard;
+$bshock.zone = B.graveyard;
+$torch.zone = B.graveyard;
+$ashock.zone = A.graveyard;
+$aseal.zone = A.graveyard;
+B.life = 16;
+A.life = 20;
+$crab.damage = 1;
+battlefield.objects = [$crab, $created_token_1, $created_token_2, $created_token_3];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [blue, black];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Faerie"];
+stack.objects = [];

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TRK.beckett-mariner-impetuous-ensign-below";
+case = "Tapping another creature of the controller does nothing, and tapping the Mariner without an attack puts only the second counter on her and deals no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Beckett Mariner, Impetuous Ensign"];
+covers = ["603.2e", "603.4", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2 };
+  mana B = {};
+  card oracle "1033a0cb-1a00-46c4-83d5-68a6eac85feb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"promotion": 1}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0d64d150-1716-4da4-9cfe-ee7749b89918" as $d1 { owner = A; zone = hand; }
+  card oracle "0d64d150-1716-4da4-9cfe-ee7749b89918" as $d2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $d1;
+  A choose for $d1 choice 0 = $other;
+  A pass priority; B pass priority;
+  A cast $d2;
+  A choose for $d2 choice 0 = $card;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

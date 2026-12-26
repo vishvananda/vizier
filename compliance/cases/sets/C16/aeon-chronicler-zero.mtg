@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.C16.aeon-chronicler-zero";
+case = "The Chronicler cannot be suspended with X equal to zero";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Aeon Chronicler"];
+covers = ["702.62a", "107.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "a1399cb8-f22a-487e-b539-2db47b09a790" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 0; };
+}

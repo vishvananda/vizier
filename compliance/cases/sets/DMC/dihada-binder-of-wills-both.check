@@ -1,0 +1,11 @@
+legal;
+$isa.zone = A.hand;
+$bark.zone = A.hand;
+$bear.zone = A.graveyard;
+$woods.zone = A.graveyard;
+$fifth.zone = A.library;
+battlefield.objects = [$card, $created_token_1, $created_token_2];
+$created_token_1.subtypes = ["Treasure"];
+$created_token_2.controller = A;
+$card.counter["loyalty"] = 2;
+stack.objects = [];

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FDN.progenitus-mill";
+case = "Milled from the library, Progenitus is shuffled back while the other milled cards stay in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Progenitus"];
+covers = ["614.1a", "701.13a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 }; mana B = {};
+  card oracle "899415fd-4164-42a5-a0c7-eef1967c5ec5" as $flayed { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $m2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1; card oracle "2d7e00b6-12f0-4b03-82a6-50e3d1b5395e" as $card; }
+}
+
+actions {
+  A cast $flayed;
+}

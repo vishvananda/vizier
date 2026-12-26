@@ -1,0 +1,8 @@
+legal;
+$card.tapped = true;
+$theirs.zone = battlefield;
+$theirs.controller = A;
+$keep.zone = B.hand;
+$mine.zone = A.hand;
+$old.zone = B.graveyard;
+A.mana[0].amount = absent;

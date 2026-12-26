@@ -1,0 +1,16 @@
+legal;
+$mine.power = 1;
+$mine.toughness = 1;
+$theirs.power = 1;
+$theirs.toughness = 1;
+$bear.zone = B.graveyard;
+$ring.zone = battlefield;
+$created_token_1.power = 2;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Klingon", "Warrior"];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.controller = A;
+$created_token_2.power = 2;
+B.life = 16;
+battlefield.objects = [$f1, $i1, $m1, $p1, $s1, $w1, $s2, $mine, $theirs, $ring, $created_token_1, $created_token_2];

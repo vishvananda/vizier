@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.villainous-syndication";
+case = "The fourth plan counter sacrifices the enchantment and returns a creature card that the same activation milled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Villainous Syndication"];
+covers = ["602.2b", "701.17a", "603.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4777fa96-12a5-42d5-840f-ddd85f4a4b68" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"plan": 3}; }
+  card oracle "b32a7b97-0883-4c9f-a23d-ad269efd8cc3" as $v { owner = A; controller = A; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { sacrifice = $v; };
+  A choose for $card choice 0 = $top;
+  A pass priority;
+  B pass priority;
+}

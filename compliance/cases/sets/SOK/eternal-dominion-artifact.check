@@ -1,0 +1,8 @@
+legal;
+$card.zone = A.graveyard;
+$art.zone = battlefield;
+$art.controller = A;
+$art.owner = B;
+B.library.identity_epoch = 1;
+A.library.identity_epoch = 0;
+$pw.zone = B.library;

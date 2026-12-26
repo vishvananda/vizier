@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.RNA.tithe-taker";
+case = "In its controller's turn an opponent pays one more for a spell and an ability but not for a mana ability, and its controller pays no more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Tithe Taker"];
+covers = ["601.2f", "602.2b", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "c916b81f-700e-4a1a-8c8e-c4685ceaecd2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $apyro { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $bpyro { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = B; controller = B; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $their { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mine targeting B;
+  A activate $apyro ability printed 1 targeting B;
+  A pass priority;
+  B activate $ring ability printed 1;
+  B activate $bpyro ability printed 1 targeting A;
+  A pass priority;
+  B cast $their targeting A;
+}

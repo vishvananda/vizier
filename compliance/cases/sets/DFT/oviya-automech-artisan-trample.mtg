@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.DFT.oviya-automech-artisan-trample";
+case = "Creatures attacking an opponent of yours have trample, also creatures of another opponent, and a creature attacking you has none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Oviya, Automech Artisan"];
+covers = ["702.19b", "506.2", "611.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "b01649b8-b0b5-4cf6-aea7-291f3407859e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$w1 -> C, $w2 -> A] at C hold;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  C block [$t1 -> $w1];
+  A block [$t2 -> $w2];
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B assign combat_damage from $w1 = [$t1: 2, C: 4];
+}

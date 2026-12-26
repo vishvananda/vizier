@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.TDC.teval-s-judgment";
+case = "Three cards leaving the graveyard one at a time give a card, a Treasure and a Zombie Druid once each, and a fourth gives nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Teval's Judgment"];
+covers = ["603.2", "700.2", "603.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 4 };
+  mana B = {};
+  card oracle "71fc2393-f55c-4b06-897c-fb7d4199b5f5" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "647ca69e-cc01-4b2b-b376-bee2a98331e8" as $rec { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g4 { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A activate $rec ability printed 1 targeting $g1;
+  A choose for $card choice 0 = 3;
+  A pass priority;
+  B pass priority;
+  A activate $rec ability printed 1 targeting $g2;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A activate $rec ability printed 1 targeting $g3;
+  A choose for $card choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A activate $rec ability printed 1 targeting $g4;
+}

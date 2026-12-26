@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ZEN.kalitas-bloodchief-of-ghet-indestructible";
+case = "An indestructible target does not die and no Vampire is created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Kalitas, Bloodchief of Ghet"];
+covers = ["702.12b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "003bf21f-6815-4098-a186-aa15f5947541" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f90fe86c-5cca-483b-93c2-6e856fa01c88" as $myr { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $myr;
+}

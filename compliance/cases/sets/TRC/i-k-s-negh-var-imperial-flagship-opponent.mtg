@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRC.i-k-s-negh-var-imperial-flagship-opponent";
+case = "A Klingon Warrior and a Warrior of the opponent still tap to attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "I.K.S. Negh'Var, Imperial Flagship"];
+covers = ["702.20b", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {}; mana B = {};
+  card oracle "373e2b58-ccf0-444b-aeb2-0b6e8d4e80e7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 10}; }
+  card oracle "8f1a39bf-7597-4655-b7af-4b1332edf529" as $klingon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $warrior { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d55977f8-1655-4d97-adbf-ef6cb979ea55" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$klingon, $warrior] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $klingon];
+}

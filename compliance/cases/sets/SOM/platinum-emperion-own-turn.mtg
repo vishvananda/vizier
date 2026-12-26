@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SOM.platinum-emperion-own-turn";
+case = "The controller draws four cards from Infernal Contract without losing half the life, and lifelink damage to the opponent gains nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Platinum Emperion"];
+covers = ["119.8", "119.7", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3 };
+  mana B = {};
+  card oracle "bcd2f70c-36c2-44b2-9d4b-1000e9bb62b6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "63d846e2-4bef-4911-9508-273c75a4a040" as $hound { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4372205f-45e6-49c7-b1fd-13a41e20d4de" as $contract { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $contract;
+  A attack [$hound] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

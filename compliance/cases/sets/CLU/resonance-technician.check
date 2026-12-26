@@ -1,0 +1,9 @@
+legal;
+$card.zone = battlefield;
+$pitch.zone = A.graveyard;
+$keep.zone = A.hand;
+$created_token_1.subtypes = ["Clue"];
+$created_token_2.subtypes = ["Clue"];
+battlefield.objects = [$card, $created_token_1, $created_token_2];
+A.mana[0].amount = absent;
+stack.objects = [];

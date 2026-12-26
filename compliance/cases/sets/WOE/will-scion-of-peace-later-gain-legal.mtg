@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WOE.will-scion-of-peace-later-gain-legal";
+case = "The amount is fixed when the ability resolves so the full cost is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Will, Scion of Peace"];
+covers = ["608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4ecb8653-db8c-468a-853d-420ff62a7a8a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "236f318e-9bd1-4eb0-8b19-af015b3a74ea" as $chalice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $chalice ability printed 1;
+  A cast $crab;
+}

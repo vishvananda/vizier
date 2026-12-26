@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CON.brackwater-elemental";
+case = "After it attacks the Elemental is sacrificed at the beginning of the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Brackwater Elemental"];
+covers = ["603.7", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a8af4d61-1aed-415d-8d8e-7384194ee3e2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

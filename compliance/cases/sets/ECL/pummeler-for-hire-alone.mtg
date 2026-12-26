@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ECL.pummeler-for-hire-alone";
+case = "With no other Giant Pummeler for Hire gains its own four power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Pummeler for Hire"];
+covers = ["603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "ffa23c3a-76a8-414f-aa3b-fc09aabd78c5" as $card { owner = A; zone = hand; }
+  card oracle "a152674f-be29-40ab-8dd9-376fd4eb3bb8" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "54e86bc8-ff48-49be-902c-4923d59901a7" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

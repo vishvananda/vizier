@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MBC.autumn-willow-harmony-sick-partner";
+case = "Autumn Willow is cast and makes the Dryad token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Autumn Willow, Harmony"];
+covers = ["302.6", "602.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "01f9cfd9-47da-4dbe-a21e-53eccad3864a" as $card { owner = A; zone = hand; }
+  card oracle "df7f697e-6886-4897-a024-61ae225c1b34" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLC.rapid-augmenter-opponent";
+case = "A creature with base power 1 of the opponent gets no haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Rapid Augmenter"];
+covers = ["302.6", "603.2"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "098a43e3-341d-4b27-8c17-ef5990e21b0a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $mem;
+  B attack [$mem] at A;
+}

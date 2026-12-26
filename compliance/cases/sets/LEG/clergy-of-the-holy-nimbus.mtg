@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LEG.clergy-of-the-holy-nimbus";
+case = "Lethal damage and a destroy spell are both replaced by regeneration and the creature stays tapped and healed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Clergy of the Holy Nimbus"];
+covers = ["701.19b", "614.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1, black: 2, colorless: 1 };
+  card oracle "66566999-f70a-4f14-9bf0-23325295a977" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $card;
+  A pass priority;
+  B cast $murder targeting $card;
+}

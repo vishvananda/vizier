@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-spell-after-a-cast-with-an-added-cost-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-spell-after-a-cast-with-an-added-cost-stops",
+   "kind": "engine",
+   "card": "2cfd5c18-47d0-4549-aacc-2428db21df2f",
+   "name": "Soul Partition",
+   "case": "set.BRO.soul-partition-again-legal",
+   "task": "B1084",
+   "kit": "B33",
+   "catalog_hash": "e9de78a7cf047a5f05c3ee2d9e8057c029853dbf09beb8ed3a1dfdc93189983b",
+   "boundary": "both",
+   "rule": "601.2f",
+   "note": "After the owner has cast the exiled card for two more, a later cast by the caster of Soul Partition (Wander Off or Murder, also on another creature) stops with ENGINE FAULT unsupported_mana_cost. The same spells work without the earlier cast. The rules require the cast to be legal at its normal cost; soul-partition-again (the permission ends when the card leaves exile) cannot be shown for the same reason.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: unsupported_mana_cost\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 7, generation: 1 } })",
+   "check_sha": "657cc26faac48697",
+   "mtg_sha": "95093388df2480f1",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.BRO.soul-partition-again-legal",
+  "mtg": "compliance = 5;\nid = \"set.BRO.soul-partition-again-legal\";\ncase = \"Without a further cast the exiled card stays in exile\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:BRO\", \"Soul Partition\"];\ncovers = [\"400.7\"];\n\nstate {\n  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }\n  mana A = { white: 1, black: 3, colorless: 1 };\n  mana B = { red: 2, colorless: 8 };\n  card oracle \"2cfd5c18-47d0-4549-aacc-2428db21df2f\" as $card { owner = A; zone = hand; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"c551ba63-2a74-439d-8996-d566e2efbd5f\" as $wander { owner = A; zone = hand; }\n}\n\nactions {\n  B pass priority;\n  A cast $card targeting $giant;\n  B cast $giant;\n  B pass priority;\n  A cast $wander targeting $giant;\n}\n",
+  "check": "legal;\n$giant.zone = exile;\n$wander.zone = A.graveyard;\n"
+ }
+}

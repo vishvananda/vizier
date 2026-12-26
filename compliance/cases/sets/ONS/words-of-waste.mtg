@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.ONS.words-of-waste";
+case = "The replaced draw makes each of two opponents discard one card and A discards nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Words of Waste"];
+covers = ["602.2b", "614.6", "614.11", "701.9a"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C]; }
+  mana A = {blue: 1, colorless: 3};
+  mana B = {blue: 1};
+  mana C = {};
+  card oracle "3fe5cfcd-b25f-49d8-9f60-8b4c388a9c68" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keep { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1 { owner = C; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2 { owner = C; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $second; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $top; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $bbelow; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $btop; }
+  zone C.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $cbelow; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $ctop; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A pass priority;
+  B cast $mists;
+  A cast $div;
+  B choose for $card choice 0 = $b1;
+  C choose for $card choice 0 = $c1;
+}

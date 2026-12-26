@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TRC.hugh-first-of-many-none";
+case = "Replicate is a choice: the first artifact spell pays it once and the second one does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Hugh, First of Many"];
+covers = ["702.56a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "9964f2fe-b7f4-40f5-8e71-948756d27f0a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $one { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $two { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $one choosing { choice 0 = 1; };
+  A cast $two choosing { choice 0 = 0; };
+}

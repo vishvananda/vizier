@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BBD.generous-patron-two-counters";
+case = "Two counters at once on one creature of the opponent draw only one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Generous Patron"];
+covers = ["603.2c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "fb084141-cb80-479e-b5d4-114c1f31eb6c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0e6938b-7abf-4f69-a3d6-82a58912bff4" as $strong { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $strong choosing { mode_group 1 = [mode 1]; };
+  A choose for $strong choice 0 = $b1;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

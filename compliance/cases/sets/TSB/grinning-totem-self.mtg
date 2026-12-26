@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TSB.grinning-totem-self";
+case = "Grinning Totem can't target its own controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSB", "Grinning Totem"];
+covers = ["115.1", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { colorless: 2 };
+  card oracle "fa798a3d-7797-4795-b251-a45f0429d169" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $found; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting A;
+}

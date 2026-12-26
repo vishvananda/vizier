@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.C21.incarnation-technique";
+case = "The demonstrate copies of the chosen opponent and of the controller each mill five and return a creature before the original does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C21", "Incarnation Technique"];
+covers = ["702.144a", "701.17a", "707.10", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "0ab9539d-3461-4936-95cd-4c229308c4a4" as $card { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $old { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $dirt { owner = A; zone = graveyard; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $their { owner = B; zone = graveyard; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $inhand { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $arest; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ao1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ao2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ao3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ao4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $aob; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ac1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ac2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ac3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ac4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $acb; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $brest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $crest; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = C;
+  A pass priority; B pass priority; C pass priority;
+  C choose for $card choice 0 = $cbear;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = $acb;
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = $old;
+}

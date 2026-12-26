@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TSP.trickbind-graveyard";
+case = "A countered unearth ability was not the ability of a permanent, so the card can be unearthed again this turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Trickbind"];
+covers = ["701.6a", "702.84a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { black: 2 };
+  card oracle "0c2abd2a-ca98-45d2-8dd1-984d2c0c266a" as $card { owner = A; zone = hand; }
+  card oracle "be9d1346-4416-4ade-ae84-7a4121e0bd12" as $zombie { owner = B; zone = graveyard; }
+}
+
+actions {
+  B activate $zombie ability printed 1 hold creating $unearth;
+  B pass priority;
+  A cast $card targeting $unearth hold;
+  A pass priority;
+  B pass priority;
+  B activate $zombie ability printed 1;
+}

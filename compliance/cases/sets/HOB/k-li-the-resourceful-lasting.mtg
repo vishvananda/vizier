@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.HOB.k-li-the-resourceful-lasting";
+case = "The enduring story stays when fewer than three such permanents are left";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Kíli the Resourceful"];
+covers = ["702.195a", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "840de40b-590e-4bf0-8d16-22b0eff61202" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $orn;
+  A cast $shock targeting $orn;
+  A activate $sw ability printed 2 choosing { mode_group 1 = [mode 701600]; target_group 1 = [$card]; };
+}

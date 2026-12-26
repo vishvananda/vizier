@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AKH.embalmer-s-tools-permanent";
+case = "An ability of a creature on the battlefield costs the full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Embalmer's Tools"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 2};
+  mana B = {};
+  card oracle "5bb4ee32-11c6-4ed4-a071-c3cf48070fff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b115051-a3c8-4c5f-9ad2-82b5a6897c51" as $otter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B choosing { sacrifice = $z; };
+  A activate $otter ability printed 1;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.C15.aethersnatch-retarget";
+case = "A taken Bolt is turned on its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Aethersnatch"];
+covers = ["115.7d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = { red: 1 };
+  card oracle "45892ec2-8996-444f-a61c-5151926baa0b" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $sp { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $sp targeting A hold;
+  B pass priority;
+  A cast $card targeting $sp hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

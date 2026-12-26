@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFR.delina-wild-mage-tapped";
+case = "The created token is tapped and attacking and is a copy of the target without the legendary supertype";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Delina, Wild Mage"];
+seed = 2;
+covers = ["508.4", "707.2", "707.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8d57dadb-c689-4691-b331-aba15daf46ff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+  A pass priority;
+}

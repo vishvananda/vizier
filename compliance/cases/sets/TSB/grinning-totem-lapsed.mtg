@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TSB.grinning-totem-lapsed";
+case = "The permission ends as the controller's next upkeep begins, so the card can't be cast with the trigger on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSB", "Grinning Totem"];
+covers = ["611.2a", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { colorless: 2 };
+  card oracle "fa798a3d-7797-4795-b251-a45f0429d169" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $found; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  A choose for $card choice 0 = $found;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A cast $found targeting B;
+}

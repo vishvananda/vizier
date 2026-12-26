@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH3.herigast-erupting-nullkite-grant";
+case = "Craw Wurm has emerge for its mana cost and costs only two green after sacrificing Hill Giant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Herigast, Erupting Nullkite"];
+covers = ["702.119a", "601.2f", "604.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2 };
+  mana B = {};
+  card oracle "76243b38-cab1-465f-aa7d-5bc617541753" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $wurm choosing { mode_group 1 = [mode 2]; sacrifice = $giant; };
+}

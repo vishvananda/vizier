@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SOI.brain-in-a-jar-sorcery";
+case = "With two charge counters after the new one a sorcery with mana value two is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOI", "Brain in a Jar"];
+covers = ["602.2b", "608.2g", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "321dbd10-1d48-49fc-ba6a-1df241a53338" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "98fa5a06-0553-40fd-999c-bc31c9b3f4db" as $hammer { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "98fa5a06-0553-40fd-999c-bc31c9b3f4db" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $hammer;
+  A choose for $hammer choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

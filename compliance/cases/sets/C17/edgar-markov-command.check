@@ -1,0 +1,10 @@
+legal;
+turn.active_player = B;
+$card.zone = battlefield;
+$theirs.zone = battlefield;
+battlefield.objects = [$card, $vamp, $bear, $theirs, $m1, $m2, $created_token_1];
+$created_token_1.name = "Vampire Token";
+$created_token_1.controller = A;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+stack.objects = [];

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WTH.winding-canyons";
+case = "The first ability of Winding Canyons adds one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Winding Canyons"];
+covers = ["106.3", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  
+  mana A = {};
+  mana B = {};
+  card oracle "622e2561-48b1-4aca-9abb-9a3c284dcceb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LCI.tishana-s-tidebinder-one";
+case = "One of the two abilities can be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Tishana's Tidebinder"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = { white: 1, colorless: 2 };
+  card oracle "2993dc7d-723d-4a9b-94bd-4bb02a9f7243" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "12ef651c-5a86-49c4-a512-292e9d135a76" as $cry { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $sorc ability printed 1 targeting A hold;
+  B activate $cry ability printed 1 hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$created_ability_1];
+}

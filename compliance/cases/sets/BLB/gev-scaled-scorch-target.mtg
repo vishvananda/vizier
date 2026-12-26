@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLB.gev-scaled-scorch-target";
+case = "Gev may choose the opponent for the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Gev, Scaled Scorch"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "77b832a8-a3af-44fe-bc67-72510d292667" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "123337af-f976-4956-949f-c650da812113" as $liz { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $liz hold;
+  A choose for $card choice 0 = B;
+}

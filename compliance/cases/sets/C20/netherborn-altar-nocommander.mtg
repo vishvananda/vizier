@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C20.netherborn-altar-nocommander";
+case = "With your commander in the graveyard it stays there and you only lose three life for the one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Netherborn Altar"];
+covers = ["608.2h", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a127d62a-8709-46bb-9301-96f09e7924a1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $mine { owner = A; zone = graveyard; commander = A; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $theirs { owner = B; zone = command; commander = B; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.M3C.rampant-frogantua-two-lost";
+case = "After two players have lost, Frogantua is twenty-three twenty-three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Rampant Frogantua"];
+covers = ["104.5", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, D, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 2; }
+  player D { life = 2; }
+  mana A = { red: 2 };
+  mana B = {};
+  mana C = {};
+  mana D = {};
+  card oracle "a08393b5-603b-41c4-aa03-2ae9c74884a7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting C;
+  A cast $s2 targeting D;
+}

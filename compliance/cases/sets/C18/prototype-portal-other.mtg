@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C18.prototype-portal-other";
+case = "A second card with another mana value gives X that value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Prototype Portal"];
+covers = ["707.2", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "7f3b6c25-b855-4ea5-a8ad-d954a6cdffb7" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $good { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $good;
+  A activate $card ability printed 2 choosing { variable x = 0; };
+  A pass priority;
+  B pass priority;
+}

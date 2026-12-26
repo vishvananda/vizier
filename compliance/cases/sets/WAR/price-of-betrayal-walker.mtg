@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WAR.price-of-betrayal-walker";
+case = "Five loyalty counters are removed from a planeswalker that keeps one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Price of Betrayal"];
+covers = ["122.1", "306.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "43a2bfe4-9705-4d0f-901a-21f9803b50f1" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 6}; }
+}
+
+actions {
+  A cast $card targeting $walker;
+  A choose for $card choice 0 = 6;
+  A choose for $card choice 0 = loyalty;
+  A choose for $card choice 0 = loyalty;
+  A choose for $card choice 0 = loyalty;
+  A choose for $card choice 0 = loyalty;
+  A choose for $card choice 0 = loyalty;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ACR.crystal-skull-isu-spyglass-basic-land";
+case = "A land that is not historic cannot be played from the top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Crystal Skull, Isu Spyglass"];
+covers = ["305.1", "700.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b1f8eb7b-7e01-4bf8-a557-64e16a6052af" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A play $top;
+}

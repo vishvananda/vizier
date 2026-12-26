@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SPM.lady-octopus-inspired-inventor-smaller";
+case = "With two counters an artifact of mana value one is cast free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Lady Octopus, Inspired Inventor"];
+covers = ["601.3", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8e51fdb8-4f83-4e94-b36c-40a501075ecb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"ingenuity": 2}; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $ring;
+  A pass priority;
+  B pass priority;
+}

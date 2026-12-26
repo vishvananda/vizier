@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CMM.omnath-locus-of-mana-counted";
+case = "It counts the green mana of its controller and neither their red mana nor the green mana of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Omnath, Locus of Mana"];
+covers = ["613.4c", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, red: 1 };
+  mana B = { green: 2 };
+  card oracle "9da896e1-2256-425b-b801-1ae6f0470559" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $memnite;
+}

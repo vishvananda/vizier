@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WWK.razor-boomerang-unattached";
+case = "The Boomerang is unattached as a cost, before the ability resolves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WWK", "Razor Boomerang"];
+covers = ["602.2b", "701.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "f2649e48-4252-43f3-bd1e-c4c6fcb0aa3a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bearer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ea7de96f-db69-421d-a951-ffaeac140379" as $bruenor { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 701591]; target_group 1 = [$bearer]; };
+  A activate $bearer ability printed 1 targeting B hold;
+}

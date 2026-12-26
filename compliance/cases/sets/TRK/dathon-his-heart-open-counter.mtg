@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRK.dathon-his-heart-open-counter";
+case = "Two mana add one more counter of the chosen kind to an enchantment of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Dathon, His Heart Open"];
+covers = ["602.2b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "8de259a9-99d0-4f07-8dbc-f065e3af352b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "971f7b30-0088-4e12-bc1a-262acc7f5f90" as $e { owner = A; controller = A; zone = battlefield; counters = {"charge": 2, "+1/+1": 1}; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $e;
+  A choose for $card choice 0 = charge;
+}

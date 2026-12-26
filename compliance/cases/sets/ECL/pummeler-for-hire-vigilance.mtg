@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ECL.pummeler-for-hire-vigilance";
+case = "Pummeler for Hire attacks and stays untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Pummeler for Hire"];
+covers = ["702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ffa23c3a-76a8-414f-aa3b-fc09aabd78c5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

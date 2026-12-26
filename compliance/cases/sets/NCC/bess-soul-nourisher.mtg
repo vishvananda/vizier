@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.NCC.bess-soul-nourisher";
+case = "Two Soldier tokens at once give one counter and a Memnite a second one, and nothing else that enters gives any";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Bess, Soul Nourisher"];
+covers = ["603.2c", "603.6a", "613.4b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 3, colorless: 6 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "df72b5d6-6f9e-4d6b-acf6-7dec4ff35468" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "aa6cdcc7-f5ea-47bf-9448-1c63e36b18d1" as $squire { owner = A; zone = hand; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $myr { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $balarm { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $alarm;
+  A cast $bear;
+  A cast $squire;
+  A cast $myr;
+  A cast $mem;
+  A pass priority;
+  B cast $balarm;
+}

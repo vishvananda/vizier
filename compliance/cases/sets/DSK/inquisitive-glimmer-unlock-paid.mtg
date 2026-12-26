@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DSK.inquisitive-glimmer-unlock-paid";
+case = "The unlock is paid with one generic mana less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Inquisitive Glimmer"];
+covers = ["601.2f", "118.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "4abb227a-534e-4300-9009-065a10f10e8a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c46a02db-13d6-477f-9da0-822599470168" as $room { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $room choosing { mode_group 1 = [mode 1]; };
+  A activate $room ability printed 4;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ACR.crystal-skull-isu-spyglass-opponent-hand";
+case = "The opponent casts the same card from a hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Crystal Skull, Isu Spyglass"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b1f8eb7b-7e01-4bf8-a557-64e16a6052af" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $top;
+  B pass priority;
+  A activate $card ability printed 3;
+}

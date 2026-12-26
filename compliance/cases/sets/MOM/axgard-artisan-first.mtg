@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MOM.axgard-artisan-first";
+case = "The two counters of the Cave at once give exactly one Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Axgard Artisan"];
+covers = ["603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "ce8ec966-ecff-425e-944c-36dc8d4aef23" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c77767a-8133-43bc-b7a5-09a73259d354" as $cave { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $cave ability printed 3 targeting $card;
+}

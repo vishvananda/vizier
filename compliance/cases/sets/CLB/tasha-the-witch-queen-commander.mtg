@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.CLB.tasha-the-witch-queen-commander";
+case = "Tasha can be a commander and is cast from the command zone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Tasha, the Witch Queen"];
+covers = ["903.3", "903.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "863a148c-596a-492b-b68e-3e1cbfcb140f" as $tasha { owner = A; zone = command; commander = A; }
+}
+
+actions {
+  A cast $tasha;
+}

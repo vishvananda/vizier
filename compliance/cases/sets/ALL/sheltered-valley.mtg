@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ALL.sheltered-valley";
+case = "A second Sheltered Valley sacrifices the first one of its controller and leaves other lands and the opponent's Valley";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Sheltered Valley"];
+covers = ["614.1a", "701.21a", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cd535fa3-6fd8-4227-97fd-3ef07cb0598d" as $card { owner = A; zone = hand;  }
+  card oracle "cd535fa3-6fd8-4227-97fd-3ef07cb0598d" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cd535fa3-6fd8-4227-97fd-3ef07cb0598d" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A play $card;
+}

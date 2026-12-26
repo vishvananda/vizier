@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.RAV.reroute-seal";
+case = "The sacrifice ability of an enchantment is moved from one creature to another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Reroute"];
+covers = ["115.7a", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "997f5a5a-9ee1-4b66-9ffc-d1a2e996e615" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $seal ability printed 1 targeting $mine hold;
+  B pass priority;
+  A cast $card targeting $created_ability_1 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+}

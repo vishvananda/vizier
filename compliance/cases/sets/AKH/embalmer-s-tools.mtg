@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.AKH.embalmer-s-tools";
+case = "A creature card in your graveyard costs one less to activate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Embalmer's Tools"];
+covers = ["601.2f", "118.7a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1, colorless: 1};
+  mana B = {};
+  card oracle "5bb4ee32-11c6-4ed4-a071-c3cf48070fff" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "23820b45-2f3a-4b6e-99ea-d84caccb7e37" as $m { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $m ability printed 1;
+}

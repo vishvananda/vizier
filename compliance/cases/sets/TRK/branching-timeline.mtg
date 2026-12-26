@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.TRK.branching-timeline";
+case = "With eight land names eight cards are revealed and every permanent card among them enters tapped while instant and sorcery do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Branching Timeline"];
+covers = ["701.20a", "110.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = {};
+  card oracle "6e13c619-706d-4c77-bc7d-187df0fd054a" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $sf { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $si { owner = A; controller = A; zone = battlefield; tapped = true; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $ninth; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "b5fe62f0-d914-4789-afd3-3831dcdbed7b" as $siege; card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $garruk; card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $woods; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $siege choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SLD.misleading-signpost-mana";
+case = "The Signpost taps for one blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Misleading Signpost"];
+covers = ["605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "eaffdf95-8e20-408d-99fa-3adc9e19523d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "283433cb-9466-4b40-8af9-30934654d43b" as $sprite { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $sprite;
+}

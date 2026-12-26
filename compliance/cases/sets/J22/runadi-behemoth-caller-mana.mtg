@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.J22.runadi-behemoth-caller-mana";
+case = "Runadi taps for one green mana, which pays a green spell of mana value one that gets no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Runadi, Behemoth Caller"];
+covers = ["605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "95dc1f55-9dad-4a35-ac5e-abc53d442ffb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $elf;
+}

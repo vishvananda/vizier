@@ -1,0 +1,18 @@
+legal;
+$a1.zone = A.graveyard;
+$b1.zone = B.graveyard;
+$a2.damage = 4;
+$b2.damage = 4;
+$aring.zone = battlefield;
+$d4.tapped = false;
+$created_token_1.zone = battlefield;
+$created_token_1.tapped = true;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_2.zone = battlefield;
+$created_token_2.tapped = true;
+$created_token_2.subtypes = ["Treasure"];
+$created_token_3.zone = battlefield;
+$created_token_3.tapped = true;
+$created_token_3.subtypes = ["Treasure"];
+battlefield.objects = [$d1, $d2, $d3, $d4, $bd, $m1, $m2, $w1, $a2, $b2, $aring, $created_token_1, $created_token_2, $created_token_3];
+$card.zone = A.graveyard;

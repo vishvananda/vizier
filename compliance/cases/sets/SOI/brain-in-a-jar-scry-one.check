@@ -1,0 +1,7 @@
+legal;
+$card.counter["charge"] = 1;
+$card.tapped = true;
+$second.zone = A.hand;
+$top.zone = A.library;
+A.mana[0].amount = absent;
+stack.objects = [];

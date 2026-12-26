@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BLB.season-of-the-burrow-six";
+case = "A sixth Rabbit mode would be six paw prints";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Season of the Burrow"];
+covers = ["700.2d", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "8e013e51-1684-4f58-8fe1-3588b6fbb5b5" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 1, mode 1, mode 1, mode 1, mode 1]; };
+}

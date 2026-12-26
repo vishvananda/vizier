@@ -1,0 +1,9 @@
+legal;
+$top.zone = battlefield;
+$top.controller = A;
+$a_under.zone = A.library;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.controller = B;
+$created_token_2.controller = B;
+battlefield.objects = [$card, $top, $created_token_1, $created_token_2];

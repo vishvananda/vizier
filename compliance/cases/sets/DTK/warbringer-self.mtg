@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DTK.warbringer-self";
+case = "Warbringer does not reduce its own dash cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Warbringer"];
+covers = ["702.109a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0636090b-49e0-45b4-a68d-48b1cdc0c54d" as $second { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $second choosing { mode_group 1 = [mode 2]; };
+  A attack [$second] at B;
+}

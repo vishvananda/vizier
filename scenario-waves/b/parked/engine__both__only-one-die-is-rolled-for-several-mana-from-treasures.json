@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/only-one-die-is-rolled-for-several-mana-from-treasures",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/only-one-die-is-rolled-for-several-mana-from-treasures",
+   "kind": "engine",
+   "card": "d4e54b48-956f-4467-8485-a5fdb44779fd",
+   "name": "Mr. House, President and CEO",
+   "case": "set.PIP.mr-house-president-and-ceo-treasures",
+   "task": "B1072",
+   "kit": "B33",
+   "catalog_hash": "f0baf0175b9381737116014ec31388e453956245d7e8945b2d6a5906c31ce029",
+   "boundary": "both",
+   "rule": "106.6",
+   "note": "Two mana from Treasures (Mimic and Goldhound) spent on {4},{T} must roll three dice; with all three at 4 or 5 three Robots appear. No seed from 1 to 3000 gives a second Robot, also not with a real Treasure token as the source: only one die seems to be rolled (or only one roll triggers).",
+   "observed": "native: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='created_token_2', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='created_token_3', key=None); FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_OBJECTS: 'ZONE_FACT_KIND_OBJECTS'>, subject=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='object', value='card'), TypedValue(kind='object', value='spare'), TypedValue(kind='object', value='w1'), TypedValue(kind='object', value='w2'), TypedValue(kind='object', value='created_token_1'), TypedValue(kind='object', value='created_token_2'), TypedValue(kind='object', value='created_token_3')), False)); observed TypedValue(kind='list', value=((TypedValue(kind='object', value='card'), TypedValue(kind='object', value='created_token_1'), TypedValue(kind='object', value='spare'), TypedValue(kind='object', value='w1'), TypedValue(kind='object', value='w2')), False)); \nplayer-view: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='created_token_2', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='created_token_3', key=None); FactReference(family=<FactFamily.ZONE: 'zone'>, kind=<FactKind.ZONE_OBJECTS: 'ZONE_FACT_KIND_OBJECTS'>, subject=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None), key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='list', value=((TypedValue(kind='object', value='card'), TypedValue(kind='object', value='spare'), TypedValue(kind='object', value='w1'), TypedValue(kind='object', value='w2'), TypedValue(kind='object', value='created_token_1'), TypedValue(kind='object', value='created_token_2'), TypedValue(kind='object', value='created_token_3')), False)); observed TypedValue(kind='list', value=((TypedValue(kind='object', value='card'), TypedValue(kind='object', value='created_token_1'), TypedValue(kind='object', value='spare'), TypedValue(kind='object', value='w1'), TypedValue(kind='object', value='w2')), False)); ",
+   "check_sha": "fbd6ebc3bc5b2767",
+   "mtg_sha": "4c6c724879f4a5e5",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.PIP.mr-house-president-and-ceo-treasures",
+  "mtg": "compliance = 5;\nid = \"set.PIP.mr-house-president-and-ceo-treasures\";\ncase = \"Two mana from Treasures spent on the activation give three dice and each die of four or five makes its own Robot\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:PIP\", \"Mr. House, President and CEO\"];\nseed = 1;\ncovers = [\"706.2\", \"106.6\", \"602.2b\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"d4e54b48-956f-4467-8485-a5fdb44779fd\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"ba8156cd-2e78-4763-b61d-8bc85b2f3657\" as $mimic { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b5eb72bb-897f-4911-a797-3153c31df3e0\" as $hound { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"ba8156cd-2e78-4763-b61d-8bc85b2f3657\" as $spare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"05d24b0c-904a-46b6-b42a-96a4d91a0dd4\" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A activate $mimic ability printed 1 producing red;\n  A activate $hound ability printed 3 producing red;\n  A activate $card ability printed 2;\n}\n",
+  "check": "legal;\n$card.tapped = true;\n$mimic.zone = A.graveyard;\n$hound.zone = A.graveyard;\n$spare.tapped = false;\n$w1.tapped = true;\n$w2.tapped = true;\n$created_token_1.subtypes = [\"Robot\"];\n$created_token_2.subtypes = [\"Robot\"];\n$created_token_3.subtypes = [\"Robot\"];\nbattlefield.objects = [$card, $spare, $w1, $w2, $created_token_1, $created_token_2, $created_token_3];\nstack.objects = [];\n"
+ }
+}

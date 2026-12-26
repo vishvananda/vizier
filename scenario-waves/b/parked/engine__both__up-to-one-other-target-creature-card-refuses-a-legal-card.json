@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/up-to-one-other-target-creature-card-refuses-a-legal-card",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/up-to-one-other-target-creature-card-refuses-a-legal-card",
+   "kind": "engine",
+   "card": "fa2a275a-a28b-45cd-b8ca-a93247ff59bc",
+   "name": "Illicit Masquerade",
+   "case": "set.MKM.illicit-masquerade-one",
+   "task": "B1092",
+   "kit": "B33",
+   "catalog_hash": "9075f8ee54e12c8378f708ca1077cb6e949dc894f3194fdee1f1f5e308933cc4",
+   "boundary": "both",
+   "rule": "603.3d",
+   "note": "The last ability may return up to one other target creature card from your graveyard. The Grizzly Bears card in the graveyard of A is not the creature that died, so it is a legal target, but the engine answers 'chosen target is not eligible' on both boundaries. The same happens in the two other cases that return a creature card (illicit-masquerade, illicit-masquerade-unmarked); with no target the ability resolves and the dead creature is exiled. The AST looks right; the part 'other than the creature that died' probably excludes every card.",
+   "observed": "native: expected legal; adapter returned category 1; chosen target is not eligible\nplayer-view: expected legal; adapter returned category 1; chosen target is not eligible",
+   "check_sha": "7d9bfb83553e2280",
+   "mtg_sha": "b40e3935d74fc4e2",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MKM.illicit-masquerade-one",
+  "mtg": "compliance = 5;\nid = \"set.MKM.illicit-masquerade-one\";\ncase = \"One other creature card returns after the marked creature dies\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MKM\", \"Illicit Masquerade\"];\ncovers = [\"603.3d\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { black: 3 };\n  mana B = {};\n  card oracle \"fa2a275a-a28b-45cd-b8ca-a93247ff59bc\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $d { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"impostor\": 1}; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $g { owner = A; zone = graveyard; }\n  card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $gart { owner = A; zone = graveyard; }\n  card oracle \"e0fefaf0-da20-4d58-8db7-019dba16c780\" as $gtheirs { owner = B; zone = graveyard; }\n  card oracle \"e0fefaf0-da20-4d58-8db7-019dba16c780\" as $g2 { owner = A; zone = graveyard; }\n  card oracle \"938b4e2c-88d9-4637-bc00-e228920c9a78\" as $murder { owner = A; zone = hand; }\n}\n\nactions {\n  A cast $murder targeting $d;\n  A choose for $card choice 0 = [$g];\n  A pass priority;\n  B pass priority;\n}\n",
+  "check": "legal;\n$d.zone = exile;\n$g.zone = battlefield;\n"
+ }
+}

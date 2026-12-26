@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.C17.edgar-markov";
+case = "Edgar in hand does nothing, then a cast Edgar attacks at once with first strike, a later Vampire spell made a token and each own Vampire gets one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Edgar Markov"];
+covers = ["207.2c", "603.4", "702.10b", "702.7b", "508.3a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, white: 1, black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "41e2790d-49f5-4e98-b8d9-04179f47f13a" as $card { owner = A; zone = hand; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $early { owner = A; zone = hand; }
+  card oracle "6cfd9d88-f450-4408-bbe2-94a2d295b24a" as $late { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e886756a-298d-4f79-8699-8bfc9345352e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1adcf587-9035-4299-a2bd-62f805fdd897" as $high { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $early;
+  A cast $card;
+  A cast $late;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$high -> $card];
+}

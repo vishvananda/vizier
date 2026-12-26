@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TLA.wan-shi-tong-librarian";
+case = "Cast with X of 5 he gets 5 counters and then his controller draws 2 cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Wan Shi Tong, Librarian"];
+covers = ["603.6a", "107.3m", "122.1", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 5 };
+  mana B = {};
+  card oracle "2bace3ea-7d28-4a1c-857a-d3c3a1c11b59" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; }
+}
+
+actions {
+  A cast $card choosing { variable x = 5; };
+}

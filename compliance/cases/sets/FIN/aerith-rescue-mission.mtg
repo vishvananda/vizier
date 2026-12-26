@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIN.aerith-rescue-mission";
+case = "Take the Elevator creates exactly three colorless 1/1 Hero creature tokens for the caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Aerith Rescue Mission"];
+covers = ["700.2", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "14c3e48b-4c4e-4787-8c50-0e3aee19aa23" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

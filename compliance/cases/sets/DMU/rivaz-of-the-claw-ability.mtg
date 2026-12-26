@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DMU.rivaz-of-the-claw-ability";
+case = "The mana cannot pay for the ability of a Dragon";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Rivaz of the Claw"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ecff46b9-fcc9-4895-8b6f-c697fd15d01a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $sd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b7daa74c-6142-4107-9355-be98af6ccf13" as $d { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 13]; };
+  A activate $sd ability printed 2;
+}

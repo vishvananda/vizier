@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FRC.omnath-locus-of-the-void-landfall";
+case = "A land of its controller adds two colorless mana and a creature that is no land adds none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRC", "Omnath, Locus of the Void"];
+covers = ["603.6a", "207.2c", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "579225b5-50e2-4891-8871-0bf6dbc07e33" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $thopter;
+  A play $land;
+  A pass priority;
+  B pass priority;
+}

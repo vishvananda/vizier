@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J25.gift-of-the-gargantuan-choice-partner";
+case = "The legal choice in the same state as the refused one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Gift of the Gargantuan"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "34f9c2a9-ca7c-4a02-aec5-e8f407d09580" as $card { owner = A; zone = hand;  }
+  card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $think { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $dead { owner = A; zone = graveyard;  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$memnite];
+  A choose for $card choice 0 = [];
+  A choose for $card choice 0 = ordered [$bear, $forest, $ring];
+}

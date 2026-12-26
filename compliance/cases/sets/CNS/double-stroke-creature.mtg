@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.CNS.double-stroke-creature";
+case = "A creature spell with the name of one conspiracy is not copied, while an instant with the name of the other one is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Double Stroke"];
+covers = ["205.2a", "603.2", "702.106b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e25ab152-e166-44df-8f92-668bab0e9619" as $card { owner = A; zone = command; agenda = ["Grizzly Bears"]; }
+  card oracle "e25ab152-e166-44df-8f92-668bab0e9619" as $second { owner = A; zone = command; agenda = ["Shock"]; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $second ability printed 1;
+  A cast $bear;
+  A cast $shock targeting B;
+  A choose for $second choice 0 = true;
+  A choose for $second choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

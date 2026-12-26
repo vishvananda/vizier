@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.EOE.possibility-technician-warp-early";
+case = "Before the next end step the warped Technician is still on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Possibility Technician"];
+covers = ["702.185a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ebbf84f7-d142-4de5-bfc1-ea86f082d733" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+}
