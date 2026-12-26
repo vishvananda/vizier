@@ -1013,9 +1013,11 @@ impl Emitter {
     /// The damage proposals that the program states, in whatever block.
     pub(super) fn damage_proposals(&self) -> usize {
         fn count(operation: &Operation) -> usize {
-            if let Operation::ForEach { operations, .. }
-            | Operation::Simultaneous { operations, .. } = operation
-            {
+            // The parts of one damage event are dealt at once.
+            if let Operation::Simultaneous { operations, .. } = operation {
+                return operations.iter().map(count).sum::<usize>().min(1);
+            }
+            if let Operation::ForEach { operations, .. } = operation {
                 return operations.iter().map(count).sum();
             }
             if let Operation::If {
