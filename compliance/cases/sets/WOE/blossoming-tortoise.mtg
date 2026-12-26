@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WOE.blossoming-tortoise";
+case = "The entering Tortoise mills three cards and returns a milled Dryad Arbor tapped, its land abilities cost one less, and only its controller's land creatures grow";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Blossoming Tortoise"];
+covers = ["603.6a", "701.17a", "601.2f", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "5e1bf23b-7fb0-45ff-8544-fce9fa3eba00" as $card { owner = A; zone = hand;  }
+  card oracle "6b3cc59a-7ea5-4eb5-9bf9-5a9c07f80e2b" as $vault { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $old { owner = A; zone = graveyard;  }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c2; card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $c1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $c1;
+  A activate $vault ability printed 2;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.J25.archfiend-s-vessel";
+case = "A Vessel that enters from the graveyard is exiled and a 5/5 black flying Demon appears";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Archfiend's Vessel"];
+covers = ["603.4", "603.6a", "701.13a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "62c240ac-f2dd-4e39-9e82-50307efa833e" as $card { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $zombify targeting $card;
+  A pass priority; B pass priority;
+}

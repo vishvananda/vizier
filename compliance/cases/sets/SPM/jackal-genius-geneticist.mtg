@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.SPM.jackal-genius-geneticist";
+case = "Jackal copies a creature spell only when its mana value equals his current power, keeps the legend copy and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Jackal, Genius Geneticist"];
+covers = ["702.19b", "603.2", "707.10f", "704.5j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 3, colorless: 3 };
+  mana B = { blue: 1 };
+  card oracle "5998f07e-01f9-4d02-94dd-867c7166463f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d416a4ed-9f16-4a8b-8aee-03c630e1eb6c" as $tower { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isa { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $early { owner = A; zone = hand; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $sail { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $sail;
+  A cast $tower;
+  A cast $early;
+  A cast $isa;
+  A cast $elf;
+  A cast $bears;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$mem -> $card];
+  A assign combat_damage from $card = [$mem: 1, B: 2];
+}

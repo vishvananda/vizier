@@ -1,0 +1,10 @@
+
+legal;
+$land.zone = battlefield;
+$orni.zone = battlefield;
+$orni.tapped = false;
+$shock.zone = A.graveyard;
+B.life = 18;
+$created_token_1.controller = A;
+battlefield.objects = [$card, $created_token_1, $land, $orni, $theirs, $yas];
+stack.objects = [];

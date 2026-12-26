@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TDC.zurgo-stormrender";
+case = "The Warrior token sacrificed at the end step was no longer attacking, so the opponent loses one life and A draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Zurgo Stormrender"];
+covers = ["702.181a", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0f93d88c-9d2e-416d-a10b-99483360b1fb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $under; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

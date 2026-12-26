@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MKC.hooded-hydra-one";
+case = "Hooded Hydra cast with X one enters with one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Hooded Hydra"];
+covers = ["107.3m", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "637ddd65-112d-40f7-9bab-a61724d9165c" as $card { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card choosing { variable x = 1; };
+}

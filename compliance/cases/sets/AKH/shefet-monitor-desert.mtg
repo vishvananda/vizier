@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AKH.shefet-monitor-desert";
+case = "The cycling trigger can find a Desert card that is not basic";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Shefet Monitor"];
+covers = ["701.23a", "205.3i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "14f081bb-dd7a-4419-af9b-f75d91e1a6d0" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $desert; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $desert;
+  A pass priority;
+  B pass priority;
+}

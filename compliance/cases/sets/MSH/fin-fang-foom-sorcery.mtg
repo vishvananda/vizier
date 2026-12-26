@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MSH.fin-fang-foom-sorcery";
+case = "A sorcery that targets a land is copied with a new target and Fin Fang Foom gets two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Fin Fang Foom"];
+covers = ["603.2", "707.10", "707.10c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2 };
+  mana B = {};
+  card oracle "52ec472e-a745-4e25-b9a7-8e1eb8873594" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5a46ad2a-35b1-4dd5-b7c3-fec36b7c67ab" as $sp { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $sp targeting $l1;
+  A choose for $card choice 0 = $l2;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

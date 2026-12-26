@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLU.lonis-genetics-expert-tough";
+case = "A creature with only greater toughness evolves Lonis";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Lonis, Genetics Expert"];
+covers = ["702.100a", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "52d8e492-b7b7-4ad4-8f1f-5c50993e55e0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $crab;
+}

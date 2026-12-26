@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TRK.deep-space-9-upkeep";
+case = "Deep Space 9 triggers in the upkeep of A and not in the upkeep of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Deep Space 9"];
+covers = ["503.1a", "603.2", "110.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "14442f5b-0bad-4c58-b268-d775787571d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $sixth; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

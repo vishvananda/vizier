@@ -1,0 +1,46 @@
+compliance = 5;
+id = "set.SCG.aven-farseer";
+case = "Each permanent of either player that is turned face up puts one counter on Aven Farseer, and casting it face down puts none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Aven Farseer"];
+covers = ["603.2", "702.37e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4591e1e5-5cac-4812-80e0-67c1237862d3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $am { owner = A; zone = hand; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $bm { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $l1; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ia1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ia2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ia3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ia4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ib1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ib2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ib3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ib4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $am ability printed 2;
+  A activate $am ability printed 2;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $bm ability printed 2;
+  B activate $bm ability printed 2;
+  B pass priority;
+  A pass priority;
+}

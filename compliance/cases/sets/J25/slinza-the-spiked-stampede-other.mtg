@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.J25.slinza-the-spiked-stampede-other";
+case = "A Beast that enters with four power makes Slinza fight";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Slinza, the Spiked Stampede"];
+covers = ["601.2f", "614.12", "603.6a", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { green: 1, colorless: 1 };
+  card oracle "8bed095d-1538-4c80-b147-3ec308a8acb1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped=true;}
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8f1d5c8d-98e1-47b7-8347-38887253e34a" as $beast { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $beast hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment activate $r; A payment activate $w; A payment commit;
+  A choose for $card choice 0 = $crab;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.C20.yavimaya-dryad";
+case = "A nonbasic Forest card is searched for and put onto the battlefield tapped under the other player's control, then the library is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Yavimaya Dryad"];
+covers = ["603.6a", "701.23a", "110.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "6d1a1ea3-6d83-4bee-a7fe-0ddd0f3019cf" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $trop;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.XLN.ixalan-s-binding-own";
+case = "A permanent you control cannot be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Ixalan's Binding"];
+covers = ["115.1", "109.5"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { white: 1, colorless: 3 };
+  card oracle "5a2d0df9-950e-4c3d-8a08-275f179e33c7" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+
+  A cast $card;
+  A choose for $card choice 0 = $own;
+}

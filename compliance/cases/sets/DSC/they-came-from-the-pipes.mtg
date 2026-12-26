@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DSC.they-came-from-the-pipes";
+case = "They Came from the Pipes manifests dread twice and draws a card for each face-down creature, and none for a face-up one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "They Came from the Pipes"];
+covers = ["603.6a", "701.62a", "708.2a", "603.2", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "1b8870fd-2d8a-42af-8173-b747d8d4c04f" as $acard { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ad2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ad1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $am4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $am3; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $am2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $am1; }
+}
+
+actions {
+  A cast $acard;
+  A choose for $acard choice 0 = $am2;
+  A choose for $acard choice 0 = $am3;
+  A choose for $acard choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $mem;
+  A pass priority;
+  B pass priority;
+}

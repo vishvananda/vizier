@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.LCC.dinosaur-egg";
+case = "Dinosaur Egg evolves for greater power and for greater toughness but not for a smaller creature, and on death discovers its raised toughness of five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Dinosaur Egg"];
+covers = ["702.100a", "603.4", "603.10a", "701.57a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "ac4d5a97-6177-4eac-b0f2-cf10531ad879" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf { owner = A; zone = hand; }
+  card oracle "423bebcc-8fa0-49c4-aa22-728bf51a535b" as $wall { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $below;
+    card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $moss;
+    card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A cast $bears;
+  A cast $elf;
+  A cast $wall;
+  A cast $murder targeting $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $moss;
+  A pass priority;
+  B pass priority;
+}

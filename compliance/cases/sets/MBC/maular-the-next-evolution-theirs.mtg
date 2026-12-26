@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MBC.maular-the-next-evolution-theirs";
+case = "An attacking seven-drop of the opponent is not doubled, while the same creature of the controller of Maular is doubled in the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Maular, the Next Evolution"];
+covers = ["603.2", "701.10b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 20; }
+  player B { life = 70; }
+  card oracle "214f4e0a-eba7-4a08-86b2-d490d6ae1048" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+}
+
+actions {
+  B attack [$theirs] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$mine] at B;
+}

@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.LRW.purity";
+case = "Noncombat damage to the controller is prevented and gained as life, while combat damage to them and damage to their creature or to the opponent are not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Purity"];
+covers = ["615.1", "615.5", "119.3", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = { red: 2 };
+  card oracle "23ef92b0-2298-4e8d-bf64-46d096c84a9d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $grizzly { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $raider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $face { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $creature { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $face targeting A;
+  B activate $tim ability printed 1 targeting A;
+  B cast $creature targeting $grizzly;
+  B pass priority;
+  A cast $mine targeting B;
+  B attack [$raider] at A;
+}

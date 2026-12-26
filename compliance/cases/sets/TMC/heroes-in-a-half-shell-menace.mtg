@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TMC.heroes-in-a-half-shell-menace";
+case = "One creature cannot block the Heroes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Heroes in a Half Shell"];
+covers = ["702.111b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1 };
+  mana B = {};
+  card oracle "9f2f12cc-0adb-482d-bbce-05e4ce8850c4" as $card { owner = A; zone = hand; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $turtle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e7a13f43-1171-4808-9964-c5ad424027cb" as $ninja { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $mutant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $bturtle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card, $turtle, $ninja, $mutant, $bear] at B hold;
+  A pass priority; B pass priority;
+  B block [$m1 -> $card];
+}

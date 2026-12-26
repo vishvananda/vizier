@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$second.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.card_types = ["Planeswalker"];
+$created_token_1.subtypes = ["Jace"];
+$created_token_1.colors = [blue];
+$created_token_1.counter["loyalty"] = 4;
+$created_token_2.zone = absent;
+$crab.zone = B.graveyard;
+$attacker.zone = A.graveyard;
+stack.objects = [];

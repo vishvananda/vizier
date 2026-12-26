@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.way-of-the-pyromancer";
+case = "Way of the Pyromancer makes a Jace with two loyalty, whose granted plus one adds one red mana that pays for Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Way of the Pyromancer"];
+covers = ["606.3", "111.1", "613.1f", "606.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, colorless: 1};
+  mana B = {};
+  card oracle "68d3f547-674a-4d8a-b02f-01bc2f161916" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+  A activate $created_token_1 ability printed 3;
+  A cast $shock targeting B;
+}

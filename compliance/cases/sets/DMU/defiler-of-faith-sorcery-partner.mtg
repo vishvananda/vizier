@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DMU.defiler-of-faith-sorcery-partner";
+case = "The instant or sorcery is cast with colored mana and gives no trigger, after a creature of the color paid with life gave one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Defiler of Faith"];
+covers = ["601.2f", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "88ac2d09-7993-4bce-8aae-b2683c5c25a5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8079007c-a07a-4d71-bb08-e1dd215297de" as $sorcery { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $small { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $small;
+  A payment commit;
+  A cast $sorcery;
+}

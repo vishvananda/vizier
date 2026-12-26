@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECC.endurance-none";
+case = "Endurance may choose no player and no graveyard changes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Endurance"];
+covers = ["115.6", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { green: 2, colorless: 1 };
+  card oracle "c85d824b-c190-4d04-ab99-918ad0e6516c" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1 { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $g1 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+}

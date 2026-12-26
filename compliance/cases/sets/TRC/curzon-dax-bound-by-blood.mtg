@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.TRC.curzon-dax-bound-by-blood";
+case = "Only another Klingon or Warrior of the controller dying makes Curzon Dax deal one damage to each opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Curzon Dax, Bound by Blood"];
+covers = ["603.6c", "603.10a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 8, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "035bee4c-6f79-4123-9b6c-feba190052e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f0bad22-a3f5-4b2b-96bf-ff1473e2262d" as $kling { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $war { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da587161-da7e-48ae-8af6-7f02ee71afd8" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k3 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k4 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $k1 targeting $kling;
+  A cast $k2 targeting $war;
+  A cast $k3 targeting $bear;
+  A cast $k4 targeting $foe;
+}

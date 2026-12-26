@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CMM.the-ur-dragon-bears";
+case = "A spell that is no Dragon costs the full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "The Ur-Dragon"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "87b22b09-4f6d-4bc5-9cfc-663e4c7c6981" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+}

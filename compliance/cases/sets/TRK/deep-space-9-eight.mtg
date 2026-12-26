@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TRK.deep-space-9-eight";
+case = "With eight charge counters creatures of A get no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Deep Space 9"];
+covers = ["702.184a", "721.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "14442f5b-0bad-4c58-b268-d775787571d8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 6}; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $myr; };
+}

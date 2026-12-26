@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.power = 5;
+$card.toughness = 3;
+$card.card_types = ["Enchantment", "Creature"];
+$card.counter["time"] = absent;
+A.cards_drawn = 2;
+$l1.zone = A.hand;
+$l2.zone = A.hand;
+$l3.zone = A.library;
+$keep.zone = A.graveyard;

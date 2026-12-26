@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CLU.lonis-genetics-expert-two";
+case = "Two +1/+1 counters put on Lonis at once make it investigate twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Lonis, Genetics Expert"];
+covers = ["603.2c", "701.16a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { green: 1, colorless: 2 };
+  card oracle "52d8e492-b7b7-4ad4-8f1f-5c50993e55e0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "67601646-f906-4824-9269-3cf89766d25f" as $dax { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $dax ability printed 2 targeting $card;
+  A pass priority; B pass priority;
+}

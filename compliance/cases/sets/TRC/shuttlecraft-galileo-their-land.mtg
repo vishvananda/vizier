@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TRC.shuttlecraft-galileo-their-land";
+case = "A land of the opponent creates no token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Shuttlecraft Galileo"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "12e4e6b6-e684-49df-9373-d1e057664272" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B activate $scout ability printed 1;
+  B choose for $scout choice 0 = true;
+  B choose for $scout choice 0 = $land;
+  A play $mine;
+  A pass priority;
+  B pass priority;
+}

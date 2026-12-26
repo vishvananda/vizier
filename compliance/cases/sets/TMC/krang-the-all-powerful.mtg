@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TMC.krang-the-all-powerful";
+case = "Drawing two with Divination puts two Krang triggers and two of the draw trigger of Madame Masque on the stack, the later draws give nothing, and an enters trigger happens once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Krang, the All-Powerful"];
+covers = ["603.2d", "603.2", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 2, colorless: 6 };
+  mana B = {};
+  card oracle "466d5226-f4c7-4d69-9f56-4f893010127f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5b0e85f-6651-4667-829c-2253ff8b130d" as $masque { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div_1 { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div_2 { owner = A; zone = hand; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $koala;
+  A cast $div_1 hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2, 3, 4];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $div_2;
+}

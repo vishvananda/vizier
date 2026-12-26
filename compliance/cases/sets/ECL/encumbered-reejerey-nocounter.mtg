@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.ECL.encumbered-reejerey-nocounter";
+case = "After the last -1/-1 counter is gone, becoming tapped again triggers nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Encumbered Reejerey"];
+covers = ["603.4", "603.2"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { blue: 3 };
+  card oracle "7668f7bc-9a43-4024-87c3-995aa0a65aaa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 1}; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $untap { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $tap { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $third { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $tap targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $tap choice 0 = tap;
+  A pass priority;
+  B pass priority;
+  A cast $untap targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $untap choice 0 = untap;
+  A cast $third targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $third choice 0 = tap;
+}

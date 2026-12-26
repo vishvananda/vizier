@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.WTH.heart-of-bogardan-planeswalker";
+case = "Declining the second age counter deals two damage to a planeswalker and to each creature of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Heart of Bogardan"];
+covers = ["702.24a", "120.3c", "115.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "1e1d8c64-4cea-4c2c-8933-be19d13bf07c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"age": 1}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+  A choose for $card choice 0 = $jace;
+  A pass priority;
+  B pass priority;
+}

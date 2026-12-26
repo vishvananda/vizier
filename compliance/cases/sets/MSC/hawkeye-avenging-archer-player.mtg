@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSC.hawkeye-avenging-archer-player";
+case = "Hawkeye can deal the damage to a player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Hawkeye, Avenging Archer"];
+covers = ["603.2", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e90d6903-5415-4ddf-88c0-15ddd8614bde" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2 { owner = A; zone = library; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting B;
+}

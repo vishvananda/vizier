@@ -1,0 +1,14 @@
+legal;
+$card.zone = battlefield;
+$card.damage = 1;
+$card.power = 5;
+$card.toughness = 5;
+$card.colors = [black];
+$card.card_types = ["Artifact", "Creature"];
+$card.subtypes = ["Phyrexian", "Horror"];
+B.life = 16;
+$mem.zone = B.graveyard;
+$f1.zone = A.graveyard;
+$f2.zone = battlefield;
+$f3.zone = battlefield;
+stack.objects = [];

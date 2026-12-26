@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.CLU.suppressor-skyguard";
+case = "A third player is not attacked, so combat damage to A is prevented but not damage to creatures or from a Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Suppressor Skyguard"];
+covers = ["603.4", "615.1a", "702.9b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "06c47664-2b4b-468e-a38d-04b62e6edd67" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$b1, $b2] at A hold;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  A block [$card -> $b2];
+}

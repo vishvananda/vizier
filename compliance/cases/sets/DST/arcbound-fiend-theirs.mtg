@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.DST.arcbound-fiend-theirs";
+case = "The counter is moved in its controller's upkeep and not in the opponent's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Arcbound Fiend"];
+covers = ["503.1a", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  mana B = {};
+  mana A = {};
+  card oracle "72e6cc74-0574-4421-a6b8-97d180484950" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 3};}
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $src { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2};}
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $btop; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $atop; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = $src;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

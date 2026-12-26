@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BBD.okaun-eye-of-chaos-partner-opponent";
+case = "The opponent can be the target player and takes their own Zndrsplt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Okaun, Eye of Chaos"];
+covers = ["702.124j", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "7dec219b-96d1-4d4c-b3ac-15eda9d2ccc6" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; card oracle "502849a6-8e65-40f3-b348-a41c4f939768" as $z; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; card oracle "502849a6-8e65-40f3-b348-a41c4f939768" as $bz; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = $bz;
+}

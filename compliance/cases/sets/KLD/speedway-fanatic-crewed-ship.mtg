@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.KLD.speedway-fanatic-crewed-ship";
+case = "Only the crewed Vehicle gains haste, a second new Vehicle crewed by the Bears does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KLD", "Speedway Fanatic"];
+covers = ["702.10b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = {};
+  card oracle "5e7e1b23-ac4b-4f95-9388-feb099d6779f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship { owner = A; zone = hand; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ship;
+  A cast $second;
+  A activate $ship ability printed 1 hold choosing { sacrifice = $card; };
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $second ability printed 1 hold choosing { sacrifice = $bear; };
+  A pass priority; B pass priority;
+  A attack [$second] at B;
+}

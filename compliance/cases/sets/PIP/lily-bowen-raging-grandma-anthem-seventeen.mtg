@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PIP.lily-bowen-raging-grandma-anthem-seventeen";
+case = "Sixteen counters and an anthem make seventeen power, so the counters are removed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Lily Bowen, Raging Grandma"];
+covers = ["503.1a", "122.1a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6b2d92f5-b0a1-4f30-9140-da490bf01bda" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 16}; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $an { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

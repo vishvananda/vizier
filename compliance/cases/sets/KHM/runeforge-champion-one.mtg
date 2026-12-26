@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.KHM.runeforge-champion-one";
+case = "A white Rune is cast for one colorless mana while the Champion is on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Runeforge Champion"];
+covers = ["118.9", "601.2f"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { colorless: 1 };
+  card oracle "2705a288-3b9d-4452-a320-28b86331aa09" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "03ea5632-7d90-4390-8df7-686f63f6b1a3" as $rune { owner = A; zone = hand; }
+  card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pac { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; }
+}
+
+actions {
+
+  A cast $rune targeting $card choosing { mode_group 1 = [mode 701600]; };
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C19.kadena-slinking-sorcerer-second";
+case = "The second face-down spell of the turn is not reduced";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Kadena, Slinking Sorcerer"];
+covers = ["601.2f", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "4da13eb8-ca18-43f1-b54b-d3ddceb980d2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $m1 { owner = A; zone = hand; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $m2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3; }
+}
+
+actions {
+  A activate $m1 ability printed 2;
+  A activate $m2 ability printed 2;
+}

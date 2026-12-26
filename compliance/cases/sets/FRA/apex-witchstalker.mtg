@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FRA.apex-witchstalker";
+case = "Entering gains two life once, and another creature entering gains nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Apex Witchstalker"];
+covers = ["603.6a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = {};
+  card oracle "253d0cf7-65d3-4f13-aaf2-aae5bb60ac46" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $mem;
+}

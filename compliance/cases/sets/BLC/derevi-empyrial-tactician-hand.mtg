@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BLC.derevi-empyrial-tactician-hand";
+case = "The last ability of Derevi cannot be used from the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Derevi, Empyrial Tactician"];
+covers = ["113.6", "602.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "afa49a09-146f-4439-850e-dd1938c93cef" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

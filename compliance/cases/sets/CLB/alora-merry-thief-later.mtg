@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.CLB.alora-merry-thief-later";
+case = "Before the end step the unblockable creature is still on the battlefield, and the other attacker can be blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Alora, Merry Thief"];
+covers = ["509.1b", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {  };
+  card oracle "a26432ff-ae60-454d-a6de-fec3feafa669" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $a2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$a, $a2] at B hold;
+  A choose for $card choice 0 = $a;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [$bk -> $a2];
+}

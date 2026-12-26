@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MH2.solitude-none";
+case = "Solitude may choose no creature and nobody gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Solitude"];
+covers = ["115.6", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { white: 2, colorless: 3 };
+  card oracle "dcb9c2a7-ae54-4ddc-a567-640bf4bf4366" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+}

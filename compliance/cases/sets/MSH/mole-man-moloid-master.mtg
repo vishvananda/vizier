@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSH.mole-man-moloid-master";
+case = "A land played from the graveyard enters and creates one green Moloid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Mole Man, Moloid Master"];
+covers = ["116.2a", "603.6a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "34994475-b914-44f6-8ca1-c2747b6d5956" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gl { owner = A; zone = graveyard; }
+}
+
+actions {
+  A play $gl;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.KHM.koll-the-forgemaster-token";
+case = "An enchanted token that dies triggers nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Koll, the Forgemaster"];
+covers = ["603.4", "111.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, black: 4, colorless: 3 };
+  mana B = {};
+  card oracle "344dc8b0-302a-4721-99b6-5a6626a349c1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ench { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h1 { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $raise;
+  A cast $h1 targeting $ench;
+  A cast $k1 targeting $ench;
+  A cast $h2 targeting $created_token_1;
+  A cast $k2 targeting $created_token_1 hold;
+  A pass priority;
+  B pass priority;
+}

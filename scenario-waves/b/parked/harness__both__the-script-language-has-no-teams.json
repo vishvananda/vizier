@@ -1,0 +1,28 @@
+{
+ "key": "harness/both/the-script-language-has-no-teams",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "harness/both/the-script-language-has-no-teams",
+   "kind": "harness",
+   "card": "e4c92768-00a1-450f-8fca-81b28b353bb6",
+   "name": "Imperial Mask",
+   "case": "set.FUT.imperial-mask-legal",
+   "task": "B1020",
+   "kit": "B31",
+   "catalog_hash": "5de44ca7c76d788e63b1e24b815f4bdaa5df418eb06021127150c436e11bb7fe",
+   "boundary": "both",
+   "rule": "102.3",
+   "note": "By 603.6a each teammate of the controller gets a token copy of Imperial Mask. The script language cannot declare teams (player field 'team' and a 'teams' declaration are both refused), so p1, p1:effect and p1:limit:trigger-if cannot be shown; scn check finds no case that fails without them. The cases show only the hexproof ability and that no token appears in a game without teammates.",
+   "observed": "native: the case passes, and `scn check` finds: L7-partner set.FUT.imperial-mask: differs from set.FUT.imperial-mask-legal in 4 statements. Change one fact only (3 statements at most); C1-blank set.FUT.imperial-mask-legal: passes when the card has no text. It is a legal partner, but the control does not prove p1, p1:effect, p1:limit:trigger-if; C2-point p1: no case fails when this part is taken away: \"When this enchantment enters, if it's not a token, each of your teammates creates a token that's a copy of thi\"; C2-point p1:effect: no case fails when this part is taken away: effect in \"When this enchantment enters, if it's not a token, each of your teammates creates a token that's a copy of thi\"; C2-limit p1:limit:trigger-if: no case fails when this part is taken away: the words \"if it's not a token,\" in \"When this enchantment enters, if it's not a token, each of your teammates creates a token that's a copy of thi\"",
+   "check_sha": "64f76b52225d6002",
+   "mtg_sha": "b86f1e4c15a8ba10",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.FUT.imperial-mask-legal",
+  "mtg": "compliance = 5;\nid = \"set.FUT.imperial-mask-legal\";\ncase = \"Under Imperial Mask the opponent may still target themselves, you may target yourself, and no token appears without teammates\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:FUT\", \"Imperial Mask\"];\ncovers = [\"702.11c\", \"603.6a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n\n  mana A = { white: 1, colorless: 4, red: 1 };\n  mana B = { red: 1 };\n  card oracle \"e4c92768-00a1-450f-8fca-81b28b353bb6\" as $card { owner = A; zone = hand; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $shock { owner = B; zone = hand; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $mine { owner = A; zone = hand; }\n}\n\nactions {\n\n  A cast $card;\n  A cast $mine targeting A;\n  A pass priority;\n  B cast $shock targeting B;\n}\n",
+  "check": "\nlegal;\n$card.zone = battlefield;\nA.life = 18;\nB.life = 18;\nbattlefield.objects = [$card];\nstack.objects = [];\n"
+ }
+}

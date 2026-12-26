@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ELD.robber-of-the-rich-reach";
+case = "Robber of the Rich blocks a creature with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Robber of the Rich"];
+covers = ["702.17b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4df0d381-fc05-4d30-9307-48963aa2ecfd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$orn] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $orn];
+}

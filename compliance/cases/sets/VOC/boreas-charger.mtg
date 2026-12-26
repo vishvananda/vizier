@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.VOC.boreas-charger";
+case = "Three more lands on the other side give three Plains cards, one onto the battlefield tapped and two into the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOC", "Boreas Charger"];
+covers = ["603.6c", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "f6dae324-cc79-4093-8cce-667015c1de6d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $am { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $g4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1; card oracle "ac8cc74d-e43b-4118-bba0-dfa8b9c04d45" as $p2; card oracle "02418479-9455-417f-a6a1-004356faff37" as $p3; card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $p4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fo; }
+}
+
+actions {
+  A cast $shock targeting $card;
+  A choose for $card choice 0 = B;
+  A choose for $card choice 0 = [$p1, $p2, $p3];
+  A choose for $card choice 0 = $p3;
+}

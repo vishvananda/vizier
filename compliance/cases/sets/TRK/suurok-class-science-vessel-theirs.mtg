@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRK.suurok-class-science-vessel-theirs";
+case = "A creature of the opponent cannot be tapped to station the card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Suurok-Class Science Vessel"];
+covers = ["702.184a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5d2016ed-3ea0-4938-b95e-ee582307e475" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $theirs; };
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MRD.mirror-golem-both-artifact-declined";
+case = "With the artifact creature card left in the graveyard the Rod can target the Golem";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MRD", "Mirror Golem"];
+covers = ["603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 6 };
+  mana B = { colorless: 3 };
+  card oracle "3460e86f-c182-4ca9-bd90-7949b0759c98" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $ex { owner = B; zone = graveyard; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $ex;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B activate $rod ability printed 1 targeting $card;
+}

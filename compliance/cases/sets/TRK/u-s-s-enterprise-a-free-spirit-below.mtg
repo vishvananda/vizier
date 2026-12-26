@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRK.u-s-s-enterprise-a-free-spirit-below";
+case = "With one charge counter less than 6 the card is no creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "U.S.S. Enterprise-A, Free Spirit"];
+covers = ["702.184a", "721.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5e2958fd-ede6-4563-babc-4924d3e95754" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 3}; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { sacrifice = $myr; };
+}

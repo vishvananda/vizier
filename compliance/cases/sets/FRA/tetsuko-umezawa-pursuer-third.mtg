@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FRA.tetsuko-umezawa-pursuer-third";
+case = "With two opponents only the controller of the blocking creature takes the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Tetsuko Umezawa, Pursuer"];
+covers = ["603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "708d4567-a5a3-437f-bae4-ae10f1537aa9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1134eea5-e931-4cb2-9e30-64c227386d43" as $y { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bears] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [$x -> $bears];
+}

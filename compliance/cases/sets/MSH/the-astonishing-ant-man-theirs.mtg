@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSH.the-astonishing-ant-man-theirs";
+case = "Cards that the opponent draws put no counter on Ant-Man, while a card of its controller does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "The Astonishing Ant-Man"];
+covers = ["603.2", "121.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "6c7e4e51-099a-4398-a4b7-e2f0ddd36429" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m3; }
+}
+
+actions {
+  B cast $theirs;
+  B pass priority;
+  A cast $mists;
+}

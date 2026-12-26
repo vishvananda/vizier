@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FRC.ginger-queen-of-sweets-eat";
+case = "Without a monarch the upkeep of the opponent brings no token, and Ginger is eaten there for six life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRC", "Ginger, Queen of Sweets"];
+covers = ["602.2b", "603.4", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5ea93956-085d-409b-bd95-dd669fa69eeb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land_1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land_2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdraw { owner = B; zone = library; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority;
+  A activate $card ability printed 2;
+}

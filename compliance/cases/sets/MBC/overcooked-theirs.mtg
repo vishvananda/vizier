@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MBC.overcooked-theirs";
+case = "Nothing is created at the end step of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Overcooked"];
+covers = ["603.2", "513.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {  };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "2c42983e-f45a-4d10-afe5-d2234dfae1ee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $nut { owner = B; zone = hand; }
+  card oracle "df702285-3577-47cc-aa1e-868921cdf6f2" as $passage { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $nut;
+  B cast $passage;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+}

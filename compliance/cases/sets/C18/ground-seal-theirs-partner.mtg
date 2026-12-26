@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C18.ground-seal-theirs-partner";
+case = "With the enchantment only in the hand the card of the opponent is targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Ground Seal"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "13f6f960-ef79-4f2c-8874-90fe9e77099e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "6cb1c3fb-033a-4de5-ad07-69d9ad0ca5ae" as $tl { owner = A; zone = hand; }
+  card oracle "6cb1c3fb-033a-4de5-ad07-69d9ad0ca5ae" as $btl { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $tl choosing { mode_group 1 = [mode 1]; target_group 1 = [$theirs]; };
+}

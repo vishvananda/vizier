@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.HOB.last-light-of-durin-s-day-empty";
+case = "With no Dragon card in the library the search finds nothing, and the library is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Last Light of Durin's Day"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "539583f4-21c8-4b61-a2c5-f612fadc3ffa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"quest": 5}; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $ogre; }
+}
+
+actions {
+  A play $m;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

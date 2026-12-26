@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DMU.defiler-of-vigor-sorcery-partner";
+case = "The green sorcery is cast when its green mana is paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Defiler of Vigor"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $seal { owner = A; zone = hand; }
+  card oracle "0a1dc797-7531-4494-afe6-add6ac3f74c0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7df3e379-c217-416e-a1c8-46338608c49e" as $promenade { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $promenade;
+  A cast $seal;
+}

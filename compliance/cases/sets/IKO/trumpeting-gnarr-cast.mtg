@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.IKO.trumpeting-gnarr-cast";
+case = "Trumpeting Gnarr cast for its mana cost does not mutate and creates no token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Trumpeting Gnarr"];
+covers = ["702.140b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  mana B = {  };
+  card oracle "734be5ec-6148-48b9-9021-380e9b62ec23" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

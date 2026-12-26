@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.J25.obstinate-baloth";
+case = "A spell and an ability of the opponent make their controller discard two Obstinate Baloths, which enter the battlefield instead and each gain 4 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Obstinate Baloth"];
+covers = ["614.6", "701.9a", "603.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "ee2ab1ab-be1e-4e56-99f2-7784f7350b41" as $card { owner = A; zone = hand; }
+  card oracle "ee2ab1ab-be1e-4e56-99f2-7784f7350b41" as $twin { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = B; zone = hand; }
+  card oracle "7a11b4ed-430d-4ef8-b0c1-6a022f12448c" as $hec { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $crime targeting A;
+  A choose for $crime choice 0 = $card;
+  B pass priority; A pass priority;
+  B cast $hec;
+  A choose for $hec choice 0 = [$twin];
+  B pass priority; A pass priority;
+}

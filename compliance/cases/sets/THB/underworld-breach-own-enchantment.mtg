@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.THB.underworld-breach-own-enchantment";
+case = "When B controls the enchantment the card in the graveyard of B escapes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Underworld Breach"];
+covers = ["702.138a", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "27e0948b-9916-473b-8d8c-a51bdfbc7457" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = B; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $f2 { owner = B; zone = graveyard; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $f3 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock choosing { target_group 1 = [A]; exile = $f1; exile = $f2; exile = $f3; };
+}

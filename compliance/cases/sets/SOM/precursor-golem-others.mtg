@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.SOM.precursor-golem-others";
+case = "A spell at no Golem, an ability, an Aura and a spell with two targets are not copied, and a later sorcery at one Golem is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Precursor Golem"];
+covers = ["603.2", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8, red: 2, blue: 1, white: 1 };
+  mana B = {};
+  card oracle "668fc293-1b8f-4870-9784-4ac660925e30" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $bgolem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9fbcae6e-5523-47a3-b0ff-ab7a8bb72822" as $unity { owner = A; zone = hand; }
+  card oracle "c910c1c0-2b78-4e0f-bb55-e0581b2e07e8" as $aura { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $shock targeting $bear;
+  A activate $seal ability printed 1 choosing { target_group 1 = [$bgolem]; };
+  A cast $aura targeting $card;
+  A cast $unity choosing { target_group 1 = [$card, $bear2]; };
+  A cast $spear targeting $created_token_1;
+  A choose for $card choice 0 = [$card, $created_token_2, $bgolem];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

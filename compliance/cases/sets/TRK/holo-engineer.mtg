@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TRK.holo-engineer";
+case = "My Holo-Engineer makes an Illusion, and my Treasure and Soldier tokens are Illusions too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Holo-Engineer"];
+covers = ["603.6a", "614.1a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 3, white: 1, colorless: 4};
+  mana B = {};
+  card oracle "0d830d0c-3339-49cc-8527-4f4edf787925" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $araise { owner = A; zone = hand; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $inn;
+  A cast $araise;
+  A choose for $inn choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

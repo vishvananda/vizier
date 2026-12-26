@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.MKM.niv-mizzet-guildpact-one";
+case = "Two permanents of the same color pair give an X of one, with the other player as the draw target and as the damage target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Niv-Mizzet, Guildpact"];
+covers = ["603.2", "120.3a", "107.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  card oracle "46570366-5e58-40b7-b725-833321a3b7b1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $ww { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "59edd0e7-37c2-45f9-9f9d-8002be459662" as $leo { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14613521-a939-426e-9bd5-183186b51583" as $rb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5314e57b-107c-4478-9cdb-51d1732f9468" as $sc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $e1;
+  }
+  card oracle "6257c2fd-005f-41e3-8a72-af76df1eb134" as $term { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = B;
+  A choose for $card choice 1 = B;
+  A pass priority;
+  B pass priority;
+  A cast $term targeting $card;
+}

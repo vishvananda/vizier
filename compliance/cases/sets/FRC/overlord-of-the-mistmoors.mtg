@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FRC.overlord-of-the-mistmoors";
+case = "Entering creates two 2/1 white Insect creature tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRC", "Overlord of the Mistmoors"];
+covers = ["603.6a", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 5 };
+  mana B = {};
+  card oracle "7e64b1dc-a238-4bff-98ff-2bea44340568" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

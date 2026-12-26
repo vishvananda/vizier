@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WOE.blossoming-tortoise-their-land";
+case = "The opponent's Mutavault costs its full one mana and does not grow";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Blossoming Tortoise"];
+covers = ["601.2f", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 1 };
+  card oracle "5e1bf23b-7fb0-45ff-8544-fce9fa3eba00" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6b3cc59a-7ea5-4eb5-9bf9-5a9c07f80e2b" as $vault { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  B activate $vault ability printed 2;
+}

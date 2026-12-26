@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TRK.shuttle-ace-their-turn";
+case = "On the turn of the opponent the Ace has no flying and cannot block a flying creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Shuttle Ace"];
+covers = ["702.9a", "509.1b", "603.2", "119.3"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {colorless: 1};
+  card oracle "4b5b0864-7ddd-497d-a7d6-a31c49bb9c7b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b5b0864-7ddd-497d-a7d6-a31c49bb9c7b" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3608f1f7-8dc5-4dd1-ae91-c830e1de9529" as $icy { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $icy ability printed 1 targeting $second;
+  B attack [$drake] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $drake];
+}

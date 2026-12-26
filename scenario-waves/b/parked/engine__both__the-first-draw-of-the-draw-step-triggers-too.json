@@ -1,6 +1,6 @@
 {
  "key": "engine/both/the-first-draw-of-the-draw-step-triggers-too",
- "cards": 2,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/both/the-first-draw-of-the-draw-step-triggers-too",
@@ -34,6 +34,23 @@
    "observed": "native: expected legal; adapter returned category 2; committed command opened targets with no following choice action\nplayer-view: expected legal; adapter returned category 2; committed command opened targets with no following choice action",
    "check_sha": "1ad97a77bd48a8d6",
    "mtg_sha": "b42cc58e353cd066",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/the-first-draw-of-the-draw-step-triggers-too",
+   "kind": "engine",
+   "card": "4ae972ea-d5d8-4064-9d91-5b2040d7dcbf",
+   "name": "Leela, Sevateem Warrior",
+   "case": "set.WHO.leela-sevateem-warrior",
+   "task": "B1025",
+   "kit": "B31",
+   "catalog_hash": "491648cb11f40f46a7ade9ce8484e8d8452097e3f3deb1a2c95e97529312a058",
+   "boundary": "both",
+   "rule": "504.1",
+   "note": "Leela must not trigger on the turn-based draw, the first draw of the opponent in their draw step. The engine triggers on it: in scn trace a trigger is on the stack right after the draw step begins, also in a script with no other draw at all. So the counters are 3 where the rules give 2.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='+1/+1'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=3); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=5); observed TypedValue(kind='integer', value=6); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=5); observed TypedValue(kind='integer', value=6); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='+1/+1'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=3); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=5); observed TypedValue(kind='integer', value=6); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=5); observed TypedValue(kind='integer', value=6); ",
+   "check_sha": "edd9ed3e998fb61f",
+   "mtg_sha": "819fb8a1bf957e49",
    "state": "open"
   }
  ],

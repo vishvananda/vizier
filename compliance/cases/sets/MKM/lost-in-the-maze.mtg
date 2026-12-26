@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.MKM.lost-in-the-maze";
+case = "Flashed in with X three, it taps three creatures, stuns only those of the opponent, and protects only tapped creatures of its controller against the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Lost in the Maze"];
+covers = ["702.8a", "107.3a", "122.1d", "702.11b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 3, red: 2 };
+  mana B = { red: 1, blue: 2 };
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bother { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "3a024389-91a1-460c-b4e8-3f212d2b8400" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ashock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ashock2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boom { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card choosing { variable x = 3; };
+  A choose for $card choice 0 = [$mine, $b1, $b2];
+  B pass priority;
+  A pass priority;
+  B cast $bshock targeting $idle;
+  B cast $boom targeting $land;
+  B pass priority;
+  A cast $ashock targeting $mine;
+  B pass priority;
+  A cast $ashock2 targeting $b1;
+}

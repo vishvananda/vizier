@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TRC.koloth-tribble-hunter-own";
+case = "A Tribble of A itself is goaded too and attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Koloth, Tribble Hunter"];
+covers = ["701.15b", "508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "01b7ced9-5dcb-45ce-bcda-ffdc1afefb2a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d50b1d2e-1825-432a-ab73-068fdc356f50" as $auto { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$auto] at B;
+}

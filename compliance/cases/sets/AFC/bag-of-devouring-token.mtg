@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AFC.bag-of-devouring-token";
+case = "A creature token pays for the draw and the Bag does not trigger for it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Bag of Devouring"];
+covers = ["603.2", "602.2b", "607.2a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4443345d-a292-4394-97dd-0e6f4d9aedf7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A cast $raise;
+  A activate $card ability printed 2 hold choosing { sacrifice = $created_token_1; };
+  A pass priority;
+  B pass priority;
+}

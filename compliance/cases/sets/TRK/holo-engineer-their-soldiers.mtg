@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TRK.holo-engineer-their-soldiers";
+case = "My Treasure is an Illusion, and the tokens of the opponent are 1/1 Soldiers that Tremor destroys";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Holo-Engineer"];
+covers = ["603.6a", "614.1a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, red: 1, colorless: 1};
+  mana B = {white: 1, colorless: 1};
+  card oracle "0d830d0c-3339-49cc-8527-4f4edf787925" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $braise { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $inn;
+  A pass priority;
+  B cast $braise;
+  A cast $tremor;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.hawkeye-avenging-archer-reach";
+case = "Hawkeye blocks a Wind Drake with reach, kills it and draws A one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Hawkeye, Avenging Archer"];
+covers = ["702.17b", "510.1c", "603.4"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e90d6903-5415-4ddf-88c0-15ddd8614bde" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2 { owner = A; zone = library; }
+}
+
+actions {
+  B attack [$drake] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $drake];
+}

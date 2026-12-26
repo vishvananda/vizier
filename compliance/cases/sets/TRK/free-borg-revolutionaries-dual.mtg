@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRK.free-borg-revolutionaries-dual";
+case = "A nonbasic land card cannot be found with basic landcycling";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Free Borg Revolutionaries"];
+covers = ["702.29e", "205.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "28914782-92f4-407f-beb6-5e290a49000c" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $basic; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $dual;
+}

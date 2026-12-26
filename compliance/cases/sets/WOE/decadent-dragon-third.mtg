@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WOE.decadent-dragon-third";
+case = "The third card from the top is not exiled and cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Decadent Dragon // Expensive Taste"];
+covers = ["601.3", "401.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3, green: 1 };
+  mana B = {};
+  card oracle "5df44b8d-b337-49d8-8427-34253f52cb47" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $third; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  A cast $third;
+}

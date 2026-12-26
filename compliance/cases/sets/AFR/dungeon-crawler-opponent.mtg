@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.AFR.dungeon-crawler-opponent";
+case = "The opponent completes a dungeon, which returns their copy and leaves yours in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Dungeon Crawler"];
+covers = ["309.7", "603.2", "400.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 4, colorless: 16 };
+  card oracle "26b53524-9ec5-4ec9-a1e2-73e78959481b" as $card { owner = A; zone = graveyard; }
+  card oracle "26b53524-9ec5-4ec9-a1e2-73e78959481b" as $theirs { owner = B; zone = graveyard; }
+  card oracle "a53baf90-8d0c-4900-9f24-893ad31628ec" as $door { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3; }
+}
+
+actions {
+  B activate $door ability printed 2;
+  B choose for $created_ability_1 choice 0 = dungeon "Lost Mine of Phandelver";
+  B pass priority;
+  A pass priority;
+  B choose for $created_ability_1 choice 0 = [];
+  B activate $door ability printed 2;
+  B choose for $created_ability_3 choice 0 = 0;
+  B pass priority;
+  A pass priority;
+  B activate $door ability printed 2;
+  B choose for $created_ability_5 choice 0 = 1;
+  B pass priority;
+  A pass priority;
+  B activate $door ability printed 2;
+  B choose for $created_ability_7 choice 0 = 0;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B choose for $theirs choice 0 = true;
+}

@@ -1,6 +1,6 @@
 {
  "key": "engine/both/a-land-played-from-face-down-exile-has-no-characteristics",
- "cards": 3,
+ "cards": 2,
  "rows": [
   {
    "key": "engine/both/a-land-played-from-face-down-exile-has-no-characteristics",
@@ -34,40 +34,6 @@
    "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(PlayLand { object: EntityId { slot: 3, generation: 2 } })",
    "check_sha": "ab627241739d5bad",
    "mtg_sha": "a5858de5edb8c3b2",
-   "state": "open"
-  },
-  {
-   "key": "engine/both/a-land-played-from-face-down-exile-has-no-characteristics",
-   "kind": "engine",
-   "card": "5df44b8d-b337-49d8-8427-34253f52cb47",
-   "name": "Decadent Dragon // Expensive Taste",
-   "case": "set.WOE.decadent-dragon-land-mana",
-   "task": "B946",
-   "kit": "B29",
-   "catalog_hash": "4fd60084220ccef31ef495730abd8765991d5c31375a7677a3a4a791bc6ac8a6",
-   "boundary": "both",
-   "rule": "305.6",
-   "note": "A Mountain played from the cards exiled face down by Expensive Taste must enter as a normal face-up Mountain with its {R} mana ability. The engine plays it but it has no Mountain name, subtype or land type and cannot pay for Shock (cannot_pay); an own Mountain played from hand works.",
-   "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 6, generation: 2 } })",
-   "check_sha": "0870b5bd118a0ec6",
-   "mtg_sha": "a83f99aa2aba48f3",
-   "state": "open"
-  },
-  {
-   "key": "engine/both/a-land-played-from-face-down-exile-has-no-characteristics",
-   "kind": "engine",
-   "card": "5df44b8d-b337-49d8-8427-34253f52cb47",
-   "name": "Decadent Dragon // Expensive Taste",
-   "case": "set.WOE.decadent-dragon-later",
-   "task": "B946",
-   "kit": "B29",
-   "catalog_hash": "4fd60084220ccef31ef495730abd8765991d5c31375a7677a3a4a791bc6ac8a6",
-   "boundary": "both",
-   "rule": "305.6",
-   "note": "In a later turn the Mountain played from the exiled cards must tap for {R} to cast the exiled Shock. It has no mana ability (cannot_pay), same fault as decadent-dragon-land-mana.",
-   "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(CastSpell { object: EntityId { slot: 8, generation: 2 } })",
-   "check_sha": "f39b48958bbc8447",
-   "mtg_sha": "a02882846ebd63b7",
    "state": "open"
   }
  ],

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TRK.georgiou-terran-emperor-their-end";
+case = "The end step of the opponent does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Georgiou, Terran Emperor"];
+covers = ["603.2b", "513.1a", "104.3b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  player A { life = -1; }
+  card oracle "31932df4-0be8-45c4-8b22-84119d9c20ba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+}

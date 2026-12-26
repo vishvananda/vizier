@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.NCC.wave-of-rats-before-end";
+case = "Before the end step the blitzed Rats are still on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Wave of Rats"];
+covers = ["702.152a", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "ccb0f59b-7947-4563-9e16-5d23246f4232" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$bm -> $card];
+  A assign combat_damage from $card = [$bm: 1, B: 3];
+}

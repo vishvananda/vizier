@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DMC.cadric-soul-kindler-own";
+case = "Cadric itself and a creature that is not legendary trigger nothing, and then a legend does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Cadric, Soul Kindler"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 2, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "739bbf44-9169-4749-abea-21c20823915f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $bear;
+  A cast $dog;
+  A payment auto;
+}

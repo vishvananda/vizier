@@ -1,0 +1,13 @@
+legal;
+$bear.zone = A.graveyard;
+$memnite.counter["+1/+1"] = absent;
+$created_token_1.tapped = true;
+$created_token_2.tapped = true;
+$created_token_3.tapped = true;
+$created_token_1.power = 2;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white, black];
+$created_token_1.subtypes = ["Inkling"];
+$created_token_1.card_types = ["Creature"];
+battlefield.objects = [$card, $memnite, $giant, $idle, $created_token_1, $created_token_2, $created_token_3, $s1, $s2, $s3];
+stack.objects = [];

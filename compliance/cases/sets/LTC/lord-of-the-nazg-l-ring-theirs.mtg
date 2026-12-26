@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LTC.lord-of-the-nazg-l-ring-theirs";
+case = "The Ring-bearer can target a Wraith of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Lord of the Nazgûl"];
+covers = ["702.16b", "701.54a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "2e94bfb2-9f7d-43af-8995-6cd5ffb15b21" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $wraith { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508248d1-09a4-4e41-a4c9-286618e5061e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bfd8daa9-029f-41aa-a947-cdfde3f4d6b6" as $reaper { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mine targeting $reaper;
+  B choose for $reaper choice 0 = $tim;
+  A pass priority;
+  B activate $tim ability printed 1 targeting $theirs;
+}

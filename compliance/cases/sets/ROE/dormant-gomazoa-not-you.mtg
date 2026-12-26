@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.ROE.dormant-gomazoa-not-you";
+case = "An ability that targets the controller and a spell that targets the Gomazoa do not untap it, and a later Shock at the controller does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Dormant Gomazoa"];
+covers = ["603.2", "115.10a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "bc5a7015-c13b-4d92-8afe-50b7956c14dd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $pinger { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $second { owner = B; zone = hand;  }
+}
+
+actions {
+  B activate $pinger ability printed 1 targeting A;
+  B cast $shock targeting $card;
+  B cast $second targeting A;
+  A choose for $card choice 0 = true;
+  B pass priority;
+  A pass priority;
+}

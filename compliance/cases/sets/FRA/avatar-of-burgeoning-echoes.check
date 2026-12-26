@@ -1,0 +1,9 @@
+legal;
+$created_token_1.subtypes = ["Jace"];
+$created_token_1.card_types = ["Planeswalker"];
+$created_token_1.colors = [blue];
+$created_token_1.controller = A;
+$created_token_1.counter["loyalty"] = 2;
+$foe.zone = battlefield;
+stack.objects = [];
+battlefield.objects = [$card, $nut, $land, $foe, $created_token_1];

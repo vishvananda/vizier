@@ -1,0 +1,16 @@
+legal;
+$bear.zone = battlefield;
+$bear.controller = A;
+$bear.owner = B;
+$bear.tapped = true;
+$bear.power = 2;
+$bear.toughness = 2;
+$bear.card_types = ["Artifact", "Creature"];
+$bear.subtypes = ["Cyberman"];
+$bear.colors = [];
+B.life = 18;
+A.life = 20;
+A.cards_drawn = 0;
+$top.zone = A.library;
+$theirs.zone = battlefield;
+stack.objects = [];

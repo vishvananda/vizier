@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MKC.ashcloud-phoenix";
+case = "Ashcloud Phoenix returns face down when it dies, and turned face up again it deals two damage to each player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Ashcloud Phoenix"];
+covers = ["603.6c", "708.2a", "702.37e", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "fb2d7c3d-b68f-410e-9a73-cfcbfe702ade" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand;  }
+}
+
+actions {
+  A pass priority;
+  B cast $murder targeting $card;
+  A activate $card ability printed 3;
+}

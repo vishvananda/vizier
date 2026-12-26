@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTJ.caustic-bronco";
+case = "An unsaddled Bronco reveals the top card, puts it into the hand and costs its controller its mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Caustic Bronco"];
+covers = ["508.1m", "701.20a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "165bdc68-1da0-47db-a069-978fc4c04b3f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $top; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+}

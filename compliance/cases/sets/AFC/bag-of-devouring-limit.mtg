@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.AFC.bag-of-devouring-limit";
+case = "A result of one does not allow two cards to return";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Bag of Devouring"];
+seed = 16;
+covers = ["603.2", "602.2b", "607.2a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "4443345d-a292-4394-97dd-0e6f4d9aedf7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "09aeea91-b1dc-443f-a509-4758f052c0a7" as $key { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { tapped = true; owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $old { owner = A; zone = exile; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $ring; };
+  A activate $key ability printed 1 targeting $card;
+  A activate $altar ability printed 1 choosing { sacrifice = $bear; };
+  A activate $card ability printed 3 choosing { sacrifice = $card; };
+  A choose for $card choice 0 = [$ring, $bear];
+}

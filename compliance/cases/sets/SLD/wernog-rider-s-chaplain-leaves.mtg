@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SLD.wernog-rider-s-chaplain-leaves";
+case = "On returning to the hand it works again with an opponent who declines";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Wernog, Rider's Chaplain"];
+covers = ["603.6c", "603.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "6cd03270-54cc-43e1-9b86-70c76960c841" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $un targeting $card;
+  B choose for $card choice 0 = false;
+}

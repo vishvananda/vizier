@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CMM.melek-izzet-paragon-snow-creature";
+case = "A snow creature cast from the top through Isu is not copied, the Shock below it is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Melek, Izzet Paragon"];
+covers = ["603.2", "601.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, red: 1 };
+  mana B = {};
+  card oracle "095d9719-0db6-43de-8e4f-a0035a4c65ed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34823a3-7bee-4e71-a3df-9b533c8ddf15" as $isu { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $under; card oracle "2fcc69ff-8ab5-4e14-afe3-db892049a872" as $top; }
+}
+
+actions {
+  A cast $top;
+  A cast $under targeting B;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

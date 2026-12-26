@@ -1,0 +1,12 @@
+legal;
+$die.zone = A.graveyard;
+$b1.zone = battlefield;
+$card.zone = A.graveyard;
+$b2.zone = battlefield;
+$b2.controller = A;
+$b2.owner = B;
+$b2.counter["+1/+1"] = 2;
+$b2.power = 3;
+$b2.toughness = 3;
+$old.zone = exile;
+stack.objects = [];

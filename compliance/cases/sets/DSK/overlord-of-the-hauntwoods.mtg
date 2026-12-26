@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DSK.overlord-of-the-hauntwoods";
+case = "Entering creates a tapped colorless Everywhere land token with every basic land type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Overlord of the Hauntwoods"];
+covers = ["603.6a", "111.4", "305.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "4669e8c7-fc37-4b97-9cb7-8d29b43d9176" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

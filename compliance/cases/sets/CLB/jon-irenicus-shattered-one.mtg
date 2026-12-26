@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.CLB.jon-irenicus-shattered-one";
+case = "The opponent gets a creature with two counters, tapped and goaded, and when it attacks another player Jon Irenicus's controller draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Jon Irenicus, Shattered One"];
+covers = ["603.2", "603.6a", "701.15b", "121.1", "513.1a"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "c5c19d6e-16d5-4d24-be2d-c63646bdf00c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gift { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second;  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+  zone B.library bottom_to_top {  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bdraw; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = B;
+  A choose for $card choice 1 = [$gift];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B attack [$gift, $theirs] at C;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ACR.alexios-deimos-of-kosmos-must-attack";
+case = "Alexios has to attack when its controller declares attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Alexios, Deimos of Kosmos"];
+covers = ["508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "81c6c4f0-81ad-463c-a42b-60a73e6d70f3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [] at B;
+}

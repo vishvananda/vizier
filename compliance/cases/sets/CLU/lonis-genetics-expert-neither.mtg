@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLU.lonis-genetics-expert-neither";
+case = "A smaller creature of its controller and a bigger creature of the opponent do not evolve Lonis";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Lonis, Genetics Expert"];
+covers = ["702.100a", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 2 };
+  card oracle "52d8e492-b7b7-4ad4-8f1f-5c50993e55e0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $small { owner = A; zone = hand; }
+  card oracle "0056e07b-416b-487e-9e6c-3697db402dd4" as $big { owner = A; zone = hand; }
+  card oracle "32b401e9-163f-4917-a728-fc63b25ef602" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $small;
+  A pass priority;
+  B cast $theirs;
+  A cast $big;
+}

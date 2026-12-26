@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MOR.rage-forger";
+case = "Rage Forger counters only the other Shaman of its controller, and each attacking creature with a counter may ping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Rage Forger"];
+covers = ["603.6a", "122.1a", "508.1m", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "669830ea-f55c-447a-aa3a-8965fa6d2a33" as $card { owner = A; zone = hand; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c385880-3eea-45c8-8e89-330ad8ad92b1" as $sloth { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "389a9d46-d3fb-47f0-91cd-f6d487636916" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$scout, $sloth, $plain] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = B;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

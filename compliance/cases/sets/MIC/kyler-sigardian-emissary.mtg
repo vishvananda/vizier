@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MIC.kyler-sigardian-emissary";
+case = "Only another own Human that enters puts one counter on Kyler, and other own Humans get one for each counter of any kind";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Kyler, Sigardian Emissary"];
+covers = ["603.2", "613.4c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 2 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "726cd041-5d0b-436c-bced-9335f56c0b0d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters ={"charge": 1}; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $new { owner = A; zone = hand; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $seek { owner = A; zone = hand; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $reinf { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $new;
+  A pass priority;
+  B cast $reinf;
+  A cast $seek;
+}

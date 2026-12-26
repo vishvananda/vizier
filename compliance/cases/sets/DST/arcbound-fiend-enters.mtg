@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DST.arcbound-fiend-enters";
+case = "Arcbound Fiend enters with three +1/+1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Arcbound Fiend"];
+covers = ["702.43a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { colorless: 6 };
+  card oracle "72e6cc74-0574-4421-a6b8-97d180484950" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CMM.the-ur-dragon";
+case = "On the battlefield it makes another Dragon spell cost one less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "The Ur-Dragon"];
+covers = ["207.2c", "601.2f", "118.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "87b22b09-4f6d-4bc5-9cfc-663e4c7c6981" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dr { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dr;
+}

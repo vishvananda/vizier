@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CLB.nalia-de-arnise-no-wizard";
+case = "A Cleric cast from the top does not complete the party without a Wizard, so there are no counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Nalia de'Arnise"];
+covers = ["603.4", "700.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "1bf6248c-658c-4540-8bee-81af79d349be" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $warrior { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $cleric; }
+}
+
+actions {
+  A cast $cleric;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$crab -> $bear];
+}

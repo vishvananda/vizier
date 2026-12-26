@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LRW.purity-destroyed";
+case = "Destroyed Purity goes to the graveyard and is shuffled into the library of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Purity"];
+covers = ["603.6c", "701.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 2, colorless: 1 };
+  card oracle "23ef92b0-2298-4e8d-bf64-46d096c84a9d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $murder targeting $card;
+}

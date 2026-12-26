@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ECL.mutable-explorer";
+case = "Mutable Explorer is a Goblin by changeling and creates a tapped Mutavault land token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Mutable Explorer"];
+covers = ["702.73a", "603.6a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {  };
+  card oracle "34b93a66-de1e-4133-a479-e0d90ba94a3a" as $card { owner = A; zone = hand; }
+  card oracle "d236b3fc-0d3f-4d99-875d-e32a33fe5767" as $king { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+}

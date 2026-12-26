@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C15.hostility-hand";
+case = "In the hand it does not prevent the damage of a Shock, and discarded afterwards it is shuffled away";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Hostility"];
+covers = ["113.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "be16e9d8-aa73-448b-919c-7d02e2e15911" as $card { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand;  }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $shock targeting B;
+  A activate $tribe ability printed 1 choosing { discard = $card; };
+}

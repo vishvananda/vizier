@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FIC.tifa-martial-artist-theirs";
+case = "A's creature with power 7 gives an added combat, and the opponent's creature with power 7 hitting A on the next turn does not untap A's tapped creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Tifa, Martial Artist"];
+covers = ["702.121a", "506.1", "510.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0836c8d1-c453-4a3a-a52a-eb66839b8542" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "67419470-3418-466f-b3c1-4ded1d0ee34b" as $prowler { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "009a8e38-74d0-4b4a-b8ca-62c9f3183531" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aa944cbe-fdba-4001-97d5-c722fe744dcc" as $claw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw; }
+}
+
+actions {
+  A attack [$claw] at B;
+  A attack [$prowler] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$wurm] at A;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDM.stalwart-successor-two-at-once";
+case = "Two counters put at once give one trigger, and the creature itself counts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Stalwart Successor"];
+covers = ["603.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "45392882-e4b9-4c74-a10f-985c2b4e2be9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d5e9b04f-4a97-4da1-bf86-3715fc75ab23" as $big { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $big;
+  A choose for $big choice 0 = $card;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.DFT.scrounging-skyray";
+case = "Two cards discarded at once give two counters, cycling gives one more and draws, and a discard of the opponent gives none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Scrounging Skyray"];
+covers = ["603.2c", "122.1a", "702.29a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "3a46d85b-ce1a-4842-a342-92a5bddb1053" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aba5c046-2f8c-4749-b347-9a7d8cb1c865" as $ozai { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $h2 { owner = A; zone = hand; }
+  card oracle "3a46d85b-ce1a-4842-a342-92a5bddb1053" as $other { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $foe { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $rest; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $top; }
+}
+
+actions {
+  A cast $ozai targeting A;
+  A choose for $ozai choice 0 = $h1;
+  A choose for $ozai choice 0 = $h2;
+  A pass priority; B pass priority;
+  A activate $other ability printed 3;
+  A pass priority;
+  B activate $tribe ability printed 1 choosing { discard = $foe; };
+}

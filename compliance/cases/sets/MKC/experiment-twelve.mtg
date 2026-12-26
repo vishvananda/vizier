@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MKC.experiment-twelve";
+case = "Turned face up, its own power of four gives it four +1/+1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Experiment Twelve"];
+covers = ["702.168a", "708.8", "603.6c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 7 };
+  mana B = {};
+  card oracle "67a10da3-76f2-4f4a-90d1-e77abb5842fe" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A activate $card ability printed 3;
+}

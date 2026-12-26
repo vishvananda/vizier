@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.DMC.cadric-soul-kindler-nontokens";
+case = "Two nontoken legends of one name still fall to the legend rule";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Cadric, Soul Kindler"];
+covers = ["704.5j"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "739bbf44-9169-4749-abea-21c20823915f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dog2 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $dog1 choice 0 = $dog2;
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.GRN.etrata-the-silencer";
+case = "Etrata deals combat damage, exiles a creature of that player with a hit counter and is shuffled away, and two counted cards of that player are not enough to lose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Etrata, the Silencer"];
+covers = ["509.1b", "603.2", "104.3e", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2ee87667-ec9d-4ced-b7e6-df3fd18b0ed6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; zone = exile; counters = {"hit": 1}; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plain { owner = B; zone = exile; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a_hit { owner = A; zone = exile; counters = {"hit": 1}; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$bear];
+  A pass priority;
+  B pass priority;
+}

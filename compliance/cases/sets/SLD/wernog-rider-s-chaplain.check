@@ -1,0 +1,11 @@
+legal;
+$created_token_1.controller = B;
+$created_token_1.subtypes = ["Clue"];
+$created_token_2.controller = A;
+$created_token_2.subtypes = ["Clue"];
+$created_token_3.controller = A;
+$created_token_3.subtypes = ["Clue"];
+battlefield.objects = [$card, $created_token_1, $created_token_2, $created_token_3];
+B.life = 20;
+C.life = 19;
+A.life = 20;

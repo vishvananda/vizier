@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DMU.keldon-flamesage-over";
+case = "With X two a sorcery of mana value three is refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Keldon Flamesage"];
+covers = ["202.3", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0efedec3-b57c-4395-ad72-19d79560c99f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div; card oracle "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4" as $tt; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $div;
+}

@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/a-found-card-that-is-not-cast-does-not-stay-in-exile",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/a-found-card-that-is-not-cast-does-not-stay-in-exile",
+   "kind": "grammar",
+   "card": "490a8045-e160-4ccf-a05e-658ad2b7ac2d",
+   "name": "Jodah, the Unifier",
+   "case": "set.DMU.jodah-the-unifier-decline",
+   "task": "B1017",
+   "kit": "B31",
+   "catalog_hash": "8e65bc28afe21c264ee0abf752e09c5a320b4125339da71a1a7ad9befc892c0c",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "If the player does not cast the found legendary nonland card, it remains in exile (ruling 2022-09-09); only the rest of the exiled cards go to the bottom. The AST moves every card still in exile from this effect to the bottom, and the declined card is not in exile afterwards.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='ham', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='ham', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None)); ",
+   "check_sha": "2266e939d23e61b7",
+   "mtg_sha": "a761b6014ca3c452",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.DMU.jodah-the-unifier-decline",
+  "mtg": "compliance = 5;\nid = \"set.DMU.jodah-the-unifier-decline\";\ncase = \"Declining to cast the card that was found leaves it in exile\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:DMU\", \"Jodah, the Unifier\"];\ncovers = [\"608.2d\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { black: 1, red: 2, green: 1, colorless: 7 };\n  mana B = {};\n  card oracle \"490a8045-e160-4ccf-a05e-658ad2b7ac2d\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a4580a1d-141e-449b-9018-e0258130634b\" as $miko { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"4a221518-c850-4e8a-a697-765c0a0e76e7\" as $bark { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"73dad679-1edb-41c9-9d43-56dc93c3e9fe\" as $stone; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $next; card oracle \"00b50215-e832-417f-9c80-2bc3050b6ebb\" as $ham; card oracle \"a4580a1d-141e-449b-9018-e0258130634b\" as $land; card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $low; card oracle \"4a221518-c850-4e8a-a697-765c0a0e76e7\" as $same; }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b1; }\n}\n\nactions {\n  A cast $bark;\n  A choose for $card choice 0 = [];\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\n$ham.zone = exile;\n$bark.zone = battlefield;\n$same.zone = A.library;\n$low.zone = A.library;\n$land.zone = A.library;\n$next.zone = A.library;\n$card.power = 7;\nstack.objects = [];\n"
+ }
+}

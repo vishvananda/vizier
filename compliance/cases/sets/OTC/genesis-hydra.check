@@ -1,0 +1,11 @@
+legal;
+$three.zone = battlefield;
+$card.zone = battlefield;
+$card.counter["+1/+1"] = 3;
+$card.power = 3;
+$card.toughness = 3;
+$spell.zone = A.library;
+$land.zone = A.library;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.TLE.zuko-firebending-master";
+case = "Zuko gets two red from two experience counters, keeps it past combat damage, gains a counter for each spell cast during combat only, and strikes first";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Zuko, Firebending Master"];
+covers = ["702.7b", "603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  player A { counters = {"experience": 2}; }
+  card oracle "33db6dc8-2c88-4a7f-8d4d-3bc9fb6544b2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s0 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $s0 targeting B;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A cast $s1 targeting B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $bs targeting A hold;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  B block [$bear -> $card];
+  A pass priority; B pass priority;
+  A cast $s2 targeting B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

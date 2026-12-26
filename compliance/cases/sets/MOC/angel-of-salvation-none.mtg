@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MOC.angel-of-salvation-none";
+case = "The Angel can choose no target and then prevents nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Angel of Salvation"];
+covers = ["702.8a", "702.51a", "615.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = { red: 1 };
+  card oracle "27b945ad-92a9-4615-87ec-790682e8c3e7" as $card { owner = A; zone = hand; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s4 { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $s1 targeting A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = division [];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

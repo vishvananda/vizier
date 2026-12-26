@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOC.tomik-wielder-of-law-split-players";
+case = "An attacker on Tomik's controller and one on a third player do not make two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Tomik, Wielder of Law"];
+covers = ["603.4", "802.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  mana A = {};
+  mana B = {};
+  player A { }
+  player B { }
+  player C { }
+  mana C = {};
+  card oracle "2ef0961a-0543-4371-8c2a-333881b735e5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $o1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  B attack [$o1 -> A, $b2 -> C] at A hold;
+  B pass priority; C pass priority; A pass priority;
+  A block [$card -> $o1];
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MH3.hope-ender-coatl-opponents";
+case = "The spell of the opponent is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Hope-Ender Coatl"];
+covers = ["115.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2, red: 1 };
+  mana B = { red: 1 };
+  card oracle "57cf576b-5a03-4c60-a531-544df2638323" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $seal ability printed 1 targeting A hold;
+  B cast $shock targeting A hold;
+  B pass priority;
+  A cast $mine targeting B hold;
+  A cast $card hold;
+  A choose for $card choice 0 = $shock;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WOE.tangled-colony";
+case = "Dying after one and two damage, it makes three Rat tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Tangled Colony"];
+covers = ["603.6c", "120.3e", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "3f01c327-ba50-4fc3-a930-fa1fb02e34b9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f01c3d9-e0fc-4cdf-b4db-daeb8bb24bc3" as $flame { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $flame targeting $card;
+  A cast $sh targeting $card;
+}

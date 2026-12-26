@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.LCI.spelunking-no-land";
+case = "With no land card in the hand nothing is put onto the battlefield and no life is gained";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Spelunking"];
+covers = ["608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2962fe4c-bf48-454b-8a6b-0f8253352ae8" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $drawn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

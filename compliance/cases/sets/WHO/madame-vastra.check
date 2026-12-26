@@ -1,0 +1,10 @@
+legal;
+$crab.zone = B.graveyard;
+$mem.zone = B.graveyard;
+B.life = 20;
+battlefield.objects = [$card, $m1, $m2, $created_token_1, $created_token_2];
+$created_token_1.subtypes = ["Clue"];
+$created_token_2.subtypes = ["Food"];
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+stack.objects = [];

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ECL.moonshadow-not-mine";
+case = "The opponent's creature card and a token of the controller remove nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Moonshadow"];
+covers = ["603.2", "111.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = {};
+  card oracle "a3635b3f-839c-4fe5-83a5-7c70e8630184" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $t { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $s targeting $theirs;
+}

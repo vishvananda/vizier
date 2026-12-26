@@ -1,0 +1,12 @@
+legal;
+$card.counter["age"] = 2;
+$card.zone = battlefield;
+$land1.tapped = true;
+$land2.tapped = true;
+$bear.zone = battlefield;
+$bear.controller = A;
+$one.zone = A.library;
+$three.zone = A.library;
+$two.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

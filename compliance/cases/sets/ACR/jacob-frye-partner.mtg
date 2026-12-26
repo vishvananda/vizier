@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ACR.jacob-frye-partner";
+case = "Entering Jacob Frye lets the target player search for Evie Frye and shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Jacob Frye"];
+covers = ["702.124j", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "31af65c3-602b-4ac9-a25f-dccb88f8f751" as $card { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "248cafe8-cc37-4cf3-8239-ac10e55ced13" as $mate; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $mate;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TRK.brad-boimler-eager-ensign-crew";
+case = "Tapping Brad to crew also starts the effect, and two counters put at once become three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Brad Boimler, Eager Ensign"];
+covers = ["603.2e", "614.16", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "10af9cd9-1700-48f9-97e1-61e239536fef" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d5e9b04f-4a97-4da1-bf86-3715fc75ab23" as $big { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $ship ability printed 1 choosing { sacrifice = $card; };
+  A cast $big;
+  A choose for $big choice 0 = $bear;
+  A pass priority; B pass priority;
+}

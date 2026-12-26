@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.C13.serra-avatar-size";
+case = "Serra Avatar has power and toughness equal to the current life total of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Serra Avatar"];
+covers = ["604.3", "613.4a"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { red: 1 };
+  player A { life = 13; }
+  player B { life = 7; }
+  card oracle "c363725f-15cf-4955-aaf1-536b1f8daaed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+
+  A cast $shock targeting A;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KHM.runeforge-champion-foe-partner";
+case = "With a Champion of their own the opponent casts the Rune for one mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Runeforge Champion"];
+covers = ["109.5"];
+
+state {
+  mana A = {};
+
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = { colorless: 1 };
+  card oracle "2705a288-3b9d-4452-a320-28b86331aa09" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "03ea5632-7d90-4390-8df7-686f63f6b1a3" as $rune { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; }
+}
+
+actions {
+
+  B cast $rune targeting $card choosing { mode_group 1 = [mode 701600]; };
+}

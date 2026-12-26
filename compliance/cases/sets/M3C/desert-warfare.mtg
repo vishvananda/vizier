@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.M3C.desert-warfare";
+case = "Deserts that are discarded, sacrificed and milled all return under your control at your next end step, and milled Forests stay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Desert Warfare"];
+covers = ["603.2", "603.7", "701.21a", "701.9a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "de301ef8-8ba0-423d-9117-a8492a58d01b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c17d799f-adc9-4c41-87cf-b243b5ea3be1" as $rivulet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $dhand { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n3;
+    card oracle "b66deeb5-7371-4f06-b10e-d65165bc07b2" as $dlib;
+  }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $dhand; };
+  A activate $rivulet ability printed 3 targeting A choosing { sacrifice = $rivulet; };
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

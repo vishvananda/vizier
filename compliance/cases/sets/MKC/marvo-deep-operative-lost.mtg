@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MKC.marvo-deep-operative-lost";
+case = "The defending player wins the clash, so nothing is drawn or cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Marvo, Deep Operative"];
+covers = ["701.30d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "317ab0b3-1163-4893-a881-4c397feb213d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "009a8e38-74d0-4b4a-b8ca-62c9f3183531" as $wurm { owner = A; zone = hand; }
+  card oracle "b196045d-ece1-46ac-a647-b65f04225c10" as $wind { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $atop; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $btop; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$atop];
+  B choose for $card choice 0 = [];
+}

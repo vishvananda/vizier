@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.HOB.the-great-goblin-self-target";
+case = "The controller cannot be the target opponent of the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "The Great Goblin"];
+covers = ["603.2", "122.6", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = { blue: 1 };
+  card oracle "83dcfac0-6efd-4e37-9402-15f9889e84e1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "933a1811-7e1a-4173-b1c9-34b2c858ba68" as $orc { owner = A; controller = A; zone = battlefield; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $bgob { owner = B; controller = B; zone = battlefield; }
+  card oracle "8170dcbb-9879-414c-819d-ea2658ff770c" as $first { owner = A; zone = hand; }
+  card oracle "8170dcbb-9879-414c-819d-ea2658ff770c" as $second { owner = A; zone = hand; }
+  card oracle "82506e51-3fe1-446f-83c9-69e67583cefc" as $slip { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $first;
+  A choose for $first choice 0 = $bgob;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $slip targeting $orc;
+  A cast $second;
+  A choose for $second choice 0 = $card;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = A;
+}

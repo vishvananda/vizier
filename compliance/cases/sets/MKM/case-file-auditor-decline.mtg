@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MKM.case-file-auditor-decline";
+case = "The controller may decline to reveal an enchantment, and all six go below";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Case File Auditor"];
+covers = ["603.5", "401.4"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { white: 1, colorless: 2, blue: 1 };
+  card oracle "8c612741-2b30-43b3-bd3f-7df19662d298" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $seventh; card oracle "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330" as $pac; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+
+  A cast $card;
+  A choose for $card choice 0 = [];
+  A cast $reach;
+}

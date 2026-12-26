@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.2X2.seasoned-pyromancer-theirs";
+case = "The graveyard ability of a Pyromancer in the graveyard of the opponent cannot be activated by you";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Seasoned Pyromancer"];
+covers = ["113.6m", "602.2a"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { red: 2, colorless: 3 };
+  card oracle "02238355-9c84-4ae0-b850-269f460144a8" as $card { owner = B; zone = graveyard; }
+}
+
+actions {
+
+  A activate $card ability printed 2;
+}

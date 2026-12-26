@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LRW.dread-ping";
+case = "Noncombat damage from a creature to Dread's controller destroys that creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Dread"];
+covers = ["603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = {};
+  mana A = {};
+  card oracle "09f41fac-8285-457a-bb71-8c6a93af2df9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd" as $pyro { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $pyro ability printed 1 targeting A;
+}

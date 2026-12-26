@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.TRK.sickbay";
+case = "Each creature that enters under your control gains you one life and Sickbay puts one plus all life gained this turn in counters on your creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Sickbay"];
+covers = ["603.6a", "119.3", "506.1", "122.6", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 3 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "1d4163d9-ca02-4f25-9f53-01f6d7cc4b70" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e19c0205-67e3-4e44-995b-751e18fdaafd" as $surge { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $mine { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $his { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $surge;
+  A cast $mine;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $ring;
+  A pass priority;
+  B cast $his;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

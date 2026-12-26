@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.REX.indoraptor-the-perfect-hybrid-not-theirs";
+case = "The opponent sacrifices one nontoken creature of their own and takes no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:REX", "Indoraptor, the Perfect Hybrid"];
+covers = ["702.54b", "603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, green: 1, colorless: 1 };
+  mana B = { red: 1, white: 1, colorless: 1 };
+  card oracle "0dd4bc7b-2ddf-4ca4-912c-59685c41c3b5" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock_a { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock_b { owner = B; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $shock_a targeting B;
+  A pass priority;
+  B cast $shock_b targeting A;
+  A cast $card;
+  A pass priority;
+  B cast $raise;
+  A cast $spear targeting $card hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = [$memnite];
+}

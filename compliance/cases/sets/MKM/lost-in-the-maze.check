@@ -1,0 +1,15 @@
+legal;
+$card.zone = battlefield;
+$mine.tapped = true;
+$mine.counter["stun"] = absent;
+$mine.damage = 2;
+$b1.tapped = true;
+$b1.counter["stun"] = 1;
+$b1.damage = 2;
+$b2.tapped = true;
+$b2.counter["stun"] = 1;
+$bother.tapped = false;
+$bother.counter["stun"] = absent;
+$idle.tapped = false;
+$idle.damage = 2;
+$land.zone = A.hand;

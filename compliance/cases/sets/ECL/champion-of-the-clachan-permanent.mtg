@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.ECL.champion-of-the-clachan-permanent";
+case = "A Kithkin permanent is exiled for the cost and returns to the hand when the Champion dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Champion of the Clachan"];
+covers = ["701.4a", "601.2h", "603.6c", "400.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "4a220e0c-e463-4264-9a96-658cf842b82e" as $card { owner = A; zone = hand; }
+  card oracle "e3bd74f3-1f38-4162-a0be-c76ad63e2d9b" as $heal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = B; zone = hand; }
+  card oracle "e120f341-4445-4b96-9777-2290471832bf" as $earlier { owner = A; zone = exile; }
+}
+
+actions {
+  A cast $card choosing { sacrifice = $heal; };
+  A pass priority;
+  B cast $m1 targeting $card;
+}

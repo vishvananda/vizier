@@ -1,6 +1,6 @@
 {
  "key": "engine/both/removing-x-counters-for-a-mana-ability-never-ends",
- "cards": 6,
+ "cards": 8,
  "rows": [
   {
    "key": "engine/both/removing-x-counters-for-a-mana-ability-never-ends",
@@ -102,6 +102,40 @@
    "observed": "native: expected legal; adapter returned category 4; adapter stopped: unexpected EOF while reading frame header\nplayer-view: expected legal; adapter returned category 4; adapter stopped: unexpected EOF while reading frame header",
    "check_sha": "4bbc3734c2b1188a",
    "mtg_sha": "0991e1614b612be5",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/removing-x-counters-for-a-mana-ability-never-ends",
+   "kind": "engine",
+   "card": "f73f8eca-55fe-418f-a244-29ef82cfc47c",
+   "name": "Petalmane Baku",
+   "case": "set.BOK.petalmane-baku-mana",
+   "task": "B1021",
+   "kit": "B31",
+   "catalog_hash": "8db44baec5acb5b10878ea2b004ebe144e3bcd13e023b52bc72857212056fdab",
+   "boundary": "both",
+   "rule": "605.1a",
+   "note": "Activating {1}, Remove X ki counters: Add X mana of one color (X=1 with one counter, and X=2 in petalmane-baku) must add the mana at once; the adapter stops with no answer in 60 seconds (player view: autotap has no payment, truncated).",
+   "observed": "native: expected legal; adapter returned category 4; adapter stopped: no answer in 60 seconds\nplayer-view: expected legal; adapter returned category 3; PlayerView autotap has no payment: nodes=2, candidates=0, truncated=true",
+   "check_sha": "06661d256dcafec6",
+   "mtg_sha": "893f61d4cf8ed8a5",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/removing-x-counters-for-a-mana-ability-never-ends",
+   "kind": "engine",
+   "card": "2309436e-3442-46d7-8ffc-9dc4a2314ae9",
+   "name": "Haruspex",
+   "case": "set.40K.haruspex-green",
+   "task": "B1024",
+   "kit": "B31",
+   "catalog_hash": "791f1eacab2c37503972de44301478208533fb57b6fe788431e5c900bce4a105",
+   "boundary": "both",
+   "rule": "605.3a",
+   "note": "Activating Haruspex's second ability ({T}, remove X +1/+1 counters: add X mana of one color) with 3 counters and X = 2 must add two mana at once; the adapter gives no answer in 60 seconds on both boundaries (same with X = 1 and X = 3, and with the color inside choosing). X = 4 is refused correctly and the dies trigger cases pass.",
+   "observed": "native: expected legal; adapter returned category 4; adapter stopped: no answer in 60 seconds\nplayer-view: expected legal; adapter returned category 4; adapter stopped: no answer in 60 seconds",
+   "check_sha": "2276de8bfa7261b0",
+   "mtg_sha": "be2edda76ac74217",
    "state": "open"
   }
  ],

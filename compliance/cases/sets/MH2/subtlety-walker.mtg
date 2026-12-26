@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH2.subtlety-walker";
+case = "Cast for its mana cost, Subtlety moves a planeswalker spell and stays on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Subtlety"];
+covers = ["702.74a", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { blue: 2, colorless: 1 };
+  card oracle "377179d5-ac83-4d34-b5b1-f3d8caa60f79" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $spell { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = [$spell];
+  B pass priority; A pass priority;
+  B choose for $card choice 0 = true;
+}

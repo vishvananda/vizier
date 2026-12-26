@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.NCC.skyclave-shade";
+case = "Kicked Skyclave Shade enters with two +1/+1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Skyclave Shade"];
+covers = ["702.33a", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "2345b243-ed0d-4556-8017-d533db1fbc74" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+}

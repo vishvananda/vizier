@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH2.solitude";
+case = "Evoked during the opponent's attack, Solitude exiles the attacker and its controller gains life equal to its power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Solitude"];
+covers = ["702.8a", "702.74a", "119.3", "608.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = {};
+  mana A = {};
+  card oracle "dcb9c2a7-ae54-4ddc-a567-640bf4bf4366" as $card { owner = A; zone = hand; }
+  card oracle "32b401e9-163f-4917-a728-fc63b25ef602" as $white { owner = A; zone = hand; }
+  card oracle "0056e07b-416b-487e-9e6c-3697db402dd4" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$foe] at A hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; exile = $white; };
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = [$foe];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BBD.okaun-eye-of-chaos-one-win";
+case = "One won flip doubles power and toughness once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Okaun, Eye of Chaos"];
+seed = 18;
+covers = ["705.1", "701.10a", "506.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7dec219b-96d1-4d4c-b3ac-15eda9d2ccc6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

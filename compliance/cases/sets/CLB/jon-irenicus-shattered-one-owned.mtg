@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CLB.jon-irenicus-shattered-one-owned";
+case = "A creature that its owner controls and an attacker of the other player give no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Jon Irenicus, Shattered One"];
+covers = ["603.2", "108.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c5c19d6e-16d5-4d24-be2d-c63646bdf00c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gift { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+}
+
+actions {
+  A attack [$gift] at B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = B;
+  A choose for $card choice 1 = [$gift];
+  A pass priority;
+  B pass priority;
+}

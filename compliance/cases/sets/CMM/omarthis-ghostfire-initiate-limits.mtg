@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.CMM.omarthis-ghostfire-initiate-limits";
+case = "Only +1/+1 counters that its controller puts on another colorless creature give Omarthis a counter, and the player may decline";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Omarthis, Ghostfire Initiate"];
+covers = ["603.2", "603.2c", "122.1", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 16 };
+  mana B = {};
+  card oracle "50676eba-a55a-4749-bb07-74a30e015781" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "4c77767a-8133-43bc-b7a5-09a73259d354" as $cave1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "4c77767a-8133-43bc-b7a5-09a73259d354" as $cave2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "4c77767a-8133-43bc-b7a5-09a73259d354" as $cave3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "4c77767a-8133-43bc-b7a5-09a73259d354" as $cave4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "e1b6cc44-41b6-43d0-9fe9-722cebb1c47b" as $liliana { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "c8c5cd28-4f27-424d-92bc-e7d6f15a5f9f" as $forcemage { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $dead { owner = A; zone = graveyard;  }
+}
+
+actions {
+  A activate $cave1 ability printed 3 targeting $bear;
+  A activate $cave2 ability printed 3 targeting $card;
+  A pass priority;
+  B activate $forcemage ability printed 1 choosing { target_group 1 = [$dead]; target_group 2 = [$memnite]; };
+  A activate $liliana ability printed 1 targeting $thopter;
+  A activate $cave3 ability printed 3 targeting $memnite;
+  A choose for $card choice 0 = true;
+  A activate $cave4 ability printed 3 targeting $memnite;
+  A choose for $card choice 0 = false;
+}

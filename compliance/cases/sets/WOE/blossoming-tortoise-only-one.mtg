@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.WOE.blossoming-tortoise-only-one";
+case = "The same ability cannot be paid with two mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Blossoming Tortoise"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "5e1bf23b-7fb0-45ff-8544-fce9fa3eba00" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "4c77767a-8133-43bc-b7a5-09a73259d354" as $cave { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $cave ability printed 3 targeting $crab;
+}

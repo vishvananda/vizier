@@ -1,0 +1,16 @@
+legal;
+$card.zone = battlefield;
+$bear.zone = exile;
+$other.zone = A.graveyard;
+A.life = 18;
+B.life = 20;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.subtypes = ["Clue"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_2.zone = battlefield;
+$created_token_2.controller = A;
+$created_token_2.subtypes = ["Clue"];
+$created_token_2.card_types = ["Artifact"];
+$created_token_3.zone = absent;
+stack.objects = [];

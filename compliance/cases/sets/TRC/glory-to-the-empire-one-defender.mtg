@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TRC.glory-to-the-empire-one-defender";
+case = "Three creatures that attack only one of two opponents get plus one, not plus two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Glory to the Empire!"];
+covers = ["603.6a", "702.121a", "702.121b"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {red: 1, colorless: 5};
+  mana B = {};
+  mana C = {};
+  card oracle "22c53662-51b9-4a8c-8ec7-e8b456a268b7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$created_token_1, $created_token_2, $bear] at B hold;
+  A choose for $card choice 0 = ordered [1, 2, 3];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  B block [];
+  A pass priority; B pass priority; C pass priority;
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.KHM.koll-the-forgemaster";
+case = "Only an own enchanted nontoken creature that dies returns to the hand, not a bare one and not an enchanted creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Koll, the Forgemaster"];
+covers = ["603.4", "603.10a", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, black: 6, colorless: 3 };
+  mana B = {};
+  card oracle "344dc8b0-302a-4721-99b6-5a6626a349c1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ench { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h1 { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $h2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $k1 targeting $bare;
+  A cast $h1 targeting $theirs;
+  A cast $k2 targeting $theirs;
+  A cast $h2 targeting $ench;
+  A cast $k3 targeting $ench;
+}

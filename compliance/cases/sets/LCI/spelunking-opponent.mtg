@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LCI.spelunking-opponent";
+case = "Your land that enters tapped enters untapped, and the same land of the opponent enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Spelunking"];
+covers = ["614.1c", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2962fe4c-bf48-454b-8a6b-0f8253352ae8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bf5482b6-dd3e-4fb7-bc62-29e23b417a5f" as $mine { owner = A; zone = hand; }
+  card oracle "bf5482b6-dd3e-4fb7-bc62-29e23b417a5f" as $theirs { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A play $mine;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B play $theirs;
+}

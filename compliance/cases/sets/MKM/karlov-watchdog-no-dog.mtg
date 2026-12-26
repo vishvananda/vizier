@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MKM.karlov-watchdog-no-dog";
+case = "Without the Watchdog on the battlefield B turns its creature face up during A's turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Karlov Watchdog"];
+covers = ["702.37e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 3 };
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "73f44500-fe83-40fa-b6f2-ed5673d0edcc" as $card { owner = A; zone = hand; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $m { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; }
+}
+
+actions {
+  B activate $m ability printed 2;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $m ability printed 2;
+}

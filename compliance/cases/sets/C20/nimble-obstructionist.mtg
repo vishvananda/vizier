@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C20.nimble-obstructionist";
+case = "Cycling it counters the activated ability of the opponent and still draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Nimble Obstructionist"];
+covers = ["702.29c", "701.6a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "750d846e-2774-4296-8d9f-5207477d842d" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $rest; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  B activate $seal ability printed 1 targeting A hold;
+  B pass priority;
+  A activate $card ability printed 3 hold;
+  A choose for $card choice 0 = $created_ability_1;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

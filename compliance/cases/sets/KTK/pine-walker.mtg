@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KTK.pine-walker";
+case = "Pine Walker turned face up untaps itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Pine Walker"];
+covers = ["702.37e", "603.2", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 7 };
+  mana B = {  };
+  card oracle "4c92b862-34c7-4195-bee3-bcc0cafad140" as $card { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $tw { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $tw targeting $card;
+  A choose for $tw choice 0 = tap;
+  A activate $card ability printed 1;
+}

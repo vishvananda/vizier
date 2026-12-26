@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ZNR.roost-of-drakes-unkicked";
+case = "An unkicked Roost makes no token, and a kicked one cast next makes one Drake for itself and one for the first Roost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Roost of Drakes"];
+covers = ["702.33d", "603.4", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 2 };
+  mana B = {};
+  card oracle "05e73886-8311-4a0d-9c8d-4a03c7f20ea2" as $plain { owner = A; zone = hand; }
+  card oracle "05e73886-8311-4a0d-9c8d-4a03c7f20ea2" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $plain choosing { choice 0 = false; };
+  A cast $card choosing { choice 0 = true; };
+}

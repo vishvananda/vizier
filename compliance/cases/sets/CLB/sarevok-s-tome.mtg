@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.CLB.sarevok-s-tome";
+case = "After completing Tomb of Annihilation the Tome exiles down to the first nonland card and casts it free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Sarevok's Tome"];
+covers = ["309.7", "602.5b", "118.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 15 };
+  mana B = {};
+  card oracle "6ec54d84-7026-45a3-a7d7-37cd5c9a8463" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a53baf90-8d0c-4900-9f24-893ad31628ec" as $door { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $below; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A activate $door ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $door choice 0 = dungeon "Tomb of Annihilation";
+  A pass priority; B pass priority;
+  A activate $door ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $door choice 0 = 1;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = [$held];
+  A choose for $created_ability_1 choice 0 = [$ring];
+  A choose for $created_ability_1 choice 0 = [$bear];
+  A choose for $created_ability_1 choice 0 = [$land];
+  A activate $door ability printed 2 hold;
+  A pass priority; B pass priority;
+  A choose for $door choice 0 = 0;
+  A pass priority; B pass priority;
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = $shock;
+  A choose for $shock choice 0 = B;
+  A pass priority; B pass priority;
+}

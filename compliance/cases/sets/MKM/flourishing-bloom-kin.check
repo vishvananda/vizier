@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.power = 3;
+$card.toughness = 3;
+$second.zone = battlefield;
+$second.tapped = true;
+$first.zone = A.hand;
+$third.zone = A.library;
+$nota.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

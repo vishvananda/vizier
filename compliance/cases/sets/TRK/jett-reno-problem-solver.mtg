@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRK.jett-reno-problem-solver";
+case = "With power three Jett surveils one when she attacks, and another creature attacking with her adds nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Jett Reno, Problem Solver"];
+covers = ["603.2", "508.1", "701.25a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "492ba01e-c0fa-414c-95fd-df5b59212d2a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A attack [$card, $mate] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $top;
+}

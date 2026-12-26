@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.HOU.resolute-survivors-three";
+case = "Another exerted creature of its controller makes Resolute Survivors deal one damage to each of two opponents and gain one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Resolute Survivors"];
+covers = ["603.2", "701.43a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  player A { }
+  player B { }
+  player C { }
+  card oracle "3d699db7-cc52-4ee3-947b-0ba291bf037a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5d3be0d2-0940-4904-9f12-de592c990bdb" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$other] at B hold;
+  A choose for $other choice 0 = [$other];
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

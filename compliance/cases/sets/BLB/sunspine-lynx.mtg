@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.BLB.sunspine-lynx";
+case = "The entering Lynx deals each player damage equal to that player's nonbasic lands, a prevention shield does not stop it, and no player gains life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Sunspine Lynx"];
+covers = ["119.7", "615.12", "603.6a", "120.3a", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2, white: 1 };
+  mana B = { white: 2 };
+  card oracle "479adf64-f42c-4cb6-bf25-648c044bca8b" as $card { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $gain_a { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $shield { owner = B; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $gain_b { owner = B; zone = hand; }
+  card oracle "09a70ae8-3859-4a09-901d-dce063fa3b5f" as $waste { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest_a { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $tropical { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $tundra { owner = B; controller = B; zone = battlefield; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest_b { owner = B; controller = B; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $shield hold choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $gain_a choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B cast $gain_b choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

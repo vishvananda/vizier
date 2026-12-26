@@ -1,0 +1,13 @@
+
+legal;
+$card.zone = battlefield;
+$first.zone = A.graveyard;
+$second.zone = A.graveyard;
+$third.zone = A.hand;
+$land.zone = A.library;
+$shock.zone = A.library;
+$card.power = 3;
+$card.toughness = 3;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

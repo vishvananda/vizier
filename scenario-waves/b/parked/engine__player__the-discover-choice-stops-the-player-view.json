@@ -1,0 +1,62 @@
+{
+ "key": "engine/player/the-discover-choice-stops-the-player-view",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "engine/player/the-discover-choice-stops-the-player-view",
+   "kind": "engine",
+   "card": "119d9671-61ba-4629-89b1-f94bdec5cb74",
+   "name": "Chimil, the Inner Sun",
+   "case": "set.ECC.chimil-the-inner-sun",
+   "task": "B1024",
+   "kit": "B31",
+   "catalog_hash": "77dbdbf9d521927db36f1f16a43005cf3912077c71263480510f18e8e4d2d8a3",
+   "boundary": "player",
+   "rule": "701.57a",
+   "note": "At its controller's end step Chimil discovers 5: the player must be asked to cast the exiled card or put it into the hand. The run stops with ENGINE FAULT PlayerView export InconsistentFact(decision.continuation), recipient continuation mismatch, at the discover object choice; native passes.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 30: InconsistentFact(\"decision.continuation\"); native stage: Some((ResolutionAbility(EntityId { slot: 8, generation: 1 }), ObjectChoice { candidates: [EntityId { slot: 4, generation: 2 }], chosen: [] }, [])); context: Some(\"recipient continuation mismatch: ",
+   "check_sha": "e1d47c73bb69e398",
+   "mtg_sha": "991f8d99d1768d4d",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/the-discover-choice-stops-the-player-view",
+   "kind": "engine",
+   "card": "119d9671-61ba-4629-89b1-f94bdec5cb74",
+   "name": "Chimil, the Inner Sun",
+   "case": "set.ECC.chimil-the-inner-sun-hand",
+   "task": "B1024",
+   "kit": "B31",
+   "catalog_hash": "77dbdbf9d521927db36f1f16a43005cf3912077c71263480510f18e8e4d2d8a3",
+   "boundary": "player",
+   "rule": "701.57a",
+   "note": "At its controller's end step Chimil discovers 5: the player must be asked to cast the exiled card or put it into the hand. The run stops with ENGINE FAULT PlayerView export InconsistentFact(decision.continuation), recipient continuation mismatch, at the discover object choice; native passes.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 2 at revision 13: InconsistentFact(\"decision.continuation\"); native stage: Some((ResolutionAbility(EntityId { slot: 5, generation: 1 }), ObjectChoice { candidates: [EntityId { slot: 1, generation: 2 }], chosen: [] }, [])); context: Some(\"recipient continuation mismatch: ",
+   "check_sha": "af20530389b4dea3",
+   "mtg_sha": "bbce3dd94cdfe1ad",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/the-discover-choice-stops-the-player-view",
+   "kind": "engine",
+   "card": "f0554a8f-32de-4069-9f47-5e06ceb3f09d",
+   "name": "Aloy, Savior of Meridian",
+   "case": "set.SLD.aloy-savior-of-meridian",
+   "task": "B1058",
+   "kit": "B31",
+   "catalog_hash": "37bf9896d175783feb5bf84a66dd12d9ca34e20ada54e5443ad67dd3c1bf388a",
+   "boundary": "player",
+   "rule": "701.57a",
+   "note": "Discover 3 from the attack trigger (greatest power among the attacking artifact creatures) must exile the land and the mana value 4 card and offer the mana value 3 Sliver Construct to cast or take. Native plays it, but the player view stops at the choice with an engine fault: InconsistentFact(decision.continuation), recipient continuation mismatch in ResolutionAbility. Casting it (choice = $three) and taking it (choice = []) both fault.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 2 at revision 7: InconsistentFact(\"decision.continuation\"); native stage: Some((ResolutionAbility(EntityId { slot: 10, generation: 1 }), ObjectChoice { candidates: [EntityId { slot: 6, generation: 2 }], chosen: [] }, [])); context: Some(\"recipient continuation mismatch: ",
+   "check_sha": "86962e767c7c5934",
+   "mtg_sha": "3025c26cdf55b112",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.ECC.chimil-the-inner-sun-hand",
+  "mtg": "compliance = 5;\nid = \"set.ECC.chimil-the-inner-sun-hand\";\ncase = \"The discovered card may be put into the hand instead\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:ECC\", \"Chimil, the Inner Sun\"];\ncovers = [\"701.57a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"119d9671-61ba-4629-89b1-f94bdec5cb74\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $under; card oracle \"b2cede1a-3a76-4658-bd12-e9df464d61e5\" as $five; card oracle \"7422f43d-0c1e-42cb-864d-1c63f2ec533a\" as $six; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $land; }\n}\n\nactions {\n  A attack [] at B;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A choose for $card choice 0 = [];\n}\n",
+  "check": "legal;\n$five.zone = A.hand;\n$six.zone = A.library;\n$land.zone = A.library;\nstack.objects = [];\n"
+ }
+}

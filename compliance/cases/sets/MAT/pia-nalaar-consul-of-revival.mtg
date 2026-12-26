@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MAT.pia-nalaar-consul-of-revival";
+case = "A land played from exile creates a hasty flying Thopter token, and a spell cast from hand creates none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Pia Nalaar, Consul of Revival"];
+covers = ["702.10b", "603.2", "111.1"];
+
+state {
+  mana B = {};
+  mana A = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  card oracle "65d4ebdb-8757-4e5e-9411-d78597e20d57" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "93637599-d9b4-4f7e-a5c0-5a92656e941e" as $yas { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land; }
+}
+
+actions {
+
+  A activate $yas ability printed 1;
+  A play $land;
+  A pass priority;
+  B pass priority;
+  A cast $memnite;
+  A attack [$created_token_1] at B;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CMM.oath-of-gideon";
+case = "The Oath makes two Kor Allies, and my planeswalker enters with one more loyalty while the planeswalker of the opponent does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Oath of Gideon"];
+covers = ["603.6a", "614.1c", "306.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, green: 2, colorless: 4};
+  mana B = {};
+  card oracle "ea168acc-22a1-4ba5-affd-fb813b93535a" as $card { owner = A; zone = hand; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $garruk { owner = A; zone = hand; }
+  card oracle "cda93cf5-da51-4117-b461-f4448aa2d16c" as $teyo { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A cast $garruk;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B cast $teyo;
+}

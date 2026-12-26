@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OTC.genesis-hydra";
+case = "Cast with X three, it puts a permanent card with mana value three from the top three cards onto the battlefield, shuffles, and enters with three counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Genesis Hydra"];
+covers = ["601.2b", "603.2", "614.1c", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "4345c359-b9d6-43c8-997f-e00746e6e318" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $below; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell; card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $big; card oracle "e5139376-cdb1-4f1e-b417-b956d6b713b9" as $three; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A choose for $card choice 0 = $three;
+  A pass priority;
+  B pass priority;
+}

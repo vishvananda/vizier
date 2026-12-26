@@ -1,0 +1,13 @@
+legal;
+$card.tapped = true;
+$card.counter["+1/+1"] = 1;
+$ape.counter["+1/+1"] = 1;
+$bear.counter["+1/+1"] = absent;
+$theirape.zone = B.graveyard;
+A.life = 22;
+B.life = 22;
+A.mana[0].kind = green;
+A.mana[0].amount = 1;
+B.mana[0].kind = red;
+B.mana[0].amount = 1;
+stack.objects = [];

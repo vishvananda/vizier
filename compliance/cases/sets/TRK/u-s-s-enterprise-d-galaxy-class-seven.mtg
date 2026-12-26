@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TRK.u-s-s-enterprise-d-galaxy-class-seven";
+case = "Stationed to seven, Enterprise-D is a 4/5 that flies and stays untapped when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "U.S.S. Enterprise-D, Galaxy-Class"];
+covers = ["721.2b", "702.20b", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 1 };
+  card oracle "d95af032-3efd-40c7-8229-ade9d974934f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 5}; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $myr; };
+  A pass priority;
+  B cast $fault choosing { variable x = 1; };
+  A attack [$card] at B;
+}

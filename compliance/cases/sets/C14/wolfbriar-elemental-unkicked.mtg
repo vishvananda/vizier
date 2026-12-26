@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C14.wolfbriar-elemental-unkicked";
+case = "An unkicked Wolfbriar Elemental creates no token and a second one kicked once creates one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Wolfbriar Elemental"];
+covers = ["702.33c", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 5, colorless: 4 };
+  mana B = {  };
+  card oracle "2f8872fe-84dc-4cda-a253-e7503a5c96a3" as $card { owner = A; zone = hand; }
+  card oracle "2f8872fe-84dc-4cda-a253-e7503a5c96a3" as $second { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = 0; };
+  A cast $second choosing { choice 0 = 1; };
+}

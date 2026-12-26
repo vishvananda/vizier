@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CLU.amzu-swarm-s-hunger-theirs";
+case = "Cards that leave the graveyard of the opponent do not count, and a later Crypt on the own graveyard gives a token without counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Amzu, Swarm's Hunger"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6777863c-e52c-4a7c-b8d2-a16b1438b3d2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $crypt { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $big { owner = B; zone = graveyard;  }
+}
+
+actions {
+  A activate $crypt ability printed 1 targeting B;
+  A activate $second ability printed 1 targeting A;
+  A choose for $card choice 0 = true;
+}

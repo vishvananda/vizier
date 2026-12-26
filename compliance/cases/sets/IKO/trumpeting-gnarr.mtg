@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.IKO.trumpeting-gnarr";
+case = "Each mutation makes Trumpeting Gnarr create green Beast tokens, one for the first mutation and two for the second";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Trumpeting Gnarr"];
+covers = ["702.140a", "702.140e", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, green: 2, colorless: 6 };
+  mana B = {  };
+  card oracle "734be5ec-6148-48b9-9021-380e9b62ec23" as $one { owner = A; zone = hand; }
+  card oracle "734be5ec-6148-48b9-9021-380e9b62ec23" as $two { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $one choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $one choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A cast $two choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $two choice 0 = 1;
+  A choose for $host choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

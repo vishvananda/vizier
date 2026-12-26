@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ECL.encumbered-reejerey";
+case = "Encumbered Reejerey enters with three -1/-1 counters and loses one when Twiddle taps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Encumbered Reejerey"];
+covers = ["614.1c", "603.2", "122.1a"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { white: 1, colorless: 1, blue: 1 };
+  card oracle "7668f7bc-9a43-4024-87c3-995aa0a65aaa" as $card { owner = A; zone = hand; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $twiddle { owner = A; zone = hand; }
+}
+
+actions {
+
+  A cast $card;
+  A cast $twiddle targeting $card hold;
+  A pass priority;
+  B pass priority;
+  A choose for $twiddle choice 0 = tap;
+  A pass priority;
+  B pass priority;
+}

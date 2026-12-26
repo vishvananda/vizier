@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.J25.slinza-the-spiked-stampede-short";
+case = "A Beast with a generic cost of three still costs one generic mana and one green";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Slinza, the Spiked Stampede"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { green: 1 };
+  card oracle "8bed095d-1538-4c80-b147-3ec308a8acb1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8f1d5c8d-98e1-47b7-8347-38887253e34a" as $beast { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $beast hold;
+}

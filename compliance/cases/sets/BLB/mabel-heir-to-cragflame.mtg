@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.BLB.mabel-heir-to-cragflame";
+case = "Mabel enters and creates the legendary Equipment Cragflame, which gives her haste, vigilance, trample and one more power and toughness, and other own Mice get the bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Mabel, Heir to Cragflame"];
+covers = ["603.6a", "111.1", "702.10b", "702.20b", "702.19b", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4b11e435-5888-4e3b-a255-db817392163f" as $card { owner = A; zone = hand; }
+  card oracle "7054c42b-48dd-4887-b878-69c005259d27" as $mouse { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7054c42b-48dd-4887-b878-69c005259d27" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 2 targeting $card;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$blk -> $card];
+  A assign combat_damage from $card = [$blk: 1, B: 3];
+}

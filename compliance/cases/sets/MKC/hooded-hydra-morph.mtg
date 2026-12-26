@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKC.hooded-hydra-morph";
+case = "Hooded Hydra is cast face down, gets five counters as it is turned face up, and leaves five Snakes";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Hooded Hydra"];
+covers = ["702.37a", "702.37e", "708.8", "614.1e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 6 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "637ddd65-112d-40f7-9bab-a61724d9165c" as $card { owner = A; zone = hand;  }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand;  }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A activate $card ability printed 3;
+  A pass priority;
+  B cast $murder targeting $card;
+}

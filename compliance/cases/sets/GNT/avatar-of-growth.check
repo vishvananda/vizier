@@ -1,0 +1,13 @@
+legal;
+$card.zone = battlefield;
+A.mana[0].amount = absent;
+$a1.zone = battlefield;
+$a1.controller = A;
+$a2.zone = battlefield;
+$b2.zone = battlefield;
+$b2.controller = B;
+$b1.zone = B.library;
+$a3.zone = A.library;
+A.library.identity_epoch = 1;
+B.library.identity_epoch = 1;
+stack.objects = [];

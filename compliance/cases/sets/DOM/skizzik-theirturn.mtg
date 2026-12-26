@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DOM.skizzik-theirturn";
+case = "An unkicked Skizzik is also sacrificed at the end step of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DOM", "Skizzik"];
+covers = ["603.4", "513.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0c77d37e-791c-415e-b369-55e93147ec34" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,11 @@
+legal;
+$card.tapped = false;
+$card.damage = 2;
+$f1.zone = battlefield;
+$f1.tapped = true;
+$f2.zone = battlefield;
+$f2.tapped = true;
+$f3.zone = A.library;
+$bear.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

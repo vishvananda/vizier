@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ECL.champion-of-the-clachan-some";
+case = "With a Kithkin card in the hand the spell can be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Champion of the Clachan"];
+covers = ["601.2h", "701.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4a220e0c-e463-4264-9a96-658cf842b82e" as $card { owner = A; zone = hand; }
+  card oracle "e120f341-4445-4b96-9777-2290471832bf" as $bear { owner = A; zone = hand; }
+  card oracle "e3bd74f3-1f38-4162-a0be-c76ad63e2d9b" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { exile = $bear; };
+}

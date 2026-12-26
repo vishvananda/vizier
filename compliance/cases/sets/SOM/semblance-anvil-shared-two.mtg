@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOM.semblance-anvil-shared-two";
+case = "A spell that shares both card types with the exiled card still costs only two less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Semblance Anvil"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "bbd0c406-c995-46e0-898d-375fdbede203" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $imp { owner = A; zone = hand; }
+  card oracle "a3be0e16-6063-4cd0-87cb-606591a958c2" as $snare { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $imp;
+  A cast $snare;
+}

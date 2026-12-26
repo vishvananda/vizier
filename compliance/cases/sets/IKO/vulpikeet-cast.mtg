@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.IKO.vulpikeet-cast";
+case = "Vulpikeet cast as a creature spell did not mutate and gets no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Vulpikeet"];
+covers = ["702.140a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "11d0c8a4-1dd0-4707-9c1d-19ed27d1934e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

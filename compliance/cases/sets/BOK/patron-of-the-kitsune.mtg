@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.BOK.patron-of-the-kitsune";
+case = "Patron of the Kitsune is cast at instant speed on the turn of B by sacrificing a Fox, and A gains one life for each of the two attacking creatures of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Patron of the Kitsune"];
+covers = ["702.48a", "702.48c", "603.2", "119.3"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e75356a8-6268-4355-a0bd-114a5243d527" as $card { owner = A; zone = hand; }
+  card oracle "8f80a7be-3da3-4e84-82a8-dd5d4b2c3f32" as $fox { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; sacrifice = $fox; };
+  B attack [$b1, $b2] at A hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+}

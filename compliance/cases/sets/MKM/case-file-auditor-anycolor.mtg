@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MKM.case-file-auditor-anycolor";
+case = "Red mana pays the blue symbols of a Case spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Case File Auditor"];
+covers = ["609.4b", "601.2g"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { red: 3 };
+  card oracle "8c612741-2b30-43b3-bd3f-7df19662d298" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "409697d5-ce3c-46aa-a97d-969d143a2a65" as $case { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+}
+
+actions {
+
+  A cast $case;
+}

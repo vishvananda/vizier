@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH2.breathless-knight-their-creature";
+case = "A creature that returns for the opponent gives no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Breathless Knight"];
+covers = ["603.2", "702.15b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 1, colorless: 3 };
+  card oracle "e15fb040-2e11-478e-87f1-55675d614f8e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zom { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $zom targeting $dead;
+  B attack [$angel] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $angel];
+}

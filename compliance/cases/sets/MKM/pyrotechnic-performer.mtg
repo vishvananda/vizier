@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MKM.pyrotechnic-performer";
+case = "Another creature with lifelink that is turned face up deals its own power of four to each of two opponents";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Pyrotechnic Performer"];
+covers = ["702.168a", "708.8", "603.2", "120.3f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { colorless: 8, white: 2 };
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "78f9ec0f-6015-4024-aca6-9a14cba373fa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e73addfa-d18a-46f7-882e-7bc2f292230b" as $phantom { owner = A; zone = hand; }
+  card oracle "03ea5632-7d90-4390-8df7-686f63f6b1a3" as $rune { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+}
+
+actions {
+  A activate $phantom ability printed 2;
+  A cast $rune targeting $phantom;
+  A activate $phantom ability printed 2;
+}

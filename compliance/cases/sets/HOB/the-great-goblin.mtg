@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.HOB.the-great-goblin";
+case = "Counters on a Goblin, an Orc and an Army deal two damage each to the opponent, and counters on a Bear deal none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "The Great Goblin"];
+covers = ["603.2", "603.2e", "701.47a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "83dcfac0-6efd-4e37-9402-15f9889e84e1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a37159df-f6d7-4db6-85de-0ea77f425993" as $gob { owner = A; controller = A; zone = battlefield; }
+  card oracle "933a1811-7e1a-4173-b1c9-34b2c858ba68" as $orc { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+  card oracle "802ff367-e52e-4f79-aa0f-96c45fe477a0" as $growth { owner = A; zone = hand; }
+  card oracle "ba0082fb-2d4c-489e-8140-93a6fa693fd0" as $plating { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $growth choosing { target_group 1 = [$gob]; target_group 2 = [$orc]; target_group 3 = [$bear]; };
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = B;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $plating hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

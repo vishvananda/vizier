@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NEM.parallax-wave-fade";
+case = "Parallax Wave loses one fade counter in its controller's upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Parallax Wave"];
+covers = ["702.32a", "503.1a"];
+
+state {
+  turn { number = 2; active = B; phase = postcombat_main; step = none; upcoming = [A, B]; }
+  mana B = {};
+  mana A = {};
+  card oracle "0accfb04-bc8b-4cab-997a-2337ac42db8f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"fade": 3};}
+}
+
+actions {
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+}

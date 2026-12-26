@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MH2.dragon-s-rage-channeler";
+case = "A noncreature spell surveils and the fourth card type makes the Channeler a 3/3 flier that hits for three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Dragon's Rage Channeler"];
+covers = ["603.2", "701.25a", "604.3", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = { red: 1 };
+  card oracle "0c016ccc-a341-4b76-87ba-69c639d2746d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $gob { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bs { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $under; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $top; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $gob;
+  A pass priority;
+  B cast $bs targeting A;
+  A cast $s targeting B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $top;
+  A attack [$card] at B hold;
+  B block [];
+}

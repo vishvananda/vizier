@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.NCC.skyclave-shade-landfall";
+case = "A land that enters on its own turn lets its owner cast Skyclave Shade from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Skyclave Shade"];
+covers = ["603.2", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "2345b243-ed0d-4556-8017-d533db1fbc74" as $card { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A play $land;
+  A pass priority;
+  B pass priority;
+  A cast $card;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CLU.lonis-genetics-expert-power";
+case = "A creature with only greater power evolves Lonis";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Lonis, Genetics Expert"];
+covers = ["702.100a", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { red: 1, colorless: 1 };
+  card oracle "52d8e492-b7b7-4ad4-8f1f-5c50993e55e0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0056e07b-416b-487e-9e6c-3697db402dd4" as $jiao { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $jiao;
+}

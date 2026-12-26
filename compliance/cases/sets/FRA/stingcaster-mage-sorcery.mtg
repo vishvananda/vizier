@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FRA.stingcaster-mage-sorcery";
+case = "A sorcery in the graveyard gains flashback for its full mana cost and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Stingcaster Mage"];
+covers = ["702.34a", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "056b651e-e0e2-4333-9235-d1ffe8fcca29" as $card { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $two; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $div;
+  A pass priority; B pass priority;
+  A cast $div;
+}

@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.MSH.the-kingpin-of-crime";
+case = "Paying extort drains both opponents, and after paying two life only the creatures of the attacker with greater toughness than power deal damage equal to toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "The Kingpin of Crime"];
+covers = ["702.101a", "510.1a", "508.3d", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  mana C = {};
+  player A { life = 15; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "3eeeb159-aa45-4a9b-9618-8542604b9830" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A payment auto;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A attack [$card, $crab, $wurm, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A payment auto;
+  B block [$wall -> $card];
+}

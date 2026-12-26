@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.NCC.skyclave-shade-other-turn";
+case = "A land that enters under its owner during the turn of the opponent does not trigger the graveyard ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Skyclave Shade"];
+covers = ["603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "2345b243-ed0d-4556-8017-d533db1fbc74" as $card { owner = A; zone = graveyard; }
+  card oracle "2345b243-ed0d-4556-8017-d533db1fbc74" as $other { owner = A; zone = hand; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib; }
+}
+
+actions {
+  A cast $other choosing { choice 0 = true; };
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A activate $scout ability printed 1;
+  A choose for $scout choice 0 = true;
+  A choose for $scout choice 0 = $land;
+}

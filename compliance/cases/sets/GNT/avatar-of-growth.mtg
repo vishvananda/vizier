@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.GNT.avatar-of-growth";
+case = "Against one opponent the Avatar costs one less, and both players put basic lands onto the battlefield and shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GNT", "Avatar of Growth"];
+covers = ["601.2f", "603.6a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "07db0374-3297-49c3-886d-a6bb42f7bb18" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a3; card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $vista; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$a1, $a2];
+  B choose for $card choice 0 = [$b2];
+}

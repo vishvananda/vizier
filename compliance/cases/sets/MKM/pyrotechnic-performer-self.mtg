@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MKM.pyrotechnic-performer-self";
+case = "A creature the opponent turns face up does nothing, while Pyrotechnic Performer cast face down wards off a Shock and deals three damage when turned face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Pyrotechnic Performer"];
+covers = ["702.168a", "702.21a", "708.8", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3, red: 1 };
+  mana B = { red: 1 };
+  card oracle "78f9ec0f-6015-4024-aca6-9a14cba373fa" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A pass priority;
+  B cast $shock targeting $card;
+  B payment cancel;
+  A activate $card ability printed 1;
+}

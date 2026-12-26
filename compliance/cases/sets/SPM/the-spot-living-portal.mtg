@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.SPM.the-spot-living-portal";
+case = "The Spot exiles a permanent and a graveyard card and returns both to their owners when he dies and goes to the library bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "The Spot, Living Portal"];
+covers = ["603.6a", "603.6c", "401.2", "610.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 3, colorless: 4 };
+  mana B = {};
+  card oracle "a5dfa7ad-9637-4da8-9ed2-0ac863617d9a" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$ring];
+  A choose for $card choice 1 = [$dead];
+  A pass priority;
+  B pass priority;
+  A cast $kill targeting $card;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.BBD.okaun-eye-of-chaos-their-loss";
+case = "After an own won flip a lost flip of the opponent doubles nothing more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Okaun, Eye of Chaos"];
+seed = 8;
+covers = ["705.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7dec219b-96d1-4d4c-b3ac-15eda9d2ccc6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "81674138-08d0-4126-9e6d-27f6e7dd2403" as $sw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B activate $sw ability printed 1;
+  B choose for $sw choice 0 = true;
+  A pass priority;
+  B pass priority;
+}
