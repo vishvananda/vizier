@@ -115,6 +115,20 @@ pub(super) fn reads_current(scope: &Scope) -> bool {
         )
 }
 
+/// The number of players who have lost the game (rule 104.3). The fact is the
+/// game's, so any player reads it.
+pub(super) fn players_who_lost(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+) -> Lowered<Register> {
+    if !reads_current(scope) {
+        return Err(lowering.refuse("Expr", expr, NodeCapability::Engine(NO_CURSOR)));
+    }
+    let player = scope.controller();
+    Ok(read(scope, player, PlayerFact::PlayersWhoLost))
+}
+
 /// Whether it is night (rule 731.1). The fact is the game's, so any player
 /// reads it.
 pub(super) fn night(

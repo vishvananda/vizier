@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.sets53.rampant_frogantua_has_no_bonus_while_each_player_plays";
+case = "No player has lost, so there is no bonus";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5"];
+covers = ["613.4c"];
+
+state {
+  mana A = { colorless: 4, red: 4 };
+  player C { life = 2; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "a08393b5-603b-41c4-aa03-2ae9c74884a7" as $frog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2; }
+  zone C.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

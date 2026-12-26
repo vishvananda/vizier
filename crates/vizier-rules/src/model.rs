@@ -716,6 +716,9 @@ tagged_kinds! {
         ExcessDamagedPermanents = 139,
         /// The mana in this player's pool now (rule 106.4).
         UnspentMana = 146,
+        /// The players who have lost the game (rule 104.3). The number is
+        /// the same for each player who reads it.
+        PlayersWhoLost = 147,
         UnspentWhiteMana = 140,
         UnspentBlueMana = 141,
         UnspentBlackMana = 142,

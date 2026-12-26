@@ -14,8 +14,8 @@ use crate::state::{
     ATTACKED_PLAYER, CastMethod, DamageEvent, DamageRecipient, DamageSourceAssignment,
     DiscardCause, FlowId, GameInstanceId, GameInt, HistoryFactKind, HistoryObservation,
     HistoryObservationKind, MagicEventKind, MagicState, ManaKind, ObjectRole,
-    PerformedKeywordAction, PhaseKind, PlayerTally, StepKind, TurnId, TypedValue, ZoneChangeBatch,
-    ZoneKind, ZoneMoveReason, ZoneTransition,
+    PerformedKeywordAction, PhaseKind, PlayerParticipation, PlayerTally, StepKind, TurnId,
+    TypedValue, ZoneChangeBatch, ZoneKind, ZoneMoveReason, ZoneTransition,
 };
 
 type Observations = super::turn_history::GameObservations;
@@ -26,6 +26,7 @@ pub(super) fn read(query: RulesQuery<'_>, player: PlayerId, fact: PlayerFact) ->
     query.player(player)?;
     let (tally, amounts) = match fact {
         PlayerFact::CommanderCasts => return commander_casts(query, player),
+        PlayerFact::PlayersWhoLost => return players_who_lost(query),
         PlayerFact::UnspentMana => return unspent(query, player, None),
         PlayerFact::UnspentWhiteMana => return unspent(query, player, Some(ManaKind::White)),
         PlayerFact::UnspentBlueMana => return unspent(query, player, Some(ManaKind::Blue)),
@@ -429,6 +430,25 @@ pub(super) fn turn_parts(state: &MagicState, event: &MagicEventKind, facts: &mut
     };
     let began = (after.player.id(), part, GameInt::new(1));
     push(state, *game, began, facts);
+}
+
+/// A player who concedes loses the game (rule 104.3a). The work is one visit
+/// of each seat.
+fn players_who_lost(query: RulesQuery<'_>) -> Option<i64> {
+    let lost = query
+        .active_game()
+        .players
+        .keys()
+        .filter(|player| {
+            query
+                .player(**player)
+                .is_some_and(|player| match player.participation {
+                    PlayerParticipation::Lost { .. } | PlayerParticipation::Conceded { .. } => true,
+                    PlayerParticipation::Playing | PlayerParticipation::Left { .. } => false,
+                })
+        })
+        .count();
+    i64::try_from(lost).ok()
 }
 
 /// The casts that the commander tax counts (rule 903.8), of every commander

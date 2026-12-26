@@ -595,12 +595,50 @@ fn counters_on(
     counter_count::lower(lowering, scope, expr, recipients, counter)
 }
 
+/// A value of the game that this scope can read. `None` leaves the value to
+/// the refusal that names it.
+fn game_value(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    expr: &ir::Expr,
+    value: &ir::GameValue,
+) -> Option<Lowered<Register>> {
+    match value {
+        // An activated ability that pays no life reads the amount that its
+        // source recorded as it entered.
+        ir::GameValue::LifePaid
+            if scope.life_paid.is_none()
+                && scope.resolution == super::bindings::Resolution::Activated =>
+        {
+            Some(entry_life_paid(lowering, scope, expr))
+        }
+        ir::GameValue::LifePaid => scope.life_paid.as_ref().map(|paid| Ok(paid.amount)),
+        ir::GameValue::MostDiscardedThisWay => scope.most_discarded.map(Ok),
+        ir::GameValue::PlayersWhoLost => {
+            Some(super::player_facts::players_who_lost(lowering, scope, expr))
+        }
+        ir::GameValue::Stake
+        | ir::GameValue::WinningBid
+        | ir::GameValue::LifeLostThisWay
+        | ir::GameValue::ManaPaidThisWay
+        | ir::GameValue::ResolutionsThisTurn
+        | ir::GameValue::ExcessDamageThisWay
+        | ir::GameValue::ManaLostThisWay
+        | ir::GameValue::EachValue => None,
+    }
+}
+
 pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) -> Lowered<Register> {
     if let Some(register) = super::receipt_value::read(lowering, scope, expr) {
         return Ok(register);
     }
     if let Some(total) = super::die_roll::modified(lowering, scope, expr) {
         return total;
+    }
+    if let ir::Expr::Game(value) = expr
+        && let Some(read) = game_value(lowering, scope, expr, value)
+    {
+        return read;
     }
     match expr {
         ir::Expr::Votes(option) => super::voting::tally(lowering, scope, option, None),
@@ -613,22 +651,6 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
                 .life_paid
                 .filter(|paid| paid.receipt == Some(result.0)) =>
         {
-            Ok(paid.amount)
-        }
-        // An activated ability that pays no life reads the amount that its
-        // source recorded as it entered.
-        ir::Expr::Game(ir::GameValue::LifePaid)
-            if scope.life_paid.is_none()
-                && scope.resolution == super::bindings::Resolution::Activated =>
-        {
-            entry_life_paid(lowering, scope, expr)
-        }
-        ir::Expr::Game(ir::GameValue::MostDiscardedThisWay)
-            if let Some(most) = scope.most_discarded =>
-        {
-            Ok(most)
-        }
-        ir::Expr::Game(ir::GameValue::LifePaid) if let Some(paid) = scope.life_paid => {
             Ok(paid.amount)
         }
         ir::Expr::Performed(result) | ir::Expr::PerformedTotal(result)
