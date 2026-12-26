@@ -8,7 +8,8 @@ use crate::game::command::BoundaryPlan;
 use crate::game::in_flight::InFlightAction;
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::{
-    CauseRef, ConniveCounterInstruction, EvaluationRequest, ObjectReference, ProgramEvaluation,
+    CauseRef, ConniveCounterInstruction, EvaluationRequest, ObjectReference,
+    PerformedKeywordAction, ProgramEvaluation,
 };
 
 fn nonland_count(view: &MagicEngine, cards: &[ObjectId]) -> i64 {
@@ -29,8 +30,10 @@ fn counter_request(
     creature: ObjectId,
     cards: &[ObjectId],
 ) -> Option<EvaluationRequest> {
+    // The last step also records that the creature connived, which only a
+    // watcher of acts reads.
     let count = nonland_count(view, cards);
-    (count > 0).then_some(EvaluationRequest::ConniveCounter(
+    (count > 0 || view.pack.watches_object_acts()).then_some(EvaluationRequest::ConniveCounter(
         ConniveCounterInstruction { creature, count },
     ))
 }
@@ -67,7 +70,7 @@ pub(super) fn schedule_counter_after_pop(
 }
 
 pub(super) fn validate_counter(request: ConniveCounterInstruction) -> Result<(), EngineFault> {
-    if request.count <= 0 || request.count > i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+    if request.count < 0 || request.count > i64::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
         return Err(EngineFault::InvalidInFlightCursor);
     }
     Ok(())
@@ -82,13 +85,23 @@ pub(super) fn counter_step(
 ) -> Result<Step, EngineFault> {
     validate_counter(request)?;
     let mut plan = BoundaryPlan::default();
-    crate::game::source_counter::change(
-        view.rules_query(),
-        &ObjectReference::Live(request.creature),
-        vizier_content_magic::CounterKind::PlusOnePlusOne.runtime_tag(),
-        request.count,
-        &mut plan.after,
-    )?;
+    if request.count > 0 {
+        crate::game::source_counter::change(
+            view.rules_query(),
+            &ObjectReference::Live(request.creature),
+            vizier_content_magic::CounterKind::PlusOnePlusOne.runtime_tag(),
+            request.count,
+            &mut plan.after,
+        )?;
+    }
+    if view.pack.watches_object_acts() {
+        plan.after
+            .extend(crate::game::object_act_triggers::performed(
+                view,
+                PerformedKeywordAction::Connive,
+                request.creature,
+            ));
+    }
     evaluation.requests.pop_front();
     let (state, initial, events) = stage_prepared(view, object, cause, plan)?;
     Ok(Step {

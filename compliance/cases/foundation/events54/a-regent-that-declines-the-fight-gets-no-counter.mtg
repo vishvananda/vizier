@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.events54.a_regent_that_declines_the_fight_gets_no_counter";
+case = "Foe-Razer Regent declines its fight and gets no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events54"];
+covers = ["701.14a"];
+
+state {
+  turn { number = 3; active = A; phase = postcombat_main; step = none; upcoming = [B, A]; }
+
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1 { owner = B; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl3 { owner = B; } }
+  card oracle "e7dd3e2c-34a5-4097-b6d1-2ccd097fe57f" as $regent { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $regent;
+  A choose for $regent choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+  A choose for $regent choice 0 = false;
+  A pass priority;
+  B pass priority;
+}

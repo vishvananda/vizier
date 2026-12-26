@@ -234,6 +234,7 @@ pub(super) fn step(
         )?);
     }
     let decision = if required == 0 {
+        super::connive::schedule_counter(view, evaluation, &[]);
         evaluation.requests.pop_front();
         None
     } else {

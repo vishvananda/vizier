@@ -1,6 +1,8 @@
 //! Resolve a fight as one damage event with each creature as its own source.
 
-use crate::state::{DamageSourceAssignment, MagicEventKind, TargetRef, ZoneKind};
+use crate::state::{
+    DamageSourceAssignment, MagicEventKind, PerformedKeywordAction, TargetRef, ZoneKind,
+};
 
 use super::query::RulesQuery;
 use super::{EngineFault, MagicEngine, resolve::SpellResolutionPlan};
@@ -49,6 +51,7 @@ pub(super) fn plan(
     second: TargetRef,
     plan: &mut SpellResolutionPlan,
 ) -> Result<(), EngineFault> {
+    let fought = fought(engine, &first, &second);
     if matches!(
         plan.mutations.last(),
         Some(MagicEventKind::EffectCreated(_))
@@ -61,7 +64,38 @@ pub(super) fn plan(
         plan.source_assignments
             .extend(assignments(engine.rules_query(), &first, &second)?);
     }
+    // After the split above, which reads the last mutation.
+    plan.mutations.extend(fought);
     Ok(())
+}
+
+/// Each creature that fights did so, also with no power (CR 701.14a). No
+/// creature fights unless both can (CR 701.14b). A creature that fights itself
+/// fights once (CR 701.14c). The records are made only for a watcher.
+pub(super) fn fought(
+    engine: &MagicEngine,
+    first: &TargetRef,
+    second: &TargetRef,
+) -> Vec<MagicEventKind> {
+    if !engine.pack.watches_object_acts() {
+        return Vec::new();
+    }
+    let (TargetRef::Object(first), TargetRef::Object(second)) = (first, second) else {
+        return Vec::new();
+    };
+    let query = engine.rules_query();
+    if battlefield_creature_power(query, *first).is_none()
+        || battlefield_creature_power(query, *second).is_none()
+    {
+        return Vec::new();
+    }
+    let second = (first != second).then_some(*second);
+    std::iter::once(*first)
+        .chain(second)
+        .filter_map(|fighter| {
+            super::object_act_triggers::performed(engine, PerformedKeywordAction::Fight, fighter)
+        })
+        .collect()
 }
 
 pub(super) fn assignments(

@@ -35,6 +35,9 @@ fn single_act(event: ir::ObjectEvent) -> Option<ObjectAct> {
     match event {
         ir::ObjectEvent::Explores => Some(ObjectAct::Explores),
         ir::ObjectEvent::BecomesRenowned => Some(ObjectAct::BecomesRenowned),
+        ir::ObjectEvent::Connives => Some(ObjectAct::Connives),
+        ir::ObjectEvent::Fights => Some(ObjectAct::Fights),
+        ir::ObjectEvent::Evolves => Some(ObjectAct::Evolves),
         ir::ObjectEvent::LeavesBattlefield
         | ir::ObjectEvent::Attacks
         | ir::ObjectEvent::AttacksAlone
@@ -54,10 +57,7 @@ fn single_act(event: ir::ObjectEvent) -> Option<ObjectAct> {
         | ir::ObjectEvent::LeavesWithoutDying
         | ir::ObjectEvent::PhasesIn
         | ir::ObjectEvent::PhasesOut
-        | ir::ObjectEvent::Connives
-        | ir::ObjectEvent::Fights
         | ir::ObjectEvent::BecomesSaddled
-        | ir::ObjectEvent::Evolves
         | ir::ObjectEvent::Devoured
         | ir::ObjectEvent::Destroyed
         | ir::ObjectEvent::Sacrificed
