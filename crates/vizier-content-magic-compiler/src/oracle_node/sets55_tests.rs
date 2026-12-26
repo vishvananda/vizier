@@ -20,6 +20,11 @@ fn accepts(type_line: &str, text: &str) {
     assert_eq!(result, Ok(()), "{text}");
 }
 
+fn refuses(type_line: &str, text: &str) {
+    let (_, result) = compile(type_line, text);
+    assert!(result.is_err(), "accepted {text}");
+}
+
 #[test]
 fn a_delayed_trigger_keeps_the_mana_value_of_a_countered_spell() {
     accepts(
@@ -41,5 +46,17 @@ fn a_landwalk_of_each_basic_land_type_is_one_grant_for_each_type() {
     accepts(
         "Creature — Treefolk",
         "Domain — For each basic land type among lands you control, this creature has landwalk of that type. (It can't be blocked as long as defending player controls a land of that type.)",
+    );
+}
+
+#[test]
+fn a_creature_above_its_base_power_is_a_state_of_the_creature() {
+    accepts(
+        "Creature — Human Soldier",
+        "At the beginning of your end step, if you control a creature with power greater than its base power, create a 1/1 white Soldier creature token.",
+    );
+    refuses(
+        "Creature — Human Soldier",
+        "At the beginning of your end step, if you control a creature with toughness greater than its base toughness, create a 1/1 white Soldier creature token.",
     );
 }
