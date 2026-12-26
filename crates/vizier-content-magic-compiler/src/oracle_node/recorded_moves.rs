@@ -16,6 +16,7 @@ use super::bindings::Scope;
 use super::context::{Lowered, Lowering};
 use super::objects::{self, Objects};
 use super::{filter, flow, move_results, performed, receipt};
+use crate::gather::Gather as _;
 
 /// One set of the arrivals of an instruction.
 struct Named {
@@ -77,6 +78,103 @@ fn region_of(zone: &ir::EventZone) -> Option<RegionKind> {
         | ir::EventZone::Outside
         | ir::EventZone::PlanarDeck => None,
     }
+}
+
+/// The zone of "exiled this way": a filter of recorded arrivals that names
+/// where the move put them, with the players of that zone and the rest of
+/// the filter. A public zone only.
+struct ThisWay<'a> {
+    zone: RegionKind,
+    players: Option<&'a ir::PlayerSet>,
+    rest: Vec<&'a ir::ObjectFilter>,
+}
+
+fn this_way(filter: &ir::ObjectFilter) -> Option<ThisWay<'_>> {
+    let parts = if let ir::ObjectFilter::AllOf(parts) = filter {
+        parts.iter().collect::<Vec<_>>()
+    } else {
+        vec![filter]
+    };
+    let mut found = None;
+    let mut rest = Vec::new();
+    for part in parts {
+        if let ir::ObjectFilter::InZone(scope) = part {
+            let (zone, players) = if let ir::ZoneScope::Shared(zone) = scope {
+                (zone, None)
+            } else if let ir::ZoneScope::Players { zone, players } = scope {
+                (zone, Some(players))
+            } else {
+                return None;
+            };
+            let zone = match region_of(zone)? {
+                zone @ (RegionKind::Graveyard | RegionKind::Exile) => zone,
+                RegionKind::Battlefield
+                | RegionKind::Hand
+                | RegionKind::Library
+                | RegionKind::Stack
+                | RegionKind::Command
+                | RegionKind::Ante => return None,
+            };
+            if found.replace((zone, players)).is_some() {
+                return None;
+            }
+        } else {
+            rest.push(part);
+        }
+    }
+    let (zone, players) = found?;
+    Some(ThisWay {
+        zone,
+        players,
+        rest,
+    })
+}
+
+/// The objects that a reader counts or tests as "exiled this way": those
+/// that the move put there, as they last existed where they left, so a card
+/// that left exile again still counts (rules 400.7 and 608.2h).
+pub(super) fn sent(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    objects: &ir::ObjectSet,
+) -> Option<Lowered<Register>> {
+    let ir::ObjectSet::Matching { objects, filter } = objects else {
+        return None;
+    };
+    let Named {
+        result,
+        from: None,
+        zone: None,
+    } = named(objects)?
+    else {
+        return None;
+    };
+    let way = this_way(filter)?;
+    // A noted mill or exile of cards has its own readers, with its zone.
+    if way.players.is_some()
+        || scope.outer_moves.contains(&result)
+        || scope.batch_moves.contains_key(&result)
+    {
+        return None;
+    }
+    let departed = performed::sent(scope, result, way.zone)?;
+    let [first, more @ ..] = way.rest.as_slice() else {
+        return Some(Ok(departed));
+    };
+    let rest = if more.is_empty() {
+        (*first).clone()
+    } else {
+        ir::ObjectFilter::AllOf(way.rest.iter().map(|part| (*part).clone()).gather())
+    };
+    Some(
+        lowering
+            .field("filter", |lowering| {
+                filter::last_known(lowering, scope, &rest)
+            })
+            .and_then(|selected| {
+                objects::select_matching(lowering, scope, departed, MAXIMUM_BOUNDED_ITEMS, selected)
+            }),
+    )
 }
 
 /// The recorded arrivals of `result`. `None` when the program records none,
@@ -265,7 +363,43 @@ pub(super) fn lower(
     } else {
         (objects, None)
     };
-    let Named { result, from, zone } = named(source)?;
+    let Named {
+        result,
+        from,
+        mut zone,
+    } = named(source)?;
+    // An action finds only what is still in the zone, so "destroyed this way"
+    // cards of a graveyard are the arrivals that are there now.
+    let way = predicate.and_then(this_way).filter(|_| zone.is_none());
+    let predicate = if let Some(way) = way {
+        zone = Some(match way.zone {
+            RegionKind::Exile => ir::EventZone::Exile,
+            RegionKind::Graveyard
+            | RegionKind::Battlefield
+            | RegionKind::Hand
+            | RegionKind::Library
+            | RegionKind::Stack
+            | RegionKind::Command
+            | RegionKind::Ante => ir::EventZone::Graveyard,
+        });
+        let owned = way
+            .players
+            .map(|players| ir::ObjectFilter::OwnedBy(players.clone()));
+        let mut rest = way
+            .rest
+            .iter()
+            .map(|part| (*part).clone())
+            .chain(owned)
+            .gather::<Vec<_>>();
+        match rest.len() {
+            0 => None,
+            1 => rest.pop(),
+            2.. => Some(ir::ObjectFilter::AllOf(rest)),
+        }
+    } else {
+        predicate.cloned()
+    };
+    let predicate = predicate.as_ref();
     let from = match from {
         None => None,
         Some(zone) => Some(region_of(&zone)?),

@@ -1566,6 +1566,9 @@ fn past_set(
     {
         return set;
     }
+    if let Some(sent) = super::recorded_moves::sent(lowering, scope, objects) {
+        return sent;
+    }
     if lowering.random_discard_cost
         && matches!(
             source,

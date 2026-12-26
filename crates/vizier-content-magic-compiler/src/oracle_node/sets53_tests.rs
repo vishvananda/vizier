@@ -778,3 +778,15 @@ fn a_group_of_target_players_can_be_narrowed_by_a_test() {
         "Enchant player\nAt the beginning of enchanted player's upkeep, any number of target players other than that player each draw cards equal to the number of Curses attached to that player.",
     );
 }
+
+#[test]
+fn the_cards_of_this_way_are_those_that_the_move_put_there() {
+    accepts(
+        "Instant",
+        "Exile target creature you control, then return that card to the battlefield under its owner's control. If a Pirate was exiled this way, draw a card.",
+    );
+    accepts(
+        "Sorcery",
+        "Destroy all enchantments.\nThreshold — If there are seven or more cards in your graveyard, instead destroy all enchantments, then return all cards in your graveyard destroyed this way to the battlefield.",
+    );
+}

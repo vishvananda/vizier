@@ -880,10 +880,11 @@ pub(super) fn last_known(
             | ObjectPredicate::Token
             // The record of the object keeps its payment.
             | ObjectPredicate::ManaSpentFrom { .. }
+            // And its type line.
+            | ObjectPredicate::Subtype(_)
             | ObjectPredicate::ControlledBy(_)
             | ObjectPredicate::CardProperty(_) => true,
             ObjectPredicate::Supertype(_)
-            | ObjectPredicate::Subtype(_)
             | ObjectPredicate::Colors(_)
             | ObjectPredicate::Colorless
             | ObjectPredicate::Keyword(_)

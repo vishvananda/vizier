@@ -88,6 +88,11 @@ pub const PERFORMED_DEPARTURES_CAPTURE: u16 = 65_449;
 /// is the base plus the position of that zone in `MOVE_ORIGINS`.
 pub const PERFORMED_ARRIVALS_FROM_CAPTURE: u16 = 65_420;
 pub const PERFORMED_DEPARTURES_FROM_CAPTURE: u16 = 65_425;
+/// The departures to one zone, as "exiled this way": what left its zone, as
+/// it last existed there, and was put into that zone. The object can have
+/// left it again (rule 400.7). The tag is the base plus the position of the
+/// zone in `MOVE_ORIGINS`.
+pub const PERFORMED_DEPARTURES_TO_CAPTURE: u16 = 65_465;
 pub const MOVE_ORIGINS: [RegionKind; 5] = [
     RegionKind::Battlefield,
     RegionKind::Graveyard,
@@ -102,7 +107,10 @@ pub const MOVE_ORIGINS: [RegionKind; 5] = [
 pub const fn performed_move_capture(tag: u16) -> bool {
     matches!(
         tag,
-        PERFORMED_ARRIVALS_CAPTURE | PERFORMED_DEPARTURES_CAPTURE | 65_420..=65_429
+        PERFORMED_ARRIVALS_CAPTURE
+            | PERFORMED_DEPARTURES_CAPTURE
+            | 65_420..=65_429
+            | 65_465..=65_469
     )
 }
 

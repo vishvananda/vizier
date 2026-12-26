@@ -44,6 +44,8 @@ pub(super) fn observe(
     // Each zone change, with the zone that it was from.
     let mut arrived = Vec::new();
     let mut departed = Vec::new();
+    // Each departure, with a zone that it was to.
+    let mut sent = Vec::new();
     for event in events {
         if let MagicEventKind::DamageDealt(dealt) = &event.kind {
             for recipient in dealt
@@ -74,6 +76,7 @@ pub(super) fn observe(
         } else if let MagicEventKind::ZoneChanged(batch) = &event.kind {
             for transition in &batch.transitions {
                 let mut left = false;
+                let mut reached = Vec::new();
                 let from = kind(transition.from.location.region);
                 for successor in &transition.successors {
                     let region = successor.object.location.region;
@@ -82,6 +85,10 @@ pub(super) fn observe(
                         continue;
                     }
                     left = true;
+                    let to = kind(region);
+                    if !reached.contains(&to) {
+                        reached.push(to);
+                    }
                     // A card in a library has no identity that an effect
                     // can follow (rule 401.2).
                     if kind(region) != Some(ZoneKind::Library) {
@@ -103,6 +110,7 @@ pub(super) fn observe(
                 }
                 if left {
                     let was = ObjectReference::LastKnown(transition.last_known.id);
+                    sent.extend(reached.into_iter().map(|to| (to, was.clone())));
                     departed.push((from, was));
                 }
             }
@@ -133,6 +141,11 @@ pub(super) fn observe(
     let captures = &mut evaluation.continuation.state.captures;
     for capture in &program.captures {
         if vizier_rules::performed_move_capture(capture.tag) {
+            if capture.tag >= vizier_rules::PERFORMED_DEPARTURES_TO_CAPTURE {
+                let zone = move_zone(capture.tag, vizier_rules::PERFORMED_DEPARTURES_TO_CAPTURE);
+                extend(captures, capture.tag, of_zone(&sent, zone))?;
+                continue;
+            }
             let (moved, base) = match capture.tag {
                 vizier_rules::PERFORMED_ARRIVALS_CAPTURE => (&arrived, None),
                 vizier_rules::PERFORMED_DEPARTURES_CAPTURE => (&departed, None),
@@ -145,15 +158,9 @@ pub(super) fn observe(
                     Some(vizier_rules::PERFORMED_DEPARTURES_FROM_CAPTURE),
                 ),
             };
-            let origin = base.and_then(|base| {
-                vizier_rules::MOVE_ORIGINS
-                    .get(usize::from(capture.tag.saturating_sub(base)))
-                    .copied()
-                    .map(origin_zone)
-            });
             let new = moved
                 .iter()
-                .filter(|(from, _)| base.is_none() || *from == origin.flatten())
+                .filter(|(from, _)| base.is_none_or(|base| *from == move_zone(capture.tag, base)))
                 .map(|(_, object)| object.clone());
             extend(captures, capture.tag, new)?;
             continue;
@@ -204,6 +211,24 @@ fn extend(
         return Err(EngineFault::ProgramEvaluation);
     }
     Ok(())
+}
+
+/// The zone of a tag of a set of one zone.
+fn move_zone(tag: u16, base: u16) -> Option<ZoneKind> {
+    vizier_rules::MOVE_ORIGINS
+        .get(usize::from(tag.saturating_sub(base)))
+        .copied()
+        .and_then(origin_zone)
+}
+
+fn of_zone(
+    moved: &[(Option<ZoneKind>, ObjectReference)],
+    zone: Option<ZoneKind>,
+) -> impl Iterator<Item = ObjectReference> {
+    moved
+        .iter()
+        .filter(move |(moved, _)| *moved == zone)
+        .map(|(_, object)| object.clone())
 }
 
 const fn origin_zone(origin: RegionKind) -> Option<ZoneKind> {

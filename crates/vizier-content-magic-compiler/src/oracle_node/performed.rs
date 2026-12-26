@@ -484,6 +484,17 @@ pub(super) fn departed(
     moved(scope, result, tag)
 }
 
+/// The objects that the instruction of `result` put into one zone, as they
+/// last existed in the zones that they left (rules 400.7 and 608.2h).
+pub(super) fn sent(scope: &mut Scope, result: u32, to: RegionKind) -> Option<Register> {
+    let tag = from_tag(
+        Some(to),
+        vizier_rules::PERFORMED_DEPARTURES_CAPTURE,
+        vizier_rules::PERFORMED_DEPARTURES_TO_CAPTURE,
+    )?;
+    moved(scope, result, tag)
+}
+
 fn from_tag(from: Option<RegionKind>, all: u16, base: u16) -> Option<u16> {
     let Some(from) = from else {
         return Some(all);
