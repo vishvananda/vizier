@@ -346,8 +346,13 @@ fn public_added_cost_selection(
         return false;
     };
     let selected = &choices.ordered_objects;
-    engine.spell_ability(object.id).is_none()
-        && spell.choices == *choices
+    // A cost that the print does not name was added to the cast.
+    object.representation.card_like().is_some_and(|card| {
+        engine
+            .pack
+            .spell_ability_definition_for_face(card.face.face)
+            .is_none_or(|printed| printed.additional_costs.len() < selected.len())
+    }) && spell.choices == *choices
         && !selected.is_empty()
         && selected.len() <= crate::MAX_ENUMERATED_OBJECT_POSITIONS
         // One cost can name several objects: "exile four other cards".

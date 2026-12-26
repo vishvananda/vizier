@@ -298,8 +298,8 @@ impl MagicEngine {
     }
 
     /// A permission for a card can ask for discards in addition to the mana
-    /// cost. A permanent spell has no printed cost of its own, so when each
-    /// object it selected is one paid cost, a hand card among them was
+    /// cost or in its place. When the spell paid more costs than it prints and
+    /// each object it selected is one paid cost, a hand card among them was
     /// discarded or shown, and every player saw it (rule 404.2).
     fn paid_permission_discard(
         &self,
@@ -309,10 +309,11 @@ impl MagicEngine {
     ) -> bool {
         let selected = &spell.choices.ordered_objects;
         spell.cast_via != CastMethod::Copy
+            // A cost that the print does not name was added to the cast.
             && state.representation.card_like().is_some_and(|card| {
                 self.pack
                     .spell_ability_definition_for_face(card.face.face)
-                    .is_none()
+                    .is_none_or(|printed| printed.additional_costs.len() < selected.len())
             })
             && spell
                 .cost
