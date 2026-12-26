@@ -567,3 +567,17 @@ fn a_player_loop_runs_visit_by_visit_when_the_visits_are_ordered() {
     let found = compile("Creature — Zombie", text).expect_err(text);
     assert!(found.contains("decision inside a player loop"), "{found}");
 }
+
+/// "Those cards" of the mill just before are measured, also in a branch. A
+/// card that the trigger saw go to a graveyard is another read.
+#[test]
+fn a_measure_of_the_cards_of_the_mill_before_lowers() {
+    let text = "When this creature enters, target opponent may have you draw three cards. If the player doesn't, you mill three cards, then this creature deals damage to that player equal to the total mana value of those cards.";
+    compile("Creature", text).unwrap_or_else(|error| panic!("{error}"));
+    let text = "Whenever a creature card is put into an opponent's graveyard from anywhere, you may pay life equal to its mana value. If you do, put it onto the battlefield under your control. It's a Warlock in addition to its other types.";
+    let found = compile("Creature", text).expect_err(text);
+    assert!(
+        found.contains("measure of the cards of an earlier move without an arrival record"),
+        "{found}"
+    );
+}

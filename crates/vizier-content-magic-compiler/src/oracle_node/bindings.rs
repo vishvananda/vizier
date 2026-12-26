@@ -699,6 +699,9 @@ pub struct Scope {
     /// How many cards of each library "the top cards of the libraries" are
     /// in the instruction that is lowered now; `None` is one card.
     pub(super) library_depth: Option<u16>,
+    /// The arrivals of the mill just before the current instruction, when
+    /// that instruction measures them.
+    pub(super) milled: Option<vizier_rules::Register>,
     /// Mills and exiles of card sets whose arrivals a later read can bind.
     pub(super) batch_moves: BTreeMap<u32, super::move_results::Producer>,
     /// The open blocks that are a branch of "if" or "may", which runs at most

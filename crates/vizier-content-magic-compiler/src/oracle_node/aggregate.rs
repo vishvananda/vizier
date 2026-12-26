@@ -339,7 +339,7 @@ fn reduce(
     })?;
     let (region, selected) = match members {
         Members::Region(region, selected) => (region, selected),
-        Members::Set(set) => return Ok(aggregate(scope, set, number, reduction)),
+        Members::Set(set) => return Ok(total(scope, set, number, reduction)),
     };
     // Only reads of one state share a selection.
     let initial = scope.emitter.reading_initial_state();
@@ -353,7 +353,7 @@ fn reduce(
         return Ok(read.out);
     }
     let objects = objects::select_region(lowering, scope, region, selected.clone())?;
-    let out = aggregate(scope, objects, number, reduction);
+    let out = total(scope, objects, number, reduction);
     scope.last_aggregate = initial.then(|| {
         Box::new(Read {
             region,
@@ -366,7 +366,7 @@ fn reduce(
     Ok(out)
 }
 
-fn aggregate(
+pub(super) fn total(
     scope: &mut Scope,
     objects: Register,
     number: ObjectNumber,

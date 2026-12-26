@@ -1,0 +1,35 @@
+compliance = 5;
+id = "foundation.flow53.palantir_of_orthanc_mills_nothing_when_the_player_lets_it_draw";
+case = "A player who lets the controller draw loses no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice"];
+covers = ["608.2d", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = postcombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "7798a4d9-1c1d-48e6-b9a2-ecd6aec1efa7" as $p { owner = A; controller = A; zone = battlefield; counters = {"influence": 1}; }
+  player B { life = 30; }
+  zone A.graveyard bottom_to_top { card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $old; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+  }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $p choice 0 = B;
+  A pass priority; B pass priority;
+  A choose for $p choice 0 = ordered [];
+  A choose for $p choice 0 = ordered [$angel, $giant];
+  B choose for $p choice 0 = true;
+}
