@@ -516,6 +516,17 @@ fn build_transition(
                             .default_face;
                     }
                 }
+                // A card that was exiled face down is a permanent or a spell
+                // with its face up, unless the move says otherwise: it is a
+                // new object there (rule 400.7).
+                let leaves_exile = original
+                    .instances
+                    .get(*game)
+                    .and_then(|instance| instance.regions.get(old.location.region))
+                    .is_some_and(|region| region.kind == super::ZoneKind::Exile);
+                if leaves_exile {
+                    card_like.face.face_down = None;
+                }
                 if let Some(face) = request.face {
                     super::selected_entry_face::select(catalog, card_like, face);
                 }

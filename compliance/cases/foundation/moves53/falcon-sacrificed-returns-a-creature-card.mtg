@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.moves53.falcon_sacrificed_returns_a_creature_card";
+case = "The Falcon is sacrificed and returns a creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["603.12", "702.122a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "9f4093a6-83f1-4c1d-8b03-8fe15647fb11" as $falcon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pilot { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A activate $falcon ability printed 4 choosing { sacrifice = $pilot; };
+  A attack [$falcon] at B;
+  A choose for $falcon choice 0 = true;
+  A choose for $falcon choice 0 = [$dead];
+  A pass priority; B pass priority;
+}
