@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SNC.falco-spara-pactweaver-kicked";
+case = "The counter is removed in addition to the kicker of the top card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Falco Spara, Pactweaver"];
+covers = ["118.8", "601.2b", "702.33d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "b9c1ca24-5696-4777-8465-13a8f78e4fb5" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"shield": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alib1; card oracle "df166d0e-f944-404d-83b9-8cf53e220774" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $blib1; }
+}
+
+actions {
+  A cast $top choosing { choice 0 = true; };
+}
