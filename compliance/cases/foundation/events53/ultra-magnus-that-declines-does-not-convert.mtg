@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.events53.ultra_magnus_that_declines_does_not_convert";
+case = "Ultra Magnus that puts no creature in does not convert at end of combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53", "persistence:events53-ultra_magnus_that_declines_does_not_convert"];
+covers = ["603.7a", "608.2c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al2 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl2 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl3 { owner = B; } }
+  mana A = {};
+  mana B = {};
+  card oracle "48e913c0-efeb-47f5-9dcb-b795751e6b6d" as $magnus { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $other { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A attack [$magnus] at B hold;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  A choose for $magnus choice 0 = false;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

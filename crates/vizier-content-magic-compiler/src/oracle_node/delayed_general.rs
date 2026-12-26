@@ -279,8 +279,9 @@ pub(super) fn lower(
         || later.cast_spell.is_some()
         || later.spell_payment.is_some()
         || later.resolution_keyword.is_some()
-        || !later.keywords.is_empty()
-        || !later.keyword_actions.is_empty();
+        || !later.keywords.is_empty();
+    // The names of the actions of the body are a fact of the card.
+    scope.keyword_actions.append(&mut later.keyword_actions);
     let controller = later.bindings.bound_controller();
     let names_card = later.event_card.is_bound();
     // Token definitions belong to the delayed ability that executes their
