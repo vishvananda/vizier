@@ -53,7 +53,12 @@ pub(super) fn lower(
         object,
         ir::ObjectRef::Query { .. } | ir::ObjectRef::Result { .. } | ir::ObjectRef::Earlier { .. }
     ) && !entry.attacking;
-    let copied = if held {
+    // An object that a cost took is gone, so the copy reads it as it last
+    // was. A target value of it would name nothing (rule 608.2h).
+    let paid = super::super::payment_input::object(scope, object);
+    let copied = if let Some(paid) = paid {
+        Ok(Copied::Object(paid))
+    } else if held {
         let objects = ir::ObjectSet::One(object.clone());
         match objects::lower_objects(lowering, scope, &objects)? {
             objects::Objects::One(card) if card.value_type == ValueType::Target => {
