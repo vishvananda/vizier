@@ -178,3 +178,13 @@ fn the_exiled_cards_with_a_counter_of_one_kind_and_one_side_of_ownership_are_per
          and mana of any type can be spent to cast those spells.",
     );
 }
+
+#[test]
+fn a_permission_for_the_one_card_of_an_exiled_remainder_is_one_use() {
+    lowers(
+        "Sorcery",
+        "Look at the top three cards of your library. Put one of them into your hand, put one of \
+         them on the bottom of your library, and exile one of them. You may play the exiled card \
+         this turn.",
+    );
+}

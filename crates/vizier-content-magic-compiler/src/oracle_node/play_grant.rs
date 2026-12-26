@@ -591,6 +591,21 @@ fn emit(
     } else {
         (PlayWindow::AnyTurn, predicate, words)
     };
+    let frequency = match source {
+        Source::Arrived { single: true, .. } if frequency == PlayFrequency::Unlimited => {
+            PlayFrequency::Total(1)
+        }
+        Source::Arrived { .. }
+        | Source::Exiled(_)
+        | Source::OwnGraveyard
+        | Source::Milled(_)
+        | Source::Looked { .. }
+        | Source::Countered { .. }
+        | Source::EventCard
+        | Source::Fixed { .. }
+        | Source::Own { .. }
+        | Source::Chosen { .. } => frequency,
+    };
     // The engine finds the condition of a grant by its program.
     if scope.emitter.grants_play(false) && window.is_gated() || scope.emitter.grants_play(true) {
         return Err(gap(lowering, rule, play_condition::GAP));
@@ -708,8 +723,13 @@ enum Source {
     /// The arrivals of the controller's mill of this instruction.
     Milled(u32),
     /// The new objects in exile of the move of this instruction, from its
-    /// receipt.
-    Arrived { result: u32, set: Register },
+    /// receipt. `single` is a move that the compiler cannot bound to one
+    /// card, where the permission names one.
+    Arrived {
+        result: u32,
+        set: Register,
+        single: bool,
+    },
     /// The arrivals of a face-down exile of this instruction that the
     /// controller may look at.
     Looked { result: u32, set: Register },
@@ -940,10 +960,18 @@ fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'sta
         return Err("permission over a zone that a resolution cannot fix");
     }
     if let Some((result, set)) = super::paid::exiled(scope, cards) {
-        return Ok(Source::Arrived { result, set });
+        return Ok(Source::Arrived {
+            result,
+            set,
+            single: false,
+        });
     }
     if let Some((result, set)) = super::scan::named(scope, cards) {
-        return Ok(Source::Arrived { result, set });
+        return Ok(Source::Arrived {
+            result,
+            set,
+            single: false,
+        });
     }
     let result = moved_by(cards).ok_or_else(|| play_terms::card_set_gap(cards))?;
     if let Some(moved) = scope.face_down_moves.get(&result).copied() {
@@ -976,11 +1004,13 @@ fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'sta
     if !matches!(cards, ir::ObjectSet::Matching { .. })
         && let Some(arrived) = super::receipt::arrivals(scope, result)
         && arrived.zone == RegionKind::Exile
-        && (arrived.one || !matches!(cards, ir::ObjectSet::One(_)))
     {
+        // "Exile one of them ... play the exiled card": the text names one
+        // card of a move of a remainder, so one use names it.
         return Ok(Source::Arrived {
             result,
             set: arrived.set,
+            single: !arrived.one && matches!(cards, ir::ObjectSet::One(_)),
         });
     }
     Err("permission cards outside exile")
