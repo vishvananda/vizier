@@ -181,6 +181,7 @@ pub(super) fn cast_spend_kind(engine: &MagicEngine, object: ObjectId) -> ManaSpe
         x_open: false,
         without_abilities: true,
         commander: engine.is_payers_commander(object),
+        paid_only_with: None,
     };
     engine.set_cast_facts(&mut traits, object, None);
     traits

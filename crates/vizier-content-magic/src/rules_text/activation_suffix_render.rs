@@ -327,6 +327,8 @@ fn append_mana_spend_restrictions(
             }
             crate::ManaSpendRestrictionDefinition::Term(term) => terms.push(*term),
             crate::ManaSpendRestrictionDefinition::Rider(rider) => riders.push(*rider),
+            // A note on a unit of mana, which no ability prints.
+            crate::ManaSpendRestrictionDefinition::ProducedBy(_) => {}
         }
     }
     if !terms.is_empty() {

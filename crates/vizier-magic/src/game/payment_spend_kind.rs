@@ -75,11 +75,37 @@ impl MagicEngine {
                 .is_some_and(|face| face.abilities.is_empty() && face.keywords.is_empty())
                 && traits.current_without_abilities(),
             commander: self.is_payers_commander(object),
+            paid_only_with: face.and_then(|face| self.spell_mana_source(face)),
         };
         self.set_cast_facts(&mut traits, object, face.map(|face| face.id));
         traits.subject.set(Fact::CostHasX, variable_cost);
         traits.subject.set(Fact::Kicked, kicked.unwrap_or(kickable));
         traits
+    }
+
+    /// The rule of the printed face about the mana that pays it. It functions
+    /// wherever the spell is cast from (rules 113.6e and 601.2h). Linear in
+    /// the abilities of the face.
+    fn spell_mana_source(
+        &self,
+        face: &vizier_content_magic::FaceDefinition,
+    ) -> Option<vizier_content_magic::SpellManaSource> {
+        if !self.pack.marks_mana_producers() {
+            return None;
+        }
+        face.abilities
+            .iter()
+            .filter_map(|id| self.pack.catalog().ability(*id))
+            .flat_map(|ability| self.pack.ability_static_restrictions(ability))
+            .find_map(|(_, restriction)| {
+                if let vizier_content_magic::StaticRestriction::SpellPaidOnlyWith(source) =
+                    restriction
+                {
+                    Some(*source)
+                } else {
+                    None
+                }
+            })
     }
 
     /// The spend kind of a cast whose elections are made. The finisher takes
@@ -105,10 +131,7 @@ impl MagicEngine {
                 .and_then(|face| self.pack.mana_value(face, &choices.variables))
                 .map(crate::state::GameInt::get)
                 .or(traits.spell.mana_value);
-            traits.subject.set(
-                Fact::Kicked,
-                choices.times_kicked > 0,
-            );
+            traits.subject.set(Fact::Kicked, choices.times_kicked > 0);
         }
         kind
     }
@@ -325,9 +348,7 @@ impl MagicEngine {
                 let disturb = self
                     .spend_payer(object)
                     .is_some_and(|payer| super::disturb::can_cast(self, object, payer));
-                traits
-                    .subject
-                    .set(Fact::Disturb, disturb);
+                traits.subject.set(Fact::Disturb, disturb);
                 super::equipment_mana::spell_kind(self.pack.catalog(), object, traits)
             }
             super::in_flight::InFlightSubject::ActivatedAbility(activation) => {

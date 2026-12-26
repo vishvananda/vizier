@@ -9,6 +9,13 @@ use crate::{
 pub(super) fn hash(hash: &mut CanonicalHasher, restriction: ManaSpendRestrictionDefinition) {
     match restriction {
         ManaSpendRestrictionDefinition::NotForGenericCosts => hash.tag(6),
+        ManaSpendRestrictionDefinition::ProducedBy(producer) => {
+            hash.tag(15);
+            hash.tag(match producer {
+                crate::ManaProducer::BasicLand => 1,
+                crate::ManaProducer::Creature => 2,
+            });
+        }
         ManaSpendRestrictionDefinition::Term(term) => {
             hash.tag(13);
             hash.tag(term.group);

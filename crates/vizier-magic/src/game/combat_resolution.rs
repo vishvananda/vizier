@@ -1164,6 +1164,7 @@ impl MagicEngine {
                 | StaticRestriction::GraveyardExile(_)
                 | StaticRestriction::FlashWithCleanupSacrifice
                 | StaticRestriction::SpellCantBeCountered
+                | StaticRestriction::SpellPaidOnlyWith(_)
                 | StaticRestriction::ControllerCreatureSpellsCantBeCountered
                 | StaticRestriction::DoubleDamageFromControlledOddManaSources
                 | StaticRestriction::OpponentsCantCastSpellsDuringControllersTurn

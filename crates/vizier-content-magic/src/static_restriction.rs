@@ -510,6 +510,8 @@ pub enum StaticRestriction {
     SplitSecond,
     FlashWithCleanupSacrifice,
     SpellCantBeCountered,
+    /// The mana that can pay for this spell (CR 601.2h).
+    SpellPaidOnlyWith(crate::SpellManaSource),
     ControllerCreatureSpellsCantBeCountered,
     DoubleDamageFromControlledOddManaSources,
     OpponentsCantCastSpellsDuringControllersTurn,
@@ -690,6 +692,9 @@ pub fn decode_static_restriction(
         return Ok(restriction);
     }
     if let Some(restriction) = crate::static_additional_vote::restriction(&program.operations) {
+        return restriction;
+    }
+    if let Some(restriction) = crate::static_spell_payment::restriction(&program.operations) {
         return restriction;
     }
     if let Some(restriction) = crate::static_unspent_mana::restriction(&program.operations) {

@@ -307,12 +307,16 @@ const GRAVEYARD_COUNT_RULES: u8 = 1 << 4;
 /// A program asks an object how it was cast, so a permanent keeps that of its
 /// spell (rule 400.7d).
 const CAST_ORIGINS: u8 = 1 << 5;
+/// A spell asks what produced the mana that pays it, so each unit notes its
+/// producer.
+const MANA_PRODUCERS: u8 = 1 << 6;
 const MORE: u8 = PREVENTION_PROHIBITIONS
     | EPIC_SPELLS
     | CONVOKE_RECORDS
     | CONTROL_LOSS_WATCHERS
     | GRAVEYARD_COUNT_RULES
-    | CAST_ORIGINS;
+    | CAST_ORIGINS
+    | MANA_PRODUCERS;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ReleaseFlags {
@@ -560,6 +564,18 @@ impl ReleaseFlags {
         );
         self.set_more(CONVOKE_RECORDS, asks_convokers(operations));
         self.set_more(CAST_ORIGINS, any_operation(operations, &asks_cast_origin));
+        self.set_more(
+            MANA_PRODUCERS,
+            any_operation(operations, &|operation| {
+                matches!(
+                    operation,
+                    Operation::EmitRestriction {
+                        kind: RestrictionKind::SpellPaidOnlyWith,
+                        ..
+                    }
+                )
+            }),
+        );
         self.set(
             CASTING_SOURCE_RECORDS,
             any_operation(operations, &asks_mana_sources),
@@ -699,6 +715,12 @@ impl ReleaseFlags {
     #[must_use]
     pub const fn records_cast_origins(self) -> bool {
         self.more & CAST_ORIGINS != 0
+    }
+
+    /// Whether a unit of mana notes what produced it.
+    #[must_use]
+    pub const fn marks_mana_producers(self) -> bool {
+        self.more & MANA_PRODUCERS != 0
     }
 
     /// Refuses a player action or a flag that this version does not know. Each

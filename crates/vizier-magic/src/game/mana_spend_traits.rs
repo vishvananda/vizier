@@ -7,7 +7,7 @@ use std::{ops::Deref, sync::Arc};
 use crate::state::CurrentCharacteristics;
 use vizier_content_magic::{
     CardTypeId, ColorSet, KeywordAbilityId, ManaColor, ManaSpendFact, ManaSpendQuality,
-    ManaSpendSubjectFact, SubtypeId, SupertypeId, TypeLine, TypeList,
+    ManaSpendSubjectFact, SpellManaSource, SubtypeId, SupertypeId, TypeLine, TypeList,
 };
 
 /// What only a spell being cast has, read as its costs are paid (601.2f-h).
@@ -28,6 +28,8 @@ pub(in crate::game) struct SpellFacts {
     pub(in crate::game) without_abilities: bool,
     /// The commander of the player who casts it.
     pub(in crate::game) commander: bool,
+    /// What the spell says of the mana that pays for it.
+    pub(in crate::game) paid_only_with: Option<SpellManaSource>,
 }
 
 /// What is known of one payment beside the characteristics. A fact that no

@@ -694,7 +694,9 @@ fn restrictions_allow(
             ) if spell == permitted
         )
     });
-    cast_only_allows && spend_terms::allow(unit, spend_kind, colorless_in_cost)
+    cast_only_allows
+        && spend_terms::producer_allows(unit, spend_kind)
+        && spend_terms::allow(unit, spend_kind, colorless_in_cost)
 }
 
 pub(super) fn restriction_label(
@@ -710,8 +712,8 @@ pub(super) fn restriction_label(
                 labels.push(Some("cannot pay generic mana costs".to_owned()));
             }
             Restriction::Term(term) => terms.push(*term),
-            // A rider limits nothing and is no part of this label.
-            Restriction::Rider(_) => {}
+            // Neither limits the mana, so neither is part of this label.
+            Restriction::Rider(_) | Restriction::ProducedBy(_) => {}
         }
     }
     if !terms.is_empty() {
