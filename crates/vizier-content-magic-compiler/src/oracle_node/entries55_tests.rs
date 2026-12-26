@@ -29,3 +29,16 @@ fn damaged_this_way_reads_every_part_of_one_instruction() {
         "{refusal}"
     );
 }
+
+/// A shared amount for one source needs no recipient; over described sources
+/// it stays refused.
+#[test]
+fn a_next_damage_shield_can_name_only_the_source() {
+    compiles(
+        "Artifact",
+        "{2}: Prevent the next 1 damage that would be dealt by this artifact this turn.",
+    )
+    .unwrap();
+    let many = "{2}: Prevent the next 1 damage that would be dealt by creatures this turn.";
+    assert!(compiles("Artifact", many).is_err());
+}
