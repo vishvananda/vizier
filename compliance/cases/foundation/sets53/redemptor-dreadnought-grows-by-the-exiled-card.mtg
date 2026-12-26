@@ -1,0 +1,41 @@
+compliance = 5;
+id = "foundation.sets53.redemptor_dreadnought_grows_by_the_exiled_card";
+case = "An attack with an exiled creature card gives its power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "trigger"];
+covers = ["603.4", "607.2a", "608.2h"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { colorless: 5 };
+  card oracle "bcd48403-7c4b-4b57-8a28-4007b36fe4d7" as $dread { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $food { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+}
+
+actions {
+  A cast $dread choosing { variable x = 1; exile = $food; };
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  A attack [$dread] at B;
+}

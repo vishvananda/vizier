@@ -930,6 +930,9 @@ fn reads_retained_source(operations: &[Operation], source: Register) -> bool {
                 )
             });
         }
-        !matches!(operation, Operation::Select { inputs, .. } if inputs.contains(&source))
+        // The record of the cards exiled with an object stays with its last
+        // known information (rules 607.2a and 608.2h).
+        !matches!(operation, Operation::Select { selector, inputs, .. }
+            if *selector != SelectorKind::ObjectsExiledWithObject && inputs.contains(&source))
     })
 }

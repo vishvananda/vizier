@@ -1,0 +1,56 @@
+compliance = 5;
+id = "foundation.sets53.smirking_spelljacker_casts_the_exiled_card_after_it_left";
+case = "The card exiled with an attacker that left can still be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "trigger"];
+covers = ["603.4", "607.2a", "608.2h"];
+
+state {
+  turn { number = 3; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "b23c28ec-dc4d-4072-8fd8-6640a104335a" as $jack { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $second { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s0 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+}
+
+actions {
+  B cast $murder targeting $mine hold;
+  B pass priority;
+  A cast $jack hold;
+  A pass priority;
+  B pass priority;
+  A choose for $jack choice 0 = $murder;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$jack] at B hold;
+  A pass priority;
+  B activate $s0 ability printed 1;
+  B activate $s1 ability printed 1;
+  B activate $s2 ability printed 1;
+  B cast $second targeting $jack;
+  A choose for $jack choice 0 = $murder;
+  A choose for $murder choice 0 = $bears;
+  A pass priority;
+  B pass priority;
+}
