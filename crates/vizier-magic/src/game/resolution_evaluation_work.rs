@@ -79,15 +79,26 @@ pub(super) fn begin(
         work_budget: engine.work_budget,
         evaluation: Some(retained),
     };
-    if let Err(error) = engine.append_evaluation_initial(
-        &mut work,
-        RulesSource::Object(ObjectReference::Live(object)),
-        initial,
-    ) {
+    if let Err(error) = append_slice(engine, &mut work, object, initial) {
         return faulted(error);
     }
     engine.in_flight = None;
     yield_work(engine, work)
+}
+
+/// Add the mutations of one slice. The slice that finishes a spell moves it
+/// as any other commit does: only once, and with the shuffle of a spell that
+/// shuffles itself in (rules 608.2n and 720.3d).
+fn append_slice(
+    engine: &MagicEngine,
+    work: &mut BoundaryWork,
+    object: ObjectId,
+    mut initial: InitialPlan,
+) -> Result<(), EngineFault> {
+    let source = RulesSource::Object(ObjectReference::Live(object));
+    crate::game::spell_exit::keep_first_departure(&source, &mut initial);
+    crate::game::spell_exit::add_shuffle(engine.rules_query(), &source, &mut initial)?;
+    engine.append_evaluation_initial(work, source, initial)
 }
 
 pub(in crate::game) fn resume(engine: &mut MagicEngine, mut work: BoundaryWork) -> MagicOutcome {
@@ -126,11 +137,7 @@ pub(in crate::game) fn resume(engine: &mut MagicEngine, mut work: BoundaryWork) 
     };
     retained.object = object;
     retained.initial_remaining_work = baseline;
-    if let Err(error) = engine.append_evaluation_initial(
-        &mut work,
-        RulesSource::Object(ObjectReference::Live(retained.object)),
-        initial,
-    ) {
+    if let Err(error) = append_slice(engine, &mut work, retained.object, initial) {
         return faulted(error);
     }
     retained.credit = remaining_credit;
