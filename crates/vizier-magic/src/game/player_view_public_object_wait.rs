@@ -83,8 +83,14 @@ pub(super) fn permitted(graph: &SemanticReferenceGraph) -> bool {
                 if extra.is_empty()
                     || matches!(extra, [SemanticTriggerCapture::Player(caster), SemanticTriggerCapture::Integer(value)] if value.get() == 1 && *caster == trigger.controller) =>
                 {}
-            // The number of a player's act, which a computed discover reads.
-            [SemanticTriggerCapture::UnusedObject | SemanticTriggerCapture::Integer(_)] | [] => {}
+            // The number of a player's act, which a computed discover reads, or
+            // the player of the step or attack that a discover follows.
+            [
+                SemanticTriggerCapture::UnusedObject
+                | SemanticTriggerCapture::Integer(_)
+                | SemanticTriggerCapture::Player(_),
+            ]
+            | [] => {}
             _ => return false,
         }
     } else if let Some(activation) = &references.activated {
@@ -167,7 +173,10 @@ pub(in crate::game) fn validate_pinned(
                         [SemanticTriggerCapture::UnusedObject] | [] => true,
                         _ => false,
                     };
-                    vizier_content_magic::is_computed_discover_program(program)
+                    // A discover shows its exiled cards whatever made the
+                    // ability trigger (rule 701.57a).
+                    vizier_content_magic::discover_limit(program).is_some()
+                        || vizier_content_magic::is_computed_discover_program(program)
                         || vizier_content_magic::is_staged_discover_program(program)
                         || (source_matches
                             && definition.trigger.as_ref().is_some_and(|trigger| trigger.subject == TriggerSubject::Source)
@@ -180,9 +189,8 @@ pub(in crate::game) fn validate_pinned(
                                     Operation::Return,
                                 ] if inputs.is_empty()))
                             || (definition.trigger.as_ref().is_some_and(|trigger| trigger.event == TriggerEventKind::ZoneChange)
-                                && (vizier_content_magic::discover_limit(program).is_some()
-                                    || (vizier_content_magic::energy_cast::is_procedure(program)
-                                        && matches!(trigger.captures.as_slice(), [SemanticTriggerCapture::Object(_), SemanticTriggerCapture::Player(caster), SemanticTriggerCapture::Integer(value)] if value.get() == 1 && *caster == trigger.controller))))))
+                                && vizier_content_magic::energy_cast::is_procedure(program)
+                                && matches!(trigger.captures.as_slice(), [SemanticTriggerCapture::Object(_), SemanticTriggerCapture::Player(caster), SemanticTriggerCapture::Integer(value)] if value.get() == 1 && *caster == trigger.controller))))
                 })
         })
     } else if let Some(activation) = &entry.references.activated {
