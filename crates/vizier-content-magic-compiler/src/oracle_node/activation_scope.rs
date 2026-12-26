@@ -134,6 +134,8 @@ struct Change<'a> {
     amount: u32,
     increase: bool,
     minimum: u32,
+    /// The amount counts loyalty counters in place of mana.
+    loyalty: bool,
 }
 
 fn emit(
@@ -213,7 +215,11 @@ fn emit(
     ]
     .map(|operand| scope.emitter.constant(operand));
     scope.emitter.push(Operation::EmitRestriction {
-        kind: RestrictionKind::ActivationCostAdjustment,
+        kind: if change.loyalty {
+            RestrictionKind::LoyaltyCostAdjustment
+        } else {
+            RestrictionKind::ActivationCostAdjustment
+        },
         inputs: operands.to_vec(),
     });
     Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
@@ -229,6 +235,19 @@ fn increase_amount(value: &ir::Operand) -> Option<u32> {
         Some(*amount)
     } else {
         vocabulary::generic_mana_operand(value)
+    }
+}
+
+/// The loyalty counters that an increase adds to a cost: "an additional
+/// [+1]" (rule 606.4).
+fn added_loyalty(change: &ir::ActivationCostChange) -> Option<u32> {
+    if let ir::ActivationCostChange::Increase(value) = change
+        && let ir::Operand::Cost(cost) = &**value
+        && let [ir::CostPart::Loyalty(ir::Expr::Constant(delta))] = cost.parts.as_slice()
+    {
+        u32::try_from(*delta).ok()
+    } else {
+        None
     }
 }
 
@@ -254,6 +273,8 @@ pub(super) fn lower(
             (None, false)
         }
     };
+    let loyalty = added_loyalty(change);
+    let (amount, increase) = loyalty.map_or((amount, increase), |counters| (Some(counters), true));
     let minimum = u32::try_from(floor.unwrap_or(0)).ok();
     let (Some(payer), Some(named), Some(amount), Some(minimum)) = (
         rule_change::caster(players),
@@ -263,7 +284,7 @@ pub(super) fn lower(
     ) else {
         return Err(refuse(lowering));
     };
-    if increase && floor.is_some() {
+    if increase && floor.is_some() || loyalty.is_some() && named.class != ActivationClass::Loyalty {
         return Err(refuse(lowering));
     }
     let change = Change {
@@ -273,6 +294,7 @@ pub(super) fn lower(
         amount,
         increase,
         minimum,
+        loyalty: loyalty.is_some(),
     };
     emit(lowering, &change, &refuse)
 }
@@ -393,6 +415,7 @@ pub(super) fn keyword_cost(
         amount,
         increase,
         minimum: 0,
+        loyalty: false,
     };
     let refuse = |lowering: &mut Lowering| {
         lowering.refuse(

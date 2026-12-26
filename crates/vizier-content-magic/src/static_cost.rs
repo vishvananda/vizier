@@ -73,6 +73,9 @@ pub enum StaticGenericCostModification {
         amount: u32,
         minimum_total_mana: u32,
     },
+    /// Loyalty counters that the cost of a loyalty ability adds (rules
+    /// 606.4 and 601.2f). They are no mana.
+    LoyaltyCounters(u32),
 }
 
 impl StaticGenericCostModification {
@@ -82,6 +85,9 @@ impl StaticGenericCostModification {
             Self::Increase(amount) => [1, i64::from(amount), 0],
             Self::IncreaseColored { .. } => {
                 unreachable!("colored spell cost modification is not an activated modifier")
+            }
+            Self::LoyaltyCounters(_) => {
+                unreachable!("a loyalty increase has its own marker")
             }
             Self::Reduce {
                 amount,

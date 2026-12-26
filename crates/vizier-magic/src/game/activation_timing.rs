@@ -74,7 +74,7 @@ impl MagicEngine {
         let instant = self.lifts_sorcery_timing(player, source, ability);
         if activation.loyalty_cost.is_some()
             && (!(instant || self.sorcery_timing(player))
-                || !super::loyalty_activation::allowed(self, player, source, ability))
+                || !super::loyalty_activation::allowed(self, player, selected, ability))
         {
             return false;
         }
@@ -416,7 +416,7 @@ impl MagicEngine {
         {
             return Some("activation_timing");
         }
-        if (loyalty && !super::loyalty_activation::allowed(self, player, source, ability))
+        if (loyalty && !super::loyalty_activation::allowed(self, player, selected, ability))
             || !self.activation_uses_remain(player, selected, ability)
         {
             return Some("activation_limit");

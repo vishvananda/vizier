@@ -1315,7 +1315,7 @@ impl MagicEngine {
         choices: &StackChoices,
         mutations: &mut Vec<MagicEventKind>,
     ) -> Result<(), ActivationSourceCostError> {
-        super::loyalty_activation::pay(self, activation.source, ability, choices, mutations)
+        super::loyalty_activation::pay(self, activation, ability, choices, mutations)
             .map_err(|_| ActivationSourceCostError::CannotPay)?;
         let Some((counter, variable)) = ability.activation_time_source_counter_payment() else {
             return Ok(());

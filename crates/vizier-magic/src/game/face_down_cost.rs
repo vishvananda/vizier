@@ -127,7 +127,7 @@ const fn amount_of(modification: vizier_content_magic::StaticGenericCostModifica
     use vizier_content_magic::StaticGenericCostModification as Modification;
     match modification {
         Modification::Increase(amount) | Modification::Reduce { amount, .. } => amount,
-        Modification::IncreaseColored { .. } => 0,
+        Modification::IncreaseColored { .. } | Modification::LoyaltyCounters(_) => 0,
     }
 }
 

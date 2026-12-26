@@ -982,6 +982,10 @@ impl MagicEngine {
                 &TargetRef::Object(activation.source),
                 vizier_content_magic::CounterKind::Loyalty.runtime_tag(),
             )
+            .and_then(|loyalty| {
+                // Added counters pay a part of the chosen amount.
+                loyalty.checked_add(super::loyalty_activation::counters_added(self, activation)?)
+            })
             .ok_or(EngineFault::AbilityDefinition)?;
             return Ok(Some(PendingVariable {
                 allowed_values: Vec::new(),

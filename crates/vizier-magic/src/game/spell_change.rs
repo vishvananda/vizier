@@ -716,7 +716,9 @@ pub(super) fn face_down_requirements(
                 reductions = reductions.checked_add(amount)?;
                 floor = floor.max(minimum_total_mana);
             }
-            StaticGenericCostModification::IncreaseColored { .. } => return None,
+            // Neither changes what a face-down spell costs.
+            StaticGenericCostModification::IncreaseColored { .. }
+            | StaticGenericCostModification::LoyaltyCounters(_) => return None,
         }
     }
     let mut permanent = super::face_down_cost::Reductions {

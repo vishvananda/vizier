@@ -345,7 +345,8 @@ pub(super) fn activation_adjustment(
     modification: crate::StaticGenericCostModification,
 ) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
     let (amount, increase, minimum) = match modification {
-        crate::StaticGenericCostModification::Increase(amount) => (amount, true, 0),
+        crate::StaticGenericCostModification::Increase(amount)
+        | crate::StaticGenericCostModification::LoyaltyCounters(amount) => (amount, true, 0),
         crate::StaticGenericCostModification::Reduce {
             amount,
             minimum_total_mana,
@@ -384,6 +385,13 @@ pub(super) fn activation_adjustment(
         crate::ActivationSourceControl::You => output.text(" you control"),
         crate::ActivationSourceControl::Opponent => output.text(" your opponents control"),
         crate::ActivationSourceControl::YourGraveyard => output.text(" in your graveyard"),
+    }
+    if matches!(
+        modification,
+        crate::StaticGenericCostModification::LoyaltyCounters(_)
+    ) {
+        output.text(&format!(" cost an additional [+{amount}] to activate."));
+        return Ok(output.finish());
     }
     output.text(" cost ");
     output.token(RulesTextToken::ManaSymbol(crate::ManaSymbol::Generic(

@@ -416,6 +416,8 @@ pub(crate) fn decode(
         let readable = count.is_none()
             && rule_bound(program, words.len(), inputs)
             && (!*increase || activation.minimum == 0)
+            // Loyalty counters are added to loyalty abilities alone.
+            && (!activation.loyalty || (*increase && activation.class == ActivationClass::Loyalty))
             && predicate
                 .as_ref()
                 .map_or(words.is_empty(), activation_source_predicate_is_supported)
@@ -432,7 +434,9 @@ pub(crate) fn decode(
             bound: &inputs[words.len()..],
             control: activation.control,
             class: activation.class,
-            modification: if *increase {
+            modification: if activation.loyalty {
+                StaticGenericCostModification::LoyaltyCounters(*amount)
+            } else if *increase {
                 StaticGenericCostModification::Increase(*amount)
             } else {
                 StaticGenericCostModification::Reduce {
@@ -623,6 +627,8 @@ struct Activation {
     control: ActivationSourceControl,
     class: ActivationClass,
     minimum: u32,
+    /// The change moves loyalty counters in place of mana.
+    loyalty: bool,
 }
 
 /// Split the marker of a payment of life from the instructions before it.
@@ -655,7 +661,9 @@ fn activation(
 ) -> Result<(&[Operation], Option<Activation>), StaticCostModifierError> {
     let Some((
         Operation::EmitRestriction {
-            kind: RestrictionKind::ActivationCostAdjustment,
+            kind:
+                kind @ (RestrictionKind::ActivationCostAdjustment
+                | RestrictionKind::LoyaltyCostAdjustment),
             inputs,
         },
         before,
@@ -691,6 +699,7 @@ fn activation(
                 .ok_or(StaticCostModifierError)?,
             class: ActivationClass::from_operand(*class).ok_or(StaticCostModifierError)?,
             minimum: u32::try_from(*minimum).map_err(|_| StaticCostModifierError)?,
+            loyalty: *kind == RestrictionKind::LoyaltyCostAdjustment,
         }),
     ))
 }

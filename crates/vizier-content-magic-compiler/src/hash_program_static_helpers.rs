@@ -150,6 +150,9 @@ pub(crate) fn hash_activated_cost_modifier(
         crate::StaticGenericCostModification::IncreaseColored { .. } => {
             unreachable!("colored spell cost modification is not an activated modifier")
         }
+        crate::StaticGenericCostModification::LoyaltyCounters(_) => {
+            unreachable!("a loyalty increase has its own marker")
+        }
         crate::StaticGenericCostModification::Reduce {
             amount,
             minimum_total_mana,

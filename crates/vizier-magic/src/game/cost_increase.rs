@@ -26,6 +26,8 @@ pub(super) struct AppliedStaticCostModifiers {
     pub life_for_color: Vec<(Color, u32)>,
     /// The Phyrexian symbols that the payment option pays with life.
     pub phyrexian_life_symbols: u32,
+    /// The loyalty counters that the cost of a loyalty ability adds.
+    pub loyalty_counters: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -131,11 +133,12 @@ impl vizier_engine::cost_adjustments::AdjustmentHooks<ManaRequirement, RulesSour
     }
 }
 
+/// The change of a mana cost. Loyalty counters are no mana.
 fn adjustment(
     (source, modification): (RulesSource, StaticGenericCostModification),
-) -> vizier_engine::cost_adjustments::Adjustment<ManaRequirement, RulesSource> {
+) -> Option<vizier_engine::cost_adjustments::Adjustment<ManaRequirement, RulesSource>> {
     use vizier_engine::cost_adjustments::Adjustment;
-    match modification {
+    Some(match modification {
         StaticGenericCostModification::Increase(generic) => Adjustment::Increase {
             source,
             requirement: ManaRequirement::Generic(GameInt::new(i64::from(generic))),
@@ -155,7 +158,8 @@ fn adjustment(
             amount,
             minimum_total: minimum_total_mana,
         },
-    }
+        StaticGenericCostModification::LoyaltyCounters(_) => return None,
+    })
 }
 
 impl MagicEngine {
@@ -545,7 +549,19 @@ impl MagicEngine {
             &mut matched,
         )?;
 
-        let mut adjustments = matched.into_iter().map(adjustment).collect::<Vec<_>>();
+        let loyalty_counters = matched
+            .iter()
+            .filter_map(|(_, modification)| match modification {
+                StaticGenericCostModification::LoyaltyCounters(counters) => Some(*counters),
+                StaticGenericCostModification::Increase(_)
+                | StaticGenericCostModification::IncreaseColored { .. }
+                | StaticGenericCostModification::Reduce { .. } => None,
+            })
+            .fold(0_u32, u32::saturating_add);
+        let mut adjustments = matched
+            .into_iter()
+            .filter_map(adjustment)
+            .collect::<Vec<_>>();
         let commander_tax = super::commander_cast::tax(self, subject, caster);
         if commander_tax > GameInt::ZERO {
             adjustments.insert(
@@ -580,6 +596,7 @@ impl MagicEngine {
             land_sacrifices,
             life_for_color,
             phyrexian_life_symbols: 0,
+            loyalty_counters,
             increases: applied.increases,
             reductions: applied.reductions,
         })

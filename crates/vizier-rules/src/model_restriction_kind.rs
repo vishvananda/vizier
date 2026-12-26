@@ -229,6 +229,7 @@ tagged_kinds! {
         ControllerHasShroud = 221,
         /// The controller of the source has protection (rule 702.16).
         ControllerHasProtection = 179,
+        LoyaltyCostAdjustment = 180,
         /// Players do not lose unspent mana as steps and phases end. The
         /// operands are whether every player is named and the set of mana
         /// types (rule 500.5).
@@ -433,7 +434,9 @@ impl RestrictionKind {
             Self::SpellCostReductionForEitherSubtype => {
                 &[ValueType::Subtype, ValueType::Subtype, ValueType::Int]
             }
-            Self::ActivationCostAdjustment => &[ValueType::Int, ValueType::Int, ValueType::Int],
+            Self::ActivationCostAdjustment | Self::LoyaltyCostAdjustment => {
+                &[ValueType::Int, ValueType::Int, ValueType::Int]
+            }
             Self::AuraAttachment => &[ValueType::Bool, ValueType::Bool],
             Self::DamageInterception
             | Self::CardTypeDamageInterception
@@ -589,6 +592,7 @@ impl RestrictionKind {
             | Self::SpellCostOffer
             | Self::KeywordCostOffer
             | Self::ActivationCostAdjustment
+            | Self::LoyaltyCostAdjustment
             | Self::SelfSpellCostReductionIfBargained
             | Self::SelfSpellCostReductionIfControllerAttacked
             | Self::SelfSpellCostReductionIfTargetsTappedCreature

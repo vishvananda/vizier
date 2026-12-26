@@ -245,6 +245,10 @@ pub(super) fn hash_static_effect(hash: &mut CanonicalHasher, effect: &crate::Eff
                         hash.u32(*amount);
                         hash.u32(*minimum_total_mana);
                     }
+                    crate::StaticGenericCostModification::LoyaltyCounters(amount) => {
+                        hash.tag(4);
+                        hash.u32(*amount);
+                    }
                 }
             }
         },

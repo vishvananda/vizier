@@ -1,22 +1,35 @@
 //! Loyalty costs and the shared per-permanent activation allowance (CR 606).
 
-use super::{EngineFault, MagicEngine};
+use super::in_flight::InFlightSubject;
+use super::{AbilityActivation, EngineFault, MagicEngine};
 use crate::state::{
     GameInt, MagicEventKind, ObjectReference, RulesSource, StackChoices, TypedValue, VariableId,
 };
 use vizier_content_magic::{AbilityDefinition, AbilityTrait, LoyaltyCost};
-use vizier_core::{ObjectId, PlayerId};
+use vizier_core::PlayerId;
 use vizier_rules::ActivationAllowance;
 
-/// Whether `player` can activate this loyalty ability of `source` now: the
-/// loyalty pays it, and the permanent has not used its activations of the
-/// turn (rule 606.3).
+/// The loyalty counters that cost changes add to this activation (rules
+/// 601.2f and 606.4). `None` is a change that faults.
+pub(super) fn counters_added(engine: &MagicEngine, activation: AbilityActivation) -> Option<i64> {
+    let applied = engine.apply_static_cost_modifiers(
+        InFlightSubject::ActivatedAbility(activation),
+        &StackChoices::default(),
+        &mut Vec::new(),
+    )?;
+    Some(i64::from(applied.loyalty_counters))
+}
+
+/// Whether `player` can activate this loyalty ability now: the loyalty pays
+/// it, and the permanent has not used its activations of the turn (rule
+/// 606.3).
 pub(super) fn allowed(
     engine: &MagicEngine,
     player: PlayerId,
-    source: ObjectId,
+    activation: AbilityActivation,
     ability: &AbilityDefinition,
 ) -> bool {
+    let source = activation.source;
     let Some(cost) = ability
         .activation
         .as_ref()
@@ -31,18 +44,25 @@ pub(super) fn allowed(
         .and_then(|object| object.counters.get(&crate::state::LOYALTY_COUNTER))
         .copied()
         .unwrap_or(GameInt::ZERO);
-    if let LoyaltyCost::Fixed(delta) = cost
-        && before
+    if let LoyaltyCost::Fixed(delta) = cost {
+        let Some(delta) =
+            counters_added(engine, activation).and_then(|added| delta.checked_add(added))
+        else {
+            return false;
+        };
+        if before
             .get()
             .checked_add(delta)
             .is_none_or(|after| after < 0)
-    {
-        return false;
-    }
-    if matches!(cost, LoyaltyCost::Fixed(delta) if delta > 0)
-        && !super::forbidden_change::can_receive(query, source, crate::state::LOYALTY_COUNTER)
-    {
-        return false;
+            || delta > 0
+                && !super::forbidden_change::can_receive(
+                    query,
+                    source,
+                    crate::state::LOYALTY_COUNTER,
+                )
+        {
+            return false;
+        }
     }
     let used =
         query
@@ -75,7 +95,7 @@ pub(super) fn allowed(
 
 pub(super) fn pay(
     engine: &MagicEngine,
-    source: ObjectId,
+    activation: AbilityActivation,
     ability: &AbilityDefinition,
     choices: &StackChoices,
     mutations: &mut Vec<MagicEventKind>,
@@ -95,6 +115,10 @@ pub(super) fn pay(
                 .map(|value| value.get()),
         )
         .ok_or(EngineFault::AbilityDefinition)?;
+    let delta = counters_added(engine, activation)
+        .and_then(|added| delta.checked_add(added))
+        .ok_or(EngineFault::AbilityDefinition)?;
+    let source = activation.source;
     let before = engine
         .state
         .active_object(source)
