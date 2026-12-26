@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.layers53.a-player-who-is-not-asked-concedes-at-an-entry-question";
+case = "Another player concedes and the asked player still answers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "multiplayer", "concession", "boundary:recipient-root-order", "persistence:layers53-a_player_who_is_not_asked_concedes_at_an_entry_question"];
+covers = ["800.4a", "614.12"];
+
+state {
+  player C { life = 20; }
+  card oracle "1e9c473e-bd65-4e1f-b2ab-cac58dc581c9" as $vaults { owner = A; zone = hand; }
+  zone A.graveyard bottom_to_top { card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $jar; }
+  zone B.graveyard bottom_to_top { card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem; }
+  zone C.graveyard bottom_to_top { card oracle "21d700e8-0255-418e-96a0-6fe05b3f836d" as $heart; }
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+}
+
+actions {
+  A cast $vaults hold;
+  A pass priority; B pass priority; C pass priority;
+  B concede;
+  checkpoint;
+  C choose for $vaults choice 0 = 4;
+}

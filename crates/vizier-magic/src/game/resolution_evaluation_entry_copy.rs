@@ -3,7 +3,7 @@
 //! before any other question is read, so "as enters" and "enters with"
 //! questions come from the copied abilities.
 #![forbid(clippy::wildcard_enum_match_arm)]
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use super::entry_integer::{self, operand::Operand};
 use crate::game::command::faulted;
@@ -150,6 +150,46 @@ fn answered(
         return Err(EngineFault::InvalidInFlightChoices);
     }
     Ok(Answers::All(copies))
+}
+
+/// The copy answers that are not about an entrant in `gone`, in the same
+/// order. `None` when the answers cannot be told apart: a copy of a copy asks
+/// its entrant more than once.
+pub(super) fn surviving_answers(
+    view: &MagicEngine,
+    request: &EntryIntegerInstruction,
+    answers: &[Option<ObjectId>],
+    gone: &BTreeSet<ObjectId>,
+) -> Result<Option<Vec<Option<ObjectId>>>, EngineFault> {
+    if answers.is_empty() {
+        return Ok(Some(Vec::new()));
+    }
+    // A settled entrant has the copied abilities: read the printed ones.
+    let mut askers = Vec::new();
+    entry_integer::inspect(&request.mutations, &mut |operand| {
+        let object = operand.object();
+        let printed = view.card_definition(object).is_some_and(|definition| {
+            view.pack
+                .abilities(definition)
+                .iter()
+                .any(|ability| view.pack.copy_entry(ability.id).is_some())
+        });
+        if printed && operand.entry(view).is_some() {
+            askers.push(object);
+        }
+        Ok(())
+    })?;
+    if answers.len() > askers.len() {
+        return Ok(None);
+    }
+    Ok(Some(
+        askers
+            .iter()
+            .zip(answers)
+            .filter(|(object, _)| !gone.contains(object))
+            .map(|(_, answer)| *answer)
+            .collect(),
+    ))
 }
 
 /// The copy question that waits after these answers.

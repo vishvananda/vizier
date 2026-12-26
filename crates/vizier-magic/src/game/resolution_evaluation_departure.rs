@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::{Prefix, run, simultaneous_sacrifice, validate};
 use crate::game::command::faulted;
-use crate::game::in_flight::InFlightStage;
+use crate::game::in_flight::{InFlightStage, InFlightSubject};
 use crate::game::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome};
 use crate::state::{
     CauseRef, CoordinatedLandSelectionPhase, EvaluationRequest, EvaluationValue, LastKnownId,
@@ -32,6 +32,10 @@ pub(in crate::game) fn concede(
         .or_else(|| declined_offer(engine, meta, cursor, evaluation))
     {
         return go_on(engine, meta, departure, answered);
+    }
+    if entry_waits(engine, cursor, evaluation) {
+        let cursor = cursor.clone();
+        return concede_entry(engine, meta, departure, cursor);
     }
     if let Some(request) = super::public_library_piles::request(evaluation)
         && cursor.address == engine.state.active_flow_address()
@@ -437,6 +441,89 @@ fn declined_offer(
     let mut declined = evaluation.clone();
     declined.requests.pop_front();
     Some(declined)
+}
+
+/// Whether the resolution waits for a question of permanents that enter.
+fn entry_waits(
+    engine: &MagicEngine,
+    cursor: &crate::game::in_flight::InFlightAction,
+    evaluation: &ProgramEvaluation,
+) -> bool {
+    matches!(
+        evaluation.requests.front(),
+        Some(EvaluationRequest::EntryInteger(_) | EvaluationRequest::EntryDevour(_))
+    ) && matches!(
+        cursor.subject,
+        InFlightSubject::ResolutionSpell(_) | InFlightSubject::ResolutionAbility(_)
+    ) && cursor.address == engine.state.active_flow_address()
+}
+
+/// A player leaves while an entry waits. Their objects no longer enter, and
+/// the other players go on to answer (rules 800.4a and 800.4b). `None` is for
+/// the general concession: the controller leaves, so the resolution is theirs
+/// to end, or the player is asked about a permanent that stays.
+fn concede_entry(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    departure: &[MagicEventKind],
+    cursor: crate::game::in_flight::InFlightAction,
+) -> Option<MagicOutcome> {
+    if let Err(error) = validate(engine, &cursor) {
+        return Some(faulted(error));
+    }
+    let object = cursor.subject.object();
+    if engine.rules_query().controller(object) == Some(meta.player) {
+        return None;
+    }
+    let mut evaluation = cursor.evaluation.clone()?;
+    let removed =
+        if let Some(EvaluationRequest::EntryDevour(request)) = evaluation.requests.front_mut() {
+            super::devour::remove_departed(engine, request, meta.player).map(Some)
+        } else {
+            super::entry_integer::departed::prune(engine, &mut evaluation, meta.player)
+        };
+    let removed = match removed {
+        Ok(removed) => removed?,
+        Err(error) => return Some(faulted(error)),
+    };
+    if !removed && cursor.decision_player == meta.player {
+        return None;
+    }
+    let mut plan = super::resolution_prefix(engine, object);
+    plan.before.extend_from_slice(departure);
+    let cause = CauseRef::Command(meta.command_id);
+    let replayed = preview_departure(engine, object, cause, &plan).and_then(|mut state| {
+        // The departure commits a command boundary before the question is
+        // asked again, so the entry is planned after that boundary.
+        state.next_timestamp.0 = state
+            .next_timestamp
+            .0
+            .checked_add(1)
+            .ok_or(EngineFault::InvalidResolutionEffect)?;
+        state.next_transaction.0 = state
+            .next_transaction
+            .0
+            .checked_add(1)
+            .ok_or(EngineFault::InvalidResolutionEffect)?;
+        engine.query_staged_state(state, |view| {
+            super::entry_integer::departed::replayed(view, cursor.subject, evaluation)
+        })
+    });
+    let evaluation = match replayed {
+        Ok(evaluation) => evaluation,
+        Err(error) => return Some(faulted(error)),
+    };
+    let outcome = run(
+        engine,
+        meta,
+        object,
+        evaluation,
+        Some(Prefix::RefreshRequest(plan)),
+    );
+    if outcome.refused() {
+        engine.in_flight = Some(cursor);
+    }
+    Some(outcome)
 }
 
 /// The departure removes the resolving object, so no instruction continues.
