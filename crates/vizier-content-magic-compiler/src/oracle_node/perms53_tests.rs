@@ -473,3 +473,12 @@ fn a_resolving_spell_can_be_exiled_to_be_plotted_or_suspended() {
          removed, you may play it without paying its mana cost.)",
     );
 }
+
+#[test]
+fn a_static_can_give_the_blocks_to_the_attacking_player() {
+    lowers(
+        "Enchantment",
+        "All creatures block each combat if able.\nThe attacking player chooses how each \
+         creature blocks each combat.",
+    );
+}

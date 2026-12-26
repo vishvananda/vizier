@@ -363,6 +363,8 @@ pub enum StaticRestriction {
     CantBeBlockedByMoreThanOne,
     CantBeBlockedByGreaterPower,
     CantBeBlockedByWalls,
+    /// The attacking player declares the blocks (rule 509.1a).
+    AttackingPlayerChoosesBlocks,
     BlockableOnlyByWallsOrFlying,
     ProtectionFromArtifacts,
     ProtectionFromInstants,
@@ -1789,6 +1791,9 @@ fn decode_empty_restriction(operations: &[Operation]) -> Option<StaticRestrictio
             Some(StaticRestriction::CantBeBlockedByGreaterPower)
         }
         RestrictionKind::CantBeBlockedByWalls => Some(StaticRestriction::CantBeBlockedByWalls),
+        RestrictionKind::AttackingPlayerChoosesBlocks => {
+            Some(StaticRestriction::AttackingPlayerChoosesBlocks)
+        }
         RestrictionKind::CantBeBlocked => Some(StaticRestriction::CantBeBlocked),
         RestrictionKind::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent => {
             Some(StaticRestriction::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent)

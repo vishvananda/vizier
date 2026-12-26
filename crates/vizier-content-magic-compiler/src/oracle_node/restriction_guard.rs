@@ -364,7 +364,8 @@ fn restriction_place(
         | R::LandwalkDoesNotApply => Err("guarded evasion restriction"),
         R::AssignCombatDamageUsingToughness
         | R::MayAssignCombatDamageAsUnblocked
-        | R::RedirectUnblockedCombatDamageToSource => Err("guarded combat damage rule"),
+        | R::RedirectUnblockedCombatDamageToSource
+        | R::AttackingPlayerChoosesBlocks => Err("guarded combat damage rule"),
         R::CantActivateAbilities | R::TapPowerBonus { .. } => Err("guarded activation rule"),
         R::CantPhaseIn | R::CantPhaseOut => Err("guarded phasing rule"),
         R::MayChooseNotToUntapSource | R::UntapMaximum { .. } | R::PlayersSkipUntapSteps => {
