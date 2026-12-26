@@ -315,7 +315,10 @@ impl<'a> UntapQuery<'a> {
                     && self.allowed_by_untap_maxima(*object, limits, chosen)?
                     && !kept_tapped.contains(object)
             } else {
+                // A rule about "that player's next untap step" binds each
+                // permanent in that step, whoever controls it.
                 super::prohibition::untaps_in_other_steps(self.rules, restrictions, *object)?
+                    && !super::live_rules::keeps_tapped_in_named_step(self.rules, *object, active)
             };
             if untaps {
                 let replacement = restrictions.iter().find_map(|restriction| {

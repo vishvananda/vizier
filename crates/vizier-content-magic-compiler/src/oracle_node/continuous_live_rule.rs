@@ -247,6 +247,70 @@ pub(super) fn create_ignored_shroud(
     state(lowering, scope, operation, effect, stated, second)
 }
 
+/// The permanents don't untap during the next untap step of the player whom
+/// the duration names. A described set is asked again at that step, and each
+/// member of a fixed set keeps the rule itself (rules 502.3 and 611.2c).
+pub(super) fn create_named_untap_skip(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+) -> Lowered<()> {
+    let stated = Stated::Rule(LiveRule::DoesNotUntap);
+    match effect.affected {
+        ir::EffectSubjects::Objects(set)
+            if !matches!(set, ir::ObjectSet::One(..))
+                && fixed_set(effect.affected, effect.evaluation) =>
+        {
+            state_each(lowering, scope, operation, effect, stated, (set, None))
+        }
+        ir::EffectSubjects::Objects(..) | ir::EffectSubjects::Players(..) => {
+            state(lowering, scope, operation, effect, stated, Second::None)
+        }
+    }
+}
+
+/// State the rule one time for each member of a fixed set, with the attacker
+/// that the rule names, if it names one.
+fn state_each(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    stated: Stated,
+    (set, attacker): (&ir::ObjectSet, Option<&ir::ObjectRef>),
+) -> Lowered<()> {
+    let members = lowering.field("affected", |lowering| {
+        lowering.field("Objects", |lowering| {
+            objects::lower_objects(lowering, scope, set)
+        })
+    })?;
+    let second = |member| {
+        attacker.map_or(Second::Item(member), |attacker| {
+            Second::Member(member, attacker)
+        })
+    };
+    match members {
+        objects::Objects::One(member) => {
+            state(lowering, scope, operation, effect, stated, second(member))
+        }
+        objects::Objects::Set(collection, maximum) => {
+            let item = scope.emitter.register(ValueType::Object);
+            scope.emitter.open_block();
+            let created = state(lowering, scope, operation, effect, stated, second(item));
+            let operations = scope.emitter.close_block();
+            scope.emitter.push(Operation::ForEach {
+                collection,
+                item,
+                maximum,
+                authority: IterationAuthority::FiniteCollection,
+                operations,
+            });
+            created
+        }
+    }
+}
+
 /// "Target creature blocks it this turn if able": the effect captures the
 /// attacker too (rules 509.1c and 608.2h).
 pub(in crate::oracle_node) fn create_block_requirement(
@@ -270,32 +334,8 @@ pub(in crate::oracle_node) fn create_block_requirement(
     }
     // Each creature that the effect fixes keeps its own requirement
     // (rules 509.1c and 611.2c).
-    let members = lowering.field("affected", |lowering| {
-        lowering.field("Objects", |lowering| {
-            objects::lower_objects(lowering, scope, set)
-        })
-    })?;
-    match members {
-        objects::Objects::One(member) => {
-            let second = Second::Member(member, attacker);
-            state(lowering, scope, operation, effect, stated, second)
-        }
-        objects::Objects::Set(collection, maximum) => {
-            let item = scope.emitter.register(ValueType::Object);
-            scope.emitter.open_block();
-            let second = Second::Member(item, attacker);
-            let created = state(lowering, scope, operation, effect, stated, second);
-            let operations = scope.emitter.close_block();
-            scope.emitter.push(Operation::ForEach {
-                collection,
-                item,
-                maximum,
-                authority: IterationAuthority::FiniteCollection,
-                operations,
-            });
-            created
-        }
-    }
+    let each = (set, Some(attacker));
+    state_each(lowering, scope, operation, effect, stated, each)
 }
 
 /// "Creatures that match can't be blocked this turn by creatures that match"
@@ -346,6 +386,8 @@ enum Second<'a> {
     /// One member of a fixed set, already in a register, and its attacker.
     Member(Register, &'a ir::ObjectRef),
     Blockers(&'a ir::ObjectFilter),
+    /// One member of a fixed set, which the program already holds.
+    Item(Register),
     /// The amount of a tax, already in a register.
     Amount(Register),
     /// The player that the permanent attacks, or who can target it.
@@ -363,8 +405,10 @@ fn state(
     second: Second<'_>,
 ) -> Lowered<()> {
     let members = match effect.affected {
-        ir::EffectSubjects::Objects(..) if matches!(second, Second::Member(..)) => {
-            let Second::Member(member, _) = second else {
+        ir::EffectSubjects::Objects(..)
+            if matches!(second, Second::Member(..) | Second::Item(..)) =>
+        {
+            let (Second::Member(member, _) | Second::Item(member)) = second else {
                 return Err(unsupported(lowering, operation));
             };
             Members::Register(member)
@@ -478,6 +522,7 @@ fn state(
         Second::None
         | Second::Attacker(..)
         | Second::Member(..)
+        | Second::Item(..)
         | Second::Amount(..)
         | Second::Player(..)
         | Second::Except(..) => None,
