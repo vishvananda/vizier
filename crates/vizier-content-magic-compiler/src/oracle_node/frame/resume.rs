@@ -439,12 +439,13 @@ pub(super) fn resumable(
             NodeCapability::Engine("decision after a random result"),
         ));
     }
+    let beside_retarget =
+        resolution == Resolution::Spell && vizier_rules::choice_prefix::beside_retarget(program);
     if suspends
         && !invocations.actions_are_isolated
         && !vizier_content_magic::casualty::is_marked_copy_program(program)
         && !super::stack_copy::is_beside_copy_program(program)
-        && !(resolution == Resolution::Spell
-            && vizier_rules::choice_prefix::beside_retarget(program))
+        && !beside_retarget
         && !vizier_rules::choice_prefix::one_effect(program)
         && !vizier_rules::choice_prefix::staged_sequence(program)
     {
