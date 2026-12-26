@@ -48,7 +48,11 @@ pub(super) fn render(
         .resolution
         .and_then(|id| catalog.program(id))
         .ok_or_else(invalid)?;
-    let amount = counter_amount(program).ok_or_else(invalid)?;
+    // No constant states the number of "Reinforce X".
+    let amount = counter_amount(program);
+    if amount.is_none() && !announced_amount(program) {
+        return Err(invalid());
+    }
     let cost = activation.mana_cost.ok_or_else(invalid)?;
     let mut cost_tokens = super::fragments::mana_cost_tokens(catalog, cost)?;
     if cost_tokens.is_empty() {
@@ -56,21 +60,26 @@ pub(super) fn render(
     }
     let mut output = TokenBuilder::default();
     output.text("Reinforce ");
-    output.token(number(amount, NumberStyle::Digits));
+    match amount {
+        Some(amount) => output.token(number(amount, NumberStyle::Digits)),
+        None => output.text("X"),
+    }
     output.text("—");
     output.extend(cost_tokens.clone());
     if reminder {
         output.text(" (");
         output.extend(cost_tokens);
         output.text(", Discard this card: Put ");
-        if amount == 1 {
-            output.text("a ");
-        } else {
-            output.token(number(amount, NumberStyle::Word));
-            output.text(" ");
+        match amount {
+            Some(1) => output.text("a "),
+            Some(amount) => {
+                output.token(number(amount, NumberStyle::Word));
+                output.text(" ");
+            }
+            None => output.text("X "),
         }
         output.token(RulesTextToken::Counter(CounterKind::PlusOnePlusOne));
-        output.text(if amount == 1 {
+        output.text(if amount == Some(1) {
             " on target creature.)"
         } else {
             "s on target creature.)"
@@ -127,4 +136,31 @@ fn counter_amount(program: &vizier_rules::Program) -> Option<i64> {
     (decoder.integer(*counter).ok()? == CounterKind::PlusOnePlusOne.runtime_tag()).then_some(())?;
     let amount = decoder.integer(*amount).ok()?;
     (amount >= 0).then_some(amount)
+}
+
+/// Whether the program puts an integer parameter, the announced X, in +1/+1
+/// counters on its target.
+fn announced_amount(program: &vizier_rules::Program) -> bool {
+    let mut changes = program.operations.iter().filter_map(|operation| {
+        if let Operation::ProposeEvent {
+            kind: ProposalKind::CounterChange,
+            inputs,
+        } = operation
+        {
+            Some(inputs.as_slice())
+        } else {
+            None
+        }
+    });
+    let (Some([recipient, counter, amount]), None) = (changes.next(), changes.next()) else {
+        return false;
+    };
+    let announced = |register: vizier_rules::Register, value_type| {
+        register.value_type == value_type && program.parameters.contains(&register)
+    };
+    announced(*recipient, ValueType::Target)
+        && announced(*amount, ValueType::Int)
+        && super::decode::ProgramDecoder::new(program).is_ok_and(|decoder| {
+            decoder.integer(*counter) == Ok(CounterKind::PlusOnePlusOne.runtime_tag())
+        })
 }

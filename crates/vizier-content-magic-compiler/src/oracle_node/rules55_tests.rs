@@ -56,3 +56,11 @@ fn a_cost_exiles_the_top_card_of_one_type_from_the_graveyard() {
         NodeCapability::Engine("an exile of the top cards of one kind from a graveyard"),
     );
 }
+
+#[test]
+fn reinforce_x_puts_the_announced_number_of_counters() {
+    lowers(
+        "Instant",
+        "Creatures you control get +2/+2 until end of turn.\nReinforce X\u{2014}{X}{W}{W} ({X}{W}{W}, Discard this card: Put X +1/+1 counters on target creature.)",
+    );
+}
