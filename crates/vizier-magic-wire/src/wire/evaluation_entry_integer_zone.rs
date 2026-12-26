@@ -7,6 +7,8 @@ use super::super::{
 use crate::state::{DiscardCause, RuleTag, ZoneChangeRequest, ZoneDestination, ZoneMoveReason};
 use vizier_protocol::vizier::mtg::{private::v2 as private, v2 as wire};
 
+const UNCARRIED: u32 = u32::MAX;
+
 pub(super) fn encode(value: &ZoneChangeRequest) -> private::PendingZoneChange {
     private::PendingZoneChange {
         object: Some(encode_object_id(value.object)),
@@ -38,12 +40,18 @@ pub(super) fn encode(value: &ZoneChangeRequest) -> private::PendingZoneChange {
                 face: face.map(vizier_content_magic::FaceDefId::index),
             }),
         },
+        // A request with a used permission is a paid cast. Its plan is applied
+        // in the command that pays, and a plan that would ask an entry
+        // question is refused, so no checkpoint holds one. It has no field:
+        // write a reason that the decoder refuses, so that a new path cannot
+        // give the permission back without an error.
         reason: match value.reason {
             ZoneMoveReason::Ordinary => 0,
             ZoneMoveReason::Sacrifice => 1,
             ZoneMoveReason::Discard(_) => 2,
             ZoneMoveReason::Exploit(_) => 3,
-        },
+        }
+        .max(value.used_rule.map_or(0, |_| UNCARRIED)),
         discard_cause: match value.reason {
             ZoneMoveReason::Discard(cause) => encode_cause(cause),
             ZoneMoveReason::Ordinary | ZoneMoveReason::Sacrifice | ZoneMoveReason::Exploit(_) => 0,
