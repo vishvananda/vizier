@@ -922,10 +922,17 @@ pub(super) fn advance(
     if let Err(error) = validate(engine, &in_flight) {
         return faulted(error);
     }
-    let Some(outcome) = pending(engine, &in_flight) else {
+    // The questions of an entry inside a resolution are read from the
+    // evaluation of the stored cursor.
+    engine.in_flight = Some(in_flight);
+    let Some(outcome) = engine
+        .in_flight
+        .as_ref()
+        .and_then(|cursor| pending(engine, cursor))
+    else {
+        engine.in_flight = None;
         return faulted(EngineFault::DecisionRouting);
     };
-    engine.in_flight = Some(in_flight);
     outcome
 }
 

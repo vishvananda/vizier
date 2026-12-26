@@ -628,6 +628,7 @@ mod public;
 pub(in crate::game::resolution_evaluation) use public::continue_to_entry;
 pub(in crate::game) use public::{
     EntryHistory, history as public_history, rebuild_values_from as rebuild_public_values_from,
+    reread,
 };
 
 pub(in crate::game) fn resume(
