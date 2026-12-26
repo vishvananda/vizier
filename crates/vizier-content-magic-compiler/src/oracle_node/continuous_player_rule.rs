@@ -27,7 +27,7 @@ fn refuse(lowering: &mut Lowering, rule: &ir::PlayerRule, gap: &'static str) -> 
 
 /// Apply the rules of an effect on players whose every change is one. `None`
 /// is another effect.
-pub(super) fn lower(
+pub(in crate::oracle_node) fn lower(
     lowering: &mut Lowering,
     scope: &mut Scope,
     operation: &ir::Operation,
@@ -201,7 +201,8 @@ fn create(
     })?;
     let mut programs = Vec::with_capacity(rules.len());
     for rule in rules {
-        programs.push(rule_change::resolved(lowering, &named, rule)?);
+        let this_turn = matches!(effect.duration, ir::Duration::EndOfTurn);
+        programs.push(rule_change::resolved(lowering, &named, rule, this_turn)?);
     }
     let tag = if scope.continuous.is_empty() {
         AFFECTED.tag

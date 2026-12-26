@@ -184,7 +184,16 @@ fn allows_by(
         return true;
     }
     // A record's permission was read above. What is left is the card's own.
-    if casting && !through_record && permission_allows(engine, player, object, false) {
+    // A caller that asks for no record must not get one here, or a cast would
+    // use none of the uses of a limited permission for a record.
+    if casting
+        && !through_record
+        && if recorded {
+            permission_allows(engine, player, object, false)
+        } else {
+            super::play_permission::own_card_allows(engine, player, object)
+        }
+    {
         return true;
     }
     if super::adventure_layout::exiled_main_face_is_castable(query, object) {

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.perms53.chainer_gives_only_one_cast";
+case = "The permission of Chainer has one use";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["601.3", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "14f6fcb0-bed4-4a38-b7df-1e438d81bedb" as $chainer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $pitch { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1 { owner = B; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2 { owner = B; }
+  }
+}
+
+actions {
+  A activate $chainer ability printed 1 choosing { discard = $pitch; };
+  A cast $one;
+  A cast $two;
+}

@@ -101,6 +101,9 @@ pub struct ZoneChangeRequest {
     pub resolved_epic: bool,
     /// A native zone-move operand, never inferred from the zone or card name.
     pub graveyard_cast_grant: Option<GraveyardCastGrant>,
+    /// The limited permission of a player that this cast uses. Its effect
+    /// ends with the move.
+    pub used_rule: Option<super::EffectId>,
     /// The object or player that an Aura enters attached to when no spell
     /// targets it (CR 303.4f). The commit attaches the arrival.
     pub entry_host: Option<super::TargetRef>,
@@ -148,6 +151,7 @@ impl ZoneChangeRequest {
             completed_cast: false,
             resolved_epic: false,
             graveyard_cast_grant: None,
+            used_rule: None,
             entry_host: None,
             exiled_with: None,
             exile_body: None,
@@ -272,6 +276,7 @@ impl ZoneChangeRequest {
             completed_cast: false,
             resolved_epic: false,
             graveyard_cast_grant: None,
+            used_rule: None,
             entry_host: None,
         }
     }

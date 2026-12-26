@@ -309,3 +309,24 @@ fn a_resolved_rule_gives_the_spells_of_a_turn_cascade() {
         "Whenever this creature deals combat damage to a player, as you cast spells from your hand this turn, they gain cascade. (When you cast the spell, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)",
     );
 }
+
+#[test]
+fn a_resolution_gives_one_use_of_a_zone_permission_for_the_turn() {
+    for text in [
+        "Discard a card: You may cast a creature spell from your graveyard this turn. Activate \
+         only once each turn.",
+        "{T}, Pay 2 life: Until end of turn, you may cast a creature spell from among cards \
+         exiled with this creature.",
+        "Whenever this creature attacks, until end of turn, you may play a card exiled with \
+         this creature.",
+    ] {
+        lowers("Creature \u{2014} Human", text);
+    }
+    // The receipt of one use does not cover a cast without the mana cost.
+    refuses(
+        "Creature \u{2014} Human",
+        "{T}: Until end of turn, you may cast a creature spell from among cards exiled with \
+         this creature without paying its mana cost.",
+        NodeCapability::Engine("election to cast without paying the mana cost"),
+    );
+}

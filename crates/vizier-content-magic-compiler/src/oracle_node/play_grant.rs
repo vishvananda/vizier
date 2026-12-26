@@ -261,6 +261,62 @@ pub(super) fn limited_action(
     })())
 }
 
+/// "Until end of turn, you may cast a creature spell from among cards exiled
+/// with this artifact": one play over every card of a record, also one that
+/// is exiled later (rule 611.2c). It is the timed permission with one use.
+/// `None` is another action.
+pub(super) fn zone_action(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    rule: &ir::PlayerRule,
+) -> Option<Lowered<()>> {
+    let (play, limit, during) = super::library_access::play_permission::offered_play(rule)?;
+    let ir::Operation::PlayCards {
+        actor: ir::PlayerSet::One(ir::PlayerRef::Affected | ir::PlayerRef::AbilityController),
+        action,
+        cards,
+        count: ir::Count::UpTo(ir::Expr::Constant(1)) | ir::Count::Exactly(ir::Expr::Constant(1)),
+        terms,
+        group: None,
+    } = play
+    else {
+        return None;
+    };
+    let (cards, filter) = if let ir::ObjectSet::Matching { objects, filter } = cards {
+        (objects.as_ref(), filter.clone())
+    } else {
+        (cards, ir::ObjectFilter::Any)
+    };
+    if !matches!(limit, Some(ir::PlayLimit::EachTurn(1)))
+        || during.is_some()
+        || terms.limit.is_some()
+        || super::exile_record::zone(cards).is_none()
+    {
+        return None;
+    }
+    let mut terms = terms.clone();
+    terms.limit = Some(ir::PlayLimit::EachTurn(1));
+    let changes = [ir::Change::PlayerRule(ir::PlayerRule::PlayPermission {
+        cards: cards.clone(),
+        origins: ir::CardPlayOrigins(vec![ir::EventZone::Exile]),
+        action: action.clone(),
+        filter,
+        terms: Some(terms),
+        cast_effects: None,
+        counter_payment: None,
+    })];
+    let effect = Effect {
+        source: effect.source,
+        affected: effect.affected,
+        changes: &changes,
+        duration: effect.duration,
+        evaluation: effect.evaluation,
+    };
+    super::continuous::player_rules_for_a_time(lowering, scope, operation, &effect)
+}
+
 /// "For each of those cards, its owner may play it": one permission for each
 /// player over the cards of an earlier exile that the player owns. Every
 /// card gets the permission that a pass over it would give, so the loop over

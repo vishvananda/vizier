@@ -137,6 +137,10 @@ impl CanonicalEncode for ZoneChangeRequest {
             hash.value(&grant.source);
             hash.u32(grant.ability.index());
         }
+        if let Some(effect) = self.used_rule {
+            hash.bytes(b"vizier.zone-mutation.used-rule.v1");
+            hash.value(&effect);
+        }
         if let Some(host) = &self.entry_host {
             hash.bytes(b"vizier.zone-mutation.entry-host.v1");
             hash.value(host);

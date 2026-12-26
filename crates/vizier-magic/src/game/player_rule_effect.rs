@@ -164,10 +164,13 @@ pub(super) fn land_plays(
 pub(super) fn play_permissions(
     query: RulesQuery<'_>,
     player: PlayerId,
-) -> impl Iterator<Item = ProgramId> + '_ {
+) -> impl Iterator<Item = (crate::state::EffectId, &RulesSource, ProgramId)> + '_ {
     active(query).filter_map(move |(effect, named, stated)| {
-        (named == player && matches!(stated, Ok(PlayerRuleContribution::Play)))
-            .then_some(effect.program)
+        (named == player && matches!(stated, Ok(PlayerRuleContribution::Play))).then_some((
+            effect.id,
+            &effect.source,
+            effect.program,
+        ))
     })
 }
 

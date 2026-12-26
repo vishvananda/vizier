@@ -13,6 +13,7 @@ pub(in crate::oracle_node) fn resolved(
     lowering: &mut Lowering,
     players: &ir::PlayerSet,
     rule: &ir::PlayerRule,
+    this_turn: bool,
 ) -> Lowered<Program> {
     // The count of one player's casts has its own reader.
     if let ir::PlayerRule::LimitPerTurn { .. } = rule
@@ -54,7 +55,8 @@ pub(in crate::oracle_node) fn resolved(
     }
     let zones = lowering.zones.take();
     if matches!(rule, ir::PlayerRule::PlayPermission { .. }) {
-        let program = crate::oracle_node::library_access::timed_permission(lowering, rule);
+        let program =
+            crate::oracle_node::library_access::timed_permission(lowering, rule, this_turn);
         lowering.zones = zones;
         return program;
     }

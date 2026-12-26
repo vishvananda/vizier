@@ -627,8 +627,16 @@ pub(super) fn bind_paid_request(
         }
         return true;
     }
+    if found.once.is_empty()
+        && found.termed.is_empty()
+        && let Some(effect) = super::play_permission::timed::used(&found.timed)
+    {
+        request.used_rule = Some(effect);
+        return true;
+    }
     if let [key] = found.once.as_slice()
         && found.termed.is_empty()
+        && found.timed.is_empty()
     {
         request.graveyard_cast_grant = Some(crate::state::GraveyardCastGrant {
             source: key.source,
@@ -641,7 +649,9 @@ pub(super) fn bind_paid_request(
     let potential = grants(engine, spell.controller, request.object, face, &zero);
     found.once.is_empty()
         && found.termed.is_empty()
+        && found.timed.is_empty()
         && !potential.unlimited
+        && potential.timed.is_empty()
         && potential.once.is_empty()
         && potential.termed.is_empty()
 }

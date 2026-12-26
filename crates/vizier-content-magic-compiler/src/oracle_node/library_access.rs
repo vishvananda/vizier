@@ -416,8 +416,25 @@ pub(in crate::oracle_node) fn timed_look(
 /// The permission for a zone that a resolving spell or ability gives for a
 /// time (rules 601.3 and 611.2c). It is the program of the static rule, which
 /// the timed player rule owner creates for one player.
-pub(super) fn timed_permission(lowering: &mut Lowering, rule: &ir::PlayerRule) -> Lowered<Program> {
-    let permission = play_permission::lower(lowering, rule)?;
+pub(super) fn timed_permission(
+    lowering: &mut Lowering,
+    rule: &ir::PlayerRule,
+    this_turn: bool,
+) -> Lowered<Program> {
+    // The engine ends a rule with a use limit as it is used, so the limit is
+    // one use of a rule that ends with the turn.
+    let limited = matches!(
+        rule,
+        ir::PlayerRule::PlayPermission { terms: Some(terms), .. } if terms.limit.is_some()
+    );
+    if limited && !this_turn {
+        return Err(lowering.refuse(
+            "PlayerRule",
+            rule,
+            NodeCapability::Engine(crate::oracle_node::play_terms::USE_LIMIT),
+        ));
+    }
+    let permission = play_permission::lower(lowering, rule, true)?;
     // Only the permanents' abilities are read for offers.
     if vizier_content_magic::decode_spell_cost_offer(&permission.program).is_some() {
         return Err(lowering.refuse(
@@ -432,6 +449,21 @@ pub(super) fn timed_permission(lowering: &mut Lowering, rule: &ir::PlayerRule) -
             "PlayerRule",
             rule,
             NodeCapability::Engine("added cost of a timed permission"),
+        ));
+    }
+    // A rule of a player keeps no receipt of an entry change or of an exile.
+    let changes = vizier_content_magic::contributed_play_permissions(&permission.program)
+        .is_some_and(|rows| {
+            rows.iter().any(|row| {
+                row.permission.terms.exiles
+                    || row.permission.terms.entry != vizier_rules::EntryTerm::None
+            })
+        });
+    if changes {
+        return Err(lowering.refuse(
+            "PlayerRule",
+            rule,
+            NodeCapability::Engine("entry or exile change of a timed permission"),
         ));
     }
     Ok(permission.program)
@@ -693,7 +725,7 @@ fn change(
             return Ok(Access::Types(types));
         }
     }
-    play_permission::lower(lowering, rule).map(Access::Permission)
+    play_permission::lower(lowering, rule, false).map(Access::Permission)
 }
 
 fn top(lowering: &mut Lowering, cards: &ir::ObjectSet) -> Lowered<()> {

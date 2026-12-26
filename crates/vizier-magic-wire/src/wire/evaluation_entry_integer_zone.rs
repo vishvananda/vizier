@@ -87,6 +87,7 @@ pub(super) fn decode(value: private::PendingZoneChange) -> Result<ZoneChangeRequ
         object: decode_object_id(required(value.object, "entry.object")?)?,
         battlefield_actor: value.battlefield_actor.map(super::super::decode_player),
         completed_cast: value.completed_cast,
+        used_rule: None,
         graveyard_cast_grant: value
             .graveyard_cast_grant
             .map(|grant| {

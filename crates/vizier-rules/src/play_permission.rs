@@ -414,8 +414,16 @@ impl PlayPermission {
                 self.actions,
                 PlayActions::Spells | PlayActions::SpellsAsFlash
             ),
-            // A grant counts its land plays too.
-            PlayFrequency::Total(_) => matches!(self.cards, PlayPermissionCards::Granted),
+            // A grant counts its land plays too. A permission of a player
+            // for a time has one use, which ends it.
+            PlayFrequency::Total(uses) => {
+                matches!(self.cards, PlayPermissionCards::Granted)
+                    || uses == 1
+                        && matches!(
+                            self.cards,
+                            PlayPermissionCards::ZoneCards | PlayPermissionCards::ExiledWith
+                        )
+            }
         }
     }
 

@@ -43,7 +43,13 @@ pub(super) struct StaticPermission {
 }
 
 /// Lower one `PlayPermission` of the ability's controller.
-pub(super) fn lower(lowering: &mut Lowering, rule: &ir::PlayerRule) -> Lowered<StaticPermission> {
+/// `timed` is a permission that a resolution gives for a time, whose use
+/// limit counts uses of that one effect.
+pub(super) fn lower(
+    lowering: &mut Lowering,
+    rule: &ir::PlayerRule,
+    timed: bool,
+) -> Lowered<StaticPermission> {
     let ir::PlayerRule::PlayPermission {
         cards,
         origins,
@@ -80,6 +86,7 @@ pub(super) fn lower(lowering: &mut Lowering, rule: &ir::PlayerRule) -> Lowered<S
         action,
         filter,
         flash,
+        timed,
     };
     permitted(lowering, rule, &stated, &read)
 }
@@ -131,6 +138,7 @@ pub(super) fn special_action(
         action,
         filter: &ir::ObjectFilter::Any,
         flash: false,
+        timed: false,
     };
     permitted(lowering, rule, &stated, &read)
 }
@@ -180,6 +188,7 @@ struct Stated<'a> {
     /// The spells that the permission casts may be cast as though they had
     /// flash.
     flash: bool,
+    timed: bool,
 }
 
 fn permitted(
@@ -197,6 +206,7 @@ fn permitted(
         action,
         filter,
         flash,
+        timed,
     } = stated;
     if let ir::ObjectSet::Zone {
         scope:
@@ -226,7 +236,7 @@ fn permitted(
             added: Vec::new(),
         });
     }
-    let (frequency, window) = timing(read).map_err(|name| gap(lowering, rule, name))?;
+    let (frequency, window) = timing(read, timed).map_err(|name| gap(lowering, rule, name))?;
     let (zone, permitted, selected) =
         cards_of(lowering, cards).map_err(|name| gap(lowering, rule, name))?;
     let origin = match zone {
@@ -405,10 +415,20 @@ fn gap(lowering: &mut Lowering, rule: &ir::PlayerRule, name: &'static str) -> Re
 }
 
 /// The use limit and the turns of the permission.
-fn timing(read: &play_terms::Read<'_>) -> Result<(PlayFrequency, PlayWindow), &'static str> {
+fn timing(
+    read: &play_terms::Read<'_>,
+    timed: bool,
+) -> Result<(PlayFrequency, PlayWindow), &'static str> {
     let frequency = if read.limit.is_none() {
         PlayFrequency::Unlimited
-    } else if matches!(read.limit, Some(ir::PlayLimit::EachTurn(1))) {
+    } else if timed
+        && matches!(
+            read.limit,
+            Some(ir::PlayLimit::Total(1) | ir::PlayLimit::EachTurn(1))
+        )
+    {
+        PlayFrequency::Total(1)
+    } else if !timed && matches!(read.limit, Some(ir::PlayLimit::EachTurn(1))) {
         PlayFrequency::OnceEachTurn
     } else {
         return Err(play_terms::USE_LIMIT);

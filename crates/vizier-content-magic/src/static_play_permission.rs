@@ -4,9 +4,9 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_rules::{
-    CONTINUATION_VERSION, CounterKind, IR_VERSION, IntegerComparison, ObjectPredicate, Operation,
-    PlayFrequency, PlayPermission, PlayPermissionCards, PlayTerms, PlayZone, Program, ProgramKind,
-    Register, ValueType,
+    CONTINUATION_VERSION, CounterKind, GrantMana, IR_VERSION, IntegerComparison, ObjectPredicate,
+    Operation, PlayFrequency, PlayPermission, PlayPermissionCards, PlayTerms, PlayZone, Program,
+    ProgramKind, Register, ValueType,
 };
 
 use crate::{SpellFilterWords, spell_cost_predicate_is_supported};
@@ -98,17 +98,38 @@ pub fn decode_static_play_permissions(program: &Program) -> Option<Vec<StaticPla
 }
 
 /// Whether a resolution can give this permission to a player for a time: every
-/// card of their graveyard, or each top card of their library, that the filter
-/// accepts, without a use limit and without terms (rules 601.3 and 611.2c).
+/// card of their graveyard, each top card of their library, or each card of
+/// the exile record of the source, that the filter accepts, with at most one
+/// use and without a cost term (rules 601.3 and 611.2c).
 pub(crate) fn lasts_without_a_source(rows: &[StaticPlayPermission<'_>]) -> bool {
     !rows.is_empty()
         && rows.iter().all(|row| {
-            matches!(
-                row.permission.zone,
-                PlayZone::Graveyard | PlayZone::LibraryTop
-            ) && row.permission.cards == PlayPermissionCards::ZoneCards
-                && row.permission.frequency == PlayFrequency::Unlimited
-                && row.permission.terms == PlayTerms::NORMAL
+            let permission = row.permission;
+            // The cast reads the mana term of a record's permission.
+            let cards = match (permission.cards, permission.zone) {
+                (PlayPermissionCards::ZoneCards, PlayZone::Graveyard | PlayZone::LibraryTop) => {
+                    permission.terms == PlayTerms::NORMAL
+                }
+                (PlayPermissionCards::ExiledWith, PlayZone::Exile) => {
+                    PlayTerms {
+                        mana: GrantMana::Normal,
+                        ..permission.terms
+                    } == PlayTerms::NORMAL
+                }
+                (
+                    PlayPermissionCards::ZoneCards
+                    | PlayPermissionCards::ExiledWith
+                    | PlayPermissionCards::OwnCard
+                    | PlayPermissionCards::Granted
+                    | PlayPermissionCards::Marked(_),
+                    PlayZone::Graveyard | PlayZone::Exile | PlayZone::LibraryTop,
+                ) => false,
+            };
+            cards
+                && matches!(
+                    permission.frequency,
+                    PlayFrequency::Unlimited | PlayFrequency::Total(1)
+                )
         })
 }
 

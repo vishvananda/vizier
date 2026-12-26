@@ -131,6 +131,11 @@ pub(super) fn entry_events(
         super::trigger_effect::push_life_change(engine, &mut events, player, -offers.life)?;
     }
     super::entry_payment::counter_events(engine, player, &offers.player_counters, &mut events)?;
+    // A rule of a player with a use limit ends as it is used.
+    events.extend(
+        super::play_permission::land_use(engine, player, object)
+            .and_then(|used| super::play_permission::timed::ended(engine.rules_query(), used)),
+    );
     // A play under a grant with a count of uses takes one of them, before the
     // move replaces the card that the grant names (rule 400.7).
     events.extend(super::play_grant::spend(

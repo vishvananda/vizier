@@ -138,6 +138,10 @@ pub(super) fn prevention_payment(
             NodeCapability::Slot("prevention payment permission"),
         )
     };
+    if let Some(lowered) = super::play_grant::zone_action(lowering, scope, operation, effect, rule)
+    {
+        return lowered;
+    }
     if let Some(lowered) = super::play_grant::limited_action(lowering, scope, effect, rule) {
         return lowered;
     }

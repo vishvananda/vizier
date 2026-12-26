@@ -127,6 +127,9 @@ pub(super) fn stage_zone_changes_with_attachment(
     // 400.7) and so changes the effect itself.
     let query = context.queries.query(transaction.state());
     let mut mutations = super::super::play_grant::spend_staged_casts(query, &requests);
+    mutations.extend(super::super::play_permission::timed::spent(
+        query, &requests,
+    ));
     super::super::event_body::exiles(query, &mut mutations, &requests)?;
     mutations.push(MagicEventKind::ZoneChanged(batch.clone()));
     mutations.extend(super::super::aura_entry::requested_attachments(

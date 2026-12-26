@@ -18,6 +18,9 @@
 
 #![forbid(clippy::wildcard_enum_match_arm)]
 
+#[path = "play_permission_timed.rs"]
+pub(in crate::game) mod timed;
+
 use std::sync::Arc;
 
 use vizier_content_magic::{
@@ -35,8 +38,8 @@ use super::MagicEngine;
 use super::graveyard_spell_permission::{GrantKey, recipient_spent, spent};
 use super::payment_memo::{self, PermissionKind, RecordHolders};
 use crate::state::{
-    EffectKind, ObjectReference, ObjectRole, RuleQueryKind, StackChoices, TextWordSubstitution,
-    TypedValue, ZoneKind, exile_record,
+    EffectId, EffectKind, ObjectReference, ObjectRole, RuleQueryKind, StackChoices,
+    TextWordSubstitution, TypedValue, ZoneKind, exile_record,
 };
 use crate::{CardPack, SemanticReferenceGraph};
 
@@ -48,6 +51,9 @@ pub(super) struct Grants {
     pub unlimited: bool,
     /// The unused limited permissions without terms.
     pub once: Vec<GrantKey>,
+    /// The effects of the limited permissions that a resolution gave. They
+    /// are alike, so together they are one permission.
+    pub timed: Vec<EffectId>,
     /// The permissions that state terms or add a cost.
     pub termed: Vec<Termed>,
 }
@@ -64,7 +70,9 @@ impl Grants {
     /// is preferred, because it asks nothing more of the player.
     pub fn termed_only(&self) -> Option<Termed> {
         match self.termed.as_slice() {
-            [only] if !self.unlimited && self.once.is_empty() => Some(*only),
+            [only] if !self.unlimited && self.once.is_empty() && self.timed.is_empty() => {
+                Some(*only)
+            }
             _ => None,
         }
     }
@@ -72,7 +80,8 @@ impl Grants {
     /// Whether the cast has one permission to use. The engine has no choice
     /// between two limited or termed permissions, so it offers neither.
     pub fn allows_one(&self) -> bool {
-        self.unlimited || self.once.len() + self.termed.len() == 1
+        self.unlimited
+            || self.once.len() + self.termed.len() + usize::from(!self.timed.is_empty()) == 1
     }
 }
 
@@ -239,6 +248,7 @@ fn record_holders(engine: &MagicEngine, player: PlayerId) -> Arc<RecordHolders> 
 /// exile record, or through a counter on the card.
 pub(super) fn records(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> bool {
     record_holders(engine, player).contains_key(&card)
+        || timed::records(engine, player, card)
         || marked::may_name(engine.rules_query(), card)
             && live(engine, player, card, PlayZone::Exile, |_| true)
                 .iter()
@@ -281,9 +291,11 @@ pub(super) fn record_mana(engine: &MagicEngine, player: PlayerId, card: ObjectId
 
 struct Live<'a> {
     source: ObjectId,
-    /// `None` is a permission that a resolution gave for a time. It has no use
-    /// limit and no terms.
+    /// `None` is a permission that a resolution gave for a time. It has no
+    /// terms of an ability.
     ability: Option<AbilityDefId>,
+    /// The effect of such a permission with a use limit.
+    limited: Option<EffectId>,
     row: StaticPlayPermission<'a>,
     /// Text changes to the source's color words (rule 612.2).
     substitutions: Vec<TextWordSubstitution>,
@@ -336,6 +348,7 @@ fn live(
                         found.push(Live {
                             source,
                             ability: Some(ability.id),
+                            limited: None,
                             row,
                             substitutions: current.text_substitutions.clone(),
                         });
@@ -378,28 +391,16 @@ fn live(
                 found.push(Live {
                     source: emblem,
                     ability: Some(ability),
+                    limited: None,
                     row,
                     substitutions: Vec::new(),
                 });
             }
         }
     }
-    for program in super::player_rule_effect::play_permissions(query, player) {
-        let rows = catalog
-            .program(program)
-            .and_then(contributed_play_permissions)
-            .unwrap_or_default();
-        for row in rows {
-            if applies(row.permission, named) {
-                found.push(Live {
-                    source: card,
-                    ability: None,
-                    row,
-                    substitutions: Vec::new(),
-                });
-            }
-        }
-    }
+    found.extend(timed::rows(engine, player, card, zone, |row, cards| {
+        applies(row.permission, cards)
+    }));
     // The card's own permission functions in the zone it names (rule 113.6).
     if query.owner(card) != Some(player) {
         return found;
@@ -427,6 +428,7 @@ fn live(
                 found.push(Live {
                     source: card,
                     ability: Some(ability.id),
+                    limited: None,
                     row,
                     substitutions: Vec::new(),
                 });
@@ -508,7 +510,10 @@ pub(super) fn cast_grants(
             continue;
         }
         let Some(ability) = permission.ability else {
-            grants.unlimited = true;
+            match permission.limited {
+                Some(effect) => grants.timed.push(effect),
+                None => grants.unlimited = true,
+            }
             continue;
         };
         let unlimited = permission.row.permission.frequency == PlayFrequency::Unlimited;
@@ -673,6 +678,48 @@ pub(super) fn land(engine: &MagicEngine, player: PlayerId, card: ObjectId, zone:
                     )
                 })
             })
+}
+
+/// Whether the own permission of the exiled `card` lets `player` cast its
+/// front face.
+pub(super) fn own_card_allows(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> bool {
+    let Some(face) = announced_face(engine, card, false) else {
+        return false;
+    };
+    live(
+        engine,
+        player,
+        card,
+        PlayZone::Exile,
+        PlayPermission::spells,
+    )
+    .iter()
+    .any(|permission| {
+        permission.row.permission.cards == PlayPermissionCards::OwnCard
+            && accepts(
+                &engine.pack,
+                Some((engine.rules_query(), card)),
+                face,
+                &std::collections::BTreeMap::new(),
+                &permission.row,
+                &permission.substitutions,
+            )
+    })
+}
+
+/// The limited rule of `player` that the play of `card` as a land uses: none
+/// where another permission allows the play.
+pub(super) fn land_use(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> Option<EffectId> {
+    let zone = zone_of(engine, player, card)?;
+    let found = live(engine, player, card, zone, PlayPermission::lands);
+    if found.iter().any(|permission| permission.limited.is_none()) {
+        return None;
+    }
+    let limited = found
+        .iter()
+        .filter_map(|permission| permission.limited)
+        .collect::<Vec<_>>();
+    timed::used(&limited)
 }
 
 /// The recipient's check of an offered play, from public facts and the pinned
