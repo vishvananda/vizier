@@ -1663,6 +1663,20 @@ pub(super) fn chose(scope: &mut Scope, result: u32) {
     scope.card_sets.choices.insert(result);
 }
 
+/// "One of the chosen cards": a choice of one from a choice among looked-at or
+/// revealed cards names such a card too, so a later move records what it took.
+pub(super) fn chose_from(scope: &mut Scope, objects: &ir::ObjectSet, count: &ir::Count) {
+    if matches!(
+        count,
+        ir::Count::Exactly(ir::Expr::Constant(1)) | ir::Count::AsManyAsCan(ir::Expr::Constant(1))
+    ) && chosen_cards(scope, objects).is_some()
+        && let Some(result) = scope.result.filter(|result| *result != u32::MAX)
+        && scope.selections.contains_key(&result)
+    {
+        chose(scope, result);
+    }
+}
+
 /// Forget the set that an earlier instruction read, before a move reads one.
 pub(super) fn begin_move(scope: &mut Scope) {
     scope.card_sets.read = None;
@@ -1682,6 +1696,15 @@ pub(super) fn moved(scope: &mut Scope, objects: &ir::ObjectSet) {
         scope.selections.get(&result.0).map(|(cards, _)| *cards)
     } else if let ir::ObjectSet::Unselected(result) = objects {
         scope.piles.other(result.0)
+    } else if let ir::ObjectSet::Difference {
+        objects: of,
+        excluding,
+    } = objects
+        && let Some((of, _)) = chosen_cards(scope, of)
+        && let Some((excluding, _)) = chosen_cards(scope, excluding)
+    {
+        // "The other chosen cards": both choices name the cards as seen.
+        Some(choose_domain::without(scope, of, excluding))
     } else {
         chosen_union(scope, objects)
     };

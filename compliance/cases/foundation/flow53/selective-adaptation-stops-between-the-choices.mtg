@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.flow53.selective_adaptation_stops_between_the_choices";
+case = "With a stop at each choice Selective Adaptation puts one chosen card onto the battlefield, the other chosen cards into the hand and the rest into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice", "persistence:flow53-selective-adaptation-stops"];
+covers = ["608.2c", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "b68df6d7-d69e-446f-9b1b-7a6ca56efbec" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land;
+    card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider;
+    card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $goblin;
+    card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $rats;
+    card oracle "ef2a24f5-ce5e-4054-843a-2cae0c66318a" as $knight;
+    card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake;
+  }
+}
+
+actions {
+  A cast $card;
+  checkpoint;
+  A choose for $card choice 0 = [$drake, $knight, $rats];
+  checkpoint;
+  A choose for $card choice 0 = [$knight];
+}

@@ -600,3 +600,16 @@ fn a_difference_from_the_arrivals_of_a_move_lowers() {
         "{found}"
     );
 }
+
+/// "Put one of the chosen cards onto the battlefield, the other chosen cards
+/// into your hand": the one card is a choice from the chosen cards, and the
+/// rest leaves out both.
+#[test]
+fn one_of_the_chosen_cards_and_the_others_lower() {
+    let text = "Reveal the top seven cards of your library. Choose from among them a card \
+                with flying, a card with first strike, and so on for double strike, \
+                deathtouch, haste, hexproof, indestructible, lifelink, menace, reach, \
+                trample, and vigilance. Put one of the chosen cards onto the battlefield, \
+                the other chosen cards into your hand, and the rest into your graveyard.";
+    compile("Sorcery", text).unwrap_or_else(|error| panic!("{error}"));
+}

@@ -782,6 +782,7 @@ pub(super) fn choose_objects(
             constraints,
         },
     )?;
+    super::super::card_sets::chose_from(scope, objects, count);
     if let Some(result) = scope.result
         && matches!(player, ir::PlayerRef::AbilityController)
         && own_pile(objects)
