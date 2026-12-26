@@ -79,6 +79,18 @@ pub(super) fn requirement<'a>(
     ) {
         return Some(Requirement::Nothing);
     }
+    // An indestructible permanent cannot be destroyed (CR 702.12b), so the
+    // one named permanent has to be one that can.
+    if let ir::Operation::Destroy {
+        objects: ir::ObjectSet::One(object),
+        ..
+    } = operation
+    {
+        let destructible = ir::ObjectFilter::Not(Box::new(ir::ObjectFilter::HasKeyword(
+            ir::Keyword::Indestructible,
+        )));
+        return one_permanent(scope, object, destructible);
+    }
     // All members of a set can be destroyed, also when there is none.
     if let ir::Operation::Destroy {
         objects: ir::ObjectSet::Zone { .. },

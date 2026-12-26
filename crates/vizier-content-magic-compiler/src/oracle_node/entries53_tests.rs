@@ -238,3 +238,14 @@ fn the_planar_die_is_rolled_and_observed() {
                     many planar dice plus one and ignore one.";
     assert!(compiles("Artifact", replaced).is_err());
 }
+
+/// The offer to destroy one target can be taken only while that permanent can
+/// be destroyed; up to two targets have no such test.
+#[test]
+fn a_payment_destroys_one_target() {
+    let one = "When this creature enters, you may destroy target artifact. If \
+               you do, draw a card.";
+    compiles("Creature — Elemental", one).unwrap();
+    let two = one.replace("target artifact", "up to two target artifacts");
+    assert!(compiles("Creature — Elemental", &two).is_err());
+}
