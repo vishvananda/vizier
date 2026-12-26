@@ -2339,13 +2339,20 @@ fn proposal_signature<A: ProgramAction>(
             Capability::CreateTokenProposal,
         ),
         // An object source takes a count, then optionally the tapped and
-        // attacking entry flags.
-        ProposalKind::CreateTokenCopy if inputs.len() >= 4 => (
-            COPY_OBJECT_INPUTS
-                .get(..inputs.len())
-                .unwrap_or(COPY_OBJECT_INPUTS),
-            Capability::CreateTokenProposal,
-        ),
+        // attacking entry flags. A set of sources takes the same, and each
+        // member is copied.
+        ProposalKind::CreateTokenCopy if inputs.len() >= 4 => {
+            let forms =
+                if inputs.first().map(|input| input.value_type) == Some(ValueType::ObjectSet) {
+                    COPY_SET_INPUTS
+                } else {
+                    COPY_OBJECT_INPUTS
+                };
+            (
+                forms.get(..inputs.len()).unwrap_or(forms),
+                Capability::CreateTokenProposal,
+            )
+        }
         ProposalKind::CreateTokenCopy => (
             &[ValueType::Target, ValueType::Definition, ValueType::Player],
             Capability::CreateTokenProposal,
@@ -2367,6 +2374,15 @@ fn proposal_signature<A: ProgramAction>(
 
 const COPY_OBJECT_INPUTS: &[ValueType] = &[
     ValueType::Object,
+    ValueType::Definition,
+    ValueType::Player,
+    ValueType::Int,
+    ValueType::Bool,
+    ValueType::Bool,
+];
+
+const COPY_SET_INPUTS: &[ValueType] = &[
+    ValueType::ObjectSet,
     ValueType::Definition,
     ValueType::Player,
     ValueType::Int,

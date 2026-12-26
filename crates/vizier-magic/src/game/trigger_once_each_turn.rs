@@ -9,10 +9,11 @@ use crate::state::{
     DesignationKindId, DesignationOccurrenceId, DesignationState, Duration, LastKnownId,
     MagicEventKind, MagicState, ObjectReference, RulesSource, Timestamp, TurnIdRef, TypedValue,
 };
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 pub(super) use vizier_content_magic::observes_departure;
 use vizier_content_magic::{
-    AbilityDefId, AbilityDefinition, TriggerObservationCondition, TriggerUseLimit,
+    AbilityDefId, AbilityDefinition, AbilityZone, TriggerEventKind, TriggerObservationCondition,
+    TriggerUseLimit,
 };
 use vizier_core::ObjectId;
 
@@ -230,6 +231,19 @@ fn queued_limit(ability: &AbilityDefinition) -> Option<TriggerUseLimit> {
     })
 }
 
+/// Whether the ability triggers once for the members of one group, and the
+/// tokens or cards of one change can enter as several events (rule 603.2c).
+/// A use that the first event records would hide the later members, so the
+/// queue admits the one trigger after it took them.
+pub(super) fn admits_group_when_queued(ability: &AbilityDefinition) -> bool {
+    uses_limit(ability)
+        && super::event_members::keeps(ability)
+        && ability.trigger.as_ref().is_some_and(|trigger| {
+            trigger.event == TriggerEventKind::ZoneChange
+                && trigger.to_zone == Some(AbilityZone::Battlefield)
+        })
+}
+
 /// Admits the queuing triggers of the events whose observers record no use. A
 /// trigger whose condition is false spends nothing (rule 603.4). Returns the
 /// marks to write before the triggers queue. The work is linear in the
@@ -240,16 +254,23 @@ pub(in crate::game) fn admit_queued(
     triggers: &mut Vec<ObservedTrigger>,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let mut marks = Vec::new();
+    let queued = |ability: &AbilityDefinition| {
+        queued_limit(ability)
+            .or_else(|| admits_group_when_queued(ability).then(|| limit(ability))?)
+    };
     if !triggers
         .iter()
-        .any(|observed| queued_limit(&observed.ability).is_some())
+        .any(|observed| queued(&observed.ability).is_some())
     {
         return Ok(marks);
     }
+    // The events that used a limit. A rule about triggers can make several
+    // triggers of one such event, and they share the use.
+    let mut used = BTreeSet::new();
     let mut live = BTreeMap::new();
     let mut departed = BTreeMap::new();
     for observed in std::mem::take(triggers) {
-        let Some(limit) = queued_limit(&observed.ability) else {
+        let Some(limit) = queued(&observed.ability) else {
             triggers.push(observed);
             continue;
         };
@@ -274,6 +295,12 @@ pub(in crate::game) fn admit_queued(
         };
         // One use for each grant of the ability, whatever the event made.
         let key = mark_key(query.pack.catalog(), observed.ability.id);
+        let event = (present, last_known, key, observed.caused_by);
+        let shared = admits_group_when_queued(&observed.ability);
+        if shared && used.contains(&event) {
+            triggers.push(observed);
+            continue;
+        }
         let left = if let Some(source) = present {
             let left = live.entry((source, key)).or_insert(0);
             // Spend the next use of each grant only when a trigger needs it.
@@ -293,6 +320,9 @@ pub(in crate::game) fn admit_queued(
         };
         if *left > 0 {
             *left -= 1;
+            if shared {
+                used.insert(event);
+            }
             triggers.push(observed);
         }
     }

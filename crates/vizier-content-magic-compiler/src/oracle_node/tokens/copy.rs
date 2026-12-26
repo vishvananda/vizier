@@ -8,9 +8,7 @@ use crate::gather::Gather as _;
 
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::token_copy_program::CopyChange;
-use vizier_rules::{
-    Capability, IterationAuthority, Operation, ProposalKind, QueryKind, Register, ValueType,
-};
+use vizier_rules::{Capability, Operation, ProposalKind, QueryKind, Register, ValueType};
 
 use super::super::bindings::{Resolution, Scope};
 use super::super::context::{Host, Lowered, Lowering, NodeCapability};
@@ -65,16 +63,8 @@ pub(super) fn lower(
                 Ok(Copied::Target(card))
             }
             objects::Objects::One(card) => Ok(Copied::Object(card)),
-            objects::Objects::Set(set, maximum) => {
-                return each_of(
-                    lowering,
-                    scope,
-                    players,
-                    token,
-                    entry,
-                    (set, maximum),
-                    exceptions,
-                );
+            objects::Objects::Set(set, _) => {
+                return each_of(lowering, scope, players, token, entry, set, exceptions);
             }
         }
     } else {
@@ -249,7 +239,7 @@ pub(super) fn of_set(
         Members::Each => set_of(lowering, scope, objects),
         Members::Chosen => chosen(lowering, scope, players, objects),
     })?;
-    each_of(lowering, scope, players, token, entry, set, exceptions)
+    each_of(lowering, scope, players, token, entry, set.0, exceptions)
 }
 
 /// The creations over a set that is already in a register.
@@ -259,7 +249,7 @@ fn each_of(
     players: &ir::PlayerSet,
     token: &ir::TokenSpec,
     entry: Entry,
-    (set, maximum): (Register, u16),
+    set: Register,
     exceptions: &[ir::CopyException],
 ) -> Lowered<()> {
     let mut spec = crate::compiler_token_copy::creature_copy_token();
@@ -285,26 +275,17 @@ fn each_of(
             .push(Operation::ConstBool { out, value: true });
         flags.push(out);
     }
+    // One proposal names the whole set, so its tokens enter at one time.
     players::each_player(
         scope,
         visited,
         players::Timing::TurnOrder,
         |scope, player| {
-            let item = scope.emitter.register(ValueType::Object);
-            scope.emitter.open_block();
-            let mut inputs = vec![item, definition, player, count];
+            let mut inputs = vec![set, definition, player, count];
             inputs.extend_from_slice(&flags);
             scope.emitter.push(Operation::ProposeEvent {
                 kind: ProposalKind::CreateTokenCopy,
                 inputs,
-            });
-            let operations = scope.emitter.close_block();
-            scope.emitter.push(Operation::ForEach {
-                collection: set,
-                item,
-                maximum,
-                authority: IterationAuthority::FiniteCollection,
-                operations,
             });
         },
     );

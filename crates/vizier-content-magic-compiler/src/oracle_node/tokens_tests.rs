@@ -195,7 +195,7 @@ fn a_blocking_entry_lowers_and_a_named_token_is_made() {
 }
 
 #[test]
-fn a_copy_of_each_member_of_a_set_iterates_that_set() {
+fn a_copy_of_each_member_of_a_set_is_one_proposal() {
     let card = compile(
         "Sorcery",
         "For each creature you control, create a token that's a copy of that creature.",
@@ -207,13 +207,10 @@ fn a_copy_of_each_member_of_a_set_iterates_that_set() {
             .operations
             .iter()
             .any(|operation| matches!(operation,
-                Operation::ForEach { operations, .. } if operations.iter().any(|inner| matches!(
-                    inner,
-                    Operation::ProposeEvent {
-                        kind: ProposalKind::CreateTokenCopy,
-                        ..
-                    }
-                ))
+                Operation::ProposeEvent {
+                    kind: ProposalKind::CreateTokenCopy,
+                    inputs,
+                } if inputs[0].value_type == vizier_rules::ValueType::ObjectSet
             ))
     );
     // A token may be an Aura. Its host is chosen as it enters (rule 303.4f).
@@ -296,11 +293,13 @@ fn a_copy_of_a_chosen_object_suspends_for_the_choice() {
             ..
         }
     )));
-    assert!(
-        operations
-            .iter()
-            .any(|operation| matches!(operation, Operation::ForEach { maximum: 1, .. }))
-    );
+    assert!(operations.iter().any(|operation| matches!(
+        operation,
+        Operation::ProposeEvent {
+            kind: ProposalKind::CreateTokenCopy,
+            ..
+        }
+    )));
 }
 
 #[test]
