@@ -1184,6 +1184,11 @@ pub fn lower_objects(
             }
             Some(_) => "selection of found cards after they moved",
             None => {
+                // "Those permanents": what a continuous effect or a keyword
+                // action took as it was applied (rules 608.2c and 611.2c).
+                if let Some(&(set, maximum)) = scope.affected_sets.get(&result.0) {
+                    return Ok(Objects::Set(set, maximum));
+                }
                 if let Some(recorded) = super::recorded_moves::acted(lowering, scope, result.0) {
                     return recorded;
                 }

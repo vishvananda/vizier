@@ -223,3 +223,12 @@ fn a_cast_reads_the_nonland_cards_that_each_opponent_exiled() {
          their mana costs.",
     );
 }
+
+#[test]
+fn those_permanents_names_what_a_continuous_effect_took() {
+    verified(
+        "Permanents you control with counters on them gain hexproof and indestructible until \
+         end of turn. Prevent all damage that would be dealt to those permanents this turn. \
+         Proliferate.",
+    );
+}
