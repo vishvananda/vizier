@@ -641,6 +641,8 @@ pub struct Scope {
     /// The objects each earlier choice selected, by result number: the
     /// register that holds them and the most they can hold.
     pub selections: BTreeMap<u32, (Register, u16)>,
+    /// The choices of as many objects as the player wants.
+    pub(super) any_number_choices: BTreeSet<u32>,
     /// The choices that the controller made among their own graveyard or
     /// hand, so the chosen cards are theirs.
     pub(super) own_pile_choices: BTreeSet<u32>,

@@ -59,17 +59,12 @@ enum Did {
     },
     /// `one` is a discard of one card, where "you do" has one meaning. `chosen`
     /// is a discard by the controller that is not at random.
-    Discard {
-        one: bool,
-        chosen: bool,
-    },
+    Discard { one: bool, chosen: bool },
     /// `removal` is the removal of one counter of one kind.
-    Counters {
-        removal: bool,
-    },
-    Tap {
-        tapped: bool,
-    },
+    Counters { removal: bool },
+    /// `any_number` is a tap of as many as the player chose, which is done
+    /// also with none.
+    Tap { tapped: bool, any_number: bool },
     /// The source turns over if it can, which is read just before (rules
     /// 701.27a and 701.28a).
     Transform,
@@ -81,9 +76,7 @@ enum Did {
     Destroy,
     /// `one` is a sacrifice of one permanent by one player, where "that
     /// creature" has one meaning.
-    Sacrifice {
-        one: bool,
-    },
+    Sacrifice { one: bool },
 }
 
 /// Lower a draw and the discard after it as their one action. A later "this
@@ -512,8 +505,13 @@ fn did(scope: &Scope, operation: &ir::Operation) -> Option<Did> {
     {
         return Some(Did::Attach);
     }
-    if let ir::Operation::SetTapped { tapped, .. } = operation {
-        return Some(Did::Tap { tapped: *tapped });
+    if let ir::Operation::SetTapped { tapped, objects } = operation {
+        let any_number = matches!(objects, ir::ObjectSet::Selected(choice)
+            if scope.any_number_choices.contains(&choice.0));
+        return Some(Did::Tap {
+            tapped: *tapped,
+            any_number,
+        });
     }
     if let ir::Operation::DealDamage { additional, .. } = operation {
         return additional.is_empty().then_some(Did::Damage);
@@ -1050,9 +1048,17 @@ fn receipted(
             let happened = becomes_attached(scope, &receipt.made)?;
             Some(Ok(Performed::test(happened)))
         }
-        Did::Tap { tapped } => {
+        Did::Tap { tapped, any_number } => {
             if filter.is_some() {
                 return None;
+            }
+            // "Tap any number of ... When you do": to tap none is to do it
+            // (rule 603.12).
+            if any_number {
+                return Some(Ok(Performed {
+                    happened: None,
+                    object: None,
+                }));
             }
             let changed = changes_tap(scope, &receipt.made, tapped)?;
             Some(Ok(Performed::test(at_least_one(scope, changed))))

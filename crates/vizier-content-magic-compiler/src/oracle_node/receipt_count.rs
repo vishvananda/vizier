@@ -868,7 +868,7 @@ fn bind(scope: &mut Scope, result: u32) -> Option<Counted> {
         }
         Did::Sacrifice { .. } => sacrificed(scope, &receipt.made),
         Did::Discard { .. } => discarded(scope, &receipt.made),
-        Did::Tap { tapped } => Some(Counted {
+        Did::Tap { tapped, .. } => Some(Counted {
             number: changes_tap(scope, &receipt.made, tapped)?,
             members: None,
         }),

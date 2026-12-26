@@ -282,6 +282,11 @@ pub fn lower(
             None => scope.card_selections.remove(&result),
         };
         scope.selections.insert(result, (chosen, maximum));
+        if matches!(choice.count, ir::Count::AnyNumber) {
+            scope.any_number_choices.insert(result);
+        } else {
+            scope.any_number_choices.remove(&result);
+        }
         scope.offered.insert(result, offered);
         if let Some(origin) = super::return_after::origin(scope, choice.objects) {
             scope.selection_origins.insert(result, origin);
