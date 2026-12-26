@@ -175,7 +175,22 @@ impl MagicEngine {
             context.program,
             &context.choices,
         )?;
-        let (random_mutations, effects) = expand_random_outcomes(self, ability, effects)?;
+        let (random_mutations, mut effects) = expand_random_outcomes(self, ability, effects)?;
+        // A continuous effect of a chosen mode takes the programs of that
+        // mode, which the resolution program names.
+        if definition.mode_choice.is_some() {
+            let program = context.program.unwrap_or_else(|| {
+                super::selected_resolution_program(definition, ability, &context.choices)
+            });
+            for effect in &mut effects {
+                if let ProgramEffect::CreateContinuousEffect { resolution, .. }
+                | ProgramEffect::EntryContinuousEffect { resolution, .. }
+                | ProgramEffect::AttachmentContinuousEffect { resolution, .. } = effect
+                {
+                    resolution.get_or_insert(program);
+                }
+            }
+        }
         Ok(EvaluatedEffects {
             effects,
             random_mutations,

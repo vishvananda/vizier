@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.layers53.umezawa-s-jitte-unattached-bonus-does-nothing";
+case = "The unattached Jitte gives no bonus to any creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Umezawa's Jitte"];
+covers = ["602.2b", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1da10d5c-36a8-473f-a5d4-782ad61d8057" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 hold choosing { mode_group 1 = [mode 1]; };
+  A pass priority;
+  B pass priority;
+}
