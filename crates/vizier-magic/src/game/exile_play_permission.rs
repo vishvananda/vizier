@@ -16,6 +16,12 @@ pub(super) fn allows(engine: &MagicEngine, player: PlayerId, object: ObjectId) -
     allows_for(engine, player, object, Use::Cast(Faces::Some))
 }
 
+/// `allows` for a land play, which a permission for an exile record can name
+/// without a permission to cast the card.
+pub(super) fn allows_land(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> bool {
+    allows_for(engine, player, object, Use::Land)
+}
+
 /// `allows` for a cast of one announced face, which a filtered grant can
 /// leave out.
 pub(super) fn allows_face(
