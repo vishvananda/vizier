@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.moves53.counts-nothing-when-the-source-of-a-temporary-exile-has-left";
+case = "Abdel Adrian left before the ability resolved, so nothing is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "Abdel Adrian, Gorion's Ward"];
+covers = ["610.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 5 };
+  mana B = {};
+  card oracle "cab092f9-b7ff-43b9-935f-310869a4daf8" as $abdel { owner = A; controller = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = B; controller = B; zone = battlefield; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $swords { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $abdel hold;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $swords targeting $abdel hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $abdel choice 0 = [$one, $two];
+}
