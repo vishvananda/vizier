@@ -35,14 +35,34 @@ fn part(keyword: &ir::Keyword) -> Option<NodePart> {
         super::ward_cost(&mut Lowering::default(), cost)
             .ok()
             .map(super::ward)
+    } else if let ir::Keyword::Landwalk(land) = keyword
+        && super::landwalk(land).is_none()
+    {
+        // Landwalk with no marker is the rule that the printed keyword has
+        // (rule 702.14).
+        restriction_part(keyword)
     } else {
         None
     }
 }
 
-/// The companion that a grant of prowess, flanking or ward binds. The
-/// permanent that has it is its source, and that permanent's controller
-/// controls the trigger (rule 603.3a).
+/// The one ability of a keyword that a face prints as one rule.
+fn restriction_part(keyword: &ir::Keyword) -> Option<NodePart> {
+    let Ok(super::NodeAbility::Group(mut group)) =
+        super::declared(&mut Lowering::default(), keyword)
+    else {
+        return None;
+    };
+    if group.parts.len() == 1 {
+        group.parts.pop()
+    } else {
+        None
+    }
+}
+
+/// The companion that a grant of prowess, flanking, ward or a landwalk with
+/// no marker binds. The permanent that has it is its source, and that
+/// permanent's controller controls the trigger (rule 603.3a).
 pub(in crate::oracle_node) fn companion(keyword: &ir::Keyword) -> Option<GrantedAbility> {
     part(keyword).map(|part| GrantedAbility {
         ability: part.ability,
