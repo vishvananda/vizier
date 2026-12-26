@@ -206,6 +206,9 @@ pub enum AdditionalCostDefinition {
     BlightX,
     /// Discard the entire hand as one cost, including an empty hand.
     DiscardHand,
+    /// Each other player gains this much life. Where one of them cannot gain
+    /// life, the cost cannot be paid (rule 119.7).
+    EachOtherPlayerGainsLife(u16),
     DiscardChosenCard,
     /// Put one card from the hand on top of the library of its owner
     /// (rules 118.3 and 401.4).
@@ -344,6 +347,7 @@ impl AdditionalCostDefinition {
             | Self::Blight(_)
             | Self::BlightX
             | Self::DiscardHand
+            | Self::EachOtherPlayerGainsLife(_)
             | Self::DiscardChosenCard
             | Self::DiscardPermanentsOfType { .. }
             | Self::SacrificeTokenSubtype(_)

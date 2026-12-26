@@ -532,6 +532,7 @@ impl MagicEngine {
             | AdditionalCostDefinition::DiscardLastCardDrawnThisTurn
             | AdditionalCostDefinition::DiscardRandomCards(_)
             | AdditionalCostDefinition::GainLife { .. }
+            | AdditionalCostDefinition::EachOtherPlayerGainsLife(_)
             | AdditionalCostDefinition::DiscardHand
             | AdditionalCostDefinition::MoveLibraryTop { .. }
             // The library hides the card that was put there (rule 401.2).
@@ -652,6 +653,7 @@ fn hand_slots(costs: &[AdditionalCostDefinition]) -> Option<Vec<bool>> {
             | AdditionalCostDefinition::TapCreaturesTotalPower { .. }
             | AdditionalCostDefinition::DiscardLastCardDrawnThisTurn
             | AdditionalCostDefinition::GainLife { .. }
+            | AdditionalCostDefinition::EachOtherPlayerGainsLife(_)
             | AdditionalCostDefinition::DiscardHand => return None,
         };
         slots.extend(std::iter::repeat_n(from_hand, count));

@@ -319,11 +319,6 @@ fn an_opponent_gaining_life_pays_an_alternative_cost() {
         matches!(costs.as_slice(), [Cost::GainLife { .. }]),
         "{costs:?}"
     );
-    // One recipient is all that the cost names.
-    refuses(
-        "Instant",
-        "If you control a Forest, rather than pay this spell's mana cost, you may have each other player gain 6 life.\nDestroy all enchantments.",
-    );
 }
 
 #[test]

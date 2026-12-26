@@ -256,6 +256,7 @@ pub(super) fn validate_additional_costs(
             | AdditionalCostDefinition::SacrificeGrantingObject
             | AdditionalCostDefinition::UnattachGrantingObject
             | AdditionalCostDefinition::PutOpponentExiledCardIntoGraveyard
+            | AdditionalCostDefinition::EachOtherPlayerGainsLife(1..)
             | AdditionalCostDefinition::GainLife {
                 recipient: crate::TargetPredicate::OpponentPlayer,
                 amount: crate::NumberExpr::Constant(1..=65_535),
@@ -315,6 +316,7 @@ pub(super) fn validate_additional_costs(
             | AdditionalCostDefinition::DiscardCard { .. }
             | AdditionalCostDefinition::DiscardMatching { .. }
             | AdditionalCostDefinition::RemoveCountersExact { .. }
+            | AdditionalCostDefinition::EachOtherPlayerGainsLife(0)
             | AdditionalCostDefinition::RemoveAnyCounters { .. } => {
                 return Err(ArtifactError::InvalidReference);
             }

@@ -561,3 +561,19 @@ fn the_objects_of_one_activation_cost_are_tested_together() {
         NodeCapability::Engine("part that a casting cost cannot take"),
     );
 }
+
+#[test]
+fn a_cost_can_have_each_other_player_gain_life() {
+    lowers(
+        "Sorcery",
+        "If you control a Forest, rather than pay this spell's mana cost, you may have \
+         each other player gain 6 life.\nDestroy all enchantments.",
+    );
+    // A revealed hand is no part of a payment yet.
+    refuses(
+        "Sorcery",
+        "If you have no land cards in hand, you may reveal your hand rather than pay \
+         this spell's mana cost.\nDraw a card.",
+        NodeCapability::Engine("a cost part that a player performs"),
+    );
+}

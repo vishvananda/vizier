@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.rules53.reverent-silence-without-a-forest";
+case = "Without a Forest the alternative cost of Reverent Silence cannot be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:rules53", "boundary:recipient-root-order"];
+covers = ["118.9", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e670d1c9-5e28-4df8-aad9-d08d19dc74e9" as $silence { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $silence choosing { mode_group 1 = [mode 2]; };
+}

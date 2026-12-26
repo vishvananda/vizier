@@ -724,6 +724,9 @@ impl MagicEngine {
             ([AdditionalCostDefinition::GainLife { recipient, amount }], []) => {
                 gain_life::plan(self, player, recipient, amount, std::iter::empty()).is_some()
             }
+            ([AdditionalCostDefinition::EachOtherPlayerGainsLife(amount)], []) => {
+                gain_life::others(self, player, *amount, &std::iter::empty()).is_some()
+            }
             ([AdditionalCostDefinition::PayPlayerCounters { counter, count }], []) => {
                 *counter == vizier_content_magic::CounterKind::Energy
                     && *count > 0

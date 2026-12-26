@@ -207,6 +207,11 @@ pub(super) fn append(
         crate::AdditionalCostDefinition::ExertSource => output.text("Exert this creature"),
         crate::AdditionalCostDefinition::TapAttachedPermanent => output.text("Tap enchanted land"),
         crate::AdditionalCostDefinition::DiscardHand => output.text("Discard your hand"),
+        crate::AdditionalCostDefinition::EachOtherPlayerGainsLife(amount) => {
+            output.text("Have each other player gain ");
+            output.text(amount.to_string());
+            output.text(" life");
+        }
         crate::AdditionalCostDefinition::DiscardChosenCard => output.text("Discard a card"),
         crate::AdditionalCostDefinition::PutHandCardOnLibraryTop => {
             output.text("Put a card from your hand on top of your library");

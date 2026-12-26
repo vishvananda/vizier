@@ -58,6 +58,7 @@ pub(in crate::oracle_node) fn lower(
             Some(vec![cost::exiled_to_graveyard(lowering, part, set)?])
         }
         ir::CostPart::PlayerAction { player, body } => life_gain(lowering, part, player, body)?,
+        ir::CostPart::EachPlayerAction { players, action } => others_gain_life(players, action),
         ir::CostPart::Move {
             selections,
             destination,
@@ -100,7 +101,6 @@ pub(in crate::oracle_node) fn lower(
         | ir::CostPart::ManaXBounded { .. }
         | ir::CostPart::UnattachFrom { .. }
         | ir::CostPart::EnergyOneOrMore
-        | ir::CostPart::EachPlayerAction { .. }
         | ir::CostPart::ManaReducedForEach { .. }
         | ir::CostPart::ObjectAction { .. }
         | ir::CostPart::ManaFromTreasure(..)
@@ -159,6 +159,34 @@ fn as_subtypes(predicate: TargetSpecPredicate) -> TargetSpecPredicate {
     } else {
         predicate
     }
+}
+
+/// "Have each other player gain 6 life". `None` is another action or set.
+fn others_gain_life(
+    players: &ir::PlayerSet,
+    action: &ir::Operand,
+) -> Option<Vec<AdditionalCostSpec>> {
+    let ir::Operand::Term {
+        family,
+        form,
+        operands,
+    } = action
+    else {
+        return None;
+    };
+    let [ir::Operand::Number(ir::Expr::Constant(amount))] = operands.as_slice() else {
+        return None;
+    };
+    let amount = u16::try_from(*amount).ok().filter(|amount| *amount > 0)?;
+    let others = matches!(
+        players,
+        ir::PlayerSet::OthersThan(ir::PlayerRef::AbilityController)
+    );
+    (others && family == "CostPlayerAction" && form == "GainLife").then(|| {
+        vec![AdditionalCostSpec::Extension(
+            AdditionalCostExtension::EachOtherPlayerGainsLife(amount),
+        )]
+    })
 }
 
 /// "You may have an opponent gain 3 life": the payer chooses the one player as
@@ -438,6 +466,7 @@ fn list_part(cost: &AdditionalCostSpec) -> Option<CostListPart> {
             | Extension::ExileCardsFromSingleGraveyard { .. }
             | Extension::Alternatives { .. }
             | Extension::DiscardHand
+            | Extension::EachOtherPlayerGainsLife(_)
             | Extension::MoveLibraryTop { .. }
             | Extension::RemoveCountersExact { .. }
             | Extension::RemoveAnyCounters { .. }
