@@ -17,7 +17,7 @@ use vizier_rules::{
     Register,
 };
 
-use super::evaluator::PredicateInput;
+use super::evaluator::{PredicateInput, RuntimeQueries as _};
 use super::query::RulesQuery;
 use crate::state::{EffectState, HistoryFactKind, ObjectReference, RulesSource, ZoneKind};
 
@@ -185,6 +185,9 @@ pub(super) fn open(query: RulesQuery<'_>, effect: &EffectState, player: PlayerId
             };
             query.active_flow().turn.player.active() == Some(player) && attacked(query, source)
         }
+        PlayWindow::CastSpell => query
+            .player_spells_cast_this_turn(player, None)
+            .is_some_and(|spells| spells > 0),
         PlayWindow::Controls => predicate
             .is_some_and(|predicate| controls(query, &effect.source, player, predicate, &words)),
     }

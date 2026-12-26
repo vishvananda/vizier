@@ -80,6 +80,12 @@ pub(super) fn effect_on(
     effects: &[ir::Operand],
     until: Option<&ir::Duration>,
 ) -> Option<Lowered<()>> {
+    if until.is_none()
+        && let Some(lowered) =
+            super::exiled_permission::effect_on(lowering, scope, operation, subject, effects)
+    {
+        return Some(lowered);
+    }
     let given = given(effects)?;
     let ir::EffectSubject::Objects(objects) = subject else {
         return Some(Err(lowering.refuse(

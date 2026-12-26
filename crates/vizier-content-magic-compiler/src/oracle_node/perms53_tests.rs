@@ -440,3 +440,18 @@ fn an_offered_cast_of_a_copy_can_cost_generic_mana() {
          paying their mana costs.",
     );
 }
+
+#[test]
+fn exiled_cards_of_the_library_can_gain_a_conditional_permission() {
+    lowers(
+        "Legendary Planeswalker \u{2014} Lukka",
+        "+1: Exile the top three cards of your library. Creature cards exiled this way gain \
+         \"You may cast this card from exile as long as you control a Lukka planeswalker.\"",
+    );
+    lowers(
+        "Enchantment",
+        "At the beginning of your upkeep, exile the top card of your library. For as long as it \
+         remains exiled, it has \"You may cast this card from exile as long as you've cast \
+         another spell this turn.\"",
+    );
+}
