@@ -129,19 +129,15 @@ fn a_role_is_attached_to_each_creature_of_a_set() {
     );
 }
 
-/// The set is read with the program's effects uncommitted, so a Role for each
-/// object follows no other effect.
+/// An earlier effect is committed before the set of the loop is read.
 #[test]
-fn a_role_for_each_creature_after_another_effect_is_refused() {
+fn a_role_for_each_creature_can_follow_another_effect() {
     let found = super::tests::audit(
         "Sorcery",
         "Draw a card. For each creature you control, create a Cursed Role token attached to that creature.",
     );
     assert!(
-        found
-            .iter()
-            .flat_map(|ability| &ability.refusals)
-            .any(|refusal| refusal.capability == NodeCapability::Engine("steps for each object")),
+        found.iter().all(|ability| ability.refusals.is_empty()),
         "{found:?}"
     );
 }

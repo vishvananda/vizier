@@ -647,6 +647,16 @@ pub(super) fn batches_among_effects(scope: &Scope) -> bool {
         )
 }
 
+/// A batch of the whole instruction is the last effect of its program: what
+/// an earlier instruction did is committed before the batch selects.
+pub(super) fn last(scope: &Scope) -> bool {
+    scope.final_step
+        && matches!(
+            scope.resolution,
+            Resolution::Spell | Resolution::Activated | Resolution::Triggered
+        )
+}
+
 /// A batch of the whole instruction is the only effect of its program.
 pub(super) fn alone(scope: &Scope) -> bool {
     scope.extent == Extent::Whole
