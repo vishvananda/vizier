@@ -528,7 +528,7 @@ pub(super) fn one_opponent(
 /// Whether the program can wait for a player here. An activated ability
 /// without a target can be a mana ability, which does not wait for a decision
 /// (rule 605.1a).
-fn can_ask(lowering: &Lowering, scope: &Scope) -> bool {
+pub(super) fn can_ask(lowering: &Lowering, scope: &Scope) -> bool {
     let resolves = match scope.resolution {
         Resolution::Spell | Resolution::Triggered => true,
         Resolution::Activated => lowering.stack_activation || scope.bindings.announces(),

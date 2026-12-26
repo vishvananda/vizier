@@ -1240,6 +1240,22 @@ fn member_tests(
             })
             .map(|_| ());
     }
+    if let ir::Condition::VotedFor {
+        player: ir::PlayerRef::Bound(voter),
+        option,
+    } = condition
+        && voter.0 == binding
+        && let Some(friends) = scope.friends
+        && let Some(friend) = super::friend_or_foe::word(option)
+    {
+        let test = friends.test(scope, member);
+        tests.push(PlayerTest::Holds {
+            reads: test.reads,
+            holds: test.holds,
+            negated: negated == friend,
+        });
+        return Ok(());
+    }
     // An effect on an earlier member could move a computed threshold, so
     // it is read once, before the loop (rule 608.2h). It cannot name the
     // member: that binding is not yet the loop player.

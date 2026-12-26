@@ -52,6 +52,10 @@ pub(super) fn lower(
     scope: &mut Scope,
     instruction: &ir::Instruction,
 ) -> Lowered<()> {
+    // A loop over the friends or the foes gathers for one action.
+    if let Some(lowered) = super::friend_or_foe::lower_loop(lowering, scope, instruction) {
+        return lowered;
+    }
     // A public choice in each visit, in the order that the loop names.
     if let Some(lowered) = super::each_player_choice::lower_ordered(lowering, scope, instruction) {
         return lowered;

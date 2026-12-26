@@ -331,6 +331,7 @@ mod flicker_tests;
 #[cfg(test)]
 mod flow53_tests;
 mod frame;
+mod friend_or_foe;
 mod game_action;
 #[cfg(test)]
 mod game_actions_tests;

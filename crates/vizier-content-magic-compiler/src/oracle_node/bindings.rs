@@ -814,6 +814,8 @@ pub struct Scope {
     pub(super) each_player_moves: std::collections::BTreeSet<u32>,
     /// The cards of the last joint discard of this program.
     pub(super) joint_discard: Option<Register>,
+    /// The friends that the controller chose.
+    pub(super) friends: Option<super::friend_or_foe::Friends>,
     /// The instruction results that conditions of this program name.
     pub(super) named_takers: Option<super::loop_takers::Named>,
     /// Whether the next instruction is a loop in which each player draws.

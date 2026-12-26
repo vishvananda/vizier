@@ -171,6 +171,10 @@ pub(super) fn advance(
     scope: &mut Scope,
     instruction: &Instruction,
 ) -> Option<Lowered<()>> {
+    // "Friend or foe" is a choice for each player that has no ballot.
+    if let Some(result) = super::friend_or_foe::choose(lowering, scope, instruction) {
+        return Some(result);
+    }
     let vote = scope.vote.as_mut()?;
     if scope.resolution != Resolution::Spell || scope.extent != Extent::Step {
         return None;
