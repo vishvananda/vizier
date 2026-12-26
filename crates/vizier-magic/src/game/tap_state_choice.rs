@@ -1,5 +1,4 @@
 use vizier_core::{ObjectId, PlayerId};
-use vizier_rules::{ActionKind, Capability, Operation, Program};
 
 use super::command::{BoundaryPlan, faulted, rejected};
 use super::evaluator::{ProgramEffect, evaluate_verified};
@@ -12,38 +11,6 @@ use super::{
     PendingTapStateDecision,
 };
 use crate::state::{ObjectReference, ObjectRole, TargetRef};
-
-/// "You may tap or untap" as the only effect of its program. The command
-/// owner asks for it, also for a mode (rule 700.2): the instruction cursor
-/// has no such question. One visit of each operation.
-pub(super) fn sole_effect(operations: &[Operation]) -> bool {
-    operations.iter().all(|operation| {
-        if let Operation::If {
-            then_operations,
-            else_operations,
-            ..
-        } = operation
-        {
-            return sole_effect(then_operations) && sole_effect(else_operations);
-        }
-        matches!(
-            operation,
-            Operation::Return
-                | Operation::ApplyAction {
-                    kind: ActionKind::ChooseTappedState,
-                    ..
-                }
-        ) || vizier_rules::choice_prefix::read_only(operation)
-    })
-}
-
-/// Whether the program asks for a tap or untap and does nothing else.
-pub(super) fn is_only_question(program: &Program) -> bool {
-    program
-        .required_capabilities
-        .contains(&Capability::CoreAction(ActionKind::ChooseTappedState))
-        && sole_effect(&program.operations)
-}
 
 impl MagicEngine {
     pub(super) fn suspend_resolution_for_tap_state_choice(
