@@ -1045,7 +1045,12 @@ impl RuntimeQueries for RulesQuery<'_> {
     }
 
     fn same_object(&self, left: &ObjectReference, right: &ObjectReference) -> bool {
-        let id = |reference| self.reference_object(reference).map(|object| object.id);
+        let id = |reference: &ObjectReference| match reference {
+            ObjectReference::Live(object) => Some(*object),
+            ObjectReference::LastKnown(known) => {
+                self.last_known(*known).map(|known| known.object.id)
+            }
+        };
         left == right || id(left).is_some_and(|left| id(right) == Some(left))
     }
 
