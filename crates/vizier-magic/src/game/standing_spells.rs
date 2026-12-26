@@ -256,7 +256,10 @@ impl MagicEngine {
             || self
                 .announced_faces(object, chosen)
                 .into_iter()
-                .any(|face| self.face_awaited(caster, object, face))
+                .any(|face| {
+                    self.face_awaited(caster, object, face)
+                        || super::play_permission::flashes(self, caster, object, face)
+                })
         {
             return true;
         }

@@ -62,13 +62,14 @@ const fn action_code(actions: PlayActions) -> i64 {
         PlayActions::Lands => -1,
         PlayActions::Spells => -2,
         PlayActions::LandsAndSpells => -3,
+        PlayActions::SpellsAsFlash => -4,
     }
 }
 
 const fn action_permits(actions: PlayActions, land: bool) -> bool {
     match actions {
         PlayActions::Lands => land,
-        PlayActions::Spells => !land,
+        PlayActions::Spells | PlayActions::SpellsAsFlash => !land,
         PlayActions::LandsAndSpells => true,
     }
 }

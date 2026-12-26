@@ -202,6 +202,9 @@ pub enum PlayActions {
     Lands,
     Spells,
     LandsAndSpells,
+    /// Spells, each of which may be cast as though it had flash if this
+    /// permission casts it (rule 702.8a).
+    SpellsAsFlash,
 }
 
 /// How often one permission of one object can be used.
@@ -299,14 +302,14 @@ impl PlayPermission {
     pub const fn lands(self) -> bool {
         match self.actions {
             PlayActions::Lands | PlayActions::LandsAndSpells => true,
-            PlayActions::Spells => false,
+            PlayActions::Spells | PlayActions::SpellsAsFlash => false,
         }
     }
 
     #[must_use]
     pub const fn spells(self) -> bool {
         match self.actions {
-            PlayActions::Spells | PlayActions::LandsAndSpells => true,
+            PlayActions::Spells | PlayActions::LandsAndSpells | PlayActions::SpellsAsFlash => true,
             PlayActions::Lands => false,
         }
     }
@@ -374,9 +377,21 @@ impl PlayPermission {
         if self.window.is_gated() && !matches!(self.cards, PlayPermissionCards::Granted) {
             return false;
         }
+        // Only a permission of a permanent is asked about timing.
+        if matches!(self.actions, PlayActions::SpellsAsFlash)
+            && !matches!(
+                self.cards,
+                PlayPermissionCards::ZoneCards | PlayPermissionCards::ExiledWith
+            )
+        {
+            return false;
+        }
         zone && match self.frequency {
             PlayFrequency::Unlimited => true,
-            PlayFrequency::OnceEachTurn => matches!(self.actions, PlayActions::Spells),
+            PlayFrequency::OnceEachTurn => matches!(
+                self.actions,
+                PlayActions::Spells | PlayActions::SpellsAsFlash
+            ),
             // A grant counts its land plays too.
             PlayFrequency::Total(_) => matches!(self.cards, PlayPermissionCards::Granted),
         }
@@ -396,6 +411,7 @@ impl PlayPermission {
                 PlayActions::Lands => 1,
                 PlayActions::Spells => 2,
                 PlayActions::LandsAndSpells => 3,
+                PlayActions::SpellsAsFlash => 4,
             },
             match self.frequency {
                 PlayFrequency::Unlimited => 1,
@@ -464,6 +480,7 @@ impl PlayPermission {
             1 => PlayActions::Lands,
             2 => PlayActions::Spells,
             3 => PlayActions::LandsAndSpells,
+            4 => PlayActions::SpellsAsFlash,
             _ => return None,
         };
         let frequency = match frequency {

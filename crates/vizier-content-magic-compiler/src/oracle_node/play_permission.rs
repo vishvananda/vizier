@@ -64,6 +64,11 @@ pub(super) fn lower(lowering: &mut Lowering, rule: &ir::PlayerRule) -> Lowered<S
             "counters paid to play under a permission",
         ));
     }
+    // Flash is not a term of the cost: the permission's action says it.
+    let mut terms = terms.clone();
+    let flash = terms
+        .as_mut()
+        .is_some_and(|stated| std::mem::take(&mut stated.flash));
     let read = play_terms::read(terms.as_deref(), cast_effects.as_deref())
         .map_err(|name| gap(lowering, rule, name))?;
     let stated = Stated {
@@ -71,6 +76,7 @@ pub(super) fn lower(lowering: &mut Lowering, rule: &ir::PlayerRule) -> Lowered<S
         origins: Some(&origins.0),
         action,
         filter,
+        flash,
     };
     permitted(lowering, rule, &stated, &read)
 }
@@ -121,6 +127,7 @@ pub(super) fn special_action(
         origins: None,
         action,
         filter: &ir::ObjectFilter::Any,
+        flash: false,
     };
     permitted(lowering, rule, &stated, &read)
 }
@@ -167,6 +174,9 @@ struct Stated<'a> {
     origins: Option<&'a [ir::EventZone]>,
     action: &'a ir::CardPlayAction,
     filter: &'a ir::ObjectFilter,
+    /// The spells that the permission casts may be cast as though they had
+    /// flash.
+    flash: bool,
 }
 
 fn permitted(
@@ -183,6 +193,7 @@ fn permitted(
         origins,
         action,
         filter,
+        flash,
     } = stated;
     if let ir::ObjectSet::Zone {
         scope:
@@ -195,6 +206,9 @@ fn permitted(
         filter: held,
     } = cards
     {
+        if flash {
+            return Err(gap(lowering, rule, play_terms::FLASH));
+        }
         if origins.is_some_and(|origins| !matches!(origins, [ir::EventZone::Hand]))
             || matches!(action, ir::CardPlayAction::PlayLand)
         {
@@ -339,6 +353,13 @@ fn permitted(
             "no permission gives cast terms to a land play",
         ));
     }
+    let actions = match (flash, actions) {
+        (false, actions) => actions,
+        (true, PlayActions::Spells) => PlayActions::SpellsAsFlash,
+        (true, PlayActions::Lands | PlayActions::LandsAndSpells | PlayActions::SpellsAsFlash) => {
+            return Err(gap(lowering, rule, play_terms::FLASH));
+        }
+    };
     let permission = PlayPermission {
         zone,
         cards: permitted,

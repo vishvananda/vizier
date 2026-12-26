@@ -157,3 +157,11 @@ fn a_static_rule_gives_spells_emerge() {
         "Each creature spell you cast has emerge. The emerge cost is equal to its mana cost.",
     );
 }
+
+#[test]
+fn a_permission_gives_flash_to_the_spells_it_casts() {
+    lowers(
+        "Creature",
+        "You may cast noncreature spells from the top of your library. If you cast a spell this way, you may cast it as though it had flash.",
+    );
+}

@@ -98,6 +98,7 @@ pub(super) fn play_permissions(
             PlayActions::Lands => "play lands",
             PlayActions::Spells => "cast spells",
             PlayActions::LandsAndSpells => "play lands and cast spells",
+            PlayActions::SpellsAsFlash => "cast spells, with flash,",
         };
         let object = match permission.cards {
             PlayPermissionCards::OwnCard => "cast this card".to_owned(),

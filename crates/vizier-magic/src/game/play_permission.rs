@@ -27,8 +27,8 @@ use vizier_content_magic::{
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
-    EntryTerm, GrantMana, PlayFrequency, PlayPermission, PlayPermissionCards, PlayTerms,
-    PlayWindow, PlayZone,
+    EntryTerm, GrantMana, PlayActions, PlayFrequency, PlayPermission, PlayPermissionCards,
+    PlayTerms, PlayWindow, PlayZone,
 };
 
 use super::MagicEngine;
@@ -160,6 +160,33 @@ fn zone_of(engine: &MagicEngine, player: PlayerId, card: ObjectId) -> Option<Pla
     } else {
         None
     }
+}
+
+/// Whether a permission that casts `card` lets `player` cast this face of it
+/// as though it had flash (rules 601.3b and 702.8a).
+pub(super) fn flashes(
+    engine: &MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+    face: FaceDefId,
+) -> bool {
+    let Some(zone) = zone_of(engine, player, card) else {
+        return false;
+    };
+    live(engine, player, card, zone, |permission| {
+        permission.actions == PlayActions::SpellsAsFlash
+    })
+    .iter()
+    .any(|permission| {
+        accepts(
+            &engine.pack,
+            Some((engine.rules_query(), card)),
+            face,
+            &std::collections::BTreeMap::new(),
+            &permission.row,
+            &permission.substitutions,
+        )
+    })
 }
 
 /// The permanents of `player` with a permission for the cards of their exile

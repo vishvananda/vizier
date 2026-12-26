@@ -12,6 +12,7 @@ use vizier_rules::{CounterKind, EntryTerm, GrantMana, PlayTerms};
 
 use super::vocabulary;
 
+pub(super) const FLASH: &str = "flash timing of a permission";
 pub(super) const USE_LIMIT: &str = "use limit of a permission other than once each turn";
 pub(super) const TURNS: &str = "permission on the turns of another player";
 pub(super) const ADDED_COST: &str = "added cost of a cast that a resolution permits";
@@ -126,7 +127,7 @@ pub(super) fn read<'a>(
             read.entry_spells = spells;
         }
         if *flash {
-            return Err("flash timing of a permission");
+            return Err(FLASH);
         }
         if *may_look {
             return Err("look at the cards of a permission");
