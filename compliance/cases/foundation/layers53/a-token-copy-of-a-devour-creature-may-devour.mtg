@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers53.a-token-copy-of-a-devour-creature-may-devour";
+case = "A token copy of Thunder-Thrash Elder devours the Elder and another creature and gets six counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:layers53-a_token_copy_of_a_devour_creature_may_devour"];
+covers = ["702.82a", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4l; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3l; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4l; }
+  mana B = {};
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $card { owner = A; controller = A; zone = hand; }
+  card oracle "aef6c5b3-824f-4b7d-9671-1ed61d547717" as $elder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $elder;
+  checkpoint;
+  A choose for $card choice 0 = [$elder, $food];
+}
