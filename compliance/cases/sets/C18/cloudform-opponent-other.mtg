@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.C18.cloudform-opponent-other";
+case = "The opponent can target another creature, and the controller can target the hexproof creature; when it dies the Aura goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Cloudform"];
+covers = ["702.11b", "704.5m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1, red: 1 };
+  mana B = { red: 1 };
+  card oracle "2b9384a0-db2d-49e2-b121-6b81a0d77722" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $draw; card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $top; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdraw; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdeep; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $shock targeting $bear;
+  A cast $own targeting $top;
+}

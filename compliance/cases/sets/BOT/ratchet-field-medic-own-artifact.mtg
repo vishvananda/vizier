@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BOT.ratchet-field-medic-own-artifact";
+case = "A nontoken artifact of the controller that goes to the graveyard converts Rescue Racer to Field Medic";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "Ratchet, Field Medic // Ratchet, Rescue Racer"];
+covers = ["603.2", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { red: 1, colorless: 1 };
+  card oracle "4f95664f-6113-41e6-a99e-12bfc9d1710a" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $sh { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card face back;
+  A pass priority;
+  B cast $sh targeting $ring;
+}

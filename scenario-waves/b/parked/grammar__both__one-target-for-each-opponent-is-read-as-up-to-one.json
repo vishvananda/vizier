@@ -1,24 +1,7 @@
 {
  "key": "grammar/both/one-target-for-each-opponent-is-read-as-up-to-one",
- "cards": 3,
+ "cards": 2,
  "rows": [
-  {
-   "key": "grammar/both/one-target-for-each-opponent-is-read-as-up-to-one",
-   "kind": "grammar",
-   "card": "8bb51dd2-cc62-48ea-ae8e-52351073a8c9",
-   "name": "Blatant Thievery",
-   "case": "set.C15.blatant-thievery-none",
-   "task": "B753",
-   "kit": "B22",
-   "catalog_hash": "93755725acf9d75558ad03d631d1e1bfb4e7a451f56a28b091e30f5ff09d1cf4",
-   "boundary": "both",
-   "rule": "601.2c",
-   "note": "For each opponent the spell requires one target permanent of that player (not up to one). B controls a Forest, so a cast without a target must be refused; the engine accepts it. The AST has count UpTo CountPlayers.",
-   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
-   "check_sha": "5ccf1eaf7169f6fb",
-   "mtg_sha": "622dc93c74ecb67c",
-   "state": "open"
-  },
   {
    "key": "grammar/both/one-target-for-each-opponent-is-read-as-up-to-one",
    "kind": "grammar",
@@ -55,8 +38,8 @@
   }
  ],
  "smallest": {
-  "case": "set.C15.blatant-thievery-none",
-  "mtg": "compliance = 5;\nid = \"set.C15.blatant-thievery-none\";\ncase = \"A target permanent is required while the opponent controls one\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:C15\", \"Blatant Thievery\"];\ncovers = [\"601.2c\", \"115.1\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 3, colorless: 4 };\n  mana B = {};\n  card oracle \"8bb51dd2-cc62-48ea-ae8e-52351073a8c9\" as $card { owner = A; zone = hand;  }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $bland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }\n}\n\nactions {\n  A cast $card choosing { target_group 1 = []; };\n}\n",
+  "case": "set.GTC.sylvan-primordial-one-opponent-skipped",
+  "mtg": "compliance = 5;\nid = \"set.GTC.sylvan-primordial-one-opponent-skipped\";\ncase = \"A cannot leave out an opponent who controls a noncreature permanent\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:GTC\", \"Sylvan Primordial\"];\ncovers = [\"601.2c\", \"603.3d\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }\n  player A { }\n  player B { }\n  player C { }\n  mana A = {green: 2, colorless: 5};\n  mana B = {};\n  mana C = {};\n  card oracle \"52b88034-bf0f-4d29-b776-40ce421f1107\" as $card { owner = A; zone = hand; }\n  card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }\n  card oracle \"e3886fe8-9b76-4613-8891-4ec74657c087\" as $c { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"c29a04ab-4e14-45d8-a993-3fffd0e2f6eb\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $keep; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $f1; card oracle \"74b7fe23-5d3a-4092-8d78-7c0eba8f6f73\" as $trop; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $f3; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = [$b];\n}\n",
   "check": "illegal;\n"
  }
 }

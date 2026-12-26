@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CLB.from-the-catacombs-exiled";
+case = "A creature card in exile is not a card in a graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "From the Catacombs"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "cc21b29f-2d1a-4769-9b65-f92bd2ca1cc8" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = B; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $o1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gone { owner = B; zone = exile; }
+}
+
+actions {
+  A cast $card targeting $gone hold;
+}

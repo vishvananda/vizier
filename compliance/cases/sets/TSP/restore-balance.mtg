@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TSP.restore-balance";
+case = "Suspending Restore Balance costs {W} and exiles it with six time counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Restore Balance"];
+covers = ["702.62a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "ca79d130-6387-47b0-bde8-f45dd93f9221" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

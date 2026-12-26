@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.BOT.ratchet-field-medic-other-things";
+case = "A token artifact, an artifact of the opponent and a creature that is no artifact leave Rescue Racer as it is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "Ratchet, Field Medic // Ratchet, Rescue Racer"];
+covers = ["603.2", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, colorless: 2 };
+  mana B = { red: 2, black: 2, colorless: 3 };
+  card oracle "4f95664f-6113-41e6-a99e-12bfc9d1710a" as $card { owner = A; zone = hand; }
+  card oracle "da785227-cf8a-4d44-9e7c-fc909ea868f2" as $inn { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $sh1 { owner = B; zone = hand; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $sh2 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card face back;
+  A cast $inn;
+  A pass priority;
+  B cast $sh1 targeting $theirs;
+  A pass priority;
+  B cast $sh2 targeting $created_token_1;
+  A pass priority;
+  B cast $murder targeting $bear;
+}

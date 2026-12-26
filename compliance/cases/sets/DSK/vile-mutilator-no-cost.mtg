@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DSK.vile-mutilator-no-cost";
+case = "Without a creature or enchantment to sacrifice the spell cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Vile Mutilator"];
+covers = ["601.2h", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "1aae80a5-079c-48f3-aad1-563931e1a031" as $card { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $rock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,43 @@
+compliance = 5;
+id = "set.DMU.yotia-declares-war";
+case = "Read ahead at one creates a flying Ornithopter that can block a flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Yotia Declares War"];
+covers = ["702.155a", "714.3a", "111.4", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, colorless: 1};
+  mana B = {};
+  card oracle "4ce785b9-aee0-4ac6-ab20-ee20d0551be4" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $won { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$won] at A hold;
+  B pass priority; A pass priority;
+  A block [$created_token_1 -> $won];
+}

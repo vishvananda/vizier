@@ -1,0 +1,14 @@
+legal;
+$card.zone = A.graveyard;
+$b1.zone = B.graveyard;
+$b2.zone = B.graveyard;
+$b3.zone = B.hand;
+$b_l1.zone = B.hand;
+$b_l2.zone = B.hand;
+$b_l3.zone = B.library;
+B.cards_drawn = 2;
+$s4.zone = A.library;
+A.cards_drawn = 0;
+A.library.identity_epoch = 1;
+stack.objects = [];
+$wurm.power = 5;

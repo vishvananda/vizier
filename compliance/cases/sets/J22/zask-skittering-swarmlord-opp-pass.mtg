@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.J22.zask-skittering-swarmlord-opp-pass";
+case = "In the opponent's turn the opponent passes and Zask's controller pumps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Zask, Skittering Swarmlord"];
+covers = ["602.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3c4966b9-26f9-46ff-8d41-7fd01c70986d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $tbeetle { owner = B; zone = graveyard; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 3 targeting $card;
+}

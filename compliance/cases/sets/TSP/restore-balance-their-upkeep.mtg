@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.TSP.restore-balance-their-upkeep";
+case = "A counter is removed in your upkeep and not in the upkeep of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Restore Balance"];
+covers = ["702.62a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = {  };
+  mana B = {};
+  card oracle "ca79d130-6387-47b0-bde8-f45dd93f9221" as $card { owner = A; zone = exile; counters = {"time": 2}; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $ao1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $ao2; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bo1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $bo2; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

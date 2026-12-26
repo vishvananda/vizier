@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BOT.ratchet-field-medic-front-cast";
+case = "Cast for its printed cost Ratchet enters as the two four Field Medic";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "Ratchet, Field Medic // Ratchet, Rescue Racer"];
+covers = ["601.2f", "702.162a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4f95664f-6113-41e6-a99e-12bfc9d1710a" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

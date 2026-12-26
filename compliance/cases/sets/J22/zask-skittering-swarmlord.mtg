@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.J22.zask-skittering-swarmlord";
+case = "Zask lets its controller play a land and cast an Insect from the graveyard; another Insect of its controller that dies goes to the bottom of the library before two cards are milled, but not the opponent's Insect, a Bear or Zask itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Zask, Skittering Swarmlord"];
+covers = ["305.1", "601.3", "603.6c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 9, colorless: 5 };
+  mana B = {};
+  card oracle "3c4966b9-26f9-46ff-8d41-7fd01c70986d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8481d91e-0242-4edc-8f4a-ffa47cf2e097" as $stinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2cede1a-3a76-4658-bd12-e9df464d61e5" as $pede { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gforest { owner = A; zone = graveyard; }
+  card oracle "3f79603a-3173-404e-8c69-b2254c1270dc" as $gbeetle { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m3 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m4 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c3; }
+}
+
+actions {
+  A play $gforest;
+  A cast $gbeetle;
+  A cast $m1 targeting $stinger;
+  A cast $m2 targeting $pede;
+  A cast $m3 targeting $bear;
+  A cast $m4 targeting $card;
+}

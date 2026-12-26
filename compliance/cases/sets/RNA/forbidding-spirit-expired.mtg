@@ -1,0 +1,53 @@
+compliance = 5;
+id = "set.RNA.forbidding-spirit-expired";
+case = "The creature pays to attack before your next turn and two creatures attack for free after it has begun";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Forbidding Spirit"];
+covers = ["611.2a", "514.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = {};
+  card oracle "efd8dc6c-8233-45b2-99bd-e38ca2e0b35f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32e5339e-9e4f-46f8-b305-f9d6d3ba8bb5" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32e5339e-9e4f-46f8-b305-f9d6d3ba8bb5" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $atop1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $atop2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $atop3; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $btop1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $btop2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $btop3; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$b1] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$b1, $b2] at A;
+}

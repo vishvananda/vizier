@@ -1,0 +1,12 @@
+legal;
+$card.zone = A.graveyard;
+$b1.zone = B.hand;
+$b2.zone = B.hand;
+$b3.zone = B.hand;
+B.cards_drawn = 0;
+$a_h.zone = A.graveyard;
+$s1.zone = A.graveyard;
+$s2.zone = A.library;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

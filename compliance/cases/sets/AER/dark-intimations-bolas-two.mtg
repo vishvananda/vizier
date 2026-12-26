@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.AER.dark-intimations-bolas-two";
+case = "Two copies in the graveyard are both exiled and give two more loyalty counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Dark Intimations"];
+covers = ["603.2", "306.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 2, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "05e9b55e-6329-48ec-b7d7-24c6b9692244" as $pw { owner = A; zone = hand; }
+  card oracle "228cb63f-0b93-4be5-94e5-4eaae9112eeb" as $card { owner = A; zone = graveyard; }
+  card oracle "228cb63f-0b93-4be5-94e5-4eaae9112eeb" as $second { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $pw;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

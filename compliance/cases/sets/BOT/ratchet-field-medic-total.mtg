@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.BOT.ratchet-field-medic-total";
+case = "The limit is all life gained this turn, and life that the opponent gains does not trigger Ratchet";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "Ratchet, Field Medic // Ratchet, Rescue Racer"];
+covers = ["603.2", "603.12", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { white: 1 };
+  card oracle "4f95664f-6113-41e6-a99e-12bfc9d1710a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $blessing { owner = A; zone = hand; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $spider { owner = A; zone = graveyard; }
+  card oracle "c97361b5-af16-4a7b-af85-a429dbaf4ad2" as $stone { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority;
+  B cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A cast $blessing;
+  A choose for $card choice 0 = false;
+  A attack [$card] at B;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $spider;
+  A pass priority;
+  B pass priority;
+}

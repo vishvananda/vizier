@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSC.green-goblin-back-for-more-mayhem";
+case = "After it was discarded this turn the Goblin is cast from the graveyard for its mayhem cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Green Goblin, Back for More"];
+covers = ["702.187b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "622fbc01-9099-4b6c-b2ce-e41247fc7355" as $card { owner = A; zone = hand; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $card;
+  };
+  A cast $card;
+}

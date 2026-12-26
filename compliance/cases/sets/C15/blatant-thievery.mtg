@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.C15.blatant-thievery";
+case = "The caster gains control of one permanent of each opponent and keeps it after the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Blatant Thievery"];
+covers = ["601.2c", "613.1b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player C { life = 20; }
+  mana A = { blue: 3, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "8bb51dd2-cc62-48ea-ae8e-52351073a8c9" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $cland { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn;  }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lb; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lb2; }
+  zone C.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lc; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $lc2; }
+}
+
+actions {
+  A begin_cast $card;
+  A choose for $card choice 0 = [$bland];
+  A choose for $card choice 1 = [$cbear];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

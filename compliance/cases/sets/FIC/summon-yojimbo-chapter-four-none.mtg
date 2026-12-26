@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.FIC.summon-yojimbo-chapter-four-none";
+case = "Chapter IV creates no Treasure when only its controller has creatures with power four or greater, while a second Yojimbo attacks without tapping";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Summon: Yojimbo"];
+covers = ["714.2b", "107.3", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "ff70d743-280e-476f-a3b8-92026419419d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 3}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ff70d743-280e-476f-a3b8-92026419419d" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; }
+}
+
+actions {
+  A pass priority; B pass priority; C pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  A attack [$two] at B;
+}

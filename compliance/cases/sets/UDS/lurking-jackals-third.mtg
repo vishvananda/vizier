@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.UDS.lurking-jackals-third";
+case = "With two opponents one of them at eight life is enough, and the Jackal attacks as a three two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Lurking Jackals"];
+covers = ["603.8", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player B { life = 20; }
+  player C { life = 8; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "e9e5e17a-95fc-41b7-af4f-aec4802960a0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at C;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.UDS.lurking-jackals-stays";
+case = "The Jackal stays a creature after the opponent rises above ten life again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UDS", "Lurking Jackals"];
+covers = ["603.8", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player B { life = 10; }
+  mana A = {};
+  mana B = { white: 1 };
+  card oracle "e9e5e17a-95fc-41b7-af4f-aec4802960a0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

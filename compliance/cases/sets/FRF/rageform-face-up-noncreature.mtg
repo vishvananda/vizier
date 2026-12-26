@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FRF.rageform-face-up-noncreature";
+case = "A noncreature card that Rageform manifested cannot be turned face up";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRF", "Rageform"];
+covers = ["701.40b", "708.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "2a108899-76b4-4f85-8a59-91838fc26f4a" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $top; }
+}
+
+actions {
+  A cast $card;
+  A activate $top ability printed 1;
+}
