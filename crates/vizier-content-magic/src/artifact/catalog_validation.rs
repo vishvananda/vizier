@@ -22,6 +22,7 @@ pub(super) fn valid_mana_value_expression(value: &NumberExpr) -> bool {
             | crate::NumberQuery::ControllerOpponentsAttackedThisCombat
             | crate::NumberQuery::ControllerAttackingCreatureCount
             | crate::NumberQuery::ControlledColoredCreaturesCount(_)
+            | crate::NumberQuery::ControllerHandCardCount
             | crate::NumberQuery::ControlledCreatureCount
             | crate::NumberQuery::AdditionalCostObjectPower
             | crate::NumberQuery::GrantingObjectCounterCount(_)
@@ -36,7 +37,12 @@ pub(super) fn valid_mana_value_expression(value: &NumberExpr) -> bool {
 pub(super) fn valid_positive_cost_expression(value: &NumberExpr) -> bool {
     match value {
         NumberExpr::Constant(value) => *value > 0,
-        NumberExpr::Variable(NumberVariable::ChosenX) => true,
+        // A count that the game gives when the cost is determined (rule
+        // 601.2f). It can be zero.
+        NumberExpr::Variable(NumberVariable::ChosenX)
+        | NumberExpr::Extension(
+            crate::NumberQuery::SourceCounterCount(_) | crate::NumberQuery::ControllerHandCardCount,
+        ) => true,
         NumberExpr::Variable(
             NumberVariable::Star
             | NumberVariable::TargetManaValue
@@ -55,10 +61,12 @@ pub(super) fn valid_positive_cost_expression(value: &NumberExpr) -> bool {
             | crate::NumberQuery::ControlledColoredCreaturesCount(_)
             | crate::NumberQuery::ControlledCreatureCount
             | crate::NumberQuery::AdditionalCostObjectPower
-            | crate::NumberQuery::GrantingObjectCounterCount(_)
-            | crate::NumberQuery::SourceCounterCount(_),
+            | crate::NumberQuery::GrantingObjectCounterCount(_),
         ) => false,
-        NumberExpr::Add(left, right) | NumberExpr::Subtract(left, right) => {
+        NumberExpr::Add(left, right) => {
+            valid_positive_cost_expression(left) && valid_positive_cost_expression(right)
+        }
+        NumberExpr::Subtract(left, right) => {
             valid_mana_value_expression(left) && valid_mana_value_expression(right)
         }
     }
@@ -84,6 +92,7 @@ pub(super) fn valid_nonnegative_cost_expression(value: &NumberExpr) -> bool {
             | crate::NumberQuery::ControllerOpponentsAttackedThisCombat
             | crate::NumberQuery::ControllerAttackingCreatureCount
             | crate::NumberQuery::ControlledColoredCreaturesCount(_)
+            | crate::NumberQuery::ControllerHandCardCount
             | crate::NumberQuery::ControlledCreatureCount
             | crate::NumberQuery::AdditionalCostObjectPower
             | crate::NumberQuery::GrantingObjectCounterCount(_)

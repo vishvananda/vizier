@@ -70,6 +70,7 @@ pub(in crate::artifact::catalog) fn encode_number(
             encoder.u8(12);
         }
         NumberExpr::Extension(crate::NumberQuery::ControlledCreatureCount) => encoder.u8(15),
+        NumberExpr::Extension(crate::NumberQuery::ControllerHandCardCount) => encoder.u8(28),
         NumberExpr::Extension(crate::NumberQuery::ControllerNonhandSpellsCastThisTurn) => {
             encoder.u8(14);
         }
@@ -146,6 +147,7 @@ pub(in crate::artifact::catalog) fn decode_number(
         12 => NumberExpr::Extension(crate::NumberQuery::ControlledBasicLandTypeCount),
         14 => NumberExpr::Extension(crate::NumberQuery::ControllerNonhandSpellsCastThisTurn),
         15 => NumberExpr::Extension(crate::NumberQuery::ControlledCreatureCount),
+        28 => NumberExpr::Extension(crate::NumberQuery::ControllerHandCardCount),
         tag => return Err(unknown("number_expr", tag)),
     })
 }

@@ -123,7 +123,7 @@ pub(super) fn plan(
     let parts = parts(cost)?;
     let [reference] = objects else {
         if let Some(ObjectlessAlternative::Life(amount)) = parts.otherwise {
-            mutations.push(engine.printed_life_payment(
+            mutations.extend(engine.printed_life_payment(
                 player,
                 subject,
                 &NumberExpr::Constant(i64::from(*amount)),

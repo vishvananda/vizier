@@ -577,3 +577,16 @@ fn a_cost_can_have_each_other_player_gain_life() {
         NodeCapability::Engine("a cost part that a player performs"),
     );
 }
+
+#[test]
+fn a_life_cost_counts_cards_in_hand_or_counters_on_the_source() {
+    lowers(
+        "Artifact \u{2014} Equipment",
+        "Equip\u{2014}Pay 1 life for each card in your hand.",
+    );
+    lowers(
+        "Enchantment",
+        "{2}{G}, Pay 3 life for each velocity counter on this enchantment: Destroy target \
+         permanent and put a velocity counter on this enchantment. Activate only once each turn.",
+    );
+}
