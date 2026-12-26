@@ -182,11 +182,11 @@ fn keyword_amounts_take_a_number_where_no_prefix_replays_it() {
             "{3}{G}: Monstrosity X, where X is the number of creatures you control.",
             true,
         ),
-        // The prefix before a later amass is rebuilt with a printed amount.
+        // The Army is chosen after the draw, so the count reads the new hand.
         (
             "Sorcery",
             "Draw two cards, then amass Zombies X, where X is the number of cards in your hand.",
-            false,
+            true,
         ),
         // The pending discard cannot replay the count.
         (

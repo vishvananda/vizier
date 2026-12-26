@@ -136,7 +136,7 @@ fn a_reveal_of_x_cards_of_one_color_is_a_counted_cost() {
     );
     refuses(
         "Creature — Human",
-        "Reveal X creature cards with power 4 or less from your hand: You gain X life.",
+        "Reveal X legendary cards from your hand: You gain X life.",
         NodeCapability::Engine("a counted cost of this object pool"),
     );
 }

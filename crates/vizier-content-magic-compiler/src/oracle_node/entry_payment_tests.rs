@@ -151,7 +151,7 @@ fn a_choice_and_an_offer_are_questions_in_printed_order() {
 fn an_unknown_step_or_cost_refuses() {
     for text in [
         // A cost that no entry offer takes.
-        "As this land enters, you may discard a card. If you don't, it enters tapped.",
+        "As this land enters, you may mill a card. If you don't, it enters tapped.",
         // A consequence that does not change the entering event.
         "As this land enters, you may pay 2 life. If you don't, sacrifice it.",
     ] {

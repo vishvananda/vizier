@@ -141,7 +141,7 @@ fn mandatory_fixed_count_move_cost_lowers() {
         refused
             .iter()
             .flat_map(|ability| &ability.refusals)
-            .any(|refusal| format!("{refusal:?}").contains("a payment that moves these objects")),
+            .any(|refusal| format!("{refusal:?}").contains("objects of a grouped event")),
         "{refused:?}"
     );
 }

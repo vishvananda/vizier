@@ -147,7 +147,7 @@ fn a_static_rule_gives_spells_replicate() {
     );
     refuses(
         "Creature",
-        "Instant and sorcery spells you cast have rebound.",
+        "Instant and sorcery spells you cast have gravestorm.",
         NodeCapability::Engine("ability given to spells other than conspire"),
     );
 }

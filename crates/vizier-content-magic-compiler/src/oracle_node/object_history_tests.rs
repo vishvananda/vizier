@@ -57,13 +57,17 @@ fn a_set_reads_one_recorded_fact_of_each_candidate() {
         "Destroy all creatures that dealt damage to you this turn.",
         "DamagedPlayerThisTurn(",
     );
+    // The blocker is the actor of a block, the attacker is its object.
+    assert_reads(
+        "Sorcery",
+        "Destroy all creatures that blocked this turn.",
+        "ActedWith { act: Blocks, role: Actor",
+    );
 }
 
 #[test]
 fn a_fact_that_no_record_states_is_refused() {
     for text in [
-        // The record of a block also covers an attacker that became blocked.
-        "Destroy all creatures that blocked this turn.",
         // No record of the controller as the permanent entered.
         "Destroy all creatures that entered the battlefield under your control this turn.",
         // The record of damage does not say that it was combat damage.

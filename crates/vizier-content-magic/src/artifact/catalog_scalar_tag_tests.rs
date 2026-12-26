@@ -27,6 +27,7 @@ fn activation_authority_tags_round_trip() {
         crate::ActivationTiming::OpponentTurnBeforeAttackers,
         crate::ActivationTiming::Combat,
         crate::ActivationTiming::ContinuouslyControlledSinceTurnStart,
+        crate::ActivationTiming::Instant,
     ] {
         assert_timing_round_trip(timing);
     }
@@ -54,7 +55,7 @@ fn activation_authority_tags_round_trip() {
     for bytes in [
         &[][..],
         &[0],
-        &[12],
+        &[13],
         &[255],
         &[9],
         &[9, 4],
