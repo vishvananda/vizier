@@ -822,6 +822,8 @@ pub(in crate::game) enum TokenAttack {
     /// That player or a planeswalker of that player, as the controller
     /// chooses.
     Side(PlayerId),
+    /// The tokens enter blocking this attacking creature (rule 509.4).
+    Blocking(vizier_core::ObjectId),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

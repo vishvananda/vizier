@@ -316,7 +316,8 @@ pub(crate) mod token_attacking {
         // A stated player who is no defending player leaves the tokens out of
         // combat (rule 508.4a).
         let (defending_player, origin) = match attack {
-            TokenAttack::Not => return Ok(Vec::new()),
+            // A blocking entry is planned by its own owner.
+            TokenAttack::Not | TokenAttack::Blocking(_) => return Ok(Vec::new()),
             TokenAttack::Chosen => (defenders.first().copied(), None),
             TokenAttack::Stated(player) => (
                 defenders.contains(&player).then_some(player),

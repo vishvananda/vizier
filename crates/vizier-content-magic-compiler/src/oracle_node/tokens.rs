@@ -152,6 +152,8 @@ struct Entry<'a> {
     /// The player that the tokens enter attacking, and whether that player's
     /// planeswalkers serve too. `None` leaves the choice to the controller.
     attacked: Option<(&'a ir::PlayerRef, bool)>,
+    /// The attacking creature that the tokens enter blocking.
+    blocked: Option<&'a ir::ObjectRef>,
     /// The instruction puts counters on the tokens as they enter.
     counted: bool,
 }
@@ -194,6 +196,7 @@ fn lower_entry<'a>(
         });
     let mut attacking = false;
     let mut attacked = None;
+    let mut blocked = None;
     for state in &entry.states {
         let capability = match state {
             // The controller chooses a defender for each new attacker.
@@ -217,7 +220,10 @@ fn lower_entry<'a>(
                 player: None,
                 or_planeswalker: true,
             } => NodeCapability::Engine("defender that an instruction gives a new attacker"),
-            S::Blocking(_) => NodeCapability::Engine("token that enters blocking"),
+            S::Blocking(object) => {
+                blocked = Some(object);
+                continue;
+            }
             S::AttachedTo(_) | S::AttachedToChosen(_) | S::AttachedToPlayer(_) if role => {
                 NodeCapability::Engine("a Role token attached to these objects")
             }
@@ -255,6 +261,7 @@ fn lower_entry<'a>(
         tapped: entry.tapped,
         attacking,
         attacked,
+        blocked,
         counted: !entry.counters.is_empty(),
     })
 }
@@ -305,6 +312,13 @@ fn batches(
             players::lower_single_player(lowering, scope, players).map(players::Visited::One)
         }
     });
+    let blocked = entry.blocked.map(|object| {
+        lowering.field("states", |lowering| {
+            lowering.field("Blocking", |lowering| {
+                super::object_refs::lower_object(lowering, scope, object)
+            })
+        })
+    });
     let attacked = entry.attacked.map(|(attacked, side)| {
         lowering
             .field("states", |lowering| {
@@ -347,6 +361,20 @@ fn batches(
     });
     let (batches, player) = (lowered?, player?);
     let attacked = attacked.transpose()?;
+    let blocked = blocked.transpose()?;
+    // A token with a size at creation has no input for a blocked creature,
+    // and a creature does not both attack and block.
+    if blocked.is_some()
+        && (entry.attacking
+            || batches.iter().any(|batch| batch.size.is_some())
+            || blocked.is_some_and(|object| object.value_type != ValueType::Target))
+    {
+        return Err(lowering.refuse(
+            "TokenSpec",
+            &tokens,
+            NodeCapability::Engine("token that enters blocking"),
+        ));
+    }
     // A token with a size at creation has no input for a stated defender.
     if attacked.is_some() && batches.iter().any(|batch| batch.size.is_some()) {
         return Err(lowering.refuse(
@@ -374,7 +402,9 @@ fn batches(
                 // The proposal's fourth input enters the tokens tapped, its
                 // fifth attacking. A given power and toughness is the sixth.
                 let flags = [entry.tapped, entry.attacking];
-                let used = if batch.size.is_some() || entry.attacking {
+                let used = if blocked.is_some() {
+                    1
+                } else if batch.size.is_some() || entry.attacking {
                     2
                 } else {
                     usize::from(entry.tapped)
@@ -407,6 +437,7 @@ fn batches(
                     for value in flags.into_iter().take(used) {
                         inputs.push(constant(scope, value));
                     }
+                    inputs.extend(blocked);
                     if let Some((size, toughness)) = batch.size {
                         inputs.push(size);
                         inputs.extend(toughness);
@@ -436,6 +467,13 @@ fn other_recipe(
     token: &ir::TokenSpec,
     entry: Entry,
 ) -> Lowered<()> {
+    if entry.blocked.is_some() {
+        return Err(lowering.refuse(
+            "TokenRecipe",
+            &token.recipe,
+            NodeCapability::Engine("token that enters blocking"),
+        ));
+    }
     if entry.attacked.is_some() {
         return Err(lowering.refuse(
             "TokenRecipe",

@@ -3,6 +3,7 @@ use super::{
     EvaluationError, ProgramEffect, RegisterFile, TokenAttack, bool_value, int_value, player_value,
     token_definition_value,
 };
+use crate::state::TargetRef;
 use vizier_rules::{Register, ValueType};
 
 pub(super) fn evaluate(
@@ -25,7 +26,18 @@ pub(super) fn evaluate(
     let stated = inputs
         .get(4)
         .filter(|value| value.value_type == ValueType::Player);
-    let (attacking, size) = if let Some(player) = stated {
+    // A target in the fifth input is the attacking creature that the tokens
+    // enter blocking.
+    let blocked = inputs
+        .get(4)
+        .filter(|value| value.value_type == ValueType::Target);
+    let (attacking, size) = if let Some(attacker) = blocked {
+        let attacking = match crate::game::evaluator::target_value(registers, attacker.index)? {
+            TargetRef::Object(attacker) => TokenAttack::Blocking(*attacker),
+            TargetRef::Player(_) | TargetRef::Team(_) => TokenAttack::Not,
+        };
+        (attacking, None)
+    } else if let Some(player) = stated {
         let player = player_value(registers, player.index)?;
         let side = inputs
             .get(5)

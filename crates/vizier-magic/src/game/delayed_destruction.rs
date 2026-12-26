@@ -396,6 +396,19 @@ pub(super) fn combat_block_pair_triggers(
     Ok(observed)
 }
 
+/// The delayed observers of one creature that was put onto the battlefield
+/// blocking. Its attacker became blocked by it, and it did not block.
+pub(super) fn put_blocking_triggers(
+    engine: &MagicEngine,
+    blocker: ObjectId,
+    caused_by: EventSeq,
+    combat: &CombatState,
+) -> Result<Vec<super::triggers::ObservedTrigger>, EngineFault> {
+    let mut put = combat.clone();
+    put.blockers.retain(|entry| entry.blocker == blocker);
+    delayed_combat_block_triggers(engine, &put, caused_by, true)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

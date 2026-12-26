@@ -2189,6 +2189,26 @@ fn proposal_signature<A: ProgramAction>(
         capabilities.insert(Capability::ChoiceRecordProposal);
         return Ok(());
     }
+    // A target in the fifth input is the attacking creature that the tokens
+    // enter blocking (rule 509.4).
+    if kind == ProposalKind::CreateToken
+        && inputs.len() == 5
+        && inputs[4].value_type == ValueType::Target
+    {
+        require_inputs(
+            inputs,
+            &[
+                ValueType::Definition,
+                ValueType::Player,
+                ValueType::Int,
+                ValueType::Bool,
+                ValueType::Target,
+            ],
+            registers,
+        )?;
+        capabilities.insert(Capability::CreateTokenProposal);
+        return Ok(());
+    }
     // A player in the fifth input is the player that the tokens enter
     // attacking, and the sixth says whether that player's planeswalkers serve
     // too (rule 508.4).

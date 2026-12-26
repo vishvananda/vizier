@@ -1,7 +1,5 @@
 //! A trigger condition that tests its source with the shared predicate.
-use vizier_rules::{
-    Operation, Program, ProgramKind, QueryKind, Register, SelectorKind, ValueType,
-};
+use vizier_rules::{Operation, Program, ProgramKind, QueryKind, Register, SelectorKind, ValueType};
 
 /// Whether the condition reads the characteristics or the identity of its
 /// source parameter, or reads the permanent that the source enchants.

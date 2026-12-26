@@ -1015,6 +1015,7 @@ mod text_word_choice;
 mod text_words;
 mod token_copy_exceptions;
 use meld::token_attacking;
+mod token_blocking;
 mod token_creation;
 mod token_creation_attachment;
 mod token_creation_reflexive;
