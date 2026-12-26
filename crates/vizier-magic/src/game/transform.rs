@@ -54,7 +54,8 @@ pub(super) fn push_mutation(
     else {
         return Ok(());
     };
-    if definition.layout != Layout::Transform {
+    // A modal double-faced card transforms too (rules 701.27a and 712.9).
+    if !matches!(definition.layout, Layout::Transform | Layout::ModalDfc) {
         return Ok(());
     }
     let current = query
@@ -74,6 +75,10 @@ pub(super) fn push_mutation(
     let Some((face, orientation)) = next_face(&definition.faces, before.face) else {
         return Ok(());
     };
+    // Nothing turns to an instant or sorcery face (rules 701.27d and 712.10).
+    if !query.pack.is_permanent_face(face) {
+        return Ok(());
+    }
     after.face = face;
     after.orientation = orientation;
     super::transform_guard::stamp(query, object, mutations)?;
