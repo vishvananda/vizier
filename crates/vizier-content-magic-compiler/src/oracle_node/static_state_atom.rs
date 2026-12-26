@@ -59,6 +59,7 @@ impl Atoms {
             | ObjectStateFact::PutIntoGraveyardThisTurn
             | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
             | ObjectStateFact::MilledThisTurn
+            | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn
             | ObjectStateFact::AttackingAlone
             | ObjectStateFact::Kicked
             | ObjectStateFact::KickedTwice
