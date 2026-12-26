@@ -5,6 +5,8 @@
 //! Work: each test reads each object of the set at most once. A selection
 //! over N candidates and a set of M objects costs N times M.
 
+use std::hash::{DefaultHasher, Hash, Hasher};
+
 use vizier_rules::{ObjectNumber, ObjectPredicate, PresentSet, SharedQuality, SharedWith};
 
 use super::{Context, EvaluationError, object_number};
@@ -58,21 +60,49 @@ impl Context<'_> {
             return Ok(false);
         }
         let own = object_number(self.queries, object, number).ok_or_else(missing)?;
+        let walk = || self.bound_among_present((number, highest), member);
+        // A member that reads an input is a different set for each value of
+        // it, which the memo key does not hold.
+        let mut reads_inputs = false;
+        member.visit(&mut |atom| reads_inputs |= atom.inputs().next().is_some());
+        let bound = if reads_inputs {
+            walk()?
+        } else {
+            let mut hasher = DefaultHasher::new();
+            (member, number, highest, self.substitutions).hash(&mut hasher);
+            self.queries.present_bound(hasher.finish(), &walk)?
+        };
+        Ok(bound.is_none_or(|bound| if highest { own >= bound } else { own <= bound }))
+    }
+
+    /// The greatest or smallest number among the members that are present;
+    /// none without a member.
+    fn bound_among_present(
+        &self,
+        (number, highest): (ObjectNumber, bool),
+        member: &ObjectPredicate,
+    ) -> Result<Option<i64>, EvaluationError> {
+        let missing = || EvaluationError::MissingPredicateQuery;
         let related = self.of_others();
         let present = related
             .queries
             .present_objects(PresentSet::Battlefield)
             .ok_or_else(missing)?;
+        let mut bound: Option<i64> = None;
         for other in present {
             if !related.holds(&other, member)? || !related.has_number(&other, number)? {
                 continue;
             }
             let value = object_number(related.queries, &other, number).ok_or_else(missing)?;
-            if (highest && value > own) || (!highest && value < own) {
-                return Ok(false);
-            }
+            bound = Some(bound.map_or(value, |bound| {
+                if highest {
+                    bound.max(value)
+                } else {
+                    bound.min(value)
+                }
+            }));
         }
-        Ok(true)
+        Ok(bound)
     }
 
     /// The same test, asked of an object other than the candidate.

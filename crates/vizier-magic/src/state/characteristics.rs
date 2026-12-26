@@ -530,7 +530,8 @@ pub(crate) fn verify_remembered(
 }
 pub(crate) use memo::{
     Change as MemoChange, Remembered, check as check_memo, invalidate as forget_derived,
-    note_board_read, remember_variable_range, variable_range, verifying as verifying_memos,
+    note_board_read, present_bound, remember_variable_range, variable_range,
+    verifying as verifying_memos,
 };
 
 /// Derives only the current controller of a live object.
