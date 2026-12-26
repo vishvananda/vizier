@@ -1,6 +1,6 @@
 compliance = 5;
 id = "set.WHO.start-the-tardis";
-case = "Start the TARDIS surveils both top cards away and then draws the third one, and the planeswalk does nothing";
+case = "Start the TARDIS surveils both top cards away, draws the third one and offers no planeswalk outside Planechase";
 rules = "mcr-2026-08-07";
 oracle = "oracle-2026-08-22";
 defaults = isolated_action_v3;
@@ -18,5 +18,4 @@ state {
 actions {
   A cast $card;
   A choose for $card choice 0 = ordered [$top, $second];
-  A choose for $card choice 0 = false;
 }
