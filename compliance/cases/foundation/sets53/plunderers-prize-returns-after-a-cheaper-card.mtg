@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.sets53.plunderers_prize_returns_after_a_cheaper_card";
+case = "Plunderer's Prize returns to hand when the sought artifact costs less than X";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["608.2c", "608.2n"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { blue: 3 };
+  card oracle "8266de7b-1105-41ed-977d-576d6634bc58" as $spell { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $prize; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bm; }
+}
+
+actions {
+  A cast $spell choosing { variable x = 2; };
+  A pass priority;
+  B pass priority;
+}
