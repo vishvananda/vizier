@@ -745,3 +745,20 @@ fn a_card_that_was_milled_this_turn_is_selected() {
     );
     assert!(!permitted.is_empty());
 }
+
+#[test]
+fn a_card_exiled_from_the_hand_may_be_cast_and_ends_its_grant_then() {
+    let text = "{2}, Exile this card from your hand: Target land gains \"{T}: Add {U}, {B}, or \
+                {R}\" until this card is cast from exile. You may cast this card for as long as it \
+                remains exiled.";
+    assert_eq!(
+        refusals(
+            "Creature — Vampire Rogue",
+            &format!(
+                "When this creature enters, it deals 2 damage to each opponent and you scry 2.\n\
+                 {text}"
+            )
+        ),
+        Vec::<String>::new()
+    );
+}

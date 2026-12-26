@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events53.the-land-of-adjudicators-makes-white";
+case = "Spara's Adjudicators exiled from hand gives a land white mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Spara's Adjudicators"];
+covers = ["611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "02718076-4c71-4bf5-988f-e6f94fbf0aef" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting $land;
+  A activate $land ability printed 2 producing white;
+}

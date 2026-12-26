@@ -161,6 +161,9 @@ pub(in crate::rules_text) fn append_duration_words(
         DurationKind::UntilOccurrence(vizier_rules::DurationEvent::CreatureSpellCast) => {
             output.text("a player casts a creature spell");
         }
+        DurationKind::UntilOccurrence(vizier_rules::DurationEvent::SourceCardCastFromExile) => {
+            output.text("this card is cast from exile");
+        }
         DurationKind::UntilNextStep {
             player: vizier_rules::DurationPlayer::EffectController,
             step: vizier_rules::DurationStep::Upkeep,

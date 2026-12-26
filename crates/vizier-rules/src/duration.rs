@@ -33,6 +33,10 @@ pub enum DurationEvent {
     Planeswalk,
     /// A player casts a creature spell (rule 601.2i).
     CreatureSpellCast,
+    /// The card that is the source of the effect, or that the source became in
+    /// exile, is cast from exile. An effect of an ability whose cost exiled
+    /// its own card ends then (rules 400.7 and 611.2a).
+    SourceCardCastFromExile,
 }
 
 impl DurationEvent {
@@ -42,6 +46,7 @@ impl DurationEvent {
         match self {
             Self::Planeswalk => 1,
             Self::CreatureSpellCast => 2,
+            Self::SourceCardCastFromExile => 3,
         }
     }
 
@@ -50,6 +55,7 @@ impl DurationEvent {
         match tag {
             1 => Some(Self::Planeswalk),
             2 => Some(Self::CreatureSpellCast),
+            3 => Some(Self::SourceCardCastFromExile),
             _ => None,
         }
     }

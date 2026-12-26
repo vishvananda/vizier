@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.events53.shattered-seraph-gains-three-life";
+case = "Shattered Seraph gains its controller three life as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Shattered Seraph"];
+covers = ["603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  card oracle "92eae6af-b915-4eb8-93c4-527f732bb712" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

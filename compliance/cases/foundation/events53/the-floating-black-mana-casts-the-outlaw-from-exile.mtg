@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.events53.the-floating-black-mana-casts-the-outlaw-from-exile";
+case = "Black mana from the granted ability pays for casting Glamorous Outlaw from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Glamorous Outlaw"];
+covers = ["601.2g", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5, red: 1, blue: 1 };
+  mana B = {};
+  card oracle "cd4f7912-81c0-44dd-87c2-a98e955fe5a8" as $outlaw { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A activate $outlaw ability printed 2 targeting $land;
+  A activate $land ability printed 2 producing black;
+  A cast $outlaw hold;
+}
