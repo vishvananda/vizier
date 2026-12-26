@@ -1820,6 +1820,18 @@ fn property_test(
             input: inputs.index(Input::Register(chosen)),
         });
     }
+    if let ir::NumberTest::Compare { comparison, value } = test
+        && let Some(parity) = printed_parity(comparison, value)
+        && inputs.reads.computed
+    {
+        let held = lowering.field("test", |lowering| {
+            super::values::lower_int(lowering, scope, &ir::Expr::Constant(parity))
+        });
+        return Ok(ObjectPredicate::ParityInput {
+            number: number?,
+            input: inputs.index(Input::Register(held?)),
+        });
+    }
     let reads = inputs.reads;
     let negated = inputs.negated;
     let compared = lowering.field("test", |lowering| {
@@ -2302,6 +2314,23 @@ pub(super) fn property_number(
             property,
             NodeCapability::Engine("intensity in an object filter"),
         )),
+    }
+}
+
+/// The parity that a printed test asks for: 0 for even and 1 for odd.
+fn printed_parity(comparison: &ir::Comparison, value: &ir::Expr) -> Option<i64> {
+    let ir::Expr::Constant(value) = value else {
+        return None;
+    };
+    match comparison {
+        ir::Comparison::SameParity => Some(value.rem_euclid(2)),
+        ir::Comparison::DifferentParity => Some(1 - value.rem_euclid(2)),
+        ir::Comparison::Equal
+        | ir::Comparison::NotEqual
+        | ir::Comparison::Less
+        | ir::Comparison::LessOrEqual
+        | ir::Comparison::Greater
+        | ir::Comparison::GreaterOrEqual => None,
     }
 }
 

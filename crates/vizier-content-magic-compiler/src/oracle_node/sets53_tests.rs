@@ -598,3 +598,11 @@ fn a_creature_is_compared_with_its_base_power() {
         "Whenever a Zombie you control dies, if its power was different from its base power, draw a card.",
     );
 }
+
+#[test]
+fn a_resolving_instruction_tests_an_odd_mana_value() {
+    accepts(
+        "Creature — Sphinx",
+        "Whenever this creature attacks, reveal the top card of your library. You may cast it without paying its mana cost if its mana value is odd. If you don't cast it, draw a card.",
+    );
+}
