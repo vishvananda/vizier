@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.M3C.aether-refinery-other-source";
+case = "Energy of another card of A is doubled and energy of the opponent is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Aether Refinery"];
+covers = ["614.1a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1};
+  mana B = {red: 1};
+  card oracle "9e9cde32-0568-44bc-a00a-9709f15c1350" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ef0f06f1-3991-4897-bf62-d4cab7ec79a0" as $mine { owner = A; zone = hand; }
+  card oracle "ef0f06f1-3991-4897-bf62-d4cab7ec79a0" as $theirs { owner = B; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $mine targeting $crab;
+  A choose for $mine choice 0 = 1;
+  A pass priority;
+  B cast $theirs targeting $crab2;
+  B choose for $theirs choice 0 = 1;
+}

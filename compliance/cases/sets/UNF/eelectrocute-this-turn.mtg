@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.UNF.eelectrocute-this-turn";
+case = "In the same end step the roll still counts and it is cast from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Eelectrocute"];
+seed = 12;
+covers = ["706.2", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7f764d09-bfbf-4222-bd73-46d6cce8b470" as $abom { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8c56530b-098a-4afd-9022-76bfaa1f6a7c" as $card { owner = A; zone = graveyard; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $abom ability printed 2;
+  A cast $card targeting B;
+}

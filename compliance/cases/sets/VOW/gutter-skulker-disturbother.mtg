@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.VOW.gutter-skulker-disturbother";
+case = "A creature without the Aura that attacks alone can be blocked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Gutter Skulker // Gutter Shortcut"];
+covers = ["509.1b", "303.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d2d753d4-3bb7-4503-8cc0-8f948b7a461e" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card face back targeting $host;
+  A attack [$mate] at B hold;
+  A pass priority; B pass priority;
+  B block [$foe -> $mate];
+}

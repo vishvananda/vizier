@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WHO.the-eighth-doctor-hand";
+case = "A card cast from the hand goes to the graveyard when it is destroyed, the one cast from the graveyard stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Eighth Doctor"];
+covers = ["608.2c", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = { red: 1, colorless: 1 };
+  card oracle "0956bc16-ff04-4e96-8059-ef62afa2405f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $x { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $z { owner = A; zone = graveyard; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $sh { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $x;
+  A cast $z;
+  A pass priority;
+  B cast $sh targeting $x;
+}

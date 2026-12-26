@@ -1,0 +1,50 @@
+compliance = 5;
+id = "set.MID.curse-of-surveillance-later";
+case = "Nothing triggers in the upkeep of another player, and with one Curse the chosen player draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Curse of Surveillance"];
+covers = ["503.1a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a5; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b5; }
+  zone C.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c5; }
+  card oracle "4fd061f2-7269-4eea-bc7c-95a123893efa" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting C;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B attack [] at C;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  A choose for $card choice 0 = [A];
+  C pass priority;
+  A pass priority;
+  B pass priority;
+}

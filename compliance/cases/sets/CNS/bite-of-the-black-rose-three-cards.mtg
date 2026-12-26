@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CNS.bite-of-the-black-rose-three-cards";
+case = "The opponent cannot discard three cards to the psychosis result";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Bite of the Black Rose"];
+covers = ["701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "4db04e23-e1da-4c41-9dba-5502dfff73fb" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $amine { owner = A; zone = hand; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $minebear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $h1 { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $h2 { owner = B; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $h3 { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  B choose for $card choice 0 = 2;
+  B choose for $card choice 0 = [$h1, $h2, $h3];
+}

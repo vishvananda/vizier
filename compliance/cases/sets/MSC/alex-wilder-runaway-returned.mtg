@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.alex-wilder-runaway-returned";
+case = "Alex cast from the hand and a creature put onto the battlefield without being cast get nothing, one cast from the graveyard does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Alex Wilder, Runaway"];
+covers = ["603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, blue: 1, red: 1, colorless: 6 };
+  mana B = {};
+  card oracle "f3031397-c2d5-40c6-8eca-88faed00a5ea" as $card { owner = A; zone = hand; }
+  card oracle "0956bc16-ff04-4e96-8059-ef62afa2405f" as $doc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "88f34d15-c338-40a7-b56c-c5b650847430" as $g { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $z { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $z targeting $b;
+  A cast $g;
+}

@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.DKA.curse-of-echoes-creature";
+case = "A creature spell of the enchanted player is not copied, and a copy may keep its target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Curse of Echoes"];
+covers = ["603.2", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 1, red: 1, green: 1, colorless: 5 };
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "c99bac4b-7eec-4fdf-b344-0cf9639ff073" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card targeting A;
+  A cast $bear;
+  A cast $shock targeting C hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B choose for $card choice 0 = true;
+  B choose for $card choice 0 = C;
+  C choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

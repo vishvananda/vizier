@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$d1.zone = A.graveyard;
+$d2.zone = A.graveyard;
+battlefield.objects = [$card, $created_token_1, $created_token_2];
+$created_token_1.subtypes = ["Junk"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_2.power = 3;
+$created_token_2.toughness = 2;
+$created_token_3.zone = absent;
+A.mana[0].amount = absent;
+stack.objects = [];

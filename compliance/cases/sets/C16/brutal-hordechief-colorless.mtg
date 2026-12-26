@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.C16.brutal-hordechief-colorless";
+case = "Colorless mana cannot pay a hybrid symbol of red or white";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Brutal Hordechief"];
+covers = ["107.4e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "e70cac5e-674e-4df7-94c7-77f8801e3941" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

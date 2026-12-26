@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.VOW.gutter-skulker-hand";
+case = "The card is cast from the hand as a three three creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Gutter Skulker // Gutter Shortcut"];
+covers = ["601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "d2d753d4-3bb7-4503-8cc0-8f948b7a461e" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

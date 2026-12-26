@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AVR.angel-of-jubilation-their-sacrifice-partner";
+case = "Without the Angel on the battlefield the opponent sacrifices the creature for the same ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Angel of Jubilation"];
+covers = ["605.3a", "602.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "36c2fc4c-7d8b-47c2-91c3-e356df60b219" as $card { owner = A; zone = hand;  }
+  card oracle "4d18bcba-a346-445e-a182-6cc30b7e066d" as $altar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  B activate $altar ability printed 1 choosing { sacrifice = $theirs; };
+}

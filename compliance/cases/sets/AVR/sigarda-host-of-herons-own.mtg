@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AVR.sigarda-host-of-herons-own";
+case = "Sigarda, Host of Herons: the own All Is Dust of its controller makes that player sacrifice, while the same card of the opponent protects the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Sigarda, Host of Herons"];
+covers = ["701.21a", "101.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 7 };
+  mana B = {};
+  card oracle "e55104e2-4900-48de-b288-d3e6abd5e09e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e55104e2-4900-48de-b288-d3e6abd5e09e" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14693689-d087-43b6-9c3f-63ab0648fc20" as $dust { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dust;
+}

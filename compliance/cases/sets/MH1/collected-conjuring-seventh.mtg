@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH1.collected-conjuring-seventh";
+case = "The seventh card from the top is not exiled and cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Collected Conjuring"];
+covers = ["406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "a0a79e9e-38cb-45d8-a7ec-7cf10ef7e5fc" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $hg { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $deep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $eighth; card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $seventh; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cbear; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bolt; card oracle "c51fc4f2-76a6-4337-ab8f-1b3e84f82019" as $four; card oracle "5a46ad2a-35b1-4dd5-b7c3-fec36b7c67ab" as $sink; card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $divi; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $divi;
+  A choose for $card choice 0 = $seventh;
+}

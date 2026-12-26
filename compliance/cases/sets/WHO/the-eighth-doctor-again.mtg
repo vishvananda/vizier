@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.WHO.the-eighth-doctor-again";
+case = "In the next own turn the permission is there again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Eighth Doctor"];
+covers = ["500.1", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "0956bc16-ff04-4e96-8059-ef62afa2405f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $x { owner = A; zone = graveyard; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $y { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d3; }
+}
+
+actions {
+  A cast $x;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $y;
+}

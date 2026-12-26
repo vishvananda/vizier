@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.WHO.the-eighth-doctor-their-turn";
+case = "In the turn of the opponent nothing can be cast from the graveyard, although the card has flash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Eighth Doctor"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "0956bc16-ff04-4e96-8059-ef62afa2405f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $x { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; }
+}
+
+actions {
+  B pass priority;
+  A cast $x;
+}

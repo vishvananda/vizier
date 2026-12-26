@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DMU.karn-s-sylex-mana-life";
+case = "A player can still pay life to activate a mana ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Karn's Sylex"];
+covers = ["605.1a", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c5e817f9-a003-45b5-8e16-1746e6096166" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "c17d799f-adc9-4c41-87cf-b243b5ea3be1" as $riv { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $un { owner = A; zone = hand;  }
+}
+
+actions {
+  A activate $riv ability printed 2;
+  A cast $un targeting $bear;
+  A activate $card ability printed 3 choosing { variable x = 0; };
+}

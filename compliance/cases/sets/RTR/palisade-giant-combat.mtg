@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.RTR.palisade-giant-combat";
+case = "Combat damage to its controller and to a blocking creature of that player is dealt to Palisade Giant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RTR", "Palisade Giant"];
+covers = ["510.2", "614.9"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f38fe1e9-8997-4b63-9109-7513034bac88" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$giant, $theirs] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$bear -> $theirs];
+}

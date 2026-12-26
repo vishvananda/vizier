@@ -1,0 +1,18 @@
+legal;
+$bear.zone = exile;
+$giant.zone = exile;
+$third.zone = battlefield;
+$afound.zone = battlefield;
+$afound.controller = A;
+$bfound.zone = battlefield;
+$bfound.controller = B;
+$arock.zone = A.library;
+$aland.zone = A.library;
+$amore.zone = A.library;
+$bland.zone = B.library;
+$bmore.zone = B.library;
+A.library.identity_epoch = 1;
+B.library.identity_epoch = 1;
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;
+A.mana[1].amount = absent;

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.BBD.pir-s-whim-friends";
+case = "Both players named friend each search their own library for a land that enters tapped under their control, and nothing is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Pir's Whim"];
+covers = ["608.2c", "701.23a", "701.24a", "101.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "01c2b66a-66d1-4282-a078-b1fa737c57f4" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $aring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $aanthem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $bring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $banthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bforest { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $awurm; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $atrop; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $aforest; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $acard; }
+  zone B.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $bgiant; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bisland; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$aforest];
+  B choose for $card choice 0 = [$bisland];
+}

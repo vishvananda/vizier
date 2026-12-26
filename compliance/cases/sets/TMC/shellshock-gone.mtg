@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TMC.shellshock-gone";
+case = "A targeted creature that dies in response is dealt no damage, so only one Mutagen token is made";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Shellshock"];
+covers = ["608.2b", "608.2c", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = { red: 1 };
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  mana C = {};
+  card oracle "f406630b-d9f1-4fc5-b3f3-5327384b2901" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $other { owner = B; controller = B; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = C; controller = C; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = C; controller = C; zone = battlefield; tapped = true; }
+}
+
+actions {
+  A cast $card hold choosing { variable x = 1; target_group 65538 = [$bear]; target_group 65539 = [$crab]; };
+  A pass priority;
+  B cast $bshock targeting $bear;
+}

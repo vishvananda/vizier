@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MBC.venser-visionary-traveler-static";
+case = "A creature cast from hand and created tokens get no counters, while a creature returned from the graveyard gets two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Venser, Visionary Traveler"];
+covers = ["614.1c", "111.1", "601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, green: 1, black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "f4a64308-5f24-47c0-83f9-ee16a3b4f143" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cast { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zombify { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $cast;
+  A cast $alarm;
+  A cast $zombify targeting $dead;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.FRA.null-summoner-reanimated";
+case = "A second Null Summoner that was put onto the battlefield without being cast exiles nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Null Summoner"];
+covers = ["603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "56c412be-daab-4461-931f-1e2ea8ecd75d" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bforest { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bmur { owner = B; zone = hand; }
+  card oracle "56c412be-daab-4461-931f-1e2ea8ecd75d" as $two { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zom { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $bear;
+  A cast $zom targeting $two;
+}

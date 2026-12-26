@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LTC.travel-through-caradhras";
+case = "One Redhorn Pass vote and one Mines of Moria vote put one basic land onto the battlefield tapped, return one card and exile the spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Travel Through Caradhras"];
+covers = ["701.38a", "701.23a", "701.24a", "608.2n"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "2d47a98b-5700-4096-b080-32df4d79910c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  B choose for $card choice 0 = 2;
+  A choose for $card choice 0 = [$forest];
+  A choose for $card choice 0 = [$bear];
+}

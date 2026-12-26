@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MH3.the-necrobloom-dredge-no";
+case = "Dredge may be declined, and the card is drawn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "The Necrobloom"];
+covers = ["702.52a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "b981af39-4ee6-4fbc-9a89-618dcad9dfbf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gf { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gb { owner = A; zone = graveyard; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $mid; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $top; }
+}
+
+actions {
+  A cast $mists hold;
+  A pass priority;
+  B pass priority;
+  A choose for $gf choice 0 = false;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MIR.roots-of-life-plains";
+case = "Plains is not one of the two types that can be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Roots of Life"];
+covers = ["614.12", "205.3i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "29ec9b49-fbe5-49ac-8ad6-7159cb88bc66" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+}

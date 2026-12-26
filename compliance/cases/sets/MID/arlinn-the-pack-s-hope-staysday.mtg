@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MID.arlinn-the-pack-s-hope-staysday";
+case = "A turn with a spell of the active player leaves it day and Arlinn keeps the front face";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Arlinn, the Pack's Hope // Arlinn, the Moon's Fury"];
+covers = ["702.145b", "731.2a"];
+
+state {
+  turn { number = 2; active = A; phase = ending; step = end; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "f227ce07-7e96-4a36-ab7c-9be6e777d649" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A pass priority; B pass priority;
+}

@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.SPM.spider-man-2099-land";
+case = "Spider-Man attacks twice without tapping, and after a land played from the graveyard it deals two damage to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Spider-Man 2099"];
+covers = ["702.4b", "702.20b", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "19845456-3d96-48a4-89fa-9b8e583774c9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "33c722cf-b4bf-431f-aefd-ee96241a7fbf" as $cru { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b6;
+  }
+}
+
+actions {
+  A play $land;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $crab;
+  A pass priority; B pass priority;
+}

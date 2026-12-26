@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TDC.selvala-s-stampede-decline";
+case = "With two free votes the caster may put only one permanent card onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Selvala's Stampede"];
+covers = ["701.38a", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 4 };
+  mana B = {};
+  card oracle "9d2aea05-f55c-4355-950f-bfdc4e985e80" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $hgiant { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bolt { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $deep; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $buried; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top1; card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $top2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  B choose for $card choice 0 = 2;
+  A choose for $card choice 0 = [$ring];
+}

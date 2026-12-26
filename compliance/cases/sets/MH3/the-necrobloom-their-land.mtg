@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MH3.the-necrobloom-their-land";
+case = "A land of the opponent and a creature that enters give no token, the own land gives one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "The Necrobloom"];
+covers = ["603.2", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "b981af39-4ee6-4fbc-9a89-618dcad9dfbf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A play $mine;
+  A pass priority;
+  B pass priority;
+  A cast $bear;
+  A pass priority;
+  B activate $scout ability printed 1;
+  B choose for $scout choice 0 = true;
+  B choose for $scout choice 0 = $theirs;
+}

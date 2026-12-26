@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDC.tree-of-redemption";
+case = "The controller with five life goes up to thirteen and the toughness becomes five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Tree of Redemption"];
+covers = ["701.12a", "701.12g", "119.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 5; }
+  player B { life = 17; }
+  mana A = {};
+  mana B = {};
+  card oracle "1372dd15-cdb9-470c-b3e8-3423697e46e8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

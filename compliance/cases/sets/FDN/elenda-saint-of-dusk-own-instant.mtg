@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FDN.elenda-saint-of-dusk-own-instant";
+case = "Its controller can target Elenda with an instant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Elenda, Saint of Dusk"];
+covers = ["702.11e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 22; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "bfd614d5-4c7f-416b-9cb2-bb167c0893a0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $shock targeting $card;
+}

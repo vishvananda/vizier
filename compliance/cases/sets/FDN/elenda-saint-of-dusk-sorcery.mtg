@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FDN.elenda-saint-of-dusk-sorcery";
+case = "An opponent can target Elenda with a sorcery";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Elenda, Saint of Dusk"];
+covers = ["702.11e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "bfd614d5-4c7f-416b-9cb2-bb167c0893a0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = B; zone = hand;  }
+}
+
+actions {
+  B cast $spear targeting $card;
+}

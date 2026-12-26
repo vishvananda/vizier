@@ -1,0 +1,52 @@
+compliance = 5;
+id = "set.BFZ.hedron-blade-turn";
+case = "Deathtouch ends with the turn, and blocking a colorless creature gives none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "Hedron Blade"];
+covers = ["514.2", "509.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3; }
+  card oracle "cf7ca005-410d-40c8-aae4-89f41f81848b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "fa5e2575-51bb-448e-9aaf-0e0f5956ac98" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5ccb57e1-ca94-4b5a-8e5f-b8b5e692cfb9" as $w { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7866ab01-22f3-4d87-bdb0-c0ae0e91ffc9" as $j { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $x;
+  A attack [$x] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$w -> $x];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$j] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$x -> $j];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

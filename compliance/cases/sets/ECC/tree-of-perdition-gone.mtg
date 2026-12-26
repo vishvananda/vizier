@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ECC.tree-of-perdition-gone";
+case = "When the Tree is destroyed in response nothing is exchanged";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Tree of Perdition"];
+covers = ["701.12a", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 7; }
+  mana A = {};
+  mana B = {black: 2, colorless: 1};
+  card oracle "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $kill { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 hold targeting B;
+  A pass priority;
+  B cast $kill targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

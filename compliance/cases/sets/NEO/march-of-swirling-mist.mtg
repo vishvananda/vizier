@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NEO.march-of-swirling-mist";
+case = "With X of two and no card exiled two target creatures phase out and the third stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "March of Swirling Mist"];
+covers = ["601.2f", "702.26a", "702.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "debc69ea-372a-4720-838a-16856cd50b07" as $card { owner = A; zone = hand; }
+  card oracle "232284f7-c623-4895-9ab9-8b1a39926830" as $u1 { owner = A; zone = hand; }
+  card oracle "7e4d1ce3-92f0-4acc-962b-8073d41d3673" as $u2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; variable y = 0; target_group 1 = [$mine, $b1]; };
+}

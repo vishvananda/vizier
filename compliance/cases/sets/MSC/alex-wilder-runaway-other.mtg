@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MSC.alex-wilder-runaway-other";
+case = "Another creature cast from the graveyard gets the bonus and haste, one cast from the hand does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Alex Wilder, Runaway"];
+covers = ["603.4", "611.2a", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2, green: 1 };
+  mana B = {};
+  card oracle "f3031397-c2d5-40c6-8eca-88faed00a5ea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0956bc16-ff04-4e96-8059-ef62afa2405f" as $doc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "88f34d15-c338-40a7-b56c-c5b650847430" as $g { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $h;
+  A cast $g;
+  A attack [$g] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

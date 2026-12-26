@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.J25.ruthless-technomancer";
+case = "Sacrificing a creature with power three makes three Treasures, and two of them pay for the return of a creature card with power two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Ruthless Technomancer"];
+covers = ["603.2", "608.2c", "602.2b", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "4e58ad76-37c7-4531-b207-6890b39a2679" as $card { owner = A; zone = hand; }
+  card oracle "14f6fcb0-bed4-4a38-b7df-1e438d81bedb" as $nightmare { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $nightmare;
+  A activate $created_token_3 ability printed 1 producing black;
+  A activate $card ability printed 2 choosing { variable x = 2; sacrifice = $created_token_1; sacrifice = $created_token_2; target_group 1 = [$dead]; };
+}

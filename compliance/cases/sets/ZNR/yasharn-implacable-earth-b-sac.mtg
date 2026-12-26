@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ZNR.yasharn-implacable-earth-b-sac";
+case = "The opponent cannot sacrifice a nonland permanent to cast a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Yasharn, Implacable Earth"];
+covers = ["101.2", "601.2h"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 1, colorless: 1 };
+  card oracle "6dc23410-4d8f-4c8a-92b4-a8b3fae1af4e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "327121a1-f193-44c6-a834-802095abec84" as $x { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $z { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $x targeting A choosing { sacrifice = $z; };
+}

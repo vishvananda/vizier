@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BOT.goldbug-humanity-s-ally-noncombat";
+case = "Noncombat damage to an attacking Human of the controller is not prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "Goldbug, Humanity's Ally // Goldbug, Scrappy Scout"];
+covers = ["615.1a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d1960749-c11e-4ac4-97cb-f37d7875d479" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $h1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$h1] at B hold;
+  A pass priority;
+  B cast $shock targeting $h1;
+}

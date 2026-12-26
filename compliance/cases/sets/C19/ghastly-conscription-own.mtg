@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.C19.ghastly-conscription-own";
+case = "Ghastly Conscription may target its caster, and the manifested creature card is turned face up for its mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Ghastly Conscription"];
+covers = ["115.1a", "701.40a", "701.40b", "116.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 5 };
+  mana B = {};
+  card oracle "3bf20e68-0e19-4242-bfba-a8a1bb244685" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card targeting A;
+  A activate $island ability printed 1;
+  A activate $w1 ability printed 1;
+  A activate $w2 ability printed 1;
+  A activate $w3 ability printed 1;
+  A activate $crab ability printed 1;
+}

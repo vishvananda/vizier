@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AVR.angel-of-jubilation-own-sacrifice-partner";
+case = "The controller can sacrifice an enchantment to cast the same spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Angel of Jubilation"];
+covers = ["601.2h", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "36c2fc4c-7d8b-47c2-91c3-e356df60b219" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $target { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "34f9a03e-ca95-4d3e-9e63-7297b5513481" as $flare { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $flare choosing { sacrifice = $seal; target_group 1 = [$target]; };
+}

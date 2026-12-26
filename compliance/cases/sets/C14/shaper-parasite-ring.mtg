@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.C14.shaper-parasite-ring";
+case = "An artifact is not a legal target of the face-up trigger";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C14", "Shaper Parasite"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5, blue: 1 };
+  mana B = {};
+  card oracle "0f5da28f-b97c-45d5-87d4-b8ba8638ca8f" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $craw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $ring;
+}

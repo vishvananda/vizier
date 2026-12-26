@@ -1,0 +1,13 @@
+legal;
+$card.zone = battlefield;
+$card.power = 3;
+$card.toughness = 3;
+$f1.zone = exile;
+$f2.zone = exile;
+$f3.zone = exile;
+$f4.zone = A.library;
+$bear.zone = A.library;
+$gy.zone = A.graveyard;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

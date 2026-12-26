@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SNC.urabrask-heretic-praetor-haste";
+case = "Urabrask attacks in the turn it is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Urabrask, Heretic Praetor"];
+covers = ["702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "3fe61a65-b1c0-4d15-b379-e4ce22c96941" as $card { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

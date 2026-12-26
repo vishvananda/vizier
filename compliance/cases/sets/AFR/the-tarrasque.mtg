@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.AFR.the-tarrasque";
+case = "A cast Tarrasque has haste and attacks at once, and it fights the chosen creature of the defending player only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "The Tarrasque"];
+covers = ["702.10b", "701.14a", "508.1m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 9 };
+  mana B = {};
+  card oracle "bfd66214-e576-4a7e-8559-4e4e51d56b98" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $giant;
+  A pass priority; B pass priority;
+  A pass priority;
+  B block [];
+  A pass priority; B pass priority;
+}

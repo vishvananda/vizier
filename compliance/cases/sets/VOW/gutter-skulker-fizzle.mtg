@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.VOW.gutter-skulker-fizzle";
+case = "When the target of the Aura spell is gone the card goes to exile and not to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Gutter Skulker // Gutter Shortcut"];
+covers = ["614.1a", "608.3b", "702.146a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "d2d753d4-3bb7-4503-8cc0-8f948b7a461e" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card face back targeting $host hold;
+  A pass priority;
+  B cast $shock targeting $host;
+  A pass priority; B pass priority;
+}

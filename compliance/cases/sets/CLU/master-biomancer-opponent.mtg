@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CLU.master-biomancer-opponent";
+case = "A creature of the opponent enters without counters and is no Mutant, while a token of the controller gets both";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Master Biomancer"];
+covers = ["614.1c", "109.5"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 1, white: 1 };
+  mana B = { colorless: 1, green: 1 };
+  card oracle "afeba4d7-b659-4fb1-84dd-27704fbb2621" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $theirs;
+  B pass priority;
+  A cast $alarm;
+}

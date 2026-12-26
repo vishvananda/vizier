@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.10E.nomad-mythmaker-land-aura";
+case = "An Aura that enchants lands stays in the graveyard because it cannot be attached to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Nomad Mythmaker"];
+covers = ["303.4g", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1};
+  mana B = {};
+  card oracle "591ce7dc-8407-43ed-acfc-e3d8fd547125" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3d8ac41c-0566-48b2-a744-39db2f72272c" as $aura { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $aura;
+}

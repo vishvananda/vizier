@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.human-torch-no-spell-legal";
+case = "A noncreature spell of A gives the Torch haste and it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Human Torch"];
+covers = ["603.4", "702.10b", "302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "d55cb52d-b35c-4602-a518-cd51f155a2d1" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $spell targeting B;
+  A pass priority;
+  B cast $theirs targeting A;
+  A attack [$card] at B hold;
+}

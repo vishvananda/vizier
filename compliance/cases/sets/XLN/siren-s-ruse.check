@@ -1,0 +1,15 @@
+legal;
+$pirate.zone = battlefield;
+$pirate.controller = B;
+$pirate.tapped = false;
+$pirate.counter["+1/+1"] = absent;
+$pirate.power = 2;
+$bear.counter["+1/+1"] = 2;
+$a2.zone = A.hand;
+$a1.zone = A.library;
+$b1.zone = B.library;
+A.cards_drawn = 1;
+B.cards_drawn = 0;
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;
+stack.objects = [];

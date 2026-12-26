@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.HOB.dwalin-weaponmaster-two-counters";
+case = "A second hone counter adds a second power to the equipped creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Dwalin, Weaponmaster"];
+covers = ["122.1", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cee583b7-7cc3-40ea-a227-b760839ec291" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $ss { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"hone": 1};}
+}
+
+actions {
+  A activate $ss ability printed 2 targeting $card;
+  A attack [$card] at B;
+}

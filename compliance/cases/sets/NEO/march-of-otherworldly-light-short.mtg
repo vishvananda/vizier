@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.NEO.march-of-otherworldly-light-short";
+case = "With one exiled card and X of four two generic mana are still owed, so one generic is not enough";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "March of Otherworldly Light"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ed06e421-480c-40c8-8c3e-1e466e5327b2" as $card { owner = A; zone = hand; }
+  card oracle "ca945c1e-efa3-4bb2-bf5a-379b93409855" as $w1 { owner = A; zone = hand; }
+  card oracle "7e4d1ce3-92f0-4acc-962b-8073d41d3673" as $w2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ca945c1e-efa3-4bb2-bf5a-379b93409855" as $ench { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "2c75b870-263b-41ab-9ece-6e3845bc3d8d" as $pw { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+}
+
+actions {
+  A cast $card choosing { variable x = 4; variable y = 1; exile = $w2; target_group 1 = [$ench]; };
+}

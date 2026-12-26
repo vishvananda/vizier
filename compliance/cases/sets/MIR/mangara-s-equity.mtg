@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MIR.mangara-s-equity";
+case = "With black chosen, a black creature that damages a white creature of A is dealt that much damage, and one that damages a green creature of A is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Mangara's Equity"];
+covers = ["614.12", "603.2", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = {};
+  card oracle "c7986014-30e0-4999-ab95-b86620471419" as $card { owner = A; zone = hand; }
+  card oracle "fff6f2d0-22b5-41d0-99dc-bc817c3bd166" as $hero { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6e90e75-ef12-49d0-8dd8-0c6cb718ce28" as $mast { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "768c78f3-f09c-4b77-974d-514925e8df5e" as $shell { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "768c78f3-f09c-4b77-974d-514925e8df5e" as $ashell { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5837b3d9-b3cb-4333-b0db-ed38e49c997f" as $serv { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 3;
+  A attack [$hero, $bear, $ashell] at B hold;
+  A pass priority; B pass priority;
+  B block [$mast -> $hero, $shell -> $bear, $serv -> $ashell];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

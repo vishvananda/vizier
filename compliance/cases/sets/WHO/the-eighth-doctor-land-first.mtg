@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WHO.the-eighth-doctor-land-first";
+case = "An artifact land is played from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Eighth Doctor"];
+covers = ["700.6", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0956bc16-ff04-4e96-8059-ef62afa2405f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39451b4d-cd7a-40da-b457-cb51b609173f" as $x { owner = A; zone = graveyard; }
+}
+
+actions {
+  A play $x;
+}

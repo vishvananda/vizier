@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ECC.tree-of-perdition-down";
+case = "The opponent with twenty life goes down to thirteen and the toughness becomes twenty";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Tree of Perdition"];
+covers = ["701.12a", "701.12g", "119.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+}

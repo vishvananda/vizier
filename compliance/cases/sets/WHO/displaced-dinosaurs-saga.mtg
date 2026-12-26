@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WHO.displaced-dinosaurs-saga";
+case = "An own Saga enters as a 7/7 Dinosaur creature and keeps being a Saga, while the Knight token it makes is not historic";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Displaced Dinosaurs"];
+covers = ["614.12", "700.6", "714.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1, white: 2 };
+  mana B = {};
+  card oracle "bc0daba2-c51c-44b0-a4a3-806f2acd9aa6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c15bb7eb-aaaa-4468-9641-8f706d6137e8" as $saga { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $saga;
+}

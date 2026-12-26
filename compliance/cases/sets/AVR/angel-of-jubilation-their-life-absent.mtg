@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AVR.angel-of-jubilation-their-life-absent";
+case = "Without the Angel on the battlefield the opponent pays 2 life to cast the same spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Angel of Jubilation"];
+covers = ["107.4f", "119.4"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "36c2fc4c-7d8b-47c2-91c3-e356df60b219" as $card { owner = A; zone = hand;  }
+  card oracle "9afb3b6e-4909-4efa-aa79-81c0229411c9" as $gut { owner = B; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  B cast $gut targeting $bear;
+}

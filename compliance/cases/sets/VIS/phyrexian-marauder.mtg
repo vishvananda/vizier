@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.VIS.phyrexian-marauder";
+case = "Cast with X of three, Phyrexian Marauder enters with three +1/+1 counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Phyrexian Marauder"];
+covers = ["614.1c", "107.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "405674c5-607a-43d3-8b46-8741d2339f80" as $card { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+}

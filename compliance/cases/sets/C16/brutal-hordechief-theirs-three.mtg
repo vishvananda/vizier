@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.C16.brutal-hordechief-theirs-three";
+case = "A creature of B that attacks the third player drains nobody, after a creature of A drained B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C16", "Brutal Hordechief"];
+covers = ["603.2", "508.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+    mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "e70cac5e-674e-4df7-94c7-77f8801e3941" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b2; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B attack [$foe] at C;
+}

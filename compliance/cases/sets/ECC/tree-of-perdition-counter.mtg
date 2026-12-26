@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ECC.tree-of-perdition-counter";
+case = "A +1/+1 counter applies after the toughness is set, and the exchange uses the toughness with the counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Tree of Perdition"];
+covers = ["613.4c", "701.12g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 7; }
+  mana A = {};
+  mana B = {};
+  card oracle "0cdece2a-0bdf-4e6d-9ddc-4a8d58b2ec29" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+}

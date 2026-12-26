@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.DKA.curse-of-echoes";
+case = "The enchanted player casts an instant, and both other players copy it and choose new targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DKA", "Curse of Echoes"];
+covers = ["303.4a", "603.2", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = { red: 1 };
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "c99bac4b-7eec-4fdf-b344-0cf9639ff073" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card targeting B;
+  A pass priority;
+  B cast $shock targeting A hold;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = C;
+  C choose for $card choice 0 = true;
+  C choose for $card choice 0 = C;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

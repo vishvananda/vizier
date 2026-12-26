@@ -1,0 +1,9 @@
+legal;
+turn.active_player = C;
+turn.step = upkeep;
+A.cards_drawn = 1;
+B.cards_drawn = 0;
+C.cards_drawn = 0;
+$a5.zone = A.hand;
+$a4.zone = A.library;
+stack.objects = [];

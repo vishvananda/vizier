@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BBD.brightling-lifelink";
+case = "With lifelink the attack of Brightling gains its controller three life and taps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Brightling"];
+covers = ["702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1};
+  mana B = {};
+  card oracle "909ff4a8-8bdd-4478-bd43-ce5175a02d68" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B;
+}

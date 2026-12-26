@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOC.serra-paragon-three";
+case = "A permanent spell with mana value exactly three can be cast from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Serra Paragon"];
+covers = ["202.3", "601.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, blue: 1 };
+  mana B = {};
+  card oracle "ecd8d7f4-7b11-4097-afc0-ef3c81edd90c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $drake;
+}

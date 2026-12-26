@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TLA.aang-s-journey-unkicked";
+case = "A cast without kicker finds only a basic land card, shuffles and gains two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLA", "Aang's Journey"];
+covers = ["702.33a", "701.23a", "701.24a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "ddf461b9-a205-4dc7-a9c3-c047b1ff709f" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm; card oracle "45beca46-480c-4771-ba46-78b6ac7d5c2c" as $shrine; card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $ench; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = false; };
+  A choose for $card choice 0 = [$plains];
+}

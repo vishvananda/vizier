@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.KHC.serpent-s-soul-jar-life";
+case = "With one life the two life cannot be paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHC", "Serpent's Soul-Jar"];
+covers = ["119.4", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 1; }
+  player B { life = 20; }
+  mana A = {};
+  mana B = {};
+  card oracle "5d451958-25f3-4e70-8be2-c832f60f39e9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

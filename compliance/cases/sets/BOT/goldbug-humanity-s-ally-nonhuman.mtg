@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BOT.goldbug-humanity-s-ally-nonhuman";
+case = "A spell of the controller that is no Human is countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOT", "Goldbug, Humanity's Ally // Goldbug, Scrappy Scout"];
+covers = ["701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { blue: 2 };
+  card oracle "d1960749-c11e-4ac4-97cb-f37d7875d479" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear hold;
+  A pass priority;
+  B cast $counter targeting $bear;
+}

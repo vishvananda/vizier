@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MBC.venser-visionary-traveler-castexile";
+case = "A creature cast from exile was not cast from the hand and enters with two counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Venser, Visionary Traveler"];
+covers = ["614.1c", "601.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f4a64308-5f24-47c0-83f9-ee16a3b4f143" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "3b3ecaf2-7e95-4b62-9bc0-a61985508808" as $march { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A cast $march choosing { variable x = 1; variable y = 0; };
+  A cast $top;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AVR.angel-of-jubilation-flying";
+case = "A creature without flying cannot block the Angel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Angel of Jubilation"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "36c2fc4c-7d8b-47c2-91c3-e356df60b219" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $f { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$g -> $card];
+}

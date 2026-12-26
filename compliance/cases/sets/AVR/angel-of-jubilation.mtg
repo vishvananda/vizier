@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AVR.angel-of-jubilation";
+case = "Angel of Jubilation pumps only the other nonblack creatures of its controller, flies past a ground creature, and lets its controller pay life as a land enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Angel of Jubilation"];
+covers = ["702.9b", "613.4c", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "36c2fc4c-7d8b-47c2-91c3-e356df60b219" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "85573cba-07ae-4421-a167-a8569f85c0f7" as $witch { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "f1750962-a87c-49f6-b731-02ae971ac6ea" as $fount { owner = A; zone = hand;  }
+}
+
+actions {
+  A play $fount;
+  A choose for $fount choice 0 = 2;
+  A attack [$card] at B;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.40K.chaos-mutation-artifact";
+case = "An artifact that is no creature is no legal target of Chaos Mutation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Chaos Mutation"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1, colorless: 3 };
+  mana B = {  };
+  card oracle "1a240953-26e0-429f-9663-dcfe5bc2c1c7" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine2 { owner = A; controller = A; zone = battlefield; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = B; zone = battlefield; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $adeep; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $anext; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $ahit; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $ajunk; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdeep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blower; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $bhit; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $bjunk; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bjunk2; }
+}
+
+actions {
+  A cast $card choosing { target_group 65537 = [$mine]; target_group 65538 = [$ring]; };
+}

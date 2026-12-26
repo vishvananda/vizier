@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.MSC.alex-wilder-runaway-theirs";
+case = "A creature the opponent casts from their graveyard gets nothing, the one A casts from the graveyard does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Alex Wilder, Runaway"];
+covers = ["109.5", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "f3031397-c2d5-40c6-8eca-88faed00a5ea" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0956bc16-ff04-4e96-8059-ef62afa2405f" as $doc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "88f34d15-c338-40a7-b56c-c5b650847430" as $g { owner = B; zone = graveyard; }
+  card oracle "0956bc16-ff04-4e96-8059-ef62afa2405f" as $doca { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "88f34d15-c338-40a7-b56c-c5b650847430" as $mine { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e1b; }
+}
+
+actions {
+  B cast $g;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $mine;
+}

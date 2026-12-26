@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.VOW.gutter-skulker-countered";
+case = "A countered disturb spell goes to exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Gutter Skulker // Gutter Shortcut"];
+covers = ["614.1a", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = { blue: 2 };
+  card oracle "d2d753d4-3bb7-4503-8cc0-8f948b7a461e" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $counter { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card face back targeting $host hold;
+  A pass priority;
+  B cast $counter targeting $card;
+}

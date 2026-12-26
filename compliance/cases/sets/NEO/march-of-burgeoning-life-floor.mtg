@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NEO.march-of-burgeoning-life-floor";
+case = "Exiling more cards than needed cannot take the cost below the green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "March of Burgeoning Life"];
+covers = ["118.7c", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "a81fd70c-c2bc-4863-97a0-facde86f024c" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $g1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $k3; card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $other; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $found; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; variable y = 2; exile = $g1; exile = $g2; target_group 1 = [$t]; };
+  A choose for $card choice 0 = [$found];
+}
