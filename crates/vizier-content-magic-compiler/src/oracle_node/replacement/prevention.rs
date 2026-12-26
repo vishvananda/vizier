@@ -994,6 +994,11 @@ impl Effect {
                 players: ProtectedPlayers::Controller,
                 objects: None,
             } => Bound::Controller,
+            // "The next N damage that would be dealt by" one source, whoever
+            // would be dealt it.
+            Recipients::Any if matches!(sources, Sources::Bound(_)) => {
+                return self.next_damage_of_source(lowering, scope, sources, amount);
+            }
             Recipients::Any | Recipients::Described { .. } | Recipients::Members(_) => {
                 return Ok(false);
             }
@@ -1008,6 +1013,29 @@ impl Effect {
             source,
             ProtectedPlayers::None,
             Side::Bound(operand),
+            budget,
+            false,
+        );
+        Ok(true)
+    }
+
+    /// One shared amount for the damage of one source (rule 615.7).
+    fn next_damage_of_source(
+        &self,
+        lowering: &mut Lowering,
+        scope: &mut Scope,
+        sources: Sources<'_>,
+        amount: &ir::Expr,
+    ) -> Lowered<bool> {
+        let Some(source) = source_side(lowering, scope, sources)? else {
+            return Ok(false);
+        };
+        let budget = amount_register(lowering, scope, Amount::Next(amount))?;
+        self.emit(
+            scope,
+            source,
+            ProtectedPlayers::None,
+            Side::Any,
             budget,
             false,
         );
