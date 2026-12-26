@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FRA.way-of-the-warlord-theirs-partner";
+case = "The same planeswalker has the ability when its controller has the Way";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Way of the Warlord"];
+covers = ["613.1f", "606.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "10721d62-dc68-43b4-bfa2-dcb8cf8ea980" as $card { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  B activate $jace ability printed 4 choosing { target_group 1 = []; target_group 2 = [A]; };
+}

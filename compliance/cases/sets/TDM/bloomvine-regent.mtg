@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.TDM.bloomvine-regent";
+case = "Claim Territory puts one of two basic Forest cards onto the battlefield tapped and one into the hand, and Bloomvine Regent flies and gains three life for itself and another own Dragon only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Bloomvine Regent // Claim Territory"];
+covers = ["701.23a", "603.6a", "603.2", "702.9a", "720.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, red: 4, colorless: 11 };
+  mana B = { blue: 1, colorless: 4 };
+  card oracle "da1e019c-2ffb-412d-90d7-f2e5e5c44c4b" as $claim { owner = A; zone = hand; }
+  card oracle "da1e019c-2ffb-412d-90d7-f2e5e5c44c4b" as $card { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $dragon { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $late { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "4fbfc814-df10-4d61-ada9-c96cc8ee8d8c" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m; card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $snow; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; }
+}
+
+actions {
+  A cast $claim choosing { mode_group 1 = [mode 2]; };
+  A choose for $claim choice 0 = [$f, $snow];
+  A choose for $claim choice 0 = $snow;
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A cast $dragon;
+  A cast $late;
+  A pass priority;
+  B cast $theirs choosing { mode_group 1 = [mode 1]; };
+  A cast $fault choosing { variable x = 1; };
+}

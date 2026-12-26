@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TDM.temur-monument-create";
+case = "Temur Monument pays three green blue red, is sacrificed and creates one green 5/5 Elephant creature token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Temur Monument"];
+covers = ["602.2b", "111.4", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "5464d5ae-5be5-4e52-b9d0-ddce48fd93b3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

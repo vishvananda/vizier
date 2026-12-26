@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.BLC.binding-the-old-gods-graveyard-card";
+case = "The search of Binding the Old Gods cannot take a fitting card from the graveyard of the searcher";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Binding the Old Gods"];
+covers = ["701.23a", "400.1"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4050e5b3-07c2-461c-9852-a2c081c0198d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  zone A.library bottom_to_top {
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt;
+    card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $fbear;
+  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $gyfit { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $gyfit;
+}

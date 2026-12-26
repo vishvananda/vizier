@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ECC.riveteers-overlook-finds-none";
+case = "The controller of Riveteers Overlook may find nothing although a fitting card is in the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECC", "Riveteers Overlook"];
+covers = ["701.23b", "701.24a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5548ff43-e5f6-4a63-8562-a2b1de06d6f5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bad; card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $dual; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A play $card;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [];
+}

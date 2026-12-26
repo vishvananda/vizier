@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FRA.hexhaven-dueling-arena-any";
+case = "The third ability prepares a creature of the opponent that did not attack, and the opponent casts the copy";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Hexhaven Dueling Arena"];
+covers = ["602.2b", "722.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 4 };
+  mana B = { colorless: 1, green: 1 };
+  card oracle "2cc075da-f79b-4050-84eb-2c1b9a30260c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c8b3a070-408e-4a8f-8597-6476eeec0a5f" as $crafter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 3 targeting $crafter;
+  B cast prepared $crafter;
+}

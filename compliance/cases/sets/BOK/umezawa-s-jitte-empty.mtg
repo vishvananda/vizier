@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BOK.umezawa-s-jitte-empty";
+case = "Without a charge counter no mode can be activated";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Umezawa's Jitte"];
+covers = ["118.3", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1da10d5c-36a8-473f-a5d4-782ad61d8057" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 3]; };
+}

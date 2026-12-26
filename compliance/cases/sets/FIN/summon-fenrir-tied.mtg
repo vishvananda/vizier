@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FIN.summon-fenrir-tied";
+case = "Chapter III draws when the greatest power is shared with a creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Summon: Fenrir"];
+covers = ["714.2b", "714.4", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3509171e-8d7d-4e9e-97a1-58e6c7d225ed" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "a2b8185a-9ff2-4d65-9bdd-b060b7ce69bb" as $tie { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

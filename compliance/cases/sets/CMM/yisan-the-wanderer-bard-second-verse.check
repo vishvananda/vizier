@@ -1,0 +1,12 @@
+legal;
+$card.tapped = true;
+$card.counter["verse"] = 2;
+$two.zone = battlefield;
+$two.controller = A;
+$two.tapped = false;
+$zero.zone = A.library;
+$one.zone = A.library;
+$ring.zone = A.library;
+$forest.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

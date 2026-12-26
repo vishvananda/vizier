@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.EOE.biotech-specialist-mimic";
+case = "Sacrificing an artifact that is no Lander makes the Specialist deal two damage to the chosen opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Biotech Specialist"];
+covers = ["603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "78de77ef-c325-4342-869f-042921229577" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ba8156cd-2e78-4763-b61d-8bc85b2f3657" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mine ability printed 1 producing red;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

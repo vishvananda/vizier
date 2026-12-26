@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RIX.forerunner-of-the-empire-no-fit";
+case = "The search of Forerunner of the Empire finds nothing in a library without a fitting card and still shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Forerunner of the Empire"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libbear;
+  }
+  card oracle "113c3024-c3bd-4c3a-8c08-3828646d9ca2" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

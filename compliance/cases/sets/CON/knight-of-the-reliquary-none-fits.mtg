@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.CON.knight-of-the-reliquary-none-fits";
+case = "Knight of the Reliquary finds nothing in a library without a land card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CON", "Knight of the Reliquary"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "393e5331-4456-4ba3-b410-bb630bb053db" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $bf; };
+}

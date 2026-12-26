@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MOC.bitterthorn-nissa-s-animus-germ";
+case = "Living weapon makes a black Germ that is 1/1 with the Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Bitterthorn, Nissa's Animus"];
+covers = ["702.92a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "5a57fba3-01e3-4852-8c45-7c910502bd03" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.NEM.lin-sivvi-defiant-hero-refuses-their-library";
+case = "Lin Sivvi cannot take a Rebel card in the library of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEM", "Lin Sivvi, Defiant Hero"];
+covers = ["701.23a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "6c3847b6-9bfb-49b5-8f1a-bdb40e6900f1" as $lin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bd0031c3-ff88-4bc5-82a0-2187c60a7d33" as $vol; card oracle "84750c9a-ddf7-4ee1-b93b-3dc9ab73e4d5" as $rider; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  zone B.library bottom_to_top { card oracle "bd0031c3-ff88-4bc5-82a0-2187c60a7d33" as $theirs; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bfill; }
+}
+
+actions {
+  A activate $lin ability printed 1 choosing { variable x = 3; };
+  A choose for $lin choice 0 = $theirs;
+}

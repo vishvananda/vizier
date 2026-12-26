@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.DFT.momentum-breaker-three";
+case = "Of two opponents the one with a Vehicle sacrifices it and the other discards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Momentum Breaker"];
+covers = ["702.179a", "701.21a", "701.9a", "603.6a", "102.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "087d2e42-c69f-4cd2-b2e3-e0b64ac2893b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $myboat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $ha { owner = A; zone = hand; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $boat { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $h1 { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c1 { owner = C; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $csol { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  C choose for $card choice 0 = [$c1];
+}

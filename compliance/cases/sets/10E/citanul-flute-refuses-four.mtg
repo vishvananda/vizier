@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.10E.citanul-flute-refuses-four";
+case = "Citanul Flute may not find a creature card with mana value 4 when X is 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Citanul Flute"];
+covers = ["701.23a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "6b8183bb-20c4-4d45-b944-508a6a874bb3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c0; card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $c1; card oracle "ce02ef24-d53e-4025-bc45-ca27aba89fe9" as $swim; card oracle "0c92432d-ac76-47d2-af7a-fdffd4b546a2" as $c3; card oracle "01f07ab9-3c3e-4fea-9cd6-543a5b7056b8" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $kin; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { variable x = 3; };
+  A choose for $card choice 0 = $c4;
+}

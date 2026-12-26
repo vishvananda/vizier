@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.EMN.thalia-s-lancers-nonlegendary-refused";
+case = "The search of Thalia's Lancers may not take a creature card that is not legendary";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Thalia's Lancers"];
+covers = ["701.23a", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libbear;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "0bf299da-1854-4153-baea-3cee2eb01ee8" as $engine;
+    card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog;
+  }
+  card oracle "58b349ec-9987-4832-a8f3-8e92027ea75b" as $card { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $gydog { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $libbear;
+}

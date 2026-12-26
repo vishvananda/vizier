@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ALA.minion-reflector-declined";
+case = "Declining to pay two creates no token and keeps the mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Minion Reflector"];
+covers = ["118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "0124977f-06e6-430a-a874-f7d05883a97c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+  A payment cancel;
+}

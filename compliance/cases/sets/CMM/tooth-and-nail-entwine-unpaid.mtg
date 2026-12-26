@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMM.tooth-and-nail-entwine-unpaid";
+case = "Both modes need the entwine cost, which the caster cannot pay";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Tooth and Nail"];
+covers = ["702.42a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "382b7873-e78d-473b-8346-d92d16e8f634" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $golem;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $lring;
+  }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 2]; };
+}

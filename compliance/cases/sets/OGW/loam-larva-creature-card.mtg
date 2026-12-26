@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.OGW.loam-larva-creature-card";
+case = "Loam Larva may not take Grizzly Bears, a creature card that is no land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Loam Larva"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1, blue: 1 };
+  mana B = {};
+  card oracle "528a19d7-ee79-45a5-b27f-e0bff4213193" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $vista; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $bears;
+}

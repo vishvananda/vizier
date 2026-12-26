@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ECL.vibrance-creature";
+case = "A creature card is not a land card and is not found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Vibrance"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "52867cdd-8bf2-4cae-bb8d-0f16a18a455b" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = $bear;
+}

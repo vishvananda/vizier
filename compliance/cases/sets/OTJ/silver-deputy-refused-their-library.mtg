@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.silver-deputy-refused-their-library";
+case = "With Silver Deputy a Desert card in the library of the opponent cannot be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Silver Deputy"];
+covers = ["701.23a", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2, blue: 1 };
+  mana B = {};
+  card oracle "7bbede9a-8981-4435-9854-af61a18c6166" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "ca9f660b-e07d-4f42-a46e-abd0ca72510c" as $find; card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $dual; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  zone B.library bottom_to_top { card oracle "b66deeb5-7371-4f06-b10e-d65165bc07b2" as $theirs; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$theirs];
+}

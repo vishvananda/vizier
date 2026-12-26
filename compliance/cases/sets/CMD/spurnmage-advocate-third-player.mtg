@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CMD.spurnmage-advocate-third-player";
+case = "In a game of three the two cards come from the graveyard of an opponent that does not attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Spurnmage Advocate"];
+covers = ["601.2c", "102.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana C = {};
+  mana A = {};
+  mana B = {};
+  card oracle "0477b923-9f32-4e7f-ac08-c715cca819a4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c1 { owner = C; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c2 { owner = C; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$att] at A hold;
+  B pass priority;
+  C pass priority;
+  A activate $card ability printed 1 choosing { target_group 1 = [$c1, $c2]; target_group 2 = [$att]; };
+}

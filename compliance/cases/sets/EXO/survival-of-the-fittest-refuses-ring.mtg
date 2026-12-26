@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.EXO.survival-of-the-fittest-refuses-ring";
+case = "Survival of the Fittest may not find an artifact card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EXO", "Survival of the Fittest"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "119d719d-e965-45b4-9bc9-ac03211b10c2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $pitch { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $hland { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $first; card oracle "0feeeb19-7c90-4009-9a71-226a443b5c3f" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bolt; card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $kin; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { discard = $pitch; };
+  A choose for $card choice 0 = $ring;
+}

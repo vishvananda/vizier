@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RIX.forerunner-of-the-empire-dino-damage";
+case = "A Dinosaur of A enters and Forerunner of the Empire deals 1 damage to each creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Forerunner of the Empire"];
+covers = ["603.6a", "120.3e", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "113c3024-c3bd-4c3a-8c08-3828646d9ca2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2da32ec3-f42f-4edc-b5b3-e5f39fcf370c" as $dino { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dino;
+  A choose for $card choice 0 = true;
+}

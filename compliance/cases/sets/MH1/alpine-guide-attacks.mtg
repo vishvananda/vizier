@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MH1.alpine-guide-attacks";
+case = "The Guide attacks as it must";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH1", "Alpine Guide"];
+covers = ["508.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "55b12241-2495-45e6-b618-3746d5521291" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+}

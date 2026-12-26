@@ -1,0 +1,16 @@
+legal;
+A.life = 20;
+$forest.zone = battlefield;
+$forest.controller = A;
+$forest.tapped = true;
+$wastes.zone = battlefield;
+$wastes.controller = A;
+$wastes.tapped = true;
+$plains.zone = battlefield;
+$plains.controller = A;
+$plains.tapped = true;
+$snowmtn.zone = A.library;
+$trop.zone = A.library;
+$cub.zone = A.library;
+A.library.identity_epoch = 1;
+$card.zone = A.graveyard;

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.40K.convergence-of-dominion-free";
+case = "The reduction does not make an ability that costs two generic mana free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Convergence of Dominion"];
+covers = ["118.7", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "655aece2-f33a-46e0-8f80-112ae8a457fe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $boss { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "1201c146-54af-4668-a544-cde3ece23f2e" as $m { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $m ability printed 1;
+}

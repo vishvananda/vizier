@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CMM.tooth-and-nail-graveyard-creature";
+case = "The second mode cannot put a creature card from the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Tooth and Nail"];
+covers = ["400.1", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "382b7873-e78d-473b-8346-d92d16e8f634" as $card { owner = A; zone = hand; }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $golem { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $hring { owner = A; zone = hand; }
+  card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = [$golem, $dead];
+}

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SPM.sun-spider-nimble-webber-graveyard";
+case = "An Aura in the graveyard is not in the library and is not found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Sun-Spider, Nimble Webber"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "2d961997-4f5f-4ce2-b062-11411147e2f7" as $card { owner = A; zone = hand; }
+  card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $gyaura { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure; card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol; card oracle "8a628875-96c8-4a28-aaff-99fd99ae778e" as $levy; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $gyaura;
+}

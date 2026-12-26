@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-copy-of-a-creature-that-the-same-spell-returned-is-not-made",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-copy-of-a-creature-that-the-same-spell-returned-is-not-made",
+   "kind": "engine",
+   "card": "56148ae7-a9df-4771-8d53-d9ffb815c884",
+   "name": "Sublime Epiphany",
+   "case": "set.TDC.sublime-epiphany-same",
+   "task": "B1119",
+   "kit": "B34",
+   "catalog_hash": "6d58b709701d416bdc03a3e21a5ac163a68fc3e07d3d07bd86ea246f349be6e5",
+   "boundary": "both",
+   "rule": "608.2h",
+   "note": "Modes 3 and 4 target the same creature: by 608.2h and the ruling of 2020-06-23 the creature returns to hand and a token copy is then made from its last known information. The engine returns it and makes no token. The other new cases of the card pass.",
+   "observed": "native: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='created_token_1', key=None); \nplayer-view: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_NAME: 'CHARACTERISTICS_FACT_KIND_NAME'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='created_token_1', key=None); ",
+   "check_sha": "c73634b36513b9e1",
+   "mtg_sha": "120ca5c28e0ba9dc",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.TDC.sublime-epiphany-same",
+  "mtg": "compliance = 5;\nid = \"set.TDC.sublime-epiphany-same\";\ncase = \"The third and fourth modes target one creature, which returns and is then copied from its last information\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:TDC\", \"Sublime Epiphany\"];\ncovers = [\"608.2h\", \"707.2\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 2, colorless: 4 };\n  mana B = {};\n  card oracle \"56148ae7-a9df-4771-8d53-d9ffb815c884\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $myring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"342199e0-15b6-4824-83da-25caef2592b3\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $au; card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $at_; }\n  zone B.library bottom_to_top { card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $under; card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $top; }\n}\n\nactions {\n  A cast $card choosing { mode_group 1 = [mode 3, mode 4]; target_group 1 = [$mine]; target_group 2 = [$mine]; };\n}\n",
+  "check": "legal;\n$mine.zone = A.hand;\n$created_token_1.name = \"Grizzly Bears\";\n$created_token_1.power = 2;\n$card.zone = A.graveyard;\nstack.objects = [];\n"
+ }
+}

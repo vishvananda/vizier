@@ -1,6 +1,6 @@
 {
  "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
- "cards": 4,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
@@ -52,45 +52,11 @@
    "check_sha": "4d14d222340d408d",
    "mtg_sha": "5caed5c4d3f69721",
    "state": "open"
-  },
-  {
-   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
-   "kind": "engine",
-   "card": "a34c3012-f787-4998-93c7-89c4decaa1ba",
-   "name": "Djinn of Wishes",
-   "case": "set.C18.djinn-of-wishes",
-   "task": "B763",
-   "kit": "B22",
-   "catalog_hash": "f39a9c45c8e7042a077112027d615c272f3bc4d008a3ab90d2da22d1d0c1c16d",
-   "boundary": "player",
-   "rule": "608.2g",
-   "note": "701.20a, 608.2g: the top card is revealed and A plays it or not while the ability resolves. Native play is right, but the PlayerView export fails with Graph(IncompleteKnowledge) at the choice which card to play.",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 6: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 5, generation: 1 }), ObjectChoice { candidates: [EntityId { slot: 4, generation: 1 }], chosen: [] }, [])); context: Some(\"recipient graph missing continuation for a visibl",
-   "check_sha": "51602c60b558bf7f",
-   "mtg_sha": "936f379d4463aade",
-   "state": "open"
-  },
-  {
-   "key": "engine/player/PlayerView-export-for-player-N-at-revision-N-Graph-IncompleteKnowledge-native",
-   "kind": "engine",
-   "card": "a34c3012-f787-4998-93c7-89c4decaa1ba",
-   "name": "Djinn of Wishes",
-   "case": "set.C18.djinn-of-wishes-exile",
-   "task": "B763",
-   "kit": "B22",
-   "catalog_hash": "f39a9c45c8e7042a077112027d615c272f3bc4d008a3ab90d2da22d1d0c1c16d",
-   "boundary": "player",
-   "rule": "608.2g",
-   "note": "701.20a, 608.2g: the top card is revealed and A plays it or not while the ability resolves. Native play is right, but the PlayerView export fails with Graph(IncompleteKnowledge) at the choice which card to play.",
-   "observed": "native: \nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 3: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 5, generation: 1 }), ObjectChoice { candidates: [EntityId { slot: 4, generation: 1 }], chosen: [] }, [])); context: Some(\"recipient graph missing continuation for a visibl",
-   "check_sha": "5782e482d7b7b653",
-   "mtg_sha": "e18214eefdbe3881",
-   "state": "open"
   }
  ],
  "smallest": {
-  "case": "set.C18.djinn-of-wishes-exile",
-  "mtg": "compliance = 5;\nid = \"set.C18.djinn-of-wishes-exile\";\ncase = \"A card that is not played is exiled\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:C18\", \"Djinn of Wishes\"];\ncovers = [\"608.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 2, colorless: 2 };\n  mana B = {};\n  card oracle \"a34c3012-f787-4998-93c7-89c4decaa1ba\" as $card { owner = A; controller = A; zone = battlefield; counters = {\"wish\": 3}; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $below; card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $top; }\n}\n\nactions {\n  A activate $card ability printed 3;\n  A choose for $card choice 0 = [];\n}\n",
-  "check": "legal;\n$card.counter[\"wish\"] = 2;\n$top.zone = exile;\n$below.zone = A.library;\nB.life = 20;\nstack.objects = [];\n"
+  "case": "set.OTJ.another-round-repeat",
+  "mtg": "compliance = 5;\nid = \"set.OTJ.another-round-repeat\";\ncase = \"With X equal to 1 a creature exiled in the first pass and another in the second pass both return as new objects\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:OTJ\", \"Another Round\"];\ncovers = [\"608.2c\", \"400.7\", \"107.3a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { white: 1, colorless: 4 };\n  mana B = {};\n  card oracle \"8095ca78-db19-4724-a6ff-eacc85fa2274\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"+1/+1\": 1}; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"+1/+1\": 1}; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {\"+1/+1\": 1}; }\n}\n\nactions {\n  A cast $card choosing { variable x = 1; };\n  A choose for $card choice 0 = [$a];\n  A choose for $card choice 0 = [$b];\n}\n",
+  "check": "legal;\n$a.zone = battlefield;\n$a.counter[\"+1/+1\"] = absent;\n$b.zone = battlefield;\n$b.counter[\"+1/+1\"] = absent;\n$theirs.counter[\"+1/+1\"] = 1;\nA.mana[0].amount = absent;\n$card.zone = A.graveyard;\n"
  }
 }

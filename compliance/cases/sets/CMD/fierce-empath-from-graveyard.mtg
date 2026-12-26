@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMD.fierce-empath-from-graveyard";
+case = "Fierce Empath searches the library and not the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMD", "Fierce Empath"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5104053a-d394-4b00-82a4-60fd9f051a6e" as $card { owner = A; zone = hand; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm; card oracle "7da0e5de-3e4c-420a-8685-991206100b9d" as $zetalpa; card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel; card oracle "a82d855c-50c8-43f2-99ba-a84fe84539c5" as $rings; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $old;
+}

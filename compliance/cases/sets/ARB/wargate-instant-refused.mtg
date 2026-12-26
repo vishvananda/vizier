@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ARB.wargate-instant-refused";
+case = "Wargate cannot find Shock, because an instant card is no permanent card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ARB", "Wargate"];
+covers = ["701.23a", "110.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "26f39abe-ea0b-400d-b11c-03ee4cf50915" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $dead { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock;
+    card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace;
+    card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wood;
+  }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A choose for $card choice 0 = $shock;
+}

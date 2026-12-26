@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BFZ.from-beyond-scion-mana";
+case = "The Eldrazi Scion of From Beyond is sacrificed for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BFZ", "From Beyond"];
+covers = ["605.3b", "106.1b", "701.21a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "31b27775-196b-4022-bff5-25b34290ff7f" as $card { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $created_token_1 ability printed 1;
+}

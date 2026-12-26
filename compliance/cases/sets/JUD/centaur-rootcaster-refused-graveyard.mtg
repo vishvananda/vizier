@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.JUD.centaur-rootcaster-refused-graveyard";
+case = "With Centaur Rootcaster a basic land in your graveyard cannot be found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:JUD", "Centaur Rootcaster"];
+covers = ["701.23a", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0aaefa00-86f4-4e12-87ae-3a362d862fa4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $dual; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "5b2460a5-6ae5-4cad-ba94-1a9e98e6e4c0" as $land; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $dead { owner = A; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$dead];
+}

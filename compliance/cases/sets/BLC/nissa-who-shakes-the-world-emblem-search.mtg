@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.BLC.nissa-who-shakes-the-world-emblem-search";
+case = "The -8 puts any number of Forest cards onto the battlefield tapped and makes the lands of its controller indestructible";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Nissa, Who Shakes the World"];
+covers = ["114.1", "701.23a", "701.24a", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = { black: 2, colorless: 1, red: 1 };
+  card oracle "5aa3abf1-d56b-4f42-8c84-7e5a2c15ee0f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $barbor { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $amurder { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bmurder { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop;
+    card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt;
+    card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $fbear;
+  }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = [$forest, $trop, $arbor];
+  A cast $amurder targeting $barbor;
+  A pass priority;
+  B cast $bmurder targeting $arbor;
+  A pass priority;
+  B cast $shock targeting $mem;
+}

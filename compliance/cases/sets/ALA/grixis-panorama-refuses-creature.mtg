@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.ALA.grixis-panorama-refuses-creature";
+case = "Grixis Panorama cannot take a creature card that is no basic land with its search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALA", "Grixis Panorama"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "743f4488-fef1-4f4d-b745-d2de92423e00" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $f1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $critter; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $critter;
+}

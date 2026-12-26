@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.OTJ.doc-aurlock-grizzled-genius-plot-short";
+case = "Plotting is not cheaper by more than two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Doc Aurlock, Grizzled Genius"];
+covers = ["601.2f", "118.7a", "702.170a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "3ca32660-bf5f-4398-bef6-a0ec8bc767cf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7dbb540f-ee96-4115-b6ef-28ffc73da8b7" as $djinn { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $djinn ability printed 2;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LRW.giant-harbinger-declines";
+case = "Giant Harbinger is not made to search, and a later creature brings no search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Giant Harbinger"];
+covers = ["603.5", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 5, green: 1 };
+  mana B = {};
+  card oracle "2445e58b-87ed-4ab2-8209-a5e1f566fba7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $later { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $core; card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth; card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+  A cast $later;
+}

@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.TDM.nature-s-rhythm-harmonize-tapped-creature-refused";
+case = "Harmonize can tap only an untapped creature, so a creature that is already tapped cannot reduce the cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Nature's Rhythm"];
+covers = ["702.180a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 4, colorless: 1 };
+  mana B = {};
+  card oracle "0259f063-3e3f-4e07-9066-f748d4819829" as $card { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $helper { owner = A; controller = A; zone = battlefield; tapped = true; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $myring { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; }
+  zone A.library bottom_to_top {
+    card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $elf;
+    card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel;
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant;
+  }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; sacrifice = $helper; };
+}

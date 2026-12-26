@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ONS.wirewood-herald-graveyard";
+case = "The dead card itself is a Elf card but lies in the graveyard and may not be taken";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Wirewood Herald"];
+covers = ["701.23a", "400.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "7a838374-fc40-4fb6-9d38-a96f01e7038a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $found;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libbear;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "7df3e379-c217-416e-a1c8-46338608c49e" as $other;
+  }
+}
+
+actions {
+  A pass priority;
+  B cast $s1 targeting $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $card;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.RIX.forerunner-of-the-heralds-wrong-kind-refused";
+case = "The search of Forerunner of the Heralds may not take a card of another creature type";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Forerunner of the Heralds"];
+covers = ["701.23a", "205.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  zone A.library bottom_to_top {
+    card oracle "a931b609-1486-447b-9479-61a45d64f2ef" as $found;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $libbear;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+  card oracle "56e2bdcf-d1d8-4c56-af3a-388cd42353e6" as $card { owner = A; zone = hand; }
+  card oracle "a931b609-1486-447b-9479-61a45d64f2ef" as $gyfit { owner = A; zone = graveyard; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $libbear;
+}

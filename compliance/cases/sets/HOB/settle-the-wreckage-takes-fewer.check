@@ -1,0 +1,17 @@
+legal;
+$x1.zone = exile;
+$x2.zone = exile;
+$idle.zone = battlefield;
+$mine.zone = battlefield;
+A.life = 20;
+$plains.zone = battlefield;
+$plains.tapped = true;
+$plains.controller = B;
+$forest.zone = B.library;
+$island.zone = B.library;
+$dual.zone = B.library;
+$libbear.zone = B.library;
+$myplains.zone = A.library;
+B.library.identity_epoch = 1;
+A.library.identity_epoch = 0;
+$card.zone = A.graveyard;

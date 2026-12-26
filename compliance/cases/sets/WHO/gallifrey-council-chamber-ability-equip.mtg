@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WHO.gallifrey-council-chamber-ability-equip";
+case = "Mana from the Chamber cannot pay the equip ability of a Short Sword";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Gallifrey Council Chamber"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "26e4b49e-77e7-41d9-94c5-924669a82591" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3346a585-d35a-4f8b-b9ab-7e453ebd15f4" as $romana { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $alarm;
+  A activate $card ability printed 3 producing red;
+  A activate $sword ability printed 2 targeting $romana;
+}

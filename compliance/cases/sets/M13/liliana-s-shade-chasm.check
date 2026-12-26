@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$chasm.zone = A.hand;
+$forest.zone = A.library;
+$bears.zone = A.library;
+$gs.zone = A.graveyard;
+$card.power = 2;
+$card.toughness = 2;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

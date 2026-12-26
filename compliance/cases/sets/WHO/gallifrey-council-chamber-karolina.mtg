@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WHO.gallifrey-council-chamber-karolina";
+case = "Red mana from the Chamber pays for an Alien spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Gallifrey Council Chamber"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "26e4b49e-77e7-41d9-94c5-924669a82591" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50b5faff-acaa-426b-9f3e-1005c0392e6c" as $alien { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $alien;
+}

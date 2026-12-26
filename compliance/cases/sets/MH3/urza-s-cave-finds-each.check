@@ -1,0 +1,18 @@
+legal;
+$s1.zone = A.graveyard;
+$f1.zone = battlefield;
+$f1.tapped = true;
+$f1.controller = A;
+$s2.zone = A.graveyard;
+$f2.zone = battlefield;
+$f2.tapped = true;
+$f2.controller = A;
+$s3.zone = A.graveyard;
+$f3.zone = battlefield;
+$f3.tapped = true;
+$f3.controller = A;
+$critter.zone = A.library;
+$ring.zone = A.library;
+A.library.identity_epoch = 3;
+A.mana[0].amount = absent;
+stack.objects = [];

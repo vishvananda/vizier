@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MH3.deceptive-landscape-finds-each";
+case = "Deceptive Landscape finds a basic Plains, a basic Swamp, a basic snow Forest and puts each onto the battlefield tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Deceptive Landscape"];
+covers = ["602.2b", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1831fe12-dbe0-437f-8fc8-f01bbb701fe1" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1831fe12-dbe0-437f-8fc8-f01bbb701fe1" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1831fe12-dbe0-437f-8fc8-f01bbb701fe1" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $f1; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $f2; card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $f3; card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $dual; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $other; card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $critter; }
+}
+
+actions {
+  A activate $s1 ability printed 2;
+  A choose for $s1 choice 0 = $f1;
+  A activate $s2 ability printed 2;
+  A choose for $s2 choice 0 = $f2;
+  A activate $s3 ability printed 2;
+  A choose for $s3 choice 0 = $f3;
+}

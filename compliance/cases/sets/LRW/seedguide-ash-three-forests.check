@@ -1,0 +1,15 @@
+legal;
+$card.zone = A.graveyard;
+$dual.zone = battlefield;
+$dual.tapped = true;
+$dual.controller = A;
+$vista.zone = battlefield;
+$vista.tapped = true;
+$vista.controller = A;
+$f1.zone = battlefield;
+$f1.tapped = true;
+$f1.controller = A;
+$f2.zone = A.library;
+$island.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SOM.horizon-spellbomb-shattered";
+case = "A Horizon Spellbomb that is destroyed lets its controller pay G and draw, without a search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOM", "Horizon Spellbomb"];
+covers = ["603.6c", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, red: 1, colorless: 1};
+  mana B = {};
+  card oracle "12080ea9-0800-4601-b553-6711dd9f9806" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $basic; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $top; }
+}
+
+actions {
+  A cast $shatter targeting $card;
+  A payment auto;
+}

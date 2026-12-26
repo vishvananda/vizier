@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.8ED.bribery-own-library";
+case = "Bribery may not take a creature card from the library of its caster";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:8ED", "Bribery"];
+covers = ["701.23a", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "6d194882-ca37-49bb-ac9f-a751c53850a8" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $myforest;
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring;
+    card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $willow;
+  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $buried { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $card targeting B;
+  A choose for $card choice 0 = $mine;
+}

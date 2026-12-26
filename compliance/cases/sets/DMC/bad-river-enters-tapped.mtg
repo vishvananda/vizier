@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.DMC.bad-river-enters-tapped";
+case = "Bad River is played and enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Bad River"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "259fc423-d078-4668-9e95-8c1a0d2e49ba" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+}

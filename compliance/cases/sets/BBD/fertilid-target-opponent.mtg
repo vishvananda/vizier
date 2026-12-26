@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.BBD.fertilid-target-opponent";
+case = "The target player searches their own library, gets the basic land tapped under their control and shuffles, and Fertilid keeps one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Fertilid"];
+covers = ["602.2b", "701.23a", "701.24a", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "21f1c6d7-8289-44b2-b88f-c09e202be200" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine;
+  }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  }
+}
+
+actions {
+  A activate $card ability printed 2 targeting B;
+  B choose for $card choice 0 = $plains;
+}

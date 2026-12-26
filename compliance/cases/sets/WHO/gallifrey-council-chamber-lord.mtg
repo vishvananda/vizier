@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.WHO.gallifrey-council-chamber-lord";
+case = "The Chamber makes green mana for a Time Lord spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Gallifrey Council Chamber"];
+covers = ["605.3b", "106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "26e4b49e-77e7-41d9-94c5-924669a82591" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3778e06c-62c7-4b8f-90ff-b2fc2d2e213c" as $doctor { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $doctor;
+}

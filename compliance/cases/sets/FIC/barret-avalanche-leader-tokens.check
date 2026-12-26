@@ -1,0 +1,15 @@
+legal;
+turn.active_player = B;
+$card.zone = battlefield;
+$card.power = 4;
+$t.zone = B.graveyard;
+$theirs.zone = battlefield;
+$jar.zone = battlefield;
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Rebel"];
+$created_token_1.controller = A;
+$created_token_2.zone = absent;
+A.life = 20;
+stack.objects = [];

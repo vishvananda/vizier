@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.C18.djinn-of-wishes-counters";
+case = "Djinn enters with three wish counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C18", "Djinn of Wishes"];
+covers = ["614.12", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "a34c3012-f787-4998-93c7-89c4decaa1ba" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+}

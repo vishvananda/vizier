@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WHO.gallifrey-council-chamber-romana";
+case = "White mana from the Chamber pays for a Time Lord spell, and a Forest that enters does not surveil";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Gallifrey Council Chamber"];
+covers = ["106.6", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "26e4b49e-77e7-41d9-94c5-924669a82591" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3346a585-d35a-4f8b-b9ab-7e453ebd15f4" as $romana { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $wood { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+}
+
+actions {
+  A play $wood;
+  A cast $romana;
+}

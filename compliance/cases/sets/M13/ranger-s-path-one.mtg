@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.M13.ranger-s-path-one";
+case = "Ranger's Path may find one Forest card although two would be allowed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M13", "Ranger's Path"];
+covers = ["701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "259a023a-de55-4bab-9e24-01aebcf716eb" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $dead { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top {
+    card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop;
+    card oracle "e996cd67-739c-40f4-b276-0042acf26c71" as $arbor;
+    card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $snowforest;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains;
+    card oracle "0994d596-0b15-4156-8e94-5b566dcad6cd" as $fbear;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$forest];
+}

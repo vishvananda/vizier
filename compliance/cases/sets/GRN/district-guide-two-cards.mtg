@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.GRN.district-guide-two-cards";
+case = "District Guide may not take two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "District Guide"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1eb4c001-1115-4b99-bbbf-703eb551a381" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp; card oracle "361f534b-39d1-4421-b5a8-d3813c62f86d" as $gate; card oracle "dcb7e046-f01b-497c-88e5-57794eb30ce5" as $vista; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $spare; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [$swamp, $spare];
+}
