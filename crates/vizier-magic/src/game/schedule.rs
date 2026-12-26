@@ -703,17 +703,20 @@ fn creator_captures<'a>(
 }
 
 /// The cards that a library selection bound belong to the instructions of
-/// that search. A later instruction of the same program that creates a delayed
+/// that search, and a chosen source of damage to its prevention effect (rule
+/// 609.7). A later instruction of the same program that creates a delayed
 /// trigger does not give them to it (rule 603.7c).
-fn is_library_selection(capture: &ProgramCapture) -> bool {
-    capture.tag == vizier_rules::SELECTED_OBJECTS_CAPTURE
-        && matches!(capture.value, ProgramCaptureValue::ObjectSet(_))
+fn belongs_to_its_instruction(capture: &ProgramCapture) -> bool {
+    matches!(
+        capture.tag,
+        vizier_rules::SELECTED_OBJECTS_CAPTURE | vizier_rules::CHOSEN_DAMAGE_SOURCE_CAPTURE
+    ) && matches!(capture.value, ProgramCaptureValue::ObjectSet(_))
 }
 
 fn typed_captures(captures: &[ProgramCapture]) -> Result<Vec<TypedValue>, EngineFault> {
     captures
         .iter()
-        .filter(|capture| !is_library_selection(capture))
+        .filter(|capture| !belongs_to_its_instruction(capture))
         .map(|capture| match &capture.value {
             ProgramCaptureValue::Ability(value) => Ok(TypedValue::AbilityDefinition(*value)),
             ProgramCaptureValue::Color(value) => Ok(TypedValue::Color(*value)),
