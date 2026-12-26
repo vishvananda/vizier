@@ -52,6 +52,32 @@ impl MagicEngine {
             })
     }
 
+    /// Whether a spell is payable when life stands for some of its symbols
+    /// (rules 107.4f and 601.2h). The mana-only options leave these out, so a
+    /// value of X that only a life payment reaches is read here. It runs only
+    /// after the mana-only options have failed.
+    pub(super) fn payable_with_spell_life(
+        &self,
+        player: PlayerId,
+        subject: super::in_flight::InFlightSubject,
+        choices: &StackChoices,
+        covered: &dyn Fn(&[ManaRequirement]) -> bool,
+    ) -> bool {
+        matches!(
+            subject,
+            super::in_flight::InFlightSubject::Cast(_)
+                | super::in_flight::InFlightSubject::CastBack(_)
+        ) && self
+            .spell_payment_options_with_static_modifiers(subject, choices)
+            .is_some_and(|options| {
+                options.iter().any(|(requirements, _, life)| {
+                    *life > 0
+                        && self.can_pay_subject_life(player, u64::from(*life), subject)
+                        && covered(requirements)
+                })
+            })
+    }
+
     pub(super) fn spell_payment_options_with_static_modifiers(
         &self,
         subject: super::in_flight::InFlightSubject,
