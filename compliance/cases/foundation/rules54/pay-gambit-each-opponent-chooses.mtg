@@ -22,6 +22,6 @@ state {
 
 actions {
   A cast $gambit choosing { target_group 65538 = [$one]; target_group 65539 = [$two]; };
-  B choose for $gambit choice 0 = true;
-  C choose for $gambit choice 0 = false;
+  B choose for $gambit choice 0 = [$one];
+  C choose for $gambit choice 0 = [];
 }

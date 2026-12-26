@@ -23,7 +23,7 @@ state {
 
 actions {
   A cast $cut;
-  A payment cancel;
-  B payment cancel;
-  B payment cancel;
+  A choose for $cut choice 0 = [];
+  B choose for $cut choice 0 = [];
+  B choose for $cut choice 0 = [];
 }

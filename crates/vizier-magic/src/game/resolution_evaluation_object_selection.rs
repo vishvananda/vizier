@@ -500,6 +500,15 @@ fn check_answer(
     .ok_or(EngineFault::InvalidInFlightChoices)
 }
 
+/// Whether the player may answer with no object.
+pub(super) fn is_optional(
+    engine: &MagicEngine,
+    object: ObjectId,
+    request: &ObjectSelectionInstruction,
+) -> bool {
+    choice(engine, object, request).is_ok_and(|choice| choice.minimum == 0 && choice.maximum == 1)
+}
+
 /// Give a rebuilt selection its recorded answer.
 pub(super) fn replay_answer(
     engine: &MagicEngine,

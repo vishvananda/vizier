@@ -121,7 +121,7 @@ pub(super) fn lower(
             lowering,
             scope,
             pair,
-            (&costs, None, false),
+            (&costs, None, Asked::Open),
             &|lowering, scope| consequence(lowering, scope, "then", outcomes(pair).0),
             &|lowering, scope| consequence(lowering, scope, "otherwise", outcomes(pair).1),
         )),
@@ -277,7 +277,7 @@ pub(in crate::oracle_node) fn gathering(
         lowering,
         scope,
         pair,
-        (&costs, None, false),
+        (&costs, None, Asked::Open),
         accepted,
         declined,
     );
@@ -285,13 +285,14 @@ pub(in crate::oracle_node) fn gathering(
     Some(lowered.map(|()| taken))
 }
 
-/// Offer a payment of life in one visit of a loop. It is paid in the visit,
-/// and each later visit tests the life total again (rule 119.4). `None` is
-/// any other cost.
-pub(in crate::oracle_node) fn paying_life(
+/// Offer a payment of mana or life for one object of a loop. The payer picks
+/// the object that they pay for, so the question names it. Life is paid in the
+/// visit, and each later visit tests the life total again (rule 119.4).
+/// `None` is any other cost.
+pub(in crate::oracle_node) fn for_object(
     lowering: &mut Lowering,
     scope: &mut Scope,
-    pair: &Payment<'_>,
+    (pair, object): (&Payment<'_>, Register),
     (accepted, declined): (Branch<'_>, Branch<'_>),
 ) -> Option<Lowered<()>> {
     let terms = Terms {
@@ -300,16 +301,54 @@ pub(in crate::oracle_node) fn paying_life(
         partial: false,
     };
     let costs = payment_cost::read(lowering, scope, terms, pair.cost).ok()?;
-    matches!(costs.as_slice(), [Cost::Life { .. }]).then(|| {
+    matches!(costs.as_slice(), [Cost::Mana(_) | Cost::Life { .. }]).then(|| {
         offer(
             lowering,
             scope,
             pair,
-            (&costs, None, false),
+            (&costs, None, Asked::ByObject(object)),
             accepted,
             declined,
         )
     })
+}
+
+/// How the payer says that they pay.
+#[derive(Clone, Copy)]
+pub(super) enum Asked {
+    /// The offer asks, or the mana payment is the decision.
+    Open,
+    /// An earlier step was the decision.
+    Before,
+    /// The payer picks this object or none.
+    ByObject(Register),
+}
+
+/// The payer picks the object of the visit or nothing. The answer is whether
+/// they picked it.
+pub(in crate::oracle_node) fn picks(
+    scope: &mut Scope,
+    player: Register,
+    object: Register,
+) -> Register {
+    let candidates = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.push(Operation::AsObjectSet {
+        out: candidates,
+        input: object,
+    });
+    let one = scope.emitter.constant(1);
+    let required = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::ConstBool {
+        out: required,
+        value: false,
+    });
+    apply(
+        scope,
+        ActionKind::ObjectSelection,
+        [player, candidates, one, required],
+    );
+    let chosen = chosen_objects(scope);
+    at_least(scope, chosen, one)
 }
 
 /// A player who did not pay chooses permanents to sacrifice with the others.
@@ -494,7 +533,7 @@ pub(in crate::oracle_node) fn once_each_turn(
             lowering,
             scope,
             &pair,
-            (&costs, Some(ability), false),
+            (&costs, Some(ability), Asked::Open),
             &|lowering, scope| consequence(lowering, scope, "then", outcomes(&pair).0),
             &|lowering, scope| consequence(lowering, scope, "otherwise", outcomes(&pair).1),
         )
@@ -656,7 +695,7 @@ fn in_turn(
         lowering,
         scope,
         pair,
-        (std::slice::from_ref(first), None, false),
+        (std::slice::from_ref(first), None, Asked::Open),
         accepted,
         &|lowering, scope| in_turn(lowering, scope, pair, rest, (accepted, declined)),
     )
@@ -728,7 +767,7 @@ fn name_alternative(
                 lowering,
                 scope,
                 pair,
-                (first, None, true),
+                (first, None, Asked::Before),
                 &|lowering, scope| consequence(lowering, scope, "then", outcomes(pair).0),
                 &|lowering, scope| consequence(lowering, scope, "otherwise", outcomes(pair).1),
             )
@@ -745,7 +784,7 @@ fn offer(
     lowering: &mut Lowering,
     scope: &mut Scope,
     pair: &Payment<'_>,
-    (costs, once, chosen): (&[Cost<'_>], Option<Register>, bool),
+    (costs, once, asked): (&[Cost<'_>], Option<Register>, Asked),
     performed: Branch<'_>,
     refused: Branch<'_>,
 ) -> Lowered<()> {
@@ -845,10 +884,14 @@ fn offer(
     let choose = |lowering: &mut Lowering, scope: &mut Scope| {
         // The mana payment is the decision to pay. A test of the payer's
         // hand needs an earlier one, so that the offer shows nothing.
-        if !pair.optional || chosen || (mana.is_some() && hidden.is_empty()) {
-            return pay(lowering, scope);
-        }
-        let accepted = ask(scope, player);
+        let accepted = match asked {
+            Asked::ByObject(object) => picks(scope, player, object),
+            Asked::Before => return pay(lowering, scope),
+            Asked::Open if !pair.optional || (mana.is_some() && hidden.is_empty()) => {
+                return pay(lowering, scope);
+            }
+            Asked::Open => ask(scope, player),
+        };
         branch_on(lowering, scope, accepted, pay, refused)
     };
     let looked = |lowering: &mut Lowering, scope: &mut Scope| {
