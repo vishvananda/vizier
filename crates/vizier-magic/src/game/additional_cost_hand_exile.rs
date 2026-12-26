@@ -85,6 +85,7 @@ impl MagicEngine {
             costs.extend_from_slice(&face.flashback_additional_costs);
         }
         super::super::conspire::append_cost(self, subject, choices, &mut costs)?;
+        super::super::replicate::append_parts(self, choices, &mut costs)?;
         if choices.teamwork_paid.is_paid() {
             costs.push(AdditionalCostDefinition::TapCreaturesTotalPower {
                 minimum_power: super::super::teamwork::threshold(self, subject)?,

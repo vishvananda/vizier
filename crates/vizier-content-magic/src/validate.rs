@@ -664,7 +664,7 @@ fn valid_ability_shape(ability: &AbilityDefinition) -> bool {
                         && ability.resolution_sacrifice.is_none()
                 });
             ability.activation.is_none()
-                && ability.additional_costs.is_empty()
+                && crate::replicate_cost::valid_payment_parts(ability)
                 && ability.trigger.is_some()
                 && ability.static_contributions.is_empty()
                 && ability.traits.contains(&AbilityTrait::TriggeredAbility)

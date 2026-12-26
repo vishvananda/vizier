@@ -5,8 +5,12 @@ use super::{
     CommandRejection, EngineFault, MagicEngine, MagicOutcome, in_flight::InFlightSubject,
     query::RulesQuery,
 };
-use crate::state::{ObjectReference, ObjectRole, StackChoices};
-use vizier_content_magic::{AbilityDefId, CostExprId, TriggerCapture};
+use crate::state::{
+    LastKnownId, MagicCost as _, ObjectReference, ObjectRole, ObjectState, StackChoices,
+};
+use vizier_content_magic::{
+    AbilityDefId, ActivationSourceDisposition, AdditionalCostDefinition, CostExprId, TriggerCapture,
+};
 
 pub(super) fn face(
     engine: &MagicEngine,
@@ -164,6 +168,87 @@ pub(super) fn elect(
         || super::command::faulted(EngineFault::PaymentProjection),
         MagicOutcome::SuspendedPayment,
     )
+}
+
+/// Adds the parts that the elected replicate and squad costs take beside
+/// their mana, once for each payment (rules 702.56a and 702.157a). The work
+/// is linear in the payments, which the bounded item limit caps.
+pub(super) fn append_parts(
+    engine: &MagicEngine,
+    choices: &StackChoices,
+    costs: &mut Vec<AdditionalCostDefinition>,
+) -> Option<()> {
+    for (id, count) in &choices.replicate_payments {
+        // Only the trigger of a replicate or squad cost has parts.
+        let times = u16::try_from(*count)
+            .ok()
+            .filter(|times| *times <= vizier_rules::MAXIMUM_BOUNDED_ITEMS)?;
+        for part in &engine.pack.catalog().ability(*id)?.additional_costs {
+            repeated(part, times, costs)?;
+        }
+    }
+    Some(())
+}
+
+/// Whether the retained card `id` is one that the elected squad costs of this
+/// spell discarded. The announcement is public and a discarded card goes to
+/// the graveyard face up (rule 404.2). Every chosen object must be one of
+/// these discards.
+pub(super) fn paid_discard(engine: &MagicEngine, object: &ObjectState, id: LastKnownId) -> bool {
+    let ObjectRole::Spell(spell) = &object.role else {
+        return false;
+    };
+    let mandatory = object
+        .representation
+        .card_like()
+        .and_then(|card| {
+            engine
+                .pack
+                .spell_ability_definition_for_face(card.face.face)
+        })
+        .is_some_and(|definition| !definition.additional_costs.is_empty());
+    let mut parts = Vec::new();
+    if mandatory || append_parts(engine, &spell.choices, &mut parts).is_none() {
+        return false;
+    }
+    let selected = &spell.choices.ordered_objects;
+    selected.len() == parts.len()
+        && parts
+            .iter()
+            .all(|part| *part == AdditionalCostDefinition::DiscardChosenCard)
+        && spell
+            .cost
+            .additional_object_cost_group_count(ActivationSourceDisposition::None)
+            == Some(selected.len())
+        && selected.contains(&ObjectReference::LastKnown(id))
+        && selected.iter().enumerate().all(|(index, reference)| {
+            matches!(reference, ObjectReference::LastKnown(_))
+                && !selected[..index].contains(reference)
+        })
+}
+
+/// `part` paid `times` times. `None` for a part that has no such form.
+fn repeated(
+    part: &AdditionalCostDefinition,
+    times: u16,
+    costs: &mut Vec<AdditionalCostDefinition>,
+) -> Option<()> {
+    if let AdditionalCostDefinition::TapPermanent(predicate) = part {
+        costs.push(AdditionalCostDefinition::TapPermanentCount {
+            count: times,
+            predicate: predicate.clone(),
+        });
+    } else if let AdditionalCostDefinition::TapPermanentCount { count, predicate } = part {
+        costs.push(AdditionalCostDefinition::TapPermanentCount {
+            count: count.checked_mul(times)?,
+            predicate: predicate.clone(),
+        });
+    } else if let AdditionalCostDefinition::DiscardChosenCard = part {
+        costs.extend(std::iter::repeat_n(part.clone(), usize::from(times)));
+    } else {
+        return None;
+    }
+    Some(())
 }
 
 pub(super) fn add_costs(

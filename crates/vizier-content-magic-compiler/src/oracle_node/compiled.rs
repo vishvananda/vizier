@@ -1366,6 +1366,13 @@ fn compiled_body(
             vizier_rules::Capability::Subgames,
         ]))?;
     }
+    // One payment of a casting election takes these parts beside its mana.
+    if body.payment_capture.is_some() {
+        ability
+            .spec
+            .additional_costs
+            .clone_from(&body.additional_costs);
+    }
     ability.payment_capture = body.payment_capture;
     ability.spec.variable_mana_life_gain_bound = body.damage_payment.and_then(|p| p.spent_bound);
     // The catalog reads the payment from the spec for every kind of ability.

@@ -387,6 +387,9 @@ fn public_cost_selection(
     if choices.buyback_paid {
         additional_costs.extend_from_slice(buyback_costs(engine, definition));
     }
+    if crate::game::replicate::append_parts(engine, choices, &mut additional_costs).is_none() {
+        return false;
+    }
     if crate::game::splice::append_additional_costs(engine, choices, &mut additional_costs)
         .is_none()
     {

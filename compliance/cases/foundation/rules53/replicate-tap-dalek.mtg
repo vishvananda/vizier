@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.rules53.replicate_tap_dalek";
+case = "Replicate tapped a Dalek and copies the spell once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["replicate", "casting", "boundary:recipient-root-order", "persistence:rules53-replicate_tap_dalek"];
+covers = ["702.56a", "601.2b", "707.10"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 3 };
+  card oracle "90b540ab-b05a-4d29-b896-7ff5da0b101d" as $subject { owner = A; zone = hand; }
+  card oracle "18ae6be7-cfb6-42e3-a04e-99e9c1471ecd" as $dalek { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject hold choosing { target_group 1 = [$first]; choice 0 = 1; sacrifice = $dalek; };
+  A pass priority; B pass priority;
+  checkpoint;
+  A choose for $subject choice 0 = $second;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

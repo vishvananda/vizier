@@ -390,3 +390,21 @@ fn a_mana_ability_waits_for_priority() {
         "Discard your hand, Sacrifice this artifact: Add three mana of any one color. Activate only as an instant.",
     );
 }
+
+#[test]
+fn a_casting_election_takes_taps_and_discards_beside_mana() {
+    lowers(
+        "Sorcery",
+        "Replicate\u{2014}Tap an untapped Dalek you control. (When you cast this spell, copy it for each time you paid its replicate cost. You may choose new targets for the copies.)\nDraw a card.",
+    );
+    lowers(
+        "Creature \u{2014} Human",
+        "Squad\u{2014}{1}, Discard a card. (As an additional cost to cast this spell, you may pay its squad cost any number of times. When this creature enters, create that many tokens that are copies of it.)",
+    );
+    // A sacrifice has no form that one election can repeat.
+    refuses(
+        "Sorcery",
+        "Replicate\u{2014}Sacrifice a creature. (When you cast this spell, copy it for each time you paid its replicate cost.)\nDraw a card.",
+        NodeCapability::Engine("a keyword cost with parts that its payment does not hold"),
+    );
+}

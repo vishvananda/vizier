@@ -1,7 +1,7 @@
 //! Casting elections belong to one printed ability. A cast trigger reads
 //! them on the stack, an entry trigger reads them across the zone change
 //! (400.7d). A token copy inherits no payment.
-use super::super::{cost, mechanic_cast, values};
+use super::super::{casting, cost, cost_gaps, mechanic_cast, values};
 use super::{
     Lowered, Lowering, NodeAbility, NodeCapability, NodePart, Parameters, copy_program, mechanic,
     spec, triggered,
@@ -9,8 +9,8 @@ use super::{
 use crate::compiler::keyword_procedures::PaymentCapture;
 use crate::gather::Gather as _;
 use crate::{
-    AbilityZone, ManaCostExpr, ManaSymbol, TriggerCapture, TriggerConditionSpec,
-    TriggerControllerScope, TriggerEventKind, TriggerSubject,
+    AbilityZone, AdditionalCostExtension, AdditionalCostSpec, ManaCostExpr, ManaSymbol,
+    TriggerCapture, TriggerConditionSpec, TriggerControllerScope, TriggerEventKind, TriggerSubject,
 };
 use oracle_ir_grammar::model::ir;
 use vizier_content_magic::{ReplicateCost, SquadCost};
@@ -26,6 +26,62 @@ fn mana(
         return Err(lowering.refuse("Ability", ability, NodeCapability::Slot("variable payment")));
     }
     Ok(mana)
+}
+
+/// A replicate or squad cost with parts beside its mana (rules 702.56a and
+/// 702.157a). The mana can be none. The other parts go on the ability, and
+/// one payment of the cost takes each of them once.
+fn with_parts(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    parameters: Parameters<'_>,
+) -> Lowered<(ManaCostExpr, Vec<AdditionalCostSpec>)> {
+    let Parameters {
+        cost: Some(cost),
+        amount: None,
+        filter: None,
+    } = parameters
+    else {
+        return mana(lowering, ability, parameters).map(|mana| (mana, Vec::new()));
+    };
+    if cost
+        .parts
+        .iter()
+        .all(|part| matches!(part, ir::CostPart::Mana(_)))
+    {
+        return mana(lowering, ability, parameters).map(|mana| (mana, Vec::new()));
+    }
+    let mut symbols = Vec::new();
+    let mut parts = Vec::new();
+    for part in &cost.parts {
+        if let ir::CostPart::Mana(printed) = part {
+            let declared = mechanic_cast::declared_mana(lowering, cost, printed)?;
+            if declared.symbols.contains(&ManaSymbol::Variable) {
+                return Err(lowering.refuse(
+                    "Ability",
+                    ability,
+                    NodeCapability::Slot("variable payment"),
+                ));
+            }
+            symbols.extend(declared.symbols);
+            continue;
+        }
+        let lowered = casting::components::lower(lowering, part)?;
+        let Some(lowered) = lowered.filter(|lowered| {
+            matches!(
+                lowered.as_slice(),
+                [AdditionalCostSpec::Exhaust(_)
+                    | AdditionalCostSpec::Extension(
+                        AdditionalCostExtension::TapPermanentCount { .. }
+                            | AdditionalCostExtension::DiscardChosenCard
+                    )]
+            )
+        }) else {
+            return Err(lowering.refuse("Cost", cost, cost_gaps::declared(cost)));
+        };
+        parts.extend(lowered);
+    }
+    Ok((ManaCostExpr { symbols }, parts))
 }
 
 pub(super) fn kicker(
@@ -59,6 +115,18 @@ pub(super) fn kicker(
     };
     group.listed = true;
     Ok(declaration)
+}
+
+/// The parts that one payment of the ability's cost takes beside its mana.
+fn paid_by(mut node: NodeAbility, parts: Vec<AdditionalCostSpec>) -> NodeAbility {
+    if let NodeAbility::Group(group) = &mut node {
+        for part in &mut group.parts {
+            if let NodeAbility::Triggered(trigger) = &mut part.ability {
+                trigger.body.additional_costs.clone_from(&parts);
+            }
+        }
+    }
+    node
 }
 
 /// Storm, conspire and replicate all copy the source spell. The observer
@@ -146,6 +214,7 @@ pub(super) fn replicate(
     ability: &ir::Ability,
     parameters: Parameters<'_>,
 ) -> Lowered<NodeAbility> {
+    let mut parts = Vec::new();
     let cost = if let Parameters {
         cost: Some(cost),
         amount: None,
@@ -167,13 +236,18 @@ pub(super) fn replicate(
     {
         ReplicateCost::SpellMana
     } else {
-        ReplicateCost::Mana(mana(lowering, ability, parameters)?)
+        let (mana, others) = with_parts(lowering, ability, parameters)?;
+        parts = others;
+        ReplicateCost::Mana(mana)
     };
-    Ok(cast_copy(
-        "Replicate",
-        "keyword.replicate",
-        None,
-        Some(PaymentCapture::Replicate(cost)),
+    Ok(paid_by(
+        cast_copy(
+            "Replicate",
+            "keyword.replicate",
+            None,
+            Some(PaymentCapture::Replicate(cost)),
+        ),
+        parts,
     ))
 }
 
@@ -211,6 +285,7 @@ pub(super) fn squad(
     ability: &ir::Ability,
     parameters: Parameters<'_>,
 ) -> Lowered<NodeAbility> {
+    let mut parts = Vec::new();
     let cost = if let Parameters {
         cost: Some(cost),
         amount: None,
@@ -226,16 +301,19 @@ pub(super) fn squad(
     {
         SquadCost::ExileGraveyard(count)
     } else {
-        SquadCost::Mana(mana(lowering, ability, parameters)?)
+        let (mana, others) = with_parts(lowering, ability, parameters)?;
+        parts = others;
+        SquadCost::Mana(mana)
     };
-    Ok(entry_copy(
+    let node = entry_copy(
         None,
         Some(PaymentCapture::Squad(cost)),
         vizier_content_magic::squad_program::program(),
         0,
         "keyword.squad",
         "squad",
-    ))
+    );
+    Ok(paid_by(node, parts))
 }
 
 pub(super) fn offspring(

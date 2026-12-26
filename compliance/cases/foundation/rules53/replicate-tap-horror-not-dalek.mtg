@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules53.replicate_tap_horror_not_dalek";
+case = "A Horror does not pay a cost that names a Dalek";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["replicate", "casting", "boundary:recipient-root-order"];
+covers = ["702.56a", "601.2h"];
+
+state {
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 3 };
+  card oracle "90b540ab-b05a-4d29-b896-7ff5da0b101d" as $subject { owner = A; zone = hand; }
+  card oracle "10736ea3-6253-44c3-8a1e-3b9a7f38f3cf" as $dalek { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $second { owner = B; controller = B; zone = battlefield; }
+}
+
+actions {
+  A cast $subject choosing { target_group 1 = [$first]; choice 0 = 1; sacrifice = $dalek; };
+}

@@ -260,7 +260,8 @@ impl MagicEngine {
                 return spell.controller == snapshot.effective_owner
                     && (self.paid_spell_discard_selection(state, spell, id)
                         || crate::game::blitz_recipient::paid_discard(self, state) == Some(id)
-                        || crate::game::escalate_recipient::paid_discard(self, state, id));
+                        || crate::game::escalate_recipient::paid_discard(self, state, id)
+                        || crate::game::replicate::paid_discard(self, state, id));
             }
             let ObjectRole::StackAbility(ability) = &state.role else {
                 return false;
