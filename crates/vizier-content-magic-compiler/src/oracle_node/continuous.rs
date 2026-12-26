@@ -1664,6 +1664,16 @@ fn lower_changes(
     controller_untap: bool,
 ) -> Lowered<Vec<Change>> {
     let added = |change: &ir::Change| matches!(change, ir::Change::AddCardType(..));
+    // The changes of one effect apply together, so a new subtype can need
+    // one of the card types that the same effect sets (rule 205.3d).
+    let mut changes = changes.to_vec();
+    changes.sort_by_key(|change| {
+        !matches!(
+            change,
+            ir::Change::SetCardTypes(..) | ir::Change::ReplaceCardTypes(..)
+        )
+    });
+    let changes = changes.as_slice();
     let mut groups: Vec<&[ir::Change]> = Vec::new();
     let mut start = 0;
     while start < changes.len() {
