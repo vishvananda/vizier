@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.sets53.once_and_future_with_adamant_returns_both";
+case = "Once and Future cast with three green mana returns both cards and exiles itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["608.2c", "406.1"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { green: 4 };
+  card oracle "f666c38d-e601-4aa9-b140-4b6607bb12dd" as $once { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = graveyard; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $two { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $am; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bm; }
+}
+
+actions {
+  A cast $once choosing { target_group 1 = [$one]; target_group 2 = [$two]; };
+}

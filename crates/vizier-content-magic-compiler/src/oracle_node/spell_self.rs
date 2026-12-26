@@ -54,9 +54,13 @@ pub(super) fn move_source(
         return None;
     }
     // A move in a branch of the last instruction is the last thing that the
-    // spell does, so the engine makes it when the branch runs.
+    // spell does, so the engine makes it when the branch runs. A branch can
+    // group it with the instructions before it.
+    let in_branch =
+        scope.extent == Extent::Branch || scope.extent == Extent::Step && scope.emitter.depth() > 0;
     if !lowering.follows
-        && scope.extent == Extent::Branch
+        && in_branch
+        && scope.loop_object.is_none()
         && !scope.final_step
         && !scope.spell_mode
         && scope.loop_player.is_none()
