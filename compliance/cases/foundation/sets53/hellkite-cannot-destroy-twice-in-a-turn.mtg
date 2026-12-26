@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.sets53.hellkite_cannot_destroy_twice_in_a_turn";
+case = "Steel Hellkite activates its destroy ability only once each turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static"];
+covers = ["602.5b"];
+
+state {
+  card oracle "6e64f1e0-ddd6-4ee7-8797-086e234b02e8" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+}
+
+actions {
+  A activate $h ability printed 3 choosing { variable x = 0; };
+  A pass priority;
+  B pass priority;
+  A activate $h ability printed 3 choosing { variable x = 0; };
+}

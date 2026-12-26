@@ -731,3 +731,11 @@ fn a_target_card_in_exile_can_have_an_adventure() {
         "Put target card you don't own in exile that has an Adventure on the bottom of its owner's library.",
     );
 }
+
+#[test]
+fn the_permanents_of_each_player_who_passes_a_test_are_destroyed() {
+    accepts(
+        "Artifact",
+        "{X}: Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this artifact this turn.",
+    );
+}

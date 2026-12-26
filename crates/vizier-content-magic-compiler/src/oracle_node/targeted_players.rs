@@ -35,6 +35,12 @@ pub(super) fn is_tested(players: &ir::PlayerSet) -> bool {
         )
 }
 
+/// "Each player who ...": the players are found by a test of each one. "Your
+/// team" is such a set too, but a predicate already has it.
+fn tested_one_by_one(players: &ir::PlayerSet) -> bool {
+    matches!(players, ir::PlayerSet::Matching { .. }) && !super::filter::is_your_team(players)
+}
+
 /// The register of the legal players of the group `players`.
 pub(super) fn gather(
     lowering: &mut Lowering,
@@ -59,10 +65,10 @@ pub(super) fn gather(
     Ok(receipt::load(scope, set, ValueType::PlayerSet))
 }
 
-/// The permanents that the players of a target group control: "creatures those
-/// players control". No predicate has a set of controllers, so the other terms
-/// select once and each gathered player adds their own. Work: players times
-/// the selected permanents.
+/// The permanents that the players of a target group, or the players that pass
+/// a test, control: "creatures those players control". No predicate has a set
+/// of controllers, so the other terms select once and each gathered player
+/// adds their own. Work: players times the selected permanents.
 pub(super) fn controlled(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -76,9 +82,10 @@ pub(super) fn controlled(
     else {
         return None;
     };
-    let (controllers, rest): (Vec<_>, Vec<_>) = parts.iter().partition(
-        |part| matches!(part, ir::ObjectFilter::ControlledBy(players) if is_group(scope, players)),
-    );
+    let (controllers, rest): (Vec<_>, Vec<_>) = parts.iter().partition(|part| {
+        matches!(part, ir::ObjectFilter::ControlledBy(players)
+                if is_group(scope, players) || tested_one_by_one(players))
+    });
     let [ir::ObjectFilter::ControlledBy(players)] = controllers.as_slice() else {
         return None;
     };

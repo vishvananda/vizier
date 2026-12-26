@@ -2483,7 +2483,7 @@ fn controlled_by(
 }
 
 /// The players for whom "that player is on your team" holds.
-fn is_your_team(players: &ir::PlayerSet) -> bool {
+pub(super) fn is_your_team(players: &ir::PlayerSet) -> bool {
     let ir::PlayerSet::Matching { binding, condition } = players else {
         return false;
     };
