@@ -375,6 +375,7 @@ mod individual_payment;
 mod inspection;
 pub(crate) mod inspection_filter;
 mod join_forces;
+mod kept_number;
 mod keyword;
 mod keyword_action;
 #[cfg(test)]
@@ -1471,3 +1472,5 @@ mod sets52_tests;
 mod sets53_tests;
 #[cfg(test)]
 mod sets54_tests;
+#[cfg(test)]
+mod sets55_tests;

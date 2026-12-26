@@ -619,7 +619,9 @@ fn game_value(
 }
 
 pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) -> Lowered<Register> {
-    if let Some(register) = super::receipt_value::read(lowering, scope, expr) {
+    if let Some(register) = super::kept_number::read(lowering, scope, expr)
+        .or_else(|| super::receipt_value::read(lowering, scope, expr))
+    {
         return Ok(register);
     }
     if let Some(total) = super::die_roll::modified(lowering, scope, expr) {

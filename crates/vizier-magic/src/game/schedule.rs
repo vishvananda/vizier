@@ -518,13 +518,24 @@ pub(super) fn triggered_definition_event<'a>(
         // captures of an earlier effect of the same resolution stay with
         // that effect. A watcher of one object is given that object and
         // records it (rule 603.7c); any other watcher is given a player.
-        let watched = match subject {
+        let mut watched = match subject {
             crate::state::TargetRef::Object(object) => {
                 vec![TypedValue::Object(ObjectReference::Live(*object))]
             }
             crate::state::TargetRef::Player(_) => Vec::new(),
             crate::state::TargetRef::Team(_) => return Err(EngineFault::UnsupportedTeamTarget),
         };
+        // The number that the creator kept for the body, such as the mana
+        // value of a countered spell (rule 603.7c).
+        watched.extend(captures.iter().filter_map(|capture| {
+            if capture.tag == vizier_rules::SCHEDULED_REFERENCE_CAPTURE
+                && let ProgramCaptureValue::Int(value) = &capture.value
+            {
+                Some(TypedValue::Integer(CheckedI64::new(*value)))
+            } else {
+                None
+            }
+        }));
         if !linked_definition.trigger.as_ref().is_some_and(|trigger| {
             super::created_watchers::collected(trigger.event, event_kind == CREATED_NEXT_SCHEDULE)
         }) {
@@ -625,6 +636,20 @@ pub(super) fn triggered_definition_event<'a>(
             },
         },
     ))
+}
+
+/// Whether the program of `ability` reads a number that its creator kept.
+pub(super) fn reads_number(catalog: &DefinitionCatalog, ability: AbilityDefId) -> bool {
+    catalog
+        .ability(ability)
+        .and_then(|child| child.programs.resolution)
+        .and_then(|program| catalog.program(program))
+        .is_some_and(|program| {
+            program
+                .parameters
+                .iter()
+                .any(|parameter| parameter.value_type == ValueType::Int)
+        })
 }
 
 /// Whether the delayed program of `ability` reads an object or a value that

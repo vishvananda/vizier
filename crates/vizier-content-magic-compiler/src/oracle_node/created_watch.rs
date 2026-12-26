@@ -259,11 +259,18 @@ fn create(
         announcement,
         body,
     };
+    let kept = if once {
+        crate::oracle_node::kept_number::keep(lowering, scope, &printed)?
+    } else {
+        None
+    };
     // The created ability is not an object's ability, so the creator's zones
     // do not restrict what it observes.
     let zones = lowering.zones.take();
     let outer = std::mem::replace(&mut lowering.created_ability, true);
+    let outer_kept = std::mem::replace(&mut lowering.kept_mana_value, kept);
     let created = frame::lower_ability(lowering, &printed);
+    lowering.kept_mana_value = outer_kept;
     lowering.created_ability = outer;
     lowering.zones = zones;
     let NodeAbility::Triggered(mut watcher) = created? else {

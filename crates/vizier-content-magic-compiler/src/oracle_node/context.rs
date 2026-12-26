@@ -440,6 +440,9 @@ pub struct Lowering<'a> {
     /// prints. It keeps the words of its creator, not those that its source
     /// has as it triggers.
     pub(super) created_ability: bool,
+    /// The target slot and index of a spell whose mana value the creator
+    /// of that ability kept, as its body names it.
+    pub(super) kept_mana_value: Option<(u16, u16)>,
 }
 
 /// Which quotation of a creating instruction the next quoted token ability

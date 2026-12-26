@@ -160,7 +160,10 @@ fn scheduled_reference<'a>(
     if !captures.keys().chain(invalid.iter()).any(reference) {
         return (captures, invalid);
     }
-    let schedules = kind == ActionKind::ScheduleProgram;
+    let schedules = matches!(
+        kind,
+        ActionKind::ScheduleProgram | ActionKind::CreateDelayedTriggeredAbility
+    );
     let captures = captures
         .iter()
         .filter(|(tag, _)| reference(tag) == schedules)
