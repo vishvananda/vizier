@@ -49,6 +49,7 @@ struct Land {
     object: ObjectId,
     controller: PlayerId,
     basic: bool,
+    gate: bool,
 }
 
 #[derive(Default)]
@@ -95,6 +96,7 @@ pub(in crate::game) fn solve(
             LandManaScope::Opponent => query.players_are_opponents(observer, land.controller),
             LandManaScope::Controller => land.controller == observer,
             LandManaScope::ControllerBasic => land.controller == observer && land.basic,
+            LandManaScope::ControllerGate => land.controller == observer && land.gate,
         }) {
             let production = match productions.entry(land.object) {
                 std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
@@ -138,6 +140,7 @@ fn lands(query: RulesQuery<'_>) -> Result<Vec<Land>, EngineFault> {
         return Ok(Vec::new());
     };
     let basic = query.pack.catalog().registries.supertypes.id_for("Basic");
+    let gate = query.pack.catalog().registries.subtypes.id_for("Gate");
     let mut lands = Vec::new();
     for &object in query.objects_in(query.location(ZoneKind::Battlefield, None)) {
         if !query.object(object).is_some_and(|state| {
@@ -155,6 +158,7 @@ fn lands(query: RulesQuery<'_>) -> Result<Vec<Land>, EngineFault> {
                 object,
                 controller,
                 basic: basic.is_some_and(|basic| current.type_line.supertypes.contains(&basic)),
+                gate: gate.is_some_and(|gate| current.type_line.subtypes.contains(&gate)),
             });
         }
     }

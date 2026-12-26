@@ -814,7 +814,7 @@ pub(crate) fn land_scope(
     colors_only: bool,
 ) -> Option<vizier_rules::LandManaScope> {
     use ir::{ObjectFilter as Filter, PlayerRef, PlayerSet};
-    use oracle_ir_grammar::model::mtg_types::{CardType, SuperType};
+    use oracle_ir_grammar::model::mtg_types::{CardType, SubType, SuperType};
     use vizier_rules::LandManaScope;
     let ir::ObjectSet::Zone {
         scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
@@ -824,6 +824,19 @@ pub(crate) fn land_scope(
     else {
         return None;
     };
+    // Gate is a land type, so the words name lands (rule 205.3i).
+    let gate = |item: &Filter| matches!(item, Filter::Subtype(SubType::Gate));
+    if let [first, second] = filters.as_slice()
+        && filters.iter().any(|item| {
+            matches!(
+                item,
+                Filter::ControlledBy(PlayerSet::One(PlayerRef::AbilityController))
+            )
+        })
+        && (gate(first) || gate(second))
+    {
+        return Some(LandManaScope::ControllerGate);
+    }
     if !filters
         .iter()
         .any(|item| matches!(item, Filter::CardType(CardType::Land)))
