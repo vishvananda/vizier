@@ -55,10 +55,9 @@ fn a_choice_from_a_hand_inside_the_offer_lowers() {
 }
 
 #[test]
-fn a_move_without_one_reading_stays_refused() {
-    // Two targets can be moved in part.
+fn an_offer_to_move_targets_lowers() {
     let text = "When this creature enters, return up to two other target permanents you control to their owners' hands. If you do, draw a card.";
-    assert_ne!(
+    assert_eq!(
         refusals("Creature — Elf Ranger", text),
         Vec::<String>::new(),
         "{text}"

@@ -42,7 +42,7 @@ pub(super) fn lower(
     // Another actor than the payer is exact only when the instruction names
     // its own players.
     let names_players = matches!(operation, ir::Operation::CreateTokens { .. });
-    if !matches!(actor, ir::PlayerRef::AbilityController) && !(names_players && opponent(actor)) {
+    if !(matches!(actor, ir::PlayerRef::AbilityController) || names_players && opponent(actor)) {
         return Err(refused(lowering));
     }
     let mut scope = Scope {

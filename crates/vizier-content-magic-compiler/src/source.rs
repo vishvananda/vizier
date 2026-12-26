@@ -811,7 +811,7 @@ fn parse_subtypes(value: &str) -> Vec<String> {
     let mut subtypes: Vec<String> = Vec::new();
     for word in value.split_whitespace() {
         match subtypes.last_mut() {
-            Some(last) if last == "Time" && word == "Lord" => *last = "Time Lord".to_owned(),
+            Some(last) if last == "Time" && word == "Lord" => last.push_str(" Lord"),
             Some(_) | None => subtypes.push(word.to_owned()),
         }
     }

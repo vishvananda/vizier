@@ -268,9 +268,10 @@ fn a_payment_puts_a_vehicle_from_hand() {
 fn a_payment_moves_a_group_of_targets() {
     compiles(
         "Creature — Badger",
-        "Whenever this creature attacks, you may exile up to two target \
-         creature cards from a graveyard. If you do, you gain 1 life for each \
-         card exiled this way.",
+        "Whenever this creature attacks and isn't blocked, you may exile up to \
+         two target creature cards from defending player's graveyard. If you \
+         do, you gain 1 life for each card exiled this way and this creature \
+         assigns no combat damage this turn.",
     )
     .unwrap();
 }
@@ -282,7 +283,8 @@ fn another_player_pays_with_a_card_from_hand() {
     compiles(
         "Creature — Specter",
         "{T}: Target player discards a card unless they put a card from their \
-         hand on top of their library.",
+         hand on top of their library. If that player discards a card this \
+         way, this creature deals 1 damage to each creature and each player.",
     )
     .unwrap();
 }
