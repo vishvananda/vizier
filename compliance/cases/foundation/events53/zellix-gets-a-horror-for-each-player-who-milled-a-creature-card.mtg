@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events53.zellix_gets_a_horror_for_each_player_who_milled_a_creature_card";
+case = "Zellix creates one Horror for each of two players who mill a creature card and none for the third";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["603.2c", "701.17a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 4; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1 { owner = A; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2 { owner = A; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2 { owner = B; } card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = B; } }
+  zone C.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1 { owner = C; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2 { owner = C; } card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c3 { owner = C; } }
+  mana A = {};
+  card oracle "36e1485d-3b8c-4c23-9d12-6937fd216b25" as $bell { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4dde484a-8d5b-4eb6-ab4a-e30cc370431c" as $zellix { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $bell ability printed 1;
+}
