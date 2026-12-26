@@ -412,6 +412,14 @@ pub(super) fn known(
     {
         return Ok(origin);
     }
+    // A condition of an event reads the event's object by its role.
+    if matches!(object, ir::ObjectRef::EventSubject)
+        && scope.condition_object
+        && !scope.subject_role.observes_spell()
+        && !is_source(scope, object)
+    {
+        return Ok(super::condition_frame::event_object(scope));
+    }
     if is_source(scope, object) {
         // A resolving spell reads the object of itself on the stack.
         return scope
