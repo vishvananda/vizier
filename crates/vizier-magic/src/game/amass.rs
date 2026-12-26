@@ -208,7 +208,9 @@ fn create_army(
         })
     });
     let definition: TokenDefId = definitions.next().ok_or(EngineFault::AbilityDefinition)?;
-    if definitions.next().is_some() {
+    // Two instructions of one ability that amass the same type name the same
+    // token twice.
+    if definitions.any(|other| other != definition) {
         return Err(EngineFault::AbilityDefinition);
     }
     let mut created = super::token_creation::plan_after(
