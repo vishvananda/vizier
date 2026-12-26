@@ -1,0 +1,36 @@
+compliance = 5;
+id = "foundation.perms53.retained_exile_token";
+case = "A token that Hostage Taker exiled ceases to exist and nothing returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["111.7", "610.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { blue: 2, black: 8 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "c5c2d209-e3ef-4b0d-85f5-e7402dcf09eb" as $taker { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al1 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1 { owner = B; }
+  }
+}
+
+actions {
+  A pass priority;
+  B cast $alarm;
+  A cast $taker hold;
+  A pass priority;
+  B pass priority;
+  A choose for $taker choice 0 = $created_token_1;
+  A pass priority;
+  B pass priority;
+  A cast $murder targeting $taker;
+}
