@@ -80,10 +80,11 @@ pub fn read_only(operation: &Operation) -> bool {
     }
 }
 
-/// One change of targets beside draws, life changes and counter changes,
+/// One change of targets and then draws, life changes and counter changes,
 /// which ask nothing. The engine commits them all when the answer is there, so
 /// it evaluates none of them again at the question (rules 115.7 and 608.2c).
-/// Work is linear in the program.
+/// An effect before the change would have to be done at the question, so it
+/// is not admitted. Work is linear in the program.
 #[must_use]
 pub fn beside_retarget(program: &Program) -> bool {
     let mut retargets = 0_usize;
@@ -93,16 +94,17 @@ pub fn beside_retarget(program: &Program) -> bool {
             *kind == ActionKind::RetargetStackObject
         } else {
             read_only(operation)
-                || matches!(
-                    operation,
-                    Operation::Return
-                        | Operation::ProposeEvent {
+                || matches!(operation, Operation::Return)
+                || retargets == 1
+                    && matches!(
+                        operation,
+                        Operation::ProposeEvent {
                             kind: ProposalKind::Draw
                                 | ProposalKind::LifeChange
                                 | ProposalKind::CounterChange,
                             ..
                         }
-                )
+                    )
         }
     }) && retargets == 1
 }

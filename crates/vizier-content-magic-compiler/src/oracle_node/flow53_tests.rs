@@ -282,7 +282,12 @@ fn new_targets_beside_effects_that_ask_nothing() {
     ] {
         compile("Instant", text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
-    let text = "Change the target of target spell with a single target. Untap target creature.";
-    let found = compile("Instant", text).expect_err(text);
-    assert!(found.contains("new targets within a sequence"), "{found}");
+    for text in [
+        "Change the target of target spell with a single target. Untap target creature.",
+        // The card is drawn before the new target is chosen.
+        "Draw a card. Change the target of target spell with a single target.",
+    ] {
+        let found = compile("Instant", text).expect_err(text);
+        assert!(found.contains("new targets within a sequence"), "{found}");
+    }
 }

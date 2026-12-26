@@ -86,19 +86,22 @@ struct ReassignmentContext {
     change: Change,
 }
 
-/// The one change of targets, and the effects that resolve beside it.
+/// The one change of targets, and the effects that resolve after it.
 pub(super) struct Sequence {
     retarget: ProgramEffect,
     beside: Vec<ProgramEffect>,
 }
 
-/// `None` if the effects do not hold exactly one change of targets, or hold an
+/// `None` if the first effect is not a change of targets, or a later one is an
 /// effect that this module cannot commit with it.
 pub(super) fn sequence(mut effects: Vec<ProgramEffect>) -> Option<Sequence> {
-    let at = effects
-        .iter()
-        .position(|effect| matches!(effect, ProgramEffect::RetargetStackObject { .. }))?;
-    let retarget = effects.remove(at);
+    if !matches!(
+        effects.first(),
+        Some(ProgramEffect::RetargetStackObject { .. })
+    ) {
+        return None;
+    }
+    let retarget = effects.remove(0);
     effects
         .iter()
         .all(super::copy_spell::allowed_after_copy)
