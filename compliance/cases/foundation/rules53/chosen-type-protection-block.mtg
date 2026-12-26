@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.rules53.chosen_type_protection_block";
+case = "A creature of the chosen type cannot block a protected Human";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["702.16f", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  card oracle "60dabe9e-4872-4aec-9e8e-35358b3b7dd5" as $riders { owner = A; zone = hand; }
+  card oracle "b3b9a87d-cb95-435c-90b6-037406cab32e" as $soldier { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $riders;
+  A choose for $riders choice 0 = "Goblin";
+  A attack [$soldier] at B hold;
+  B block [
+    $blocker -> $soldier
+  ];
+}
