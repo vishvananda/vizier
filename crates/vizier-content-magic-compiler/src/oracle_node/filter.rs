@@ -735,6 +735,10 @@ fn host_object_is_current(
     if !inputs.reads.computed || scope.static_value {
         return Ok(());
     }
+    // A static condition is asked while its source is on the battlefield.
+    if scope.live_condition && matches!(object, ir::ObjectRef::Source) {
+        return Ok(());
+    }
     // The visit of damage for each object moves nothing, so its object has
     // the attachments that it has now.
     if let ir::ObjectRef::Bound(id) = object

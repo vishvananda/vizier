@@ -45,3 +45,10 @@ fn a_dies_trigger_returns_its_card_transformed_and_attached() {
         "{refusal}"
     );
 }
+
+#[test]
+fn a_static_condition_counts_the_auras_of_its_source() {
+    let exact = "As long as this creature is enchanted by exactly two Auras, it has base \
+                 power and toughness 5/5 and vigilance.";
+    compiles("Creature — Treefolk", exact).unwrap();
+}
