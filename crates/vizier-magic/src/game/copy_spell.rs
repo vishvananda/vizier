@@ -749,6 +749,9 @@ pub(super) fn created_copies(
         ) else {
             return Err(EngineFault::SpellDefinition);
         };
+        if super::copy_spell_object::number_occurrence(&mut object, index).is_none() {
+            return Err(EngineFault::Arena);
+        }
         if context.epic {
             super::epic::mark_copy(&mut object);
         }

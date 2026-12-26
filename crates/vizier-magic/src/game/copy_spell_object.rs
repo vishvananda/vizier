@@ -72,6 +72,21 @@ pub(super) fn create(
     Some(object)
 }
 
+/// Copies that one event batch creates take successive trigger occurrences:
+/// each copy of a triggered ability has its own.
+pub(super) fn number_occurrence(object: &mut ObjectState, earlier: usize) -> Option<()> {
+    if let ObjectRole::StackAbility(ability) = &mut object.role {
+        match &mut ability.kind {
+            crate::state::StackAbilityKind::Triggered { trigger }
+            | crate::state::StackAbilityKind::ReflexiveTriggered { trigger } => {
+                trigger.0 = trigger.0.checked_add(u64::try_from(earlier).ok()?)?;
+            }
+            crate::state::StackAbilityKind::Activated => {}
+        }
+    }
+    Some(())
+}
+
 /// The exceptions of a copy of a spell become part of its copiable values
 /// (rule 707.9a). Only a card-like copy has them.
 pub(super) fn apply_exceptions(
