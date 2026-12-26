@@ -53,7 +53,7 @@ pub(super) fn plan_after(
         definition,
         count,
         pending,
-        (None, None),
+        (None, None, None),
     )
 }
 
@@ -87,7 +87,7 @@ pub(super) fn plan_with_entry_counters(
             definition,
             count,
             sink.mutations,
-            (None, added),
+            (None, added, None),
         )?,
     };
     sink.mutations.append(&mut events);
@@ -96,6 +96,30 @@ pub(super) fn plan_with_entry_counters(
 
 /// Counters that the instruction puts on each token as it enters.
 type Added = Option<(crate::state::CounterKindId, crate::state::GameInt)>;
+
+/// The colors and the numbers that the instruction gives its tokens (rule
+/// 111.3).
+type Given = Option<(
+    Option<vizier_content_magic::ColorSet>,
+    Option<crate::state::CreationSize>,
+)>;
+
+/// A planned token takes the values of its instruction before a rule reads
+/// it: without its size it has no characteristics yet.
+fn give(event: &mut MagicEventKind, given: Given) {
+    if let Some((given_colors, given_size)) = given
+        && let MagicEventKind::ObjectCreated { object, .. } = event
+        && let Representation::CardLike(card) = &mut object.representation
+        && let CardSubstrate::Token {
+            creation_colors,
+            creation_x,
+            ..
+        } = &mut card.substrate
+    {
+        *creation_colors = given_colors;
+        *creation_x = given_size.map(Box::new);
+    }
+}
 
 fn add_counters(
     counters: &mut CounterBag,
@@ -122,7 +146,7 @@ fn plan_batch(
     definition: TokenDefId,
     count: u16,
     pending: &[MagicEventKind],
-    (entry, added): (Option<&CopyEntry>, Added),
+    (entry, added, given): (Option<&CopyEntry>, Added, Given),
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let asked = Batch {
         definition,
@@ -134,10 +158,10 @@ fn plan_batch(
         .filter(|event| matches!(event, MagicEventKind::ObjectCreated { .. }))
         .count();
     let mut planned = Vec::new();
-    // The counters of the instruction are for its own tokens, not for the
-    // other tokens that a replacement adds to the creation.
+    // The counters and the values of the instruction are for its own tokens,
+    // not for the other tokens that a replacement adds to the creation.
     let is_asked = |batch: &Batch| batch.definition == definition && batch.copy == entry.is_some();
-    for batch in replaced_batches(engine, source, controller, asked, entry)? {
+    for batch in replaced_batches(engine, source, controller, asked, (entry, given))? {
         let events = create_batch(
             engine,
             source,
@@ -146,6 +170,7 @@ fn plan_batch(
             (
                 entry.filter(|_| batch.copy),
                 added.filter(|_| is_asked(&batch)),
+                given.filter(|_| is_asked(&batch)),
             ),
             reserved,
         )?;
@@ -162,7 +187,7 @@ fn replaced_batches(
     source: &ObjectReference,
     controller: PlayerId,
     asked: Batch,
-    entry: Option<&CopyEntry>,
+    (entry, given): (Option<&CopyEntry>, Given),
 ) -> Result<Vec<Batch>, EngineFault> {
     if !engine.pack.has_count_rules() || asked.count == 0 {
         return Ok(vec![asked]);
@@ -178,7 +203,7 @@ fn replaced_batches(
             .objects()
             .next_ids_with_limit(1, super::MAXIMUM_LIVE_ARENA_ENTRIES)
             .map_err(|_| EngineFault::Arena)?[0];
-        let MagicEventKind::ObjectCreated { object, .. } = create_token(
+        let mut created = create_token(
             engine,
             first,
             source,
@@ -186,7 +211,12 @@ fn replaced_batches(
             batch.definition,
             entry.filter(|_| batch.copy),
             &CounterBag::new(),
-        ) else {
+        );
+        give(
+            &mut created,
+            given.filter(|_| batch.definition == asked.definition),
+        );
+        let MagicEventKind::ObjectCreated { object, .. } = created else {
             return Err(EngineFault::Arena);
         };
         query.with_prospective_created_permanent(&object, read)
@@ -198,7 +228,7 @@ fn create_batch(
     source: &ObjectReference,
     controller: PlayerId,
     batch: Batch,
-    (entry, added): (Option<&CopyEntry>, Added),
+    (entry, added, given): (Option<&CopyEntry>, Added, Given),
     reserved: usize,
 ) -> Result<Vec<MagicEventKind>, EngineFault> {
     let definition = batch.definition;
@@ -257,6 +287,9 @@ fn create_batch(
         reserved,
         usize::from(count),
     )?;
+    for event in &mut batch {
+        give(event, given);
+    }
     engine.rules_query().add_gained_entry_counters(&mut batch)?;
     // Every token of one batch has the same values and controller, so the
     // first one answers for all (rule 614.12).
@@ -341,34 +374,30 @@ pub(super) fn plan_effect(
             tapped,
             attacking,
         } => {
-            let mut events = plan_after(engine, source, *controller, *definition, *count, pending)?;
+            let size = creation_x.map(|x| crate::state::CreationSize {
+                x,
+                toughness: *creation_toughness,
+            });
+            let mut events = plan_batch(
+                engine,
+                source,
+                *controller,
+                *definition,
+                *count,
+                pending,
+                (None, None, Some((*creation_colors, size))),
+            )?;
             for event in &mut events {
-                if let MagicEventKind::ObjectCreated { object, .. } = event {
-                    if let Representation::CardLike(card) = &mut object.representation
-                        && let CardSubstrate::Token {
-                            creation_colors: colors,
-                            creation_x: x,
-                            ..
-                        } = &mut card.substrate
-                    {
-                        *colors = *creation_colors;
-                        *x = creation_x.map(|x| {
-                            Box::new(crate::state::CreationSize {
-                                x,
-                                toughness: *creation_toughness,
-                            })
-                        });
-                    }
-                    if *tapped
-                        && let crate::state::ObjectRole::Permanent(permanent) = &object.role
-                        && engine.rules_query().entry_tap_by_rule(
-                            permanent.base_controller,
-                            super::entry_restriction::Entrant::Created(object),
-                        )? != super::entry_restriction::EntryTap::Untapped
-                        && let crate::state::ObjectRole::Permanent(permanent) = &mut object.role
-                    {
-                        permanent.set_tapped(true, engine.state.next_timestamp);
-                    }
+                if *tapped
+                    && let MagicEventKind::ObjectCreated { object, .. } = event
+                    && let crate::state::ObjectRole::Permanent(permanent) = &object.role
+                    && engine.rules_query().entry_tap_by_rule(
+                        permanent.base_controller,
+                        super::entry_restriction::Entrant::Created(object),
+                    )? != super::entry_restriction::EntryTap::Untapped
+                    && let crate::state::ObjectRole::Permanent(permanent) = &mut object.role
+                {
+                    permanent.set_tapped(true, engine.state.next_timestamp);
                 }
             }
             if *attacking != TokenAttack::Not {
@@ -578,7 +607,7 @@ fn plan_with_copiable_values(
         definition,
         count,
         pending,
-        (Some(&entry), added),
+        (Some(&entry), added, None),
     )?;
     let Some(MagicEventKind::ObjectCreated { object, .. }) = batch.first() else {
         return Ok(batch);
