@@ -45,10 +45,14 @@ fn a_resolving_effect_names_one_of_some_colors() {
 }
 
 #[test]
-fn a_computed_number_of_separate_choices_has_no_loop() {
-    refuses(
+fn a_computed_number_of_separate_choices_of_three_colors_has_no_loop() {
+    lowers(
         "Sorcery",
         "Add X mana in any combination of {R} and/or {G}, where X is the number of creatures you control.",
+    );
+    refuses(
+        "Sorcery",
+        "Add X mana in any combination of {R}, {G}, and/or {U}, where X is the number of creatures you control.",
         "a color choice for each mana of this amount",
     );
 }

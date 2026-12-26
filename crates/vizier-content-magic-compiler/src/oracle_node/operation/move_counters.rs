@@ -135,7 +135,7 @@ pub(super) fn move_counters(
 
 /// A number from zero to `present`, which the controller chooses. One choice
 /// offers no more numbers than any number choice does.
-fn chosen(scope: &mut Scope, present: Register) -> Register {
+pub(in crate::oracle_node) fn chosen(scope: &mut Scope, present: Register) -> Register {
     let most = scope
         .emitter
         .constant(i64::from(vizier_rules::NUMBER_RANGE_MAX));

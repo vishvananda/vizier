@@ -2389,6 +2389,7 @@ fn adjust_each_counter_kind(
 /// Removing all kinds from one target uses the live counter list (CR 122).
 mod double_counters;
 mod move_counters;
+pub(super) use move_counters::chosen as counted_number;
 mod remove_counters;
 use double_counters::double_counters;
 pub(super) use move_counters::smaller as smaller_number;
