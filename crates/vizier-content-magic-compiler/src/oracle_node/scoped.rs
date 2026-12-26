@@ -287,6 +287,34 @@ fn haste_after_entry_turn(
     ))
 }
 
+/// "... can't be blocked unless it attacks its owner": the one rule that
+/// reads this condition states it itself.
+fn owner_evasion(
+    lowering: &mut Lowering,
+    ability: &ir::Ability,
+    then: &[ir::Ability],
+) -> Lowered<NodeAbility> {
+    let previous = lowering.guards;
+    lowering.guards.owner_evasion = true;
+    let children = lowering.each("then", then, frame::lower_ability);
+    lowering.guards = previous;
+    let children = children?;
+    if let [NodeAbility::Static(child)] = children.as_slice()
+        && child.contribution.is_some()
+        && child.effects.is_empty()
+        && child.grant.is_none()
+        && crate::decode_static_operation(&child.program)
+            == Ok(crate::StaticOperation::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent)
+    {
+        return Ok(NodeAbility::Static(child.clone()));
+    }
+    Err(lowering.refuse(
+        TYPE,
+        ability,
+        NodeCapability::Slot("owner evasion consumer"),
+    ))
+}
+
 /// A single condition can guard several independent static changes or
 /// grant an ordinary ability to the source while the condition is true.
 pub fn lower_conditional(
@@ -299,26 +327,13 @@ pub fn lower_conditional(
     if let Some(node) = combat_characteristic(lowering, condition, then, otherwise) {
         return Ok(node);
     }
+    if otherwise.is_empty()
+        && let Some(node) = super::rule_change::guarded_spell_cost(lowering, condition, then)
+    {
+        return node;
+    }
     if otherwise.is_empty() && owner_evasion_condition(condition) {
-        let previous = lowering.guards;
-        lowering.guards.owner_evasion = true;
-        let children = lowering.each("then", then, frame::lower_ability);
-        lowering.guards = previous;
-        let children = children?;
-        if let [NodeAbility::Static(child)] = children.as_slice()
-            && child.contribution.is_some()
-            && child.effects.is_empty()
-            && child.grant.is_none()
-            && crate::decode_static_operation(&child.program)
-                == Ok(crate::StaticOperation::CantBeBlockedUnlessAttackingOwnerOrOwnersPermanent)
-        {
-            return Ok(NodeAbility::Static(child.clone()));
-        }
-        return Err(lowering.refuse(
-            TYPE,
-            ability,
-            NodeCapability::Slot("owner evasion consumer"),
-        ));
+        return owner_evasion(lowering, ability, then);
     }
     if otherwise.is_empty() && super::turn_history::source_did_not_enter(condition) {
         return haste_after_entry_turn(lowering, ability, then);

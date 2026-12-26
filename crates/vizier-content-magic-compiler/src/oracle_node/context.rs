@@ -403,6 +403,9 @@ pub struct Lowering<'a> {
     /// An instruction that can deal damage follows the current one in some
     /// enclosing sequence.
     pub(super) damage_follows: bool,
+    /// The condition of a cost rule whose amount or place among the casts is
+    /// counted. The rule's own count program takes it (rule 601.2f).
+    pub(super) spell_cost_guard: Option<Box<ir::Condition>>,
     /// The activation cost discards at random. The stack object keeps no
     /// card of such a discard (rule 701.9b).
     pub(super) random_discard_cost: bool,

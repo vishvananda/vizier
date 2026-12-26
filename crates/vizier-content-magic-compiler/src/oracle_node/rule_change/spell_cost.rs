@@ -457,6 +457,56 @@ fn filtered_adjustment(
     Ok(scope.emitter.finish(ProgramKind::ContinuousContribution))
 }
 
+/// A cost rule with a counted amount, or for one spell by its place in the
+/// turn, under a condition: "During your turn, ...". The condition program of
+/// such a rule already holds its count, so the count takes the condition.
+/// `None` is another body; a rule of a fixed amount keeps its guard.
+pub(in crate::oracle_node) fn guarded_spell_cost(
+    lowering: &mut Lowering,
+    condition: &ir::Condition,
+    then: &[ir::Ability],
+) -> Option<Lowered<NodeAbility>> {
+    let [
+        inner @ ir::Ability::Static {
+            kind: ir::StaticKind::Ordinary,
+            affected: ir::EffectSubjects::Players(_),
+            changes,
+        },
+    ] = then
+    else {
+        return None;
+    };
+    let [
+        ir::Change::PlayerRule(ir::PlayerRule::SpellCost {
+            spells,
+            modifier: ir::SpellCostModifier::Reduce { reductions, .. },
+        }),
+    ] = changes.as_slice()
+    else {
+        return None;
+    };
+    let counted = matches!(reductions.as_slice(), [ir::ManaReduction { color: None, amount }]
+        if !matches!(amount, ir::Expr::Constant(_)));
+    if !counted && !matches!(spells, ir::ObjectFilter::NthCast { .. }) {
+        return None;
+    }
+    lowering.spell_cost_guard = Some(Box::new(condition.clone()));
+    let lowered = lowering.field("then", |lowering| {
+        crate::oracle_node::frame::lower_ability(lowering, inner)
+    });
+    let unused = lowering.spell_cost_guard.take().is_some();
+    Some(lowered.and_then(|node| {
+        if unused {
+            return Err(lowering.refuse(
+                "Condition",
+                condition,
+                NodeCapability::Engine("condition of this cost rule"),
+            ));
+        }
+        Ok(node)
+    }))
+}
+
 /// "... cost {N} less to cast for each ..." and "... cost {X} less, where X
 /// is ...": the permanent's ability counts, and its condition program holds
 /// the count (rule 601.2f). The count is relative to the source and its
@@ -500,7 +550,15 @@ fn counted_reduction(
     modifier: &ir::SpellCostModifier,
     amount: &ir::Expr,
 ) -> Lowered<NodeAbility> {
-    let Some((per, value)) = casting::scaled(amount) else {
+    let guarded = lowering
+        .spell_cost_guard
+        .take()
+        .map(|condition| ir::Expr::Conditional {
+            condition,
+            then: Box::new(amount.clone()),
+            otherwise: Box::new(ir::Expr::Constant(0)),
+        });
+    let Some((per, value)) = casting::scaled(guarded.as_ref().unwrap_or(amount)) else {
         return Err(refuse(lowering, modifier));
     };
     let (condition, register) = lowering.field("amount", |lowering| {

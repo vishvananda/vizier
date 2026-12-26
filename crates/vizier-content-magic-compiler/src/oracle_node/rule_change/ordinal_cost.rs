@@ -115,6 +115,10 @@ fn lower(
             value: ir::Expr::Constant(earlier),
         },
     };
+    let condition = match lowering.spell_cost_guard.take() {
+        Some(guard) => ir::Condition::AllOf(vec![*guard, condition]),
+        None => condition,
+    };
     let condition = lowering.field("spells", |lowering| {
         condition_frame::lower(lowering, &condition, FRAME)
     })?;

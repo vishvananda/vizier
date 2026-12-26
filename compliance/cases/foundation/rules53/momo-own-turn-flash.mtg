@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.rules53.momo_own_turn_flash";
+case = "A flash flying creature spell costs less in the own turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["protection", "boundary:recipient-root-order"];
+covers = ["601.2f", "702.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  card oracle "a3c56e71-0de6-447a-a9b4-0971f56c2362" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32e60fb4-e841-4f82-9c83-5e63766e8e6f" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s hold;
+}

@@ -60,7 +60,7 @@ pub(super) use ordinal_cost::ordinal_spell_cost;
 pub(super) use resolved::resolved;
 pub(super) use spell_cost::controlled_subtype_discount;
 pub(in crate::oracle_node) use spell_cost::{Units, reduction_units};
-pub(super) use spell_cost::{caster, counted_spell_cost, spell_cost};
+pub(super) use spell_cost::{caster, counted_spell_cost, guarded_spell_cost, spell_cost};
 
 const TYPE: &str = "RuleChange";
 

@@ -499,3 +499,15 @@ fn an_attached_creature_is_unblockable_under_a_condition() {
         "During your turn, equipped creature has hexproof and can't be blocked.\nEquip {4} ({4}: Attach to target creature you control. Equip only as a sorcery.)",
     );
 }
+
+#[test]
+fn a_counted_cost_rule_holds_only_in_the_own_turn() {
+    lowers(
+        "Creature \u{2014} Orc Ranger",
+        "During your turn, spells you cast cost {1} less to cast for each creature you control with power 4 or greater.",
+    );
+    lowers(
+        "Legendary Creature \u{2014} Lemur Bat Ally",
+        "Flying\nThe first non-Lemur creature spell with flying you cast during each of your turns costs {1} less to cast.",
+    );
+}
