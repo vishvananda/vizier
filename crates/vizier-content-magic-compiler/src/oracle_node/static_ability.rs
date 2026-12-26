@@ -766,6 +766,9 @@ fn lower_contributions(
     let group = matches!(&affected, Ok(Affected::Selector(selector))
         if group_rule::describes_group(selector.object_relation));
     let source_affected = matches!(&affected, Ok(Affected::Source));
+    // "Other" in the ability of a token names the affected object, which is
+    // the source here.
+    lowering.affected_is_source = source_affected;
     let changes = lowering.each("changes", changes, |lowering, change| {
         lower_contribution_change(
             lowering,
@@ -776,6 +779,7 @@ fn lower_contributions(
             change,
         )
     });
+    lowering.affected_is_source = false;
     kind?;
     let (affected, changes) = (affected?, changes?.into_iter().flatten().gather::<Vec<_>>());
     composition::finish(lowering, ability, affected, changes)

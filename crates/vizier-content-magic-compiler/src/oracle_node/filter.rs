@@ -1894,6 +1894,9 @@ fn object_input(
     if super::objects::is_source(scope, object) && !matches!(object, ir::ObjectRef::EventSubject) {
         return Ok(Input::Source);
     }
+    if matches!(object, ir::ObjectRef::Affected) && lowering.affected_is_source {
+        return Ok(Input::Source);
+    }
     // "When this creature dies, return another target card": the card that
     // the departed source became (rule 400.7).
     if !computed
