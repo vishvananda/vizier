@@ -86,6 +86,14 @@ pub(crate) fn hash_target_spec_predicate(
                 }
                 | vizier_content_magic::TargetRelation::AttachedToTargets { target_group } => {
                     hash.u32(u32::from(*target_group));
+                    if let vizier_content_magic::TargetRelation::SharesTypeWithTargets {
+                        listed,
+                        ..
+                    } = relation
+                        && *listed != 0
+                    {
+                        hash.tag(*listed);
+                    }
                 }
                 vizier_content_magic::TargetRelation::ExactCount(input) => {
                     hash_inputs(hash, std::slice::from_ref(input));

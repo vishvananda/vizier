@@ -27,3 +27,11 @@ fn a_delayed_trigger_keeps_the_mana_value_of_a_countered_spell() {
         "Counter target spell. At the beginning of your next main phase, add an amount of {C} equal to that spell's mana value.",
     );
 }
+
+#[test]
+fn a_later_target_shares_one_of_the_listed_types_with_an_earlier_one() {
+    accepts(
+        "Sorcery",
+        "Exchange control of target artifact or creature and another target permanent that shares one of those types with it. (This effect lasts indefinitely.)",
+    );
+}

@@ -1275,6 +1275,11 @@ pub(super) fn hash_target_predicate(hash: &mut CanonicalHasher, value: &TargetPr
                 | crate::TargetRelation::SharesTypeWithTargets { target_group, .. }
                 | crate::TargetRelation::AttachedToTargets { target_group } => {
                     hash.u32(u32::from(*target_group));
+                    if let crate::TargetRelation::SharesTypeWithTargets { listed, .. } = relation
+                        && *listed != 0
+                    {
+                        hash.tag(*listed);
+                    }
                 }
                 crate::TargetRelation::ExactCount(input) => {
                     hash_target_inputs(hash, std::slice::from_ref(input));
