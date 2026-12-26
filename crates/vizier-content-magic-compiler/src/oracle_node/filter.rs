@@ -15,6 +15,7 @@ mod attacks;
 mod gaps;
 #[path = "filter_history.rs"]
 mod history;
+pub(super) use history::became_blocked;
 #[path = "filter_keywords.rs"]
 mod keywords;
 #[path = "filter_mana_source.rs"]

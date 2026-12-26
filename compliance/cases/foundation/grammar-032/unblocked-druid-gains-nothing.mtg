@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.grammar_032.unblocked_druid_gains_nothing";
+case = "Fyndhorn Druid that dies unblocked gains no life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "combat", "triggers"];
+covers = ["509.1h", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "98e51f1a-ed6e-4286-a41b-e4656d08c934" as $druid { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $murder choosing { target_group 1 = [$druid]; };
+}

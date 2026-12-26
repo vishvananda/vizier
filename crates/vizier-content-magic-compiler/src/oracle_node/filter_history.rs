@@ -160,3 +160,26 @@ pub(super) fn blocked(role: vizier_rules::PairRole) -> ObjectPredicate {
         partner: Box::new(super::attacks::any_creature()),
     }
 }
+
+/// "If it was blocked this turn": a test of one object. The reading states
+/// the event "becomes blocked" (rule 509.1h). A set of objects "that blocked
+/// this turn" gets the same event in the reading, so only the test of one
+/// object is read here. The history has the blockers of an attacker: a block
+/// that an effect states without a blocker is not in it.
+pub(in crate::oracle_node) fn became_blocked(filter: &ir::ObjectFilter) -> Option<ObjectPredicate> {
+    let ir::ObjectFilter::Condition(stated) = filter else {
+        return None;
+    };
+    let ir::EventSpec::Object {
+        event: ir::ObjectEvent::BecomesBlocked,
+        objects,
+    } = crate::oracle_node::turn_history::history_at_least_one(stated)?
+    else {
+        return None;
+    };
+    matches!(
+        objects,
+        ir::ObjectFilter::SameObject(ir::ObjectRef::Candidate)
+    )
+    .then(|| blocked(vizier_rules::PairRole::Object))
+}

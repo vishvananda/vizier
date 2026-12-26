@@ -438,3 +438,12 @@ fn the_controller_of_a_taken_permanent_is_the_one_before_the_change() {
                 opponent draws three cards.";
     compiles("Sorcery", text).unwrap();
 }
+
+#[test]
+fn only_a_test_of_one_object_reads_that_it_was_blocked() {
+    let text = "When this creature dies, if it was blocked this turn, you gain 4 life.";
+    compiles("Creature — Elf Druid", text).unwrap();
+    // A set of creatures "that blocked" has the same event in the reading.
+    let set = "Node Probe deals 4 damage to target creature that blocked this turn.";
+    assert!(compiles("Instant", set).is_err());
+}

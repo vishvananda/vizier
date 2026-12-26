@@ -838,6 +838,8 @@ fn object_test(
     };
     let (predicate, zone, inputs) = if let Some(predicate) = kicked_with {
         (Some(predicate), false, Vec::new())
+    } else if let Some(predicate) = filter::became_blocked(filter) {
+        (Some(predicate), false, Vec::new())
     } else if entered {
         let fact = ObjectStateFact::EnteredThisTurn;
         (Some(ObjectPredicate::State(fact)), false, Vec::new())
