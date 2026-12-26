@@ -168,11 +168,7 @@ pub(super) fn trigger(
             return Err(refuse(lowering));
         }
         if asks_first(scope, &operations) {
-            let player = scope.controller();
-            let accepted = super::accepted_payment::ask(scope, player);
-            scope
-                .emitter
-                .push(super::conditional(accepted, false, operations, Vec::new()));
+            ask_when_able(lowering, scope, body, operations)?;
             return Ok(());
         }
         scope.optional_resolution = true;
@@ -193,6 +189,61 @@ pub(super) fn trigger(
         vec![player, amount_register],
         u16::try_from(amount).unwrap_or(u16::MAX),
     );
+    Ok(())
+}
+
+/// Ask the controller, then do the accepted operations. An optional action on
+/// a stated number of objects can't be chosen while fewer of them exist, so
+/// the player is then not asked (rule 608.2d).
+fn ask_when_able(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    body: &ir::Program,
+    operations: Vec<Operation>,
+) -> Lowered<()> {
+    let able = if let [
+        ir::Instruction::Effect {
+            operation:
+                ir::Operation::ChooseObjects {
+                    objects,
+                    count: ir::Count::AsManyAsCan(ir::Expr::Constant(count)),
+                    ..
+                },
+            ..
+        },
+        ..,
+    ] = body.instructions.as_slice()
+        && *count > 1
+    {
+        let found = lowering.field("body", |lowering| {
+            super::super::objects::lower_objects(lowering, scope, objects)
+        })?;
+        let super::super::objects::Objects::Set(set, _) = found else {
+            return Err(lowering.refuse(
+                "ObjectSet",
+                objects,
+                NodeCapability::Engine("an optional choice of several of one object"),
+            ));
+        };
+        let count = scope.emitter.constant(*count);
+        Some(super::accepted_payment::at_least(scope, set, count))
+    } else {
+        None
+    };
+    if able.is_some() {
+        scope.emitter.open_block();
+    }
+    let player = scope.controller();
+    let accepted = super::accepted_payment::ask(scope, player);
+    scope
+        .emitter
+        .push(super::conditional(accepted, false, operations, Vec::new()));
+    if let Some(able) = able {
+        let offer = scope.emitter.close_block();
+        scope
+            .emitter
+            .push(super::conditional(able, false, offer, Vec::new()));
+    }
     Ok(())
 }
 

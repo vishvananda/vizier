@@ -409,3 +409,17 @@ fn a_loop_that_asks_nothing_does_not_stop_a_later_draw() {
     let effect = "Exile any number of target players' graveyards. Draw a card.";
     assert!(compiled("Artifact", &format!("{cost} {effect}")).is_some());
 }
+
+#[test]
+fn an_optional_choice_of_two_is_offered_only_when_two_exist() {
+    let sizes = |chosen: &str| {
+        let text = format!(
+            "At the beginning of combat on your turn, you may tap {chosen} you control. When you \
+             do, you gain 2 life."
+        );
+        let program = compiled("Creature — Human", &text).expect("program");
+        format!("{program:?}").matches("ObjectSetSize").count()
+    };
+    // "When you do" reads the size of the tapped set for both.
+    assert!(sizes("two untapped creatures") > sizes("an untapped creature"));
+}
