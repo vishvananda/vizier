@@ -12,7 +12,7 @@ use crate::state::{
 };
 use std::collections::BTreeMap;
 use vizier_content_magic::{
-    AbilityDefId, AbilityDefinition, AbilityOwner, CardDefId, DefinitionCatalog,
+    AbilityDefId, AbilityDefinition, AbilityOwner, CardDefId, DefinitionCatalog, StaticOperation,
 };
 use vizier_core::ObjectId;
 
@@ -84,7 +84,25 @@ fn abilities_read(catalog: &DefinitionCatalog, abilities: &[AbilityDefId]) -> bo
     abilities
         .iter()
         .filter_map(|id| catalog.ability(*id))
-        .any(|ability| ability_reads(catalog, ability))
+        .any(|ability| ability_reads(catalog, ability) || granted_reads(catalog, ability))
+}
+
+/// A station symbol or another static part gives its object an ability that
+/// the face lists only through the grant (rule 607.5). The ability reads the
+/// record that the printed abilities of the same object write.
+fn granted_reads(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    ability
+        .static_contributions
+        .iter()
+        .filter_map(|part| catalog.static_operations(part.program).ok())
+        .flatten()
+        .any(|operation| {
+            matches!(operation, StaticOperation::GrantAbility { ordinal, .. }
+                if catalog
+                    .ability_on_owner(ability.owner, *ordinal)
+                    .and_then(|id| catalog.ability(id))
+                    .is_some_and(|granted| ability_reads(catalog, granted)))
+        })
 }
 
 /// Whether one ability reads the record of its object.
