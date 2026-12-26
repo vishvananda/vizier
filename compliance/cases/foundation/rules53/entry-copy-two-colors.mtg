@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.rules53.entry-copy-two-colors";
+case = "A Clone paid with two colors enters as a copy of Steel Exemplar without counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Steel Exemplar"];
+covers = ["601.2h", "614.12", "707.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, green: 3 };
+  mana B = {};
+  card oracle "ab3b72e3-9a49-4c95-8016-22fa02ad7663" as $original { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "42226b87-0746-4ebf-9fd0-108d508462af" as $clone { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $clone;
+  A choose for $clone choice 0 = $original;
+}
