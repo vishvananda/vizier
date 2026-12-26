@@ -142,6 +142,30 @@ class CardSetTests(unittest.TestCase):
             self.assertEqual(inventory["printing_count"], 3)
             self.assertEqual(inventory["cards"][0]["original_set_codes"], ["ARN"])
 
+    def test_an_attraction_gets_the_lights_of_all_its_printings(self) -> None:
+        def printing(number: int, set_code: str, oracle_id: str, **facts) -> str:
+            return json.dumps({
+                "set": set_code, "lang": "en", "oracle_id": oracle_id, "name": "Ride",
+                "collector_number": str(number), "released_at": "2022-10-07",
+                "games": ["paper"], "layout": "normal", "type_line": "Artifact",
+                "legalities": {"legacy": "legal"}, **facts,
+            })
+
+        ride = "11111111-1111-4111-8111-111111111111"
+        other = "22222222-2222-4222-8222-222222222222"
+        rows = card_set.snapshot_rows([
+            printing(1, "unf", ride, attraction_lights=[6, 2]),
+            printing(2, "unf", ride, attraction_lights=[2, 6]),
+            printing(3, "sld", ride, attraction_lights=[3, 6]),
+            printing(4, "unf", other),
+        ])
+        members = card_set.select_members(rows, ["UNF"], "2026-01-01")[0]["UNF"]
+        lit = [member.get("attraction_light_sets") for member in members]
+        self.assertEqual(lit, [[[2, 6], [3, 6]], [[2, 6], [3, 6]], None])
+        record = card_set.support_record(members[:2], {})
+        self.assertEqual(record["attraction_light_sets"], [[2, 6], [3, 6]])
+        self.assertNotIn("attraction_light_sets", card_set.support_record(members[2:], {}))
+
     def test_original_set_provenance_uses_first_paper_printing(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

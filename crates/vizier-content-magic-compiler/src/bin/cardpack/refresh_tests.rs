@@ -231,9 +231,16 @@ fn a_card_that_a_set_names_is_linked_and_recorded() {
         "mana_cost": "{R}", "oracle_text": "Lightning Bolt deals 3 damage to any target.",
         "colors": ["R"], "color_identity": ["R"],
     });
+    // A card of another name that mentions the named one is not decoded, so
+    // its Vanguard fields refuse nothing.
+    let avatar = serde_json::json!({
+        "object": "card", "lang": "en", "oracle_id": "00000000-0000-4000-8000-000000000003",
+        "name": "Lightning Bolt Avatar", "layout": "vanguard",
+        "hand_modifier": "+1", "life_modifier": "-2",
+    });
     let source = fixture.0.join("source.jsonl");
     let cards = fs::read_to_string(&source).expect("source");
-    fs::write(&source, format!("{cards}{nest}\n{bolt}\n")).expect("source with the nest");
+    fs::write(&source, format!("{cards}{nest}\n{avatar}\n{bolt}\n")).expect("source with the nest");
     let inventory = fs::read_to_string(fixture.0.join("ARN.json")).expect("inventory");
     fs::write(
         fixture.0.join("ARN.json"),
@@ -252,4 +259,26 @@ fn a_card_that_a_set_names_is_linked_and_recorded() {
     assert!(candidates.contains("Bear Nest"), "{audit}");
     assert_eq!(audit["cards"][0]["status"], "parsed");
     assert_eq!(audit["cards"][0]["named_cards"][0]["oracle_id"], BOLT_ID);
+}
+
+#[test]
+fn refresh_carries_the_lit_numbers_of_an_inventory_card() {
+    let fixture = Fixture::new();
+    let path = fixture.0.join("ARN.json");
+    let inventory = fs::read_to_string(&path).expect("inventory");
+    fs::write(
+        &path,
+        inventory.replace(
+            "\"name\":",
+            "\"attraction_light_sets\":[[2,6],[3,6]],\"name\":",
+        ),
+    )
+    .expect("inventory with lit numbers");
+    command(&mut fixture.arguments("lit", &["ARN"]).into_iter(), false).expect("refresh");
+    let candidate = fs::read_to_string(fixture.0.join("lit/ARN.jsonl")).expect("candidate");
+    let card: serde_json::Value = serde_json::from_str(candidate.trim()).expect("one card");
+    assert_eq!(
+        card["attraction_light_sets"],
+        serde_json::json!([[2, 6], [3, 6]])
+    );
 }

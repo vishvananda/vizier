@@ -45,9 +45,11 @@ RECORD_FIELDS = {
     "foundation_cases",
     "set_cases",
 }
+# `attraction_light_sets`: for an Attraction, each set of lit numbers that one
+# of its printings shows. Absent for every other card.
 # A card's compliance template instances (design/compliance-templates.md): the cases the runner expands from a
 # foundation template with the card in its subject's place. Absent when the card has none.
-OPTIONAL_RECORD_FIELDS = {"instances"}
+OPTIONAL_RECORD_FIELDS = {"attraction_light_sets", "instances"}
 INSTANCE_FIELDS = {"case_id", "template", "bindings"}
 IMPORT_STATUSES = {"compiled", "unsupported", "pending"}
 VERIFICATION_STATUSES = {"verified", "partial", "pending"}
@@ -188,8 +190,28 @@ def validate_record(record: dict, path: Path, root: Path = CARDS) -> None:
             or len(values) != len(set(values))
         ):
             raise ValueError(f"card-support record {oracle_id} has invalid {field}")
+    if "attraction_light_sets" in record:
+        validate_light_sets(record["attraction_light_sets"], oracle_id)
     if "instances" in record:
         validate_instances(record["instances"], oracle_id)
+
+
+def validate_light_sets(sets: object, oracle_id: str) -> None:
+    """Distinct sorted sets of the numbers 1 to 6, in order."""
+    if (
+        not isinstance(sets, list)
+        or not sets
+        or any(
+            not isinstance(lit, list)
+            or not lit
+            or any(type(number) is not int or not 1 <= number <= 6 for number in lit)
+            or lit != sorted(set(lit))
+            for lit in sets
+        )
+        or sets != sorted(sets)
+        or len({tuple(lit) for lit in sets}) != len(sets)
+    ):
+        raise ValueError(f"card-support record {oracle_id} has invalid attraction light sets")
 
 
 def validate_instances(instances: object, oracle_id: str) -> None:
@@ -324,6 +346,11 @@ def source_inventory_with_provenance_bytes(
                 **(
                     {"original_set_codes": original_set_codes[record["oracle_id"]]}
                     if original_set_codes is not None
+                    else {}
+                ),
+                **(
+                    {"attraction_light_sets": record["attraction_light_sets"]}
+                    if "attraction_light_sets" in record
                     else {}
                 ),
             )

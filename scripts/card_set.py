@@ -282,9 +282,14 @@ def select_members(
         else {code.lower(): [] for code in set_codes}
     )
     originals = card_corpus.OriginalPrintings()
+    # Printings of one Attraction light different numbers (rule 717.1), so
+    # every printing counts, in the selected sets or not.
+    lights: dict[str, set[tuple]] = defaultdict(set)
     for number, value in rows:
         identity = card_corpus.printing_identity(value)
         originals.observe(value, identity[0] if identity else None)
+        if identity and value.get("attraction_lights"):
+            lights[identity[0]].add(tuple(sorted(set(value["attraction_lights"]))))
         code = value.get("set")
         if (
             not isinstance(code, str)
@@ -296,6 +301,11 @@ def select_members(
             raise ValueError(f"membership row {number} has no Oracle ID")
         if card_corpus.playable_printing(value, released_by):
             selected[code].append(member_facts(value, *identity))
+    for members in selected.values():
+        for member in members:
+            found = lights.get(member["oracle_id"])
+            if found:
+                member["attraction_light_sets"] = sorted(map(list, found))
     return {code.upper(): members for code, members in selected.items()}, originals
 
 
@@ -470,6 +480,7 @@ def support_record(rows: list[dict], old: dict, inherited: list[dict] | None = N
         key=card_support.collector_sort_key,
     )
     verification = verification_facts([old, *(inherited or [])])
+    lights = rows[0].get("attraction_light_sets")
     return {
         "schema": 2,
         "name": rows[0]["name"],
@@ -477,6 +488,7 @@ def support_record(rows: list[dict], old: dict, inherited: list[dict] | None = N
         "collector_numbers": collectors,
         "import_status": old.get("import_status", "pending"),
         **verification,
+        **({"attraction_light_sets": lights} if lights else {}),
     }
 
 

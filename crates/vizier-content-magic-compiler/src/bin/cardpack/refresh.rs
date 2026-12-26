@@ -90,12 +90,23 @@ fn first_diagnostic(coverage: &CardCoverage) -> String {
         .map_or_else(String::new, |diagnostic| diagnostic.detail.clone())
 }
 
+#[derive(serde::Deserialize)]
+struct NamedRow {
+    name: String,
+}
+
 /// The one ordinary printed card that has `name` in the source.
 fn named_source(source: &str, name: &str) -> Result<CardSource, String> {
     let mut found: Option<CardSource> = None;
     for line in source.lines().filter(|line| line.contains(name)) {
+        // Another card can hold the name in its text or its parts. Only a row
+        // of this name is decoded, so another kind of card refuses nothing.
+        let row: NamedRow = serde_json::from_str(line).map_err(|error| error.to_string())?;
+        if row.name != name {
+            continue;
+        }
         let card = decode_scryfall_json_line(line).map_err(|error| error.to_string())?;
-        if card.name != name || !card.layout.eq_ignore_ascii_case("normal") {
+        if !card.layout.eq_ignore_ascii_case("normal") {
             continue;
         }
         if found

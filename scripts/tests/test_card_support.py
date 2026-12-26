@@ -138,6 +138,21 @@ class CardSupportTests(unittest.TestCase):
         self.assertEqual(inventory["cards"][0]["collector_numbers"], [1])
         self.assertEqual(inventory["cards"][0]["original_set_codes"], ["LEA"])
 
+    def test_attraction_light_sets_are_checked_and_reach_the_inventory(self) -> None:
+        card_support.validate_light_sets([[2, 6], [3, 6]], "ride")
+        for invalid in ([], [[]], [[6, 2]], [[2, 7]], [[3, 6], [2, 6]], [[2, 6], [2, 6]], [2]):
+            with self.assertRaisesRegex(ValueError, "light sets"):
+                card_support.validate_light_sets(invalid, "ride")
+        lit = record("11111111-1111-4111-8111-111111111111", 1)
+        lit["attraction_light_sets"] = [[2, 6]]
+        plain = record("22222222-2222-4222-8222-222222222222", 2)
+        collection = {
+            "schema": 1, "set_code": "UNF", "oracle_release": "test", "oracle_sha256": "0" * 64,
+        }
+        cards = json.loads(card_support.source_inventory_bytes(collection, [lit, plain]))["cards"]
+        self.assertEqual(cards[0]["attraction_light_sets"], [[2, 6]])
+        self.assertNotIn("attraction_light_sets", cards[1])
+
     def test_duplicate_collector_number_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

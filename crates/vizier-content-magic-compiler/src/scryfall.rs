@@ -108,6 +108,8 @@ pub struct SetInventoryCard {
     pub oracle_id: String,
     pub collector_numbers: Vec<String>,
     pub original_set_codes: Vec<String>,
+    /// For an Attraction, each set of lit numbers that a printing shows.
+    pub attraction_light_sets: Vec<Vec<u8>>,
 }
 
 #[derive(Deserialize)]
@@ -131,6 +133,8 @@ struct RawSetInventoryCard {
     collector_numbers: Vec<RawCollectorNumber>,
     #[serde(default)]
     original_set_codes: Vec<String>,
+    #[serde(default)]
+    attraction_light_sets: Vec<Vec<u8>>,
 }
 
 #[derive(Deserialize)]
@@ -203,6 +207,7 @@ where
         oracle_id: raw.oracle_id,
         collector_numbers,
         original_set_codes: raw.original_set_codes,
+        attraction_light_sets: raw.attraction_light_sets,
     })
 }
 
@@ -586,6 +591,9 @@ fn prepare_set_source(source: &mut CardSource, set_code: &str, card: &SetInvento
         .original_set_codes
         .clone_from(&card.original_set_codes);
     source.collector_number = card.collector_numbers.first().cloned();
+    source
+        .attraction_light_sets
+        .clone_from(&card.attraction_light_sets);
     source.games = vec!["paper".to_owned()];
     source.scryfall_uri = None;
 }
