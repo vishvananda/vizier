@@ -208,6 +208,7 @@ fn state_gap(fact: ObjectStateFact) -> &'static str {
         ObjectStateFact::PutIntoGraveyardThisTurn
         | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
         | ObjectStateFact::MilledThisTurn
+        | ObjectStateFact::OnBattlefield
         | ObjectStateFact::PutIntoGraveyardFromLibraryThisTurn => "last known graveyard arrival",
         ObjectStateFact::ControlledSinceTurnBegan => "last known control",
         ObjectStateFact::Damaged => "last known damage",

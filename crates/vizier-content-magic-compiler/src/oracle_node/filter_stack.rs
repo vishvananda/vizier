@@ -435,6 +435,29 @@ pub(super) fn kind(
     Ok(ObjectPredicate::OnStack(fact))
 }
 
+/// "From an artifact, creature, enchantment or land": the source is one of
+/// those permanents, which the grammar states as a zone of the source. A card
+/// of another zone has the same types and is no permanent (rule 110.1).
+fn from_a_permanent(source: &ir::ObjectFilter) -> (std::borrow::Cow<'_, ir::ObjectFilter>, bool) {
+    let battlefield = |filter: &ir::ObjectFilter| {
+        matches!(
+            filter,
+            ir::ObjectFilter::InZone(ir::ZoneScope::Shared(ir::EventZone::Battlefield))
+        )
+    };
+    if let ir::ObjectFilter::AllOf(filters) = source
+        && filters.iter().any(battlefield)
+    {
+        let rest = filters
+            .iter()
+            .filter(|f| !battlefield(f))
+            .cloned()
+            .collect();
+        return (std::borrow::Cow::Owned(ir::ObjectFilter::AllOf(rest)), true);
+    }
+    (std::borrow::Cow::Borrowed(source), false)
+}
+
 /// "From an artifact source": an ability whose source the member describes.
 /// The member reads the source, so no fact of the candidate comes through it.
 pub(super) fn ability_of(
@@ -458,15 +481,18 @@ pub(super) fn ability_of(
     inputs.reads.spell_or_permanent = false;
     inputs.reads.arrivals = false;
     inputs.reads.card_subtypes = false;
+    let (source, permanent) = from_a_permanent(source);
     let member = lowering.field("AbilityOf", |lowering| {
-        super::lower(lowering, scope, inputs, source)
+        super::lower(lowering, scope, inputs, &source)
     });
     inputs.reads = reads;
     inputs.conjunctive = conjunctive;
+    let permanent = permanent.then_some(ObjectPredicate::State(
+        vizier_rules::ObjectStateFact::OnBattlefield,
+    ));
     // An ability with a source of any kind.
-    Ok(
-        member?.map_or(ObjectPredicate::OnStack(StackFact::Ability), |member| {
+    Ok(super::all([permanent, member?])
+        .map_or(ObjectPredicate::OnStack(StackFact::Ability), |member| {
             ObjectPredicate::AbilityOf(Box::new(member))
-        }),
-    )
+        }))
 }
