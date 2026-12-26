@@ -102,6 +102,7 @@ pub(super) fn combine(affected: Affected, changes: &[Change]) -> Option<NodeStat
     let mut types = Vec::new();
     let mut names = Vec::new();
     let mut replaces = false;
+    let mut removes = false;
     let mut pump = None;
     let mut base = None;
     let mut mana_value_base = false;
@@ -114,6 +115,11 @@ pub(super) fn combine(affected: Affected, changes: &[Change]) -> Option<NodeStat
             }
             Change::Replace(Replacement::Base(power, toughness)) if base.is_none() => {
                 base = Some((*power, *toughness));
+            }
+            // The removal is read before every ability that the same effect
+            // grants.
+            Change::Replace(Replacement::Abilities) if !removes && keywords.is_empty() => {
+                removes = true;
             }
             Change::ManaValueBase if !mana_value_base => mana_value_base = true,
             Change::Colors(ColorChange::Set(mask)) if colors.is_none() => colors = Some(*mask),
@@ -179,6 +185,7 @@ pub(super) fn combine(affected: Affected, changes: &[Change]) -> Option<NodeStat
     if untyped
         && (!names.is_empty()
             || replaces
+            || removes
             || colors.is_some()
             || pump.is_some()
             || base.is_some()
@@ -204,6 +211,9 @@ pub(super) fn combine(affected: Affected, changes: &[Change]) -> Option<NodeStat
         return None;
     }
     let mut effects = Vec::new();
+    if removes {
+        effects.push(Effect::RemoveAllAbilities);
+    }
     let mut names = names.into_iter();
     effects.push(Effect::ChangeCardTypes {
         card_types: types,

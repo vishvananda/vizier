@@ -26,7 +26,7 @@ pub(super) enum Replacement {
 #[derive(Default)]
 struct Layers {
     kind: Option<u8>,
-    keyword: Option<crate::GrantedKeyword>,
+    keywords: Vec<crate::GrantedKeyword>,
     subtype: Option<(PermanentType, &'static str, Mode)>,
     name: Option<vizier_core::Hash256>,
     colors: Option<ColorChange>,
@@ -46,13 +46,15 @@ impl Layers {
                 Change::Replace(Replacement::CardTypes(ty)) => layers.kind.replace(*ty).is_none(),
                 Change::Replace(Replacement::Base(p, t)) => layers.base.replace((*p, *t)).is_none(),
                 Change::Replace(Replacement::Abilities) => {
-                    layers.keyword.is_none() && !std::mem::replace(&mut layers.remove, true)
+                    layers.keywords.is_empty() && !std::mem::replace(&mut layers.remove, true)
                 }
                 Change::Replace(Replacement::Name(name)) => layers.name.replace(*name).is_none(),
                 Change::Keyword(keyword) if layers.removed_keyword.is_none() => {
-                    layers.keyword.replace(*keyword).is_none()
+                    let added = !layers.keywords.contains(keyword);
+                    layers.keywords.push(*keyword);
+                    added
                 }
-                Change::RemoveKeyword(keyword) if layers.keyword.is_none() => {
+                Change::RemoveKeyword(keyword) if layers.keywords.is_empty() => {
                     layers.removed_keyword.replace(*keyword).is_none()
                 }
                 Change::Pump(p, t) => layers.pump.replace((*p, *t)).is_none(),
@@ -202,7 +204,7 @@ impl Layers {
         if let Some(keyword) = self.removed_keyword {
             contribution(&mut emitter, Kind::RemoveKeyword, [keyword.runtime_tag()]);
         }
-        if let Some(keyword) = self.keyword {
+        for keyword in &self.keywords {
             contribution(&mut emitter, Kind::GrantKeyword, [keyword.runtime_tag()]);
         }
         if let Some(name) = self.name {
@@ -232,6 +234,9 @@ pub(super) fn combine(affected: Affected, changes: &[Change]) -> Option<NodeStat
     {
         return super::animation::combine(affected, changes);
     }
+    // The source alone is chosen by identity, so no change of its types
+    // moves it out of its own selection.
+    let source = matches!(affected, Affected::Source);
     let mut selector = match affected {
         Affected::Selector(selector) => selector,
         Affected::Source => Box::new(super::source_selector(vec![PermanentType::Creature])),
@@ -246,6 +251,7 @@ pub(super) fn combine(affected: Affected, changes: &[Change]) -> Option<NodeStat
     // A described group and the source itself take only the changes that no
     // type or color selector reads (rule 613.8).
     if !selector.attached_to_source()
+        && !source
         && (layers.kind.is_some()
             || layers.subtype.is_some()
             || layers.colors.is_some()
@@ -266,15 +272,16 @@ pub(super) fn combine(affected: Affected, changes: &[Change]) -> Option<NodeStat
     {
         return None;
     }
-    if layers.kind == Some(PermanentType::Land.runtime_bit())
-        && selector.permanent_types == PermanentType::ALL
+    if source && layers.kind.is_some()
+        || layers.kind == Some(PermanentType::Land.runtime_bit())
+            && selector.permanent_types == PermanentType::ALL
     {
         selector.permanent_types.clear();
     }
     Some(selected_contribution(
         *selector,
         layers.program()?,
-        layers.keyword.into_iter().gather(),
+        layers.keywords,
         false,
     ))
 }

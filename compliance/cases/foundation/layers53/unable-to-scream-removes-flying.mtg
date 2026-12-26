@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.layers53.unable-to-scream-removes-flying";
+case = "A creature without flying can block the enchanted flyer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "layers", "boundary:recipient-root-order"];
+covers = ["613.1d", "613.1f", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "3d240726-5214-4493-8537-29bf65db1e4b" as $scream { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $free { owner = B; controller = B; controlled_since = before_current_turn; zone = battlefield; }
+  mana A = { blue: 8 };
+  zone A.library bottom_to_top { card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $top; }
+  zone B.library bottom_to_top { card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $other; }
+}
+
+actions {
+  A cast $scream targeting $drake;
+  A attack [$drake] at B hold;
+  B block [$free -> $drake];
+}

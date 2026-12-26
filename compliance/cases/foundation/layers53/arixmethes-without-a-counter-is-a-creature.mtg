@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.layers53.arixmethes-without-a-counter-is-a-creature";
+case = "With no slumber counter it is a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "layers", "boundary:recipient-root-order"];
+covers = ["205.1a", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "caeb39ee-f0bb-4305-9e8b-b30ba0a74c78" as $arix { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  zone A.library bottom_to_top { card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $top; }
+  zone B.library bottom_to_top { card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $other; }
+}
+
+actions {
+  A pass priority;
+}
