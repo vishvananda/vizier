@@ -163,6 +163,7 @@ pub use meld_join::{MeldJoinPlan, propose_meld_join};
 mod melded_components;
 mod merkle_hash;
 mod mutated_components;
+pub(crate) use mutated_components::extra_departures;
 pub(crate) mod object_information;
 mod object_information_designations;
 pub(crate) use last_known_store::LastKnownStore;

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "foundation.sets53.the_other_controller_sacrifices_a_mutated_creature";
+case = "Another player sacrifices a mutated creature and both cards go to their owner's graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:5", "mutate"];
+covers = ["702.140a", "730.3", "701.21a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { black: 4, blue: 4, green: 4, colorless: 8 };
+  mana B = { black: 1 };
+  card oracle "e9137b54-3464-4f57-95e3-f94bf2ac854e" as $m { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $host { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "365548fb-5acc-4a8a-b20b-26d28b7d029f" as $rites { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $am; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bm; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl; }
+}
+
+actions {
+  A cast $m choosing { mode_group 1 = [mode 2]; target_group 1 = [$host]; };
+  A choose for $m choice 0 = 2;
+  A pass priority;
+  B cast $rites choosing { sacrifice = $host; };
+}
