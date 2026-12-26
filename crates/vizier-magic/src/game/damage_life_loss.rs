@@ -71,6 +71,20 @@ pub(super) fn record(
             });
         }
     }
+    let raw_totals: BTreeMap<PlayerId, i128> = losses
+        .iter()
+        .map(|(player, losses)| (*player, total_loss(losses)))
+        .collect();
+    // A rule that changes the loss applies before a life floor: the player
+    // who loses the life chooses that order (rule 616.1), and the floor
+    // then keeps more life.
+    if query.pack.has_count_rules() {
+        for (player, losses) in &mut losses {
+            for (_, loss) in losses.iter_mut() {
+                *loss = super::counted_replacement::life_lost(query, *player, *loss)?;
+            }
+        }
+    }
     let mut kept = Vec::new();
     for player in losses.keys() {
         // A player who cannot lose life takes the damage and loses nothing
@@ -89,16 +103,17 @@ pub(super) fn record(
             continue;
         }
         let player = *player;
-        let Some(mut floors) = floors.remove(&player) else {
+        let unchanged = raw_totals.get(&player).copied().unwrap_or(0);
+        let mut floors = floors.remove(&player).unwrap_or_default();
+        if floors.is_empty() && total_loss(losses) == unchanged {
             continue;
-        };
+        }
         let before = query
             .player(player)
             .ok_or(EngineFault::TriggerPlayer)?
             .life
             .get();
         let simultaneous_gain = simultaneous_gain(query, gains, player)?;
-        let raw = total_loss(losses);
         // Multiple source-independent floors reduce to the highest applicable threshold.
         floors.sort_by_key(|floor| std::cmp::Reverse(floor.minimum));
         for floor in floors {
@@ -124,7 +139,7 @@ pub(super) fn record(
             }
         }
         let remaining = total_loss(losses);
-        if remaining < raw {
+        if remaining != unchanged {
             damage.results.push(DamageLifeLoss {
                 game,
                 player,

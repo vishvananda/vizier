@@ -176,7 +176,7 @@ impl vizier_engine::damage::CompletionRules for Rules<'_> {
                 .ok_or(EventApplyError::InvalidDamage)?;
             if previous.is_some_and(|prior| prior >= key)
                 || result.amount < GameInt::ZERO
-                || result.amount >= *amount
+                || result.amount == *amount
             {
                 return Err(EventApplyError::InvalidDamage);
             }

@@ -199,6 +199,20 @@ fn stands(
     }
 }
 
+/// What a loss of `amount` life by `player` becomes, for a reader that does
+/// not stage the life change itself: damage, and an instruction that reads
+/// how much life was lost. A pack without count rules reads nothing.
+pub(in crate::game) fn life_lost(
+    query: RulesQuery<'_>,
+    player: PlayerId,
+    amount: i64,
+) -> Result<i64, EngineFault> {
+    if amount <= 0 || !query.pack.has_count_rules() {
+        return Ok(amount);
+    }
+    CountRules::gather(query)?.life_lost(query, player, amount)
+}
+
 /// The number of cards that `player` mills when a mill of `count` cards
 /// would happen (rules 614.1a, 616.1 and 701.17a). The player who mills
 /// orders the rules where two orders differ. `question` asks that of a
@@ -648,6 +662,26 @@ impl CountRules {
             .collect()
     }
 
+    /// What a loss of `amount` life by `player` becomes (rules 119.3 and
+    /// 616.1). Each rule applies once. These rules only multiply, so their
+    /// order changes nothing.
+    pub(in crate::game) fn life_lost(
+        &self,
+        query: RulesQuery<'_>,
+        player: PlayerId,
+        amount: i64,
+    ) -> Result<i64, EngineFault> {
+        self.rules
+            .iter()
+            .filter(|rule| {
+                rule.event == CountEvent::LoseLife
+                    && rule
+                        .players
+                        .is_some_and(|set| stands(query, set, rule.controller, Some(player)))
+            })
+            .try_fold(amount, |amount, rule| changed(amount, rule.change))
+    }
+
     pub(in crate::game) fn is_empty(&self) -> bool {
         self.rules.is_empty()
     }
@@ -903,6 +937,9 @@ pub(in crate::game) fn counts(event: &MagicEventKind) -> bool {
     {
         return true;
     }
+    if let MagicEventKind::LifeChanged { before, after, .. } = event {
+        return after < before;
+    }
     if let MagicEventKind::ObjectCreated { object, .. } = event {
         return entering(object);
     }
@@ -921,6 +958,7 @@ pub(in crate::game) fn counts(event: &MagicEventKind) -> bool {
 enum Held {
     Object(ObjectId, CounterKindId),
     Player(GameInstanceId, PlayerId, CounterKindId),
+    Life(GameInstanceId, PlayerId),
 }
 
 /// The replacement of the counter events of one batch, as each is staged.
@@ -999,6 +1037,31 @@ fn rebase(
             .checked_add(change)
             .ok_or(EngineFault::ProgramEvaluation)?
             .max(0),
+    );
+    Ok(())
+}
+
+/// As [`rebase`] for a life total, which can be less than zero.
+fn rebase_life(
+    touched: &BTreeSet<Held>,
+    held: Held,
+    current: GameInt,
+    before: &mut GameInt,
+    after: &mut GameInt,
+) -> Result<(), EngineFault> {
+    if !touched.contains(&held) || *before == current {
+        return Ok(());
+    }
+    let change = after
+        .get()
+        .checked_sub(before.get())
+        .ok_or(EngineFault::LifeOverflow)?;
+    *before = current;
+    *after = GameInt::from(
+        current
+            .get()
+            .checked_add(change)
+            .ok_or(EngineFault::LifeOverflow)?,
     );
     Ok(())
 }
@@ -1089,6 +1152,27 @@ fn replace(
         }
     } else if let MagicEventKind::DamageDealt(damage) = event {
         damage_counters(rules, query, first, damage)?;
+    } else if let MagicEventKind::LifeChanged {
+        game,
+        player,
+        before,
+        after,
+    } = event
+    {
+        let held = Held::Life(*game, *player);
+        let current = query.player(*player).map_or(*before, |player| player.life);
+        rebase_life(touched, held, current, before, after)?;
+        let lost = before
+            .get()
+            .checked_sub(after.get())
+            .ok_or(EngineFault::LifeOverflow)?;
+        let number = rules.life_lost(query, *player, lost)?;
+        if number != lost {
+            *after = before
+                .checked_sub(GameInt::from(number))
+                .map_err(|_| EngineFault::LifeOverflow)?;
+            touched.insert(held);
+        }
     } else if let MagicEventKind::ObjectCreated { object, .. } = event {
         entry_counters(rules, query, object, first)?;
     } else if let MagicEventKind::ZoneChanged(batch) = event {

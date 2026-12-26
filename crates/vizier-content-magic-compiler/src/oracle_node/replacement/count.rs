@@ -36,6 +36,13 @@ pub(super) fn lower(
         return milled(lowering, recipients, body);
     }
     if let ir::ReplacementEvent::Player {
+        event: ir::ReplacedPlayerEvent::LoseLife,
+        players: recipients,
+    } = event
+    {
+        return life_lost(lowering, recipients, body);
+    }
+    if let ir::ReplacementEvent::Player {
         event: ir::ReplacedPlayerEvent::GetEnergy,
         players: recipients,
     } = event
@@ -81,6 +88,49 @@ fn milled(
     };
     let rule = CountRule {
         event: CountEvent::Mill,
+        change,
+        effect_only: false,
+        by: CountPlayers::Any,
+        players: Some(players(lowering, Some(recipients))?),
+        permanents: false,
+        counter: None,
+    };
+    Ok(program(Stated {
+        rule,
+        scope: Scope::default(),
+        predicate: None,
+        inputs: Vec::new(),
+        tokens: Vec::new(),
+        number: None,
+    }))
+}
+
+/// "They lose twice that much life instead" (rules 119.3 and 614.1a). The
+/// body cancels the loss and then has that player lose the changed number.
+fn life_lost(
+    lowering: &mut Lowering,
+    recipients: &ir::PlayerSet,
+    body: &ir::Program,
+) -> Lowered<NodeAbility> {
+    let change = if let [cancel, ir::Instruction::Effect { operation, .. }] =
+        body.instructions.as_slice()
+        && matches!(modification(cancel), Some(ir::EventChange::Cancel))
+        && let ir::Operation::LoseLife {
+            players: ir::PlayerSet::One(ir::PlayerRef::EventSubject),
+            amount,
+        } = operation
+        && let Some(change @ CountChange::Times(_)) = amount_change(amount)
+    {
+        change
+    } else {
+        return Err(lowering.refuse(
+            "Program",
+            body,
+            NodeCapability::Engine("no life loss replacement but a factor"),
+        ));
+    };
+    let rule = CountRule {
+        event: CountEvent::LoseLife,
         change,
         effect_only: false,
         by: CountPlayers::Any,

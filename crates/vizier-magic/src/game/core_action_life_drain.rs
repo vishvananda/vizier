@@ -28,7 +28,9 @@ impl LifeDrainHooks for Hooks<'_, '_> {
             _ => return Err(EngineFault::InvalidResolutionEffect),
         };
         self.events.push(event);
-        Ok(lost)
+        // The staging of the event changes the loss (rule 614.1a). The
+        // drain reads the life that is lost in the end.
+        super::counted_replacement::life_lost(self.query, *player, lost)
     }
 
     fn gain_life(&mut self, player: &PlayerId, amount: i64) -> Result<(), EngineFault> {

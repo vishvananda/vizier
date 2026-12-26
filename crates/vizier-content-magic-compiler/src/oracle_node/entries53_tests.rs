@@ -345,3 +345,15 @@ fn an_entering_permanent_becomes_something_in_addition() {
     )
     .unwrap();
 }
+
+/// A permanent multiplies the life that opponents lose in its controller's
+/// turn.
+#[test]
+fn a_loss_of_life_is_doubled() {
+    compiles(
+        "Creature — Vampire",
+        "Flying\nIf an opponent would lose life during your turn, they lose \
+         twice that much life instead. (Damage causes loss of life.)",
+    )
+    .unwrap();
+}

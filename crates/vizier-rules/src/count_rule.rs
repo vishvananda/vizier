@@ -18,6 +18,9 @@ pub enum CountEvent {
     /// A player would mill cards (rule 701.17a). The players of the rule are
     /// the players who mill.
     Mill,
+    /// A player would lose life (rule 119.3). The players of the rule are the
+    /// players who lose it.
+    LoseLife,
 }
 
 /// What the event becomes. A token of the rule is one that the ability of the
@@ -191,6 +194,7 @@ impl CountRule {
             CountEvent::Tokens => 2,
             CountEvent::Entry => 3,
             CountEvent::Mill => 4,
+            CountEvent::LoseLife => 5,
         };
         [
             event * 16 + change,
@@ -215,6 +219,7 @@ impl CountRule {
             2 => CountEvent::Tokens,
             3 => CountEvent::Entry,
             4 => CountEvent::Mill,
+            5 => CountEvent::LoseLife,
             _ => return None,
         };
         // A computed change states a register, not an amount.
@@ -295,6 +300,13 @@ impl CountRule {
             }
             CountEvent::Mill => {
                 matches!(self.change, CountChange::Times(_) | CountChange::Plus(_))
+                    && self.players.is_some()
+                    && !self.permanents
+                    && self.counter.is_none()
+                    && !self.effect_only
+            }
+            CountEvent::LoseLife => {
+                matches!(self.change, CountChange::Times(_))
                     && self.players.is_some()
                     && !self.permanents
                     && self.counter.is_none()

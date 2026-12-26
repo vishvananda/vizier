@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.entries53.bloodletter_lifelink_gains_the_damage";
+case = "Lifelink gains the damage, not the doubled life that the opponent loses";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "spell"];
+covers = ["702.15b", "120.3a", "614.1a"];
+
+state {
+  turn { number = 1; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "469956a2-7cd4-4695-b8f4-c841526f160d" as $bl { owner = A; controller = A; zone = battlefield; }
+  card oracle "feb244f8-bcb1-44cf-9940-2719221a7309" as $hawk { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A attack [$hawk] at B;
+  A pass priority;
+  B pass priority;
+}
