@@ -1131,19 +1131,18 @@ fn restore_suspended_mana_ability(
     let needs_activation = crate::game::activation::mana_ability_needs_activation(ability);
     let kinds = engine.effective_mana_ability_kind_choices(source, selected.ability_ordinal);
     if kinds.is_empty() != selected.mana_kind.is_none()
-        || selected
-            .mana_kind
-            .is_some_and(|kind| !kinds.contains(&kind))
+        || selected.mana_kind.is_some_and(|kind| {
+            !engine.mana_pick_offered(source, selected.ability_ordinal, &kinds, kind)
+        })
         || (needs_activation && value.triggered_mana.is_some())
         || (!needs_activation
             && if standalone {
-                !engine
-                    .available_priority_mana_abilities(player)
-                    .contains(&activation)
+                !engine.mana_activation_listed(
+                    &engine.available_priority_mana_abilities(player),
+                    activation,
+                )
             } else {
-                !engine
-                    .available_mana_abilities(player)
-                    .contains(&activation)
+                !engine.mana_activation_listed(&engine.available_mana_abilities(player), activation)
             })
     {
         return Err(Error::InvalidObservation);

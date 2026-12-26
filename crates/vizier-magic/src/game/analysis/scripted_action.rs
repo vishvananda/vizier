@@ -11,6 +11,20 @@ use crate::{
 };
 use vizier_core::PlayerId;
 
+/// Whether `named` divides mana among colors and `offered` is one of them.
+fn divides_into(named: crate::state::ManaPick, offered: crate::state::ManaPick) -> bool {
+    match (named, offered) {
+        (crate::state::ManaPick::Combination(named), crate::state::ManaPick::Kind(offered)) => {
+            named.parts().any(|(kind, _)| kind == offered)
+        }
+        (
+            crate::state::ManaPick::Combination(_) | crate::state::ManaPick::Kind(_),
+            crate::state::ManaPick::Combination(_),
+        )
+        | (crate::state::ManaPick::Kind(_), crate::state::ManaPick::Kind(_)) => false,
+    }
+}
+
 #[path = "scripted_action_finish.rs"]
 mod finish;
 
@@ -336,7 +350,13 @@ fn validate_offer(context: &Context, kind: &Kind) -> Result<(), SimulationError>
                 } => {
                     offer.source == Some(source.0)
                         && offer.ability_ordinal == Some(*ordinal)
-                        && offer.mana_kind.is_none_or(|fixed| Some(fixed) == *mana)
+                        && offer.mana_kind.is_none_or(|fixed| {
+                            Some(fixed) == *mana
+                                // A division that is not listed binds to the
+                                // offer of one of its colors. The engine
+                                // checks the amount as it takes the command.
+                                || mana.is_some_and(|pick| divides_into(pick, fixed))
+                        })
                         && accepted.as_deref().is_none_or(|chosen| {
                             super::simulation_triggered_mana::offers(context, offer, chosen)
                         })

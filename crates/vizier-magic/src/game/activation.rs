@@ -1145,8 +1145,14 @@ impl MagicEngine {
         };
         let mana_kind_choices =
             self.effective_mana_ability_kind_choices(activation.source, activation.ability_ordinal);
-        if selected_mana_kind.is_some_and(|kind| !mana_kind_choices.contains(&kind))
-            || (mana_kind_choices.is_empty() && selected_mana_kind.is_some())
+        if selected_mana_kind.is_some_and(|kind| {
+            !self.mana_pick_offered(
+                activation.source,
+                activation.ability_ordinal,
+                &mana_kind_choices,
+                kind,
+            )
+        }) || (mana_kind_choices.is_empty() && selected_mana_kind.is_some())
         {
             self.in_flight = suspended;
             return faulted(EngineFault::ManaAbilityShape);
