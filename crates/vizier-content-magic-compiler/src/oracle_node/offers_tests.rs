@@ -45,10 +45,23 @@ fn a_once_each_turn_action_without_one_reading_stays_refused() {
             "Creature — Human Wizard",
             "Whenever another creature you control enters, you may cast an instant spell from your hand without paying its mana cost. Do this only once each turn.",
         ),
-        // Whether the target is destroyed is not known when the offer is made.
+        (
+            "Creature — Human Wizard",
+            "Whenever another creature you control enters, you may exchange control of target artifact and target creature. Do this only once each turn.",
+        ),
+    ]);
+}
+
+#[test]
+fn an_offered_destruction_of_one_target_lowers() {
+    lowers(&[
         (
             "Creature — Human Wizard",
             "Whenever another creature you control enters, you may destroy target artifact. Do this only once each turn.",
+        ),
+        (
+            "Creature — Construct",
+            "When this creature enters, you may destroy another target creature. If you do, you gain 2 life.",
         ),
     ]);
 }
@@ -87,16 +100,10 @@ fn an_offered_choice_from_a_seen_hand_lowers() {
 
 #[test]
 fn an_offered_action_without_a_test_stays_refused() {
-    refuses(&[
-        (
-            "Creature — Construct",
-            "When this creature enters, you may destroy another target creature. If you do, you gain 2 life.",
-        ),
-        (
-            "Creature — Illusion",
-            "Whenever an opponent casts a spell, you may exchange control of this creature and that spell. If you do, draw a card.",
-        ),
-    ]);
+    refuses(&[(
+        "Creature — Illusion",
+        "Whenever an opponent casts a spell, you may exchange control of this creature and that spell. If you do, draw a card.",
+    )]);
 }
 
 /// A charge to attack the source's controller or their planeswalkers is paid

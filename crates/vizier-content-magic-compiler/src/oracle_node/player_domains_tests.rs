@@ -233,7 +233,7 @@ fn a_refused_object_loop_or_offer_names_the_engine_gap() {
     {
         let (type_line, text, gap) = (
             "Creature",
-            "Whenever another creature you control enters, you may destroy target artifact. Do this only once each turn.",
+            "Whenever another creature you control enters, you may exchange control of target artifact and target creature. Do this only once each turn.",
             "no possibility test of this once-each-turn action",
         );
         let error = compile(type_line, text).expect_err(text);

@@ -224,9 +224,7 @@ fn an_ability_keyword_is_asked_of_any_object() {
         Some(ObjectPredicate::Any(members))
             if members.len() == 2 + vizier_content_magic::HexproofFromQuality::ALL.len()
     ));
-    for refused in [ir::KeywordFamily::Ward, ir::KeywordFamily::Convoke] {
-        assert!(lowered(cards(), &family(refused)).is_none());
-    }
+    assert!(lowered(cards(), &family(ir::KeywordFamily::Ward)).is_none());
 }
 
 fn attacking(defenders: ir::AttackDefenders) -> ir::ObjectFilter {

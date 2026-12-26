@@ -787,10 +787,10 @@ fn modal_spells_compile_each_mode_through_node_lowering() {
 fn a_refusal_inside_a_mode_names_the_mode() {
     let audits = audit(
         "Instant",
-        "Choose one —\n• Roll the planar die.\n• Draw a card.",
+        "Choose one —\n• Draft a card from Node Probe's spellbook.\n• Draw a card.",
     );
     let refusal = &audits[0].refusals[0];
-    assert_eq!(refusal.form, "Operation::Keyword", "{audits:?}");
+    assert_eq!(refusal.form, "Operation::DraftFromSpellbook", "{audits:?}");
     assert_eq!(
         refusal.path.to_string(),
         "abilities[0].announcement.modes.options[0].body.instructions[0].operation"

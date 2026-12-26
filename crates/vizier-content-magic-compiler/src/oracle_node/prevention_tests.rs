@@ -173,8 +173,9 @@ fn counter_rider_names_the_protected_creature() {
             [field] = value;
         lowered(changed, false)
     };
-    assert_eq!(placed("kind", json!({"PowerToughness":[0,1]})), None);
-    // Counters on another object are the body of the event, not its rider.
+    // Counters of another kind, or on another object, are the body of the
+    // event, not its rider.
+    assert!(placed("kind", json!({"PowerToughness":[0,1]})).is_some());
     assert!(
         placed(
             "recipients",

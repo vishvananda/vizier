@@ -411,7 +411,7 @@ fn a_spell_that_deals_damage_to_its_controller_is_bound() {
         [
             Some(DamageSideForm::Bound.tag()),
             Some(DamageSideForm::Any.tag()),
-            Some(DamageSideForm::Bound.tag())
+            Some(DamageSideForm::SourceController.tag())
         ]
     );
 }

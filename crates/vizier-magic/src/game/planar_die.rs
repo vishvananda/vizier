@@ -78,7 +78,7 @@ pub(super) fn after_event(
     if game != address.game || !super::variant_deck::planechase(query) {
         return Ok(Vec::new());
     }
-    queue(query, player, event.sequence, prior)
+    Ok(vec![queue(query, player, event.sequence, prior)])
 }
 
 fn queue(
@@ -86,7 +86,7 @@ fn queue(
     controller: PlayerId,
     caused_by: EventSeq,
     prior: &[MagicEventKind],
-) -> Result<Vec<MagicEventKind>, EngineFault> {
+) -> MagicEventKind {
     let state = query.magic_state();
     let address = state.active_flow_address();
     let waiting = prior.iter().rev().find_map(|event| {
@@ -119,12 +119,12 @@ fn queue(
         caused_by,
         captured: Vec::new(),
     });
-    Ok(vec![MagicEventKind::PendingTriggersChanged {
+    MagicEventKind::PendingTriggersChanged {
         game: address.game,
         flow: address.flow,
         before,
         after,
-    }])
+    }
 }
 
 /// The planeswalking ability resolves: its controller planeswalks (rule
