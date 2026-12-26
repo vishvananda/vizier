@@ -38,7 +38,8 @@ pub(super) fn choices(
         .is_none()
     {
         let mut choices = engine.pack.entry_value_choices(&abilities);
-        choices.extend(tap_order(engine, object, face, player, &abilities)?);
+        let last = tap_order(engine, object, face, player, &abilities, &choices, chosen).ok()?;
+        choices.extend(last);
         return Some(choices);
     }
     let mut choices = vec![EntryValueChoice::CopySource];
@@ -47,43 +48,43 @@ pub(super) fn choices(
         .as_ref()
         .map_or(&abilities[..], |copy| &copy.copiable.abilities);
     choices.extend(engine.pack.entry_value_choices(entering));
-    choices.extend(tap_order(engine, object, face, player, entering)?);
+    let last = tap_order(engine, object, face, player, entering, &choices, chosen).ok()?;
+    choices.extend(last);
     Some(choices)
 }
 
 /// The question which effect applies last to a land that one says untapped
-/// and another tapped. `Some(None)` asks nothing. A game without such a rule
-/// reads the live rules once.
+/// and another tapped. `None` asks nothing. A game without such a rule
+/// reads the live rules once. The answers so far say which offers of the land
+/// were paid: a paid offer leaves no own effect that says tapped.
 fn tap_order(
     engine: &MagicEngine,
     object: ObjectId,
     face: Option<FaceDefId>,
     player: PlayerId,
     abilities: &[vizier_content_magic::AbilityDefId],
-) -> Option<Option<EntryValueChoice>> {
+    choices: &[EntryValueChoice],
+    chosen: &[Option<TypedValue>],
+) -> Result<Option<EntryValueChoice>, EngineFault> {
     let query = engine.rules_query();
     let entrant = super::entry_restriction::Entrant::Move {
         object,
         copy: None,
         face,
     };
-    let open = query
-        .entry_tap_order_open(player, entrant, || {
-            Ok(
-                query.intrinsic_enters_tapped_selected_face(object, face, player)?
-                    || super::entry_payment::settle(
-                        engine,
-                        player,
-                        object,
-                        abilities,
-                        &mut Vec::new(),
-                        &std::collections::BTreeSet::new(),
-                    )?
-                    .tapped,
-            )
-        })
-        .ok()?;
-    Some(open.then_some(EntryValueChoice::Payment(EntryPayment::TappedLast)))
+    let open = query.entry_tap_order_open(player, entrant, || {
+        let paid = choices
+            .iter()
+            .enumerate()
+            .filter(|(_, choice)| matches!(choice, EntryValueChoice::Payment(_)))
+            .map(|(index, _)| chosen.get(index).is_some_and(Option::is_some))
+            .collect::<Vec<_>>();
+        Ok(
+            query.intrinsic_enters_tapped_selected_face(object, face, player)?
+                || super::entry_payment::own_tapped(engine, player, abilities, &paid)?,
+        )
+    })?;
+    Ok(open.then_some(EntryValueChoice::Payment(EntryPayment::TappedLast)))
 }
 
 /// The copy that the first answer chose.

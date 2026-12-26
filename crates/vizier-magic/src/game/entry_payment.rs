@@ -540,6 +540,36 @@ fn records(designation: &DesignationState, payment: &EntryPayment) -> bool {
     }
 }
 
+/// Whether the entry programs make the permanent enter tapped, when `paid`
+/// says which of their offers, in order, were accepted. No cost is taken, so
+/// this also reads a payer whose hand is hidden.
+pub(super) fn own_tapped(
+    engine: &MagicEngine,
+    player: PlayerId,
+    abilities: &[AbilityDefId],
+    paid: &[bool],
+) -> Result<bool, EngineFault> {
+    let mut settlement = Settlement::default();
+    let mut answers = paid.iter().copied();
+    for program in engine.pack.entry_programs(abilities) {
+        let paid = program
+            .questions
+            .iter()
+            .filter(|question| matches!(question, EntryQuestion::Offer(_)))
+            .map(|_| answers.next().unwrap_or(false).then_some(1))
+            .collect::<Vec<_>>();
+        change(engine, player, &program.changes, &paid, &mut settlement)?;
+    }
+    Ok(settlement.tapped)
+}
+
+/// Whether the controller chose that the effect that says tapped applies last.
+pub(super) fn chose_tapped_last(designations: &[DesignationState]) -> bool {
+    designations
+        .iter()
+        .any(|record| records(record, &EntryPayment::TappedLast))
+}
+
 /// Run the entry programs of one entering permanent with the recorded answers,
 /// consuming the records. An offer without a record was declined or could not
 /// be taken. One pass over the programs; a state condition visits each
