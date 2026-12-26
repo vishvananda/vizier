@@ -665,6 +665,7 @@ fn hash_spell_change(hash: &mut CanonicalHasher, change: &crate::SpellChange) {
         crate::SpellChange::ReduceGeneric(amount) | crate::SpellChange::IncreaseGeneric(amount) => {
             hash.u32(*amount);
         }
+        crate::SpellChange::EntersWithCountersRead { kind } => hash.tag(kind.tag()),
         crate::SpellChange::EntersWithCounters { kind, count } => {
             hash.tag(kind.tag());
             hash.u32(u32::from(*count));

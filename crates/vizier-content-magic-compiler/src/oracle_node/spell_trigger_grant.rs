@@ -38,6 +38,7 @@ fn keywords(program: &Program) -> Vec<ir::Mechanic> {
                 | SpellChange::ReduceGeneric(_)
                 | SpellChange::IncreaseGeneric(_)
                 | SpellChange::ReduceGenericRead
+                | SpellChange::EntersWithCountersRead { .. }
                 | SpellChange::EntersWithCounters { .. }
                 | SpellChange::AsThoughFlash
                 | SpellChange::EntersTapped

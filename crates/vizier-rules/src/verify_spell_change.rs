@@ -50,6 +50,15 @@ pub(super) fn verify(
         || !changes.iter().all(SpellChange::is_positive)
         || (next.is_none() && changes.iter().any(SpellChange::applies_as_cast))
         || (changes.len() > 1 && changes.iter().any(SpellChange::grants_trigger))
+        || (next.is_some()
+            && changes
+                .iter()
+                .any(|change| matches!(change, SpellChange::EntersWithCountersRead { .. })))
+        || changes
+            .iter()
+            .filter(|change| change.reads_number())
+            .count()
+            > 1
     {
         return Err(VerificationError::new(
             VerificationErrorKind::InvalidSemanticValue,

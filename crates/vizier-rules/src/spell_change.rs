@@ -41,6 +41,12 @@ pub enum SpellChange {
         increase: bool,
         amount: u32,
     },
+    /// The permanent that the spell becomes enters with as many counters as
+    /// the last input of the operation holds when the effect is created
+    /// (rules 608.2h and 614.1c). Only the change of a spell itself has it.
+    EntersWithCountersRead {
+        kind: CounterKind,
+    },
 }
 
 /// The keyword cost that a spell is cast for.
@@ -167,6 +173,7 @@ impl SpellChange {
             Self::EntersTapped => 7,
             Self::ReduceGenericRead => 8,
             Self::KeywordCost { .. } => 9,
+            Self::EntersWithCountersRead { .. } => 10,
         }
     }
 
@@ -181,7 +188,10 @@ impl SpellChange {
             | Self::GrantAbility(_)
             | Self::AsThoughFlash
             | Self::KeywordCost { .. } => true,
-            Self::CantBeCountered | Self::EntersWithCounters { .. } | Self::EntersTapped => false,
+            Self::CantBeCountered
+            | Self::EntersWithCounters { .. }
+            | Self::EntersWithCountersRead { .. }
+            | Self::EntersTapped => false,
         }
     }
 
@@ -197,7 +207,8 @@ impl SpellChange {
             | Self::AsThoughFlash
             | Self::EntersTapped
             | Self::ReduceGenericRead
-            | Self::KeywordCost { .. } => false,
+            | Self::KeywordCost { .. }
+            | Self::EntersWithCountersRead { .. } => false,
         }
     }
 
@@ -226,6 +237,7 @@ impl SpellChange {
             | Self::IncreaseGeneric(_)
             | Self::ReduceGenericRead
             | Self::EntersWithCounters { .. }
+            | Self::EntersWithCountersRead { .. }
             | Self::EntersTapped => false,
         }
     }
@@ -237,7 +249,8 @@ impl SpellChange {
             Self::CantBeCountered
             | Self::AsThoughFlash
             | Self::EntersTapped
-            | Self::ReduceGenericRead => true,
+            | Self::ReduceGenericRead
+            | Self::EntersWithCountersRead { .. } => true,
             Self::ReduceGeneric(amount)
             | Self::IncreaseGeneric(amount)
             | Self::KeywordCost { amount, .. } => *amount > 0,
@@ -259,6 +272,17 @@ impl SpellChange {
     }
 }
 
+impl SpellChange {
+    /// Whether the change reads the number that the last input holds.
+    #[must_use]
+    pub const fn reads_number(&self) -> bool {
+        matches!(
+            self,
+            Self::ReduceGenericRead | Self::EntersWithCountersRead { .. }
+        )
+    }
+}
+
 /// The inputs of `ChangeSpell` in their parts: the subject, the subtype words
 /// that the predicate reads, and the number that a change reads.
 #[must_use]
@@ -267,7 +291,7 @@ pub fn spell_change_operands<'a>(
     changes: &[SpellChange],
 ) -> Option<(Register, &'a [Register], Option<Register>)> {
     let (subject, rest) = inputs.split_first()?;
-    if changes.contains(&SpellChange::ReduceGenericRead) {
+    if changes.iter().any(SpellChange::reads_number) {
         let (amount, words) = rest.split_last()?;
         Some((*subject, words, Some(*amount)))
     } else {

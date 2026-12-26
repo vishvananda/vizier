@@ -282,11 +282,16 @@ pub(super) fn create(
     };
     let (program, position) = declaring_program(query, origin, requested)?;
     let mut captured = vec![subject, TypedValue::Integer(GameInt::new(position))];
-    // Only an awaiting record reads it: the number changes the cost of a
-    // spell that is not cast yet. A negative number reduces nothing (rule
+    // A cost reduction is of a spell that is not cast yet, and entry counters
+    // are of the changed spell itself. A negative number is zero (rule
     // 107.1b).
     if let Some(amount) = requested.amount {
-        if tag != AWAITED_SPELL_CHANGE {
+        let reader = if requested.changes.contains(&SpellChange::ReduceGenericRead) {
+            AWAITED_SPELL_CHANGE
+        } else {
+            BOUND_SPELL_CHANGE
+        };
+        if tag != reader {
             return Err(EngineFault::InvalidResolutionEffect);
         }
         captured.push(TypedValue::Integer(GameInt::new(amount.max(0))));
@@ -568,6 +573,7 @@ pub(super) fn cost_change(
         },
         SpellChange::CantBeCountered
         | SpellChange::EntersWithCounters { .. }
+        | SpellChange::EntersWithCountersRead { .. }
         | SpellChange::AsThoughFlash
         | SpellChange::EntersTapped
         // `keyword_cost::modifications` reads how the spell is cast.
@@ -811,16 +817,22 @@ pub(super) fn bind(
     Ok(granted)
 }
 
+/// The records that are bound to `spell`.
+fn bound_to(query: RulesQuery<'_>, spell: ObjectId) -> impl Iterator<Item = &EffectState> {
+    records(query, BOUND_SPELL_CHANGE)
+        .map(|(_, record)| record)
+        .filter(move |record| {
+            matches!(
+                record.captured.first(),
+                Some(TypedValue::Object(ObjectReference::Live(bound))) if *bound == spell
+            )
+        })
+}
+
 /// The changes that bound records make to `spell`.
 fn changes_to(query: RulesQuery<'_>, spell: ObjectId) -> Result<Vec<&SpellChange>, EngineFault> {
     let mut changes = Vec::new();
-    for (_, record) in records(query, BOUND_SPELL_CHANGE) {
-        if !matches!(
-            record.captured.first(),
-            Some(TypedValue::Object(ObjectReference::Live(bound))) if *bound == spell
-        ) {
-            continue;
-        }
+    for record in bound_to(query, spell) {
         changes.extend(
             declared(query, record)
                 .ok_or(EngineFault::ProgramEvaluation)?
@@ -920,16 +932,32 @@ pub(super) fn add_entry_counters(
     spell: ObjectId,
     counters: &mut BTreeMap<CounterKindId, GameInt>,
 ) -> Result<(), EngineFault> {
-    for change in changes_to(query, spell)? {
-        let SpellChange::EntersWithCounters { kind, count } = change else {
-            continue;
-        };
-        let total = counters
-            .entry(super::counter_kind::kind_id(*kind))
-            .or_insert(GameInt::ZERO);
-        *total = total
-            .checked_add(GameInt::new(i64::from(*count)))
-            .map_err(|_| EngineFault::ProgramEvaluation)?;
+    for record in bound_to(query, spell) {
+        let changes = declared(query, record)
+            .ok_or(EngineFault::ProgramEvaluation)?
+            .changes;
+        for change in changes {
+            let (kind, count) = if let SpellChange::EntersWithCounters { kind, count } = change {
+                (kind, i64::from(*count))
+            } else if let SpellChange::EntersWithCountersRead { kind } = change {
+                let Some(TypedValue::Integer(amount)) = record.captured.get(2) else {
+                    return Err(EngineFault::ProgramEvaluation);
+                };
+                (kind, amount.get())
+            } else {
+                continue;
+            };
+            // A counter bag holds no entry of zero counters.
+            if count == 0 {
+                continue;
+            }
+            let total = counters
+                .entry(super::counter_kind::kind_id(*kind))
+                .or_insert(GameInt::ZERO);
+            *total = total
+                .checked_add(GameInt::new(count))
+                .map_err(|_| EngineFault::ProgramEvaluation)?;
+        }
     }
     Ok(())
 }

@@ -92,6 +92,7 @@ pub(super) fn encode_spell_changes<E: From<CodecError>>(
                 encoder.u8(kind.tag());
                 encoder.u16(*count);
             }
+            SpellChange::EntersWithCountersRead { kind } => encoder.u8(kind.tag()),
             SpellChange::GrantAbility(ability) => encode_spell_ability(encoder, ability)?,
             SpellChange::KeywordCost {
                 cast,
@@ -187,6 +188,13 @@ pub(super) fn decode_spell_change<E: From<CodecError>>(
                 cast,
                 increase,
                 amount: decoder.u32()?,
+            }
+        }
+        10 => {
+            let tag = decoder.u8()?;
+            SpellChange::EntersWithCountersRead {
+                kind: CounterKind::from_runtime_tag(i64::from(tag))
+                    .ok_or_else(|| unknown::<E>("counter_kind", tag))?,
             }
         }
         tag => return Err(unknown::<E>("spell_change", tag)),

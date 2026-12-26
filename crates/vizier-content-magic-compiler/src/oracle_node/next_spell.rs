@@ -63,6 +63,21 @@ pub(super) fn lower(
     // A granted trigger is an ability of its own, so its record holds no
     // other change.
     let alone = changes.len() == 1;
+    let counted = changes
+        .iter()
+        .filter_map(|change| {
+            if let ir::Change::EntersWithCounters { amount, .. } = change
+                && !matches!(amount, ir::Expr::Constant(_))
+            {
+                Some(amount)
+            } else {
+                None
+            }
+        })
+        .collect::<Vec<_>>();
+    if counted.len() > 1 {
+        return Err(refuse(lowering, operation, "two counted entry counters"));
+    }
     let changes = lowering.each("changes", changes, |lowering, change| {
         lower_change(lowering, scope, change, next, alone)
     })?;
@@ -99,7 +114,13 @@ pub(super) fn lower(
         ir::SpellSubject::One(object) => {
             let spell =
                 lowering.field("subject", |lowering| changed_spell(lowering, scope, object))?;
-            (vec![spell], None)
+            let mut inputs = vec![spell];
+            if let Some(amount) = counted.first() {
+                inputs.push(lowering.field("amount", |lowering| {
+                    super::values::lower_int(lowering, scope, amount)
+                })?);
+            }
+            (inputs, None)
         }
     };
     scope.emitter.push(Operation::ChangeSpell {
@@ -401,6 +422,12 @@ fn changed_spell(
             .cast_spell
             .get_or_insert_with(|| emitter.parameter(ValueType::Object)));
     }
+    // "When you cast this spell": the source is the spell that the event saw.
+    if scope.subject_role == Role::OwnCast
+        && super::stack_target::names_cast_spell(scope.subject_role, object)
+    {
+        return Ok(super::stack_target::observed_spell(scope));
+    }
     if matches!(object, ir::ObjectRef::Target { .. }) {
         let spell = objects::lower_object(lowering, scope, object)?;
         if scope.bindings.spell_targets.contains(&spell) {
@@ -587,8 +614,11 @@ fn lower_change(
                     .ok()
                     .filter(|count| *count > 0)
                     .map(|count| SpellChange::EntersWithCounters { kind, count })
+            } else if !next {
+                // The number is read as the effect is created (rule 608.2h).
+                Some(SpellChange::EntersWithCountersRead { kind })
             } else {
-                // `add_entry_counters` in the engine reads a fixed count.
+                // A waiting change holds a fixed count.
                 return Err(lowering.field("amount", |lowering| {
                     lowering.refuse(
                         "Expr",

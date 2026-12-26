@@ -37,7 +37,10 @@ pub(crate) fn query_layouts(query: &RuleQueryEffect) -> Option<&'static [Capture
                     CaptureLayout::Fixed(&[Player, Integer, Integer]),
                 ]
             } else {
-                &[CaptureLayout::Fixed(&[Object, Integer])]
+                &[
+                    CaptureLayout::Fixed(&[Object, Integer]),
+                    CaptureLayout::Fixed(&[Object, Integer, Integer]),
+                ]
             };
         return (query.kind == Permission && query.predicate.is_none() && query.priority == 0)
             .then_some(layout);
