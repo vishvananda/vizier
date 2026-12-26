@@ -433,6 +433,16 @@ impl RuntimeQueries for LayerView<'_> {
     fn present_objects(&self, set: vizier_rules::PresentSet) -> Option<Vec<ObjectReference>> {
         self.raw.present_objects(set)
     }
+    fn present_bound(
+        &self,
+        ask: u64,
+        fresh: &dyn Fn() -> Result<Option<i64>, EvaluationError>,
+    ) -> Result<Option<i64>, EvaluationError> {
+        match self.state.objects().get(self.object) {
+            Some(object) => crate::state::present_bound(self.state, object.game, ask, fresh),
+            None => fresh(),
+        }
+    }
     fn object_shared_values(
         &self,
         object: &ObjectReference,

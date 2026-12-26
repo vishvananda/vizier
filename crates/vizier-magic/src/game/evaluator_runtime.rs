@@ -6,6 +6,7 @@ use vizier_content_magic::{
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{CardProperty, ObjectRelationKind, RegionKind, ValueType};
 
+use super::EvaluationError;
 use crate::state::{ObjectLocation, ObjectReference, TargetRef};
 
 #[path = "evaluator_region_objects.rs"]
@@ -521,6 +522,17 @@ pub(in crate::game) trait RuntimeQueries {
     /// one announced object asks the queries of the other objects.
     fn present_objects(&self, set: vizier_rules::PresentSet) -> Option<Vec<ObjectReference>> {
         self.related_queries()?.present_objects(set)
+    }
+    /// The greatest or smallest number among the present objects, as
+    /// `fresh` walks them. Queries that a state derivation asks once per
+    /// object remember it under `ask`. The key holds no input, so the
+    /// evaluator asks only for a member that reads none.
+    fn present_bound(
+        &self,
+        _ask: u64,
+        fresh: &dyn Fn() -> Result<Option<i64>, EvaluationError>,
+    ) -> Result<Option<i64>, EvaluationError> {
+        fresh()
     }
     fn objects_in_region(&self, _region: ObjectLocation) -> Option<RuntimeRegionObjects> {
         None

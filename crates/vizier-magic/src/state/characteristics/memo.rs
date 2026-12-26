@@ -233,6 +233,10 @@ struct ColdTables {
     /// The permanents with a granted static ability, by game. Always
     /// board-dependent.
     granted_statics: FastMap<GameInstanceId, Arc<GrantedStatics>>,
+    /// The greatest or smallest number among the present objects that a
+    /// static ability compares with, by game and test, and the mutation epoch
+    /// that proved it. Always board-dependent.
+    present_bounds: FastMap<(GameInstanceId, u64), (Option<i64>, u64)>,
 }
 
 impl ColdTables {
@@ -244,6 +248,7 @@ impl ColdTables {
             && self.variable_ranges.is_empty()
             && self.static_values.is_empty()
             && self.granted_statics.is_empty()
+            && self.present_bounds.is_empty()
     }
 
     fn clear_answers(&mut self) {
@@ -254,6 +259,7 @@ impl ColdTables {
         clear_for_reuse(&mut self.variable_ranges);
         clear_for_reuse(&mut self.static_values);
         clear_for_reuse(&mut self.granted_statics);
+        clear_for_reuse(&mut self.present_bounds);
     }
 
     fn has_retained_capacity(&self) -> bool {
@@ -264,6 +270,7 @@ impl ColdTables {
             || self.variable_ranges.capacity() > 0
             || self.static_values.capacity() > 0
             || self.granted_statics.capacity() > 0
+            || self.present_bounds.capacity() > 0
     }
 }
 
@@ -648,6 +655,9 @@ impl Memos {
                             .entry(*key)
                             .or_insert_with(|| Arc::clone(value));
                     }
+                    for (key, value) in &cold.present_bounds {
+                        flat_cold.present_bounds.entry(*key).or_insert(*value);
+                    }
                 }
             }
         }
@@ -897,6 +907,56 @@ pub(super) fn granted_statics(
             .cold_mut()
             .granted_statics
             .insert(game, Arc::clone(&value));
+    });
+    Ok(value)
+}
+
+/// The bound of the test `ask` over the present objects of `game`: one walk
+/// of the set for each state, however many objects the test is asked of.
+/// `ask` names the test alone: a set whose members read an input is not
+/// kept here, and each ask walks it.
+pub(crate) fn present_bound<E>(
+    state: &MagicState,
+    game: GameInstanceId,
+    ask: u64,
+    fresh: impl Fn() -> Result<Option<i64>, E>,
+) -> Result<Option<i64>, E> {
+    if super::early_conditions::searching() {
+        return fresh();
+    }
+    let epoch = state.memo_epoch.derived();
+    let verification_epoch = if verifying() {
+        state.memo_epoch.get()
+    } else {
+        0
+    };
+    let hit = MEMOS.with_borrow_mut(|memos| {
+        memos.find_cold_board_answer(
+            epoch,
+            (game, ask),
+            |cold| &cold.present_bounds,
+            |cold| &mut cold.present_bounds,
+        )
+    });
+    let value = match hit {
+        Some((value, verified)) if verification_epoch == 0 || verified == verification_epoch => {
+            note_board_read();
+            return Ok(value);
+        }
+        Some((value, _)) => {
+            let again = fresh()?;
+            check("bound among present objects", &value, &again);
+            again
+        }
+        None => fresh()?,
+    };
+    note_board_read();
+    MEMOS.with_borrow_mut(|memos| {
+        memos
+            .ensure(epoch)
+            .cold_mut()
+            .present_bounds
+            .insert((game, ask), (value, verification_epoch));
     });
     Ok(value)
 }
