@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.BLB.whiskervale-forerunner-mana-value-four";
+case = "Whiskervale Forerunner does not offer a creature card of mana value four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Whiskervale Forerunner"];
+covers = ["202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { green: 1 };
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $theirs { owner = B; zone = hand; }
+  card oracle "861e427f-cbb4-4ed5-8356-747ac638ac34" as $wv { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $sixth { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4 { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; }
+    card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; }
+    card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $courser { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; }
+  }
+}
+
+actions {
+  A cast $growth targeting $wv;
+  A choose for $wv choice 0 = [$giant];
+}
