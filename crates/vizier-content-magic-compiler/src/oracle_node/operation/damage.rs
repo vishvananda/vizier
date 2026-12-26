@@ -100,11 +100,12 @@ fn divided_damage(
     damage: &Damage<'_>,
     slot: &ir::TargetSlot,
 ) -> Lowered<()> {
+    let from_source = names_source(scope, damage.source);
     let Some(division) = scope.bindings.division.as_mut().filter(|d| {
         !d.consumed
             && slot.0 == 0
             && damage.additional.is_empty()
-            && matches!(damage.source, ir::ObjectRef::Source)
+            && from_source
             && match damage.recipients {
                 ir::Recipients::Targets(group) => !d.objects && group.0 == slot.0,
                 ir::Recipients::Objects(ir::ObjectSet::Targets(group)) => {

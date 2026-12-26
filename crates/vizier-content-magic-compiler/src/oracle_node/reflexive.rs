@@ -392,7 +392,14 @@ fn created(
     );
     let inherits = event_subject::inheritable(scope);
     let inherits_player = scope.event_player != EventPlayer::Unavailable;
-    let lowered = payment_reflexive::child(lowering, announcement, body, inherits, inherits_player);
+    let lowered = payment_reflexive::child(
+        lowering,
+        announcement,
+        body,
+        inherits,
+        inherits_player,
+        scope.event_is_source,
+    );
     let lifted = std::mem::replace(&mut lowering.lifting, outer);
     let (mut trigger, child) = lowered?;
     // The clause of the ability, which the engine reads again at resolution.

@@ -15,6 +15,8 @@ pub(in crate::oracle_node) fn child(
     body: &ir::Program,
     inherits: bool,
     player: bool,
+    // "It" of the creating ability is its source, and stays so in the child.
+    source: bool,
 ) -> Lowered<(trigger::NodeTrigger, NodeBody)> {
     let spec = trigger::spec(
         crate::TriggerEventKind::Reflexive,
@@ -35,6 +37,9 @@ pub(in crate::oracle_node) fn child(
         } = &mut child_frame
     {
         *observed_permanent = Some(ObservedPermanent::Inherited);
+    }
+    if source && let super::Frame::Triggered { source_subject, .. } = &mut child_frame {
+        *source_subject = true;
     }
     if player && let super::Frame::Triggered { event_player, .. } = &mut child_frame {
         *event_player = EventPlayer::Requested;
@@ -194,7 +199,10 @@ pub(in crate::oracle_node) fn lower(
         let cost = crate::oracle_node::flow::payment::fixed_mana(lowering, payment, symbols)?;
         let inherits = event_subject::inheritable(scope);
         let player = scope.event_player != EventPlayer::Unavailable;
-        let (child_trigger, child_body) = child(lowering, announcement, body, inherits, player)?;
+        let (child_trigger, child_body) = {
+            let source = scope.event_is_source;
+            child(lowering, announcement, body, inherits, player, source)?
+        };
         if child_body.payment.is_some()
             || child_body.scheduled.is_some()
             || child_body.optional_resolution
