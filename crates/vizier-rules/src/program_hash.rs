@@ -671,6 +671,11 @@ fn hash_spell_change(hash: &mut CanonicalHasher, change: &crate::SpellChange) {
             hash.u32(u32::from(*count));
         }
         crate::SpellChange::GrantAbility(ability) => hash_spell_ability(hash, ability),
+        crate::SpellChange::ResolvesInstead(crate::ResolveInstead::Plotted) => hash.tag(1),
+        crate::SpellChange::ResolvesInstead(crate::ResolveInstead::Suspended(counters)) => {
+            hash.tag(2);
+            hash.u32(u32::from(*counters));
+        }
         crate::SpellChange::KeywordCost {
             cast,
             increase,

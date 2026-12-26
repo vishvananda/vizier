@@ -32,6 +32,13 @@ pub(super) fn effect_on(
         return lowered;
     }
     if until.is_none()
+        && let Some(lowered) = crate::oracle_node::resolves_instead::effect_on(
+            lowering, scope, operation, subject, effects,
+        )
+    {
+        return lowered;
+    }
+    if until.is_none()
         && let Some(lowered) =
             crate::oracle_node::perpetual::primitive(lowering, scope, subject, effects)
     {

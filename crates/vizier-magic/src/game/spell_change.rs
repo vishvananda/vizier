@@ -27,8 +27,8 @@ use vizier_content_magic::{
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
-    CounterKind, EntryTerm, NextSpell, Operation, ProhibitedPlayers, Register, SpellAbility,
-    SpellAffinity, SpellChange, SpellFrequency, StandingSpan,
+    CounterKind, EntryTerm, NextSpell, Operation, ProhibitedPlayers, Register, ResolveInstead,
+    SpellAbility, SpellAffinity, SpellChange, SpellFrequency, StandingSpan,
 };
 
 use super::cost_spell_filter::{self, AsCast};
@@ -580,7 +580,8 @@ pub(super) fn cost_change(
         | SpellChange::AsThoughFlash
         | SpellChange::EntersTapped
         // `keyword_cost::modifications` reads how the spell is cast.
-        | SpellChange::KeywordCost { .. } => 0,
+        | SpellChange::KeywordCost { .. }
+        | SpellChange::ResolvesInstead(_) => 0,
     };
     Some(
         (reduction > 0).then_some(StaticGenericCostModification::Reduce {
@@ -849,6 +850,37 @@ fn changes_to(query: RulesQuery<'_>, spell: ObjectId) -> Result<Vec<&SpellChange
         );
     }
     Ok(changes)
+}
+
+/// Where this spell goes as it resolves instead of its owner's graveyard. One
+/// pass over the bound records.
+pub(super) fn resolves_instead(
+    query: RulesQuery<'_>,
+    spell: ObjectId,
+) -> Result<Option<ResolveInstead>, EngineFault> {
+    for (_, record) in records(query, BOUND_SPELL_CHANGE) {
+        if !matches!(
+            record.captured.first(),
+            Some(TypedValue::Object(ObjectReference::Live(bound))) if *bound == spell
+        ) {
+            continue;
+        }
+        let found = declared(query, record)
+            .ok_or(EngineFault::AbilityProgram)?
+            .changes
+            .iter()
+            .find_map(|change| {
+                if let SpellChange::ResolvesInstead(instead) = change {
+                    Some(*instead)
+                } else {
+                    None
+                }
+            });
+        if found.is_some() {
+            return Ok(found);
+        }
+    }
+    Ok(None)
 }
 
 pub(super) fn cant_be_countered(

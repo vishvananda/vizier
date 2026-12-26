@@ -455,3 +455,21 @@ fn exiled_cards_of_the_library_can_gain_a_conditional_permission() {
          another spell this turn.\"",
     );
 }
+
+#[test]
+fn a_resolving_spell_can_be_exiled_to_be_plotted_or_suspended() {
+    lowers(
+        "Legendary Creature \u{2014} Human Rogue",
+        "Whenever you cast a multicolored instant or sorcery spell from your hand, exile that \
+         spell instead of putting it into your graveyard as it resolves. If you do, it becomes \
+         plotted. (You may cast it as a sorcery on a later turn without paying its mana cost.)",
+    );
+    lowers(
+        "Legendary Creature \u{2014} Avatar Wizard",
+        "Whenever you cast an instant or sorcery spell from your hand during an opponent's turn, \
+         exile that card with three time counters on it instead of putting it into your \
+         graveyard as it resolves. Then if the exiled card doesn't have suspend, it gains \
+         suspend. (At the beginning of your upkeep, remove a time counter. When the last is \
+         removed, you may play it without paying its mana cost.)",
+    );
+}
