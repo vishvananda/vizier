@@ -365,6 +365,16 @@ fn replay_selection(
         .and_then(|card| view.owner(*card))
         .ok_or(EngineFault::InvalidInFlightCursor)?;
     let mut evaluation = super::request_prefix::rebuild_library_choice(view, object, chooser, &[])?;
+    // A choice among looked-at cards: the program goes on to the entry.
+    if matches!(
+        evaluation.requests.front(),
+        Some(EvaluationRequest::ObjectSelection(_))
+    ) {
+        super::object_selection::replay_answer(view, object, &mut evaluation, cards)?;
+        let context = context::Context::load(view.rules_query(), object)?;
+        entry_integer::continue_to_entry(view, object, &context, &mut evaluation)?;
+        return Ok(evaluation);
+    }
     let plan = if matches!(
         evaluation.requests.front(),
         Some(EvaluationRequest::RegionCardMove(_))
