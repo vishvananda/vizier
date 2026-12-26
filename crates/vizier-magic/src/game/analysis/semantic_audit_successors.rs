@@ -1,10 +1,42 @@
 //! Offline physical successor witnesses for independent recipient root audits.
 #![forbid(clippy::wildcard_enum_match_arm)]
 use super::super::simulation_actions::Context;
+use crate::state::{CardComponentId, CardLikeRepresentation, MagicState, ObjectState};
 use crate::{MagicEngine, SimulationError, ViewerProjection};
 use std::collections::{BTreeMap, BTreeSet};
+use vizier_core::ObjectId;
 #[path = "semantic_audit_opaque.rs"]
 mod opaque;
+
+fn cards(object: &ObjectState) -> &[CardComponentId] {
+    object
+        .representation
+        .card_like()
+        .map_or(&[], CardLikeRepresentation::components)
+}
+
+/// The present object that continues a departed one. The two cards of a
+/// melded permanent that left share its lineage (rule 712.21), so the
+/// physical card tells them apart.
+fn present<'a>(
+    state: &'a MagicState,
+    departed: &ObjectState,
+) -> Option<(ObjectId, &'a ObjectState)> {
+    let mut first = None;
+    for (id, object) in state.objects().iter() {
+        if object.provenance.lineage != departed.provenance.lineage {
+            continue;
+        }
+        if cards(object)
+            .iter()
+            .any(|card| cards(departed).contains(card))
+        {
+            return Some((id, object));
+        }
+        first = first.or(Some((id, object)));
+    }
+    first
+}
 
 /// Exact physical successors are an offline audit witness, never recipient facts
 /// or a sampled search hypothesis. Capture them through the canonical exporter.
@@ -47,11 +79,7 @@ pub(in crate::game::analysis) fn audit_successors(
             .rules_query()
             .last_known(id)
             .ok_or(SimulationError::IncompleteKnowledge)?;
-        let current = engine.state().objects().iter().find_map(|(id, object)| {
-            (object.provenance.lineage == retained.object.provenance.lineage)
-                .then_some((id, object))
-        });
-        let Some((current, object)) = current else {
+        let Some((current, object)) = present(engine.state(), &retained.object) else {
             let definition = snapshot
                 .representation
                 .card_definition()
