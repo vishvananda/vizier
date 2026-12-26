@@ -290,7 +290,7 @@ pub(super) fn bind_event_captures(
     } else if body.event_player.is_some() && !requested {
         if super::event_frame::whole_declaration(trigger) && !attacked {
             trigger.captures = Some(vec![TriggerCapture::AttackingPlayer]);
-        } else if trigger.spec.event == TriggerEventKind::SpellCast {
+        } else if casts_alone(&trigger.spec) {
             trigger.captures = Some(vec![TriggerCapture::SpellCaster]);
         } else if trigger.spec.event == TriggerEventKind::DrawCard {
             trigger.captures = Some(vec![TriggerCapture::DrawingPlayer]);
@@ -2211,4 +2211,13 @@ fn bind_entry_amount(
         trigger.captures = Some(vec![TriggerCapture::TimesKicked]);
     }
     Ok(())
+}
+
+/// A cast that no copy joins. A copy stores its controller only for the role
+/// that the program names (rule 707.10).
+fn casts_alone(spec: &crate::TriggerSpec) -> bool {
+    spec.event == crate::TriggerEventKind::SpellCast
+        && !spec
+            .additional_events
+            .contains(&crate::TriggerEventKind::SpellCopied)
 }
