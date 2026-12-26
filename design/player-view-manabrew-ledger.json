@@ -232,7 +232,19 @@
       "player_iteration": "gap: recover the pinned public player order and current loop index from a covered source-program continuation; a scalar prompt alone cannot establish prior participants",
       "time_travel": "gap: Time Travel continuation requires covered time counters and the remaining selection context",
       "counter_adjustments": "gap: external continuation needs the locked permanent, exact counter kind and earlier add-or-remove answers in order",
-      "called_coin_wins": "gap: count earlier correct calls from covered outcomes in the same resolving coin series"
+      "called_coin_wins": "gap: count earlier correct calls from covered outcomes in the same resolving coin series",
+      "counter_choice": "gap: external continuation needs the asked permanent, exact counter kind and every earlier number of the same choice"
+    },
+    "vizier.recipient.v1.CounterChoiceProgress": {
+      "holder": "transform: recipient-scoped card ID of the permanent that the current prompt asks about",
+      "current_kind": "gap: exact counter kind of the current prompt",
+      "picks": "gap: earlier numbers of the same choice need a covered prompt/response transcript"
+    },
+    "vizier.recipient.v1.CounterChoicePick": {
+      "holder": "gap: adapter-local place among the permanents that still hold counters",
+      "kind": "gap: exact counter kind of an earlier answer",
+      "number": "gap: earlier answer of the same choice",
+      "more": "gap: adapter-local continuation of one large number"
     },
     "vizier.recipient.v1.ScalarQueryObservation": {
       "instruction": "gap: adapter-local pinned-program evaluation boundary requires transcript evidence; a bare GameViewDto does not expose this instruction",

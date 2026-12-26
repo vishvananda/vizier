@@ -1073,6 +1073,7 @@ message EvaluationRequest {
     EvaluationEntryDevour entry_devour = 27;
     EvaluationMiracleReveal miracle_reveal = 26;
     EvaluationStackCopy stack_copy = 125;
+    EvaluationCounterChoice counter_choice = 153;
   }
 }
 
@@ -1105,6 +1106,22 @@ message EvaluationCounterAdjustment {
   uint32 maximum = 3;
   optional vizier.mtg.v2.CounterKindId current_kind = 4;
   repeated bool add = 5;
+}
+
+message EvaluationCounterPick {
+  uint32 holder = 1;
+  vizier.mtg.v2.CounterKindId kind = 2;
+  uint32 number = 3;
+  bool more = 4;
+}
+
+message EvaluationCounterChoice {
+  vizier.core.v1.PlayerId player = 1;
+  repeated vizier.core.v1.ObjectId holders = 2;
+  optional vizier.core.v1.ObjectId destination = 3;
+  uint32 minimum = 4;
+  uint32 maximum = 5;
+  repeated EvaluationCounterPick picks = 6;
 }
 
 message EvaluationCounterPayment {

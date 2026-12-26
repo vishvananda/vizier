@@ -106,6 +106,8 @@ fn manabrew_boundary_ledger_covers_fields_and_action_families() {
         "vizier.recipient.v1.HistoryViewDelivery",
         "vizier.recipient.v1.LibraryMillReceipt",
         "vizier.recipient.v1.MilledSelectionReceipt",
+        "vizier.recipient.v1.CounterChoiceProgress",
+        "vizier.recipient.v1.CounterChoicePick",
     ]
     .into_iter()
     .collect::<BTreeSet<_>>();

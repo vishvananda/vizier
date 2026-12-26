@@ -103,12 +103,12 @@ pub(in crate::game) fn concede(
             if matches!(request.settlement, ManaPaymentSettlement::Answer(_))
     );
     // The controller of the resolving object is also the only player who
-    // brings a card from outside the game for it.
-    let outside = matches!(
+    // brings a card from outside the game for it or chooses counter numbers.
+    let own_choice = matches!(
         evaluation.requests.front(),
-        Some(EvaluationRequest::OutsideCard(_))
+        Some(EvaluationRequest::OutsideCard(_) | EvaluationRequest::CounterChoice(_))
     );
-    if (instruction_payment || outside || entry_question)
+    if (instruction_payment || entry_question || own_choice)
         && cursor.address == engine.state.active_flow_address()
         && engine.rules_query().controller(cursor.subject.object()) == Some(meta.player)
     {

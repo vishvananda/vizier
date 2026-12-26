@@ -39,6 +39,7 @@ enum Family {
     Clash,
     PublicLibraryPiles,
     AdjustExistingCounters,
+    CounterChoice,
     CounterDistribution,
     BoundedPlayerDraws,
     Vote,
@@ -99,6 +100,14 @@ pub(in crate::game) fn rebuild_counter_adjustment(
         Some(chooser),
         Family::AdjustExistingCounters,
     )
+}
+
+pub(in crate::game) fn rebuild_counter_choice(
+    engine: &MagicEngine,
+    object: ObjectId,
+    chooser: PlayerId,
+) -> Result<ProgramEvaluation, EngineFault> {
+    rebuild(engine, object, Some(chooser), Family::CounterChoice)
 }
 
 pub(in crate::game) fn rebuild_counter_distribution(
@@ -554,6 +563,11 @@ fn request_chooser(
         {
             request.player
         }
+        Some(EvaluationRequest::CounterChoice(request))
+            if matches!(family, Family::CounterChoice) =>
+        {
+            request.player
+        }
         Some(EvaluationRequest::CounterDistribution(request))
             if matches!(family, Family::CounterDistribution) =>
         {
@@ -630,6 +644,7 @@ fn request_chooser(
             | EvaluationRequest::ManaPayment(_)
             | EvaluationRequest::CounterPayment(_)
             | EvaluationRequest::AdjustExistingCounters(_)
+            | EvaluationRequest::CounterChoice(_)
             | EvaluationRequest::DrawCast(_)
             | EvaluationRequest::ResourcePayment(_)
             | EvaluationRequest::Venture(_)
@@ -736,6 +751,13 @@ fn terminal_operation(family: Family, operation: &Operation) -> bool {
             operation,
             Operation::ApplyAction {
                 kind: ActionKind::ConductVote,
+                ..
+            }
+        ),
+        Family::CounterChoice => matches!(
+            operation,
+            Operation::ApplyAction {
+                kind: ActionKind::RemoveChosenCounters | ActionKind::MoveChosenCounters,
                 ..
             }
         ),

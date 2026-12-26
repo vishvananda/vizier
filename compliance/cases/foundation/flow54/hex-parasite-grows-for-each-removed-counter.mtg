@@ -1,0 +1,30 @@
+compliance = 5;
+id = "flow54.hex-parasite-grows-for-each-removed-counter";
+case = "Hex Parasite gets +1/+0 for each counter that left, divided between kinds";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Hex Parasite", "boundary:recipient-root-order"];
+covers = ["608.2d", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 6, white: 6, green: 6, colorless: 9 };
+  card oracle "c180f21b-f553-4839-80c7-a3ce2fae9b5a" as $hex { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2, "charge": 2}; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0 { owner = A; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1 { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib0 { owner = B; }
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib1 { owner = B; }
+  }
+}
+
+actions {
+  A activate $hex ability printed 1 choosing { variable x = 3; target_group 1 = [$bear]; };
+  A choose for $hex choice 0 = 3;
+  A choose for $hex choice 0 = 1;
+}

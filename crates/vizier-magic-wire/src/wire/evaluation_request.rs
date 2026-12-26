@@ -9,6 +9,9 @@ mod players_selection;
 #[path = "evaluation_blight.rs"]
 mod blight;
 
+#[path = "evaluation_counter_choice.rs"]
+mod counter_choice;
+
 #[path = "evaluation_mana_payment.rs"]
 mod mana_payment;
 
@@ -134,6 +137,9 @@ pub(super) fn encode(request: &EvaluationRequest) -> private::EvaluationRequest 
                         add: request.add.clone(),
                     },
                 )
+            }
+            EvaluationRequest::CounterChoice(request) => {
+                private::evaluation_request::Kind::CounterChoice(counter_choice::encode(request))
             }
             EvaluationRequest::ManaPayment(request) => {
                 private::evaluation_request::Kind::ManaPayment(mana_payment::encode(request))
@@ -477,6 +483,9 @@ pub(super) fn decode(request: private::EvaluationRequest) -> Result<EvaluationRe
                     .map(|kind| crate::state::CounterKindId(kind.value)),
                 add: request.add,
             })
+        }
+        private::evaluation_request::Kind::CounterChoice(request) => {
+            EvaluationRequest::CounterChoice(counter_choice::decode(request)?)
         }
         private::evaluation_request::Kind::ManaPayment(request) => {
             EvaluationRequest::ManaPayment(mana_payment::decode(request)?)

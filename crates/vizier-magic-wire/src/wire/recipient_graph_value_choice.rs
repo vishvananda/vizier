@@ -13,6 +13,9 @@ use vizier_magic::{
 use super::{WireError, WireErrorKind, Wired, ids, nonzero, proto};
 use crate::wire::{decode_reference, encode_reference};
 
+#[path = "recipient_graph_counter_choice.rs"]
+mod counter_choice;
+
 /// The number of earlier object choices that one record can hold.
 const MAXIMUM_RECORDED_SELECTIONS: usize = 32;
 /// The number of kept values, or of players in one of them.
@@ -305,6 +308,7 @@ pub(super) fn encode(value: &SemanticPendingValueChoice) -> Wired<proto::Pending
     Ok(proto::PendingValueChoice {
         subject: Some(subject),
         called_coin_wins: value.called_coin_wins,
+        counter_choice: value.counter_choice.as_ref().map(counter_choice::encode),
         command_player: value.command_player.0,
         decision_player: value.decision_player.0,
         candidates: value
@@ -433,6 +437,10 @@ pub(super) fn decode(value: proto::PendingValueChoice) -> Wired<SemanticPendingV
     validate(handle, &candidates, &prior)?;
     let decoded = SemanticPendingValueChoice {
         called_coin_wins: value.called_coin_wins,
+        counter_choice: value
+            .counter_choice
+            .map(counter_choice::decode)
+            .transpose()?,
         subject,
         command_player: PlayerId(value.command_player),
         decision_player: PlayerId(value.decision_player),
@@ -447,6 +455,7 @@ pub(super) fn decode(value: proto::PendingValueChoice) -> Wired<SemanticPendingV
     validate_time_travel(decoded.time_travel.as_ref(), &decoded)?;
     validate_adjustments(&decoded)?;
     validate_called_coins(&decoded)?;
+    counter_choice::validate(&decoded)?;
     Ok(decoded)
 }
 
@@ -586,6 +595,7 @@ mod tests {
     fn player_iteration_round_trips_and_rejects_malformed_wire_progress() {
         let choice = SemanticPendingValueChoice {
             called_coin_wins: None,
+            counter_choice: None,
             subject: SemanticValueChoiceSubject::Spell(AnalysisHandle(42)),
             command_player: PlayerId(1),
             decision_player: PlayerId(2),

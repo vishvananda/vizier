@@ -1298,7 +1298,7 @@ fn removes_read_target(read: &Operation, later: &Operation) -> bool {
 }
 
 /// The actions that a rebuild can pause at after other effects.
-const STAGED_ACTIONS: [ActionKind; 25] = [
+const STAGED_ACTIONS: [ActionKind; 27] = [
     // The controller divides the counters while the object resolves.
     ActionKind::DistributeCountersAtResolution,
     // The controller of the copies chooses their new targets (707.10c).
@@ -1325,6 +1325,9 @@ const STAGED_ACTIONS: [ActionKind; 25] = [
     ActionKind::LibraryTopChoiceAfterDraw,
     ActionKind::Proliferate,
     ActionKind::Populate,
+    // One number for each counter kind of each permanent (rule 608.2d).
+    ActionKind::RemoveChosenCounters,
+    ActionKind::MoveChosenCounters,
     ActionKind::VentureIntoDungeon,
     ActionKind::OfferPlays,
     // The found card is offered after the exile is committed (rule 701.57a).
@@ -2108,6 +2111,8 @@ const fn changes_object_number(operation: &Operation) -> bool {
                 | ActionKind::EntryContinuousEffect
                 | ActionKind::TransferCounters
                 | ActionKind::TransferChosenCounters
+                | ActionKind::RemoveChosenCounters
+                | ActionKind::MoveChosenCounters
                 | ActionKind::DuplicateDepartedCounters
                 | ActionKind::GiveAnotherOfEachCounter
                 | ActionKind::RemoveAllCountersFromObject
@@ -2127,8 +2132,8 @@ pub fn suspends(operation: &Operation) -> bool {
 }
 
 /// Whether an earlier wait can write into this operand. A payment and a choice
-/// of one value write only their result register, and a choice of objects
-/// writes only its captures.
+/// of one value write only their result register, a choice of objects writes
+/// only its captures, and a choice of counter numbers writes no register.
 fn answers(operation: &Operation, register: Register) -> bool {
     !matches!(
         operation,
@@ -2139,7 +2144,9 @@ fn answers(operation: &Operation, register: Register) -> bool {
             | Operation::ApplyAction {
                 kind: ActionKind::ObjectSelection
                     | ActionKind::PlayersObjectSelection
-                    | ActionKind::BindLibrarySelection,
+                    | ActionKind::BindLibrarySelection
+                    | ActionKind::RemoveChosenCounters
+                    | ActionKind::MoveChosenCounters,
                 ..
             }
     ) && suspends(operation)

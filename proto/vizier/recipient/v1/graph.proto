@@ -387,6 +387,23 @@ message PendingValueChoice {
   optional TimeTravelProgress time_travel = 10;
   optional CounterAdjustmentProgress counter_adjustments = 11;
   optional uint64 called_coin_wins = 12;
+  optional CounterChoiceProgress counter_choice = 154;
+}
+
+message CounterChoiceProgress {
+  // The permanent and the counter kind of the current question.
+  uint64 holder = 1;
+  vizier.mtg.v2.CounterKindId current_kind = 2;
+  repeated CounterChoicePick picks = 3;
+}
+
+message CounterChoicePick {
+  // The place among the permanents that still hold counters for the choice.
+  uint32 holder = 1;
+  vizier.mtg.v2.CounterKindId kind = 2;
+  uint32 number = 3;
+  // The same permanent and kind take a further number.
+  bool more = 4;
 }
 
 message CounterAdjustmentProgress {

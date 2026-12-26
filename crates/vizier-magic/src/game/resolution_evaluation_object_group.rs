@@ -374,6 +374,7 @@ pub(in crate::game) fn resume(
                 | EvaluationRequest::BoundedPlayerDraws(_)
                 | EvaluationRequest::PublicLibraryPiles(_)
                 | EvaluationRequest::CounterDistribution(_)
+                | EvaluationRequest::CounterChoice(_)
                 | EvaluationRequest::SimultaneousSacrifice(_)
                 | EvaluationRequest::PlayersObjectSelection(_)
         )

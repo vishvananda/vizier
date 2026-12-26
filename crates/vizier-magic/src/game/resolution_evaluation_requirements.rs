@@ -18,6 +18,8 @@ pub(super) const fn uses_evaluator(kind: ActionKind) -> bool {
             | ActionKind::Clash
             | ActionKind::PublicLibraryPileChoice
             | ActionKind::AdjustExistingCounters
+            | ActionKind::RemoveChosenCounters
+            | ActionKind::MoveChosenCounters
             | ActionKind::BoundedPlayerDraws
             | ActionKind::SimultaneousSacrifice
             | ActionKind::PlayersObjectSelection

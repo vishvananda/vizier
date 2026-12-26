@@ -100,3 +100,37 @@ pub(super) const fn distribution_contract() -> ActionContract {
         per_item_work: 3,
     }
 }
+
+pub(super) const fn chosen_removal_contract() -> ActionContract {
+    chosen_counters_contract(&[
+        ValueType::Player,
+        ValueType::ObjectSet,
+        ValueType::Int,
+        ValueType::Int,
+    ])
+}
+
+pub(super) const fn chosen_move_contract() -> ActionContract {
+    chosen_counters_contract(&[
+        ValueType::Player,
+        ValueType::ObjectSet,
+        ValueType::Target,
+        ValueType::Int,
+        ValueType::Int,
+    ])
+}
+
+const fn chosen_counters_contract(inputs: &'static [ValueType]) -> ActionContract {
+    ActionContract {
+        inputs,
+        required_capabilities: &[
+            Capability::PlayerDecision,
+            Capability::CounterChangeProposal,
+        ],
+        allowed_program_kinds: &[ProgramKind::TriggerResolution, ProgramKind::Resolution],
+        visibility: ActionVisibility::Public,
+        suspension: ActionSuspension::TypedContinuation,
+        base_work: 2,
+        per_item_work: 3,
+    }
+}

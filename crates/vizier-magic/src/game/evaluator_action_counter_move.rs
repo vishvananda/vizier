@@ -12,6 +12,12 @@ pub(super) fn evaluate(
     registers: &RegisterFile,
     effects: &mut Vec<ProgramEffect>,
 ) -> Result<(), EvaluationError> {
+    if matches!(
+        action,
+        ActionKind::RemoveChosenCounters | ActionKind::MoveChosenCounters
+    ) {
+        return choose(action, inputs, registers, effects);
+    }
     let [source, destination, counter, count] = inputs else {
         return Err(EvaluationError::UnsupportedAction(action));
     };
@@ -135,6 +141,59 @@ pub(super) fn distribute(
             candidates,
         }),
     ));
+    Ok(())
+}
+
+/// The bounds of a chosen removal or move. The holders are pruned to those
+/// with counters as the choice starts.
+fn choose(
+    action: ActionKind,
+    inputs: &[Register],
+    registers: &RegisterFile,
+    effects: &mut Vec<ProgramEffect>,
+) -> Result<(), EvaluationError> {
+    let invalid = EvaluationError::UnsupportedAction(action);
+    let (player, holders, destination, least, most) = if let [player, holders, least, most] = inputs
+        && action == ActionKind::RemoveChosenCounters
+    {
+        (player, holders, None, least, most)
+    } else if let [player, holders, destination, least, most] = inputs
+        && action == ActionKind::MoveChosenCounters
+    {
+        let TargetRef::Object(object) = target_value(registers, destination.index)? else {
+            return Err(invalid);
+        };
+        (player, holders, Some(*object), least, most)
+    } else {
+        return Err(invalid);
+    };
+    let holders = object_set_value(registers, holders.index)?;
+    if holders.len() > usize::from(vizier_rules::MAXIMUM_BOUNDED_ITEMS) {
+        return Err(invalid);
+    }
+    let holders = holders
+        .iter()
+        .map(|reference| match reference {
+            ObjectReference::Live(object) => Ok(*object),
+            ObjectReference::LastKnown(_) => Err(EvaluationError::UnsupportedAction(action)),
+        })
+        .collect::<Result<_, _>>()?;
+    // A number above what counters can reach asks for all of them.
+    let bounded = |register: &Register| {
+        int_value(registers, register.index)
+            .map(|number| u32::try_from(number.max(0)).unwrap_or(u32::MAX))
+    };
+    let most = bounded(most)?;
+    effects.push(ProgramEffect::CoreAction(CoreActionEffect::CounterChoice(
+        crate::state::CounterChoiceInstruction {
+            player: player_value(registers, player.index)?,
+            holders,
+            destination,
+            minimum: bounded(least)?.min(most),
+            maximum: most,
+            picks: Vec::new(),
+        },
+    )));
     Ok(())
 }
 

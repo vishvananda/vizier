@@ -414,6 +414,7 @@ pub(in crate::game) enum CoreActionEffect {
         maximum: u16,
     },
     AdjustExistingCounters(crate::state::CounterAdjustmentInstruction),
+    CounterChoice(crate::state::CounterChoiceInstruction),
     RemoveAllCountersFromObject {
         target: TargetRef,
     },

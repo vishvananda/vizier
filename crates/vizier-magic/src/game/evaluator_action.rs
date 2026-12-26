@@ -377,7 +377,10 @@ pub(super) fn evaluate(
     }
     if matches!(
         kind,
-        ActionKind::TransferCounters | ActionKind::TransferChosenCounters
+        ActionKind::TransferCounters
+            | ActionKind::TransferChosenCounters
+            | ActionKind::RemoveChosenCounters
+            | ActionKind::MoveChosenCounters
     ) {
         return counter_move::evaluate(kind, inputs, registers, effects);
     }

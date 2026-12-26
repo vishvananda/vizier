@@ -806,6 +806,7 @@ fn first_value_choice_round_trips_bound_candidates() {
     message.pending = true;
     message.pending_value_choice = Some(proto::PendingValueChoice {
         called_coin_wins: None,
+        counter_choice: None,
         subject: Some(proto::pending_value_choice::Subject::Spell(
             message.stack[0].object,
         )),

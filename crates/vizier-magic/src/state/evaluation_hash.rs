@@ -170,6 +170,27 @@ impl CanonicalEncode for super::EvaluationRequest {
                 }
                 hash.bool(request.permanent_exceptions);
             }
+            Self::CounterChoice(request) => {
+                hash.bytes(b"resolution-counter-choice-v1");
+                hash.value(&request.player);
+                hash_len(hash, request.holders.len());
+                for object in &request.holders {
+                    hash.value(object);
+                }
+                hash.bool(request.destination.is_some());
+                if let Some(object) = &request.destination {
+                    hash.value(object);
+                }
+                hash.u32(request.minimum);
+                hash.u32(request.maximum);
+                hash_len(hash, request.picks.len());
+                for pick in &request.picks {
+                    hash.u32(u32::from(pick.holder));
+                    hash.u32(pick.kind.0);
+                    hash.u32(u32::from(pick.number));
+                    hash.bool(pick.more);
+                }
+            }
             Self::SimultaneousSacrifice(request) => {
                 hash.bytes(b"resolution-simultaneous-sacrifice-v1");
                 hash.value(request);

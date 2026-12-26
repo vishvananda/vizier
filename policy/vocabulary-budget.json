@@ -1431,6 +1431,24 @@
         "\"Attach it to a creature you control\" and \"attach all Auras to another permanent\" choose the host as the ability resolves (`operation/attach_host.rs`).",
         "ObjectsInSetEnchantableByObject takes one Aura and cannot read Equipment, Fortifications or a set of attachments."
       ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "RemoveChosenCounters",
+      "operation": "As an instruction resolves, the controller names how many counters of each kind leave each of its permanents, within a least and a most total (rules 107.1c and 608.2d).",
+      "consumers": [
+        "\"Remove any number of counters\", \"remove X counters\" and \"remove up to X counters\", from one permanent or from among several (`operation/counter_totals.rs`).",
+        "A program asks one kind for each counter and ends after a fixed number of them, and DistributeCountersAtResolution places a stated total of one kind."
+      ]
+    },
+    {
+      "vocabulary": "ActionKind",
+      "variant": "MoveChosenCounters",
+      "operation": "The same choice of numbers, and each chosen counter moves to one target permanent (rule 122.5).",
+      "consumers": [
+        "\"Move any number of counters from among creatures you control onto that creature\" (`operation/move_counters.rs`).",
+        "TransferCounters takes one donor and one stated kind or every kind."
+      ]
     }
   ]
 }

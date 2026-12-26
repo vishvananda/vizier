@@ -388,6 +388,12 @@ pub(in crate::game) fn resume(
     ) {
         return super::counter_adjustment::resume(engine, cursor, evaluation, selected);
     }
+    if matches!(
+        evaluation.requests.front(),
+        Some(EvaluationRequest::CounterChoice(_))
+    ) {
+        return super::counter_choice::resume(engine, cursor, evaluation, selected);
+    }
     let Some(EvaluationRequest::ValueChoice(request)) = evaluation.requests.front().cloned() else {
         return crate::game::command::faulted(EngineFault::InvalidInFlightCursor);
     };

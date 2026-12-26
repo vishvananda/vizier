@@ -175,6 +175,12 @@ pub(super) fn remove_counters(
     {
         return result;
     }
+    if kind.is_none()
+        && !scope.paying_cost
+        && let Some(result) = chosen_totals(lowering, scope, operation, recipients, amount)
+    {
+        return result;
+    }
     let missing = match (kind, amount) {
         (Some(kind), ir::CounterAmount::Count(ir::Count::Exactly(amount))) => {
             return remove_number(lowering, scope, recipients, kind, amount);
@@ -205,6 +211,36 @@ pub(super) fn remove_counters(
         (Some(_), ir::CounterAmount::AmongThem(_)) => "distributed counter removal",
     };
     Err(lowering.refuse("Operation", operation, NodeCapability::Engine(missing)))
+}
+
+/// A number for each kind of each permanent, where the printed count is no
+/// small constant or several permanents can lose counters. `None` is another
+/// removal.
+fn chosen_totals(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    recipients: &ir::Recipients,
+    amount: &ir::CounterAmount,
+) -> Option<Lowered<()>> {
+    let count = match amount {
+        ir::CounterAmount::Count(count) | ir::CounterAmount::AmongThem(count) => count,
+        ir::CounterAmount::All => return None,
+    };
+    if !matches!(
+        recipients,
+        ir::Recipients::Objects(
+            ir::ObjectSet::One(ir::ObjectRef::Target { .. }) | ir::ObjectSet::Zone { .. }
+        )
+    ) {
+        return None;
+    }
+    let holders = match super::counter_totals::holders(lowering, scope, operation, recipients) {
+        Ok(holders) => holders,
+        Err(refused) => return Some(Err(refused)),
+    };
+    let bounds = super::counter_totals::bounds(lowering, scope, count)?;
+    Some(bounds.map(|bounds| super::counter_totals::remove(scope, holders, bounds)))
 }
 
 /// The most removals whose kinds are chosen one by one.
@@ -561,7 +597,7 @@ fn remove_every_kind(
     Ok(())
 }
 
-fn permanent_target(
+pub(super) fn permanent_target(
     lowering: &mut Lowering,
     scope: &mut Scope,
     operation: &ir::Operation,
