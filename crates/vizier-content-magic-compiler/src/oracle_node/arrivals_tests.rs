@@ -1,7 +1,6 @@
 //! How an object arrives on the battlefield.
 use oracle_ir_grammar::model::ir;
 
-use super::NodeCapability;
 use super::bindings::Scope;
 use super::context::Lowering;
 use super::tests::audit;
@@ -30,9 +29,8 @@ fn an_arrival_that_can_be_an_aura_lowers() {
 }
 
 #[test]
-fn an_arrival_that_needs_more_than_its_host_refuses() {
-    // Only a spell asks the questions of a group that enters with
-    // counters. No card prints this group move, so the test builds it.
+fn an_ability_returns_a_group_with_counters() {
+    // No card prints this group move, so the test builds it.
     let objects: ir::ObjectSet = serde_json::from_value(serde_json::json!({
         "kind":"Zone","args":{
             "scope":{"Players":{"players":{"kind":"One","args":{"kind":"AbilityController"}},"zone":"Graveyard"}},
@@ -48,22 +46,13 @@ fn an_arrival_that_needs_more_than_its_host_refuses() {
         }
     }))
     .expect("destination");
-    let mut lowering = Lowering::default();
-    assert!(
-        super::movement::lower_set_or_object(
-            &mut lowering,
-            &mut Scope::default(),
-            &objects,
-            &destination
-        )
-        .is_err()
-    );
-    let refusals = lowering.into_refusals();
-    assert!(
-        refusals.iter().any(|refusal| refusal.capability
-            == NodeCapability::Engine("entry questions of a countered group outside a spell")),
-        "{refusals:?}"
-    );
+    super::movement::lower_set_or_object(
+        &mut Lowering::default(),
+        &mut Scope::default(),
+        &objects,
+        &destination,
+    )
+    .expect("countered group of an ability");
 }
 
 /// Rule 400.7d. The card still has the record of its cast when its entry
