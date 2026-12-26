@@ -1361,6 +1361,8 @@ impl MagicEngine {
     fn mana_cost_has_variable(&self, subject: super::in_flight::InFlightSubject) -> bool {
         use super::in_flight::InFlightSubject as Subject;
         match subject {
+            // The flashback cost that counts X has no {X} of its own.
+            Subject::Cast(_) if self.flashback_x_parts(subject).is_some() => false,
             Subject::Cast(object) if super::surge::selected(self, object) => {
                 super::surge::mana_variable(self, object)
             }

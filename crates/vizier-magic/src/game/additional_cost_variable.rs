@@ -12,14 +12,17 @@ impl MagicEngine {
         if let Some(range) = super::super::surge::hand_value_range(self, player, subject) {
             return Some(range);
         }
+        // The parts of a flashback cost count X for that cast alone.
+        let flashback = self.flashback_x_parts(subject);
         let ability = self.ability_for_subject(subject)?;
-        if ability.additional_costs.iter().any(|cost| {
+        let costs = flashback.unwrap_or(&ability.additional_costs);
+        if costs.iter().any(|cost| {
             matches!(cost, AdditionalCostDefinition::Counted { amount, .. }
                     if *amount != vizier_content_magic::CostAmount::AnyNumberBesideX)
         }) {
-            return super::counted::range(self, player, subject, &ability.additional_costs);
+            return super::counted::range(self, player, subject, costs);
         }
-        match ability.additional_costs.as_slice() {
+        match costs {
             [
                 AdditionalCostDefinition::RemoveSourceCounters {
                     counter,
@@ -121,6 +124,27 @@ impl MagicEngine {
             }
             _ => None,
         }
+    }
+
+    /// The parts of the flashback cost that this cast pays, where the
+    /// announced X counts them. The printed mana cost, and its {X}, is not
+    /// paid then (rules 107.3a and 601.2b).
+    pub(in crate::game) fn flashback_x_parts(
+        &self,
+        subject: crate::game::in_flight::InFlightSubject,
+    ) -> Option<&[AdditionalCostDefinition]> {
+        let crate::game::in_flight::InFlightSubject::Cast(object) = subject else {
+            return None;
+        };
+        let parts = &super::super::flashback::face(self, object)?.flashback_additional_costs;
+        parts
+            .iter()
+            .any(|cost| {
+                matches!(cost, AdditionalCostDefinition::Counted { amount, .. }
+                    if *amount == vizier_content_magic::CostAmount::ChosenX)
+                    || matches!(cost, AdditionalCostDefinition::DiscardXCards(_))
+            })
+            .then_some(parts.as_slice())
     }
 
     /// The mana values of the cards that the payer can discard, in order. One

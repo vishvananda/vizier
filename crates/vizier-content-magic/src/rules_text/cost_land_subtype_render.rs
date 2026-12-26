@@ -6,6 +6,17 @@ pub(super) fn phrase(
     catalog: &DefinitionCatalog,
     predicate: &TargetPredicate,
 ) -> Option<Vec<RulesTextToken>> {
+    if let TargetPredicate::ObjectMatching {
+        domain: crate::TargetObjectDomain::Permanent,
+        predicate: vizier_rules::ObjectPredicate::Subtype(0),
+        inputs,
+    } = predicate
+    {
+        let [crate::TargetPredicateInput::Subtype(subtype)] = inputs.as_slice() else {
+            return None;
+        };
+        return noun(catalog, *subtype);
+    }
     let TargetPredicate::PermanentCharacteristics {
         required_types,
         required_supertypes,
@@ -43,8 +54,12 @@ pub(super) fn phrase(
     let [subtype] = required_subtypes.as_slice() else {
         return None;
     };
-    let name = &catalog.registries.subtypes.get(*subtype)?.external_id;
+    noun(catalog, *subtype)
+}
+
+fn noun(catalog: &DefinitionCatalog, subtype: crate::SubtypeId) -> Option<Vec<RulesTextToken>> {
+    let name = &catalog.registries.subtypes.get(subtype)?.external_id;
     ["Plains", "Island", "Swamp", "Mountain", "Forest"]
         .contains(&name.as_str())
-        .then(|| vec![RulesTextToken::Subtype(*subtype, TermCase::Canonical)])
+        .then(|| vec![RulesTextToken::Subtype(subtype, TermCase::Canonical)])
 }

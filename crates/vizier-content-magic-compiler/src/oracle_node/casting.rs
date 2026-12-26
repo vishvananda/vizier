@@ -15,7 +15,7 @@ use super::group::{GroupKind, NodeGroup, NodePart, PartRole};
 use super::mechanic::Parameters;
 use super::mechanic_cast::{self, NodeDeclaration, restriction};
 use super::static_ability::NodeStatic;
-use super::{cost, cost_alternatives};
+use super::{cost, cost_alternatives, cost_x};
 use crate::EffectSpec;
 use crate::self_spell_cost_reduction::Basis;
 
@@ -749,12 +749,20 @@ fn flashback_cost(
                 cost,
                 NodeCapability::Engine("a behold cost of more than one object"),
             ));
-        } else if reads_announced_x(part) {
+        } else if reads_unannounced_value(part) {
             return Err(lowering.refuse(
                 "Cost",
                 cost,
                 NodeCapability::Engine("an X object count in a flashback cost"),
             ));
+        } else if let ir::CostPart::Discard {
+            count: ir::Expr::AnnouncedX,
+            ..
+        } = part
+            && let Some(discard) = cost_x::payment(part)
+        {
+            // The announced X counts the cards, as for an additional cost.
+            additional.push(discard);
         } else {
             additional.extend(components::lower(lowering, part)?.ok_or_else(|| {
                 lowering.refuse("Cost", cost, crate::oracle_node::cost_gaps::printed(part))
@@ -763,6 +771,18 @@ fn flashback_cost(
     }
     if additional.len() > 1 && !components::payable_at_resolution(&additional) {
         return Err(lowering.refuse("Cost", cost, components::UNPAYABLE_LIST));
+    }
+    // One number cannot be both an {X} of the mana and a count of objects
+    // (rule 107.3i holds, but no payment states both here).
+    let mana_x = symbols
+        .iter()
+        .any(|symbol| matches!(symbol, ir::ManaSymbol::X));
+    if mana_x && additional.iter().any(counts_x) {
+        return Err(lowering.refuse(
+            "Cost",
+            cost,
+            NodeCapability::Engine("an X object count in a flashback cost"),
+        ));
     }
     let mana = if !symbols.is_empty() {
         mechanic_cast::declared_mana(lowering, cost, &symbols)?
@@ -777,11 +797,25 @@ fn flashback_cost(
     Ok((mana, additional))
 }
 
-/// Whether the part takes a number of objects that the announced X fixes.
-fn reads_announced_x(part: &ir::CostPart) -> bool {
-    let announced = |count: &ir::Count| matches!(count, ir::Count::Exactly(amount) if !matches!(amount, ir::Expr::Constant(_)));
+/// Whether the announced X fixes how often the part is paid.
+fn counts_x(part: &crate::AdditionalCostSpec) -> bool {
+    matches!(
+        part,
+        crate::AdditionalCostSpec::Extension(
+            crate::AdditionalCostExtension::Counted {
+                amount: vizier_content_magic::CostAmount::ChosenX,
+                ..
+            } | crate::AdditionalCostExtension::DiscardXCards(_)
+        )
+    )
+}
+
+/// Whether the part takes a number of objects that a value fixes, which is
+/// not the announced X of a counted part.
+fn reads_unannounced_value(part: &ir::CostPart) -> bool {
+    let announced = |count: &ir::Count| matches!(count, ir::Count::Exactly(amount) if !matches!(amount, ir::Expr::Constant(_) | ir::Expr::AnnouncedX));
     if let ir::CostPart::Discard { count, .. } = part {
-        !matches!(count, ir::Expr::Constant(_))
+        !matches!(count, ir::Expr::Constant(_) | ir::Expr::AnnouncedX)
     } else if let ir::CostPart::Sacrifice { choose, .. } = part {
         choose.as_ref().is_some_and(announced)
     } else if let ir::CostPart::Move { selections, .. } = part {
@@ -1133,7 +1167,7 @@ fn printed_components(
     payment: &ir::Cost,
 ) -> Lowered<Vec<crate::AdditionalCostSpec>> {
     Ok(match payment.parts.as_slice() {
-        [part] if let Some(cost) = super::cost_x::payment(part) => vec![cost],
+        [part] if let Some(cost) = cost_x::payment(part) => vec![cost],
         [
             ir::CostPart::Keyword {
                 action: ir::CostKeyword::CollectEvidence,

@@ -395,6 +395,12 @@ pub(in crate::game::analysis) fn reconstruct_object_role<H>(
                             .catalog()
                             .face(card.face.face)
                             .is_some_and(|face| face.harmonize_cost.is_some()))
+                    || (cast_method == Some(crate::game::flashback::FLASHBACK_CAST)
+                        && engine
+                            .pack
+                            .catalog()
+                            .face(card.face.face)
+                            .is_some_and(|face| face.flashback_cost.is_some()))
                     || (cast_method == Some(crate::game::escape::ESCAPE_CAST)
                         && engine
                             .pack

@@ -532,3 +532,13 @@ fn a_spell_says_what_produced_the_mana_that_pays_it() {
         NodeCapability::Engine("restriction on the mana that pays a spell"),
     );
 }
+
+#[test]
+fn a_flashback_cost_counts_the_announced_x() {
+    for text in [
+        "Draw a card.\nFlashback\u{2014}{R}{R}, Discard X cards.",
+        "Draw a card.\nFlashback\u{2014}{R}{R}, Sacrifice X Mountains.",
+    ] {
+        lowers("Sorcery", text);
+    }
+}
