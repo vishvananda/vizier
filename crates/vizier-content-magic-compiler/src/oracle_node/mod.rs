@@ -330,6 +330,7 @@ mod each_player_choice;
 mod each_player_tested;
 #[cfg(test)]
 mod each_player_tests;
+mod either_paid;
 mod empower;
 #[cfg(test)]
 mod empower_tests;
