@@ -162,18 +162,17 @@ pub(super) fn lower_ordered(
     let (minimum, maximum) = bounds(count, may)?;
     // "A different card" leaves out what an earlier visit chose. "An
     // artifact, a creature, and a land" is one choice for each kind.
-    let mut unchosen = false;
-    let mut kinds: &[ir::ObjectFilter] = &[];
-    match constraints.as_slice() {
-        [] => {}
-        [ir::SelectionConstraint::Unpicked] => unchosen = true,
-        [ir::SelectionConstraint::OneForEach(each)]
-            if !each.is_empty() && each.len() == usize::from(maximum) =>
-        {
-            kinds = each;
-        }
-        _ => return None,
-    }
+    let unchosen = matches!(constraints.as_slice(), [ir::SelectionConstraint::Unpicked]);
+    let kinds: &[ir::ObjectFilter] = if constraints.is_empty() || unchosen {
+        &[]
+    } else if let [ir::SelectionConstraint::OneForEach(each)] = constraints.as_slice()
+        && !each.is_empty()
+        && each.len() == usize::from(maximum)
+    {
+        each
+    } else {
+        return None;
+    };
     let pick = Pick {
         result: result.0,
         objects: Cow::Borrowed(objects),
@@ -446,6 +445,11 @@ fn lower_picks(
     scope
         .selections
         .insert(pick.result, (chosen, MAXIMUM_BOUNDED_ITEMS));
+    // A later move of chosen library cards records what it took, so "the
+    // rest" leaves them out.
+    if super::card_sets::library_owner(scope, &pick.objects).is_some() {
+        super::card_sets::chose(scope, pick.result);
+    }
     let mut rest = pick.after;
     while !rest.is_empty() {
         let lowered = super::body::lower_instruction(lowering, scope, rest)?;
