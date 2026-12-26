@@ -95,30 +95,17 @@ pub(super) fn encode(
             otherwise.as_ref(),
         ),
         AdditionalCostDefinition::Behold {
-            subtype,
-            exiled: true,
-            ..
-        } => {
-            encoder.u8(62);
-            super::values::encode_id(encoder, *subtype);
-            Ok(())
-        }
-        AdditionalCostDefinition::Behold {
-            subtype,
+            quality,
             or_pay,
             grants_flash,
             hand_only,
-            exiled: false,
-        } => {
-            encoder.u8(if *hand_only { 53 } else { 29 });
-            super::values::encode_id(encoder, *subtype);
-            encoder.option(or_pay.as_ref(), |encoder, amount| {
-                encoder.u16(*amount);
-                Ok(())
-            })?;
-            encoder.bool(*grants_flash);
-            Ok(())
-        }
+            exiled,
+        } => encode_behold(
+            encoder,
+            *quality,
+            or_pay.as_ref(),
+            [*grants_flash, *hand_only, *exiled],
+        ),
         AdditionalCostDefinition::Counted {
             each,
             amount,
@@ -371,6 +358,40 @@ pub(super) fn encode(
     }
 }
 
+/// The bytes of a cost that shows one object. The two forms for a creature
+/// have no other part.
+fn encode_behold(
+    encoder: &mut Encoder,
+    quality: crate::BeholdQuality,
+    or_pay: Option<&u16>,
+    [grants_flash, hand_only, exiled]: [bool; 3],
+) -> Result<(), ArtifactError> {
+    let subtype = match quality {
+        crate::BeholdQuality::Subtype(subtype) => subtype,
+        crate::BeholdQuality::Creature => {
+            encoder.u8(106);
+            return Ok(());
+        }
+        crate::BeholdQuality::CreatureOrWarped => {
+            encoder.u8(107);
+            return Ok(());
+        }
+    };
+    if exiled {
+        encoder.u8(62);
+        super::values::encode_id(encoder, subtype);
+        return Ok(());
+    }
+    encoder.u8(if hand_only { 53 } else { 29 });
+    super::values::encode_id(encoder, subtype);
+    encoder.option(or_pay, |encoder, amount| {
+        encoder.u16(*amount);
+        Ok(())
+    })?;
+    encoder.bool(grants_flash);
+    Ok(())
+}
+
 // Keep fixed life-cost bytes stable; expressions have their own existing tag.
 pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<AdditionalCostDefinition, ArtifactError> {
     Ok(match decoder.u8()? {
@@ -416,20 +437,31 @@ pub(super) fn decode(decoder: &mut Decoder<'_>) -> Result<AdditionalCostDefiniti
         40 => AdditionalCostDefinition::SacrificeAttachedCreature,
         31 => AdditionalCostDefinition::ExileXCardsFromYourGraveyard,
         tag @ (29 | 53) => AdditionalCostDefinition::Behold {
-            subtype: super::values::decode_id(decoder)?,
+            quality: crate::BeholdQuality::Subtype(super::values::decode_id(decoder)?),
             or_pay: decoder.option(Decoder::u16)?,
             grants_flash: decoder.bool()?,
             hand_only: tag == 53,
             exiled: false,
         },
         62 => AdditionalCostDefinition::Behold {
-            subtype: super::values::decode_id(decoder)?,
+            quality: crate::BeholdQuality::Subtype(super::values::decode_id(decoder)?),
             or_pay: None,
             grants_flash: false,
             hand_only: false,
             exiled: true,
         },
         54 => alternatives::decode(decoder)?,
+        tag @ (106 | 107) => AdditionalCostDefinition::Behold {
+            quality: if tag == 106 {
+                crate::BeholdQuality::Creature
+            } else {
+                crate::BeholdQuality::CreatureOrWarped
+            },
+            or_pay: None,
+            grants_flash: false,
+            hand_only: false,
+            exiled: false,
+        },
         27 => AdditionalCostDefinition::Blight(decoder.u16()?),
         63 => AdditionalCostDefinition::BlightX,
         37 => AdditionalCostDefinition::RemoveSourceCounters {

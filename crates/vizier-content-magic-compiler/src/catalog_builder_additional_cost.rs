@@ -108,7 +108,7 @@ pub(crate) fn lower_costs(
                 otherwise.as_ref(),
             ),
             AdditionalCostSpec::Extension(crate::AdditionalCostExtension::Behold {
-                subtype,
+                quality,
                 or_pay,
                 grants_flash,
                 hand_only,
@@ -116,7 +116,20 @@ pub(crate) fn lower_costs(
             }) => Ok(AdditionalCostDefinition::Behold {
                 hand_only: *hand_only,
                 exiled: *exiled,
-                subtype: super::registry_id(&registries.subtypes, subtype)?,
+                quality: match quality {
+                    vizier_content_magic::BeholdQuality::Subtype(subtype) => {
+                        vizier_content_magic::BeholdQuality::Subtype(super::registry_id(
+                            &registries.subtypes,
+                            subtype,
+                        )?)
+                    }
+                    vizier_content_magic::BeholdQuality::Creature => {
+                        vizier_content_magic::BeholdQuality::Creature
+                    }
+                    vizier_content_magic::BeholdQuality::CreatureOrWarped => {
+                        vizier_content_magic::BeholdQuality::CreatureOrWarped
+                    }
+                },
                 or_pay: *or_pay,
                 grants_flash: *grants_flash,
             }),

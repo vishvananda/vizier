@@ -46,8 +46,8 @@ impl MagicEngine {
             AdditionalCostDefinition::SacrificeArtifactEnchantmentOrToken => {
                 super::super::bargain::matches(self, player, object)
             }
-            AdditionalCostDefinition::Behold { subtype, .. } => {
-                super::behold::matches(self, player, subject, *subtype, object)
+            AdditionalCostDefinition::Behold { quality, .. } => {
+                super::behold::matches(self, player, subject, *quality, object)
             }
             AdditionalCostDefinition::Blight(amount) => {
                 blight_matches(self, player, *amount, object)

@@ -470,7 +470,7 @@ pub use model::{
     ActivationConditionValue, ActivationCostAdjustment, ActivationCostCount,
     ActivationCostDirection, ActivationDefinition, ActivationManaCost, ActivationObjectCount,
     ActivationSourceDisposition, ActivationTiming, ActivationTracking, AdditionalCostDefinition,
-    AttackGroupDefenders, AwakenDefinition, BasicLandType, BuybackDefinition,
+    AttackGroupDefenders, AwakenDefinition, BasicLandType, BeholdQuality, BuybackDefinition,
     CREATED_NEXT_LINK_ROLE, CREATED_WATCH_LINK_ROLE, CardCastingRestriction, CardDeckRestriction,
     CardDefId, CardDefinition, CardNameId, CardTypeId, CastingBranch, CatalogAssembler,
     CatalogError, CharacteristicCount, CharacteristicExpression, CleaveDefinition, ColorSet,

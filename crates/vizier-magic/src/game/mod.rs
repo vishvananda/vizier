@@ -1072,7 +1072,7 @@ use dungeon::venture_proofs as venture_tests;
 mod viewer;
 mod visible_mana_requirement;
 mod void_history;
-mod warp;
+pub(in crate::game) mod warp;
 mod warp_exile;
 #[cfg(test)]
 mod warp_tests;

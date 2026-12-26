@@ -62,6 +62,7 @@ pub(crate) fn behold_cost_eligibility_includes_hand_and_controlled_tapped_perman
         .subtypes
         .id_for("Dragon")
         .unwrap();
+    let subtype = vizier_content_magic::BeholdQuality::Subtype(subtype);
     let hand = object_in(&engine, Some(player), ZoneKind::Hand, DRAGON);
     let battlefield = object_in(&engine, None, ZoneKind::Battlefield, DRAGON);
     let choices = candidates(&engine, player, subject, subtype);

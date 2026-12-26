@@ -36,6 +36,9 @@ pub(super) enum PaidObject {
     /// The one card that the casting cost revealed. It stays in the hand
     /// until something moves it (rule 701.20a).
     CastingRevealed,
+    /// The one object that a cost with two forms showed: a permanent that the
+    /// caster chose, or a card that the caster revealed or chose.
+    CastingWitness,
     /// The one object of a casting cost whose declaration is not the first
     /// ability of the face.
     CastingAt(u32),
@@ -515,9 +518,11 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
     } = cost_object_input(object)?;
     let input = scope.payment_input?;
     let valid = match input {
-        PaidObject::AttachedTap(_) | PaidObject::SacrificeSet { .. } | PaidObject::Set { .. } => {
-            return None;
-        }
+        // Only the property read of the resolution names the witness.
+        PaidObject::AttachedTap(_)
+        | PaidObject::SacrificeSet { .. }
+        | PaidObject::Set { .. }
+        | PaidObject::CastingWitness => return None,
         // Nothing moves, so each view and phase names the same card.
         PaidObject::CastingRevealed => true,
         PaidObject::ExiledCard | PaidObject::CastingExiledCard => matches!(
@@ -578,7 +583,8 @@ pub(super) fn object(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Regist
             | PaidObject::CastingSacrificeAt(_)
             | PaidObject::CastingExileCreature(_)
             | PaidObject::CastingExiledCard
-            | PaidObject::CastingRevealed,
+            | PaidObject::CastingRevealed
+            | PaidObject::CastingWitness,
             ir::PaymentRef::Activation | ir::PaymentRef::Casting { .. },
         )
         | (_, ir::PaymentRef::Resolution(_) | ir::PaymentRef::Branch) => return None,
@@ -670,7 +676,11 @@ pub(super) fn set_with_source(scope: &mut Scope, objects: &ir::ObjectSet) -> Opt
 
 /// "The revealed card": the card that the casting cost showed.
 pub(super) fn revealed(scope: &mut Scope) -> Option<Register> {
-    (scope.payment_input == Some(PaidObject::CastingRevealed)).then(|| {
+    matches!(
+        scope.payment_input,
+        Some(PaidObject::CastingRevealed | PaidObject::CastingWitness)
+    )
+    .then(|| {
         *scope
             .paid_object
             .get_or_insert_with(|| scope.emitter.parameter(ValueType::Object))
