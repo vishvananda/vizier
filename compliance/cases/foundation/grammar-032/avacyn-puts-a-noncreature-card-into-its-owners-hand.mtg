@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.grammar_032.avacyn_puts_a_noncreature_card_into_its_owners_hand";
+case = "The Creation of Avacyn puts a noncreature card into its owner's hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "zones"];
+covers = ["714.2b", "701.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 5, blue: 4 };
+  card oracle "7f32344f-06d8-4862-bfeb-f90a3e1d7fc2" as $saga { owner = A; zone = hand; }
+ card oracle "d2145ad3-fe7e-459b-b155-1b3ed089e936" as $p1 { owner = A; zone = hand; }
+ card oracle "d2145ad3-fe7e-459b-b155-1b3ed089e936" as $p2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; }
+}
+
+actions {
+  A cast $saga;
+  A choose for $saga choice 0 = [$a1];
+  A cast $p1;
+  A choose for $p1 choice 0 = [$saga];
+  A cast $p2;
+  A choose for $p2 choice 0 = [$saga];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}
