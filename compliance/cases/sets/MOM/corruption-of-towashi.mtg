@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MOM.corruption-of-towashi";
+case = "Incubate four, the transformation of the opponent token draws nothing and the own one draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Corruption of Towashi"];
+covers = ["603.6a", "701.53a", "111.10i", "701.27a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 6 };
+  mana B = { black: 2, colorless: 6 };
+  card oracle "242c39b4-5ef0-469a-a852-738f79d93bd6" as $card { owner = A; zone = hand; }
+  card oracle "2e1b5ae6-a29d-4f37-a380-eebee6cdcbd2" as $mr { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l3;
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2;
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1;
+    }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $mr targeting $bear;
+  A pass priority;
+  B activate $created_token_1 ability printed 1;
+  A activate $created_token_2 ability printed 1;
+  A choose for $card choice 0 = true;
+}

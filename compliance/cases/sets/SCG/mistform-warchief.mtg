@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.SCG.mistform-warchief";
+case = "As a Goblin the Warchief makes a Goblin creature spell one cheaper, but not an Illusion creature spell or a noncreature Goblin card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SCG", "Mistform Warchief"];
+covers = ["205.1a", "601.2f", "611.2a", "308.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 1, colorless: 6 };
+  mana B = {};
+  card oracle "97f1ac0d-a3a6-46d8-ae99-b17b636fe47c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ee969637-a20e-4163-97c0-9fd5cb17b741" as $hero { owner = A; zone = hand; }
+  card oracle "3b91be0e-0683-48df-91b0-25e90b492796" as $phantasm { owner = A; zone = hand; }
+  card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $core { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = Goblin;
+  A cast $hero;
+  A cast $phantasm;
+  A cast $core;
+}

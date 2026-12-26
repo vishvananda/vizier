@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FDN.giada-font-of-hope-enters";
+case = "Giada gets no counter for the Angels, and the next Angel gets one for each of the two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Giada, Font of Hope"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 3, colorless: 4};
+  mana B = {};
+  card oracle "48e6d3d8-2f27-4017-acdd-40bce8cdbc02" as $card { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $serra { owner = A; zone = hand; }
+  card oracle "5837b3d9-b3cb-4333-b0db-ed38e49c997f" as $serv { owner = A; zone = hand; }
+  card oracle "176eeafd-0482-4fa4-9174-10f8b9494d9b" as $angel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $serra;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.NEC.aerial-surveyor";
+case = "Attacking a player with more lands puts a basic Plains onto the battlefield tapped and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEC", "Aerial Surveyor"];
+covers = ["603.4", "701.23a", "701.24a", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "92c9b2fd-95d6-4937-aee2-67b4bb8ca29d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $crewer { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $low; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { sacrifice = $crewer; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $plains;
+  B block [];
+}

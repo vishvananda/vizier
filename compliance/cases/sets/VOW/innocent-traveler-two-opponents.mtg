@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.VOW.innocent-traveler-two-opponents";
+case = "The first opponent declines and the second one sacrifices, so the Traveler does not transform";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VOW", "Innocent Traveler // Malicious Invader"];
+covers = ["101.4", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B, C]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  card oracle "7950a7ff-7c2e-40fe-b64a-324f4fbcf528" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $a0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b_bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $c_cadet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  mana C = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d_bear { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cl1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cl2; }
+}
+
+actions {
+  B pass priority; C pass priority; A pass priority;
+  A pass priority; B pass priority; C pass priority;
+  B choose for $card choice 0 = false;
+  C choose for $card choice 0 = true;
+  C choose for $card choice 0 = $d_bear;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MOM.invasion-of-ikoria-nofit";
+case = "For X 2 a Human, a creature with mana value 4, an instant and the graveyard of the opponent offer nothing, and the searched library is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Ikoria // Zilortha, Apex of Ikoria"];
+covers = ["701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "21d90735-5e04-4a8c-a546-ff26d4d5998d" as $card { owner = A; zone = hand; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $ghum { owner = A; zone = graveyard; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $gbig { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell; card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $lhum; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $lbig; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A choose for $card choice 0 = true;
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MIC.shadow-kin-once";
+case = "Each player mills exactly three and the kin becomes the exiled 1/6 creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIC", "Shadow Kin"];
+covers = ["503.1a", "701.17a", "707.2"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7ecc506e-bed0-4ae2-9d2f-5143ef63f62c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_rest;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_draw;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear;
+  }
+  zone B.library bottom_to_top {
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b_rest;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab;
+  }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $crab;
+  A pass priority; B pass priority;
+}

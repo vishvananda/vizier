@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TRK.rogue-artificial-intelligence";
+case = "The first copy gains three life and the second surveils two and bins the second card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Rogue Artificial Intelligence"];
+covers = ["603.6a", "700.2b", "119.3", "701.25a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 8 };
+  mana B = {};
+  card oracle "4849f2f8-0c0e-470d-a4f5-76547a9570a0" as $card { owner = A; zone = hand; }
+  card oracle "4849f2f8-0c0e-470d-a4f5-76547a9570a0" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "075fd933-689c-4199-85bd-e7994d936145" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  A cast $second;
+  A choose for $second choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = ordered [$under];
+}

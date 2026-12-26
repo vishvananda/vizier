@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.RNA.combine-guildmage-move";
+case = "Combine Guildmage moves one +1/+1 counter from one creature of its controller to another";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RNA", "Combine Guildmage"];
+covers = ["122.5", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "90abb55d-5c05-453f-b4a6-c0741dc36694" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $from { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $to { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $theirseal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { target_group 1 = [$from]; target_group 2 = [$to]; };
+}

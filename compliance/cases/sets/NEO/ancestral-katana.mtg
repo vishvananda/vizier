@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.NEO.ancestral-katana";
+case = "B's lone Samurai attack does nothing; A's lone Samurai attacks, A pays one and the Katana attaches to it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Ancestral Katana"];
+covers = ["506.5", "603.12", "613.4c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "13a9b9fd-20fa-4734-9d95-3ab41ab9c7a0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cb9fa34d-1d5f-461c-acad-bc573d41ceb2" as $sam { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $war { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cb9fa34d-1d5f-461c-acad-bc573d41ceb2" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+}
+
+actions {
+  B attack [$theirs] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$sam] at B hold;
+  A pass priority; B pass priority;
+  A payment activate $p1;
+  A payment commit;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+}

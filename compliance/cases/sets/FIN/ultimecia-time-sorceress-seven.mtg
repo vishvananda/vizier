@@ -1,0 +1,53 @@
+compliance = 5;
+id = "set.FIN.ultimecia-time-sorceress-seven";
+case = "With only seven cards in the graveyard after the attack surveil nothing can be paid and the next turn is the opponent turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Ultimecia, Time Sorceress // Ultimecia, Omnipotent"];
+covers = ["603.12", "118.3", "701.25a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "70773879-b773-4e81-99ca-8f4bba478962" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bl;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bl2;
+  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g1 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g2 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g3 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g4 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $g5 { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [$a1, $a2];
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

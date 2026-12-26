@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSH.heroic-feast-one-two";
+case = "Gaining one life does not allow two targets";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Heroic Feast"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "31cae00a-3a74-4a59-80b0-a656f524e878" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "41b1d850-2fda-490b-a4f6-0d9bfb37103c" as $mender { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $mender ability printed 1;
+  A choose for $card choice 0 = [$a, $b];
+}

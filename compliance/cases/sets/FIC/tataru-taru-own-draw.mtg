@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.FIC.tataru-taru-own-draw";
+case = "The controller draws in the turn of the opponent for no Treasure, and the opponent draws in the next turn for one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Tataru Taru"];
+covers = ["603.2", "603.4", "603.3d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "70dd5013-f18f-4501-882f-70590c424e20" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $r1 { owner = B; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $q1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $q2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $mine { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b4; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; }
+}
+
+actions {
+  B pass priority;
+  A cast $mine;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $r1;
+}

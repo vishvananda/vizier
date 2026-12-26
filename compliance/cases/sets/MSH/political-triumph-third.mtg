@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSH.political-triumph-third";
+case = "The third plan counter does not sacrifice the enchantment yet";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Political Triumph"];
+covers = ["603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0bbceb51-1fb8-44d7-8afc-b4746d292262" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"plan": 2}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c1; }
+}
+
+actions {
+  A cast $m1;
+  A choose for $card choice 0 = [];
+}

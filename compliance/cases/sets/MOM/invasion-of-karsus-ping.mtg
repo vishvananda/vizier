@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MOM.invasion-of-karsus-ping";
+case = "A spell of its controller makes the Elemental deal 2 damage to each opponent, not to its controller, and a spell of an opponent does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Karsus // Refraction Elemental"];
+covers = ["603.2", "120.3a", "102.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C]; }
+  mana A = {};
+  mana B = { red: 1 }
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; };
+  card oracle "2d125ef5-074c-44eb-a1d0-c308d48bfbc2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $mem;
+  A pass priority;
+  B cast $bs targeting A;
+}

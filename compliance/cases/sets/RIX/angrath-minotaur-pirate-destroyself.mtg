@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RIX.angrath-minotaur-pirate-destroyself";
+case = "Angrath cannot target its controller with the minus eleven";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Angrath, Minotaur Pirate"];
+covers = ["102.2", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  
+  card oracle "2737a78c-77ed-4bd0-ac0d-39ca2d816e83" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 12}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $rock { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting A;
+}

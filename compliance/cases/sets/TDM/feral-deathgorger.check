@@ -1,0 +1,16 @@
+legal;
+$bear.counter["+1/+1"] = 1;
+$bear.damage = 1;
+$bear.toughness = 3;
+A.cards_drawn = 1;
+$top.zone = A.hand;
+$l1.zone = A.library;
+$dusk.zone = A.library;
+A.library.identity_epoch = 1;
+$card.zone = battlefield;
+$card.damage = 0;
+$b1.zone = exile;
+$b2.zone = exile;
+$b3.zone = B.graveyard;
+$a1.zone = A.graveyard;
+stack.objects = [];

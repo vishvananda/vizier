@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.sureshot-sower-reach";
+case = "With reach Sureshot Sower blocks a flying attacker and both die";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Sureshot Sower"];
+covers = ["702.17b", "510.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5bbc9d7d-91bd-4a58-8d19-f7be650720b7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$drake] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $drake];
+}

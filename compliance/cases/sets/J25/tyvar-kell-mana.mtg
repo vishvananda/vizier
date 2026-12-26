@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.J25.tyvar-kell-mana";
+case = "An Elf of A taps for one black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Tyvar Kell"];
+covers = ["605.1a", "613.1f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "14c8a590-88ec-4982-ad7b-36a219ff6de7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $e { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $e ability printed 1;
+}

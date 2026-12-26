@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.CLB.vivien-champion-of-the-wilds-stays";
+case = "A card that stays exiled can be cast in a later turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Vivien, Champion of the Wilds"];
+covers = ["611.2a", "601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "146eb8c8-93d5-4dd5-af7a-46d5acd4a89d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $g { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c1; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = $c2;
+  A choose for $card choice 0 = ordered [$c1, $c3];
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $c2;
+}

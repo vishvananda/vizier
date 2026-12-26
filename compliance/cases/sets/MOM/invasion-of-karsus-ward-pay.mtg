@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MOM.invasion-of-karsus-ward-pay";
+case = "An opponent pays exactly 2 life for ward and the Elemental dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Karsus // Refraction Elemental"];
+covers = ["702.21a", "118.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2d125ef5-074c-44eb-a1d0-c308d48bfbc2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B cast $m targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment auto;
+  A pass priority;
+  B pass priority;
+}

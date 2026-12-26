@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.BRO.airlift-chaplain-declined";
+case = "Airlift Chaplain gets a +1/+1 counter when its controller declines to take a fitting card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Airlift Chaplain"];
+covers = ["608.2d", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "719aeb50-c8cf-4cd8-b74c-d2cef408b52e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant; card oracle "092f2c34-1f75-4998-b219-2cf1ca73656d" as $ranger; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+}

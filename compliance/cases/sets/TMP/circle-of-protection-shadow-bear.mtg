@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TMP.circle-of-protection-shadow-bear";
+case = "A creature without shadow cannot be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Circle of Protection: Shadow"];
+covers = ["608.2c", "609.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "07c42f46-800e-4d2a-b844-c125ab93190d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cb754749-a769-4c9c-b62b-4972dfc5069f" as $dm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ccb3ac8-0509-431b-a196-d3cbf4fa80ae" as $sf { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$dm, $sf, $bear] at A hold;
+  B pass priority;
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $bear;
+}

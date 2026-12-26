@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TRC.kolinahr-priest";
+case = "Kolinahr Priest is cast while the opponent attacks and blocks the attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Kolinahr Priest"];
+covers = ["702.8a", "509.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b03c6720-b899-4eba-b28d-54ded03e086d" as $card { owner = A; zone = hand; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $t1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $t2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "02418479-9455-417f-a6a1-004356faff37" as $t3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority;
+  A cast $card hold;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  A block [$card -> $bear];
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.THB.purphoros-s-intervention";
+case = "Purphoros's Intervention with X three creates a hasty trampling 3/1 red Elemental that is still there after combat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Purphoros's Intervention"];
+covers = ["107.3a", "111.4", "702.10b", "702.19b", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e190f086-ebee-447f-907f-7b37ec8824ac" as $card { owner = A; zone = hand;  }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; variable x = 3; };
+  A attack [$created_token_1] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $created_token_1];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $created_token_1 = [$blk: 2, B: 1];
+}

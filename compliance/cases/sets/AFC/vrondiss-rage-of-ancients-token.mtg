@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.AFC.vrondiss-rage-of-ancients-token";
+case = "The Dragon Spirit blocks Grizzly Bears, deals damage and is sacrificed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Vrondiss, Rage of Ancients"];
+covers = ["603.2", "603.5", "510.2", "701.21a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "2160c837-342b-409f-a1db-0ec5ac023ccf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting $card;
+  A choose for $card choice 0 = true;
+  B attack [$bear] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$created_token_1 -> $bear];
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

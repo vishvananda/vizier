@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.CMM.narset-parter-of-veils";
+case = "An opponent draws only one card each turn while you draw two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Narset, Parter of Veils"];
+covers = ["614.17", "121.3", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  
+  card oracle "ab26fbe2-e808-48b9-8d0d-3fbb6c3d554f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b6 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7bff8d4a-1c7d-48b8-b3e3-737dd6f01823" as $mine { owner = A; zone = hand; }
+  card oracle "7bff8d4a-1c7d-48b8-b3e3-737dd6f01823" as $his1 { owner = B; zone = hand; }
+  card oracle "7bff8d4a-1c7d-48b8-b3e3-737dd6f01823" as $his2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $am; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_two; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a_one; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bm; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_three; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_two; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b_one; }
+}
+
+actions {
+  A cast $mine;
+  A pass priority;
+  B cast $his1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B cast $his2;
+}

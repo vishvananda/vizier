@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MOM.invasion-of-tolvada-instant";
+case = "An instant card is no permanent card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Tolvada // The Broken Sky"];
+covers = ["110.4a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "7f8dad7f-a573-469f-9095-4ba3886b4f0b" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = A; zone = graveyard; }
+  card oracle "4f0bcfe5-7e52-4249-a26a-482619716f18" as $battle { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $field { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $sh;
+}

@@ -1,6 +1,6 @@
 {
  "key": "grammar/both/one-target-for-each-opponent-is-read-as-up-to-one",
- "cards": 2,
+ "cards": 3,
  "rows": [
   {
    "key": "grammar/both/one-target-for-each-opponent-is-read-as-up-to-one",
@@ -34,6 +34,23 @@
    "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
    "check_sha": "5ccf1eaf7169f6fb",
    "mtg_sha": "d13df1fac0cf7697",
+   "state": "open"
+  },
+  {
+   "key": "grammar/both/one-target-for-each-opponent-is-read-as-up-to-one",
+   "kind": "grammar",
+   "card": "197809b7-1ddb-4329-8d82-7651696538a8",
+   "name": "Frenzied Gorespawn",
+   "case": "set.CLU.frenzied-gorespawn-three-missing",
+   "task": "B904",
+   "kit": "B29",
+   "catalog_hash": "cda1576e22efd9010f1f3c65ffa685e4a6a3882ca6ede15495580f76c88ac61a",
+   "boundary": "both",
+   "rule": "601.2c",
+   "note": "The printed text has 'for each opponent, goad target creature that player controls' without 'up to', so A must choose one creature of each opponent who has a legal one (601.2c). The AST has count UpTo, and the engine accepts a choice that leaves out an opponent.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "67fc1cbbe0c02d08",
    "state": "open"
   }
  ],

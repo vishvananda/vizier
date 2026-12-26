@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.DFT.rangers-refueler-once-first";
+case = "The first activation of the exhaust ability is legal and draws one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Rangers' Refueler"];
+covers = ["702.177a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 4};
+  mana B = {};
+  card oracle "8e7ac64d-42c3-4e3b-9a20-9f09ee9d8a7a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

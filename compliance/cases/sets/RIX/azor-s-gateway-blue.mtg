@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.RIX.azor-s-gateway-blue";
+case = "Sanctum of the Sun adds 4 blue mana at a life total of 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Azor's Gateway // Sanctum of the Sun"];
+covers = ["605.1a", "106.1a", "119.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 4; }
+  card oracle "c0cbb347-b060-43ce-a9c5-8c835be3cf1b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+}
+
+actions {
+  A activate $card ability printed 1 producing blue;
+}

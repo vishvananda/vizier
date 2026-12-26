@@ -1,0 +1,14 @@
+legal;
+$card.tapped = true;
+$bear.zone = battlefield;
+$m1.zone = battlefield;
+$m1.face_down = false;
+$m2.zone = battlefield;
+$m2.face_down = true;
+$d1.zone = A.hand;
+$d2.zone = A.hand;
+$d3.zone = A.library;
+A.life = 21;
+$bear.counter["+1/+1"] = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

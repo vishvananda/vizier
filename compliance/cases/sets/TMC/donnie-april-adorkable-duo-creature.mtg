@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TMC.donnie-april-adorkable-duo-creature";
+case = "The player cannot return a creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Donnie & April, Adorkable Duo"];
+covers = ["608.2d", "404.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "7b33368f-0668-4233-8bbf-725c66c771cb" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $art { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $crit { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $mine { owner = A; zone = graveyard; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $ins { owner = A; zone = graveyard; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $sor { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  B choose for $card choice 0 = $crit;
+}

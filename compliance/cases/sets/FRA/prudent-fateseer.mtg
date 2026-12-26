@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FRA.prudent-fateseer";
+case = "Peer Review surveils and pumps the creatures of its controller by one power, and a later scry in the same turn adds nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Prudent Fateseer // Peer Review"];
+covers = ["603.2h", "611.2c", "722.3a", "701.25a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 3, colorless: 3 };
+  mana B = {};
+  card oracle "63f67baa-3f37-41b8-9ee6-3c37f828917d" as $card { owner = A; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $o { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $t2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $t1; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card;
+  A choose for $created_copy_1 choice 0 = [];
+  A pass priority; B pass priority;
+  A cast $o;
+  A choose for $o choice 0 = [];
+}

@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/another-permanent-you-control-becomes-the-target-triggers-nothing",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/another-permanent-you-control-becomes-the-target-triggers-nothing",
+   "kind": "engine",
+   "card": "35ae7b25-6d0f-49f8-a40d-dd2cf88e6f44",
+   "name": "Reidane, God of the Worthy // Valkmira, Protector's Shield",
+   "case": "set.KHM.reidane-god-of-the-worthy-ability",
+   "task": "B941",
+   "kit": "B29",
+   "catalog_hash": "0c682efaa5c3c89c39def6d09c4c9f00ca4d0a6d9d89124974d7ad45b08f448d",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "Seal of Fire of B targets A, Valkmira triggers and B pays nothing: the ability must be countered. The engine stops with ENGINE FAULT program_evaluation when the Valkmira trigger resolves.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "f22a1aa04920f090",
+   "mtg_sha": "589e9fd9f5af0032",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/another-permanent-you-control-becomes-the-target-triggers-nothing",
+   "kind": "engine",
+   "card": "35ae7b25-6d0f-49f8-a40d-dd2cf88e6f44",
+   "name": "Reidane, God of the Worthy // Valkmira, Protector's Shield",
+   "case": "set.KHM.reidane-god-of-the-worthy-permanent",
+   "task": "B941",
+   "kit": "B29",
+   "catalog_hash": "0c682efaa5c3c89c39def6d09c4c9f00ca4d0a6d9d89124974d7ad45b08f448d",
+   "boundary": "both",
+   "rule": "603.2",
+   "note": "Valkmira must trigger when another permanent of its controller becomes the target of an opposing spell, and counter the Shatter on Sol Ring since B pays nothing. No trigger is put on the stack and the Sol Ring is destroyed; the line 'B payment cancel;' is missing for that reason. The same was seen for a Shock and a Seal of Fire ability on a creature of A. Targeting the player A does trigger.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='ring', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='ring', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_BATTLEFIELD', player=None, team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_GRAVEYARD', player='A', team=None, extension_key=None)); ",
+   "check_sha": "fed1b4fdbf16bf7e",
+   "mtg_sha": "24b5d09c95d41bdf",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.KHM.reidane-god-of-the-worthy-ability",
+  "mtg": "compliance = 5;\nid = \"set.KHM.reidane-god-of-the-worthy-ability\";\ncase = \"Valkmira counters an ability of the opponent that targets its controller when no mana is paid\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:KHM\", \"Reidane, God of the Worthy // Valkmira, Protector's Shield\"];\ncovers = [\"603.2\", \"118.12a\", \"701.6a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { white: 1, colorless: 3 };\n  mana B = {};\n  card oracle \"35ae7b25-6d0f-49f8-a40d-dd2cf88e6f44\" as $card { owner = A; zone = hand; }\n  card oracle \"348a345e-4639-41ca-b015-a5d43459eb64\" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a3fb7228-e76b-4e96-a40e-20b5fed75685\" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $card face back;\n  A pass priority;\n  B activate $seal ability printed 1 targeting A hold;\n  B pass priority;\n  A pass priority;\n  B payment cancel;\n}\n",
+  "check": "legal;\nA.life = 20;\n$seal.zone = B.graveyard;\n$m1.tapped = false;\nstack.objects = [];\n"
+ }
+}

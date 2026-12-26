@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MOM.invasion-of-mercadia-decline";
+case = "Declining the discard draws nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Mercadia // Kyren Flamewright"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "dd5a9ea5-0f27-4492-97d1-1a9970094c19" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $junk { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = false;
+}

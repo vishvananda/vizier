@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.FRA.infinite-coursework-other-untap";
+case = "An ability can still untap the enchanted creature, only the untap step does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Infinite Coursework"];
+covers = ["502.3", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "666b34b5-a0c2-43e3-befd-7c3979313682" as $card { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "704723f3-0490-4d96-930a-aacc6d19ba8d" as $seeker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $foe;
+  A activate $seeker ability printed 1 targeting $foe;
+  A cast $tremor;
+}

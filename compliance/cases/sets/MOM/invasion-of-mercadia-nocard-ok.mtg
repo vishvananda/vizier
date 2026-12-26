@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MOM.invasion-of-mercadia-nocard-ok";
+case = "With the card in hand the same activation is legal";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Mercadia // Kyren Flamewright"];
+covers = ["602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "dd5a9ea5-0f27-4492-97d1-1a9970094c19" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 choosing { discard = $f; };
+}

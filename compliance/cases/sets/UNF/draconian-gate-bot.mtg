@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.UNF.draconian-gate-bot";
+case = "The second mode destroys an Attraction and it goes to the junkyard of its owner";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Draconian Gate-Bot"];
+covers = ["700.2b", "701.8a", "717.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "f73ba6ae-87c1-4e5d-ae52-59d11d7d6ba6" as $card { owner = A; zone = hand; }
+  card oracle "2155f3d8-c876-42bc-b546-a476425a4133" as $att { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = $att;
+  A pass priority;
+  B pass priority;
+}

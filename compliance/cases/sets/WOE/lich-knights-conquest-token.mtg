@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.WOE.lich-knights-conquest-token";
+case = "Lich-Knights' Conquest sacrifices a token and returns one creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOE", "Lich-Knights' Conquest"];
+covers = ["608.2c", "701.21a", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "b0e533dd-baf2-482a-b9e1-872eb5e47439" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g1 { owner = A; zone = graveyard; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $g2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $raise;
+  A cast $card;
+  A choose for $card choice 0 = [$created_token_1];
+  A choose for $card choice 0 = [$g1];
+}

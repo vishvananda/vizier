@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.OTC.cactus-preserve-nonland";
+case = "A nonland permanent that makes blue mana does not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Cactus Preserve"];
+covers = ["106.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8da29533-f389-4bc2-ab9b-b469f893a362" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "d5ed1233-df87-4b90-8918-13922ec95249" as $mox { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 2 producing blue;
+}

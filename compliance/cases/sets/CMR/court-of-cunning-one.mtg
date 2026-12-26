@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CMR.court-of-cunning-one";
+case = "Only the chosen player mills";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Court of Cunning"];
+covers = ["503.1a", "115.1"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2ab88c99-aaa0-4a91-9225-0bbfba04b6bc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+  }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = [B];
+  A pass priority; B pass priority;
+}

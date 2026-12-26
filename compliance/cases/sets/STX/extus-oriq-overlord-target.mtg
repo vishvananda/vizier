@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.STX.extus-oriq-overlord-target";
+case = "A nonlegendary creature card of the caster is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Extus, Oriq Overlord // Awaken the Blood Avatar"];
+covers = ["601.2c", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "0b299983-9f0f-404a-acd1-8f142572b1f1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $g2 { owner = A; zone = graveyard;  }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $g3 { owner = A; zone = graveyard;  }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $g4 { owner = A; zone = graveyard;  }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $legend { owner = A; zone = graveyard;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gshock { owner = A; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bgy { owner = B; zone = graveyard;  }
+}
+
+actions {
+  A cast $s1 targeting B hold;
+  A choose for $card choice 0 = $g1;
+}

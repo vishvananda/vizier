@@ -1,0 +1,49 @@
+compliance = 5;
+id = "set.WHO.the-girl-in-the-fireplace";
+case = "The Saga makes both tokens over three turns and each creature that deals combat damage time travels";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Girl in the Fireplace"];
+covers = ["714.3c", "702.63a", "615.1", "702.31b", "701.56a", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "39068bf1-cae4-4ac9-82ef-4e81bf59446e" as $card { owner = A; zone = hand; }
+  card oracle "9d18253d-a38e-48a4-80bf-aa8fe5283584" as $doc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l3; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B cast $shock targeting $created_token_1;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$doc, $bear, $created_token_2] at B hold;
+  A pass priority; B pass priority;
+  B block [$bbear -> $bear];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+}

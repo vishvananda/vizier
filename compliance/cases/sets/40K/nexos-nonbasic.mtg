@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.40K.nexos-nonbasic";
+case = "A nonbasic land gives no extra mana, so X of two cannot be paid";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Nexos"];
+covers = ["205.4c", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4b9a2d17-205a-49cf-98c3-fd833015da18" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = A; zone = hand; }
+  card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $quake choosing { variable x = 2; };
+}

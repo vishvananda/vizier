@@ -1,0 +1,15 @@
+legal;
+$card.zone = battlefield;
+$card.name = "Gargantuan Slabhorn";
+$card.power = 4;
+$card.toughness = 4;
+$card.colors = [green, blue];
+$t2.zone = A.hand;
+$t4.zone = A.hand;
+$t1.zone = A.library;
+$t3.zone = A.library;
+$b1.zone = B.graveyard;
+$b2.zone = B.graveyard;
+$blocker.zone = B.graveyard;
+B.life = 18;
+A.life = 20;

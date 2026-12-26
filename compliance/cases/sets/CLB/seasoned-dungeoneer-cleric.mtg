@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CLB.seasoned-dungeoneer-cleric";
+case = "An attacking Cleric is a legal target, and it explores a nonland card and gets one counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Seasoned Dungeoneer"];
+covers = ["508.3", "701.44a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5ea675aa-88d6-4387-a14d-e606fa9c3aec" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $below; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+}
+
+actions {
+  A attack [$mate] at B hold;
+  A choose for $card choice 0 = $mate;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = [$top];
+}

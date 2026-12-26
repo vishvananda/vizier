@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WHO.the-curse-of-fenric-horror";
+case = "Chapter two makes a nontoken creature a six six legendary Horror named Fenric";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Curse of Fenric"];
+covers = ["714.3c", "205.1a", "613.4b"];
+
+state {
+  turn { number = 4; active = A; phase = beginning; step = draw; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ef7fce1b-0d95-4f92-a8ad-09d9756fa0e4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k4; }
+}
+
+actions {
+  A pass priority;
+   B pass priority;
+   A choose for $card choice 0 = $drake;
+   A pass priority;
+   B pass priority;
+}

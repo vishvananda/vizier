@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDM.runescale-stormbrood-screech";
+case = "Chilling Screech counters a spell with mana value two and the card is shuffled into its owner's library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Runescale Stormbrood // Chilling Screech"];
+covers = ["715.3", "701.6a", "701.24a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { green: 1, colorless: 1 };
+  card oracle "af7db15c-93af-4c7e-a028-42181d91a923" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2; }
+}
+
+actions {
+  B cast $spell hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$spell]; };
+}

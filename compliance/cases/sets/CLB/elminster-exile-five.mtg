@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.CLB.elminster-exile-five";
+case = "A card of mana value five gives five tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Elminster"];
+covers = ["202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "56773795-bd8b-4ac4-8f2c-a9d6275989bb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $won { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep;
+    card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4;
+  }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

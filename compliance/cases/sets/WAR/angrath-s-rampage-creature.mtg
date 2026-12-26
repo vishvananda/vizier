@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WAR.angrath-s-rampage-creature";
+case = "The target player chooses which creature to sacrifice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Angrath's Rampage"];
+covers = ["701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1 };
+  mana B = {};
+  card oracle "850a8369-94ab-43b6-8cfe-286e3623b19d" as $c1 { owner = A; zone = hand;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $garruk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  B choose for $c1 choice 0 = $bear;
+}

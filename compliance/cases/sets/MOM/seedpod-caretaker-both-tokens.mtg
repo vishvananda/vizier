@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MOM.seedpod-caretaker-both-tokens";
+case = "The own Incubator token is accepted while the opponent also has one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Seedpod Caretaker"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 4 };
+  mana B = { black: 2, colorless: 4 };
+  card oracle "257fbe05-b2cb-493c-a116-49f9000b2384" as $card { owner = A; zone = hand; }
+  card oracle "7ef6ca6e-a8b8-4ea6-b13d-a08eb847c12d" as $eyes { owner = A; zone = hand; }
+  card oracle "2e1b5ae6-a29d-4f37-a380-eebee6cdcbd2" as $rep { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $fodder { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $eyes;
+  A pass priority;
+  B cast $rep targeting $fodder;
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = $created_token_1;
+}

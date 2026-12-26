@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NCC.cabaretti-confluence-before";
+case = "Two tokens from the same mode are still there after combat, before the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Cabaretti Confluence"];
+covers = ["700.2d", "603.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1, green: 1, white: 1, colorless: 3};
+  mana B = {};
+  card oracle "99c32f20-da98-477d-9eb2-9c0b189d8d88" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1, mode 1, mode 3]; target_group 1 = [$bear]; target_group 2 = [$bear]; target_group 3 = [A]; };
+  A attack [$created_token_1, $created_token_2] at B;
+}

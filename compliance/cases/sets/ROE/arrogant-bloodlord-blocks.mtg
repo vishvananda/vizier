@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ROE.arrogant-bloodlord-blocks";
+case = "The Bloodlord that blocks a creature with power 1 is destroyed at end of combat, the one that blocks power 2 stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ROE", "Arrogant Bloodlord"];
+covers = ["509.3a", "603.7", "510.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a35e1882-b878-49cf-a06c-be12a06d4977" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35e1882-b878-49cf-a06c-be12a06d4977" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $one { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$one, $two] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $one, $other -> $two];
+}

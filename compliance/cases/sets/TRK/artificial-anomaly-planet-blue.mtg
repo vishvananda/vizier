@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.artificial-anomaly-planet-blue";
+case = "The New Planet of Artificial Anomaly untaps in the next turn and taps for one blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Artificial Anomaly"];
+covers = ["502.3", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "7e550295-eaf4-4962-bc52-261d7c2d71ae" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $created_token_1 ability printed 1 producing blue;
+}

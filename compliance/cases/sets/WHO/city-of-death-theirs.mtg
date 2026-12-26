@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WHO.city-of-death-theirs";
+case = "A token of the opponent cannot be the target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "City of Death"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "313c6b29-c488-4b4b-af16-f82717f59a5d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $alarm;
+  A pass priority;
+  B cast $theirs;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $created_token_3;
+}

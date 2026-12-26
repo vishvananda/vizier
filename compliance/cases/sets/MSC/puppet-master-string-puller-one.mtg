@@ -1,0 +1,86 @@
+compliance = 5;
+id = "set.MSC.puppet-master-string-puller-one";
+case = "Two goaded creatures that hit one opponent at the same time give one Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Puppet Master, String Puller"];
+covers = ["603.2c", "701.15b", "510.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { black: 1, red: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  player A {}
+  player B {}
+  player C {}
+  card oracle "376c6257-4a1a-42d4-8931-72068f38727f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "197809b7-1ddb-4329-8d82-7651696538a8" as $spawn { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bl;
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bl2;
+    }
+  zone C.library bottom_to_top {
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $cl;
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $cl2;
+    }
+}
+
+actions {
+  A cast $spawn;
+  A choose for $spawn choice 0 = [$b1];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  
+  A attack [$mine] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = $b2;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  
+  B attack [$b1, $b2] at C hold;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  C block [];
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+}

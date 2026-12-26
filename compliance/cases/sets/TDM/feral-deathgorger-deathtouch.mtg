@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDM.feral-deathgorger-deathtouch";
+case = "Feral Deathgorger blocks with deathtouch and destroys a creature with more toughness than its power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Feral Deathgorger // Dusk Sight"];
+covers = ["702.2b", "704.5h", "509.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1722f814-2d4e-4d59-9b74-10ef8e89def9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$crab] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $crab];
+}

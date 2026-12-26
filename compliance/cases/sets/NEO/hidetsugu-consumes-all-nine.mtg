@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.NEO.hidetsugu-consumes-all-nine";
+case = "Nine damage to a player adds a counter and does not make the player lose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Hidetsugu Consumes All // Vessel of the All-Consuming"];
+covers = ["603.4", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5b8be856-c08d-4356-925d-fce843565189" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; counters = {"+1/+1": 6}; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

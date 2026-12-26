@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.FRA.compel-brutality-creature-source";
+case = "A creature is no planeswalker and cannot be the source of the second mode";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Compel Brutality"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3a9059ac-c595-4e71-b704-b04d2d47db70" as $card1 { owner = A; zone = hand; }
+  card oracle "1c385880-3eea-45c8-8e89-330ad8ad92b1" as $sloth { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $myjace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $mycrab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $mygar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $c2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $bjace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $bgar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 8}; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card1 choosing { mode_group 1 = [mode 2]; target_group 1 = [$sloth]; target_group 2 = [$c2]; };
+}

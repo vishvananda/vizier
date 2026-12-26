@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.ELD.reaper-of-night";
+case = "Harvest Fear makes the opponent discard two cards and the card is later cast from exile as Reaper of Night";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Reaper of Night // Harvest Fear"];
+covers = ["115.1", "701.9a", "715.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 3, colorless: 8 };
+  mana B = {};
+  card oracle "d40e5a76-6c9a-47eb-b412-d3056cf36b3f" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b2 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3 { owner = B; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [B]; };
+  B choose for $card choice 0 = [$b1, $b2];
+  A cast $card;
+}

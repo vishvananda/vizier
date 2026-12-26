@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MOM.invasion-of-ravnica-mono";
+case = "The Siege exiles a creature of one color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Ravnica // Guildpact Paragon"];
+covers = ["115.1", "601.2c", "105.2", "406.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "78da7a38-0f08-4371-bda3-38f079f7724d" as $card { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mono { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "681ca1eb-2ef5-4d60-b834-58bd9b5a47b8" as $three { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $gold { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $own { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $mono;
+  A pass priority;
+  B pass priority;
+}

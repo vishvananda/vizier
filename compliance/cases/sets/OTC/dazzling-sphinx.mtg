@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.OTC.dazzling-sphinx";
+case = "After combat damage B exiles down to an instant, A casts that Shock free, and the other exiled cards go to the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTC", "Dazzling Sphinx"];
+covers = ["510.1b", "603.2", "608.2g", "401.4"];
+seed = 1;
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "00e8b4c9-3a79-4864-a730-c0081d397c5b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $block { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top {
+    card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $under;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $hit;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $skip2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $skip1;
+  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $hit;
+  A choose for $hit choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

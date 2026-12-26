@@ -1,6 +1,6 @@
 {
  "key": "engine/both/counter-luck",
- "cards": 2,
+ "cards": 1,
  "rows": [
   {
    "key": "engine/both/counter-luck",
@@ -17,23 +17,6 @@
    "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='luck'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='luck'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=2); ",
    "check_sha": "7b56af50893f9fc6",
    "mtg_sha": "a3fcec4c578b26db",
-   "state": "open"
-  },
-  {
-   "key": "engine/both/counter-luck",
-   "kind": "engine",
-   "card": "acdd5082-7b3c-4fd3-941b-d19dd72698ec",
-   "name": "Setzer, Wandering Gambler",
-   "case": "set.FIC.setzer-wandering-gambler-swindler-life",
-   "task": "B733",
-   "kit": "B19",
-   "catalog_hash": "868ecffcdfb1fd354ff703caf1b263ea326620bf78191b63e2f6eed47685b339",
-   "boundary": "both",
-   "rule": "603.2",
-   "note": "Seed 8: A wins the Tavern Swindler flip (A.life = 23), so Setzer must put its trigger on the stack and create two tapped Treasures (705.2, 603.2). No trigger appears on the stack and no Treasure is created. The same holds for Setzer's own flip after Vehicle combat damage: the flip trigger resolves and no seed from 1 to 3000 ever creates a Treasure.",
-   "observed": "native: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='created_token_2', key=None); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='created_token_2', key=None); \nplayer-view: observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='created_token_1', key=None); observation omitted FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_SUBTYPES: 'CHARACTERISTICS_FACT_KIND_SUBTYPES'>, subject='created_token_2', key=None); observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_TAPPED: 'OBJECT_FACT_KIND_TAPPED'>, subject='created_token_2', key=None); ",
-   "check_sha": "63077e70a7a9c5ee",
-   "mtg_sha": "7f169664bbc8375b",
    "state": "open"
   }
  ],

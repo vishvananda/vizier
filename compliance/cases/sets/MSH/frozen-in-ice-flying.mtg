@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MSH.frozen-in-ice-flying";
+case = "The enchanted creature loses flying, so Tremor damages it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Frozen in Ice"];
+covers = ["613.1f", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "82fa14d8-5019-4e1b-a86c-923d9292b87a" as $card { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card targeting $foe;
+  A cast $tremor;
+}

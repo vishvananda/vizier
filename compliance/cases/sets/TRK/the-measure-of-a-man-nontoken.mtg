@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TRK.the-measure-of-a-man-nontoken";
+case = "Chapter one takes a nontoken creature when tokens are there";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "The Measure of a Man"];
+covers = ["115.1", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "727e98cc-b295-47f9-9d3d-bcf38c9f56d2" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $loan { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k1; }
+}
+
+actions {
+  A cast $raise;
+   A cast $card;
+   A choose for $card choice 0 = $loan;
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CLB.lae-zel-vlaakith-s-champion";
+case = "Counters that you put on your creatures, your planeswalker and yourself are one more, and counters on the creature of the opponent are not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Lae'zel, Vlaakith's Champion"];
+covers = ["122.1", "614.1a", "122.6", "606.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 1, green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "c066f921-e349-45d1-8ec3-0955d10bbf19" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c8c5cd28-4f27-424d-92bc-e7d6f15a5f9f" as $advocate { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $dead { owner = A; zone = graveyard; }
+  card oracle "dfb5f660-fd8b-4b7b-934c-6a71cd182f15" as $ajani { owner = A; zone = hand; }
+  card oracle "ef0f06f1-3991-4897-bf62-d4cab7ec79a0" as $gal { owner = A; zone = hand; }
+  card oracle "802ff367-e52e-4f79-aa0f-96c45fe477a0" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ajani;
+  A activate $ajani ability printed 2;
+  A cast $gal targeting $theirs;
+  A choose for $gal choice 0 = 1;
+  A cast $growth choosing { target_group 1 = [$card]; target_group 2 = [$bears]; target_group 3 = [$theirs]; };
+  A pass priority;
+  B activate $advocate ability printed 1 choosing { target_group 1 = [$dead]; target_group 2 = [$bears]; };
+}

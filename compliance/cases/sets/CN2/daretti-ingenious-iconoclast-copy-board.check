@@ -1,0 +1,9 @@
+legal;
+$card.counter["loyalty"] = 1;
+$created_token_1.name = "Sol Ring";
+$created_token_2.name = "Sol Ring";
+$created_token_3.name = "Sol Ring";
+$created_token_1.controller = A;
+$created_token_3.controller = A;
+$relic.zone = battlefield;
+battlefield.objects = [$card, $relic, $foe, $other, $created_token_1, $created_token_2, $created_token_3];

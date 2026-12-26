@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.SLD.immard-the-stormcleaver-land";
+case = "The 4 damage cannot target a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Immard, the Stormcleaver"];
+covers = ["115.4", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "104f65d3-bedb-4dc5-a5dd-8ab9fe796af4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2};}
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = 2;
+  A choose for $card choice 0 = 1;
+  A choose for $created_ability_1 choice 0 = $land;
+}

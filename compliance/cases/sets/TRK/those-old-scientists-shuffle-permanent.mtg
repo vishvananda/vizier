@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TRK.those-old-scientists-shuffle-permanent";
+case = "Chapter III cannot target a permanent on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Those Old Scientists"];
+covers = ["115.1b", "601.2c"];
+
+state {
+  turn { number = 3; active = A; phase = beginning; step = upkeep; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5ca4e8c4-8358-49be-bafb-85849bf9bd01" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $spare; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $btop; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $field { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [$mine, $field];
+}

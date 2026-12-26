@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/that-opponent-is-read-as-the-controller-after-the-change-of-control",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/that-opponent-is-read-as-the-controller-after-the-change-of-control",
+   "kind": "grammar",
+   "card": "5068eba6-ccf0-45f2-b0db-40f787ee3308",
+   "name": "Rules of Acquisition",
+   "case": "set.TRK.rules-of-acquisition-take",
+   "task": "B951",
+   "kit": "B29",
+   "catalog_hash": "63abe78fdba57eba5552907222a9a7a435eabfd3141cd28f858f1d6c4108d0f0",
+   "boundary": "both",
+   "rule": "608.2h",
+   "note": "First mode: A takes B's artifact and 'That opponent draws three cards' means B, the opponent who controlled the target. The AST draws for ControllerOf(Target), read after the control change, so A draws three and B none.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_CARDS_DRAWN: 'PLAYER_FACT_KIND_CARDS_DRAWN'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=0); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_CARDS_DRAWN: 'PLAYER_FACT_KIND_CARDS_DRAWN'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=0); observed TypedValue(kind='integer', value=3); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_CARDS_DRAWN: 'PLAYER_FACT_KIND_CARDS_DRAWN'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=0); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_CARDS_DRAWN: 'PLAYER_FACT_KIND_CARDS_DRAWN'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=0); observed TypedValue(kind='integer', value=3); ",
+   "check_sha": "ed1ed74600d18d36",
+   "mtg_sha": "1f195a43785307a0",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.TRK.rules-of-acquisition-take",
+  "mtg": "compliance = 5;\nid = \"set.TRK.rules-of-acquisition-take\";\ncase = \"From the same state the first mode takes the artifact of the opponent\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:TRK\", \"Rules of Acquisition\"];\ncovers = [\"115.1a\", \"601.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { blue: 2, colorless: 3 };\n  mana B = {};\n  card oracle \"5068eba6-ccf0-45f2-b0db-40f787ee3308\" as $card { owner = A; zone = hand; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $gift { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24\" as $prize { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $myland { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $theirland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a2; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a3; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a4; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a5; }\n  zone B.library bottom_to_top { card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b1; card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b2; card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b3; card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b4; card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $b5; }\n}\n\nactions {\n  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$prize]; };\n}\n",
+  "check": "legal;\n$prize.controller = A;\nB.cards_drawn = 3;\nA.cards_drawn = 0;\n"
+ }
+}

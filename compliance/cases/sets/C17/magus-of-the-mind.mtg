@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.C17.magus-of-the-mind";
+case = "After two spells Magus of the Mind shuffles and exiles three cards that are played and cast without paying mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+seed = 4;
+tags = ["set:C17", "Magus of the Mind"];
+covers = ["602.2b", "608.2c", "701.24a", "611.2a", "118.9", "305.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "b39d98c3-0173-4d7c-83d0-f80db82fc9ba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $first { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $later; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $stay; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2; }
+}
+
+actions {
+  A cast $first targeting B;
+  A pass priority;
+  B cast $raise;
+  A activate $card ability printed 1;
+  A play $land;
+  A cast $mine;
+  A cast $later targeting B;
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MOR.leaf-crowned-elder-kept";
+case = "The free cast may be declined, and a Treefolk card is cast free on the next upkeep";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOR", "Leaf-Crowned Elder"];
+covers = ["503.1a", "603.2b", "608.2c", "608.2g", "701.20a", "118.9"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, A, A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "9416fd24-15a2-46d0-8b5f-55f5e7b65465" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spare; card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $ancients; card oracle "094b778f-95a0-436f-a9d0-20a46a674486" as $bard; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $ancients;
+  A pass priority; B pass priority;
+}

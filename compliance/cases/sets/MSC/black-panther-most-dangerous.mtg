@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.black-panther-most-dangerous";
+case = "Dealt three damage, Black Panther deals three damage to B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Black Panther, Most Dangerous"];
+covers = ["603.2", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "7ba593fd-93db-452f-ad80-7f0f37afb09d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $bolt targeting $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+}

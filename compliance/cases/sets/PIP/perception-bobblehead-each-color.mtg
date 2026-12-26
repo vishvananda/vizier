@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.PIP.perception-bobblehead-each-color";
+case = "Five copies pay for one spell of each color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Perception Bobblehead"];
+covers = ["106.1a", "605.1a", "605.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f0bcdc43-c43d-4ce7-a283-b8dcab4fc497" as $c0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f0bcdc43-c43d-4ce7-a283-b8dcab4fc497" as $c1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f0bcdc43-c43d-4ce7-a283-b8dcab4fc497" as $c2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f0bcdc43-c43d-4ce7-a283-b8dcab4fc497" as $c3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f0bcdc43-c43d-4ce7-a283-b8dcab4fc497" as $c4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $w { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $u { owner = A; zone = hand; }
+  card oracle "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b" as $b { owner = A; zone = hand; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $r { owner = A; zone = hand; }
+  card oracle "f88db161-3d00-4f45-b2a4-cbdc4f8e5312" as $g { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $low; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $w;
+  A cast $u;
+  A cast $b;
+  A cast $r;
+  A cast $g;
+}

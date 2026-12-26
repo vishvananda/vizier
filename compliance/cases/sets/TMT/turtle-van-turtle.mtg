@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TMT.turtle-van-turtle";
+case = "A Turtle that crewed gets a counter and then has its counters doubled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Turtle Van"];
+covers = ["603.3d", "122.1a", "701.10e", "205.3m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "aeb9a2e6-ad11-4e2c-81d0-caf279d31ece" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $target { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $target; };
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = $target;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

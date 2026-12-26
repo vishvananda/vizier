@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.PLC.fury-charm";
+case = "Fury Charm destroys an artifact, pumps a creature with trample, and removes two time counters from a permanent and from a suspended card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Fury Charm"];
+covers = ["700.2a", "701.8a", "702.19b", "122.1", "702.62b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 5, colorless: 5 };
+  mana B = {};
+  card oracle "b86b1878-65a9-48df-9727-1e80683d7e86" as $c1 { owner = A; zone = hand;  }
+  card oracle "b86b1878-65a9-48df-9727-1e80683d7e86" as $c2 { owner = A; zone = hand;  }
+  card oracle "b86b1878-65a9-48df-9727-1e80683d7e86" as $c3 { owner = A; zone = hand;  }
+  card oracle "b86b1878-65a9-48df-9727-1e80683d7e86" as $c4 { owner = A; zone = hand;  }
+  card oracle "b86b1878-65a9-48df-9727-1e80683d7e86" as $c5 { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $att { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $blk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $idol { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"time": 3}; }
+  card oracle "3939fbe0-3be4-41ef-828d-c93f2cb33b4f" as $susp { owner = A; zone = exile; counters = {"time": 3}; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 1}; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$idol]; };
+  A cast $c3 choosing { mode_group 1 = [mode 3]; target_group 1 = [$ring]; };
+  A cast $c4 choosing { mode_group 1 = [mode 3]; target_group 1 = [$susp]; };
+  A cast $c5 choosing { mode_group 1 = [mode 3]; target_group 1 = [$one]; };
+  A cast $c2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$att]; };
+  A attack [$att] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blk -> $att];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $att = [$blk: 1, B: 2];
+}

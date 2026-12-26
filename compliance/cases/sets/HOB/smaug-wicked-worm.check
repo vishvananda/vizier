@@ -1,0 +1,16 @@
+legal;
+turn.number = 3;
+$card.zone = battlefield;
+$mt.tapped = true;
+B.life = 16;
+A.life = 17;
+A.cards_drawn = 2;
+$c1.zone = A.hand;
+$c2.zone = A.hand;
+$c3.zone = A.library;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_2.subtypes = ["Treasure"];
+$created_token_3.subtypes = ["Treasure"];
+$created_token_3.controller = A;
+$created_token_4.zone = absent;
+stack.objects = [];

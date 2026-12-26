@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.AVR.tamiyo-the-moon-sage";
+case = "The plus one taps a creature of B, which stays tapped through the next untap step of B";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AVR", "Tamiyo, the Moon Sage"];
+covers = ["606.3", "701.26a", "502.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f88be051-36ae-407e-bd5a-2b029c26414e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $y { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $l2; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $x;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

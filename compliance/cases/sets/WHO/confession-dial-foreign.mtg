@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WHO.confession-dial-foreign";
+case = "A card in the graveyard of the opponent cannot pay for escape";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Confession Dial"];
+covers = ["702.138a", "601.2h"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "6316158c-2f66-4dc4-b78c-c6ff7c39bb77" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g2 { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g3 { owner = A; zone = graveyard; }
+  card oracle "aaf4a72b-9606-4d8c-a286-fbce4aa08f97" as $blade { owner = A; zone = graveyard; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $theirs { owner = B; zone = graveyard; }
+}
+actions {
+  A activate $card ability printed 2 targeting $dog;
+  A cast $dog choosing { exile = $g1; exile = $g2; exile = $theirs; };
+}

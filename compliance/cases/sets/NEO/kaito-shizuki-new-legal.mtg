@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.NEO.kaito-shizuki-new-legal";
+case = "While Kaito is phased out the opponent attacks the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Kaito Shizuki"];
+covers = ["603.4", "508.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "ba48e067-f4d9-45b2-ade1-71cf8cda418c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $s1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s2; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $t1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t2; }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [$bear] at A;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.KHM.egon-god-of-death-deathtouch";
+case = "Egon has deathtouch and kills a creature with toughness 8";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Egon, God of Death // Throne of Death"];
+covers = ["702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8fa7bd8f-f712-4dd1-9ffb-e30dfe744389" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5114f3e0-339d-46d6-9d44-97fa0afbd7c5" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$big -> $card];
+}

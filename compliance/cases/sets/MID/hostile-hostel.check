@@ -1,0 +1,15 @@
+legal;
+$card.name = "Creeping Inn";
+$card.zone = battlefield;
+$card.card_types = ["Artifact", "Creature"];
+$card.subtypes = ["Horror", "Construct"];
+$card.power = 3;
+$card.toughness = 7;
+$card.counter["soul"] = absent;
+$corpse.zone = exile;
+$victim.zone = exile;
+$theirs.zone = B.graveyard;
+$elsewhere.zone = exile;
+A.life = 23;
+C.life = 17;
+B.life = 14;

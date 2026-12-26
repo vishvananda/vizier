@@ -1,0 +1,9 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+$dead.zone = A.library;
+A.library.objects = [$below, $dead];
+$core.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$ritual.zone = A.graveyard;
+stack.objects = [];

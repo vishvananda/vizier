@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FRA.campus-crier-battlefield";
+case = "The ability cannot be activated on the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Campus Crier"];
+covers = ["602.2b", "113.6m"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "c1a9d60f-a469-48f9-8f1c-3ca5ae86bd64" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c1a9d60f-a469-48f9-8f1c-3ca5ae86bd64" as $card2 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.MOM.invasion-of-ikoria-human";
+case = "A blocked Human creature of its controller cannot deal its combat damage to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Ikoria // Zilortha, Apex of Ikoria"];
+covers = ["510.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 2, colorless: 2, red: 2 };
+  mana B = {};
+  card oracle "21d90735-5e04-4a8c-a546-ff26d4d5998d" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b1 { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $b2 { owner = A; zone = hand; }
+  card oracle "55c60b29-52c5-428c-9229-11ed0e26bd71" as $seek { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $w3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $big; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ok; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2; }
+}
+
+actions {
+  A cast $card choosing { variable x = 2; };
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $ok;
+  A cast $b1 targeting $card;
+  A cast $b2 targeting $card;
+  A choose for $card choice 0 = $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card, $ok, $seek] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$w1 -> $card, $w2 -> $ok, $w3 -> $seek];
+  A pass priority;
+  B pass priority;
+  A assign combat_damage from $seek = [B: 2];
+}

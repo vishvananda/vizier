@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.GTC.duskmantle-guildmage";
+case = "Each of two milled cards of an opponent makes that player lose one life, and two own cards cost nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Duskmantle Guildmage"];
+covers = ["603.7c", "701.17a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, black: 3, colorless: 5 };
+  mana B = {};
+  card oracle "ec44ca05-6b10-4be2-b4df-967535967fce" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 2 targeting A;
+  A activate $card ability printed 2 targeting B;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

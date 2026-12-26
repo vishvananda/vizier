@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.STX.lorehold-command-burn";
+case = "The third mode deals three damage to a creature while the targeted player gains three life, and the fourth sacrifices one permanent, here a land, and draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Lorehold Command"];
+covers = ["608.2c", "119.3", "120.3e", "701.21a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, colorless: 3 };
+  mana B = {};
+  card oracle "107becb1-f8a3-4777-b39f-a0456c2d580e" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $keep { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $c2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c1; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 3, mode 4]; target_group 1 = [$crab]; target_group 2 = [B]; };
+  A choose for $card choice 0 = [$plains];
+}

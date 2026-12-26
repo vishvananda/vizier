@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LCC.admiral-brass-unsinkable-core";
+case = "A Pirate card that is no creature card is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Admiral Brass, Unsinkable"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4df179b4-7c6b-4e63-9d7d-62f4df377989" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6469f61d-1b4c-4813-bb4a-99f6e6388d7b" as $mer { owner = A; zone = graveyard; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $gob { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+  card oracle "343ecf2f-0bbc-4840-8fb3-f5f61b26e76f" as $theirs { owner = B; zone = graveyard; }
+  card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $core { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $core;
+}

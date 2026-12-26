@@ -1,0 +1,11 @@
+legal;
+turn.number = 3;
+$card.card_types = ["Artifact", "Creature"];
+$card.counter["+1/+1"] = 1;
+$card.power = 4;
+$card.toughness = 4;
+A.cards_drawn = 0;
+$first.zone = A.hand;
+$second.zone = A.library;
+B.life = 16;
+$r1.tapped = false;

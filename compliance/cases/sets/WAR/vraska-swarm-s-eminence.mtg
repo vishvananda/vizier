@@ -1,0 +1,59 @@
+compliance = 5;
+id = "set.WAR.vraska-swarm-s-eminence";
+case = "Deathtouch creatures of the controller get one counter for damage to a player or a planeswalker, and no other creature does; minus two makes an Assassin";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WAR", "Vraska, Swarm's Eminence"];
+covers = ["603.2", "120.3c", "606.4", "111.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cff8b4e9-c60c-42c1-ad2e-74ae9d7f3afb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $hull { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $squirrel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8481d91e-0242-4edc-8f4a-ffa47cf2e097" as $stinger { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $chump { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  B attack [$foe] at A;
+  
+B pass priority;
+   A pass priority;
+  
+B pass priority;
+   A pass priority;
+  
+A pass priority;
+   B pass priority;
+  
+A pass priority;
+   B pass priority;
+  
+A activate $card ability printed 2;
+  
+A attack [$hull, $squirrel -> $jace, $bear, $stinger] at B hold;
+  
+A pass priority;
+   B pass priority;
+  
+B block [$chump -> $stinger];
+  
+A pass priority;
+   B pass priority;
+  
+A choose for $card choice 0 = ordered [1, 2];
+  
+A pass priority;
+   B pass priority;
+  
+A pass priority;
+   B pass priority;
+}

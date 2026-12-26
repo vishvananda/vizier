@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIN.starting-town-color";
+case = "The Town taps and costs one life for one mana of any color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Starting Town"];
+covers = ["605.1a", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d04e0975-f401-41b8-a9db-9bcf9cbbce66" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 producing green;
+}

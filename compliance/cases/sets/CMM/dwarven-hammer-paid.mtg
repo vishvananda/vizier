@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.CMM.dwarven-hammer-paid";
+case = "Paying 2 gives one Dwarf Berserker token that carries the Hammer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Dwarven Hammer"];
+covers = ["603.6a", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "a6365f98-f652-492b-81de-5f8cd6fe0a1c" as $h2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $h2;
+  A choose for $h2 choice 0 = 1;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TRC.klingon-strike-force-each";
+case = "With three players each opponent of A takes two damage when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Klingon Strike Force"];
+covers = ["603.6c", "120.3a"];
+
+state {
+  player A { }
+  player B { }
+  player C { }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "847efb61-5933-43c1-93ff-e8375f9469a9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m targeting $card;
+}

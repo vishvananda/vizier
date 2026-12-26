@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TRK.unexplored-territory-none";
+case = "A library with only a nonbasic land and a creature card offers nothing to the search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Unexplored Territory"];
+covers = ["701.23b", "701.24a", "205.4a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "6e5d4bbd-4999-4acd-8775-25e02d901035" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $trop; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

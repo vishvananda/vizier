@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MKM.pick-your-poison-artifact";
+case = "The opponent chooses the sacrificed permanent for mode 1 of Pick Your Poison";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Pick Your Poison"];
+covers = ["701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "9af4a832-d634-47aa-91ed-79d44fe08864" as $c1 { owner = A; zone = hand;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $fire { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; };
+  B choose for $c1 choice 0 = $ring;
+}

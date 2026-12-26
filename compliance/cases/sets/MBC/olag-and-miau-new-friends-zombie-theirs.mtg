@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MBC.olag-and-miau-new-friends-zombie-theirs";
+case = "A creature of the opponent is refused when a Zombie enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Olag and Miau, New Friends"];
+covers = ["115.1", "603.3d", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d117825e-fb7d-44dc-a17d-71bd610a6078" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c623bc4b-7fc1-4bc1-84e9-71c301dd402f" as $cat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $zed { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $theircat { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $theirzed { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "91b46b22-8062-434b-8432-5ed1062ccaf9" as $newzed { owner = A; zone = hand; }
+  card oracle "0eabe5e9-cb03-4481-9360-5e79eccd0631" as $newcat { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $newzed;
+  A choose for $card choice 0 = $theircat;
+}

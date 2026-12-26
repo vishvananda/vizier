@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.innovative-commons";
+case = "Innovative Commons enters untapped with a planeswalker and two copies make blue and red mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Innovative Commons"];
+covers = ["614.1d", "605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6812e4d3-0034-4fc8-9ee9-520f76a0ea94" as $card { owner = A; zone = hand; }
+  card oracle "6812e4d3-0034-4fc8-9ee9-520f76a0ea94" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+}
+
+actions {
+  A play $card;
+  A activate $card ability printed 2 producing blue;
+  A activate $other ability printed 2 producing red;
+}

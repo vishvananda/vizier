@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.command-decision-three";
+case = "A creature with power three cannot be the target, although its toughness is five";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Command Decision"];
+covers = ["115.1a", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "1c4afb0d-6d6e-4d21-9fe0-5621cd2fd27c" as $card { owner = A; zone = hand; }
+  card oracle "1552c6d1-f20a-4303-acf2-2fdd432a98e4" as $good { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cf8aef54-3f43-413c-9f3f-d4a1b2090904" as $bad { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $under; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; target_group 1 = [$bad]; };
+}

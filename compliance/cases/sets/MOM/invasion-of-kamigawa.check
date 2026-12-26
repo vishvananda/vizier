@@ -1,0 +1,15 @@
+legal;
+$bb.tapped = true;
+$bb.counter["stun"] = 1;
+$mine.tapped = false;
+B.life = 18;
+A.cards_drawn = 2;
+$l1.zone = A.hand;
+$l2.zone = A.hand;
+$card.name = "Rooftop Saboteurs";
+$card.card_types = ["Creature"];
+$card.subtypes = ["Moonfolk", "Ninja"];
+$card.power = 2;
+$card.toughness = 3;
+turn.number = 3;
+stack.objects = [];

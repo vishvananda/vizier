@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FRA.frostbite-pyromental";
+case = "Cast with haste it tramples over a blocker, draws two cards for the combat damage to the player and is sacrificed at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Frostbite Pyromental"];
+covers = ["702.10b", "702.19b", "510.3a", "603.2", "513.1", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, red: 2 };
+  mana B = {};
+  card oracle "9a104f73-597b-49e3-8088-13db31f61900" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$orn -> $card];
+  A assign combat_damage from $card = [$orn: 2, B: 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

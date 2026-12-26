@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.WHO.the-curse-of-fenric-same";
+case = "Chapter three cannot make Fenric fight itself although it is a Mutant";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Curse of Fenric"];
+covers = ["701.14a", "115.1", "205.1a"];
+
+state {
+  turn { number = 4; active = A; phase = beginning; step = draw; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ef7fce1b-0d95-4f92-a8ad-09d9756fa0e4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "315ddc7a-c39c-43d9-b134-23acbd865e3e" as $squirrel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9b2cdbed-c733-409b-b0e4-2c8960c25111" as $nexus { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f0 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k4; }
+}
+
+actions {
+  A pass priority;
+   B pass priority;
+   A choose for $card choice 0 = $drake;
+   A pass priority;
+   B pass priority;
+   A cast $nexus;
+   A attack [] at B;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A choose for $card choice 0 = $drake;
+}

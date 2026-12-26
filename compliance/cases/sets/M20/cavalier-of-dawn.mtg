@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.M20.cavalier-of-dawn";
+case = "Cavalier of Dawn destroys an artifact of the opponent, who gets a Golem, and returns an artifact card when it dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Cavalier of Dawn"];
+covers = ["603.2", "701.8a", "603.6c", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "7c520355-1ab8-4d6d-9a29-0f63d6b60024" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $gart { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $foe;
+  A pass priority;
+  B pass priority;
+  A cast $m targeting $card;
+  A choose for $card choice 0 = $gart;
+  A pass priority;
+  B pass priority;
+}

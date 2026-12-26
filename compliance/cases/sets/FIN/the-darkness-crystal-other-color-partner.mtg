@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FIN.the-darkness-crystal-other-color-partner";
+case = "The green spell is cast when it is paid in full";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "The Darkness Crystal"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "660f370a-b25b-4ea5-b765-7abf96899c1c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $green { owner = A; zone = hand; }
+  card oracle "1adcf587-9035-4299-a2bd-62f805fdd897" as $vamp { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $vamp;
+  A cast $green;
+}

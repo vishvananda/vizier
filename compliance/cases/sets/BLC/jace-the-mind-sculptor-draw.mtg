@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BLC.jace-the-mind-sculptor-draw";
+case = "The zero draws three cards and puts two cards from the hand on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLC", "Jace, the Mind Sculptor"];
+covers = ["121.1", "401.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7f77a84e-5a4b-4834-aefa-3cecc175ae8e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $h { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c5; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $c4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c1; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = ordered [$h, $c2];
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.TMP.circle-of-protection-shadow-once";
+case = "Only the next noncombat damage of the chosen creature is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMP", "Circle of Protection: Shadow"];
+covers = ["609.7", "615.1a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 1};
+  mana B = {blue: 1};
+  card oracle "07c42f46-800e-4d2a-b844-c125ab93190d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3aa64915-8b1b-4414-b11e-d2078c1732a5" as $trap { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $tw { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $trap ability printed 1 targeting $sorc;
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $sorc;
+  A pass priority;
+  B activate $sorc ability printed 1 targeting A;
+  A pass priority;
+  B cast $tw targeting $sorc;
+  B choose for $tw choice 0 = untap;
+  A pass priority;
+  B activate $sorc ability printed 1 targeting A;
+}

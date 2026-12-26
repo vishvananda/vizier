@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.MOC.teferi-s-talent";
+case = "The enchanted Jace uses the granted minus twelve, the emblem lets it use another loyalty ability on the turn of B, and only the draw of A adds a loyalty counter to it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Teferi's Talent"];
+covers = ["303.4a", "606.3", "606.4", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 3 };
+  mana B = {};
+  card oracle "efc23669-1bbb-487f-94b3-cc07f3cd35f6" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 13}; }
+  card oracle "186b4def-4fff-4a2b-bcbf-5318b0ac5fa9" as $garruk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb3; }
+}
+
+actions {
+  A cast $card targeting $jace;
+  A activate $jace ability printed 4;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority;
+  A activate $jace ability printed 1;
+  B pass priority; A pass priority;
+  B pass priority;
+  A activate $garruk ability printed 2;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.M20.cavalier-of-dawn-own";
+case = "Destroying your own enchantment gives you the Golem, and the death trigger returns an enchantment card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Cavalier of Dawn"];
+covers = ["603.2", "111.3", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "7c520355-1ab8-4d6d-9a29-0f63d6b60024" as $card { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $gench { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+  A cast $m targeting $card;
+  A choose for $card choice 0 = $gench;
+  A pass priority;
+  B pass priority;
+}

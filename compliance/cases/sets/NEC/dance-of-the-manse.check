@@ -1,0 +1,17 @@
+legal;
+$here.card_types = ["Artifact"];
+$ring.zone = battlefield;
+$ring.card_types = ["Artifact", "Creature"];
+$ring.power = 4;
+$ring.toughness = 4;
+$seal.zone = battlefield;
+$seal.card_types = ["Enchantment", "Creature"];
+$seal.power = 4;
+$seal.toughness = 4;
+$spider.zone = battlefield;
+$spider.power = 4;
+$spider.toughness = 4;
+$aura.zone = A.graveyard;
+$bear.zone = A.graveyard;
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;

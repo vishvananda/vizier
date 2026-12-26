@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FRA.surveillance-phantasm-scry";
+case = "After a scry the Phantasm attacks despite defender";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Surveillance Phantasm"];
+covers = ["702.3b", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1};
+  mana B = {};
+  card oracle "b97648b7-ae98-45c9-8f0f-a52d6faf2d2d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $e2;
+  }
+}
+
+actions {
+  A cast $opt;
+  A choose for $opt choice 0 = [];
+  A attack [$card] at B;
+}

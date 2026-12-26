@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DGM.flesh-blood";
+case = "Blood lets a creature of the caster deal damage equal to its power to a player and to a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Flesh // Blood"];
+covers = ["601.2c", "608.2c", "120.2", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 2 };
+  mana B = {};
+  card oracle "0741151a-fec0-4ed3-9295-0d0f56d24165" as $card { owner = A; zone = hand;  }
+  card oracle "0741151a-fec0-4ed3-9295-0d0f56d24165" as $card2 { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$mine]; target_group 2 = [B]; };
+  A cast $card2 choosing { mode_group 1 = [mode 2]; target_group 1 = [$big]; target_group 2 = [$theirs]; };
+}

@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.NEO.hidetsugu-consumes-all-twice-nine";
+case = "First strike damage of 4 and then 5 normal damage add up to 9 only, so the player does not lose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Hidetsugu Consumes All // Vessel of the All-Consuming"];
+covers = ["603.4", "702.4b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "5b8be856-c08d-4356-925d-fce843565189" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; counters = {"+1/+1": 1}; }
+  card oracle "ef0c0f28-e1ee-42a1-9878-95a0ceb0a9fa" as $ramp { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ramp choosing { mode_group 1 = [mode 2]; target_group 1 = [$card]; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

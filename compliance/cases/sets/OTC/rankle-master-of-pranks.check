@@ -1,0 +1,16 @@
+legal;
+B.life = 16;
+A.life = 19;
+A.cards_drawn = 1;
+B.cards_drawn = 1;
+$h1.zone = A.graveyard;
+$g1.zone = B.graveyard;
+$g2.zone = B.hand;
+$x1.zone = A.hand;
+$y1.zone = B.hand;
+$x0.zone = A.library;
+$mine.zone = A.graveyard;
+$theirs.zone = B.graveyard;
+$crab.zone = battlefield;
+$card.zone = battlefield;
+stack.objects = [];

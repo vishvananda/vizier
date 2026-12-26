@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TRK.blastoneuron-leaves";
+case = "Exiling the graveyard of B does nothing, and two cards that leave the graveyard of A together drain one only once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Blastoneuron"];
+covers = ["603.2c", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "87bcc935-e7e7-4e98-a23c-01c5a9b7cfcd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $c1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1573f7f9-672c-421a-b1ac-3d0d8aea59ca" as $c2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; zone = graveyard; }
+  card oracle "552dcf9f-ff4a-4057-a93e-62f5527050c9" as $two { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1 { owner = B; zone = graveyard; }
+  card oracle "552dcf9f-ff4a-4057-a93e-62f5527050c9" as $t2 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $c1 ability printed 1 targeting B;
+  A activate $c2 ability printed 1 targeting A;
+}

@@ -1,0 +1,67 @@
+compliance = 5;
+id = "set.MOM.invasion-of-pyrulea-main";
+case = "Scry three finds a land that is drawn, and the defeated Siege is a trampling Slabhorn whose ward takes exactly two mana from the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Pyrulea // Gargantuan Slabhorn"];
+covers = ["310.12b", "701.22a", "702.19b", "702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 2, red: 3 };
+  mana B = { red: 4 };
+  card oracle "323437f5-cc6c-4579-b591-499476dffb3c" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $low;
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $t4;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t2;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $t1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bl;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$t1, $t3];
+  A cast $mists;
+  A cast $bolt targeting $card;
+  A cast $s1 targeting $card;
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $b1 targeting $card hold;
+  B pass priority; A pass priority;
+  B payment spend red; B payment spend red; B payment commit;
+  A pass priority; B pass priority;
+  A cast $spear targeting $card;
+  A pass priority;
+  B cast $b2 targeting $card hold;
+  B pass priority; A pass priority;
+  B payment cancel;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $card];
+  A assign combat_damage from $card = [$blocker: 2, B: 2];
+}

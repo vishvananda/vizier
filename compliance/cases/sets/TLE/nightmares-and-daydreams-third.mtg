@@ -1,0 +1,67 @@
+compliance = 5;
+id = "set.TLE.nightmares-and-daydreams-third";
+case = "The chapter three ability works in the opponent's turn and is gone in your next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TLE", "Nightmares and Daydreams"];
+covers = ["714.2b", "603.7a", "603.7b", "500.7"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0403bfb0-2174-4360-994d-68d8ca96fc55" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 2}; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c718911c-c955-4eb9-9e16-be4bd49a4e4e" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a3;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a4;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a5;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a6;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a7;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b8;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b9;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b10;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b11;
+  }
+}
+
+actions {
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority;
+  A cast $s1 targeting B hold;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A cast $s2 targeting B;
+}

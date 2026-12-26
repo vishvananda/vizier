@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MOM.invasion-of-karsus-own";
+case = "Its controller targets it without paying ward, and that spell also deals 2 damage to the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Karsus // Refraction Elemental"];
+covers = ["702.21a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "2d125ef5-074c-44eb-a1d0-c308d48bfbc2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s targeting $card;
+}

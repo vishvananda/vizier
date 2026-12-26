@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$wurm.zone = battlefield;
+$wurm.power = 4;
+$wurm.toughness = 4;
+$wurm.counter["+1/+1"] = 2;
+$wurm.counter["trample"] = 1;
+$wurm.card_types = ["Creature"];
+$below.zone = A.graveyard;
+$l3.zone = A.library;
+A.mana[0].amount = absent;

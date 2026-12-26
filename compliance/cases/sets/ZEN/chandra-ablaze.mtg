@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ZEN.chandra-ablaze";
+case = "Plus one discards a red card and deals four damage to the chosen player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZEN", "Chandra Ablaze"];
+covers = ["606.4", "701.9a", "120.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3fae28e6-2ffc-460e-9dd3-e321e8a53ba9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $red { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $held { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+  A choose for $card choice 0 = $red;
+}

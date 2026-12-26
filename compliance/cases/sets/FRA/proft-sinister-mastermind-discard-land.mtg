@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FRA.proft-sinister-mastermind-discard-land";
+case = "A land is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Proft, Sinister Mastermind"];
+covers = ["602.2b", "113.6m", "611.2a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {black: 1};
+  mana B = {};
+  card oracle "a350856c-87f2-4605-999f-4e26aa362a55" as $card { owner = A; zone = hand; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $golem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bland;
+}

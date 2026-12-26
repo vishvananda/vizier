@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TDM.synchronized-charge-old-counters";
+case = "A creature that already had a counter gains vigilance and trample from Synchronized Charge";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Synchronized Charge"];
+covers = ["601.2d", "702.20b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "faa0055b-c1d2-4ce7-875f-41b4be8030bd" as $card { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $z { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $k1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $k2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card choosing { target_group 1 = [$x, $y]; divisions 1 = [1, 1]; };
+  A attack [$x, $w, $z] at B hold;
+  A pass priority; B pass priority;
+  B block [$k1 -> $x, $k2 -> $z];
+  A pass priority; B pass priority;
+  A assign combat_damage from $x = [$k1: 1, B: 2];
+}

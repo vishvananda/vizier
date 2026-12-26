@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MOM.realmbreaker-the-invasion-tree-praetors";
+case = "The second ability sacrifices Realmbreaker and puts both Praetor cards onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Realmbreaker, the Invasion Tree"];
+covers = ["701.23a", "701.24a", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 10 };
+  mana B = {};
+  card oracle "77398866-eebb-4091-b566-7726f8194a59" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $lady; card oracle "e3a65df1-ba3a-4635-a321-8cab9a1f0740" as $vex; card oracle "5b2ffb53-86b7-4665-a5c7-b85b035b6c81" as $ura; card oracle "958d71ff-c9f7-46f0-96ca-79e7f4d65a16" as $norn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = [$ura, $norn];
+}

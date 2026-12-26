@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$card.tapped = true;
+$dog.zone = battlefield;
+$g1.zone = exile;
+$g2.zone = exile;
+$third.zone = exile;
+$g3.zone = A.graveyard;
+A.library.objects = [$low, $first, $second];
+A.mana[0].amount = absent;
+stack.objects = [];

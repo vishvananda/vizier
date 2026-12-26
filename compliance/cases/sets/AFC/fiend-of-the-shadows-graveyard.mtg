@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.AFC.fiend-of-the-shadows-graveyard";
+case = "A card in the graveyard is not in the hand and cannot be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Fiend of the Shadows"];
+covers = ["608.2d"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3891a3b6-d8ac-4cd3-b2f6-d6d786e89a67" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $gy { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib3; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib3; }
+}
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B choose for $card choice 0 = $gy;
+}

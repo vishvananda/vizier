@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.SLD.padishah-emperor-shaddam-iv";
+case = "Shaddam makes you monarch, you pay or decline as other creatures die, and at your end step it destroys the strongest creature of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Padishah Emperor Shaddam IV"];
+covers = ["603.6a", "725.1", "725.2", "118.12", "603.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 7, red: 2 };
+  mana B = {};
+  card oracle "9726cf0e-5fd2-4699-8192-2fafa2b36963" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $second; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+}
+
+actions {
+  A cast $card;
+  A cast $s1 targeting $theirs;
+  A payment auto;
+  A cast $s2 targeting $mine;
+  A payment cancel;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = $giant;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment auto;
+  A pass priority; B pass priority;
+}

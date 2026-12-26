@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FRA.proctor-of-potential-own-scry";
+case = "After an own scry, beside the card of the opponent, Proctor returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Proctor of Potential"];
+covers = ["602.5", "701.22a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 2 };
+  mana B = {};
+  card oracle "c612ba0a-5134-45fa-a762-f4621bda4f83" as $card { owner = A; zone = graveyard; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $opt { owner = A; zone = hand; }
+  card oracle "713332c1-5bd8-400f-bfff-c1ca0697a043" as $bopt { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $low; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $draw; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $blow; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $btop; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bisle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A cast $opt;
+  A choose for $opt choice 0 = [];
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = [];
+}

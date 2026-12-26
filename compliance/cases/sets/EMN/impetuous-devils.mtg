@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.EMN.impetuous-devils";
+case = "Cast with haste, the Devils force the chosen creature to block, trample over it and are sacrificed at the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EMN", "Impetuous Devils"];
+covers = ["702.10b", "509.1c", "702.19b", "603.3d", "513.1", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "01add64a-205d-4c0e-a393-89e7a1a0ea44" as $card { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A choose for $card choice 0 = [$orn];
+  A pass priority;
+  B pass priority;
+  B block [$orn -> $card];
+  A assign combat_damage from $card = [$orn: 2, B: 4];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

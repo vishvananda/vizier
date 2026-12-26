@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FIN.lindblum-industrial-regency";
+case = "Mage Siege makes a 0/1 black Wizard that damages each opponent for a noncreature spell of its controller only, and the land is then played from exile and enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Lindblum, Industrial Regency // Mage Siege"];
+covers = ["715.3d", "111.4", "603.2", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { }
+  player B { }
+  player C { }
+  mana A = { red: 2, colorless: 2 };
+  mana B = { red: 1 };
+  mana C = {};
+  card oracle "4cc014f3-05e0-442e-9dee-03eab1aa65a3" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+  A cast $shock targeting A;
+  A cast $mem;
+  A pass priority;
+  B cast $theirs targeting A;
+  A play $card;
+}

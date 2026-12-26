@@ -1,0 +1,12 @@
+legal;
+turn.active_player = B;
+turn.phase = postcombat_main;
+A.life = 20;
+B.life = 16;
+$b1.tapped = false;
+$created_token_1.subtypes = ["Faerie", "Rogue"];
+$created_token_1.colors = [black];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.controller = A;
+$created_token_2.zone = absent;

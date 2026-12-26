@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.GTC.duskmantle-guildmage-third";
+case = "The second opponent is considered too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Duskmantle Guildmage"];
+covers = ["102.2", "603.7c"];
+
+state {
+  player A { }
+  player B { }
+  player C { }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C]; }
+  mana A = { blue: 2, black: 2, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "ec44ca05-6b10-4be2-b4df-967535967fce" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone C.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c3; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 2 targeting C;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+}

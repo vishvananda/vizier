@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.BLB.warren-warleader-plain";
+case = "Without offspring paid no token is created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Warren Warleader"];
+covers = ["702.175a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "a7e7059e-83f8-4124-9cc0-64ba150b5d96" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

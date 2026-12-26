@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TRC.defense-force-aggressor";
+case = "Defense Force Aggressor is cast for one red mana and enters as a red 2/1 Klingon Warrior";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Defense Force Aggressor"];
+covers = ["608.3a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8f1a39bf-7597-4655-b7af-4b1332edf529" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+}

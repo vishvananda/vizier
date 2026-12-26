@@ -1,0 +1,38 @@
+compliance = 5;
+id = "set.MIR.bone-mask-next";
+case = "Only the next damage that the chosen Sorcerer would deal to its controller is prevented";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Bone Mask"];
+covers = ["609.7", "615.1a", "615.5", "615.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "ddfc7dac-f921-4529-935c-6c588890c522" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "704723f3-0490-4d96-930a-aacc6d19ba8d" as $untap1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "704723f3-0490-4d96-930a-aacc6d19ba8d" as $untap2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = $sorc;
+  A pass priority;
+  B cast $shock targeting A;
+  A pass priority;
+  B activate $sorc ability printed 1 targeting $mine;
+  A pass priority;
+  B activate $untap1 ability printed 1 targeting $sorc;
+  A pass priority;
+  B activate $sorc ability printed 1 targeting A;
+  A pass priority;
+  B activate $untap2 ability printed 1 targeting $sorc;
+  A pass priority;
+  B activate $sorc ability printed 1 targeting A;
+}

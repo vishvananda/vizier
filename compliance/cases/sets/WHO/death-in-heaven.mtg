@@ -1,0 +1,51 @@
+compliance = 5;
+id = "set.WHO.death-in-heaven";
+case = "Chapters one and two mill two and exile the graveyard of the chosen player, and chapter three returns only the creature cards exiled with the Saga as face-down two two Cybermen under its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Death in Heaven"];
+covers = ["714.2b", "701.17a", "406.6", "708.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "f2bf5014-677a-4880-b926-d93457348bdc" as $card { owner = A; zone = hand; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $old { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $oldland { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mineyard { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $elsewhere { owner = B; zone = exile; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $aland; card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $adrake; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear; }
+}
+
+actions {
+  A cast $card;
+   A choose for $card choice 0 = B;
+   A pass priority;
+   B pass priority;
+   A attack [] at B;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A choose for $card choice 0 = A;
+   A pass priority;
+   B pass priority;
+   A attack [] at B;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+}

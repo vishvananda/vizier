@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.UNF.draconian-gate-bot-open";
+case = "The first mode puts the top card of the Attraction deck onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:UNF", "Draconian Gate-Bot"];
+covers = ["700.2b", "701.51a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5 };
+  mana B = {};
+  card oracle "f73ba6ae-87c1-4e5d-ae52-59d11d7d6ba6" as $card { owner = A; zone = hand; }
+  zone A.attraction_deck bottom_to_top { card oracle "a837fe34-ae85-4bb6-af5a-4dec30b18f52" as $second; card oracle "2155f3d8-c876-42bc-b546-a476425a4133" as $att; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+}

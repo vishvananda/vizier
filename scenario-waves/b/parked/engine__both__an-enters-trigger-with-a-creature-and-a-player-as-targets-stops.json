@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/an-enters-trigger-with-a-creature-and-a-player-as-targets-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/an-enters-trigger-with-a-creature-and-a-player-as-targets-stops",
+   "kind": "engine",
+   "card": "45866598-4ee4-46b6-ade2-ffcdbe98e58f",
+   "name": "Necron Deathmark",
+   "case": "set.40K.necron-deathmark",
+   "task": "B905",
+   "kit": "B29",
+   "catalog_hash": "eab4c1c858718ae82bf9e996a48bc176867cb625a17023838fb5521ce84bac08",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Enters trigger with one creature target (Grizzly Bears of B) and target player B: on resolution the creature must be destroyed and B must mill three. The engine accepts both choices and then stops with ENGINE FAULT program_evaluation when the trigger resolves. With no creature chosen (case -none) the same trigger resolves and mills.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "5ac70929d0f8df7c",
+   "mtg_sha": "7b8b6017878ac40b",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.40K.necron-deathmark",
+  "mtg": "compliance = 5;\nid = \"set.40K.necron-deathmark\";\ncase = \"Entering it destroys the chosen creature and the chosen player mills three cards\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:40K\", \"Necron Deathmark\"];\ncovers = [\"603.6a\", \"701.8a\", \"701.17a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { black: 2, colorless: 3 };\n  mana B = {};\n  card oracle \"45866598-4ee4-46b6-ade2-ffcdbe98e58f\" as $card { owner = A; zone = hand; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  zone B.library bottom_to_top {\n    card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b4;\n    card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b3;\n    card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b2;\n    card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b1;\n  }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = [$bear];\n  A choose for $card choice 1 = B;\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\n$bear.zone = B.graveyard;\n$other.zone = battlefield;\n$b1.zone = B.graveyard;\n$b2.zone = B.graveyard;\n$b3.zone = B.graveyard;\n$b4.zone = B.library;\nstack.objects = [];\n"
+ }
+}

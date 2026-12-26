@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.EOE.loading-zone-kinds";
+case = "Proliferate puts two of each kind on a creature of A with two kinds of counters, and one on an artifact of A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Loading Zone"];
+covers = ["614.1a", "701.34a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "16156274-8dc0-439c-94c4-e8c89bbb5687" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1, "charge": 1}; }
+  card oracle "2fd61c9f-44d2-48d7-a271-8e4208407cca" as $art { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 1}; }
+  card oracle "aa9bde06-098c-41b3-b816-49daacc02c50" as $an { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $an;
+  A choose for $an choice 0 = true;
+  A choose for $an choice 0 = [$bear, $art];
+}

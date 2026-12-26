@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.EOE.roving-actuator";
+case = "No trigger after only a land left; after a creature of B died, the Actuator copies an instant of mana value 2 and casts it free";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Roving Actuator"];
+covers = ["603.4", "707.12", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 1, red: 4, colorless: 10 };
+  mana B = {};
+  card oracle "78ac1e6c-2704-4844-9e87-642324c23997" as $act1 { owner = A; zone = hand; }
+  card oracle "78ac1e6c-2704-4844-9e87-642324c23997" as $act2 { owner = A; zone = hand; }
+  card oracle "78ac1e6c-2704-4844-9e87-642324c23997" as $act3 { owner = A; zone = hand; }
+  card oracle "63c1ac21-e3d8-40c2-8c09-3f31c52992ef" as $v { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $v targeting $forest;
+  A cast $act1;
+  A cast $s targeting $mem;
+  A cast $act2;
+  A choose for $act2 choice 0 = $raise;
+  A pass priority;
+  B pass priority;
+  A choose for $act2 choice 0 = $created_copy_1;
+  A pass priority;
+  B pass priority;
+  A cast $act3;
+  A choose for $act3 choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

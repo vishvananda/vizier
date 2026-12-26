@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.KHM.elven-bow";
+case = "Paying two makes an Elf Warrior that carries the Bow as a two three with reach";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Elven Bow"];
+covers = ["603.6a", "118.12", "111.4", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "43daed96-2216-4f17-82ce-3eccd5d69936" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+}

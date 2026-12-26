@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.scaled-nurturer";
+case = "Green mana of two Nurturers spent on a Dragon creature spell gains two life twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Scaled Nurturer"];
+covers = ["605.3b", "106.6", "603.7a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "13b96709-0e88-476b-9485-956e682bb818" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "13b96709-0e88-476b-9485-956e682bb818" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b7daa74c-6142-4107-9355-be98af6ccf13" as $dragon { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $dragon choosing { variable x = 2; };
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

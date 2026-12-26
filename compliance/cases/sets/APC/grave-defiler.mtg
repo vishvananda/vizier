@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.APC.grave-defiler";
+case = "The two Zombie cards of the top four go to the hand, the other two go to the bottom in the chosen order and the Defiler regenerates from a Shock";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:APC", "Grave Defiler"];
+covers = ["701.20a", "701.19a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4 };
+  mana B = { red: 1 };
+  card oracle "42c5c1aa-10a4-4cd5-b1f8-a393ed553f99" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "42c5c1aa-10a4-4cd5-b1f8-a393ed553f99" as $fifth; card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $z2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $r2; card oracle "42c5c1aa-10a4-4cd5-b1f8-a393ed553f99" as $z1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$r1, $r2];
+  A activate $card ability printed 2;
+  A pass priority;
+  B cast $s targeting $card;
+}

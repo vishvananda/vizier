@@ -1,0 +1,13 @@
+legal;
+$card.zone = battlefield;
+$card.power = 1;
+$card.toughness = 1;
+$card.counter["+1/+1"] = absent;
+$theirs.counter["+1/+1"] = 1;
+$theirs.power = 3;
+$theirs.toughness = 3;
+$mine.counter["+1/+1"] = absent;
+A.life = 21;
+B.life = 20;
+A.mana[0].amount = absent;
+stack.objects = [];

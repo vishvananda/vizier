@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LTR.bilbo-retired-burglar-damage";
+case = "Bilbo makes one Treasure for its own combat damage to a player, another attacker makes none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Bilbo, Retired Burglar"];
+covers = ["510.2", "603.2", "111.10a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2e7e3be5-04dd-4ff4-b121-3e65b3e00699" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $bear] at B;
+}

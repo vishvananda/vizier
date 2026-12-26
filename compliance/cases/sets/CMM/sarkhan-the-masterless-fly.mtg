@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMM.sarkhan-the-masterless-fly";
+case = "The animated planeswalker attacks unblocked for four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Sarkhan the Masterless"];
+covers = ["606.3", "613.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "67dbc5dd-6d05-43e7-83f7-70e10eb54807" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $j { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $k { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $w { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

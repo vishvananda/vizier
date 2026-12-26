@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FIN.choco-seeker-of-paradise-pumped";
+case = "One land of its controller gives +1/+0 and not to the toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Choco, Seeker of Paradise"];
+covers = ["603.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7979bf83-5091-4e62-8885-ca1833a97306" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; zone = hand; }
+}
+
+actions {
+  A play $f1;
+  A pass priority; B pass priority;
+}

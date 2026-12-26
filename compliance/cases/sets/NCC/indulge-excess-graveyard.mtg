@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.NCC.indulge-excess-graveyard";
+case = "Excess is cast from the graveyard and is exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Indulge // Excess"];
+covers = ["702.127a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "abcb5b99-bf5e-402f-97a2-abb1ab39dd72" as $card { owner = A; zone = graveyard; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $t { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $t;
+  A cast $card choosing { mode_group 1 = [mode 2]; };
+}

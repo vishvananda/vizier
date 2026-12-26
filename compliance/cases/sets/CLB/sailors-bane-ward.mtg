@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.CLB.sailors-bane-ward";
+case = "Ward counters the Shock of B who declines to pay, lets the next one resolve after B pays four, and ignores the own Shock of A";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Sailors' Bane"];
+covers = ["702.21a", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 2, colorless: 4 };
+  card oracle "5d22ab00-b454-4407-93d7-65b47f56cbaa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $own targeting $card;
+  A pass priority;
+  B cast $s1 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  A pass priority;
+  B cast $s2 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PLC.timecrafting-take-one";
+case = "With X of one a single time counter is removed";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Timecrafting"];
+covers = ["702.62b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "57939644-6f9a-4653-920b-f2d28559a9ca" as $c1 { owner = A; zone = hand;  }
+  card oracle "4921a314-fce7-4f3c-8546-6cf520a2c104" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "3939fbe0-3be4-41ef-828d-c93f2cb33b4f" as $susp { owner = A; zone = exile; counters = {"time": 3}; }
+  card oracle "87efff06-b6cb-4a8f-937b-e50e367fd896" as $idle { owner = A; zone = exile;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $loose { owner = A; zone = exile; counters = {"time": 3}; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; variable x = 1; target_group 1 = [$susp]; };
+}

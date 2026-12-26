@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/a-mandatory-tap-any-number-is-read-as-may",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/a-mandatory-tap-any-number-is-read-as-may",
+   "kind": "grammar",
+   "card": "4ce785b9-aee0-4ac6-ab20-ee20d0551be4",
+   "name": "Yotia Declares War",
+   "case": "set.DMU.yotia-declares-war-no-may",
+   "task": "B911",
+   "kit": "B29",
+   "catalog_hash": "a2a070502d06c38fd4148d306e9d6dca5c050de8a0e3b8583c69f02fb4b1867d",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Chapter II says 'Tap any number of untapped artifacts you control. When you do', with no 'may'; the ruling says that choosing zero still triggers the reflexive ability. The AST wraps the chapter in Optional, so the engine asks yes/no and accepts false, and then nothing triggers. By the text there is no such answer. The other cases of the card pass.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "231d9fdf753d3d82",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.DMU.yotia-declares-war-no-may",
+  "mtg": "compliance = 5;\nid = \"set.DMU.yotia-declares-war-no-may\";\ncase = \"Chapter two has no may, so declining it is no answer\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:DMU\", \"Yotia Declares War\"];\ncovers = [\"603.12\", \"608.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {red: 1, colorless: 1};\n  mana B = {};\n  card oracle \"4ce785b9-aee0-4ac6-ab20-ee20d0551be4\" as $card { owner = A; zone = hand; }\n  card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba\" as $m3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $used { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $their { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82\" as $golem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = 2;\n  A pass priority; B pass priority;\n  A choose for $card choice 0 = false;\n}\n",
+  "check": "illegal;\n"
+ }
+}

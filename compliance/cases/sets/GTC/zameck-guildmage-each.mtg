@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.GTC.zameck-guildmage-each";
+case = "Each own creature that enters gets the counter and a noncreature artifact gets none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GTC", "Zameck Guildmage"];
+covers = ["614.1c", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "98250fad-7fd0-431e-a87e-551185d26ec1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem2 { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $mem1;
+  A cast $mem2;
+  A cast $ring;
+}

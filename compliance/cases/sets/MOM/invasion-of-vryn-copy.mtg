@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MOM.invasion-of-vryn-copy";
+case = "The Mage-Ring is tapped and sacrificed for one mana and copies a Shock of its controller, and the copy gets a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Vryn // Overloaded Mage-Ring"];
+covers = ["602.2b", "707.10", "707.10c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "73c7fdb3-4742-4d08-8658-daa4435c49b1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $shock targeting B hold;
+  A activate $card ability printed 1 hold choosing { target_group 1 = [$shock]; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

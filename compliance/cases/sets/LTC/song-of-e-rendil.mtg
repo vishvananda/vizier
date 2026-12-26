@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LTC.song-of-e-rendil";
+case = "Chapter one scries two and then draws two cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Song of Eärendil"];
+covers = ["714.3a", "714.2b", "701.22a", "121.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, blue: 1, colorless: 3};
+  mana B = {};
+  card oracle "440366dd-7654-4ede-aa47-7e8a7916e31e" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $r1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $sec;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$sec];
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.CMM.assault-suit-attack-other";
+case = "The equipped creature that B controls may attack the third player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Assault Suit"];
+covers = ["508.1c", "702.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "c3b6e114-7bc8-4890-97d9-edbeea1f425f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $la2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lb2; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lc2; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A attack [] at B;
+  A pass priority; B pass priority; C pass priority;
+  A pass priority; B pass priority; C pass priority;
+  B pass priority; C pass priority; A pass priority;
+  A choose for $card choice 0 = true;
+  B pass priority; C pass priority; A pass priority;
+  B pass priority; C pass priority; A pass priority;
+  B attack [$bear] at C;
+}

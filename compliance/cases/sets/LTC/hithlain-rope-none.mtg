@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LTC.hithlain-rope-none";
+case = "The search finds neither a nonbasic land nor a creature card, and the Rope still changes hands";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Hithlain Rope"];
+covers = ["701.23b", "701.23e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { }
+  player B { }
+  player C { }
+  mana A = {colorless: 1};
+  mana B = {};
+  mana C = {};
+  card oracle "76dfa5c2-1ea6-4f89-9903-26998636845e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b; card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

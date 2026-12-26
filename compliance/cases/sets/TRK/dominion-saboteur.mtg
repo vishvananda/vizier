@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TRK.dominion-saboteur";
+case = "Dominion Saboteur copies a legendary creature and an opposing artifact with their counters, or enters as itself without counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Dominion Saboteur"];
+covers = ["614.1c", "707.2", "707.9", "614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, colorless: 12 };
+  mana B = {};
+  card oracle "af03149b-9307-443c-aefa-69bda52607ba" as $card { owner = A; zone = hand; }
+  card oracle "af03149b-9307-443c-aefa-69bda52607ba" as $card2 { owner = A; zone = hand; }
+  card oracle "af03149b-9307-443c-aefa-69bda52607ba" as $card3 { owner = A; zone = hand; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $isamaru { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2, "charge": 3}; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $isamaru;
+  A cast $card2;
+  A cancel decision;
+  A cast $card3;
+  A choose for $card3 choice 0 = $ring;
+}

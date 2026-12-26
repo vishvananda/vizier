@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDC.command-beacon-battlefield";
+case = "A commander that is not in the command zone stays where it is";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDC", "Command Beacon"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7e8c2a18-e404-40ff-a9e0-ec3eeb6d576e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9ca808c5-9338-4199-a45b-df1a1a20625e" as $cmd { owner = A; controller = A; commander = A; zone = battlefield; }
+  card oracle "0fc64fd6-f057-4056-9dca-47accb7ff036" as $theirs { owner = B; commander = B; zone = command; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

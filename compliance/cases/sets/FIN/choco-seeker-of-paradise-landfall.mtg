@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.FIN.choco-seeker-of-paradise-landfall";
+case = "One land of its controller gives +1/+0, a Memnite and a land of the opponent give nothing, and a Bear attacking alone looks at no card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Choco, Seeker of Paradise"];
+covers = ["603.6a", "508.3a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7979bf83-5091-4e62-8885-ca1833a97306" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $bhawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $bscout { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $deep;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m;
+  }
+}
+
+actions {
+  A cast $mem;
+  A pass priority;
+  B activate $bscout ability printed 1;
+  B choose for $bscout choice 0 = true;
+  B choose for $bscout choice 0 = $bf;
+  A play $f1;
+  A pass priority; B pass priority;
+  A attack [$bear] at B;
+}

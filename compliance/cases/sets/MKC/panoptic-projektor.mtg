@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.MKC.panoptic-projektor";
+case = "The next face-down creature spell costs three less, and turning your creature face up draws two cards with Secret Plans";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Panoptic Projektor"];
+covers = ["601.2f", "702.37c", "603.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "1e1a787a-2294-472d-908d-d4d72821a7cc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d0d7480-fddf-4841-bc2a-239e03f97f60" as $plans { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d0d7480-fddf-4841-bc2a-239e03f97f60" as $bplans { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $m1 { owner = A; zone = hand; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $m2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "8170dcbb-9879-414c-819d-ea2658ff770c" as $emh { owner = A; zone = hand; }
+  card oracle "867aa0b7-b814-4d33-a677-f6368c8e93c0" as $theirs { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d1; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $bear;
+  A activate $m1 ability printed 2;
+  A activate $m2 ability printed 2;
+  A activate $m1 ability printed 2 hold;
+  A choose for $plans choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $emh;
+  A choose for $emh choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

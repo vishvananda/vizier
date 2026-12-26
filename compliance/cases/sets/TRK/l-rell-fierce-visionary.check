@@ -1,0 +1,18 @@
+legal;
+B.life = 18;
+A.life = 20;
+$bear.zone = A.graveyard;
+$core.zone = A.graveyard;
+$top.zone = A.graveyard;
+$second.zone = A.library;
+A.library.objects = [$low, $second];
+battlefield.objects = [$card, $theirs, $m1, $m2, $m3, $m4];
+$bdraw.zone = B.library;
+$bnext.zone = B.hand;
+$m1.tapped = true;
+$m2.tapped = true;
+$m3.tapped = true;
+$m4.tapped = true;
+turn.active_player = B;
+turn.phase = postcombat_main;
+stack.objects = [];

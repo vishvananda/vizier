@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TRK.the-unicomplex-surveil";
+case = "The second mode of The Unicomplex surveils one and puts the top card into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "The Unicomplex"];
+covers = ["700.2b", "701.25a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b38fcf9a-464a-432a-b13c-9a206d52dcd9" as $card { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swa1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fo1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $top; }
+}
+
+actions {
+  A play $card;
+  A choose for $card choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $top;
+}

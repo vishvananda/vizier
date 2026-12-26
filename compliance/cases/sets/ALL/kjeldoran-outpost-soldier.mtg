@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.ALL.kjeldoran-outpost-soldier";
+case = "The land makes a white Soldier token for two mana and a tap";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ALL", "Kjeldoran Outpost"];
+covers = ["602.2b", "111.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "8b370db5-dfb9-4ea0-9017-bae3e767b041" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MBC.feroz-ulgrotha-s-warden";
+case = "The +2 ability makes two blue 1/1 flying Birds that survive Fault Line while a ground creature dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Feroz, Ulgrotha's Warden"];
+covers = ["606.4", "111.4", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3 };
+  mana B = {};
+  card oracle "724bcd6b-4deb-49c0-aa0e-1245bb40dd56" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $ground { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $fault choosing { variable x = 1;
+  };
+}

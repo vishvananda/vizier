@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.PLC.timecrafting";
+case = "Timecrafting removes X time counters from a permanent and from a suspended card and puts X on a permanent and a suspended card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Timecrafting"];
+covers = ["107.3a", "122.1", "700.2a", "702.62b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 4, colorless: 8 };
+  mana B = {};
+  card oracle "57939644-6f9a-4653-920b-f2d28559a9ca" as $c1 { owner = A; zone = hand;  }
+  card oracle "57939644-6f9a-4653-920b-f2d28559a9ca" as $c2 { owner = A; zone = hand;  }
+  card oracle "57939644-6f9a-4653-920b-f2d28559a9ca" as $c3 { owner = A; zone = hand;  }
+  card oracle "57939644-6f9a-4653-920b-f2d28559a9ca" as $c4 { owner = A; zone = hand;  }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; counters = {"time": 3}; }
+  card oracle "3939fbe0-3be4-41ef-828d-c93f2cb33b4f" as $susp { owner = A; zone = exile; counters = {"time": 3}; }
+  card oracle "4921a314-fce7-4f3c-8546-6cf520a2c104" as $wurm { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 1}; }
+  card oracle "87efff06-b6cb-4a8f-937b-e50e367fd896" as $other { owner = B; zone = exile; counters = {"time": 1}; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; variable x = 2; target_group 1 = [$ring]; };
+  A cast $c2 choosing { mode_group 1 = [mode 1]; variable x = 2; target_group 1 = [$susp]; };
+  A cast $c3 choosing { mode_group 1 = [mode 2]; variable x = 2; target_group 1 = [$wurm]; };
+  A cast $c4 choosing { mode_group 1 = [mode 2]; variable x = 2; target_group 1 = [$other]; };
+}

@@ -1,0 +1,14 @@
+legal;
+$card.power = 3;
+$card.toughness = 4;
+$h1.zone = A.graveyard;
+$h2.zone = A.graveyard;
+A.cards_drawn = 7;
+B.cards_drawn = 0;
+$o1.zone = B.hand;
+$k7.zone = A.hand;
+$k1.zone = battlefield;
+A.library.objects = [$a0];
+exile.objects = [];
+A.mana[0].amount = absent;
+stack.objects = [];

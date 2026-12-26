@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.AFC.vrondiss-rage-of-ancients";
+case = "A die roll lets Vrondiss damage itself, enrage gives one 5/4 Dragon Spirit, a second roll and a Shock trigger are declined";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFC", "Vrondiss, Rage of Ancients"];
+covers = ["603.2", "603.5", "706.2", "120.3e", "111.4"];
+seed = 1;
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "2160c837-342b-409f-a1db-0ec5ac023ccf" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7f764d09-bfbf-4222-bd73-46d6cce8b470" as $veg1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7f764d09-bfbf-4222-bd73-46d6cce8b470" as $veg2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $veg1 ability printed 2;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A activate $veg2 ability printed 2;
+  A choose for $card choice 0 = false;
+  A cast $shock targeting $card;
+  A choose for $card choice 0 = false;
+}

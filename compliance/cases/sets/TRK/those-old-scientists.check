@@ -1,0 +1,10 @@
+legal;
+A.cards_drawn = 2;
+$first.zone = A.graveyard;
+$held.zone = A.graveyard;
+$second.zone = A.hand;
+$spare.zone = A.library;
+$card.zone = battlefield;
+$card.counter["lore"] = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FIC.chocobo-camp-tapped";
+case = "With a legendary artifact, a creature that is not legendary and a legendary creature of the opponent the Camp enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Chocobo Camp"];
+covers = ["614.1c", "614.1d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ed77fdf2-59c0-4310-9b12-80d28beeaeef" as $card { owner = A; zone = hand; }
+  card oracle "36282c29-a44b-4156-9441-03aa4bf386a8" as $gate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A play $card;
+}

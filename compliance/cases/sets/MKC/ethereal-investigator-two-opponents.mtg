@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MKC.ethereal-investigator-two-opponents";
+case = "With two opponents the Investigator investigates twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Ethereal Investigator"];
+covers = ["603.6a", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  player A { }
+  player B { }
+  player C { }
+  card oracle "24038629-7c12-45ef-8ec4-0d2bb3e2265c" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

@@ -1,0 +1,12 @@
+legal;
+$card.counter["loyalty"] = 5;
+$created_token_1.name = "Cadet";
+$created_token_1.colors = [];
+$created_token_1.subtypes = ["Wizard", "Soldier"];
+$created_token_1.power = 3;
+$created_token_1.toughness = 2;
+$mine.power = 3;
+$mine.toughness = 2;
+$foe.power = 1;
+B.life = 16;
+battlefield.objects = [$card, $mine, $sorc, $foe, $created_token_1];

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FRA.fatehold-chronologist";
+case = "Fatehold Chronologist enters prepared, Peer Review makes a Cadet and surveils, and the flying Chronologist takes no damage from Tremor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Fatehold Chronologist // Peer Review"];
+covers = ["702.9a", "722.3a", "111.4", "701.25a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "1063822f-47d3-42e9-8a21-f62b12609fe1" as $card { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $t { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $rest; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $top; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card;
+  A choose for $created_copy_1 choice 0 = $top;
+  A cast $t;
+}

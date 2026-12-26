@@ -1,0 +1,28 @@
+{
+ "key": "lowering/both/a-card-revealed-from-the-hand-and-put-onto-the-battlefield-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "lowering/both/a-card-revealed-from-the-hand-and-put-onto-the-battlefield-stops",
+   "kind": "lowering",
+   "card": "9aff3d55-e25d-4f06-a783-c3aa9eb9fd50",
+   "name": "Eladamri, Korvecdal",
+   "case": "set.MH3.eladamri-korvecdal-hand",
+   "task": "B927",
+   "kit": "B29",
+   "catalog_hash": "736072cc53d34b29f4af326faa80a17b0cde00cae0e21ef867704e52bf545816",
+   "boundary": "both",
+   "rule": "701.20a",
+   "note": "Choosing to reveal a card from hand must reveal the creature card and put it onto the battlefield (608.2c). The engine stops with ENGINE FAULT program_evaluation as soon as the hand option is chosen (also with two cards in hand). The top-of-library option works. In the AST the hand branch RevealFromHand stores no result although the next If reads Observed(0).",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "5b4047629529ae2d",
+   "mtg_sha": "05cb027782cc5e8b",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MH3.eladamri-korvecdal-hand",
+  "mtg": "compliance = 5;\nid = \"set.MH3.eladamri-korvecdal-hand\";\ncase = \"A creature card revealed from the hand is put onto the battlefield while two other creatures are tapped as a cost\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MH3\", \"Eladamri, Korvecdal\"];\ncovers = [\"602.2b\", \"701.20a\", \"701.26a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {green: 1};\n  mana B = {};\n  card oracle \"9aff3d55-e25d-4f06-a783-c3aa9eb9fd50\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $x { owner = A; controller = A; zone = battlefield; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a8d31e2f-7b2e-4135-8074-9e6ef778bd80\" as $h { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $under; card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $top; }\n}\n\nactions {\n  A activate $card ability printed 3 choosing { sacrifice = $x; sacrifice = $y; };\n  A choose for $card choice 0 = 1;\n  A choose for $card choice 0 = $h;\n}\n",
+  "check": "legal;\n$h.zone = battlefield;\n$top.zone = A.library;\n$card.tapped = true;\n$x.tapped = true;\n$y.tapped = true;\nA.mana[0].amount = absent;\n"
+ }
+}

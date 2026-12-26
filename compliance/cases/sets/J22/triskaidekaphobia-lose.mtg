@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.J22.triskaidekaphobia-lose";
+case = "The second mode makes the player with exactly 13 life lose and then each player loses one life, so that the player who goes from 14 to 13 stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Triskaidekaphobia"];
+covers = ["700.2b", "608.2c", "104.3e", "119.3", "800.4a"];
+
+state {
+  turn { number = 2; active = C; phase = ending; step = end; upcoming = [A, B]; }
+  player A { life = 20; }
+  player B { life = 14; }
+  player C { life = 13; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "d5b131c7-29d4-4745-95e3-70bdf9bf54b3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+  zone C.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c1; }
+}
+
+actions {
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 2;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

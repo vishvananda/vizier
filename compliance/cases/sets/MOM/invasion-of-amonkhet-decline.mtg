@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MOM.invasion-of-amonkhet-decline";
+case = "A declines the copy and Lazotep Convert enters as itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Amonkhet // Lazotep Convert"];
+covers = ["608.2d", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "fd9b8889-a78a-4cda-9a6b-39f5536c3a0b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = B; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $ad; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b0; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $n1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $n3; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = $h2;
+  A attack [$x -> $card, $y -> $card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+  A cancel decision;
+}

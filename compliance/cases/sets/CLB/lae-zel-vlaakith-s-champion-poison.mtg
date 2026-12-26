@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.lae-zel-vlaakith-s-champion-poison";
+case = "Counters on its own creature are one more, counters on an artifact and poison counters that go to the opponent are not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Lae'zel, Vlaakith's Champion"];
+covers = ["614.1a", "702.90b", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "c066f921-e349-45d1-8ec3-0955d10bbf19" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c8c5cd28-4f27-424d-92bc-e7d6f15a5f9f" as $advocate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $dead { owner = B; zone = graveyard; }
+  card oracle "478cc55b-dd71-4adc-909d-c39d435587ee" as $sac { owner = A; zone = hand; }
+  card oracle "02d4fe7d-ade4-40b1-b323-73a52c440525" as $nim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $sac;
+  A activate $advocate ability printed 1 choosing { target_group 1 = [$dead]; target_group 2 = [$nim]; };
+  A attack [$nim] at B;
+}

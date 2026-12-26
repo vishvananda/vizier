@@ -1,6 +1,6 @@
 {
  "key": "engine/both/up-to-one-target-for-each-opponent-is-refused-for-a-loyalty-ability",
- "cards": 1,
+ "cards": 2,
  "rows": [
   {
    "key": "engine/both/up-to-one-target-for-each-opponent-is-refused-for-a-loyalty-ability",
@@ -34,6 +34,23 @@
    "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
    "check_sha": "b4a60d07e312642c",
    "mtg_sha": "02d5d75609af40da",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/up-to-one-target-for-each-opponent-is-refused-for-a-loyalty-ability",
+   "kind": "engine",
+   "card": "86851bdb-9b2f-4407-97a1-a6a9f2e0ef66",
+   "name": "Vronos, Masked Inquisitor",
+   "case": "set.CMM.vronos-masked-inquisitor-bounce",
+   "task": "B936",
+   "kit": "B29",
+   "catalog_hash": "f32784f7db2a8f2f2a5cbcf0370249bf7c4ebb238a1d27d128c72f87c35ef382",
+   "boundary": "both",
+   "rule": "602.2b",
+   "note": "Vronos -2 (for each opponent, up to one target nonland permanent) must be activatable (602.2b, 601.2c). Every activate line is refused with illegal_target_decision: targeting, one or two target_group lists, empty groups, also with only one opponent. Spells with per-player targets use begin_cast, which has no activation form, so the fault may be in the script language instead of the engine. The +1 and -7 cases pass.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
+   "check_sha": "b6cc0be4f5bf05e9",
+   "mtg_sha": "1cf61ee17d178467",
    "state": "open"
   }
  ],

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TRK.federation-field-medic-vigilance";
+case = "The creature with the counter attacks and stays untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Federation Field Medic"];
+covers = ["702.20b", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 3};
+  mana B = {};
+  card oracle "3759f1de-eda1-4f09-b12b-ea5f5fc731d7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 1;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+  A attack [$bear] at B;
+}

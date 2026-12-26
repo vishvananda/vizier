@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NEO.hidetsugu-consumes-all-trample";
+case = "Of 10 trample damage one goes to the blocker and 9 to the player, so only one counter is added and the player does not lose";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Hidetsugu Consumes All // Vessel of the All-Consuming"];
+covers = ["702.19b", "603.4", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5b8be856-c08d-4356-925d-fce843565189" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; counters = {"+1/+1": 7}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$mem -> $card];
+  A assign combat_damage from $card = [$mem: 1, B: 9];
+}

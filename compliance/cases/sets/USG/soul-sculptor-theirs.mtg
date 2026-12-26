@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.USG.soul-sculptor-theirs";
+case = "A creature spell of the opponent ends the effect";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:USG", "Soul Sculptor"];
+covers = ["611.2a", "613.1d"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {white: 1, colorless: 1};
+  mana B = {};
+  card oracle "d407abd0-69a9-405d-ab69-75b379a45780" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d236b3fc-0d3f-4d99-875d-e32a33fe5767" as $king { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $gob { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A activate $card ability printed 1 targeting $king;
+  B cast $mem;
+}

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.FIN.choco-seeker-of-paradise";
+case = "Four attacking Birds look at four cards, one goes to the hand, both lands enter tapped and pump Choco, the rest is put into the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Choco, Seeker of Paradise"];
+covers = ["603.2c", "508.3a", "603.6a", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7979bf83-5091-4e62-8885-ca1833a97306" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "000d5588-5a4c-434e-988d-396632ade42c" as $crow { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "57d8d656-ccbd-4deb-abf1-a7fde4e7d691" as $skir { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $bhawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $deep;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m;
+  }
+}
+
+actions {
+  A attack [$card, $hawk, $crow, $skir, $bear] at B hold;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $m;
+  A choose for $card choice 0 = [$f1, $f2];
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

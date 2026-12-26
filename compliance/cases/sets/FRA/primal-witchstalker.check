@@ -1,0 +1,12 @@
+legal;
+$card.zone = battlefield;
+$m2.zone = battlefield;
+$m2.tapped = true;
+$m2.controller = A;
+A.lands_played = 0;
+$m1.zone = A.graveyard;
+$m3.zone = A.graveyard;
+$m4.zone = A.graveyard;
+$fifth.zone = A.library;
+$oldland.zone = A.graveyard;
+stack.objects = [];

@@ -1,0 +1,60 @@
+compliance = 5;
+id = "set.CMR.court-of-cunning";
+case = "Entering it makes its controller the monarch, and at its own upkeep both target players mill ten cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Court of Cunning"];
+covers = ["603.6a", "724.1", "724.2", "503.1a", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "2ab88c99-aaa0-4a91-9225-0bbfba04b6bc" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a13;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a12;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a11;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a10;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a9;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a8;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b13;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b12;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b11;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b10;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b9;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b8;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b7;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b6;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+  }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A choose for $card choice 0 = [A, B];
+  A pass priority; B pass priority;
+}

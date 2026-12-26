@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.ACR.adrestia";
+case = "Crewed by an Assassin, the attack draws one card and makes Adrestia an Assassin too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Adrestia"];
+covers = ["603.4", "205.1b", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "94779ca4-c202-4163-9c77-1036921a34bc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "931c2153-e5e5-4642-bff0-f9dadcc24c9a" as $assassin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $first; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { sacrifice = $assassin; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

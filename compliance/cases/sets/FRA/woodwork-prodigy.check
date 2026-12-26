@@ -1,0 +1,16 @@
+legal;
+$card.zone = battlefield;
+$l1.tapped = true;
+$l2.tapped = true;
+$l3.tapped = true;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.name = "Heartwood Token";
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Heartwood"];
+$created_token_1.colors = [red, green];
+$created_token_1.tapped = true;
+A.mana[0].kind = green;
+A.mana[0].amount = 1;
+exile.objects = [];
+stack.objects = [];

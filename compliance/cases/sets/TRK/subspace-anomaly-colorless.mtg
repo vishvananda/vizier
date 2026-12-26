@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TRK.subspace-anomaly-colorless";
+case = "Subspace Anomaly taps for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Subspace Anomaly"];
+covers = ["106.1b", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1a28a83a-de27-4aaa-b35f-1e7075fc1e43" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

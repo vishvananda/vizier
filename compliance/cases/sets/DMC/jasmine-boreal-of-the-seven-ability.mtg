@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DMC.jasmine-boreal-of-the-seven-ability";
+case = "The mana of Jasmine cannot pay for a creature spell with abilities";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMC", "Jasmine Boreal of the Seven"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "138201c0-556d-4c76-b383-90fc9dad0fe0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $wolf { owner = A; zone = hand; }
+  card oracle "da6f79ec-5f7e-4099-89c5-6d2bfc14d957" as $mage { owner = A; zone = hand; }
+  card oracle "f1d8e9a6-1903-4be5-8609-1009a463f393" as $anthem { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A cast $mage;
+}

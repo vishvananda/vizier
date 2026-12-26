@@ -1,0 +1,45 @@
+{
+ "key": "lowering/both/a-mode-of-an-enters-trigger-that-acts-on-a-spell-stops",
+ "cards": 2,
+ "rows": [
+  {
+   "key": "lowering/both/a-mode-of-an-enters-trigger-that-acts-on-a-spell-stops",
+   "kind": "lowering",
+   "card": "5c3cbb08-cbe1-42f5-9ac7-e558b85648bb",
+   "name": "Wesley Crusher, Starfleet Cadet",
+   "case": "set.TRK.wesley-crusher-starfleet-cadet",
+   "task": "B949",
+   "kit": "B29",
+   "catalog_hash": "c34f16b76f5ead1761f5010c77c459f17e56530964f2cd86c8c81506b0224418",
+   "boundary": "both",
+   "rule": "118.12a",
+   "note": "The first mode (counter target noncreature spell unless its controller pays {2}) chosen in the enters trigger must resolve: the opponent is asked to pay, declines, and the Shock is countered. Both boundaries stop when the trigger resolves with ENGINE FAULT unsupported_trigger_effect, also when B pays (modes 1 and 4). Modes 2 and 4 resolve correctly.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect",
+   "check_sha": "348a82a392687546",
+   "mtg_sha": "f2d60148a7fba8d4",
+   "state": "open"
+  },
+  {
+   "key": "lowering/both/a-mode-of-an-enters-trigger-that-acts-on-a-spell-stops",
+   "kind": "lowering",
+   "card": "9b1ae6d8-0cf3-4a67-9241-37f4bc5ddbdd",
+   "name": "Venser, Fervent Forger",
+   "case": "set.FRC.venser-fervent-forger",
+   "task": "B949",
+   "kit": "B29",
+   "catalog_hash": "0622daa19490ee4baa75209dbadac43e341fd08e39150481b4a0c453be48881e",
+   "boundary": "both",
+   "rule": "707.10",
+   "note": "The first mode of the enters trigger must make two copies of the instant or sorcery spell of the opponent, with new targets if A wishes. Both boundaries stop when the trigger resolves with ENGINE FAULT unsupported_trigger_effect, for a Shock and also for a Divination. The token mode and the target limits work.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect\nplayer-view: expected legal; adapter returned category 4; engine fault: unsupported_trigger_effect",
+   "check_sha": "4dc2ac615e70a09f",
+   "mtg_sha": "72cdbc7ca43e546e",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.FRC.venser-fervent-forger",
+  "mtg": "compliance = 5;\nid = \"set.FRC.venser-fervent-forger\";\ncase = \"Venser with flash copies an instant of the opponent twice and A chooses new targets for both copies\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:FRC\", \"Venser, Fervent Forger\"];\ncovers = [\"702.8a\", \"707.10\", \"707.10c\"];\n\nstate {\n  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }\n  mana A = {red: 2, colorless: 4};\n  mana B = {red: 1};\n  card oracle \"9b1ae6d8-0cf3-4a67-9241-37f4bc5ddbdd\" as $card { owner = A; zone = hand; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $shock { owner = B; zone = hand; }\n}\n\nactions {\n  B cast $shock targeting A hold;\n  B pass priority;\n  A cast $card;\n  A choose for $card choice 0 = 1;\n  A choose for $card choice 0 = $shock;\n  B pass priority;\n  A pass priority;\n  A choose for $card choice 0 = B;\n  A choose for $card choice 0 = B;\n  A pass priority;\n  B pass priority;\n}\n",
+  "check": "legal;\nB.life = 16;\nA.life = 18;\n$card.zone = battlefield;\n$shock.zone = B.graveyard;\nstack.objects = [];\n"
+ }
+}

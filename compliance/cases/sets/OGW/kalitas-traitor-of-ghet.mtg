@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.OGW.kalitas-traitor-of-ghet";
+case = "Nontoken creatures of the opponent become Zombies, a Vampire and a Zombie each pay two counters, and lifelink counts the damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OGW", "Kalitas, Traitor of Ghet"];
+covers = ["702.15b", "614.1a", "602.2b", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, black: 2, colorless: 6 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "e1cfd1cb-44a5-429f-a5c1-e6d29bad1c71" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1adcf587-9035-4299-a2bd-62f805fdd897" as $vamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $alarm { owner = B; zone = hand; }
+  card oracle "9a40614b-50a3-422c-849e-53c8b7d3d204" as $quake { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $alarm;
+  A cast $quake choosing { variable x = 2; };
+  A activate $card ability printed 3 choosing { sacrifice = $vamp; };
+  A activate $card ability printed 3 choosing { sacrifice = $created_token_2; };
+  A attack [$card] at B;
+}

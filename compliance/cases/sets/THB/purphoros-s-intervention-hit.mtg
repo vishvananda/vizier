@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.THB.purphoros-s-intervention-hit";
+case = "The second mode of Purphoros's Intervention targets a creature beside a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Purphoros's Intervention"];
+covers = ["120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "e190f086-ebee-447f-907f-7b37ec8824ac" as $c1 { owner = A; zone = hand;  }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 2]; variable x = 3; target_group 1 = [$giant]; };
+}

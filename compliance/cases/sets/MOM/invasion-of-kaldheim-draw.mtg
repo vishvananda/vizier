@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MOM.invasion-of-kaldheim-draw";
+case = "Invasion of Kaldheim with one card in hand exiles it and draws exactly one card, and leaves the hand of B alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Kaldheim // Pyre of the World Tree"];
+covers = ["406.1", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "66914a34-59b3-48a0-9305-ebd956d34f02" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $bcrab { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2; }
+}
+
+actions {
+  A cast $card;
+}

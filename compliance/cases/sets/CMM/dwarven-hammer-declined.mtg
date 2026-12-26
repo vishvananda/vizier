@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMM.dwarven-hammer-declined";
+case = "A declined payment gives no token, and the Hammer can still be equipped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Dwarven Hammer"];
+covers = ["118.12", "702.6a", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 7 };
+  mana B = {};
+  card oracle "a6365f98-f652-492b-81de-5f8cd6fe0a1c" as $h1 { owner = A; zone = hand; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $h1;
+  A payment cancel;
+  A activate $h1 ability printed 3 targeting $bear;
+}

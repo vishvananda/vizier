@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.AFR.bard-class-later-land";
+case = "A land drawn in a later turn can be played";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Bard Class"];
+covers = ["305.1", "504.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2, green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "5bbc3ad0-4865-43f0-8baf-e7f4af5db656" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6c2c8bf3-9bf8-4a86-89d3-3bb36260dc51" as $azusa { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l3; card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $lb; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $lf; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bd1; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 4;
+  A cast $azusa;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A play $l3;
+}

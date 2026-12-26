@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MBC.feroz-ulgrotha-s-warden-put";
+case = "The 0 ability draws one card and puts a permanent card with mana value four from the hand onto the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Feroz, Ulgrotha's Warden"];
+covers = ["606.4", "121.1", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "724bcd6b-4deb-49c0-aa0e-1245bb40dd56" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = hand; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $spare; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $draw; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $giant;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.PLS.samite-elder";
+case = "With a black and red permanent chosen, a red Fault Line hurts no creature of A, while a blue source still does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLS", "Samite Elder"];
+covers = ["602.2b", "702.16b", "702.16e", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 2 };
+  card oracle "8feb27aa-1f62-46e5-ba20-72c712de0862" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a588f047-02b4-4c6b-bce2-6e4d564296ec" as $mywhip { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a588f047-02b4-4c6b-bce2-6e4d564296ec" as $theirwhip { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $line { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $mywhip;
+  A pass priority;
+  B activate $sorc ability printed 1 targeting $mine;
+  A pass priority;
+  B cast $line choosing { variable x = 2; };
+}

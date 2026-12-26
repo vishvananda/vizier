@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.LTC.nazg-l-battle-mace-token";
+case = "A token that the defender sacrifices to annihilator does not trigger the granted ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Nazgûl Battle-Mace"];
+covers = ["702.86a", "111.1", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "1ea3ba2d-e88f-4879-92f2-681637094b45" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $r { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A attack [$bear] at B hold;
+  A pass priority;
+  B cast $r;
+  B choose for $bear choice 0 = [$created_token_1];
+  B block [];
+}

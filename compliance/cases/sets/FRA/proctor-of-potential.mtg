@@ -1,0 +1,46 @@
+compliance = 5;
+id = "set.FRA.proctor-of-potential";
+case = "Proctor surveils on its own entry and on another creature of its controller, not on a land or an opposing creature, and returns after a surveil with a finality counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Proctor of Potential"];
+covers = ["603.6a", "701.25a", "602.5", "113.6m", "122.1h"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, green: 1, black: 2, colorless: 2 };
+  mana B = {};
+  card oracle "c612ba0a-5134-45fa-a762-f4621bda4f83" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $low; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $t3; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $t2; card oracle "c612ba0a-5134-45fa-a762-f4621bda4f83" as $second; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bdraw; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $bnext; }
+}
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $second;
+  A cast $bear;
+  A choose for $card choice 0 = [];
+  A activate $second ability printed 2;
+  A choose for $second choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $second choice 0 = [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $t2;
+  A cast $murder targeting $second;
+  A play $land;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $theirs;
+}

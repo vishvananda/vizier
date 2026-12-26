@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.HOB.roads-go-ever-ever-on-no-find";
+case = "A nonbasic Plains and a basic Forest are no basic Plains card, and 2 life is still gained";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOB", "Roads Go Ever, Ever On"];
+covers = ["714.3a", "701.23b", "701.24a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "3cd3cdc9-2ed2-4cdf-b58a-12c3a2ef218b" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; card oracle "02418479-9455-417f-a6a1-004356faff37" as $tu; }
+}
+
+actions {
+  A cast $card;
+}

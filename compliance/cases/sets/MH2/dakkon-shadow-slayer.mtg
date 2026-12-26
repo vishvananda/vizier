@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.MH2.dakkon-shadow-slayer";
+case = "Dakkon enters with one loyalty for each of five lands you control and plus one surveils two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Dakkon, Shadow Slayer"];
+covers = ["614.1c", "606.4", "701.25a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, blue: 1, black: 1};
+  mana B = {};
+  card oracle "335b5302-2272-405a-b2b8-3943b3df335f" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $r1;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $r2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $sec;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $top;
+  }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $sec;
+  A choose for $card choice 0 = 2;
+}

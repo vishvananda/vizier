@@ -1,0 +1,15 @@
+legal;
+$ring.zone = A.graveyard;
+$theirs.zone = exile;
+$theirs2.zone = battlefield;
+$card.name = "Holy Frazzle-Cannon";
+$card.zone = battlefield;
+$card.card_types = ["Artifact"];
+$card.subtypes = ["Equipment"];
+$bear.counter["+1/+1"] = 1;
+$bear2.counter["+1/+1"] = 1;
+$wurm.counter["+1/+1"] = absent;
+$theirs2.counter["+1/+1"] = absent;
+B.life = 11;
+A.mana[0].amount = absent;
+stack.objects = [];

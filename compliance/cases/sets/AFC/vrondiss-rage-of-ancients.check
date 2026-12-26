@@ -1,0 +1,15 @@
+legal;
+$card.zone = battlefield;
+$card.damage = 3;
+$veg1.zone = A.graveyard;
+$veg2.zone = A.graveyard;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.power = 5;
+$created_token_1.toughness = 4;
+$created_token_1.colors = [red, green];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.subtypes = ["Dragon", "Spirit"];
+$created_token_1.name = "Dragon Spirit Token";
+$created_token_2.zone = absent;
+stack.objects = [];

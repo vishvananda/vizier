@@ -1,0 +1,9 @@
+legal;
+$card.tapped = true;
+$twin.zone = A.hand;
+$shown.zone = A.hand;
+$other.zone = A.hand;
+$bb.zone = A.library;
+A.library.identity_epoch = 1;
+A.mana[0].amount = absent;
+stack.objects = [];

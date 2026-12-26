@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.TRC.scotty-chief-engineer";
+case = "Scotty taps an artifact so that Elvish Bard cannot be blocked and the blocker may block the other attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Scotty, Chief Engineer"];
+covers = ["602.2b", "611.2c", "509.1b", "509.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3bd553db-2c7d-42cd-8ded-ab2c955b8f4e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "094b778f-95a0-436f-a9d0-20a46a674486" as $bard { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "856c79ae-feab-4df9-8269-fffee7a44193" as $rock { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "856c79ae-feab-4df9-8269-fffee7a44193" as $spent { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true;}
+  card oracle "856c79ae-feab-4df9-8269-fffee7a44193" as $brock { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $bard choosing { sacrifice = $rock; };
+  A attack [$bard, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $bear];
+}

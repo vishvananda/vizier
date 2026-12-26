@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.LTC.nazg-l-battle-mace";
+case = "The equipped attacker makes the defender sacrifice one permanent, takes it unless 3 life is paid, and needs two blockers that deathtouch then kills";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Nazgûl Battle-Mace"];
+covers = ["702.86a", "702.111b", "702.2b", "603.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "1ea3ba2d-e88f-4879-92f2-681637094b45" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $g2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A attack [$bear] at B hold;
+  A pass priority; B pass priority;
+  B choose for $bear choice 0 = [$x];
+  A pass priority; B pass priority;
+  B choose for $bear choice 0 = false;
+  A pass priority; B pass priority;
+  B block [$g1 -> $bear, $g2 -> $bear];
+  A pass priority; B pass priority;
+  A assign combat_damage from $bear = [$g1: 1, $g2: 1];
+}

@@ -1,0 +1,14 @@
+legal;
+$card.power = 2;
+$card.toughness = 1;
+$dwarf.power = 2;
+$dwarf.toughness = 1;
+$bear.power = 2;
+$bear.toughness = 2;
+$theirs.power = 1;
+$theirs.tapped = true;
+$isle.tapped = true;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.controller = A;
+battlefield.objects = [$card, $dwarf, $bear, $theirs, $isle, $created_token_1, $created_token_2];
+stack.objects = [];

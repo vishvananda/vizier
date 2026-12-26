@@ -1,0 +1,10 @@
+legal;
+B.life = 14;
+battlefield.objects = [$g1, $g2, $created_token_1, $created_token_2];
+$created_token_1.name = "Hill Giant";
+$created_token_2.name = "Hill Giant";
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+$created_token_1.power = 3;
+$g1.controller = B;
+turn.phase = postcombat_main;

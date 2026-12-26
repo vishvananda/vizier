@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.TRC.unification";
+case = "The creature's owner draws two and shuffles it away, A puts a Spacecraft from hand onto the battlefield, then A and the opponent each draw two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Unification"];
+covers = ["714.2b", "108.3", "701.24a", "121.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { white: 1, blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "b0efb6fb-f2d1-4027-90b5-44fb3f5dd538" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "dfe8f77a-cc26-438b-92ae-2ca7a91f813b" as $ship { owner = A; zone = hand; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thop { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d5; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d1; }
+  zone B.library bottom_to_top { card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bd7; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bd6; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bd5; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bd4; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bd3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bd2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $bd1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$bear];
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $ship;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

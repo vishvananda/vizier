@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.M20.cavalier-of-dawn-none";
+case = "With no target chosen nothing is destroyed and no Golem is made";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M20", "Cavalier of Dawn"];
+covers = ["115.6", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, colorless: 2 };
+  mana B = {};
+  card oracle "7c520355-1ab8-4d6d-9a29-0f63d6b60024" as $card { owner = A; zone = hand; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [];
+  A pass priority;
+  B pass priority;
+}

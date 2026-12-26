@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FDN.maze-s-end-enters";
+case = "Played, Maze's End enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Maze's End"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "49479778-c4c0-43ba-a7b7-45f00d067462" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MOM.invasion-of-vryn-ability-ok";
+case = "In the same state the spell below the ability is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Vryn // Overloaded Mage-Ring"];
+covers = ["115.1", "112.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "73c7fdb3-4742-4d08-8658-daa4435c49b1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; face = back; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mine targeting B hold;
+  A activate $seal ability printed 1 targeting B hold;
+  A activate $card ability printed 1 hold choosing { target_group 1 = [$mine]; };
+}

@@ -1,0 +1,5 @@
+legal;
+$card.tapped = true;
+$trader.zone = battlefield;
+battlefield.objects = [$card, $trader];
+stack.objects = [];

@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.WHO.the-girl-in-the-fireplace-doctors";
+case = "A Doctor of the opponent has no horsemanship and cannot block my Doctor";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "The Girl in the Fireplace"];
+covers = ["702.31b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = {};
+  card oracle "39068bf1-cae4-4ac9-82ef-4e81bf59446e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "9d18253d-a38e-48a4-80bf-aa8fe5283584" as $doc { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c51da69b-7fd7-43a3-be29-c44fc0c36130" as $bdoc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$doc] at B hold;
+  A pass priority; B pass priority;
+  B block [$bdoc -> $doc];
+}

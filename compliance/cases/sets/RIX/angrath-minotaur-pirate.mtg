@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.RIX.angrath-minotaur-pirate";
+case = "The plus two deals one damage to the opponent and to each creature of that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RIX", "Angrath, Minotaur Pirate"];
+covers = ["606.4", "120.3a", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  
+  card oracle "2737a78c-77ed-4bd0-ac0d-39ca2d816e83" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "1d05e441-84d4-482f-95a8-7842e776cad2" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d05e441-84d4-482f-95a8-7842e776cad2" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1d05e441-84d4-482f-95a8-7842e776cad2" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting B;
+}

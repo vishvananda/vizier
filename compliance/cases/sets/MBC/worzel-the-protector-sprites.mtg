@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MBC.worzel-the-protector-sprites";
+case = "The minus eight creates ten green one one Faeries with flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Worzel, the Protector"];
+covers = ["606.4", "111.10", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = { red: 2, colorless: 1 };
+  
+  card oracle "15084803-8470-469b-8cd9-154c2341b96d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A pass priority;
+  B cast $fault choosing { variable x = 1; };
+}

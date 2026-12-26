@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MID.rootcoil-creeper-hand";
+case = "The restricted mana cannot pay for a spell cast from the hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Rootcoil Creeper"];
+covers = ["106.6", "601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "101f06f8-7980-41d1-98fa-3cb959380737" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2 producing red;
+  A cast $shock targeting B;
+}

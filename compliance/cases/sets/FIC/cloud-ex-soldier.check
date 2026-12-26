@@ -1,0 +1,14 @@
+legal;
+$card.power = 7;
+B.life = 8;
+A.cards_drawn = 2;
+$c1.zone = A.hand;
+$c2.zone = A.hand;
+$c3.zone = A.library;
+$home.power = 4;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.controller = A;
+$created_token_2.subtypes = ["Treasure"];
+$created_token_3.zone = absent;
+stack.objects = [];

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PLC.fury-charm-creature";
+case = "The first mode of Fury Charm cannot target a creature that is no artifact";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Fury Charm"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "b86b1878-65a9-48df-9727-1e80683d7e86" as $c1 { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $ramen { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "3939fbe0-3be4-41ef-828d-c93f2cb33b4f" as $susp { owner = A; zone = exile; counters = {"time": 3}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $loose { owner = A; zone = exile; counters = {"time": 3}; }
+}
+
+actions {
+  A cast $c1 choosing { mode_group 1 = [mode 1]; target_group 1 = [$bear]; };
+}

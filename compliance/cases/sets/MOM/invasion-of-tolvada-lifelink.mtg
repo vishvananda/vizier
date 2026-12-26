@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.MOM.invasion-of-tolvada-lifelink";
+case = "A creature token of the controller has lifelink when it blocks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Tolvada // The Broken Sky"];
+covers = ["702.15b", "702.15f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, white: 2, colorless: 4, red: 2 };
+  mana B = {};
+  card oracle "7f8dad7f-a573-469f-9095-4ba3886b4f0b" as $card { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $a1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d2;
+    card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d1;
+  }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $ra { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $mine;
+  A pass priority; B pass priority;
+  A cast $bolt targeting $card;
+  A cast $shock targeting $card;
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+  A cast $ra;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$bb] at A hold;
+  B pass priority; A pass priority;
+  A block [$created_token_1 -> $bb];
+}

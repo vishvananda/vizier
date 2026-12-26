@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.DFT.skyseer-s-chariot";
+case = "With Deadeye Duelist named, both players pay two more for its ability and River Boa pays its normal price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Skyseer's Chariot"];
+covers = ["201.4", "614.12a", "601.2f", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, colorless: 4, green: 1};
+  mana B = {colorless: 3};
+  card oracle "29ef90ac-2396-4488-970d-d440297ba5ee" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "29ef90ac-2396-4488-970d-d440297ba5ee" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "86187aed-77ce-4b2d-aab0-0a8f807a9451" as $boa { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "92d28545-4403-4c24-8547-efab4dde6a53" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = "Deadeye Duelist";
+  A activate $boa ability printed 2;
+  A activate $mine ability printed 2 targeting B;
+  A pass priority;
+  B activate $theirs ability printed 2 targeting A;
+}

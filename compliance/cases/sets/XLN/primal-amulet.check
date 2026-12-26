@@ -1,0 +1,14 @@
+legal;
+$card.name = "Primal Wellspring";
+$card.card_types = ["Land"];
+$card.counter["charge"] = absent;
+$card.tapped = true;
+$bear.zone = battlefield;
+$theirs.zone = B.graveyard;
+$shock.zone = A.graveyard;
+B.life = 16;
+A.life = 18;
+A.cards_drawn = 2;
+A.mana[0].amount = absent;
+B.mana[0].amount = absent;
+stack.objects = [];

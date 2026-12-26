@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.emergency-phytomedic-white";
+case = "Paid with white mana only, the creature enters prepared and its Seed Suture copy puts a counter on a creature of the opponent and gains one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Emergency Phytomedic // Seed Suture"];
+covers = ["107.4e", "722.3a", "722.3c", "122.1a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = {};
+  card oracle "7737ccdc-49f2-463e-8ffd-43ab98d11f45" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card targeting $theirs;
+}

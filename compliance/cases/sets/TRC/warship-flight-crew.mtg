@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TRC.warship-flight-crew";
+case = "Warship Flight Crew is cast for two mana and enters as a red 2/2 Klingon Pilot";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Warship Flight Crew"];
+covers = ["608.3a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d55977f8-1655-4d97-adbf-ef6cb979ea55" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $card;
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TDM.sagu-wildling";
+case = "Roost Seek finds a basic land card and is shuffled away, and Sagu Wildling flies and gains three life only when it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Sagu Wildling // Roost Seek"];
+covers = ["701.23a", "715.3d", "603.6a", "702.9a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, red: 2, colorless: 6 };
+  mana B = {};
+  card oracle "7cee6d43-5dec-4989-85ec-c635ec783ec7" as $seek { owner = A; zone = hand; }
+  card oracle "7cee6d43-5dec-4989-85ec-c635ec783ec7" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $late { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ground { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "02418479-9455-417f-a6a1-004356faff37" as $dual; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; }
+}
+
+actions {
+  A cast $seek choosing { mode_group 1 = [mode 2]; };
+  A choose for $seek choice 0 = $f;
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A cast $late;
+  A cast $fault choosing { variable x = 1; };
+}

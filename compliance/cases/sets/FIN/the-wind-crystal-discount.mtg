@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FIN.the-wind-crystal-discount";
+case = "A white spell with three generic mana costs exactly one less and the crystal stays untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "The Wind Crystal"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "240f0835-36af-4ad8-9336-d6d3d816d293" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $serra { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $serra;
+}

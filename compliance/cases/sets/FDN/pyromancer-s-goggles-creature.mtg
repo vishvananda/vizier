@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FDN.pyromancer-s-goggles-creature";
+case = "A red creature spell paid with the Goggles is not copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Pyromancer's Goggles"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "f76bcbfe-483f-4e63-8425-76feca1abf3e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $trader { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $trader;
+}

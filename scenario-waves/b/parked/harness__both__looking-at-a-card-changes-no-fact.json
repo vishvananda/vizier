@@ -1,0 +1,28 @@
+{
+ "key": "harness/both/looking-at-a-card-changes-no-fact",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "harness/both/looking-at-a-card-changes-no-fact",
+   "kind": "harness",
+   "card": "7df50107-25d8-47dc-9a13-27b257cfbf6f",
+   "name": "Lens of Clarity",
+   "case": "set.KTK.lens-of-clarity",
+   "task": "R017",
+   "kit": "B29",
+   "catalog_hash": "e3d73b348c4e098d1a103625b17a4d2694b9f3afc63d9b35b864d4469218e79c",
+   "boundary": "both",
+   "rule": "400.2",
+   "note": "The only text lets the controller look at the top card of the library (400.2) and at face-down creatures of others (708.5). Looking changes no fact that a script or a check file can state, so no case can show the card. The cast case passes, also with no text.",
+   "observed": "native: the case passes, and `scn check` finds: C1-blank set.KTK.lens-of-clarity: passes when the card has no text; C2-point p1: no case fails when this part is taken away: \"You may look at the top card of your library and at face-down creatures you don't control any time.\"",
+   "check_sha": "e8bbcc0892e449d6",
+   "mtg_sha": "3d731d83c972a845",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.KTK.lens-of-clarity",
+  "mtg": "compliance = 5;\nid = \"set.KTK.lens-of-clarity\";\ncase = \"Lens of Clarity is cast for one mana and stays on the battlefield\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:KTK\", \"Lens of Clarity\"];\ncovers = [\"113.3d\", \"601.2f\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { colorless: 1 };\n  mana B = {};\n  card oracle \"7df50107-25d8-47dc-9a13-27b257cfbf6f\" as $card { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"b2c6aa39-2d2a-459c-a555-fb48ba993373\" as $l1; }\n}\n\nactions {\n  A cast $card;\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\n$l1.zone = A.library;\nA.mana[0].amount = absent;\n"
+ }
+}

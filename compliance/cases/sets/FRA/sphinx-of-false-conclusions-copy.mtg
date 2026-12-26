@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FRA.sphinx-of-false-conclusions-copy";
+case = "The token is a copy of the Sphinx";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Sphinx of False Conclusions"];
+covers = ["603.6c", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "9f004382-c57b-4fde-af97-0c85516c3cf4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $k1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $k1 targeting $card;
+}

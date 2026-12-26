@@ -1,0 +1,41 @@
+compliance = 5;
+id = "set.DSC.deadbridge-chant";
+case = "Entering it mills exactly ten cards, and the upkeep of the opponent returns none of them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Deadbridge Chant"];
+covers = ["603.6a", "701.17a", "503.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, green: 1, colorless: 4 };
+  mana B = {};
+  card oracle "506667b1-7922-4959-a5b3-0f8abe8c3615" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $rest;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m0;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m4;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m5;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m6;
+    card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m7;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m8;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m9;
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2;
+  }
+}
+
+actions {
+  A cast $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

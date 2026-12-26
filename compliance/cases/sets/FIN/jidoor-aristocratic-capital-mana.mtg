@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIN.jidoor-aristocratic-capital-mana";
+case = "Jidoor taps for one blue mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Jidoor, Aristocratic Capital // Overture"];
+covers = ["605.3b", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "bd513d9d-5aa2-4860-bd86-8b5d9430f133" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

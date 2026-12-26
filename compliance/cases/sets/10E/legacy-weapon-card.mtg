@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.10E.legacy-weapon-card";
+case = "A card in a graveyard is no permanent and cannot be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Legacy Weapon"];
+covers = ["110.1", "115.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 2, black: 2, red: 2, green: 2 };
+  mana B = {};
+  card oracle "aa1a248d-2f76-4f15-b065-08f299af07b9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $dead { owner = B; zone = graveyard; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $mem;
+  A activate $card ability printed 1 targeting $dead;
+}

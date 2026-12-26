@@ -1,0 +1,12 @@
+legal;
+$card.name = "Sanctum of the Sun";
+$card.card_types = ["Land"];
+$card.supertypes = ["Legendary"];
+$card.tapped = false;
+A.life = 25;
+A.cards_drawn = 5;
+$land.zone = exile;
+$eight.zone = exile;
+$d1.zone = A.hand;
+$d5.zone = A.hand;
+A.mana[0].amount = absent;

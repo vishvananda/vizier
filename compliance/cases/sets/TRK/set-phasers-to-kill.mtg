@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TRK.set-phasers-to-kill";
+case = "The Kill mode deals three damage to an attacking creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Set Phasers to . . ."];
+covers = ["700.2a", "120.3e", "508.1k"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4da9b548-898d-431b-8aa5-9cb7bf579219" as $card { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $attacker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $idle { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$attacker] at A hold;
+  B pass priority;
+  A cast $card hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$attacker]; };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,18 @@
+legal;
+A.cards_drawn = 6;
+A.life = 14;
+B.life = 20;
+$l7.zone = A.hand;
+$l2.zone = A.hand;
+$l1.zone = A.library;
+$bear.power = 3;
+$bear.toughness = 3;
+$small.zone = A.graveyard;
+$giant.zone = B.graveyard;
+$spider.power = -1;
+$spider.toughness = 3;
+$victim.zone = B.graveyard;
+$ring.zone = battlefield;
+$card.zone = A.graveyard;
+$two.zone = A.graveyard;
+A.mana[0].amount = absent;

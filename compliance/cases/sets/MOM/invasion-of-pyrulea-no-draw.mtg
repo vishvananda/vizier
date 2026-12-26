@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MOM.invasion-of-pyrulea-no-draw";
+case = "The scry moves a land to the bottom and the revealed creature that is no land stays on top";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Pyrulea // Gargantuan Slabhorn"];
+covers = ["701.22a", "701.20a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1 };
+  mana B = {};
+  card oracle "323437f5-cc6c-4579-b591-499476dffb3c" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $low;
+    card oracle "075fd933-689c-4199-85bd-e7994d936145" as $t3;
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t1;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = ordered [$t1];
+  A choose for $card choice 0 = $t2;
+}

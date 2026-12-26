@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FRA.heartwood-crafter";
+case = "Heartwood Crafter enters prepared and the colorless mana of another Crafter helps to cast Soul Tether from exile";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Heartwood Crafter // Soul Tether"];
+covers = ["722.3a", "722.3c", "106.6", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 1 };
+  mana B = {};
+  card oracle "c8b3a070-408e-4a8f-8597-6476eeec0a5f" as $card { owner = A; zone = hand; }
+  card oracle "c8b3a070-408e-4a8f-8597-6476eeec0a5f" as $m { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card;
+}

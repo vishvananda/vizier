@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TDM.stormshriek-feral-pumped";
+case = "Each activation gives one power and no toughness";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Stormshriek Feral // Flush Out"];
+covers = ["602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 2 };
+  mana B = {};
+  card oracle "e24916ff-7566-4f27-8e31-732311a4a88c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+}

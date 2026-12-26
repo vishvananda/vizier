@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FRA.vraska-s-final-mercy";
+case = "One copy destroys a creature, one a planeswalker and one empowers Jace six, each for two life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Vraska's Final Mercy"];
+covers = ["700.2", "701.8a", "119.3", "111.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 6 };
+  mana B = {};
+  card oracle "7799413d-e313-4a05-ad28-f4c926c26d28" as $first { owner = A; zone = hand; }
+  card oracle "7799413d-e313-4a05-ad28-f4c926c26d28" as $second { owner = A; zone = hand; }
+  card oracle "7799413d-e313-4a05-ad28-f4c926c26d28" as $third { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $victim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+}
+
+actions {
+  A cast $first choosing { mode_group 1 = [mode 1]; target_group 1 = [$victim]; };
+  A cast $second choosing { mode_group 1 = [mode 1]; target_group 1 = [$walker]; };
+  A cast $third choosing { mode_group 1 = [mode 2]; };
+  A choose for $third choice 0 = $created_token_1;
+}

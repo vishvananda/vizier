@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.infinite-coursework-unprepared";
+case = "The enchanted creature becomes unprepared, so its prepare spell cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Infinite Coursework"];
+covers = ["722.3b", "722.3c", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "c8b3a070-408e-4a8f-8597-6476eeec0a5f" as $crafter { owner = A; zone = hand; }
+  card oracle "666b34b5-a0c2-43e3-befd-7c3979313682" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $crafter;
+  A cast $card targeting $crafter;
+  A cast prepared $crafter;
+}

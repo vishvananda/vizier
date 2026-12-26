@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FIN.the-darkness-crystal-noncreature";
+case = "The noncreature permanent of the opponent goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "The Darkness Crystal"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {black: 2, red: 1, colorless: 1};
+  mana B = {};
+  card oracle "660f370a-b25b-4ea5-b765-7abf96899c1c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1adcf587-9035-4299-a2bd-62f805fdd897" as $vamp { owner = B; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $mur { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $tb { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B pass priority;
+  A cast $mur targeting $tb;
+  B pass priority;
+  A cast $shatter targeting $ring;
+}

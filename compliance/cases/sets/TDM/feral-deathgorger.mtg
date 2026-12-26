@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.TDM.feral-deathgorger";
+case = "Dusk Sight puts a counter on a creature of either player, draws and is shuffled away, and Feral Deathgorger exiles two cards of one graveyard and flies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Feral Deathgorger // Dusk Sight"];
+covers = ["603.6a", "601.2c", "702.9a", "122.1", "715.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 2, colorless: 7 };
+  mana B = {};
+  card oracle "1722f814-2d4e-4d59-9b74-10ef8e89def9" as $dusk { owner = A; zone = hand; }
+  card oracle "1722f814-2d4e-4d59-9b74-10ef8e89def9" as $card { owner = A; zone = hand; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1 { owner = A; zone = graveyard; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $b2 { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $dusk choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear]; };
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = [$b1, $b2];
+  A pass priority;
+  B pass priority;
+  A cast $fault choosing { variable x = 1; };
+}

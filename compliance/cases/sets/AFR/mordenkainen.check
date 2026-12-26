@@ -1,0 +1,7 @@
+legal;
+$card.counter["loyalty"] = 7;
+A.cards_drawn = 2;
+$d1.zone = A.hand;
+$d2.zone = A.hand;
+$held.zone = A.library;
+A.library.objects = [$held, $spare];

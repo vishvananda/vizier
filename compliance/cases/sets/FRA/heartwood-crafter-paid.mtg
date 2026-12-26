@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FRA.heartwood-crafter-paid";
+case = "The same creature spell is cast from hand with other mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Heartwood Crafter // Soul Tether"];
+covers = ["601.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "c8b3a070-408e-4a8f-8597-6476eeec0a5f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $bear;
+}

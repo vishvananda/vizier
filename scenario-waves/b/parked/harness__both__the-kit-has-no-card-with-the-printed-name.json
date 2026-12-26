@@ -1,0 +1,28 @@
+{
+ "key": "harness/both/the-kit-has-no-card-with-the-printed-name",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "harness/both/the-kit-has-no-card-with-the-printed-name",
+   "kind": "harness",
+   "card": "58c33104-2406-4849-88f3-d629e433aca0",
+   "name": "Pious Kitsune",
+   "case": "set.CHK.pious-kitsune",
+   "task": "R018",
+   "kit": "B29",
+   "catalog_hash": "67fff2632d8ad05b5a1b0771c32bd272fc1e278e70ba112c2c6acd8e205cb2e6",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Kit B29 has no card named Eight-and-a-Half-Tails as a helper (only a related part of Pious Kitsune), so the Then-if half (1 life per devotion counter while it is on the battlefield) cannot be shown: points p1:limit:for-each, step-later1 and p1:amount:life stay open. No engine fault seen; the case without it passes. Add the helper and write the second case.",
+   "observed": "native: the case passes, and `scn check` finds: C2-limit p1:limit:for-each: no case fails when this part is taken away: the words \"life for each devotion counter on this creature.\" in \"At the beginning of your upkeep, put a devotion counter on this creature. Then if a creature named Eight-and-a\"; C2-limit p1:limit:step-later1: no case fails when this part is taken away: the words \"devotion counter on this creature. Then if a creature named \" in \"At the beginning of your upkeep, put a devotion counter on this creature. Then if a creature named Eight-and-a\"; C2-amount p1:amount:life: no case fails when this part is made larger by one: amount:life in \"At the beginning of your upkeep, put a devotion counter on this creature. Then if a creature named Eight-and-a\"",
+   "check_sha": "878ebe9e21b1350b",
+   "mtg_sha": "26d7ca3420a8ef09",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.CHK.pious-kitsune",
+  "mtg": "compliance = 5;\nid = \"set.CHK.pious-kitsune\";\ncase = \"It gets a devotion counter in upkeep without any life gain while Eight-and-a-Half-Tails is absent, and spends one for one life\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:CHK\", \"Pious Kitsune\"];\ncovers = [\"603.2\", \"608.2c\", \"602.2b\", \"122.1\"];\n\nstate {\n  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }\n  mana A = {}; mana B = {};\n  card oracle \"58c33104-2406-4849-88f3-d629e433aca0\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {\"devotion\": 2}; }\n  zone A.library bottom_to_top { card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $a1; }\n  zone B.library bottom_to_top { card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $l1; }\n}\n\nactions {\n  B attack [] at A;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  A pass priority;\n  B pass priority;\n  A activate $card ability printed 2;\n}\n",
+  "check": "legal;\nA.life = 21;\n$card.tapped = true;\n$card.counter[\"devotion\"] = 2;\n"
+ }
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.MH3.tamiyo-inquisitive-student";
+case = "Attacking investigates, and the third card drawn in the turn through the Clue turns Tamiyo into the planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Tamiyo, Inquisitive Student // Tamiyo, Seasoned Scholar"];
+covers = ["508.1m", "701.16a", "111.10f", "603.2", "712.8", "306.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1ed9e351-0000-4b75-8ecb-d15bd88df68a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $guard { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l3; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l4; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l5; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l6; }
+}
+
+actions {
+  A attack [$card] at B;
+  A cast $div;
+  A activate $created_token_1 ability printed 1;
+}

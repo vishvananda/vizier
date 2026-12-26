@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.TRK.mugato";
+case = "Mugato stays untapped after attacking, blocks a flying creature with reach and destroys it with deathtouch";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Mugato"];
+covers = ["702.20b", "702.17b", "702.2b", "704.5h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "eb9a3b52-62ad-467f-b62a-0273ceee48e5" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f00e4df1-13fb-4514-8abb-92954068689a" as $dragon { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; }
+}
+
+actions {
+  A attack [$card] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$dragon] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $dragon];
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.icy-reception-land";
+case = "The second mode of Icy Reception cannot target a land";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Icy Reception"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "612c7807-be70-4e2f-afd2-3d3c03eddbbe" as $card { owner = A; zone = hand;  }
+  card oracle "986ba716-3921-4f64-9acf-703200d666f6" as $brute { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "986ba716-3921-4f64-9acf-703200d666f6" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$land]; };
+}

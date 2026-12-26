@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.EOE.roving-actuator-declined";
+case = "The player may leave the copy uncast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Roving Actuator"];
+covers = ["608.2g", "707.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, red: 1, colorless: 3 };
+  mana B = {};
+  card oracle "78ac1e6c-2704-4844-9e87-642324c23997" as $card { owner = A; zone = hand; }
+  card oracle "16156274-8dc0-439c-94c4-e8c89bbb5687" as $zone { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $bless { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $zone choosing { mode_group 1 = [mode 2];
+  };
+  A cast $card;
+  A choose for $card choice 0 = $bless;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = [];
+}

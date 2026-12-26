@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.PLC.timebender-add";
+case = "Timebender turned face up puts two time counters on a permanent with a time counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Timebender"];
+covers = ["700.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 3 };
+  mana B = {};
+  card oracle "efa3e524-1591-4036-81ec-74199cee25aa" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $timed { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  counters = {"time": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3939fbe0-3be4-41ef-828d-c93f2cb33b4f" as $susp { owner = B; zone = exile;  counters = {"time": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $exiled { owner = B; zone = exile;  counters = {"time": 1}; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A activate $card ability printed 1 hold choosing { mode_group 1 = [mode 2]; target_group 1 = [$timed]; };
+  A pass priority;
+  B pass priority;
+}

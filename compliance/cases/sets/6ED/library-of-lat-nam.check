@@ -1,0 +1,10 @@
+legal;
+turn.active_player = B;
+A.cards_drawn = 3;
+$first.zone = A.hand;
+$second.zone = A.hand;
+$third.zone = A.hand;
+$fourth.zone = A.library;
+$theirs.zone = B.library;
+$card.zone = A.graveyard;
+stack.objects = [];

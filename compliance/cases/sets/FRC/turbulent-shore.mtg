@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.FRC.turbulent-shore";
+case = "Turbulent Shore enters tapped while the opponents control seven lands together and untapped once they control eight";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRC", "Turbulent Shore"];
+covers = ["614.1c", "614.12", "305.6", "102.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $exploration { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c13c5f07-dac5-47d0-a088-e24b9fbec3c5" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c13c5f07-dac5-47d0-a088-e24b9fbec3c5" as $first { owner = A; zone = hand; }
+  card oracle "c13c5f07-dac5-47d0-a088-e24b9fbec3c5" as $second { owner = A; zone = hand; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $spell1 { owner = A; zone = hand; }
+  card oracle "f0801029-bcf7-4bdb-84bf-e88dcaa9dc03" as $spell2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cl1 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cl2 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $cl3 { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = C; zone = hand; }
+}
+
+actions {
+  A play $first;
+  A pass priority;
+  B pass priority;
+  C activate $scout ability printed 1;
+  C choose for $scout choice 0 = true;
+  C choose for $scout choice 0 = $theirs;
+  A play $second;
+  A cast $spell1;
+  A cast $spell2;
+}

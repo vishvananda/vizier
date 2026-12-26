@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.XLN.primal-amulet";
+case = "Instants and sorceries cost one less and add counters, the fourth counter transforms the Amulet, and its mana copies the next instant with a new target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:XLN", "Primal Amulet // Primal Wellspring"];
+covers = ["601.2f", "603.2", "701.27a", "707.10"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 2, red: 1, green: 1 };
+  mana B = { red: 1, colorless: 1 };
+  card oracle "8e4d0da0-c7d8-4a20-9bfd-02c1331a7a49" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 2}; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "7b139231-dcd2-4b03-bcf2-fcb040617b69" as $ss { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "7b139231-dcd2-4b03-bcf2-fcb040617b69" as $bss { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; }
+}
+
+actions {
+  A cast $div;
+  A cast $bear;
+  A pass priority;
+  B cast $bss targeting A;
+  A cast $ss targeting B;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A cast $shock targeting B;
+  A choose for $created_ability_1 choice 0 = $theirs;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

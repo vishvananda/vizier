@@ -1,0 +1,10 @@
+legal;
+$card.tapped = true;
+$card.damage = 0;
+$card.zone = battlefield;
+$mine.damage = 1;
+$mine.zone = battlefield;
+$theirs.zone = B.graveyard;
+A.life = 18;
+B.life = 18;
+stack.objects = [];

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MOM.invasion-of-ravnica-defense";
+case = "One Shock leaves two of four defense counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Ravnica // Guildpact Paragon"];
+covers = ["310.4", "120.3h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 5, red: 1 };
+  mana B = {};
+  card oracle "78da7a38-0f08-4371-bda3-38f079f7724d" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $s1 targeting $card;
+}

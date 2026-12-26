@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.ECL.blossombind";
+case = "The enchanted creature is tapped, gets no counter and stays tapped through an untap effect and its untap step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Blossombind"];
+covers = ["303.4a", "603.6a", "701.26a", "614.17", "502.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = { colorless: 3 };
+  card oracle "0ecb35b3-5bd1-4467-a4a3-ce468023ced2" as $card { owner = A; zone = hand; }
+  card oracle "704723f3-0490-4d96-930a-aacc6d19ba8d" as $seeker { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1b115051-a3c8-4c5f-9ad2-82b5a6897c51" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $free { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $card targeting $foe;
+  A pass priority;
+  B activate $foe ability printed 1;
+  A activate $seeker ability printed 1 targeting $foe;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

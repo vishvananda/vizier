@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MOM.invasion-of-theros-lifelink";
+case = "Ephara with three other enchantments gains life when it deals combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Theros // Ephara, Ever-Sheltering"];
+covers = ["702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 2, red: 2 };
+  mana B = {};
+  card oracle "ba5f7f37-352a-4b9c-b648-0ba5c8d842fc" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $e1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $e2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a75dbe70-7e3e-446f-9a76-9fbb414f2e7c" as $e3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2; card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $nb; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $aura;
+  A cast $s1 targeting $card;
+  A cast $s2 targeting $card;
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

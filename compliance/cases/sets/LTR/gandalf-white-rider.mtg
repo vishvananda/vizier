@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LTR.gandalf-white-rider";
+case = "A spell of yours pumps your creatures and scries 1, a spell of the opponent does not, and Gandalf stays untapped when it attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Gandalf, White Rider"];
+covers = ["603.2", "611.2c", "701.22a", "702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = { red: 1 };
+  card oracle "7a80212a-aae3-483b-abb6-7271a62dff8a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $third; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $second; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+}
+
+actions {
+  A cast $mists;
+  A choose for $card choice 0 = $top;
+  A pass priority;
+  B cast $shock targeting A;
+  A attack [$card] at B;
+}

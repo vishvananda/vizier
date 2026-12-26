@@ -1,0 +1,14 @@
+legal;
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;
+stack.objects = [];
+$created_token_1.name = "New Planet";
+$created_token_1.card_types = ["Land"];
+$created_token_1.subtypes = ["Planet"];
+$created_token_1.controller = A;
+$created_token_1.tapped = true;
+$lib3.zone = A.hand;
+$lib2.zone = A.hand;
+$lib1.zone = A.library;
+A.cards_drawn = 2;
+battlefield.objects = [$created_token_1];

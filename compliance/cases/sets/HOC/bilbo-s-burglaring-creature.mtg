@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.HOC.bilbo-s-burglaring-creature";
+case = "A creature that is no artifact cannot be targeted";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOC", "Bilbo's Burglaring"];
+covers = ["601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { blue: 2, colorless: 4 };
+  mana B = {};
+  mana C = {};
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $b1 { owner = B; controller = B; zone = battlefield; }
+  card oracle "17dbbca3-ac1c-4d4e-9618-3e66ac3ccd24" as $b2 { owner = B; controller = B; zone = battlefield; }
+  card oracle "d94144b0-8967-4904-bb6b-44b0022d1f19" as $c1 { owner = C; controller = C; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $creature { owner = C; controller = C; zone = battlefield; }
+  card oracle "b98f6ff6-780f-420e-af22-67c9834db2a9" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A begin_cast $card;
+  A choose for $card choice 0 = [$b1];
+  A choose for $card choice 1 = [$creature];
+}

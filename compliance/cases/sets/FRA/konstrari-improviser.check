@@ -1,0 +1,15 @@
+legal;
+$card.zone = battlefield;
+$card.power = 2;
+$card.toughness = 2;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.name = "Heartwood Token";
+$created_token_1.card_types = ["Artifact"];
+$created_token_1.subtypes = ["Heartwood"];
+$created_token_1.colors = [red, green];
+$created_token_1.tapped = true;
+A.mana[0].kind = red;
+A.mana[0].amount = 1;
+exile.objects = [];
+stack.objects = [];

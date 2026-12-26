@@ -1,0 +1,13 @@
+legal;
+A.life = 24;
+B.life = 20;
+$card.zone = A.graveyard;
+$bear1.zone = battlefield;
+$bear1.tapped = true;
+$bear1.damage = 0;
+$bear2.zone = battlefield;
+$bear2.tapped = true;
+$bear2.damage = 0;
+$theirs.zone = B.graveyard;
+A.mana[0].amount = absent;
+stack.objects = [];

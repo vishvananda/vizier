@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.MOM.elesh-norn";
+case = "Damage from sources of the opponent to the player and to a creature of the player costs their controller 2 life or {1}, and own damage and damage to permanents of the opponent cost nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Elesh Norn // The Argent Etchings"];
+covers = ["603.2", "118.12", "119.3", "702.20b", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 3 };
+  card oracle "650ed75c-20b0-45b8-a4d4-813e0369aaf1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pay { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $as { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = B; zone = hand;  }
+}
+
+actions {
+  A cast $as targeting $crab;
+  A pass priority;
+  B cast $s1 targeting A;
+  B payment cancel;
+  A pass priority;
+  B cast $s2 targeting $crab;
+  B payment activate $pay;
+  B payment commit;
+  A pass priority;
+  B cast $s3 targeting $theirs;
+  A attack [$card] at B;
+}

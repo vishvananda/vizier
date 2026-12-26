@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$a1.zone = A.hand;
+$a2.zone = A.library;
+$b1.zone = B.hand;
+$b2.zone = B.library;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.controller = A;
+$created_token_1.tapped = true;
+$created_token_2.zone = absent;
+stack.objects = [];

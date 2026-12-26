@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.FIC.lord-jyscal-guado-their-turn";
+case = "A counter that the controller put on the turn of the opponent makes a Clue at that end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Lord Jyscal Guado"];
+covers = ["603.4", "701.16a", "513.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "52791629-0f22-4023-bb04-c829d1600568" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "82506e51-3fe1-446f-83c9-69e67583cefc" as $slip { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2;
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1;
+    }
+  zone B.library bottom_to_top {
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2;
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1;
+    }
+}
+
+actions {
+  B pass priority;
+  A cast $slip targeting $bear;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

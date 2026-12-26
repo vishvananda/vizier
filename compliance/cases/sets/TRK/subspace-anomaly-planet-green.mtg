@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TRK.subspace-anomaly-planet-green";
+case = "The New Planet of Subspace Anomaly untaps in the next turn and taps for one green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Subspace Anomaly"];
+covers = ["502.3", "605.1a", "106.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 4 };
+  mana B = {};
+  card oracle "1a28a83a-de27-4aaa-b35f-1e7075fc1e43" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $created_token_3 ability printed 1 producing green;
+}

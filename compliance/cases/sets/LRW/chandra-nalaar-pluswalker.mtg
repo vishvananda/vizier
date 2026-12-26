@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LRW.chandra-nalaar-pluswalker";
+case = "The plus one deals one damage to the target planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Chandra Nalaar"];
+covers = ["606.4", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  
+  card oracle "f4da7a43-e9d5-47ea-b2f0-3cf55a156f4a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+  card oracle "c5c221e6-dafe-4661-b920-3faed9551802" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 8}; }
+  card oracle "c5c221e6-dafe-4661-b920-3faed9551802" as $w1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 8}; }
+  card oracle "c5c221e6-dafe-4661-b920-3faed9551802" as $w2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 8}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 12}; }
+}
+
+actions {
+  A activate $card ability printed 1 targeting $jace;
+}

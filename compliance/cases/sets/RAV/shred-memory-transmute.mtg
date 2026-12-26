@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.RAV.shred-memory-transmute";
+case = "Transmute discards Shred Memory, finds a card with mana value two and shuffles";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Shred Memory"];
+covers = ["702.53a", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "16cae855-d93a-445d-9cac-dbc5a7c18cb1" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $one; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $four; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $bear;
+}

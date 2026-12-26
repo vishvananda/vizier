@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DMU.nemata-primeval-warden-draw-bear";
+case = "A creature that is no Saproling cannot be one of the two sacrifices";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Nemata, Primeval Warden"];
+covers = ["602.2b", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "f72558f5-ac5c-4efa-b01b-439bc0bbf18d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $sprout { owner = A; zone = hand; }
+  card oracle "424c6f5e-b386-47e9-b3fe-25b263097d40" as $second { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; }
+}
+
+actions {
+  A cast $sprout;
+  A cast $second;
+  A activate $card ability printed 4 choosing { sacrifice = $created_token_1; sacrifice = $bear; };
+}

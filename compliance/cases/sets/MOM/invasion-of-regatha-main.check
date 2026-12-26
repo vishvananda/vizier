@@ -1,0 +1,17 @@
+legal;
+$card.zone = battlefield;
+$card.name = "Disciples of the Inferno";
+$card.card_types = ["Creature"];
+$card.subtypes = ["Human", "Monk"];
+$card.colors = [red];
+$card.power = 9;
+$card.toughness = 9;
+$theirs.damage = 1;
+$mine.damage = 4;
+$other.damage = 5;
+$second.zone = battlefield;
+$second.counter["defense"] = 1;
+A.life = 18;
+B.life = 5;
+A.mana[0].amount = absent;
+stack.objects = [];

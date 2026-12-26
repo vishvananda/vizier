@@ -1,0 +1,50 @@
+compliance = 5;
+id = "set.THB.tymaret-calls-the-dead";
+case = "Chapters one and two mill three and exile an enchantment and a creature card for Zombies, and chapter three gains two life and scries two for the own Zombies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Tymaret Calls the Dead"];
+covers = ["714.2b", "701.17a", "701.22a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1d09ebb7-c4c9-4bb7-b6bf-3c8330b954e8" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $m6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keep; card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $m3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $m1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k1; }
+}
+
+actions {
+  A cast $card;
+   A choose for $card choice 0 = true;
+   A choose for $card choice 0 = $m3;
+   A attack [] at B;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A choose for $card choice 0 = true;
+   A choose for $card choice 0 = $m6;
+   A attack [] at B;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A choose for $card choice 0 = ordered [$s2];
+}

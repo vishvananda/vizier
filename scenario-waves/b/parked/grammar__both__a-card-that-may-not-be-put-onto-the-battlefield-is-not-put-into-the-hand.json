@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/a-card-that-may-not-be-put-onto-the-battlefield-is-not-put-into-the-hand",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/a-card-that-may-not-be-put-onto-the-battlefield-is-not-put-into-the-hand",
+   "kind": "grammar",
+   "card": "7f32344f-06d8-4862-bfeb-f90a3e1d7fc2",
+   "name": "The Creation of Avacyn",
+   "case": "set.MH3.the-creation-of-avacyn-noncreature",
+   "task": "B938",
+   "kit": "B29",
+   "catalog_hash": "4b140bf1cb5569bde4d8da4b8d4c3c48ad0b00a34bdc3d0dbbda4f99a84cb913",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Chapter III: 'If you don't put it onto the battlefield, put it into its owner's hand' applies to every exiled card that is not put onto the battlefield, also a noncreature card (a Divination) that may not be put there. The AST nests the move to hand inside the 'if it's a creature card' branch, so a noncreature card stays in exile.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='x', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='x', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_EXILE', player=None, team=None, extension_key=None)); ",
+   "check_sha": "92e19a1ae7e73260",
+   "mtg_sha": "631ba8db9677c928",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MH3.the-creation-of-avacyn-noncreature",
+  "mtg": "compliance = 5;\nid = \"set.MH3.the-creation-of-avacyn-noncreature\";\ncase = \"A card that is no creature costs no life and goes to the hand\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MH3\", \"The Creation of Avacyn\"];\ncovers = [\"714.2b\", \"701.23a\", \"406.3\", \"119.3\", \"608.2c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [A, A, B]; }\n  mana A = { black: 2, colorless: 1 };\n  mana B = {};\n  card oracle \"7f32344f-06d8-4862-bfeb-f90a3e1d7fc2\" as $card { owner = A; zone = hand; }\n  zone A.library bottom_to_top { card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $d3; card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $d2; card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $d1; card oracle \"273b339c-964b-4a18-8eb5-ceb8abcdfd9e\" as $x; }\n  zone B.library bottom_to_top { card oracle \"56719f6a-1a6c-4c0a-8d21-18f7d7350b68\" as $bd1; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = $x;\n  A attack [] at B;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A attack [] at B;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n  A pass priority; B pass priority;\n}\n",
+  "check": "legal;\nA.life = 20;\n$x.zone = A.hand;\n$card.zone = A.graveyard;\n"
+ }
+}

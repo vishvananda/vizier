@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.M10.mirror-of-fate-facedown";
+case = "A foretold card that is exiled face down cannot be chosen for Mirror of Fate";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M10", "Mirror of Fate"];
+covers = ["608.2c", "406.3", "702.143a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "38ffe614-e8f7-4625-b921-9409e7e7ee5b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x1 { owner = A; zone = exile; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = exile; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $gy { owner = A; zone = graveyard; }
+  card oracle "38ece0fa-2c94-4eae-b6ab-74b783862f3e" as $doom { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $l2; }
+}
+
+actions {
+  A activate $doom ability printed 2;
+  A activate $card ability printed 1;
+  A choose for $card choice 0 = [$doom];
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FRA.konstrari-improviser-once";
+case = "Soul Tether is cast once from one preparation";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Konstrari Improviser // Soul Tether"];
+covers = ["722.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 2, colorless: 5 };
+  mana B = {};
+  card oracle "bad2e3b2-ad47-4e17-b35e-0fcc13e82937" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card;
+}

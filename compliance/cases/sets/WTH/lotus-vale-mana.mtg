@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WTH.lotus-vale-mana";
+case = "Each Vale taps for three mana of one color, and each of the five colors can be made";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Lotus Vale"];
+covers = ["605.1a", "106.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "01fc5bb3-ebd7-4ab4-8aef-2ece1e1d9b7c" as $card1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01fc5bb3-ebd7-4ab4-8aef-2ece1e1d9b7c" as $card2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01fc5bb3-ebd7-4ab4-8aef-2ece1e1d9b7c" as $card3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01fc5bb3-ebd7-4ab4-8aef-2ece1e1d9b7c" as $card4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "01fc5bb3-ebd7-4ab4-8aef-2ece1e1d9b7c" as $card5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card1 ability printed 2 producing white;
+  A activate $card2 ability printed 2 producing blue;
+  A activate $card3 ability printed 2 producing black;
+  A activate $card4 ability printed 2 producing red;
+  A activate $card5 ability printed 2 producing green;
+}

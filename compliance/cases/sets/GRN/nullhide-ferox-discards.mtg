@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.GRN.nullhide-ferox-discards";
+case = "Its own owner discards one copy into the graveyard, the opponent makes the other enter the battlefield";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:GRN", "Nullhide Ferox"];
+covers = ["614.1a", "701.9a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = { black: 2, colorless: 1 };
+  card oracle "5b04a337-3152-481e-973f-a11dbd615f93" as $card { owner = A; zone = hand; }
+  card oracle "5b04a337-3152-481e-973f-a11dbd615f93" as $second { owner = A; zone = hand; }
+  card oracle "ebbcbaa4-9dc2-4098-b6a2-393375d86f16" as $oread { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1a7e0e55-41c3-4fd8-b718-55b59b5cab90" as $spec { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d2; }
+}
+
+actions {
+  B pass priority;
+  A activate $oread ability printed 1 choosing { discard = $second; };
+  B cast $spec;
+  A choose for $spec choice 0 = [$card];
+}

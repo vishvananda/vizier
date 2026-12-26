@@ -1,0 +1,11 @@
+legal;
+$bear.zone = B.graveyard;
+$created_token_1.subtypes = ["Treasure"];
+$created_token_1.controller = A;
+$created_token_2.subtypes = ["Treasure"];
+$created_token_2.controller = A;
+$created_token_3.subtypes = ["Treasure"];
+$created_token_3.controller = A;
+battlefield.objects = [$card, $created_token_1, $created_token_2, $created_token_3];
+stack.objects = [];
+A.mana[0].amount = absent;

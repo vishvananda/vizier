@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DMU.weatherlight-compleated-shocked";
+case = "With four counters Shock may target it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Weatherlight Compleated"];
+covers = ["613.1d", "120.3e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 2};
+  mana B = {};
+  card oracle "060a7d77-61a8-4964-8fb6-35bd9a999517" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"phyresis": 4}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock2 targeting $mem;
+  A cast $shock targeting $card;
+}

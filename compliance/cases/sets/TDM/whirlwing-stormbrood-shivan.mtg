@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.TDM.whirlwing-stormbrood-shivan";
+case = "Stormbrood lets a Dragon creature be cast in the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Whirlwing Stormbrood // Dynamic Soar"];
+covers = ["302.1", "702.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 2, colorless: 4 };
+  mana B = {};
+  card oracle "4fbfc814-df10-4d61-ada9-c96cc8ee8d8c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $spell;
+}

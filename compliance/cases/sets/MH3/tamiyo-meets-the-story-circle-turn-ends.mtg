@@ -1,0 +1,45 @@
+compliance = 5;
+id = "set.MH3.tamiyo-meets-the-story-circle-turn-ends";
+case = "The minus two of the attacker ends with the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Tamiyo Meets the Story Circle"];
+covers = ["514.2", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 1 };
+  mana B = {};
+  card oracle "d53d5d03-b180-4bdb-8801-260f8a75644d" as $card { owner = A; zone = hand; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k1; }
+}
+
+actions {
+  A cast $card;
+   A attack [] at B;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B attack [$g1] at A hold;
+   B pass priority;
+   A pass priority;
+   A block [];
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+}

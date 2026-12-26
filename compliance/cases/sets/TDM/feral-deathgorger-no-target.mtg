@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.TDM.feral-deathgorger-no-target";
+case = "Dusk Sight is cast with no target and still draws a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Feral Deathgorger // Dusk Sight"];
+covers = ["115.6", "608.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 1 };
+  mana B = {};
+  card oracle "1722f814-2d4e-4d59-9b74-10ef8e89def9" as $dusk { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+
+actions {
+  A cast $dusk choosing { mode_group 1 = [mode 2]; target_group 1 = []; } ;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,12 @@
+legal;
+$mine.zone = battlefield;
+$mine.controller = A;
+$mine.subtypes = ["Bear", "Zombie"];
+$theirs.zone = battlefield;
+$theirs.controller = A;
+$theirs.subtypes = ["Giant", "Zombie"];
+$theirs_two.zone = B.graveyard;
+$note.zone = A.graveyard;
+$relic.zone = B.graveyard;
+$card.zone = A.graveyard;
+A.mana[0].amount = absent;

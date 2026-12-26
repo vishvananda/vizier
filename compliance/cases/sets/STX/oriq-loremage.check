@@ -1,0 +1,16 @@
+legal;
+$card.tapped = true;
+$second.tapped = true;
+$third.tapped = true;
+$instant.zone = A.graveyard;
+$sorcery.zone = A.graveyard;
+$creature.zone = A.graveyard;
+$card.counter["+1/+1"] = 1;
+$second.counter["+1/+1"] = 1;
+$third.counter["+1/+1"] = absent;
+$card.power = 4;
+$card.toughness = 4;
+$a1.zone = A.library;
+$a2.zone = A.library;
+A.library.identity_epoch = 3;
+stack.objects = [];

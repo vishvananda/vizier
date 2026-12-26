@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TRC.gumato";
+case = "Gumato attacks without tapping and then taps for three green mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRC", "Gumato"];
+covers = ["702.20b", "605.1a", "106.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "67114cbb-cbf4-4250-a5e9-e1c4bc5841f6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+  A activate $card ability printed 2;
+}

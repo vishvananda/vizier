@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.J22.triskaidekaphobia-self";
+case = "You are one of each player and lose with exactly 13 life, while a player with 14 life does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J22", "Triskaidekaphobia"];
+covers = ["104.2a", "104.3e", "608.2c"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  player A { life = 13; }
+  player B { life = 14; }
+  mana A = {};
+  mana B = {};
+  card oracle "d5b131c7-29d4-4745-95e3-70bdf9bf54b3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+}

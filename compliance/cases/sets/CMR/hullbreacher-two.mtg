@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.CMR.hullbreacher-two";
+case = "Each of the two draws of an opposing Divination becomes a Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Hullbreacher"];
+covers = ["614.1a", "121.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2f533667-e29b-4bec-897a-e7a9eee08314" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = B; zone = hand; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b5 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf4; }
+}
+
+actions {
+  B cast $div;
+}

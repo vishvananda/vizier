@@ -1,0 +1,12 @@
+legal;
+$card.tapped = true;
+$m1.tapped = true;
+$m2.tapped = true;
+$spare.tapped = false;
+$bear.tapped = false;
+A.cards_drawn = 1;
+$draw.zone = A.hand;
+$under.zone = A.library;
+A.life = 19;
+B.life = 20;
+stack.objects = [];

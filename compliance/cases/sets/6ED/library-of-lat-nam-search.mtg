@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.6ED.library-of-lat-nam-search";
+case = "The opponent chooses the second mode and you search for one card, put it into your hand and shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:6ED", "Library of Lat-Nam"];
+covers = ["700.2e", "701.23a", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "67f68a0f-bd3d-47ba-ad99-95c1a2acd170" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bottom;
+    card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $wanted;
+    card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top;
+  }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = 2;
+  A choose for $card choice 0 = $wanted;
+}

@@ -1,0 +1,17 @@
+legal;
+$card.name = "Ultimecia, Omnipotent";
+$card.power = 7;
+$card.toughness = 7;
+$card.colors = [blue, black];
+$card.damage = 4;
+turn.number = 3;
+turn.active_player = A;
+$g1.zone = exile;
+$g8.zone = exile;
+$g9.zone = A.graveyard;
+$top2.zone = A.graveyard;
+$top1.zone = A.hand;
+$b1.zone = B.graveyard;
+$b2.zone = B.graveyard;
+B.life = 20;
+A.life = 20;

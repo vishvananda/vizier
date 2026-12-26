@@ -1,0 +1,9 @@
+legal;
+$created_token_1.zone = battlefield;
+$created_token_1.power = 0;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [red];
+$created_token_1.subtypes = ["Dragon", "Egg"];
+$created_token_1.card_types = ["Creature"];
+$created_token_2.zone = absent;
+battlefield.objects = [$card, $mountain, $memnite, $created_token_1];

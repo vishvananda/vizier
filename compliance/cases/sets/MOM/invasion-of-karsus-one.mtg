@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MOM.invasion-of-karsus-one";
+case = "After one Shock the Siege has two of its four defense counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Invasion of Karsus // Refraction Elemental"];
+covers = ["310.4", "120.3h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 2 };
+  mana B = {};
+  card oracle "2d125ef5-074c-44eb-a1d0-c308d48bfbc2" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $s1 targeting $card;
+}

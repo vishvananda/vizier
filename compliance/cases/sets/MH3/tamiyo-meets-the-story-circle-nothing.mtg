@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.MH3.tamiyo-meets-the-story-circle-nothing";
+case = "Chapter two with no discard makes no Clue";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Tamiyo Meets the Story Circle"];
+covers = ["701.16a", "608.2c"];
+
+state {
+  turn { number = 4; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d53d5d03-b180-4bdb-8801-260f8a75644d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 1}; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $g1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h1 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $h2 { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $keep { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $k1; }
+}
+
+actions {
+  A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A choose for $card choice 0 = [];
+   A attack [] at B;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   B pass priority;
+   A pass priority;
+   B pass priority;
+   A pass priority;
+   B attack [$g1] at A;
+}

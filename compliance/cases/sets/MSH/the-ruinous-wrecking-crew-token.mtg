@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.MSH.the-ruinous-wrecking-crew-token";
+case = "With X 1 the targeted token is destroyed and the other stays";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "The Ruinous Wrecking Crew"];
+covers = ["107.3a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, colorless: 2, white: 1 };
+  mana B = {};
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0ff9c0cc-4fb3-4117-9a8e-5b51f62306c4" as $card { owner = A; zone = hand; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $raise;
+  A cast $card choosing { variable x = 1; };
+  A choose for $card choice 0 = [3];
+  A choose for $card choice 0 = $created_token_1;
+  A pass priority;
+  B pass priority;
+}

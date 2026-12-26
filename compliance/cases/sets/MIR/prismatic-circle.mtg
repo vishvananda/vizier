@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MIR.prismatic-circle";
+case = "The Circle for red prevents the damage of the chosen Shock and not of a second one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MIR", "Prismatic Circle"];
+covers = ["614.12a", "609.7a", "615.1", "615.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = { red: 2 };
+  card oracle "022dae2e-7fc3-486e-9168-59652d9ab21c" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 4;
+  A pass priority;
+  B cast $s1 targeting A hold;
+  B pass priority;
+  A activate $card ability printed 3 hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $s1;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $s2 targeting A;
+}

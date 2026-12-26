@@ -1,0 +1,8 @@
+legal;
+$card.zone = battlefield;
+$old.tapped = true;
+$card.tapped = false;
+$stay.zone = A.graveyard;
+A.library.objects = [$top, $low, $second];
+A.mana[0].amount = absent;
+stack.objects = [];

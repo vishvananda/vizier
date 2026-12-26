@@ -1,6 +1,6 @@
 {
  "key": "engine/both/illegal_target_decision",
- "cards": 5,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/both/illegal_target_decision",
@@ -17,40 +17,6 @@
    "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
    "check_sha": "90a329b6d0e202b3",
    "mtg_sha": "5ed63b02e4218aa4",
-   "state": "open"
-  },
-  {
-   "key": "engine/both/illegal_target_decision",
-   "kind": "engine",
-   "card": "b98f6ff6-780f-420e-af22-67c9834db2a9",
-   "name": "Bilbo's Burglaring",
-   "case": "set.HOC.bilbo-s-burglaring",
-   "task": "B163",
-   "kit": "B07",
-   "catalog_hash": "7ba7ffedc7a35a6aa2400ea37f91b9392b93f6e65be0c14fb198413cb4b36636",
-   "boundary": "both",
-   "rule": "601.2c",
-   "note": "For each opponent up to one target artifact that player controls: casting with one artifact of one or two opponents is legal by 601.2c, but it is refused with illegal_target_decision on both boundaries. Same fault as Windgrace's Judgment (per-opponent spell targets).",
-   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
-   "check_sha": "07e93ef2d72dc442",
-   "mtg_sha": "2adff9130d911078",
-   "state": "open"
-  },
-  {
-   "key": "engine/both/illegal_target_decision",
-   "kind": "engine",
-   "card": "d96763a0-6a6e-4520-899a-468b4bb307c8",
-   "name": "Mass Mutiny",
-   "case": "set.OTC.mass-mutiny",
-   "task": "B164",
-   "kit": "B07",
-   "catalog_hash": "b41442b937514616337cb2630173a137951669d2f14bc7c68130018d8c0e5a62",
-   "boundary": "both",
-   "rule": "601.2c",
-   "note": "Casting Mass Mutiny with one creature of an opponent as its per-opponent target must be legal (checked with 2 and 3 players); both boundaries refuse it with illegal_target_decision for every target list, by targeting or target_group.",
-   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
-   "check_sha": "035916f919183d52",
-   "mtg_sha": "ab736226347207ef",
    "state": "open"
   },
   {

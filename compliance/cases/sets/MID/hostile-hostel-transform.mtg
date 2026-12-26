@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.MID.hostile-hostel-transform";
+case = "The third soul counter removes the counters, transforms the land and untaps it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MID", "Hostile Hostel // Creeping Inn"];
+covers = ["602.1", "701.27a", "602.5d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "1b340f71-502f-48e9-85ed-9af62f356115" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"soul": 2}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $victim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { sacrifice = $victim; };
+}

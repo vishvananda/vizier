@@ -1,0 +1,11 @@
+legal;
+$card.zone = battlefield;
+$second.zone = battlefield;
+$card.power = 6;
+$card.toughness = 5;
+A.life = 23;
+B.life = 20;
+$under.zone = A.graveyard;
+A.library.objects = [$deep, $top];
+A.mana[0].amount = absent;
+stack.objects = [];

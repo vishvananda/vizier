@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.NPH.auriok-survivors-own";
+case = "An Equipment card in its own graveyard is a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Auriok Survivors"];
+covers = ["115.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 5 };
+  mana B = {};
+  
+  card oracle "103b92c7-8f8e-4924-8d7e-fc0a01486e86" as $one { owner = A; zone = hand; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $good { owner = A; zone = graveyard; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $art { owner = A; zone = graveyard; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $theirs { owner = B; zone = graveyard; }
+}
+
+actions {
+  A cast $one;
+  A choose for $one choice 0 = $good;
+}

@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.EOE.loading-zone";
+case = "A creature, a noncreature Spacecraft and a Planet of A each get two fate counters for one; a Forest of A and a creature of B get one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOE", "Loading Zone"];
+covers = ["614.1a", "122.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 20 };
+  mana B = {};
+  card oracle "16156274-8dc0-439c-94c4-e8c89bbb5687" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fd61c9f-44d2-48d7-a271-8e4208407cca" as $stone1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fd61c9f-44d2-48d7-a271-8e4208407cca" as $stone2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fd61c9f-44d2-48d7-a271-8e4208407cca" as $stone3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fd61c9f-44d2-48d7-a271-8e4208407cca" as $stone4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2fd61c9f-44d2-48d7-a271-8e4208407cca" as $stone5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "320ed2ec-ef06-41fb-ac8a-72579f11544c" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "93d7f6e7-b6b0-48f3-891a-73970826af3b" as $planet { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $stone1 ability printed 1 targeting $bear;
+  A activate $stone2 ability printed 1 targeting $ship;
+  A activate $stone3 ability printed 1 targeting $planet;
+  A activate $stone4 ability printed 1 targeting $forest;
+  A activate $stone5 ability printed 1 targeting $theirs;
+}

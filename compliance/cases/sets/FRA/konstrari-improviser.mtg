@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.FRA.konstrari-improviser";
+case = "Konstrari Improviser enters prepared and its Soul Tether makes a Heartwood token that taps for red";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Konstrari Improviser // Soul Tether"];
+covers = ["722.3a", "722.3c", "111.10", "605.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "bad2e3b2-ad47-4e17-b35e-0fcc13e82937" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast prepared $card;
+  A activate $created_token_1 ability printed 1 producing red;
+}

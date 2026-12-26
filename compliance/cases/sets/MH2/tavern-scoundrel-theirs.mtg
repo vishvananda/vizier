@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MH2.tavern-scoundrel-theirs";
+case = "A flip won by the opponent gives the Scoundrel nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Tavern Scoundrel"];
+seed = 3;
+covers = ["603.2", "705.2"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { colorless: 1 };
+  card oracle "68c4f86f-ff12-44a6-8f18-f2ee9753b2cd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "68c4f86f-ff12-44a6-8f18-f2ee9753b2cd" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A pass priority;
+  B activate $other ability printed 2 choosing { sacrifice = $theirs; };
+  B choose for $other choice 0 = true;
+  A pass priority;
+  B pass priority;
+}

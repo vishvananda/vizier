@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DTK.gate-smasher-falls";
+case = "The Equipment becomes unattached when the toughness of its creature falls to 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DTK", "Gate Smasher"];
+covers = ["704.5n", "701.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "3425598f-d51c-4f92-8fda-42e96e4c537a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $big { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b331c5fa-cd97-4fd8-b1df-d2c9e6a5a854" as $den { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $big;
+  A pass priority;
+  B activate $den ability printed 1 targeting $big;
+}

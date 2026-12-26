@@ -1,0 +1,13 @@
+legal;
+$card.counter["loyalty"] = 2;
+$g1.zone = exile;
+$g2.zone = exile;
+$g3.zone = exile;
+$ground.zone = B.graveyard;
+A.life = 19;
+battlefield.objects = [$card, $created_token_1, $created_token_2, $created_token_3];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_3.colors = [white];
+$created_token_2.subtypes = ["Spirit"];
+$created_token_3.zone = battlefield;

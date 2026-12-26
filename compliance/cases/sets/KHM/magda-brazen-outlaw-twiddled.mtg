@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.KHM.magda-brazen-outlaw-twiddled";
+case = "A Dwarf that is tapped by a spell, without attacking, makes a Treasure";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KHM", "Magda, Brazen Outlaw"];
+covers = ["603.2", "701.26a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1 };
+  mana B = {};
+  card oracle "3d268e48-3004-4384-bf52-e63243fb5e02" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b40c5f3e-7080-4828-9215-79727c7a911f" as $dwarf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "773ad2ef-5acc-49ea-8d85-056330e87039" as $tw { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $tw targeting $dwarf;
+  A choose for $tw choice 0 = tap;
+  A pass priority;
+  B pass priority;
+}

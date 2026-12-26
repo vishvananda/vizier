@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.FDN.giada-font-of-hope-ability";
+case = "The mana does not pay for an ability of an Angel";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FDN", "Giada, Font of Hope"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "48e6d3d8-2f27-4017-acdd-40bce8cdbc02" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5837b3d9-b3cb-4333-b0db-ed38e49c997f" as $serv { owner = A; zone = hand; }
+  card oracle "176eeafd-0482-4fa4-9174-10f8b9494d9b" as $angel { owner = A; zone = hand; }
+  card oracle "126c75c0-414b-4e55-8747-2b5566ce716f" as $core { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A activate $core ability printed 3;
+}

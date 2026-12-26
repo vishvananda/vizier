@@ -1,0 +1,9 @@
+legal;
+$card.zone = A.graveyard;
+$ogre.zone = battlefield;
+$ogre.controller = A;
+$giant.zone = A.library;
+$mtn.zone = A.library;
+$under.zone = A.hand;
+A.library.identity_epoch = 1;
+stack.objects = [];

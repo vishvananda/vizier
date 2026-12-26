@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.FIN.midgar-city-of-mako-enters";
+case = "The land played from the hand enters tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Midgar, City of Mako // Reactor Raid"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "4e34a49d-f031-48ac-a458-97b79124b76c" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A play $card;
+}

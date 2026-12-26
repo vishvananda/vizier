@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.M21.garruk-unleashed-decline";
+case = "The search of the emblem is optional";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Garruk, Unleashed"];
+covers = ["603.5", "114.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {}; mana B = {};
+  
+  card oracle "32ea6b1c-d48e-4663-ad5c-d7f4a85450af" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 7}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $junk; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $cre; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $cre2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $created_ability_1 choice 0 = false;
+}

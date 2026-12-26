@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MOM.corruption-of-towashi-decline";
+case = "A declined draw leaves the trigger open for the next transformation of the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOM", "Corruption of Towashi"];
+covers = ["603.2", "603.5", "701.53a", "701.27a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 10 };
+  mana B = {};
+  card oracle "242c39b4-5ef0-469a-a852-738f79d93bd6" as $card { owner = A; zone = hand; }
+  card oracle "7ef6ca6e-a8b8-4ea6-b13d-a08eb847c12d" as $eyes { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l3;
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2;
+      card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1;
+    }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 1;
+  A choose for $card choice 0 = false;
+  A cast $eyes;
+  A activate $created_token_1 ability printed 1;
+  
+  A choose for $card choice 0 = true;
+}

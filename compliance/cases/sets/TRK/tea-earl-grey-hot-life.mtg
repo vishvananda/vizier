@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TRK.tea-earl-grey-hot-life";
+case = "The second mode gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Tea, Earl Grey, Hot"];
+covers = ["602.2b", "119.3", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {colorless: 2};
+  mana B = {};
+  card oracle "6f2e8083-29af-4cdb-a2cb-216b2f3f5616" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { mode_group 1 = [mode 2]; };
+}

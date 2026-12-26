@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TRK.unexplored-territory-mana";
+case = "Unexplored Territory taps for one colorless mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Unexplored Territory"];
+covers = ["106.3", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6e5d4bbd-4999-4acd-8775-25e02d901035" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

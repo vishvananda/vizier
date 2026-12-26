@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DSK.the-tale-of-tamiyo-no-cast";
+case = "The controller may cast none of the copies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "The Tale of Tamiyo"];
+covers = ["707.12", "704.5e"];
+
+state {
+  turn { number = 4; active = A; phase = beginning; step = draw; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "98a13f7b-ebe7-4a90-a0b9-95dccfff7fa6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"lore": 3}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+  card oracle "f88be051-36ae-407e-bd5a-2b029c26414e" as $there { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1 { owner = A; zone = graveyard; }
+}
+
+actions {
+  A pass priority;
+   B pass priority;
+   A choose for $card choice 0 = [$shock];
+   A pass priority;
+   B pass priority;
+   A choose for $card choice 0 = [];
+}

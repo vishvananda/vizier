@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TRK.cybernetic-specialist-keep";
+case = "The surveil may leave the card on top of the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Cybernetic Specialist"];
+covers = ["603.6a", "701.25a"];
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "9fc49a69-f80c-478f-b237-66f155c0c09a" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $low; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $second; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $top; }
+}
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [];
+}
