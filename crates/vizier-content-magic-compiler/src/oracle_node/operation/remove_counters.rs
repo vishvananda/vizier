@@ -276,7 +276,9 @@ fn chosen_kinds(
     };
     if !(1..=MOST_CHOSEN_REMOVALS).contains(&number)
         || scope.loop_player.is_some()
-        || scope.paying_cost
+        // A cost of one counter is paid whole, whichever kind the payer
+        // names (rule 118.3); the offer tested that one is there.
+        || scope.paying_cost && (number != 1 || up_to)
     {
         return None;
     }

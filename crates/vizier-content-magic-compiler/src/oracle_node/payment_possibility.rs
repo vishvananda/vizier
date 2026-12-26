@@ -445,7 +445,7 @@ pub(super) fn counters_removed<'a>(
         ir::CounterRemoval {
             player,
             recipients: ir::Recipients::Objects(ir::ObjectSet::One(object)),
-            kind: Some(kind),
+            kind,
             amount,
             selection: None,
         },
@@ -464,7 +464,8 @@ pub(super) fn counters_removed<'a>(
     };
     let count = super::chosen_count(terms, Some(count))??;
     let enough = ir::ObjectFilter::Counters {
-        kind: Some(kind.clone()),
+        // No kind: the payer chooses among the counters (rule 118.3).
+        kind: kind.clone(),
         comparison: ir::Comparison::GreaterOrEqual,
         value: ir::Expr::Constant(i64::from(count)),
     };

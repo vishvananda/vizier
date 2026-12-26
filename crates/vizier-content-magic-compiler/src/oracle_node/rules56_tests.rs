@@ -48,3 +48,18 @@ fn a_payment_sacrifices_the_creature_that_dealt_the_damage() {
         NodeCapability::Engine("the object of this event at its observer"),
     );
 }
+
+#[test]
+fn an_offered_removal_may_leave_the_counter_kind_to_the_payer() {
+    lowers(
+        "Creature \u{2014} Horror",
+        "At the beginning of your end step, you may remove a counter from this creature. When you do, draw a card.",
+    );
+    // Two counters of unnamed kinds would be two choices, and the second
+    // could find nothing after the offer.
+    refuses(
+        "Creature \u{2014} Horror",
+        "At the beginning of your end step, you may remove two counters from this creature. When you do, draw a card.",
+        NodeCapability::Engine("choosing which counters to remove"),
+    );
+}
