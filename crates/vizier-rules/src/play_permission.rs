@@ -372,7 +372,11 @@ impl PlayPermission {
                 PlayZone::LibraryTop => false,
             },
             PlayPermissionCards::ZoneCards => match self.zone {
-                PlayZone::Graveyard | PlayZone::LibraryTop => keeps_mana,
+                PlayZone::Graveyard => keeps_mana,
+                // A spell from the library top can be priced in life.
+                PlayZone::LibraryTop => {
+                    !self.terms.free && matches!(self.terms.mana, GrantMana::Normal)
+                }
                 PlayZone::Exile => false,
             },
             PlayPermissionCards::Granted => match self.zone {

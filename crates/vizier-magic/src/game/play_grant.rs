@@ -542,7 +542,7 @@ enum Price {
 
 fn price(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> Price {
     if !awaits_cast(engine, object) {
-        return Price::Mana;
+        return library_price(engine, player, object);
     }
     // A caster who chose to pay takes no permission that waives the cost.
     let declined = super::offered_cost::declined(engine, object);
@@ -569,6 +569,20 @@ fn price(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> Price {
         });
     }
     price.unwrap_or(Price::Mana)
+}
+
+/// The price of the top card of the library of `player`, by the permissions
+/// for it.
+fn library_price(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> Price {
+    if !super::library_top_permission::is_top(engine, player, object) {
+        return Price::Mana;
+    }
+    let back = engine.in_flight.as_ref().is_some_and(|cursor| {
+        cursor.subject == super::in_flight::InFlightSubject::CastBack(object)
+    });
+    let life = super::play_permission::announced_face(engine, object, back)
+        .is_some_and(|face| super::play_permission::priced_in_life(engine, player, object, face));
+    if life { Price::Life } else { Price::Mana }
 }
 
 /// Whether the cast of this card by `player` pays no mana: it is free, or its
