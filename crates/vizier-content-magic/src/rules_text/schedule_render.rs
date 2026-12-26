@@ -277,7 +277,17 @@ pub(super) fn append_boundary_subject(
     });
     output.text(" next ");
     output.text(boundary_step_name(boundary.step));
-    output.text(" step");
+    output.text(match boundary.step {
+        vizier_rules::ScheduleStep::Upkeep
+        | vizier_rules::ScheduleStep::End
+        | vizier_rules::ScheduleStep::ThatTurnEnd
+        | vizier_rules::ScheduleStep::NextTurnEnd
+        | vizier_rules::ScheduleStep::EndOfCombat
+        | vizier_rules::ScheduleStep::ThisTurnEndOfCombat
+        | vizier_rules::ScheduleStep::Draw
+        | vizier_rules::ScheduleStep::Cleanup => " step",
+        vizier_rules::ScheduleStep::ThisTurnMainPhase => " this turn",
+    });
 }
 
 pub(super) fn boundary_step_name(step: vizier_rules::ScheduleStep) -> &'static str {
@@ -290,6 +300,7 @@ pub(super) fn boundary_step_name(step: vizier_rules::ScheduleStep) -> &'static s
         | vizier_rules::ScheduleStep::ThisTurnEndOfCombat => "end of combat",
         vizier_rules::ScheduleStep::Draw => "draw",
         vizier_rules::ScheduleStep::Cleanup => "cleanup",
+        vizier_rules::ScheduleStep::ThisTurnMainPhase => "main phase",
     }
 }
 

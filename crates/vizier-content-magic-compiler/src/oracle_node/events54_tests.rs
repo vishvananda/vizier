@@ -77,3 +77,12 @@ fn a_search_and_shuffle_is_an_event_that_happened() {
                 +1/+1 counter on target creature you control.";
     assert!(compile("Instant", text).is_ok(), "{text}");
 }
+
+/// Rules 505.1a and 603.7b: the schedule of the next main phase of this turn
+/// is an engine schedule.
+#[test]
+fn a_schedule_of_a_main_phase_of_this_turn_lowers() {
+    let text = "Whenever this creature attacks, add {R} at the beginning of your next main \
+                phase this turn.";
+    assert!(compile("Creature", text).is_ok(), "{text}");
+}

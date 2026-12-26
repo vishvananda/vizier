@@ -106,12 +106,19 @@ pub(super) fn boundary(operation: &ir::Operation) -> Option<ScheduleBoundaryKind
     let ir::Operation::CreateDelayedTrigger {
         event,
         start,
-        expires: None,
+        expires,
         intervening_if: None,
         ..
     } = operation
     else {
         return None;
+    };
+    // Of the schedules that state a duration, only that of a main phase
+    // exists.
+    let this_turn = match expires {
+        None => false,
+        Some(ir::Duration::EndOfTurn) => true,
+        Some(_) => return None,
     };
     let ir::EventSpec::Turn { players, point } = event.as_ref() else {
         return None;
@@ -122,6 +129,7 @@ pub(super) fn boundary(operation: &ir::Operation) -> Option<ScheduleBoundaryKind
         ir::TurnPoint::CombatEnds => ScheduleStep::EndOfCombat,
         ir::TurnPoint::EndStepBegins => ScheduleStep::End,
         ir::TurnPoint::CleanupStepBegins => ScheduleStep::Cleanup,
+        ir::TurnPoint::MainPhaseBegins if this_turn => ScheduleStep::ThisTurnMainPhase,
         ir::TurnPoint::MainPhaseBegins
         | ir::TurnPoint::FirstMainPhaseBegins
         | ir::TurnPoint::SecondMainPhaseBegins
@@ -130,6 +138,9 @@ pub(super) fn boundary(operation: &ir::Operation) -> Option<ScheduleBoundaryKind
         | ir::TurnPoint::DeclareAttackersStepBegins
         | ir::TurnPoint::ExtraTurnBegins => return None,
     };
+    if this_turn != (step == ScheduleStep::ThisTurnMainPhase) {
+        return None;
+    }
     let own = matches!(
         players,
         ir::PlayerSet::One(ir::PlayerRef::AbilityController)
