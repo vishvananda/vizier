@@ -55,6 +55,8 @@ pub(super) enum CardOwners {
     Controller,
     /// Any graveyard. Only a chosen card names a library.
     EachOwner,
+    /// The graveyard of the target player of this slot, who owns every card.
+    TargetPlayer(u16),
 }
 
 /// Record the graveyard that card targets name. A shuffle of a group needs
@@ -74,6 +76,33 @@ pub(super) fn note_group(scope: &mut Scope, target: &ir::TargetSpec) {
             .bindings
             .graveyard_groups
             .insert(target.slot.0, owners);
+    }
+}
+
+/// "Cards from their graveyard", where the player is an earlier target: the
+/// slot holds only cards of that player, also when it holds none.
+pub(super) fn note_player_graveyard(scope: &mut Scope, target: &ir::TargetSpec) {
+    let conjuncts = if let ir::ObjectFilter::AllOf(filters) = &target.filter {
+        filters.as_slice()
+    } else {
+        std::slice::from_ref(&target.filter)
+    };
+    let player = conjuncts.iter().find_map(|filter| {
+        if let ir::ObjectFilter::InZone(ir::ZoneScope::Players {
+            zone: ir::EventZone::Graveyard,
+            players: ir::PlayerSet::One(ir::PlayerRef::Target { slot, index: 0 }),
+        }) = filter
+        {
+            Some(slot.0)
+        } else {
+            None
+        }
+    });
+    // The rest of the slot already recorded a slot of graveyard cards.
+    if let Some(player) = player
+        && let Some(owners) = scope.bindings.graveyard_groups.get_mut(&target.slot.0)
+    {
+        *owners = CardOwners::TargetPlayer(player);
     }
 }
 
@@ -779,7 +808,7 @@ pub(super) fn shuffle_in(
         // One mandatory card stays with the single card move. A group that
         // can be empty still shuffles the controller's library (701.24d).
         && (group.maximum > 1
-            || owners == CardOwners::Controller
+            || owners != CardOwners::EachOwner
                 && scope.bindings.optional_groups.contains(&slot.0))
     {
         return Some((|| -> Lowered<()> {
@@ -916,6 +945,21 @@ fn shuffle_group(
             shuffle(scope, Owners::One(controller));
         }
         CardOwners::EachOwner => shuffle_owners(scope, cards, maximum),
+        // That player shuffles once, also with no card (701.24d). An
+        // illegal player is skipped (608.2b).
+        CardOwners::TargetPlayer(slot) => {
+            let player = lowering.field("objects", |lowering| {
+                players::lower_player(
+                    lowering,
+                    scope,
+                    &ir::PlayerRef::Target {
+                        slot: ir::TargetSlot(slot),
+                        index: 0,
+                    },
+                )
+            })?;
+            shuffle(scope, Owners::One(player));
+        }
     }
     Ok(())
 }

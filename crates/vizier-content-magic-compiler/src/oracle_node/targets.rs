@@ -1408,6 +1408,7 @@ fn lower_target(
         for relation in stated {
             spec.predicate = relations::related(spec.predicate, relation);
         }
+        super::zone_groups::note_player_graveyard(scope, target);
         return Ok(spec);
     }
     let mut chooser = TargetChooser::AbilityController;
