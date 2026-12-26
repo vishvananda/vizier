@@ -1177,3 +1177,37 @@ Trest, Hellspur Posse Boss) is different: without its text the refused case stay
 - "They return a land they control to its owner's hand" (*Confounding Conundrum*): `B play $l2;`, one pass of each player for the trigger, then `B choose for $card choice 0 = $old;`. The `play` line alone does not resolve the trigger.
 - "As this enchantment enters, choose black or red" (*Mangara's Equity*): `A choose for $card choice 0 = 3;` is black and `= 4;` is red, the places in the list white, blue, black, red, green.
 - "Can't be cast during your first, second, or third turns of the game" (*Spider-Man 2099*): as for *Serra Avenger*; the legal partner casts another creature with the same mana in the same turn.
+- "If it's a Kraken, you may put it onto the battlefield. If you don't, you may put it on the bottom of your library" (*Kenessos, Priest of Thassa*): one answer `true` or `false` for each question; a card of another kind gets only the question about the bottom.
+- "You may cast a spell with suspend from your hand" (*The Face of Boe*): `A choose for $card choice 0 = $spell;`, then both players pass, because the spell stays on the stack.
+- "Create a token that's a copy of it" of an Aura (*Yenna, Redtooth Regent*): `A choose for $card choice 0 = $creature;` attaches it, then the scry `= ordered [$second];`.
+- Mutate: the abilities of a merged creature are numbered from the top card down. With *Porcuparrot* under another card its ability has another number than in the printed text: ask `./scn trace`.
+- A witness for a coin flip that triggers on a won flip (*Okaun, Eye of Chaos*) needs its own pair of passes; a lost flip needs none.
+- "Gates you control enter untapped" (*Gond Gate*) together with a land that enters tapped: the engine asks for the order of the two replacement effects, `A choose for $land choice 0 = 1;`.
+- "Then you may attach an Equipment you control to him" (*Winter Soldier, Icy Assassin*): `A choose for $card choice 0 = true;`, then `= [$sword];`, or `= false;`.
+- A damage line for two blockers names both, also the one that gets nothing: `A assign combat_damage from $card = [$b1: 2, $b2: 0];`.
+- "You may cast the copy without paying its mana cost" (*Wizard's Spellbook*): `A choose for $card choice 0 = 1;`, then the target `A choose for $created_copy_1 choice 0 = B;` and a pair of passes; `A cancel decision;` declines.
+- "You may put an Aura card with mana value X or less from your hand onto the battlefield attached to it" (*Evershrike*): `choice 0 = true;`, then `= $aura;`, or `= false;`; it asks also with no Aura in the hand.
+- "When enchanted player casts a spell with the chosen name, you may sacrifice this Aura" (*Curse of Silence*): `choice 0 = $card;` sacrifices, `A cancel decision;` declines.
+- *Hand of Vecna* asks for the creature that gets the bonus also when there is only one: `A choose for $card choice 0 = $bear;` after the passes.
+- "You may attach an Equipment you control to it" for a created token (*Nahiri, the Lithomancer*, *Nahiri, Heir of the Ancients*): `A choose for $card choice 0 = [$eq];`, then `A choose for $card choice 0 = $created_token_1;`; one line `= [];` declines.
+- "You may put an Equipment card from your hand or graveyard onto the battlefield": `A choose for $card choice 0 = true;`, then `= [$equipment];`.
+- Number of an equip ability: an Equipment that grants a quoted ability, or has a line with an ability word, counts more abilities than lines; `./scn trace` names them.
+- A cost "X or Y" of an activated ability (*Bloodthorn Flail*, *Gavel of the Righteous*, *Tidal Control*): each half is an ability of its own. The first half has the printed number, the second half the next number: with "Equip—Pay {3} or discard a card" as printed 2, `ability printed 3 choosing { target_group 1 = [$bear]; discard = $card2; }` discards. No payment line is needed for a counter.
+- "Put any number of cards from your hand onto the battlefield face down" (*Tezzeret, Cruel Machinist*): one list, `A choose for $card choice 0 = [$bear, $forest];` or `= [];`.
+- "You may reveal that card and put it into your hand" (*Sorin the Mirthless*): `= true;` or `= false;`.
+- Read ahead (*Founding the Third Path*): `A choose for $card choice 0 = 1;` names the chapter, then a pair of passes for the chapter ability, then its own questions.
+- "You may exile a nonland card from your hand. It becomes plotted" (*Jace Reawakened*): `= true;`, then `= $card2;`; with only one card that fits nothing is asked after `true`.
+- "Then tap any number of creatures you control" (*Augusta, Dean of Order*): the list alone, `= [$other];` or `= [];`.
+- A refused case that names a card in the hand of the opponent stops on the player view (`IncompleteKnowledge`): name a card of the own hand or a public card.
+- "Each player draws up to seven cards" (*Diminishing Returns*): the answer is the number plus one, `A choose for $card choice 0 = 8;` draws seven, `= 1;` draws none, `= 0;` is refused. No fact counts a hand: use a library of the right size, `A.library.objects = [];` and `A.cards_drawn`.
+- "Whenever your commander enters or attacks, you may pay {1}{B}" after a cast that lands paid (*Endless Ranks of HYDRA*): `A payment auto;` twice, for the spell and for the trigger.
+- "You may reveal a Dragon card from your hand" as a cost (*Foul-Tongue Invocation*, *Draconic Roar*): `choosing { variable x = 1; sacrifice = $dragon; target_group 1 = [B]; }`; `variable x = 0;` declines.
+- "Add {B} or {G} for each permanent destroyed this way" (*Culling Ritual*): one line for all the mana, the number picks the mix: for two mana `= 1;` is GG, `= 2;` one of each, `= 3;` BB.
+- "Each player chooses a party" (*Stick Together*): one list for each player, `= [$cleric, $rogue, $warrior, $wizard];` or `= [];`.
+- A `payment` line for a trigger after a cast with lands (*Vivi's Persistence*): cast with `hold`, pass, and then `A payment auto;` for the trigger.
+- "Choose a creature you control or reveal a creature card from your hand" (*Monstrous Emergence*, *Close Encounter*): `sacrifice = $x;` in the `choosing` block for each kind, nothing is sacrificed.
+- "Creature cards with different powers … An opponent chooses two of those cards" (*Threats Undetected*): `A choose for $card choice 0 = [$a, $b];`, then `A choose for $card choice 0 = B;`, then `B choose for $card choice 0 = [$a, $b];`.
+- "You may have creatures you control assign their combat damage as though they weren't blocked" (*Predatory Focus*): `= true;` or `= false;`.
+- "Flashback—{R}{R}, Discard X cards" (*Conflagrate*): `A cast $card choosing { variable x = 2; discard = $a; discard = $b; target_group 1 = [$crab]; divisions 1 = [2]; };`, no mode for the flashback. Too few cards: `chosen X is not payable`.
+- "Its controller may search their library …" (*Path to Exile*): `A choose for $spell choice 0 = false;` declines, `= [];` is refused.
+- An alternative cost whose condition is not met (*Skyshroud Cutter* without a Forest) is refused with `spell did not offer the declared mode choice`: that is the right refusal, not a wrong form.
