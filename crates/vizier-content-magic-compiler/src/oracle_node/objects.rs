@@ -2336,6 +2336,7 @@ pub fn lower_single_recipient(
                 lowering.refuse("Recipients", recipients, gap)
             }),
         ir::Recipients::Targets(slot)
+        | ir::Recipients::Objects(ir::ObjectSet::One(ir::ObjectRef::Target { slot, index: 0 }))
             if matches!(lowering.rider_target, RiderTarget::Open)
                 || lowering.rider_target == RiderTarget::Named(slot.0) =>
         {

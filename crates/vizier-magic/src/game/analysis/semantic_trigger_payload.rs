@@ -430,7 +430,7 @@ impl SemanticTriggeredAnnouncement {
             definition: self.definition,
             source: local.source,
             captured,
-            program: super::super::triggers::resolution_program(definition),
+            program: stacked_program(definition),
             choices: local.choices,
             activation_cost: local.cost,
             source_tap_epoch: None,
@@ -442,6 +442,19 @@ impl SemanticTriggeredAnnouncement {
         check(engine, &ability, true, local.allow_unselected_modes)?;
         Ok(ability)
     }
+}
+
+/// The program that a triggered stack entry of the ability runs. The event
+/// body of an ability that does not trigger is its own entry, also when the
+/// ability has a resolution program: a spell that created the replacement.
+fn stacked_program(
+    definition: &vizier_content_magic::AbilityDefinition,
+) -> vizier_content_magic::ProgramId {
+    let body = definition
+        .programs
+        .event_body
+        .filter(|_| definition.kind != vizier_content_magic::AbilityKind::Triggered);
+    body.unwrap_or_else(|| super::super::triggers::resolution_program(definition))
 }
 
 fn check(
@@ -469,7 +482,7 @@ fn check(
         &ability.captured,
     );
     if !super::super::trigger_capture_schema::valid(definition, engine.pack.catalog(), captured)
-        || ability.program != super::super::triggers::resolution_program(definition)
+        || ability.program != stacked_program(definition)
     {
         return Err(SimulationError::IncompleteKnowledge);
     }

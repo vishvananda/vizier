@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.entries53.harm_prevents_and_deals";
+case = "Damage prevented from another player is dealt to the chosen creature when the controller says so";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "spell", "persistence:entries53-harm-prevents-and-deals"];
+covers = ["615.1", "615.5", "608.2d"];
+
+state {
+  mana A = { white: 6, red: 1 };
+  mana B = { red: 1 };
+  card oracle "4b3d1cfb-9f1d-4e4e-a15a-2e248ff5bdfc" as $harm { owner = A; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $bolt { owner = B; zone = hand; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $own { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; }
+}
+
+actions {
+  A cast $harm targeting $giant;
+  A pass priority;
+  B cast $bolt targeting A;
+  checkpoint;
+  A choose for $harm choice 0 = true;
+}
