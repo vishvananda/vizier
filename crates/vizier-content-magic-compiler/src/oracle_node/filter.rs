@@ -1776,6 +1776,23 @@ fn same_object(
     Ok(ObjectPredicate::SameObject(inputs.index(input)))
 }
 
+/// "With power greater than its base power" compares two numbers of the
+/// candidate, which the state fact of that name states (rule 208.4b).
+fn power_above_base(property: &ir::Property, test: &ir::NumberTest) -> bool {
+    matches!(property, ir::Property::Power)
+        && matches!(
+            test,
+            ir::NumberTest::Compare {
+                comparison: ir::Comparison::Greater,
+                value: ir::Expr::ObjectProperty {
+                    information: ir::Information::CurrentOrLastKnown,
+                    object: ir::ObjectRef::Candidate,
+                    property: ir::Property::BasePower,
+                },
+            }
+        )
+}
+
 fn property_tests(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -1811,6 +1828,9 @@ fn property_test(
         | ir::NumberTest::AnyOf(_)
         | ir::NumberTest::AllOf(_)
         | ir::NumberTest::AnyProperty { .. } => {}
+    }
+    if power_above_base(property, test) {
+        return Ok(ObjectPredicate::State(ObjectStateFact::PowerAboveBase));
     }
     let number = lowering.field("property", |lowering| property_number(lowering, property));
     if let ir::NumberTest::Compare {
