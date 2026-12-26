@@ -328,8 +328,21 @@ pub(super) fn bind_player_rules(lines: &mut [NodeLine], name: &str) -> Result<()
             if source.is_empty() {
                 return Err(FaceRefusal::PrintedLine);
             }
+            // A part with a condition keeps its group, which carries it.
+            let ability = if part.condition.is_some() {
+                NodeAbility::Group(Box::new(NodeGroup {
+                    kind: GroupKind::Mechanic,
+                    keyword: "",
+                    listed: false,
+                    declaration: None,
+                    parts: vec![part],
+                    catalog: None,
+                }))
+            } else {
+                part.ability
+            };
             rows.push(NodeLine {
-                ability: part.ability,
+                ability,
                 line: line.line + offset,
                 source,
                 display,

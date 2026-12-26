@@ -198,3 +198,23 @@ fn a_land_play_reads_a_filter_of_permanent_types() {
         "You may play historic lands and cast historic spells from the top of your library.",
     );
 }
+
+/// Rule 315.5: the abilities of a conspiracy function while it is face up in
+/// the command zone. An ability that no observer of that zone reads refuses.
+#[test]
+fn a_conspiracy_has_abilities_of_the_command_zone() {
+    let rules = crate::default_ruleset().unwrap();
+    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
+    let compiles = |text| {
+        let source = super::tests::probe_source("Conspiracy", text);
+        grammar.compile_with_path(&source, &rules).1.is_ok()
+    };
+    assert!(compiles(
+        "Each creature you control assigns combat damage equal to its toughness rather than its power."
+    ));
+    assert!(compiles(
+        "The first creature spell you cast each turn costs {1} less to cast.\nYou can't cast instant or sorcery spells."
+    ));
+    // The zone has no observer of an activated ability.
+    assert!(!compiles("{T}: Draw a card."));
+}

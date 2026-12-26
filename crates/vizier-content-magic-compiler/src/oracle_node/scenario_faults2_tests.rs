@@ -36,20 +36,6 @@ fn an_amount_for_one_damaged_player_and_a_group_without_an_amount_lower() {
     }
 }
 
-/// Rule 315.5: a conspiracy functions only in the command zone, where the
-/// engine starts no card. Its static ability would do nothing on a
-/// battlefield, so the card does not compile.
-#[test]
-fn a_conspiracy_is_refused() {
-    let rules = crate::default_ruleset().unwrap();
-    let grammar = crate::OracleGrammarCompiler::shared().unwrap();
-    let text = "Each creature you control assigns combat damage equal to its toughness rather than its power.";
-    let (_, result) = grammar.compile_with_path(&probe_source("Conspiracy", text), &rules);
-    assert!(result.is_err(), "{result:?}");
-    let (_, result) = grammar.compile_with_path(&probe_source("Enchantment", text), &rules);
-    assert!(result.is_ok(), "{result:?}");
-}
-
 /// Rules 614.1a and 616.1. A change of a number of counters or of tokens is a
 /// rule of a permanent. Its filter can compare the recipient with that
 /// permanent.

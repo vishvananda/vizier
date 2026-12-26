@@ -2,7 +2,7 @@
 //! hidden region of the command zone. A face-up card is a card object in the
 //! shared command region, where its abilities function (rules 901.7 and
 //! 904.8). Work is linear in the objects of the shared command region, which
-//! holds commanders, emblems, planes and schemes.
+//! holds commanders, emblems, planes, schemes and conspiracies.
 
 use super::EngineFault;
 use super::query::RulesQuery;
@@ -42,9 +42,19 @@ pub(in crate::game) fn face_up(query: RulesQuery<'_>) -> impl Iterator<Item = Ob
         })
 }
 
+/// The definition of `object` when it is a conspiracy card (rule 315).
+pub(in crate::game) fn conspiracy(
+    pack: &crate::CardPack,
+    object: &ObjectState,
+) -> Option<CardDefId> {
+    let definition = object.representation.card_like()?.card_definition()?;
+    crate::state::variant_deck::is_conspiracy(pack.catalog(), pack.catalog().card(definition)?)
+        .then_some(definition)
+}
+
 /// The controller and the ability definition of a source in the command zone
-/// that is no commander: an emblem, a face-up scheme or a face-up plane (rules
-/// 114.4, 311.4 and 314.5).
+/// that is no commander: an emblem, a face-up scheme, plane or conspiracy
+/// (rules 114.4, 311.4, 314.5 and 315.5).
 pub(in crate::game) fn command_source(
     query: RulesQuery<'_>,
     id: ObjectId,
@@ -59,7 +69,9 @@ pub(in crate::game) fn command_source(
             let region = query.active_game().regions.get(object.location.region)?;
             (region.kind == ZoneKind::Command && region.scope == RegionScope::Shared)
                 .then_some(())?;
-            if let Some(definition) = scheme(query.pack, object) {
+            if let Some(definition) =
+                scheme(query.pack, object).or_else(|| conspiracy(query.pack, object))
+            {
                 return Some((query.owner(id)?, definition));
             }
             let definition = plane(query.pack, object)?;

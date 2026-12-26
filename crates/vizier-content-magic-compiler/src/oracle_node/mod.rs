@@ -933,22 +933,6 @@ pub(crate) fn lower_printed<'a>(
             NodeCapability::Engine("starting loyalty that the cast announces"),
         );
     }
-    // A conspiracy functions only in the command zone (rule 315.5), and the
-    // engine builds no game that starts one there.
-    if ordinal == 0
-        && card.characteristics.card_types.iter().any(|kind| {
-            matches!(
-                kind,
-                oracle_ir_grammar::model::mtg_types::CardType::Conspiracy
-            )
-        })
-    {
-        lowering.refuse(
-            "Ability",
-            ability,
-            NodeCapability::Engine("no conspiracy in the command zone"),
-        );
-    }
     lowering.mana_x = card.characteristics.mana_cost.as_ref().is_some_and(|cost| {
         cost.iter()
             .any(|symbol| matches!(symbol, ir::ManaSymbol::X))

@@ -6,7 +6,7 @@ use super::{
     GameInstanceId, GameInstanceState, MagicState, ObjectRole, ObjectState, RegionId, RegionOrder,
     RegionScope, VisibilityPolicy, ZoneKind,
 };
-use vizier_content_magic::{DefinitionCatalog, Layout};
+use vizier_content_magic::{CardDefinition, DefinitionCatalog, Layout};
 use vizier_core::{ArenaError, ObjectId, PlayerId};
 
 /// Whether the region is a deck of the command zone. Its cards are face down,
@@ -57,8 +57,22 @@ pub(crate) fn planar_controller(
     crate::game::departure_priority_recipient(state, game, turn_player)
 }
 
-/// Whether `object` is a face-up scheme or plane card: a card of one of
-/// those layouts in the shared command region.
+/// Whether the card is a conspiracy (rule 315), by the type of its face.
+pub(crate) fn is_conspiracy(catalog: &DefinitionCatalog, card: &CardDefinition) -> bool {
+    catalog
+        .registries
+        .card_types
+        .id_for("Conspiracy")
+        .is_some_and(|kind| {
+            card.faces
+                .first()
+                .and_then(|face| catalog.face(*face))
+                .is_some_and(|face| face.type_line.card_types.contains(&kind))
+        })
+}
+
+/// Whether `object` is a face-up scheme, plane or conspiracy card: a card of
+/// one of those kinds in the shared command region.
 pub(crate) fn is_face_up(
     state: &MagicState,
     catalog: &DefinitionCatalog,
@@ -77,12 +91,15 @@ pub(crate) fn is_face_up(
             .card_like()
             .and_then(super::entity::CardLikeRepresentation::card_definition)
             .and_then(|definition| catalog.card(definition))
-            .is_some_and(|card| matches!(card.layout, Layout::Scheme | Layout::Planar))
+            .is_some_and(|card| {
+                matches!(card.layout, Layout::Scheme | Layout::Planar)
+                    || is_conspiracy(catalog, card)
+            })
 }
 
-/// The controller of `object` when it is a face-up scheme card, which is its
-/// owner (rule 314.5), or a face-up plane card, which is the planar controller
-/// (rule 311.5). `None` for every other object.
+/// The controller of `object` when it is a face-up scheme or conspiracy card,
+/// which is its owner (rules 314.5 and 315.6), or a face-up plane card, which
+/// is the planar controller (rule 311.5). `None` for every other object.
 pub(crate) fn face_up_controller(
     state: &MagicState,
     catalog: &DefinitionCatalog,
@@ -93,7 +110,7 @@ pub(crate) fn face_up_controller(
         return None;
     }
     let definition = object.representation.card_like()?.card_definition()?;
-    if catalog.card(definition)?.layout == Layout::Scheme {
+    if catalog.card(definition)?.layout != Layout::Planar {
         return crate::state::characteristics::card_owner(state, object_id);
     }
     // The turn and the players decide the answer: it is not a property of

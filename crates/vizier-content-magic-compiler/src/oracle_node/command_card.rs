@@ -1,6 +1,7 @@
-//! Rules 311.4, 314.4, 901.7 and 904.8: the abilities of a scheme or a plane
-//! function while its card is face up in the command zone. Each ability lowers as that of a permanent and
-//! then moves to that zone. An ability that no observer of the zone reads
+//! Rules 311.4, 314.4, 315.5, 901.7 and 904.8: the abilities of a scheme, a
+//! plane or a conspiracy function while its card is face up in the command
+//! zone. Each ability lowers as that of a permanent and then moves to that
+//! zone. An ability that no observer of the zone reads
 //! refuses, so that no ability of the card stays silent.
 
 #![forbid(clippy::wildcard_enum_match_arm)]
@@ -16,10 +17,16 @@ use vizier_rules::{
     RestrictionKind, ValueType,
 };
 
-/// Moves the abilities of a scheme or a plane to the command zone, or names the
-/// first one that does not function there.
+/// Moves the abilities of a scheme, a plane or a conspiracy to the command
+/// zone, or names the first one that does not function there.
 pub(crate) fn place(card: &mut CompiledCard) -> Result<(), &'static str> {
-    if !matches!(card.card.layout, Layout::Scheme | Layout::Planar) {
+    let conspiracy = card.card.faces.iter().any(|face| {
+        face.type_line
+            .card_types
+            .iter()
+            .any(|kind| kind == "Conspiracy")
+    });
+    if !(conspiracy || matches!(card.card.layout, Layout::Scheme | Layout::Planar)) {
         return Ok(());
     }
     // A named card is linked only for a conjuring card, and the evidence of a
@@ -49,7 +56,12 @@ pub(crate) fn place(card: &mut CompiledCard) -> Result<(), &'static str> {
 
 fn functions(spec: &AbilitySpec, program: &Program) -> bool {
     match spec.kind {
-        AbilityKind::Static => program.operations.iter().all(changes_characteristics),
+        // The cost rules are collected from the command zone too. The decoder
+        // accepts the whole program or none of it.
+        AbilityKind::Static => {
+            vizier_content_magic::decode_static_cost_modifier(program).is_ok()
+                || program.operations.iter().all(changes_characteristics)
+        }
         AbilityKind::Triggered => spec.trigger.as_ref().is_some_and(|trigger| {
             std::iter::once(trigger.event)
                 .chain(trigger.additional_events.iter().copied())
@@ -91,7 +103,7 @@ fn changes_characteristics(operation: &Operation) -> bool {
                 ..
             }
             | Operation::EmitProhibition {
-                act: ProhibitedAct::DeclaredAtMost(_),
+                act: ProhibitedAct::DeclaredAtMost(_) | ProhibitedAct::CastSpell(_),
                 ..
             }
             | Operation::Return
