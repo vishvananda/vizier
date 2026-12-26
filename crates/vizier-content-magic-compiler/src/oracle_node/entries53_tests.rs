@@ -299,3 +299,18 @@ fn a_payment_attaches_its_source() {
     )
     .unwrap();
 }
+
+/// Only a draw rule that leaves out the first draw of a draw step reads the
+/// record of the first draw of a turn.
+#[test]
+fn a_rule_watches_the_first_draw_of_a_turn() {
+    let first = "Reach\nYou have no maximum hand size.\nThe first time you would \
+                 draw a card each turn except the first card you draw during each \
+                 of your draw steps, you draw four cards instead.";
+    compiles("Legendary Creature — Human Scientist Hero", first).unwrap();
+    let every = first.replace(
+        " except the first card you draw during each of your draw steps",
+        "",
+    );
+    assert!(compiles("Legendary Creature — Human Scientist Hero", &every).is_err());
+}

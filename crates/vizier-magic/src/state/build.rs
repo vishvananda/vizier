@@ -489,6 +489,7 @@ fn new_player(
             lands_played: CheckedI64::ZERO,
             cards_drawn: CheckedI64::ZERO,
             drew_in_draw_step: false,
+            would_draw: false,
             spells_cast: CheckedI64::ZERO,
             previous_turn_spells_cast: CheckedI64::ZERO,
             nonhand_spells_cast: CheckedI64::ZERO,

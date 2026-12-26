@@ -73,6 +73,7 @@ fn a_draw_rule_can_leave_the_first_draw_of_a_draw_step() {
                     players: vizier_rules::ProtectedPlayers::Controller,
                     optional: false,
                     except_first_in_draw_step,
+                    first_each_turn: false,
                     steps: vec![vizier_rules::DrawRuleStep::Draw { count: 2 }],
                 }
             )))

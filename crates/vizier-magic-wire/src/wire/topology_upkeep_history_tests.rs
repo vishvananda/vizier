@@ -6,6 +6,7 @@ pub(crate) fn previous_turn_spell_counts_round_trip_independently_of_current_cou
         lands_played: 1.into(),
         cards_drawn: 2.into(),
         drew_in_draw_step: false,
+        would_draw: false,
         spells_cast: 1.into(),
         previous_turn_spells_cast: 3.into(),
         nonhand_spells_cast: 1.into(),

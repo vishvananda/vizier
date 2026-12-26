@@ -361,6 +361,7 @@ fn hash_player<H: StateHasher>(hash: &mut H, value: &PlayerState) {
     }
     super::turn_usage::hash_qualified_casts(hash, &value.turn_usage.qualified_spells_cast);
     super::turn_usage::hash_draw_step(hash, value.turn_usage.drew_in_draw_step);
+    super::turn_usage::hash_would_draw(hash, value.turn_usage.would_draw);
     hash.i64(value.turn_usage.attacks_declared.get());
     hash.u32(value.failed_draw_attempts);
     hash_opening_hand(hash, value.opening_hand);

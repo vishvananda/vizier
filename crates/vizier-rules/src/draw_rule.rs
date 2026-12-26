@@ -58,6 +58,10 @@ pub struct DrawRule {
     /// "Except the first one you draw in each of your draw steps": the rule
     /// does not watch that draw of the drawing player.
     pub except_first_in_draw_step: bool,
+    /// "The first time you would draw a card each turn": only the first draw
+    /// of the turn that the rule watches, also when the player proposed it
+    /// before the rule was there.
+    pub first_each_turn: bool,
     pub steps: Vec<DrawRuleStep>,
 }
 
@@ -84,6 +88,8 @@ impl DrawRule {
     #[must_use]
     pub fn is_valid(&self) -> bool {
         self.players != ProtectedPlayers::None
+            // The record of the first draw leaves out the first of the step.
+            && (!self.first_each_turn || self.except_first_in_draw_step)
             && self.steps.len() <= MAXIMUM_DRAW_RULE_STEPS
             && self.steps.iter().all(|step| match step {
                 DrawRuleStep::Draw { count, .. } => (1..=MAXIMUM_DRAW_RULE_CARDS).contains(count),
@@ -107,7 +113,9 @@ impl DrawRule {
 
     #[must_use]
     pub fn operands(&self) -> Vec<i64> {
-        let flags = i64::from(self.optional) + 2 * i64::from(self.except_first_in_draw_step);
+        let flags = i64::from(self.optional)
+            + 2 * i64::from(self.except_first_in_draw_step)
+            + 4 * i64::from(self.first_each_turn);
         let mut operands = vec![self.players.tag(), flags];
         for step in &self.steps {
             operands.extend(match step {
@@ -138,13 +146,10 @@ impl DrawRule {
             return None;
         }
         let players = ProtectedPlayers::from_tag(operands[0])?;
-        let (optional, except_first_in_draw_step) = match operands[1] {
-            0 => (false, false),
-            1 => (true, false),
-            2 => (false, true),
-            3 => (true, true),
-            _ => return None,
-        };
+        let flags = operands[1];
+        if !(0..8).contains(&flags) {
+            return None;
+        }
         let steps = operands[Self::HEAD..]
             .as_chunks::<{ Self::STEP }>()
             .0
@@ -153,8 +158,9 @@ impl DrawRule {
             .collect::<Option<Vec<_>>>()?;
         let rule = Self {
             players,
-            optional,
-            except_first_in_draw_step,
+            optional: flags & 1 != 0,
+            except_first_in_draw_step: flags & 2 != 0,
+            first_each_turn: flags & 4 != 0,
             steps,
         };
         rule.is_valid().then_some(rule)

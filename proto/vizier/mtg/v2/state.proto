@@ -1037,6 +1037,7 @@ message PlayerTurnUsage {
   sint64 nonhand_spells_cast = 7;
   repeated QualifiedSpellCastCount qualified_spells_cast = 8;
   bool drew_in_draw_step = 9;
+  bool would_draw = 145;
 }
 
 message QualifiedSpellCastCount {

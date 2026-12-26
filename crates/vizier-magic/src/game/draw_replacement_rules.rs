@@ -19,6 +19,8 @@ pub(super) enum DrawRuleKind {
         optional: bool,
         /// The first draw of the drawing player's draw step is not watched.
         except_first: bool,
+        /// Only the first such draw of a turn is watched.
+        first_each_turn: bool,
     },
 }
 
@@ -65,6 +67,7 @@ pub(super) fn live(query: RulesQuery<'_>, player: PlayerId) -> Result<Vec<DrawRu
                 DrawRuleKind::Body {
                     optional: rule.optional,
                     except_first: rule.except_first_in_draw_step,
+                    first_each_turn: rule.first_each_turn,
                 }
             }
             _ => continue,

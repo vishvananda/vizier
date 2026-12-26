@@ -165,6 +165,17 @@ pub fn lower_replacement(lowering: &mut Lowering, ability: &ir::Ability) -> Lowe
         return player::lower(lowering, event, body);
     }
     if matches!(active, ir::ReplacementActive::Battlefield)
+        && let ir::ReplacementEvent::FirstEachTurn(first) = event
+        && let ir::ReplacementEvent::Player {
+            event: kind,
+            players: recipients,
+        } = first.as_ref()
+        && matches!(kind, ir::ReplacedPlayerEvent::DrawExceptFirstInDrawStep)
+        && lowering.battlefield_only()
+    {
+        return draw_rule::lower(lowering, first, *kind, recipients, body, true);
+    }
+    if matches!(active, ir::ReplacementActive::Battlefield)
         && matches!(event, ir::ReplacementEvent::Discard { .. })
     {
         return discard::lower(lowering, event, body);

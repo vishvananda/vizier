@@ -1114,6 +1114,7 @@ fn hash_turn_usage(hash: &mut CanonicalHasher, value: &PlayerTurnUsage) {
     }
     super::turn_usage::hash_qualified_casts(hash, &value.qualified_spells_cast);
     super::turn_usage::hash_draw_step(hash, value.drew_in_draw_step);
+    super::turn_usage::hash_would_draw(hash, value.would_draw);
     hash.i64(value.attacks_declared.get());
 }
 

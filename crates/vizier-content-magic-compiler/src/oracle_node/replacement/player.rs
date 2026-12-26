@@ -53,7 +53,7 @@ pub(super) fn lower(
             | ir::ReplacedPlayerEvent::DrawCards
             | ir::ReplacedPlayerEvent::DrawExceptFirstInDrawStep
     ) {
-        return draw_rule::lower(lowering, event, *kind, recipients, body);
+        return draw_rule::lower(lowering, event, *kind, recipients, body, false);
     }
     if matches!(kind, ir::ReplacedPlayerEvent::RollDice)
         && players::is_controller(recipients)

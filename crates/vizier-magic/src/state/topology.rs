@@ -392,6 +392,9 @@ pub struct PlayerTurnUsage {
     pub cards_drawn: GameInt,
     /// The player drew a card in the current draw step of their own turn.
     pub drew_in_draw_step: bool,
+    /// The player would have drawn a card this turn, beside the first card
+    /// of one of their draw steps.
+    pub would_draw: bool,
     pub spells_cast: GameInt,
     pub previous_turn_spells_cast: GameInt,
     pub nonhand_spells_cast: GameInt,

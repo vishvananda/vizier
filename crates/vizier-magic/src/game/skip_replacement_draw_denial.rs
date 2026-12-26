@@ -209,6 +209,9 @@ pub(super) struct DrawStepContext {
     pub turn_draw_step: bool,
     /// The player already drew a card in this draw step.
     pub drew: bool,
+    /// The player would have drawn a card earlier this turn, beside the
+    /// first of a draw step.
+    pub would_draw: bool,
 }
 
 #[derive(Default)]
@@ -219,6 +222,10 @@ pub(super) struct DenialProgress {
     pub consumed: usize,
     /// The player drew one of them.
     drew: bool,
+    /// One of the earlier draws was not the first of the draw step.
+    would_draw: bool,
+    /// The current draw is not the first of the draw step.
+    current: bool,
     /// Applied sources, including the active one, for this draw only.
     applied: Vec<ObjectId>,
     /// Applied bodies of this draw and of the draws that led to it.
@@ -239,6 +246,11 @@ pub(super) struct DenialProgress {
 }
 
 impl DenialProgress {
+    /// Whether the current draw is not the first of the player's draw step.
+    pub fn counts(&self, context: DrawStepContext) -> bool {
+        !context.draw_step || context.drew || self.drew
+    }
+
     /// The current draw is not replaced, so the player draws the card.
     pub fn keep(&mut self) {
         self.consumed += 1;
@@ -280,6 +292,7 @@ impl DenialProgress {
                 revealed_by,
                 bodies,
             } => {
+                self.would_draw |= std::mem::take(&mut self.current);
                 self.applied = revealed_by;
                 self.replaced_by = bodies;
                 self.active = None;
@@ -426,8 +439,11 @@ impl DenialProgress {
                 DrawRuleKind::Body {
                     optional,
                     except_first,
+                    first_each_turn,
                 } => {
-                    if except_first && context.draw_step && !context.drew && !self.drew {
+                    if (except_first && !self.counts(context))
+                        || (first_each_turn && (context.would_draw || self.would_draw))
+                    {
                         continue;
                     }
                     let body = BodyRule {
@@ -469,6 +485,7 @@ impl DenialProgress {
         drawing: PlayerId,
         context: DrawStepContext,
     ) -> Result<DenialOffer, EngineFault> {
+        self.current = self.counts(context);
         loop {
             if let Some(rule) = self.active {
                 if let Some(denial) = self.next_payer(engine, drawing, rule) {

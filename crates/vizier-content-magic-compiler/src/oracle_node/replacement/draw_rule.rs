@@ -21,9 +21,13 @@ pub(super) fn lower(
     kind: ir::ReplacedPlayerEvent,
     recipients: &ir::PlayerSet,
     body: &ir::Program,
+    first_each_turn: bool,
 ) -> Lowered<NodeAbility> {
     let except_first = matches!(kind, ir::ReplacedPlayerEvent::DrawExceptFirstInDrawStep);
-    if !except_first && !matches!(kind, ir::ReplacedPlayerEvent::Draw) {
+    // The record of the first draw of a turn leaves out the draw step's own.
+    if (!except_first && !matches!(kind, ir::ReplacedPlayerEvent::Draw))
+        || (first_each_turn && !except_first)
+    {
         return Err(lowering.refuse("ReplacementEvent", event, super::gaps::player(kind)));
     }
     let Some(players) = prevention::protected_players(recipients) else {
@@ -34,12 +38,14 @@ pub(super) fn lower(
         Ok(rule) => rule,
         Err(refusal) => {
             return lowering.or_instead(recorded, |lowering| {
-                super::event_body::in_place_of_draw(lowering, players, except_first, body, refusal)
+                let turns = (except_first, first_each_turn);
+                super::event_body::in_place_of_draw(lowering, players, turns, body, refusal)
             });
         }
     };
     let rule = DrawRule {
         except_first_in_draw_step: except_first,
+        first_each_turn,
         ..rule
     };
     let program = mechanic_cast::restriction(RestrictionKind::ReplaceDraw, &rule.operands());
@@ -116,6 +122,7 @@ fn rule(
                 players: watched,
                 optional: true,
                 except_first_in_draw_step: false,
+                first_each_turn: false,
                 steps: steps(lowering, watched, &inner.others)?,
             });
         }
@@ -137,6 +144,7 @@ fn rule(
                     players: watched,
                     optional: true,
                     except_first_in_draw_step: false,
+                    first_each_turn: false,
                     steps: steps(lowering, watched, &replacing)?,
                 });
             }
@@ -150,6 +158,7 @@ fn rule(
         players: watched,
         optional: false,
         except_first_in_draw_step: false,
+        first_each_turn: false,
         steps: steps(lowering, watched, &flat.others)?,
     })
 }

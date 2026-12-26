@@ -239,7 +239,7 @@ fn own_draw(lowering: &mut Lowering, mut rest: Vec<ir::Instruction>) -> Lowered<
 pub(super) fn in_place_of_draw(
     lowering: &mut Lowering,
     players: ProtectedPlayers,
-    except_first: bool,
+    (except_first, first_each_turn): (bool, bool),
     body: &ir::Program,
     refusal: Refused,
 ) -> Lowered<NodeAbility> {
@@ -261,6 +261,7 @@ pub(super) fn in_place_of_draw(
         players,
         optional,
         except_first_in_draw_step: except_first,
+        first_each_turn,
         steps: vec![DrawRuleStep::EventBody],
     };
     Ok(NodeAbility::Static(NodeStatic {

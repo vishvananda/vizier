@@ -70,6 +70,7 @@ fn two_cards_in_place_of_one_keep_the_player_and_the_count() {
             players: ProtectedPlayers::Controller,
             optional: false,
             except_first_in_draw_step: false,
+            first_each_turn: false,
             steps: vec![DrawRuleStep::Draw { count: 2 }],
         }
     );
@@ -85,6 +86,7 @@ fn a_skip_for_every_player_has_no_step() {
             players: ProtectedPlayers::Each,
             optional: false,
             except_first_in_draw_step: false,
+            first_each_turn: false,
             steps: Vec::new(),
         }
     );
@@ -185,6 +187,7 @@ fn a_rule_can_leave_the_first_draw_of_a_draw_step() {
             players: ProtectedPlayers::Controller,
             optional: false,
             except_first_in_draw_step: true,
+            first_each_turn: false,
             steps: vec![DrawRuleStep::Draw { count: 2 }],
         })
     );
@@ -198,6 +201,7 @@ fn operands_hold_the_whole_rule() {
         players: ProtectedPlayers::Opponents,
         optional: true,
         except_first_in_draw_step: false,
+        first_each_turn: false,
         steps: vec![
             DrawRuleStep::Draw { count: 3 },
             DrawRuleStep::LoseLife {
