@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.flow53.travel_through_caradhras_searches_and_returns";
+case = "One land search for each pass vote and one return for each mines vote";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order", "choice", "persistence:flow53-travel_through_caradhras_searches_and_returns"];
+covers = ["701.38a", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "2d47a98b-5700-4096-b080-32df4d79910c" as $t { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $deep; }
+  zone A.graveyard bottom_to_top { card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $g; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h; }
+}
+
+actions {
+  A cast $t;
+  A choose for $t choice 0 = 1;
+  B choose for $t choice 0 = 2;
+  A choose for $t choice 0 = [$f];
+  checkpoint;
+  A choose for $t choice 0 = [$g];
+}

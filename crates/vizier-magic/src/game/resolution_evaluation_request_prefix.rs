@@ -60,7 +60,11 @@ pub(in crate::game) fn rebuild_vote(
     engine: &MagicEngine,
     object: ObjectId,
 ) -> Result<ProgramEvaluation, EngineFault> {
-    rebuild(engine, object, None, Family::Vote)
+    let mut evaluation = rebuild(engine, object, None, Family::Vote)?;
+    // The step that asks for the ballots has committed no event, and it
+    // records each total that the program reads as zero.
+    super::performed_totals::observe(engine, &mut evaluation, &[])?;
+    Ok(evaluation)
 }
 
 pub(in crate::game) fn rebuild_clash(

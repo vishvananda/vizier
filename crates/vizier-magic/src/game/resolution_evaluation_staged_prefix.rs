@@ -43,6 +43,13 @@ pub(in crate::game) struct ResolutionRecord {
 /// The value of one register or capture in the record of a pause.
 pub(in crate::game) type RecordedValue = SemanticRecordedValue<ObjectReference>;
 
+/// Whether this module rebuilds the waits of the program. A payoff program
+/// of a ballot keeps the completed ballots and rebuilds its own waits.
+pub(super) fn rebuilds(program: &Program) -> bool {
+    staged_sequence(program)
+        && vizier_content_magic::voting_payoff_program::decode(program).is_none()
+}
+
 /// The one instruction that `terminal` selects.
 fn only_position(
     program: &Program,
@@ -69,7 +76,7 @@ fn evaluated_progress(
     evaluation: &ProgramEvaluation,
 ) -> Option<ResolutionRecord> {
     let (program, _) = engine.pack.verified_program(evaluation.program)?;
-    if !staged_sequence(program) {
+    if !rebuilds(program) {
         return None;
     }
     let reached = waiting_position(&evaluation.continuation.cursor)?;
@@ -432,7 +439,7 @@ pub(super) fn reach(
         .pack
         .verified_program(evaluation.program)
         .ok_or(EngineFault::AbilityProgram)?;
-    if !staged_sequence(program) {
+    if !rebuilds(program) {
         return Ok(());
     }
     let (position, record) =

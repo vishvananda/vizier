@@ -508,7 +508,7 @@ pub(super) fn handles(program: &vizier_rules::Program) -> bool {
         || program
             .required_capabilities
             .contains(&Capability::CoreAction(ActionKind::RepeatProcessCapped))
-        || vizier_rules::choice_prefix::staged_sequence(program)
+        || staged_prefix::rebuilds(program)
         // A look after an effect reads what the effect left.
         || vizier_rules::choice_prefix::looks_after_change(program)
         // A test of an object reads what the earlier instructions left.

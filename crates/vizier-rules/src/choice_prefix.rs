@@ -1164,7 +1164,9 @@ fn removes_read_target(read: &Operation, later: &Operation) -> bool {
 }
 
 /// The actions that a rebuild can pause at after other effects.
-const STAGED_ACTIONS: [ActionKind; 22] = [
+const STAGED_ACTIONS: [ActionKind; 23] = [
+    // The voters answer inside it (rule 701.38).
+    ActionKind::ConductVote,
     // Draw, discard and counter are one owned request sequence (701.50a).
     ActionKind::Connive,
     // The players of a clash answer inside it (rule 701.30).

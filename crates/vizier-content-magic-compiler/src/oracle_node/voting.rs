@@ -472,6 +472,10 @@ pub(super) fn finish(
     {
         return Ok(());
     }
+    // A later choice waits like each other choice of a sequence.
+    if vizier_rules::choice_prefix::staged_sequence(program) {
+        return Ok(());
+    }
     Err(lowering.refuse(
         "Program",
         body,
