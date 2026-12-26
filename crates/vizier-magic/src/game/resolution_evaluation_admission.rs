@@ -40,10 +40,11 @@ pub(crate) fn verify_invocations_from(
     for definition in catalog.abilities.iter().skip(first_ability) {
         #[cfg(any(test, feature = "runtime-profiling"))]
         crate::state::profile::record_resolution_abilities_verified_at_load(1);
+        let entry = definition.programs.replacement.is_some();
         for id in condition::programs(definition) {
             if catalog
                 .program(id)
-                .is_some_and(|program| !condition::answered(program))
+                .is_some_and(|program| !condition::answered(program, entry))
             {
                 return Err(CardPackError::UnansweredCondition {
                     ability: definition.id,

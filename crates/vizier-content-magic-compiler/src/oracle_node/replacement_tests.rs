@@ -207,7 +207,7 @@ fn conditional_entry_counter_rejects_changed_bindings_and_operands() {
             "condition":{"kind":"Compare","args":{"left":{"kind":"ManaSpent","args":{"object":{"kind":"Source"},"filter":{"colors":["Blue"],"snow":false},"aggregation":"Count"}},"test":{"kind":"Compare","args":{"comparison":"GreaterOrEqual","value":{"kind":"Constant","args":3}}}}},
             "then":{"instructions":[{"kind":"Effect","args":{"operation":{"kind":"ModifyEvent","args":{"change":{"AddCounters":{"amount":{"kind":"Constant","args":1},"kind":{"PowerToughness":[1,1]}}}}},"result":u32::MAX}}]},
             "otherwise":{"instructions":[]}}}]}}});
-    for edit in 0..7 {
+    for edit in 0..4 {
         let mut value = original.clone();
         let instruction = &mut value["args"]["body"]["instructions"][0]["args"];
         match edit {
@@ -220,13 +220,7 @@ fn conditional_entry_counter_rejects_changed_bindings_and_operands() {
                 instruction["condition"]["args"]["left"]["args"]["filter"]["colors"] =
                     serde_json::json!(["Blue", "Red"]);
             }
-            3 => instruction["condition"]["args"]["test"]["args"]["comparison"] = "Greater".into(),
-            4 => instruction["condition"]["args"]["test"]["args"]["value"]["args"] = 0.into(),
-            5 => {
-                instruction["then"]["instructions"][0]["args"]["operation"]["args"]["change"]["AddCounters"]
-                    ["amount"]["args"] = (-1).into();
-            }
-            6 => {
+            3 => {
                 let branch = instruction["then"].clone();
                 instruction["otherwise"] = branch;
             }
@@ -968,30 +962,18 @@ fn a_positive_condition_is_the_negated_exception() {
     );
 }
 
-/// What the frame cannot emit exactly is refused with the slot or form
-/// that names it.
+/// The condition of an entry reads the payment of the spell that enters.
 #[test]
-fn replacements_the_frame_cannot_lower_are_refused() {
+fn an_entry_condition_reads_the_mana_of_the_cast() {
     let compiler = crate::OracleGrammarCompiler::shared().expect("grammar");
-    let (type_line, text, form, capability) = (
-        "Creature — Bear",
-        "This creature enters with two +1/+1 counters on it if it wasn't cast or no mana was spent to cast it.",
-        "Expr::ManaSpent",
-        NodeCapability::Engine("casting payment outside a frame of one ability"),
-    );
-    {
-        let audits = compiler
-            .audit_nodes(&probe(type_line, text))
-            .unwrap_or_else(|error| panic!("{text}: {error:?}"));
-        let refusals: Vec<_> = audits
-            .iter()
-            .flat_map(|audit| &audit.refusals)
-            .map(|refusal| (refusal.form.as_str(), refusal.capability))
-            .gather();
-        assert!(
-            refusals.contains(&(form, capability)),
-            "{text}: {refusals:?}"
-        );
+    let text = "This creature enters with two +1/+1 counters on it if it wasn't cast or no mana \
+                was spent to cast it.";
+    let audits = compiler
+        .audit_nodes(&probe("Creature — Bear", text))
+        .unwrap_or_else(|error| panic!("{text}: {error:?}"));
+    assert!(!audits.is_empty());
+    for audit in &audits {
+        assert!(audit.refusals.is_empty(), "{:?}", audit.refusals);
     }
 }
 

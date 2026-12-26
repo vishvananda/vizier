@@ -31,9 +31,10 @@ pub(super) fn lower(
         ));
     }
     // A permanent reads the record of the spell that it was (rule 400.7d). As
-    // it enters, that spell is still resolving (rule 614.12).
+    // it enters, that spell is still resolving (rule 614.12), also for a
+    // condition of the entry.
     let permanent = match scope.resolution {
-        Resolution::Other if scope.source_entry && scope.entering_source => false,
+        Resolution::Other if scope.entering_source => false,
         Resolution::Spell => false,
         Resolution::Triggered => true,
         Resolution::Activated => {

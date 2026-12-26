@@ -6,7 +6,7 @@
 //! first read, so the card is refused when the pack loads.
 
 use vizier_content_magic::{AbilityDefinition, PermanentSetQuantifier, ProgramId};
-use vizier_rules::{Operation, Program, ProgramKind};
+use vizier_rules::{Operation, Program, ProgramKind, QueryKind};
 
 /// Every program that the game runs as a condition or a count of `definition`.
 pub(super) fn programs(definition: &AbilityDefinition) -> impl Iterator<Item = ProgramId> + '_ {
@@ -44,23 +44,32 @@ pub(super) fn programs(definition: &AbilityDefinition) -> impl Iterator<Item = P
 
 /// Whether the game can answer each query of `program` with no resolution.
 /// The work is linear in the program.
-pub(super) fn answered(program: &Program) -> bool {
-    program.kind != ProgramKind::TriggerCondition || operations_answered(&program.operations)
+///
+/// `entry` is the condition of a replacement: the entry that asks it also
+/// answers for the payment of the spell that enters (rule 614.12).
+pub(super) fn answered(program: &Program, entry: bool) -> bool {
+    program.kind != ProgramKind::TriggerCondition || operations_answered(&program.operations, entry)
 }
 
-fn operations_answered(operations: &[Operation]) -> bool {
+fn operations_answered(operations: &[Operation], entry: bool) -> bool {
     operations.iter().all(|operation| {
         if let Operation::Query { kind, .. } = operation {
             !crate::game::evaluator::reads_resolution(*kind)
+                || entry
+                    && matches!(
+                        kind,
+                        QueryKind::SpellManaSpent | QueryKind::SpellManaColorsSpent
+                    )
         } else if let Operation::If {
             then_operations,
             else_operations,
             ..
         } = operation
         {
-            operations_answered(then_operations) && operations_answered(else_operations)
+            operations_answered(then_operations, entry)
+                && operations_answered(else_operations, entry)
         } else if let Operation::ForEach { operations, .. } = operation {
-            operations_answered(operations)
+            operations_answered(operations, entry)
         } else {
             true
         }
@@ -105,12 +114,22 @@ mod tests {
     #[test]
     fn a_condition_that_only_a_resolution_answers_is_refused() {
         for nested in [false, true] {
-            assert!(!answered(&condition(QueryKind::SpellWasKicked, nested)));
-            assert!(!answered(&condition(QueryKind::SpellManaSpent, nested)));
-            assert!(answered(&condition(
-                QueryKind::PlayerCardsDrawnThisTurn,
-                nested
-            )));
+            assert!(!answered(
+                &condition(QueryKind::SpellWasKicked, nested),
+                false
+            ));
+            assert!(!answered(
+                &condition(QueryKind::SpellManaSpent, nested),
+                false
+            ));
+            assert!(answered(
+                &condition(QueryKind::PlayerCardsDrawnThisTurn, nested),
+                false
+            ));
+            assert!(answered(
+                &condition(QueryKind::SpellManaSpent, nested),
+                true
+            ));
         }
     }
 }
