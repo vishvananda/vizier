@@ -1,0 +1,29 @@
+compliance = 5;
+id = "foundation.flow53.balancing_act_levels_permanents_and_then_hands";
+case = "Each player keeps as many permanents and then as many cards as the player with fewest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order"];
+covers = ["608.2c", "701.9a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "4c68282b-776f-463a-9652-f611538c53ee" as $ba { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al { owner = A; controller = A; zone = battlefield; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bc { owner = B; controller = B; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $ah { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bh1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bh2 { owner = B; zone = hand; }
+  mana A = { white: 2, colorless: 2 };
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $adraw { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bdraw { owner = B; zone = library; }
+}
+
+actions {
+  A cast $ba;
+  B choose for $ba choice 0 = [$bc];
+  A choose for $ba choice 0 = [$ah];
+  B choose for $ba choice 0 = [$bh2];
+}

@@ -101,9 +101,6 @@ fn keep_and_remove(
     if scope.optional_resolution || scope.payment.is_some() || scope.loop_player.is_some() {
         return Err(refuse(lowering, "object choice within a sequence"));
     }
-    if each_player_choice::holds_joint_choice(scope) {
-        return Err(refuse(lowering, "second joint choice"));
-    }
     // One player is asked alone, about that player's objects. A named group is
     // asked in turn order.
     let (chooser, group, single) = if let ir::PlayerSet::One(player) = players {

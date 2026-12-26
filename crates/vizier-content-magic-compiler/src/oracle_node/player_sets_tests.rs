@@ -222,6 +222,9 @@ fn a_second_joint_choice_follows_the_first() {
         "Each opponent sacrifices a creature or planeswalker of their choice, then discards a card.",
         "Each opponent sacrifices a nontoken enchantment of their choice, then sacrifices a \
          nontoken creature of their choice.",
+        "Each player chooses a number of lands they control equal to the number of lands \
+         controlled by the player who controls the fewest, then sacrifices the rest. Players \
+         sacrifice creatures and discard cards the same way.",
     ] {
         program(text);
     }

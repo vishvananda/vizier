@@ -1431,9 +1431,6 @@ pub(super) fn discard_each(scope: &mut Scope, cards: Register, maximum: u16) {
 /// cards are discarded at the same time (rules 101.4 and 701.9a). A player
 /// with fewer cards discards all of them (rule 609.3).
 ///
-/// The choice is the one joint choice of the resolution, so a body that
-/// already has one stays refused.
-///
 /// Work: one scan of the hands of all players and one pass over the chosen
 /// cards.
 pub(super) fn discard_from_hands(scope: &mut Scope, choosers: ChoosingPlayers, count: Bound) {
