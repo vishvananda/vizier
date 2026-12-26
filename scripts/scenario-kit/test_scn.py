@@ -824,6 +824,14 @@ actions {
         with contextlib.redirect_stdout(io.StringIO()) as out:
             tool.helper(["Elf"])
         expect("helper", "a creature type comes before a part of a word", str(bool(re.search(r"— [\w ]*\bElf\b", out.getvalue().split(":")[0]))), "True")
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            tool.form(["C6-spare", "land"])
+        expect("form", "a finding and a word find an entry", str("C6-spare" in out.getvalue()), "True")
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            tool.form(["no such words at all"])
+        expect("form", "words that no entry has", out.getvalue()[:12], "no form has ")
+        expect("form", "the nearest entry has the words of the card", str("Panoptic Mirror" in (tool.near("{X}, {T}: You may exile an instant or sorcery card with mana value X from your hand.") or [""])[0]), "True")
+        expect("form", "a card without a special wording gets no entry", str(len(tool.near("Flying"))), "0")
         old, points = {"p2:limit:trigger-owner": "why", "p1:limit:tap-cost": "why"}, ["p1:limit:cost-tap", "p2:limit:event-attacker", "p2:limit:event-kind"]
         expect("L8-skip", "a skip of an older kit takes the present names", " ".join(sorted(tool.renamed(old, points))), "p1:limit:cost-tap p2:limit:event-attacker")
         expect("L8-skip", "an old name without a point stays, and the check reports it", " ".join(tool.renamed(old, ["p2:limit:event-kind"])), "p2:limit:trigger-owner p1:limit:tap-cost")
