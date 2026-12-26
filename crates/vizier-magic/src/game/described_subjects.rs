@@ -306,20 +306,25 @@ impl<'a> Watcher<'a> {
                 },
             );
             let watched = match &defender {
-                DefenderRef::Player(_) => {
-                    defenders != AttackGroupDefenders::ControllersPlaneswalkers
-                }
+                DefenderRef::Player(_) => !matches!(
+                    defenders,
+                    AttackGroupDefenders::ControllersPlaneswalkers
+                        | AttackGroupDefenders::ControllersPlaneswalkersTogether
+                ),
                 DefenderRef::Planeswalker(_) => planeswalkers,
                 DefenderRef::Battle(_) => false,
             } && match defenders {
                 AttackGroupDefenders::Each => true,
-                AttackGroupDefenders::Opponents => {
+                AttackGroupDefenders::Opponents | AttackGroupDefenders::OpponentsTogether => {
                     self.query.players_are_opponents(self.controller, player)
                 }
                 // The defending player of an attacked planeswalker is its
                 // controller (rule 508.5).
                 AttackGroupDefenders::Controller
-                | AttackGroupDefenders::ControllersPlaneswalkers => self.controller == player,
+                | AttackGroupDefenders::ControllersPlaneswalkers
+                | AttackGroupDefenders::ControllersPlaneswalkersTogether => {
+                    self.controller == player
+                }
                 AttackGroupDefenders::Enchanted => matches!(&self.source,
                     ObjectReference::Live(aura)
                         if self.query.attached_player(*aura) == Some(player)),
@@ -327,7 +332,17 @@ impl<'a> Watcher<'a> {
             if !watched || !self.describes(*attacker) {
                 continue;
             }
-            match groups.iter_mut().find(|group| group.0 == defender) {
+            // A group of every such defender together is one group (rule
+            // 603.2c).
+            let together = matches!(
+                defenders,
+                AttackGroupDefenders::OpponentsTogether
+                    | AttackGroupDefenders::ControllersPlaneswalkersTogether
+            );
+            match groups
+                .iter_mut()
+                .find(|group| together || group.0 == defender)
+            {
                 Some(group) => group.2.push(*attacker),
                 None => groups.push((defender, player, vec![*attacker])),
             }

@@ -99,7 +99,7 @@ fn declaration(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTr
                 NodeCapability::Engine("this count of attackers at the declaration observer"),
             ));
         };
-        return defender_groups(lowering, attackers, by.as_ref(), defenders, minimum);
+        return defender_groups(lowering, attackers, by.as_ref(), defenders, minimum, false);
     }
     let (occurrence, batch) = if let ir::EventSpec::Batch {
         event: inner,
@@ -165,6 +165,13 @@ fn declaration(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTr
         && !(matches!(defenders, ir::AttackDefenders::Any) && source_attacker)
     {
         return super::event_defender::per_attacker(lowering, attackers, defenders);
+    }
+    // "Whenever one or more of your opponents are attacked": one trigger for
+    // the whole declaration.
+    if let Some((None, None)) = batch
+        && toward_you_or_opponents(defenders)
+    {
+        return defender_groups(lowering, attackers, by.as_ref(), defenders, 1, true);
     }
     match defenders {
         ir::AttackDefenders::Any => {}
@@ -521,6 +528,7 @@ fn defender_groups(
     by: Option<&ir::PlayerSet>,
     defenders: &ir::AttackDefenders,
     minimum: u16,
+    together: bool,
 ) -> Lowered<NodeTrigger> {
     let (players, planeswalkers) = match defenders {
         ir::AttackDefenders::Players(players) => (Some(players), false),
@@ -538,6 +546,13 @@ fn defender_groups(
         watched_players(lowering, players, planeswalkers)?
     } else {
         watched_planeswalkers(lowering, defenders)?
+    };
+    let watched = if !together {
+        watched
+    } else if watched == AttackGroupDefenders::Opponents {
+        AttackGroupDefenders::OpponentsTogether
+    } else {
+        AttackGroupDefenders::ControllersPlaneswalkersTogether
     };
     let predicate = attacker_predicate(lowering, attackers, by)?;
     let own = matches!(
@@ -558,7 +573,8 @@ fn defender_groups(
         // "Enchanted player is attacked": that player is the attacked one.
         // A planeswalker is no player, so "that player or planeswalker" stays
         // unnamed.
-        (watched == AttackGroupDefenders::Enchanted || own && !planeswalkers)
+        // Several players can be attacked in one group of all of them.
+        (watched == AttackGroupDefenders::Enchanted || own && !planeswalkers && !together)
             .then_some(crate::TriggerCapture::DefendingPlayer)
     };
     let mut group = spec(
@@ -628,6 +644,16 @@ fn watched_planeswalkers(
     ))
 }
 
+/// The two descriptions that one declaration can group as a whole: your
+/// opponents, and the planeswalkers that you control.
+fn toward_you_or_opponents(defenders: &ir::AttackDefenders) -> bool {
+    matches!(
+        defenders,
+        ir::AttackDefenders::Players(ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController))
+            | ir::AttackDefenders::Objects(ir::ObjectFilter::AllOf(_))
+    )
+}
+
 fn planeswalker(filter: &ir::ObjectFilter) -> bool {
     matches!(filter, ir::ObjectFilter::CardType(CardType::Planeswalker))
 }
@@ -676,10 +702,9 @@ pub(super) fn player_or_planeswalker(events: &[ir::EventSpec]) -> Option<ir::Eve
     let ir::AttackDefenders::Objects(filter) = &objects.2 else {
         return None;
     };
-    // The syntax types have no equality; their printed form states each
-    // field.
-    let same = format!("{:?}", (&players.0, &players.1, &players.3))
-        == format!("{:?}", (&objects.0, &objects.1, &objects.3));
+    // The syntax types have no equality; compare their serialized values.
+    let same = serde_json::to_value((&players.0, &players.1, &players.3)).ok()
+        == serde_json::to_value((&objects.0, &objects.1, &objects.3)).ok();
     if !planeswalker(filter) || !same {
         return None;
     }
