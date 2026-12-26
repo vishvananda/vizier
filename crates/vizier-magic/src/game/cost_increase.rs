@@ -779,6 +779,12 @@ impl MagicEngine {
                 .filter_map(|program| self.pack.catalog().program(*program))
                 .any(|program| decode_static_cost_modifier(program).is_ok())
         });
+        // A face-up plane or scheme is a candidate of both scans, and each
+        // source changes a cost once (rule 601.2f). The command zone holds
+        // few sources.
+        candidates
+            .sources
+            .retain(|source| !command_sources.contains(source));
         candidates.sources.extend(command_sources);
         #[cfg(any(test, feature = "runtime-profiling"))]
         crate::state::profile::record_static_cost_source_query(
