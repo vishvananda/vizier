@@ -327,7 +327,17 @@ pub(super) fn counters(
     facts: &mut Observations,
 ) -> Result<(), EngineFault> {
     let creature = pack.permanent_type_id(PermanentType::Creature);
-    for placement in super::counter_placement_triggers::placements(event) {
+    // Only damage needs a query to name the player.
+    let damaging = if let MagicEventKind::DamageDealt(_) = event {
+        let address = state.active_flow_address();
+        Some(
+            RulesQuery::for_flow(state, address, pack, rules)
+                .map_err(|_| EngineFault::ZoneTriggerRegion)?,
+        )
+    } else {
+        None
+    };
+    for placement in super::counter_placement_triggers::placements(damaging, event) {
         if placement.removed {
             continue;
         }

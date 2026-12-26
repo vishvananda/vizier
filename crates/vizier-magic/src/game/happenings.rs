@@ -40,7 +40,7 @@ pub(super) fn observe(
             )?;
         }
     }
-    for placement in super::counter_placement_triggers::placements(event) {
+    for placement in super::counter_placement_triggers::placements(None, event) {
         if placement.removed {
             continue;
         }

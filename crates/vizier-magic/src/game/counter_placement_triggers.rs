@@ -22,8 +22,8 @@ use super::query_environment::RulesEnvironment;
 use super::triggers::ObservedTrigger;
 use crate::CardPack;
 use crate::state::{
-    CommittedEvent, CounterKindId, GameInt, MagicEventKind, MagicState, ObjectReference,
-    ObjectRole, ObjectState, RulesSource, TypedValue,
+    CommittedEvent, CounterKindId, DamageEvent, DamageRecipient, GameInt, MagicEventKind,
+    MagicState, ObjectReference, ObjectRole, ObjectState, RulesSource, TypedValue,
 };
 
 /// Counters of one kind that one object got or lost.
@@ -57,7 +57,12 @@ fn entry_counters(object: &ObjectState) -> impl Iterator<Item = Placement> + '_ 
 
 /// Every change of a count is read here. Only a permanent is kept later, so
 /// an object that arrives in another zone gives nothing.
-pub(super) fn placements(kind: &MagicEventKind) -> Vec<Placement> {
+/// Damage names no player and no total: `query` reads them. A reader of the
+/// objects and kinds alone gives none.
+pub(super) fn placements(query: Option<RulesQuery<'_>>, kind: &MagicEventKind) -> Vec<Placement> {
+    if let MagicEventKind::DamageDealt(damage) = kind {
+        return damage_counters(query, damage);
+    }
     if let MagicEventKind::ObjectCounterChanged {
         object,
         kind,
@@ -95,6 +100,54 @@ pub(super) fn placements(kind: &MagicEventKind) -> Vec<Placement> {
             .collect();
     }
     Vec::new()
+}
+
+/// The -1/-1 counters of wither and infect damage, which the controller of
+/// the source puts (rules 120.3d, 702.80a and 702.90c): one placement for
+/// each creature and player. Work: the recipients times the placements.
+fn damage_counters(query: Option<RulesQuery<'_>>, damage: &DamageEvent) -> Vec<Placement> {
+    let kind = super::counter_kind::MINUS_ONE_MINUS_ONE_COUNTER;
+    let mut placements: Vec<Placement> = Vec::new();
+    for assignment in &damage.assignments {
+        let Some(infect) = &assignment.infect else {
+            continue;
+        };
+        let by = query.and_then(|query| {
+            super::counted_replacement::source_controller(query, &assignment.source)
+        });
+        for recipient in &assignment.recipients {
+            let DamageRecipient::Object { object, amount } = *recipient else {
+                continue;
+            };
+            let count = amount.get();
+            if count <= 0
+                || !infect.creatures.contains(&object)
+                || infect.spared_creatures.contains(&object)
+            {
+                continue;
+            }
+            if let Some(kept) = placements
+                .iter_mut()
+                .find(|kept| kept.object == object && kept.by == by)
+            {
+                kept.count = kept.count.saturating_add(count);
+                continue;
+            }
+            let total = query
+                .and_then(|query| query.object(object))
+                .and_then(|object| object.counters.get(&kind))
+                .map_or(0, |total| total.get());
+            placements.push(Placement {
+                object,
+                kind,
+                count,
+                removed: false,
+                total,
+                by,
+            });
+        }
+    }
+    placements
 }
 
 /// Whether the player of a placement stands in this relation to the watcher's
@@ -181,13 +234,13 @@ pub(super) fn collect(
     {
         return Ok(());
     }
-    let mut placements = placements(&event.kind);
-    if placements.is_empty() {
-        return Ok(());
-    }
     let query = queries
         .for_flow(state, state.active_flow_address())
         .map_err(|_| EngineFault::ZoneTriggerRegion)?;
+    let mut placements = placements(Some(query), &event.kind);
+    if placements.is_empty() {
+        return Ok(());
+    }
     placements.retain(|placement| {
         query.object(placement.object).is_some_and(|object| {
             matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out)

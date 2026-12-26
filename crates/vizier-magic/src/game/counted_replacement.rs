@@ -969,7 +969,10 @@ enum DealtTo {
     Player(GameInstanceId, PlayerId),
 }
 
-fn source_controller(query: RulesQuery<'_>, source: &ObjectReference) -> Option<PlayerId> {
+pub(super) fn source_controller(
+    query: RulesQuery<'_>,
+    source: &ObjectReference,
+) -> Option<PlayerId> {
     match source {
         ObjectReference::Live(object) => query.controller(*object),
         ObjectReference::LastKnown(known) => query
