@@ -309,10 +309,12 @@ fn append_acts(
     let action = match engine
         .pack
         .catalog()
-        .total_power_cost(engine.ability_for_subject(subject)?)?
+        .total_power_cost(engine.ability_for_subject(subject)?)
     {
-        TotalPowerCost::Crew(_) => PerformedKeywordAction::Crew,
-        TotalPowerCost::Saddle(_) => PerformedKeywordAction::Saddle,
+        Some(TotalPowerCost::Crew(_)) => PerformedKeywordAction::Crew,
+        Some(TotalPowerCost::Saddle(_)) => PerformedKeywordAction::Saddle,
+        // A cost with a total power that no keyword states is no act.
+        None => return Some(()),
     };
     for creature in creatures {
         let ObjectReference::Live(creature) = creature else {
