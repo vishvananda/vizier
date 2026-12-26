@@ -56,15 +56,6 @@ fn a_fixed_number_of_counters_leaves_chosen_permanents() {
 }
 
 #[test]
-fn an_announced_number_of_chosen_counters_is_not_a_fixed_number() {
-    refuses(
-        "Enchantment",
-        "{B}, Remove X +1/+1 counters from among creatures you control: Target creature gets -X/-X until end of turn.",
-        "a counter removal amount that the payer divides or bounds",
-    );
-}
-
-#[test]
 fn several_other_permanents_exclude_the_source() {
     lowers(&[(
         "Creature — Demon",

@@ -333,7 +333,8 @@ impl AdditionalCostDefinition {
             | Self::ExileCardsFromYourGraveyard { count: held, .. }
             | Self::DiscardMatching { count: held, .. }
             | Self::ExileCardFromHand { count: held, .. }
-            | Self::RevealCardsFromHand { count: held, .. } => *held = count,
+            | Self::RevealCardsFromHand { count: held, .. }
+            | Self::RemoveCountersExact { count: held, .. } => *held = count,
             Self::ReturnPermanentsToHand { count: held, .. }
             | Self::RemoveSourceCounters { count: held, .. } => {
                 *held = NumberExpr::Constant(i64::from(count));
@@ -371,7 +372,6 @@ impl AdditionalCostDefinition {
             | Self::DiscardPermanentsOfType { .. }
             | Self::SacrificeTokenSubtype(_)
             | Self::Alternatives { .. }
-            | Self::RemoveCountersExact { .. }
             | Self::RemoveAnyCounters { .. }
             | Self::TapAttachedPermanent
             | Self::ExertSource
