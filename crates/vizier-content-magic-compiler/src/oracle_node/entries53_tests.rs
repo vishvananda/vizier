@@ -286,3 +286,14 @@ fn another_player_pays_with_a_card_from_hand() {
     )
     .unwrap();
 }
+
+/// The offer to attach an Equipment can be taken while the source is one.
+#[test]
+fn a_payment_attaches_its_source() {
+    compiles(
+        "Artifact — Equipment",
+        "When this Equipment enters, you may attach it to target creature you \
+         control. If you do, draw a card.\nEquip {2}",
+    )
+    .unwrap();
+}
