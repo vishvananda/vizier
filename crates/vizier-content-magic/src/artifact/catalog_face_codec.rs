@@ -444,7 +444,7 @@ pub(super) fn validate_faces(catalog: &super::DefinitionCatalog) -> Result<(), A
             require_id(cost, &catalog.costs)?;
         }
         if let Some(cost) = face.prowl_cost {
-            require_id(cost, catalog.costs.len())?;
+            require_id(cost, &catalog.costs)?;
         }
         if let Some(cost) = face.spectacle_cost {
             require_id(cost, &catalog.costs)?;

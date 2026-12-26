@@ -14,6 +14,8 @@ const ADDED: &str = r#"{"oracle_id":"00000000-0000-4000-8000-000000000001","name
 const OTHER: &str = r#"{"oracle_id":"ffffffff-0000-4000-8000-000000000002","name":"Third Alarm","layout":"normal","mana_cost":"{G}","type_line":"Sorcery","oracle_text":"Create a 1/1 green Elf Warrior creature token.","keywords":[],"produced_mana":null}"#;
 
 const TWO_COLORS: &str = r#"{"oracle_id":"ffffffff-0000-4000-8000-000000000003","name":"Fourth Alarm","layout":"normal","mana_cost":"{G}{W}","type_line":"Sorcery","oracle_text":"Create a 1/1 green and white Elf Warrior creature token.","keywords":[],"produced_mana":null}"#;
+/// Its Prowl cost is new to a ledger that reserves the costs of other cards.
+const PROWL: &str = r#"{"oracle_id":"ffffffff-0000-4000-8000-000000000004","name":"Late Rogue","layout":"normal","mana_cost":"{6}{U}","type_line":"Creature — Faerie Rogue","oracle_text":"Prowl {4}{U}","power":"3","toughness":"2","keywords":["Prowl"],"produced_mana":null}"#;
 
 fn corpus(added: &[&str]) -> String {
     let mut corpus = format!("{}\n{TOKEN_MAKER}\n", SLICE.trim_end());
@@ -186,6 +188,16 @@ fn a_removed_card_keeps_its_ids_reserved() {
     assert_eq!(reassemble_release(&release), Err(PartsError::LimitExceeded));
     let restored = link(&corpus(&[ADDED]), Some(&mut ledger));
     assert_eq!(restored.catalog, whole.catalog);
+
+    // The costs of a later card come after the reserved ones.
+    link(&corpus(&[ADDED, OTHER, TWO_COLORS]), Some(&mut ledger));
+    let later = link(&corpus(&[PROWL]), Some(&mut ledger));
+    let catalog = &later.catalog;
+    let rogue = catalog.id_for_name("Late Rogue").unwrap();
+    let face = catalog.card(rogue).unwrap().default_face;
+    let cost = catalog.face(face).unwrap().prowl_cost.unwrap();
+    assert!(usize::try_from(cost.index()).unwrap() >= catalog.costs.len());
+    check_release(&produce_release(&later).unwrap()).unwrap();
 }
 
 #[test]
