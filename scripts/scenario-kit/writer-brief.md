@@ -663,6 +663,9 @@ Do not spend more than 15 minutes on one fault. Do not write a detour that hides
 - "Each opponent chooses a permanent they control of each permanent type" (*Liliana, Dreadhorde General*): one `choose` line for each type that is there, in the order artifact, creature, enchantment, land, planeswalker. One list is refused.
 - "Sacrifice it unless that player pays 3 life" and the like (*Nazgûl Battle-Mace*): `B choose for $bear choice 0 = true;` pays, `false` does not. `B payment` lines are refused ("no pending payment").
 - The second of two triggers of one emblem is `$created_ability_2` in its `choose` line (*Teferi, Hero of Dominaria*).
+- A choice that an emblem asks for outside a trigger ("you may untap up to two lands", *Dovin Baan*) names `$created_emblem_1`, one object in each `choose` line.
+- "Put two cards from your hand on top of your library in any order" (*Jace, the Mind Sculptor*): one line, `A choose for $card choice 0 = ordered [$h, $c2];`. The first card that you name ends on top: `A.library.objects = [$c5, $c4, $c2, $h];` (bottom to top).
+- "For each opponent, up to one target ..." on an **ability** (*Vronos, Masked Inquisitor*): there is no `begin_cast` for an activation. Write the other abilities and park this case (`--kind harness`).
 - `adapter stopped: no answer in 60 seconds`: the engine never ends this case ("Remove X storage counters": *Dreadship Reef*). Try at most one other form, then park it (`--kind engine`).
 - "Can't cast" for a time: a refused cast shows it, but `p2:effect` can ask for a legal case. Let the player cast a creature with cascade: the revealed spell is not offered (*Hope of Ghirapur*).
 - For a payment that a cast trigger asks for (Underhanded Designs) the payment line stands directly after the `cast` without `hold`, with no passes between them. After passes it says "payment action has no pending payment".
