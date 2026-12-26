@@ -976,3 +976,13 @@ fn an_ability_can_take_the_target_that_chance_chooses() {
         "Destroy target creature an opponent controls chosen at random.",
     );
 }
+
+#[test]
+fn a_revealed_card_of_the_same_mana_value_is_offered() {
+    accepts(
+        "Enchantment",
+        "Whenever an opponent casts a spell, you may reveal the top card of your library. If you \
+         do, you may cast that card without paying its mana cost if the two spells have the same \
+         mana value.",
+    );
+}
