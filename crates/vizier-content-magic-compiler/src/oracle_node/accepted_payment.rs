@@ -956,10 +956,11 @@ fn prepare<'c, 'a>(
         } => {
             let candidates = candidates(lowering, scope, objects)?;
             // "Up to" targets can be none, and the payer can still choose to
-            // pay (CR 118.12).
-            let group = matches!(objects, ir::ObjectSet::Targets(slot)
-                if scope.bindings.group(slot.0).is_some());
-            let least = count.unwrap_or(u16::from(!group));
+            // pay (CR 118.12). With a required target gone, the action is
+            // impossible (CR 608.2d and 118.3).
+            let up_to = matches!(objects, ir::ObjectSet::Targets(slot)
+                if scope.bindings.optional_groups.contains(&slot.0));
+            let least = count.unwrap_or(u16::from(!up_to));
             let needed = scope.emitter.constant(i64::from(least));
             Prepared {
                 offered: Some(at_least(scope, candidates, needed)),

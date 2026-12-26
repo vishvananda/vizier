@@ -8,6 +8,7 @@
 use std::borrow::Cow;
 
 use oracle_ir_grammar::model::ir;
+use oracle_ir_grammar::model::mtg_types::{CardType, SubType};
 
 use super::{Need, Terms, moved_cards, public_domain, same_player};
 use crate::oracle_node::bindings::Scope;
@@ -90,6 +91,19 @@ pub(super) fn requirement<'a>(
             ir::Keyword::Indestructible,
         )));
         return one_permanent(scope, object, destructible);
+    }
+    // An Equipment attaches to a targeted creature while it is on the
+    // battlefield and is no creature itself (CR 301.5c). A creature with
+    // protection from it is no legal target.
+    if let ir::Operation::Attach {
+        attachments: ir::ObjectSet::One(ir::ObjectRef::Source),
+        host: ir::ObjectRef::Target { .. },
+    } = operation
+    {
+        return Some(Requirement::Source(Some(ir::ObjectFilter::AllOf(vec![
+            ir::ObjectFilter::Subtype(SubType::Equipment),
+            ir::ObjectFilter::Not(Box::new(ir::ObjectFilter::CardType(CardType::Creature))),
+        ]))));
     }
     // All members of a set can be destroyed, also when there is none.
     if let ir::Operation::Destroy {
