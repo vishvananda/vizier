@@ -510,3 +510,25 @@ fn a_counted_cost_rule_holds_only_in_the_own_turn() {
         "Flying\nThe first non-Lemur creature spell with flying you cast during each of your turns costs {1} less to cast.",
     );
 }
+
+#[test]
+fn a_spell_says_what_produced_the_mana_that_pays_it() {
+    lowers(
+        "Creature \u{2014} Myr",
+        "Spend only mana produced by creatures to cast this spell.",
+    );
+    lowers(
+        "Creature \u{2014} Dinosaur",
+        "Spend only mana produced by basic lands to cast this spell.",
+    );
+    lowers(
+        "Legendary Creature \u{2014} Avatar",
+        "You can't spend mana to cast this spell.",
+    );
+    // A producer that no unit of mana notes.
+    refuses(
+        "Creature \u{2014} Dinosaur",
+        "Spend only mana produced by artifacts to cast this spell.",
+        NodeCapability::Engine("restriction on the mana that pays a spell"),
+    );
+}

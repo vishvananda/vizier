@@ -771,6 +771,10 @@ impl CardPack {
         self.flags.grants_entry_abilities()
     }
 
+    pub(crate) const fn marks_mana_producers(&self) -> bool {
+        self.flags.marks_mana_producers()
+    }
+
     #[must_use]
     pub fn ruleset(&self) -> &Ruleset {
         &self.ruleset

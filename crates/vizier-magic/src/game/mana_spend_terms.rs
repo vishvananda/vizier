@@ -3,7 +3,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 use vizier_content_magic::{
     ManaPayments, ManaSpendAtom, ManaSpendQuality, ManaSpendRestrictionDefinition as Restriction,
-    ManaSpendSubjectFact, ManaSpendTerm,
+    ManaSpendSubjectFact, ManaSpendTerm, SpellManaSource,
 };
 
 use super::{ManaSpendKind, SpendTraits};
@@ -105,11 +105,26 @@ pub(super) fn allow(unit: &ManaUnit, kind: &ManaSpendKind, colorless_in_cost: bo
                 }
             }
             // It limits the cost a unit pays, not the payment.
-            Some(Restriction::NotForGenericCosts) => {}
+            // The second is a note that only the spell's own rule reads.
+            Some(Restriction::NotForGenericCosts | Restriction::ProducedBy(_)) => {}
             Some(Restriction::Rider(_)) | None => return false,
         }
     }
     present == 0 || present & !failed != 0
+}
+
+/// Whether the unit's producer is one that the spell accepts. What stands
+/// for mana (convoke, delve) never comes here.
+pub(super) fn producer_allows(unit: &ManaUnit, kind: &ManaSpendKind) -> bool {
+    let (_, traits) = payment(kind);
+    match traits.and_then(|traits| traits.spell.paid_only_with) {
+        None => true,
+        Some(SpellManaSource::NoMana) => false,
+        Some(SpellManaSource::Only(producer)) => unit
+            .restrictions
+            .iter()
+            .any(|restriction| restriction.definition() == Some(Restriction::ProducedBy(producer))),
+    }
 }
 
 /// The effects that a payment with this unit takes to what it pays for: each

@@ -583,7 +583,14 @@ pub(super) fn lower(
                     lowering.refuse(TYPE, ability, NodeCapability::Slot("mana spent on X"))
                 })
         }
-        ir::CastingRule::RestrictMana { .. }
+        ir::CastingRule::RestrictMana {
+            portion: ir::ManaCostPortion::All,
+            filter,
+        } => spell_payment::lower(lowering, ability, filter),
+        ir::CastingRule::RestrictMana {
+            portion: ir::ManaCostPortion::X,
+            ..
+        }
         | ir::CastingRule::SpendAsThoughAnyType
         | ir::CastingRule::TaxPaidAsLife(_) => Err(lowering.refuse(
             TYPE,
@@ -600,6 +607,9 @@ mod condition;
 pub(crate) use condition::MECHANIC as CAST_CONDITION_MECHANIC;
 #[path = "casting/conditional_rule.rs"]
 mod conditional_rule;
+
+#[path = "casting/spell_payment.rs"]
+mod spell_payment;
 
 #[path = "casting/cost_condition.rs"]
 mod cost_condition;

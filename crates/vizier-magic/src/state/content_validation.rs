@@ -281,7 +281,7 @@ fn validate_mana_restrictions(
             }
             // No restriction ID decodes to a rider.
             Restriction::Rider(_) => return Err(StateContentError::UnknownSemantic),
-            Restriction::NotForGenericCosts => {}
+            Restriction::NotForGenericCosts | Restriction::ProducedBy(_) => {}
         }
     }
     Ok(())

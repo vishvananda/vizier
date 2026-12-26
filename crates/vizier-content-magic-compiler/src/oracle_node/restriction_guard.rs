@@ -419,7 +419,8 @@ fn restriction_place(
         | R::ControllerCreatureSpellsCantBeCountered
         | R::OpponentsCantCastSpellsDuringControllersTurn
         | R::OpponentsCantCastSpellsWithManaValueAtMost { .. }
-        | R::OpponentsMustChooseFlagbearer => Err("guarded spell rule"),
+        | R::OpponentsMustChooseFlagbearer
+        | R::SpellPaidOnlyWith(_) => Err("guarded spell rule"),
         // The counter check asks the guard of the ability that states it.
         R::SpellCantBeCountered => on_ability(matches!(
             effects,

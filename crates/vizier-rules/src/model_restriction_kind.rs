@@ -154,6 +154,9 @@ tagged_kinds! {
         SelfSpellCostReductionIfTargetsTappedCreature = 125,
         MayAssignCombatDamageAsUnblocked = 126,
         FlashWithCleanupSacrifice = 127,
+        /// The mana that can pay for this spell (CR 601.2h): none, or what
+        /// one kind of permanent produced.
+        SpellPaidOnlyWith = 176,
         PlayLandsFromGraveyard = 128,
         /// The controller gets one more ballot in each vote, which the operand
         /// 1 lets that player leave empty.
@@ -406,6 +409,7 @@ impl RestrictionKind {
             | Self::DyingSourceToLibrary
             | Self::LookAtFaceDownCreatures
             | Self::SpellCostChangeLife
+            | Self::SpellPaidOnlyWith
             | Self::SkipExtraTurns => &[ValueType::Int],
             Self::ReplaceLifeGain | Self::KeepsUnspentMana | Self::UnspentManaBecomes | Self::Companion
             | Self::PlayLibraryTopTypes

@@ -22,6 +22,13 @@ pub(super) fn encode(
                 encoder.u8(14);
                 encode_rider(encoder, *rider);
             }
+            crate::ManaSpendRestrictionDefinition::ProducedBy(producer) => {
+                encoder.u8(15);
+                encoder.u8(match producer {
+                    crate::ManaProducer::BasicLand => 1,
+                    crate::ManaProducer::Creature => 2,
+                });
+            }
         }
     }
     Ok(())
@@ -38,6 +45,13 @@ pub(super) fn decode(
         14 => Ok(crate::ManaSpendRestrictionDefinition::Rider(decode_rider(
             decoder,
         )?)),
+        15 => Ok(crate::ManaSpendRestrictionDefinition::ProducedBy(
+            match decoder.u8()? {
+                1 => crate::ManaProducer::BasicLand,
+                2 => crate::ManaProducer::Creature,
+                tag => return Err(unknown("mana producer", tag)),
+            },
+        )),
         tag => Err(unknown("mana spend restriction", tag)),
     })
 }

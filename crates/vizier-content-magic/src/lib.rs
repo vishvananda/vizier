@@ -376,6 +376,7 @@ mod static_player_protection;
 pub use static_player_protection::PlayerProtectionQuality;
 mod static_prohibition;
 mod static_restriction;
+mod static_spell_payment;
 mod static_spell_rule;
 mod static_unspent_mana;
 mod total_power_cost;
@@ -511,6 +512,7 @@ pub use model::{
     cost_list_part, cost_list_parts_payable, cost_list_payable, mana_spend_label, mana_spend_name,
     mana_spend_sentence, mana_spend_terms, trigger_use_limit,
 };
+pub use model::{ManaProducer, SpellManaSource};
 pub use model::{RowIds, RowTable};
 pub use native::*;
 pub use permanent_set::{

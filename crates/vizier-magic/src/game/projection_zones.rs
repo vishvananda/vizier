@@ -457,6 +457,7 @@ impl MagicEngine {
                     | StaticRestriction::LandsCantEnterBattlefield
                     | StaticRestriction::FlashWithCleanupSacrifice
                     | StaticRestriction::SpellCantBeCountered
+| StaticRestriction::SpellPaidOnlyWith(_)
                     | StaticRestriction::ControllerCreatureSpellsCantBeCountered
                 | StaticRestriction::DoubleDamageFromControlledOddManaSources
                     | StaticRestriction::OpponentsCantCastSpellsDuringControllersTurn
@@ -740,6 +741,7 @@ impl MagicEngine {
                 | StaticRestriction::LandsCantEnterBattlefield
                 | StaticRestriction::FlashWithCleanupSacrifice
                 | StaticRestriction::SpellCantBeCountered
+                | StaticRestriction::SpellPaidOnlyWith(_)
                 | StaticRestriction::ControllerCreatureSpellsCantBeCountered
                 | StaticRestriction::DoubleDamageFromControlledOddManaSources
                 | StaticRestriction::OpponentsCantCastSpellsDuringControllersTurn

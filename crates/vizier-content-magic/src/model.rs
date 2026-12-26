@@ -533,6 +533,47 @@ pub enum ManaSpendRestrictionDefinition {
     Term(ManaSpendTerm<ManaSpendQuality>),
     /// No restriction: what the mana does to the spell it pays for.
     Rider(ManaSpendRider<ManaSpendQuality, CardTypeId>),
+    /// No restriction: what produced the mana, noted as it was produced, for
+    /// a spell that asks (CR 106.6).
+    ProducedBy(ManaProducer),
+}
+
+/// What a spell can ask of the permanent that produced its mana.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum ManaProducer {
+    BasicLand,
+    Creature,
+}
+
+/// What a spell says of the mana that pays for it (CR 601.2h).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum SpellManaSource {
+    /// No mana can be spent; only what stands for mana pays.
+    NoMana,
+    /// Only mana that this kind of permanent produced.
+    Only(ManaProducer),
+}
+
+impl SpellManaSource {
+    /// The operand of the restriction that states the rule.
+    #[must_use]
+    pub const fn operand(self) -> i64 {
+        match self {
+            Self::NoMana => 0,
+            Self::Only(ManaProducer::BasicLand) => 1,
+            Self::Only(ManaProducer::Creature) => 2,
+        }
+    }
+
+    #[must_use]
+    pub const fn from_operand(value: i64) -> Option<Self> {
+        match value {
+            0 => Some(Self::NoMana),
+            1 => Some(Self::Only(ManaProducer::BasicLand)),
+            2 => Some(Self::Only(ManaProducer::Creature)),
+            _ => None,
+        }
+    }
 }
 
 impl PermanentType {

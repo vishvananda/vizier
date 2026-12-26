@@ -1449,6 +1449,18 @@ fn render_evasion_restriction(
         )]),
         StaticRestriction::FlashWithCleanupSacrifice => Ok(vec![RulesTextToken::Text("You may cast this spell as though it had flash. If you cast it any time a sorcery couldn't have been cast, the controller of the permanent it becomes sacrifices it at the beginning of the next cleanup step.".to_owned())]),
         StaticRestriction::SpellCantBeCountered => Ok(vec![RulesTextToken::Text("This spell can't be countered.".to_owned())]),
+        StaticRestriction::SpellPaidOnlyWith(source) => Ok(vec![RulesTextToken::Text(
+            match source {
+                crate::SpellManaSource::NoMana => "You can't spend mana to cast this spell.",
+                crate::SpellManaSource::Only(crate::ManaProducer::BasicLand) => {
+                    "Spend only mana produced by basic lands to cast this spell."
+                }
+                crate::SpellManaSource::Only(crate::ManaProducer::Creature) => {
+                    "Spend only mana produced by creatures to cast this spell."
+                }
+            }
+            .to_owned(),
+        )]),
         StaticRestriction::CantPhaseIn => Ok(vec![RulesTextToken::Text("Permanents can't phase in.".to_owned())]),
         StaticRestriction::CantPhaseOut => Ok(vec![RulesTextToken::Text("This permanent can't phase out.".to_owned())]),
         StaticRestriction::DoubleDamageFromControlledOddManaSources => Ok(vec![RulesTextToken::Text("If a source you control with an odd mana value would deal damage to a permanent or player, it deals double that damage to that permanent or player instead.".to_owned())]),

@@ -305,6 +305,8 @@ fn valid_mana_spend_restrictions(ability: &AbilityDefinition, catalog: &Definiti
                 rider.is_registered(&catalog.registries)
             }
             crate::ManaSpendRestrictionDefinition::NotForGenericCosts => true,
+            // Only the engine notes a producer; no ability states one.
+            crate::ManaSpendRestrictionDefinition::ProducedBy(_) => false,
         })
     };
     ability

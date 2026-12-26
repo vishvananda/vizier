@@ -95,6 +95,8 @@ fn restriction_names(
         match restriction.definition() {
             Some(Restriction::NotForGenericCosts) => names.push("not_for_generic_costs".to_owned()),
             Some(Restriction::Term(term)) => terms.push(term),
+            // A note of the producer limits nothing.
+            Some(Restriction::ProducedBy(_)) => {}
             // No restriction ID decodes to a rider.
             Some(Restriction::Rider(_)) | None => return Err(fault()),
         }
