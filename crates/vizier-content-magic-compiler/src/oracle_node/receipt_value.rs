@@ -15,6 +15,7 @@ use vizier_rules::{
     Operation, Register, ValueType,
 };
 
+use super::bindings::EventAmount;
 use super::bindings::Scope;
 use super::context::Lowering;
 
@@ -50,6 +51,9 @@ pub(super) struct Lifting {
     pub(super) counts: Vec<ir::Expr>,
     /// The object is the source of the prevented damage.
     pub(super) dealer: bool,
+    /// The creator has the amount of its event, so the reflexive ability can
+    /// read "that much".
+    amount: bool,
 }
 
 impl Lifting {
@@ -68,12 +72,19 @@ impl Lifting {
             numbers: Vec::new(),
             counts: Vec::new(),
             dealer: false,
+            amount: false,
         }
     }
 
     /// The reflexive ability can read "the result" of the creator's rolls.
     pub(super) fn with_rolls(mut self, rolled: Vec<(u32, Register)>) -> Self {
         self.rolled = rolled;
+        self
+    }
+
+    /// The reflexive ability can read the amount of the creator's event.
+    pub(super) fn with_amount(mut self, amount: EventAmount) -> Self {
+        self.amount = matches!(amount, EventAmount::Available | EventAmount::Read(_));
         self
     }
 
@@ -152,6 +163,12 @@ pub(super) fn read(
         && let Some(excess) = lifting.excess
     {
         lifting.numbers.push(Lifted::Paid(excess));
+        return Some(scope.emitter.parameter(ValueType::Int));
+    }
+    // The creator reads the amount and gives it on (rule 603.12).
+    if matches!(expr, ir::Expr::EventAmount) && lifting.amount {
+        lifting.numbers.push(Lifted::Count(lifting.counts.len()));
+        lifting.counts.push(expr.clone());
         return Some(scope.emitter.parameter(ValueType::Int));
     }
     // A reflexive ability has no X of its own.

@@ -1,8 +1,10 @@
+use oracle_ir_grammar::model::visit::{Visitor, Walk};
+
 use super::{
     Lowered, Lowering, NodeAbility, NodeBody, NodeCapability, NodeTriggered, ProgramKind,
     Resolution, Scope, ir, lower_spell, trigger, trigger_frame,
 };
-use crate::oracle_node::bindings::EventPlayer;
+use crate::oracle_node::bindings::{EventAmount, EventPlayer};
 use crate::oracle_node::event_subject::{self, ObservedPermanent};
 
 /// The created ability of a reflexive trigger. Its announcement and body
@@ -47,6 +49,27 @@ pub(in crate::oracle_node) fn child(
     let mut child_body = lower_spell(lowering, child_frame, announcement, body)?;
     child_body.program.kind = ProgramKind::TriggerResolution;
     Ok((child_trigger, child_body))
+}
+
+/// "That much" in the created ability is a number that the creating body
+/// captures, and the payment stage captures nothing.
+fn gives_the_amount(scope: &Scope, body: &ir::Program) -> bool {
+    let amount = matches!(
+        scope.damage_amount,
+        EventAmount::Available | EventAmount::Read(_)
+    );
+    let mut reads = ReadsAmount(false);
+    body.walk(&mut reads);
+    amount && reads.0
+}
+
+struct ReadsAmount(bool);
+
+impl Visitor for ReadsAmount {
+    fn expr(&mut self, expr: &ir::Expr) -> bool {
+        self.0 |= matches!(expr, ir::Expr::EventAmount);
+        true
+    }
 }
 
 /// Consume the result of an earlier evidence action in this optional body.
@@ -192,6 +215,7 @@ pub(in crate::oracle_node) fn lower(
         || result.0 == u32::MAX
         || performed.0 != result.0
         || announcement.modes.is_some()
+        || gives_the_amount(scope, body)
     {
         return None;
     }

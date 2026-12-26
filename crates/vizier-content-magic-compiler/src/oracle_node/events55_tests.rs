@@ -82,3 +82,15 @@ fn a_delayed_return_of_the_event_card_stands_beside_another_effect() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn a_reflexive_ability_reads_the_amount_of_its_creator_event() {
+    assert_eq!(
+        refusals(
+            "Creature — Human",
+            "Whenever you gain life, you may pay {G}. When you do, target creature gets +X/+X \
+             until end of turn, where X is the amount of life you gained.",
+        ),
+        Vec::<String>::new()
+    );
+}
