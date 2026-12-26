@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LTR.shelob-child-of-ungoliant-own-creature";
+case = "Shelob deals damage to an own creature that dies, and it comes back as a token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Shelob, Child of Ungoliant"];
+covers = ["603.2", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8372115d-c963-4a41-8759-72f7f6a8935a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3e83dec6-e1a0-4137-aaab-308dfd3122e1" as $viv { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $dragon { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b1; }
+}
+
+actions {
+  A activate $viv ability printed 2 choosing { target_group 1 = [$card]; target_group 2 = [$dragon]; };
+}

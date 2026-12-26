@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSC.yedora-grave-gardener";
+case = "A dead creature returns as a face-down Forest land that is no creature and pays the green mana for a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Yedora, Grave Gardener"];
+covers = ["603.6c", "708.2", "305.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1};
+  mana B = {};
+  card oracle "1fa20b05-cc06-4fb7-ae76-677a29e2185a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting $bear;
+  A choose for $card choice 0 = true;
+  A cast $scout;
+}

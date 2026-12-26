@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.2X2.emrakul-the-aeons-torn-not-cast";
+case = "Emrakul enters without a cast, so the opponent has the next turn, and the first attack of Emrakul comes in turn 4";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Emrakul, the Aeons Torn"];
+covers = ["603.2", "601.2i"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 4 };
+  mana B = {};
+  card oracle "900ca697-ad38-4b2b-bc74-2ff7eb6ea951" as $card { owner = A; zone = hand; }
+  card oracle "36282c29-a44b-4156-9441-03aa4bf386a8" as $gate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A activate $gate ability printed 1 hold;
+  A pass priority; B pass priority;
+  A choose for $gate choice 0 = true;
+  A choose for $gate choice 0 = $card;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+}

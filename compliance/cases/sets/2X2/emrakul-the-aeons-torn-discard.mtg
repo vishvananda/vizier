@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.2X2.emrakul-the-aeons-torn-discard";
+case = "Emrakul that is discarded from the hand makes its owner shuffle that graveyard into the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Emrakul, the Aeons Torn"];
+covers = ["603.6c", "701.9a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { black: 1 };
+  card oracle "900ca697-ad38-4b2b-bc74-2ff7eb6ea951" as $card { owner = A; zone = hand; }
+  card oracle "a21c85f3-482b-47e5-9321-0ca21e110bd8" as $crime { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = graveyard; }
+}
+
+actions {
+  B cast $crime targeting A;
+  A choose for $crime choice 0 = $card;
+  B pass priority;
+  A pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MH2.arcbound-tracker";
+case = "Arcbound Tracker enters with two counters and gets one for the second and one for the third spell of the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Arcbound Tracker"];
+covers = ["702.43a", "603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ff86f385-dc3e-4bfe-83e7-9229afab4aa9" as $card { owner = A; zone = hand;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  A cast $m1;
+  A cast $m2;
+}

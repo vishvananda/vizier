@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.STX.mage-hunter-own-copy";
+case = "A copy made by the controller of Mage Hunter costs nobody a life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Mage Hunter"];
+covers = ["707.10", "102.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2 };
+  mana B = { red: 1 };
+  card oracle "e3d2df4d-8c79-4391-bc4e-69325958a5be" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "8f878efc-850f-43d2-a6fe-5ea8d1dd5afb" as $twin { owner = A; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A hold;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $twin targeting $shock hold;
+  A pass priority;
+  B pass priority;
+  A choose for $twin choice 0 = B;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

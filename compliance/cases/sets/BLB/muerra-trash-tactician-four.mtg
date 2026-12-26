@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BLB.muerra-trash-tactician-four";
+case = "The fourth mana spent on spells gains three life once, and spending more in the same turn gains nothing more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Muerra, Trash Tactician"];
+covers = ["603.2", "700.14"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { green: 3, colorless: 3 };
+  card oracle "c115159c-6991-4812-b3b6-6ed80221cab4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x1 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x3 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $x1;
+  A cast $x2;
+  A cast $x3;
+}

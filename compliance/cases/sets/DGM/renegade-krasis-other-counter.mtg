@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DGM.renegade-krasis-other-counter";
+case = "A counter that a spell puts on the Krasis does not count as evolving";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Renegade Krasis"];
+covers = ["702.100a", "702.100b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 5 };
+  mana B = {};
+  card oracle "7b7e622c-815a-44a0-88ff-62bbe8dd5582" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $grown { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "092f2c34-1f75-4998-b219-2cf1ca73656d" as $ranger { owner = A; zone = hand; }
+  card oracle "9fbcae6e-5523-47a3-b0ff-ab7a8bb72822" as $grow { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $ranger;
+  A cast $grow choosing { target_group 1 = [$card]; };
+}

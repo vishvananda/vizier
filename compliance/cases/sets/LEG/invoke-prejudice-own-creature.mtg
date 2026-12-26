@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LEG.invoke-prejudice-own-creature";
+case = "Only creatures of the controller count, so the creature of the opponent and a green enchantment of the controller do not save the green spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LEG", "Invoke Prejudice"];
+covers = ["603.2", "109.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { green: 1, colorless: 3 };
+  card oracle "854ad486-0c59-4c57-9a76-ab1dff0ff37c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c2841bb-038c-4fbf-8360-bc0a1522b58d" as $exp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $their { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $their;
+  B payment cancel;
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.OTJ.freestrider-commando-plot-only";
+case = "Plot exiles the Commando from the hand for {3}{G}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Freestrider Commando"];
+covers = ["702.170a", "702.170d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "09117016-5fd1-4590-9867-aad65d3097e3" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

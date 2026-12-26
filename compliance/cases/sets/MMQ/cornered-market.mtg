@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.MMQ.cornered-market";
+case = "Tokens named Seat of the Synod and Memnite stop neither the land play nor the spell with their names";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Cornered Market"];
+covers = ["111.1", "201.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2 };
+  mana B = {};
+  card oracle "1784bbaa-67b1-4bd1-bf77-53da2bfbf7fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0e084342-31ff-47a5-9fd8-5b385add7a1a" as $sah { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 7}; }
+  card oracle "39451b4d-cd7a-40da-b457-cb51b609173f" as $seat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39451b4d-cd7a-40da-b457-cb51b609173f" as $seat2 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $ring2 { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt1 { owner = A; zone = hand; }
+  card oracle "b5f4b732-099c-46e7-a03d-d8e4c78245b8" as $smelt2 { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $sah ability printed 3;
+  A cast $smelt1 targeting $seat;
+  A cast $smelt2 targeting $ring;
+  A play $seat2;
+  A cast $ring2;
+}

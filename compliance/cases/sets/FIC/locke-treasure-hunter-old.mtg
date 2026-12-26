@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FIC.locke-treasure-hunter-old";
+case = "A card that was in the graveyard before cannot be cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Locke, Treasure Hunter"];
+covers = ["601.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a800bec4-bacc-43f9-a773-dd795959935b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $old { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a2; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $a1; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b1; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  A cast $old targeting B hold;
+}

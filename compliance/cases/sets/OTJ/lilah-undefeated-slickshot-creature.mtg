@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.lilah-undefeated-slickshot-creature";
+case = "A multicolored creature spell triggers neither ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Lilah, Undefeated Slickshot"];
+covers = ["702.108a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, red: 1 };
+  mana B = {};
+  card oracle "0757c5a7-e51b-4c39-bb4d-b32657c10cb4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a35c2e20-eb90-4132-b65f-be1fcb569819" as $spell { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l10; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l11; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bolt { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $spell;
+  A cast $bolt targeting B;
+}

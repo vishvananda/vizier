@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.HOU.vizier-of-the-anointed-none";
+case = "A library without an eternalize or embalm creature card is only shuffled: a plain creature and an unearth creature are not found";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Vizier of the Anointed"];
+covers = ["701.23b", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "cb5aa38e-6a76-4c0c-be14-3c546acd353d" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear;
+  card oracle "be9d1346-4416-4ade-ae84-7a4121e0bd12" as $dregs;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.PIP.infesting-radroach-two";
+case = "Infesting Radroach with its printed power gives 2 rad counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Infesting Radroach"];
+covers = ["510.1b", "728.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "064f371c-e4f2-423b-9f35-443191dfbb4c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B;
+}

@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-ward-cost-of-three-sacrifices-cannot-be-paid",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-ward-cost-of-three-sacrifices-cannot-be-paid",
+   "kind": "engine",
+   "card": "4421ab7d-6d9b-4edd-b5a0-53a8ed84da6f",
+   "name": "Emrakul, the Exigent Doom",
+   "case": "set.FRA.emrakul-the-exigent-doom-ward-paid",
+   "task": "B1158",
+   "kit": "B37",
+   "catalog_hash": "fcd33f656a7b35476c22ef7e74832268d7273cab9962c8b727b15182e981a005",
+   "boundary": "both",
+   "rule": "702.21a",
+   "note": "Ward is Sacrifice three permanents. B casts Shock on Emrakul and B has five permanents: B must be able to sacrifice three of them and the Shock resolves. The engine waits for a payment that no script line can give: choose gives cannot_pay at the trigger resolution, payment auto gives cannot_pay also with exactly three permanents, commit gives cannot_pay, sacrifice in the cast line is refused. Declining (payment cancel) works.",
+   "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView autotap; context: None: InvalidAction; intent=Some(ChoosePayment { decision_id: DecisionId(1027), decision_revision: StateRevision(4), choice: AutoPay { sacrifices: [] } })",
+   "check_sha": "fe3fdf390a6d5851",
+   "mtg_sha": "90880f2659e85b4b",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.FRA.emrakul-the-exigent-doom-ward-paid",
+  "mtg": "compliance = 5;\nid = \"set.FRA.emrakul-the-exigent-doom-ward-paid\";\ncase = \"The opponent sacrifices three of five permanents for ward and the spell resolves\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:FRA\", \"Emrakul, the Exigent Doom\"];\ncovers = [\"702.21a\", \"701.21a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = { red: 1 };\n  card oracle \"4421ab7d-6d9b-4edd-b5a0-53a8ed84da6f\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $shock { owner = B; zone = hand; }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $m { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $s { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca\" as $d { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"bc71ebf6-2056-41f7-be35-b2e5c34afa99\" as $p { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A pass priority;\n  B cast $shock targeting $card hold;\n  B pass priority;\n  A pass priority;\n  B choose for $card choice 0 = [$m, $s, $b];\n  B pass priority;\n  A pass priority;\n}\n",
+  "check": "legal;\n$m.zone = B.graveyard;\n$s.zone = B.graveyard;\n$b.zone = B.graveyard;\n$d.zone = battlefield;\n$p.zone = battlefield;\n$card.damage = 2;\n$shock.zone = B.graveyard;\n"
+ }
+}

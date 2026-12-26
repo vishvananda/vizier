@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.THB.dawn-evangel-itself";
+case = "The card of the creature that died can itself be the target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Dawn Evangel"];
+covers = ["603.3d", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "4d6e38f6-480b-4f81-a5d4-342fc45e39b0" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $holy targeting $mine;
+  A cast $murder targeting $mine;
+  A choose for $card choice 0 = $mine;
+  A pass priority;
+  B pass priority;
+}

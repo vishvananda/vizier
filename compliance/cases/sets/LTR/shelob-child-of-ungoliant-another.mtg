@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.LTR.shelob-child-of-ungoliant-another";
+case = "Shelob damages herself and dies, and she is no other creature, while the victim of another Spider came back";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Shelob, Child of Ungoliant"];
+covers = ["603.2", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "8372115d-c963-4a41-8759-72f7f6a8935a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3e83dec6-e1a0-4137-aaab-308dfd3122e1" as $viv { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 4}; }
+  card oracle "7116db6d-82ea-4675-a0cd-73aaf94be43f" as $ara { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $d2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b1; }
+}
+
+actions {
+  A attack [$ara] at B hold;
+  A pass priority; B pass priority;
+  B block [$d2 -> $ara];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $viv ability printed 2 choosing { target_group 1 = [$card]; target_group 2 = [$card]; };
+}

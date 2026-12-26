@@ -1,6 +1,6 @@
 {
  "key": "engine/both/a-dragon-of-the-opponent-counts-as-controlled-while-you-cast",
- "cards": 3,
+ "cards": 5,
  "rows": [
   {
    "key": "engine/both/a-dragon-of-the-opponent-counts-as-controlled-while-you-cast",
@@ -51,6 +51,40 @@
    "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=20); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=20); ",
    "check_sha": "7534b7d2a4773c50",
    "mtg_sha": "b4327f17750cfbf9",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-dragon-of-the-opponent-counts-as-controlled-while-you-cast",
+   "kind": "engine",
+   "card": "fbed6f1a-e224-413c-b13e-3555caaef02a",
+   "name": "Orator of Ojutai",
+   "case": "set.C17.orator-of-ojutai-opponent",
+   "task": "B1156",
+   "kit": "B37",
+   "catalog_hash": "8a98573d7f55731e06aa7a3578962df04df196331abdb60deafa410f6c81e66e",
+   "boundary": "both",
+   "rule": "109.5",
+   "note": "Only the Dragon of the opponent is on the battlefield and no card is revealed: by the text no card is drawn. The engine draws one (A.cards_drawn and $a1.zone differ). The AST condition looks for a controlled Dragon in a shared scope with no controller filter. Near cases that pass: own Dragon, revealed card, no Dragon.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='a1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_CARDS_DRAWN: 'PLAYER_FACT_KIND_CARDS_DRAWN'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=0); observed TypedValue(kind='integer', value=1); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_ZONE: 'OBJECT_FACT_KIND_ZONE'>, subject='a1', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_LIBRARY', player='A', team=None, extension_key=None)); observed TypedValue(kind='zone', value=ZoneReference(kind='ZONE_KIND_HAND', player='A', team=None, extension_key=None)); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_CARDS_DRAWN: 'PLAYER_FACT_KIND_CARDS_DRAWN'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=0); observed TypedValue(kind='integer', value=1); ",
+   "check_sha": "eae44130bf512eeb",
+   "mtg_sha": "df0a17a52157ae0d",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-dragon-of-the-opponent-counts-as-controlled-while-you-cast",
+   "kind": "engine",
+   "card": "5c0c01c1-c207-4348-aaec-fbefa77cfcd4",
+   "name": "Scaleguard Sentinels",
+   "case": "set.DTK.scaleguard-sentinels-theirs",
+   "task": "B1150",
+   "kit": "B37",
+   "catalog_hash": "be0455dcc8294ff896b3496c0b01003b58533702516951d483f449ab3a16576b",
+   "boundary": "both",
+   "rule": "109.5",
+   "note": "Known fault: a Dragon that only the opponent controls must give no counter, but the engine puts the +1/+1 counter on the creature. Own Dragon, reveal, decline and both work.",
+   "observed": "native: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='+1/+1'): expected PRESENCE_ABSENT; observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=3); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=4); \nplayer-view: FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='+1/+1'): expected PRESENCE_ABSENT; observed TypedValue(kind='integer', value=1); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_POWER: 'CHARACTERISTICS_FACT_KIND_POWER'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=2); observed TypedValue(kind='integer', value=3); FactReference(family=<FactFamily.CHARACTERISTICS: 'characteristics'>, kind=<FactKind.CHARACTERISTICS_TOUGHNESS: 'CHARACTERISTICS_FACT_KIND_TOUGHNESS'>, subject='card', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=3); observed TypedValue(kind='integer', value=4); ",
+   "check_sha": "1737a2ff82995880",
+   "mtg_sha": "dfa61bd8e5624f20",
    "state": "open"
   }
  ],

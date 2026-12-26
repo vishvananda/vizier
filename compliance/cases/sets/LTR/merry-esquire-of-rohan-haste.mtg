@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.LTR.merry-esquire-of-rohan-haste";
+case = "Merry attacks the turn it is cast, and attacking with a creature that is not legendary draws nothing while a legendary one stays home";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTR", "Merry, Esquire of Rohan"];
+covers = ["702.10b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1 };
+  mana B = {};
+  card oracle "4dce1f49-ddad-4748-893a-e10d831ee7d7" as $card { owner = A; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card, $bear] at B;
+}

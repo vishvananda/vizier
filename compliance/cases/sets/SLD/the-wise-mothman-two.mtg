@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.SLD.the-wise-mothman-two";
+case = "With two nonland cards milled two creatures are a legal choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "The Wise Mothman"];
+covers = ["601.2c", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, black: 1};
+  mana B = {};
+  card oracle "7656f93b-336f-49cb-b8fe-c2b5c014258f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4bbc5df9-60d7-46c1-8856-91c9c74abf18" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $gl { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l0; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $l2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l5; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l6; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l7; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l8; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l9; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $l10; }
+}
+
+actions {
+  A cast $gl targeting B;
+  A choose for $card choice 0 = [$bear, $wall];
+  A pass priority;
+  B pass priority;
+}

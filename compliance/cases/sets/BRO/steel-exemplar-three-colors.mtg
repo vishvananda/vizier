@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BRO.steel-exemplar-three-colors";
+case = "Cast with three colors it has no counters, and one that Zombify returns has two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Steel Exemplar"];
+covers = ["614.1c", "106.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, colorless: 2 };
+  mana B = {};
+  card oracle "ab3b72e3-9a49-4c95-8016-22fa02ad7663" as $card { owner = A; zone = hand; }
+  card oracle "ab3b72e3-9a49-4c95-8016-22fa02ad7663" as $dead { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zom { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $sw4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A cast $zom targeting $dead;
+}

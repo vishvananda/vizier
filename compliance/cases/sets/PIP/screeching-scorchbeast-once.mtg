@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.PIP.screeching-scorchbeast-once";
+case = "After A has made tokens a second mill in the same turn gives nothing more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Screeching Scorchbeast"];
+covers = ["603.2h", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 2, black: 2};
+  mana B = {};
+  card oracle "ed5889c9-e524-40c1-9011-7559a992bb1b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $gl { owner = A; zone = hand; }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $gl2 { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1_9; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1_8; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1_7; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1_6; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1_5; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1_4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1_3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b1_2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b1_1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b1_0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b0_9; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b0_8; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b0_7; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b0_6; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b0_5; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b0_4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b0_3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b0_2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b0_1; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b0_0; }
+}
+
+actions {
+  A cast $gl targeting B;
+  A choose for $card choice 0 = true;
+  A cast $gl2 targeting B;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.PLC.riftmarked-knight-haste";
+case = "The token and the card cast with suspend attack the turn they appear";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Riftmarked Knight"];
+covers = ["702.10b", "702.62a"];
+
+state {
+  turn { number = 3; active = B; phase = ending; step = end; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a20093c6-b8b4-4051-808f-febd030f7fe4" as $card { owner = A; zone = exile; counters = {"time": 1}; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $card;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card, $created_token_1] at B;
+}

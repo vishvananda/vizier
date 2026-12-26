@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SLD.the-wise-mothman-enters";
+case = "When the Mothman enters, each player gets one rad counter and nothing else happens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "The Wise Mothman"];
+covers = ["603.6a", "122.1", "728.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, black: 1, green: 1, colorless: 1};
+  mana B = {};
+  card oracle "7656f93b-336f-49cb-b8fe-c2b5c014258f" as $card { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mem;
+  A cast $card;
+  A pass priority;
+  B pass priority;
+}

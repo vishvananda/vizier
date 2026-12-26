@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.OTJ.geralf-the-fleshwright-opponent-zombie";
+case = "A Zombie of the opponent that enters after yours gets no counter and is not counted, and a creature of yours that is no Zombie gets none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Geralf, the Fleshwright"];
+covers = ["603.2", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2 };
+  mana B = { blue: 1, colorless: 1 };
+  card oracle "a62e6cf4-1adb-4c28-b24b-91287bb23e96" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1 { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2 { owner = A; zone = hand; }
+  card oracle "02d4fe7d-ade4-40b1-b323-73a52c440525" as $nim { owner = A; zone = hand; }
+  card oracle "ba0082fb-2d4c-489e-8140-93a6fa693fd0" as $plating { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $m1;
+  A cast $m2;
+  A cast $nim hold;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $plating;
+  A pass priority; B pass priority;
+}

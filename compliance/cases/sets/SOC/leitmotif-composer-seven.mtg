@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOC.leitmotif-composer-seven";
+case = "A sorcery with mana value seven makes a copy too";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Leitmotif Composer"];
+covers = ["603.2", "202.3", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "61816f98-9d1a-4b16-9194-cb7249880710" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "48d63b86-8ddd-4306-960f-98490d1d80b9" as $axe { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $axe choosing { target_group 1 = []; };
+}

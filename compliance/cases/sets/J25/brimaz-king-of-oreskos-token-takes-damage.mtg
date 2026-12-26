@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J25.brimaz-king-of-oreskos-token-takes-damage";
+case = "The attacking creature can assign its damage to the blocking token, which then dies";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Brimaz, King of Oreskos"];
+covers = ["509.4", "510.1c", "704.5g"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "49471b65-be9d-4ded-b2e5-dfc81b306b54" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "014d0bcd-b80f-4c43-8f00-f4c31e8f3370" as $yar { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$yar] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $yar];
+  B assign combat_damage from $yar = [$card: 2, $created_token_1: 1];
+}

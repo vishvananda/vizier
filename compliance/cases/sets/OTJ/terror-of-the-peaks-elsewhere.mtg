@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.OTJ.terror-of-the-peaks-elsewhere";
+case = "An opponent with 2 life can cast Shock at another creature without paying life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Terror of the Peaks"];
+covers = ["601.2f", "118.3", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  player A { life = 20; }
+  player B { life = 2; }
+  card oracle "f8e17f4f-080d-4bba-bd05-ca27e94ccecc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting $bear;
+}

@@ -1,0 +1,35 @@
+compliance = 5;
+id = "set.MSC.willie-lumpkin-postman-declined";
+case = "The opponent declines and can attack in the next turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Willie Lumpkin, Postman"];
+covers = ["508.1c", "609.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b08633e9-7b8f-4f69-a3b7-8d982b17574c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 3}; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a1; }
+  zone B.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b3; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b1; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B choose for $card choice 0 = false;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$bear] at A hold;
+}

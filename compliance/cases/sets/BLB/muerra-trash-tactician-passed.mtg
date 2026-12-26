@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BLB.muerra-trash-tactician-passed";
+case = "A spell that takes the total from three to six passes the fourth mana and gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Muerra, Trash Tactician"];
+covers = ["700.14", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { red: 1, green: 1, colorless: 4 };
+  card oracle "c115159c-6991-4812-b3b6-6ed80221cab4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "bd9e416a-89b3-4912-be9b-49fce6a93dc9" as $lith { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $x1;
+  A cast $shock targeting B;
+  A cast $lith;
+}

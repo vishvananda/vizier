@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/a-card-exiled-by-an-earlier-trigger-of-the-same-card-is-not-offered",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/a-card-exiled-by-an-earlier-trigger-of-the-same-card-is-not-offered",
+   "kind": "grammar",
+   "card": "8c72d54e-97a6-408e-ae77-18d3c96b3bd8",
+   "name": "Scarlet Witch, Chaotic Avenger",
+   "case": "set.MSC.scarlet-witch-chaotic-avenger-earlier",
+   "task": "B1158",
+   "kit": "B37",
+   "catalog_hash": "418aa5dcbf688620932b6a697effba50a30130b1f171808ad91421142e287f6a",
+   "boundary": "both",
+   "rule": "607.2a",
+   "note": "Text: you may cast a Hero or noncreature spell from among cards exiled with Scarlet Witch. AST offers only the two cards exiled by this trigger (Matching over Transition after of result 1), not all cards exiled with her. A Shock exiled by the first combat damage must be castable after the second; the engine refuses it with chosen object is not eligible. A card from the current pair can be cast (cases -instant and the main case pass).",
+   "observed": "native: expected legal; adapter returned category 1; chosen object is not eligible\nplayer-view: expected legal; adapter returned category 1; chosen object is not eligible",
+   "check_sha": "8898f760fb234ef9",
+   "mtg_sha": "9bb8b3314aae32bf",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MSC.scarlet-witch-chaotic-avenger-earlier",
+  "mtg": "compliance = 5;\nid = \"set.MSC.scarlet-witch-chaotic-avenger-earlier\";\ncase = \"A card exiled with Scarlet Witch in an earlier turn can be cast after the later combat damage\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MSC\", \"Scarlet Witch, Chaotic Avenger\"];\ncovers = [\"607.2a\", \"603.2\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"8c72d54e-97a6-408e-ae77-18d3c96b3bd8\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  zone A.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $deep; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $f3; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $f2; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $drawn; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $f1; card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $shock; }\n  zone B.library bottom_to_top { card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b1; card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b2; }\n}\n\nactions {\n  A attack [$card] at B hold;\n  A pass priority;\n  B pass priority;\n  B block [];\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A choose for $card choice 0 = [];\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B attack [] at A;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A attack [$card] at B hold;\n  A pass priority;\n  B pass priority;\n  B block [];\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A choose for $card choice 0 = $shock;\n  A choose for $shock choice 0 = B;\n  A pass priority;\n  B pass priority;\n}\n",
+  "check": "legal;\n$shock.zone = A.graveyard;\n$f1.zone = exile;\n$f2.zone = exile;\n$f3.zone = exile;\n$deep.zone = A.library;\nB.life = 12;\n"
+ }
+}

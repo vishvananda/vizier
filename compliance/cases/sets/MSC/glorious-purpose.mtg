@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSC.glorious-purpose";
+case = "A conniving creature of yours gets one more +1/+1 counter and the enchantment one plan counter, and the fifth counter sacrifices nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Glorious Purpose"];
+covers = ["603.2", "122.1", "701.50a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { black: 1, colorless: 4 };
+  card oracle "182baad0-ec6e-4e93-9dfc-7c80b37005de" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"plan": 4}; }
+  card oracle "b5b0e85f-6651-4667-829c-2253ff8b130d" as $masque { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $second; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $drawn; }
+}
+
+actions {
+  A cast $masque hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $masque choice 0 = $drawn;
+  A pass priority; B pass priority;
+}

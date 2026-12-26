@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SHM.glamer-spinners-land";
+case = "Both Auras of a snow land move to another snow land of the same player, so that the destination gets the land types and the old land keeps only its own";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Glamer Spinners"];
+covers = ["608.2d", "701.3a", "305.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 1, green: 1, blue: 1, colorless: 4};
+  mana B = {};
+  card oracle "b881abd7-1fe7-4404-b9ba-fb64869126fc" as $card { owner = A; zone = hand; }
+  card oracle "6736bb96-6718-48bb-9385-789d3349dc20" as $ice { owner = A; zone = hand; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $lush { owner = A; zone = hand; }
+  card oracle "d8239a86-7184-4005-ba1e-2dddcd756c47" as $old { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "46a07b53-ff58-4bd6-80dd-ded2eb0e29a3" as $snow { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+}
+
+actions {
+  A cast $ice targeting $old;
+  A cast $lush targeting $old;
+  A cast $card;
+  A choose for $card choice 0 = $old;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $snow;
+}

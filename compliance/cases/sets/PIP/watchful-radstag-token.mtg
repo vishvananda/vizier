@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.PIP.watchful-radstag-token";
+case = "The token copy has evolve: a later creature that is not bigger than the Radstag evolves only the token, which copies itself";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Watchful Radstag"];
+covers = ["707.2", "702.100a", "702.100b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "572afa0f-9e82-4899-b622-a7554625b9f4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $turtle { owner = A; zone = hand; }
+  card oracle "ab1d04ef-5f39-4a95-969e-b0872e6db0d6" as $knight { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $turtle;
+  A cast $knight;
+}

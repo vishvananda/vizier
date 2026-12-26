@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.STX.mage-hunter";
+case = "Each instant and each sorcery that the opponent casts costs that player one life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:STX", "Mage Hunter"];
+covers = ["603.2", "119.3"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 2 };
+  card oracle "e3d2df4d-8c79-4391-bc4e-69325958a5be" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "9342fbb8-ab35-4895-946d-951ba6a2b067" as $spear { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A;
+  B cast $spear targeting A;
+}

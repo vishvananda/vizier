@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.PIP.mirelurk-queen-rad-mill";
+case = "The two rad counters of the opponent mill two nonland cards at its precombat main phase and the Queen triggers once for them";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Mirelurk Queen"];
+covers = ["728.1", "603.2c", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, colorless: 4};
+  mana B = {};
+  card oracle "116ef9ea-d199-49b8-89c7-d61dd92711f5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a3; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $bb; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $dr; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+}

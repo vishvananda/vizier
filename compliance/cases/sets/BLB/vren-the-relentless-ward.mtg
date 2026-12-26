@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.BLB.vren-the-relentless-ward";
+case = "Ward counters an unpaid Shock, lets a paid one resolve and ignores a spell of the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Vren, the Relentless"];
+covers = ["702.21a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "1216900e-93e3-41a4-b354-9c81938639c2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r3 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r4 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $s1 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+  B cast $s2 targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment activate $r3;
+  B payment activate $r4;
+  B payment commit;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $growth targeting $card;
+}

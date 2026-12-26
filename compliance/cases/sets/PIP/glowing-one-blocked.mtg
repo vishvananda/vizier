@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.PIP.glowing-one-blocked";
+case = "Glowing One blocked by a 1/6 kills it with deathtouch and the player gets no rad counters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Glowing One"];
+covers = ["702.2b", "704.5h", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = {};
+  card oracle "b30eae2a-bc1c-45a3-93ae-e1c30d26797c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$crab -> $card];
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.LCI.bloodletter-of-aclazotz-effect";
+case = "Life lost by an effect is doubled in the own turn, while the life that the controller gains is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Bloodletter of Aclazotz"];
+covers = ["119.3", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "469956a2-7cd4-4695-b8f4-c841526f160d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "048925e1-3bd6-4caa-90b9-e75e890032a5" as $spec { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $spec ability printed 2 targeting B;
+}

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.CMR.esior-wardwing-familiar-normal-costs";
+case = "Only the Shock of the opponent at a commander of A costs {3} more: the own Shock, a Shock at a creature that is no commander or at a commander of the opponent, and an ability do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Esior, Wardwing Familiar"];
+covers = ["601.2f", "903.3", "113.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = { red: 3, colorless: 3 };
+  card oracle "ddf38a32-302a-4658-9eaf-b813ebe275c9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "f5aa7385-12ea-4ecb-86eb-e8622ebb6908" as $halana { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $own { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s3 { owner = B; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $own targeting $card;
+  A pass priority;
+  B cast $s1 targeting $bear;
+  A pass priority;
+  B cast $s2 targeting $theirs;
+  B choose for $theirs choice 0 = [];
+  A pass priority;
+  B cast $s3 targeting $halana;
+  A pass priority;
+  B activate $seal ability printed 1 targeting $halana;
+  A choose for $halana choice 0 = [];
+}

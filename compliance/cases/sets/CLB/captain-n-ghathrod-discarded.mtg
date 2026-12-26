@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.CLB.captain-n-ghathrod-discarded";
+case = "A creature card that came to the graveyard from the hand this turn cannot be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Captain N'ghathrod"];
+covers = ["601.2c", "603.3d", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "cfb23c6b-6e4a-4fc9-b3bb-a3ddc2ba06b8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "c17d799f-adc9-4c41-87cf-b243b5ea3be1" as $r1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "c17d799f-adc9-4c41-87cf-b243b5ea3be1" as $r2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $disc { owner = B; zone = hand;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = B; zone = graveyard;  }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mbear; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $alow; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $amem; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; }
+}
+
+actions {
+  A activate $r1 ability printed 3 choosing { sacrifice = $r1; target_group 1 = [B]; };
+  A activate $r2 ability printed 3 choosing { sacrifice = $r2; target_group 1 = [A]; };
+  A pass priority;
+  B activate $tribe ability printed 1 choosing { discard = $disc; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $disc;
+}

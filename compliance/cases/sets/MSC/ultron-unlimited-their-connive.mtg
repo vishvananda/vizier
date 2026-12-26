@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.MSC.ultron-unlimited-their-connive";
+case = "A creature of the opponent that connives gives A nothing to pay, and the next attack of Ultron does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Ultron, Unlimited"];
+covers = ["603.2"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {black: 1, colorless: 4};
+  card oracle "436501ca-0998-43fc-975f-87c2d34caab3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5b0e85f-6651-4667-829c-2253ff8b130d" as $masque { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h1 { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $a0; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b0; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $btop; }
+}
+
+actions {
+  B cast $masque;
+  B choose for $masque choice 0 = $btop;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $top;
+  A pass priority;
+  B pass priority;
+  A payment auto;
+}

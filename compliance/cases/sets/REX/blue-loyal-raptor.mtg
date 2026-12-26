@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.REX.blue-loyal-raptor";
+case = "Entering, Blue lets its controller put Owen Grady from the library into the hand, then shuffle";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:REX", "Blue, Loyal Raptor"];
+covers = ["702.124j", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4f13ed2e-7790-499f-87bf-07480b567811" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "4eda40a2-39e5-4b0e-ba6d-8a6f89d6f55f" as $owen; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $owen;
+}

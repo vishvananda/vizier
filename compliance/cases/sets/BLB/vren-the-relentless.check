@@ -1,0 +1,16 @@
+legal;
+$bears.zone = exile;
+$crab.zone = exile;
+$giant.zone = A.graveyard;
+$mine.zone = exile;
+$ring.zone = B.graveyard;
+$created_token_1.controller = B;
+$created_token_1.subtypes = ["Soldier"];
+$created_token_2.controller = A;
+$created_token_2.power = 4;
+$created_token_2.toughness = 4;
+$created_token_2.colors = [black];
+$created_token_2.subtypes = ["Rat"];
+$created_token_3.power = 4;
+$created_token_4.toughness = 4;
+battlefield.objects = [$card, $created_token_1, $created_token_2, $created_token_3, $created_token_4, $p1, $p2];

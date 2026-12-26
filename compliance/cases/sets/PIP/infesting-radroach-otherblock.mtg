@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.PIP.infesting-radroach-otherblock";
+case = "Another creature of its controller blocks while the Radroach stays out";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Infesting Radroach"];
+covers = ["509.1b"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "064f371c-e4f2-423b-9f35-443191dfbb4c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  B attack [$bear] at A hold;
+  B pass priority; A pass priority;
+  A block [$mine -> $bear];
+}

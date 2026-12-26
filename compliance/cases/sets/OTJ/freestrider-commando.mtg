@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.OTJ.freestrider-commando";
+case = "A cast Commando has no counters, and one that Zombify puts onto the battlefield has two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Freestrider Commando"];
+covers = ["614.1c", "122.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "09117016-5fd1-4590-9867-aad65d3097e3" as $card { owner = A; zone = hand; }
+  card oracle "09117016-5fd1-4590-9867-aad65d3097e3" as $dead { owner = A; zone = graveyard; }
+  card oracle "bb95db4d-5017-4121-bf79-d68476602d8c" as $zom { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $zom targeting $dead;
+}

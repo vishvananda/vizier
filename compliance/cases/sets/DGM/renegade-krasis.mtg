@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DGM.renegade-krasis";
+case = "A creature with equal stats and a creature of the opponent do not evolve the Krasis, and one with greater toughness does and grows each other creature of yours that has a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DGM", "Renegade Krasis"];
+covers = ["702.100a", "702.100b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 4 };
+  mana B = { green: 1, colorless: 2 };
+  card oracle "7b7e622c-815a-44a0-88ff-62bbe8dd5582" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $grown { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; tapped = true; }
+  card oracle "ab1d04ef-5f39-4a95-969e-b0872e6db0d6" as $knight { owner = A; zone = hand; }
+  card oracle "7a4ae76b-6241-4fa8-b239-5ec941a0e7df" as $turtle { owner = A; zone = hand; }
+  card oracle "1f2d1de6-42e0-4f45-b43d-ce4980146469" as $archer { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $knight;
+  A pass priority;
+  B cast $archer;
+  A cast $turtle;
+}

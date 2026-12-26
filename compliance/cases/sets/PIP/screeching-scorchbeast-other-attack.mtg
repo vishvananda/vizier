@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.PIP.screeching-scorchbeast-other-attack";
+case = "An attack by another creature gives no rad counters; the attack of the Scorchbeast in the same combat gives two, not four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Screeching Scorchbeast"];
+covers = ["508.3a", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ed5889c9-e524-40c1-9011-7559a992bb1b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $bear] at B;
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.PIP.screeching-scorchbeast-next-turn";
+case = "The once each turn limit is renewed in the next turn: the rad counters of the opponent mill two nonland cards and A takes two more tokens";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Screeching Scorchbeast"];
+covers = ["603.2h", "728.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {blue: 1, black: 1};
+  mana B = {};
+  card oracle "ed5889c9-e524-40c1-9011-7559a992bb1b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $gl { owner = A; zone = hand; }
+  zone B.library bottom_to_top { card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $z; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $n1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $d; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $b0; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b1; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b2; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b3; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b4; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b5; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b6; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b7; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b8; card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $b9; }
+}
+
+actions {
+  A cast $gl targeting B;
+  A choose for $card choice 0 = true;
+  A attack [$card] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A choose for $card choice 0 = true;
+}

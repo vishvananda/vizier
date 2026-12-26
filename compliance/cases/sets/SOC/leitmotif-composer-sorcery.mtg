@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.SOC.leitmotif-composer-sorcery";
+case = "A sorcery with mana value five creates a token copy of the Composer";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Leitmotif Composer"];
+covers = ["603.2", "202.3", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "61816f98-9d1a-4b16-9194-cb7249880710" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "387b6b07-a283-412d-94c3-f7f1dc76e858" as $axe { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $axe targeting B;
+}

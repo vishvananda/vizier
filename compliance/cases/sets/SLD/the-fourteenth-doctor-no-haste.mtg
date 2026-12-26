@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.SLD.the-fourteenth-doctor-no-haste";
+case = "Without the copy the creature has no haste and cannot attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "The Fourteenth Doctor"];
+covers = ["302.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 1, blue: 1 };
+  mana B = {};
+  card oracle "0afcf1eb-ac2c-4bb0-8823-9fe45968c2d9" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "94688e62-f39f-41fd-9309-f16b715ef724" as $deep; card oracle "992ddd9f-e0db-4383-909c-6dacca41d188" as $last; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f01; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f02; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f03; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f04; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f05; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f06; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f07; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f08; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f09; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f10; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "992ddd9f-e0db-4383-909c-6dacca41d188" as $d2; card oracle "94688e62-f39f-41fd-9309-f16b715ef724" as $d1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [];
+  A attack [$card] at B;
+}

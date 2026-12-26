@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.PIP.the-master-transcendent-held";
+case = "The same activation is legal when the Crab was milled in this turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "The Master, Transcendent"];
+covers = ["602.2b", "115.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "40262ae5-1472-4777-b759-d1752c0b0148" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4dde484a-8d5b-4eb6-ab4a-e30cc370431c" as $zx { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mb; card oracle "075fd933-689c-4199-85bd-e7994d936145" as $cr; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fo; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $zx ability printed 2 targeting B;
+  B pass priority;
+  A activate $card ability printed 2 hold targeting $cr;
+}

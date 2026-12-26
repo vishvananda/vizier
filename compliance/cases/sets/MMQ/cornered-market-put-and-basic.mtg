@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MMQ.cornered-market-put-and-basic";
+case = "Sakura-Tribe Scout puts a second Seat of the Synod onto the battlefield and a basic Forest is then played beside a Forest";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Cornered Market"];
+covers = ["305.1", "305.4", "205.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1784bbaa-67b1-4bd1-bf77-53da2bfbf7fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $grove { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39451b4d-cd7a-40da-b457-cb51b609173f" as $seat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest2 { owner = A; zone = hand; }
+  card oracle "39451b4d-cd7a-40da-b457-cb51b609173f" as $seat2 { owner = A; zone = hand; }
+  card oracle "39451b4d-cd7a-40da-b457-cb51b609173f" as $seat3 { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $scout ability printed 1;
+  A choose for $scout choice 0 = true;
+  A choose for $scout choice 0 = $seat2;
+  A play $forest2;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J25.brimaz-king-of-oreskos-blocks-only-that";
+case = "The token blocks the creature that Brimaz blocks and not the other attacker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Brimaz, King of Oreskos"];
+covers = ["509.4", "510.1c"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "49471b65-be9d-4ded-b2e5-dfc81b306b54" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4bbc5df9-60d7-46c1-8856-91c9c74abf18" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$wall, $mem] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $wall];
+}

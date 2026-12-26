@@ -1,0 +1,42 @@
+compliance = 5;
+id = "set.HOU.vizier-of-the-anointed-opponent";
+case = "The embalm ability of the opponent draws nothing for you, your own eternalize in your turn draws one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Vizier of the Anointed"];
+covers = ["603.2", "702.128a", "702.129a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { white: 1, blue: 1, colorless: 3 };
+  card oracle "cb5aa38e-6a76-4c0c-be14-3c546acd353d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e245d5c9-ae3a-4246-bd74-c6fed76b9fad" as $temmet { owner = B; zone = graveyard; }
+  card oracle "24ce3dbe-2b61-43a6-ab16-32b37e385127" as $comb { owner = A; zone = graveyard; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i4 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i5 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $i6 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t3;
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $t2;
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $t1;
+  }
+}
+
+actions {
+  B activate $temmet ability printed 2;
+  B pass priority; A pass priority;
+  B choose for $created_token_1 choice 0 = $created_token_1;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $comb ability printed 1;
+}

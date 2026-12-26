@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MSC.w-kabi-shield-of-the-nation-opponent";
+case = "The opponent attacking with their commander gives no Rhino; your own commander attack in your turn then gives exactly one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "W'Kabi, Shield of the Nation"];
+covers = ["508.1", "603.2"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana B = {};
+  mana A = {};
+  card oracle "66950068-adf4-42d7-ad72-fdb4a0e58922" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $dog { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; commander = B; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  B attack [$dog] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$card] at B;
+}

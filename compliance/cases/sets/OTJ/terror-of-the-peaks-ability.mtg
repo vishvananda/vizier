@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.OTJ.terror-of-the-peaks-ability";
+case = "An ability of the opponent that targets Terror of the Peaks costs no life, while their Shock at it costs 3 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Terror of the Peaks"];
+covers = ["601.2f", "602.2b", "119.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1 };
+  player A { life = 20; }
+  player B { life = 5; }
+  card oracle "f8e17f4f-080d-4bba-bd05-ca27e94ccecc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand;  }
+}
+
+actions {
+  A pass priority;
+  B activate $seal ability printed 1 targeting $card;
+  A pass priority;
+  B cast $shock targeting $card;
+}

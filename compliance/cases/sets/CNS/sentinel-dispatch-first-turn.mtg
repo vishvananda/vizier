@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CNS.sentinel-dispatch-first-turn";
+case = "The token is made in the first upkeep of the game, also when that is the upkeep of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CNS", "Sentinel Dispatch"];
+covers = ["603.2", "111.4"];
+
+state {
+  turn { number = 1; active = B; phase = beginning; step = untap; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7df49476-7b6c-4b5d-bede-463a7d2e0a58" as $card { owner = A; zone = command; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $al1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $al2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $al3; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bl1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bl2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $bl3; }
+  priority { available = false; }
+}
+
+actions {
+  B keep opening_hand;
+  A keep opening_hand;
+  B pass priority;
+  A pass priority;
+}

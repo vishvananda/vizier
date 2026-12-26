@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.SNC.shattered-seraph-black";
+case = "The Forest gains the new mana ability and pays the black mana of Shattered Seraph cast from exile, which gains 3 life as it enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SNC", "Shattered Seraph"];
+covers = ["602.2b", "605.1a", "601.3e", "603.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, colorless: 6 };
+  mana B = {};
+  card oracle "92eae6af-b915-4eb8-93c4-527f732bb712" as $card { owner = A; zone = hand;  }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $forest;
+  A cast $card;
+}

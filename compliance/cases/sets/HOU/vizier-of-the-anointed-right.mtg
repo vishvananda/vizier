@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.HOU.vizier-of-the-anointed-right";
+case = "The eternalize card of the same library can be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Vizier of the Anointed"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { blue: 1, colorless: 3 };
+  card oracle "cb5aa38e-6a76-4c0c-be14-3c546acd353d" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+  card oracle "24ce3dbe-2b61-43a6-ab16-32b37e385127" as $found;
+  card oracle "be9d1346-4416-4ade-ae84-7a4121e0bd12" as $dregs;
+  }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $found;
+}

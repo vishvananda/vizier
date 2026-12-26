@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MMQ.cornered-market-play-nonbasic-ok";
+case = "Player A can play Seat of the Synod while player B controls only Vault of Whispers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MMQ", "Cornered Market"];
+covers = ["101.2", "305.1", "201.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1784bbaa-67b1-4bd1-bf77-53da2bfbf7fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "09496421-74e4-466a-9546-56f2a0c8eef4" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39451b4d-cd7a-40da-b457-cb51b609173f" as $hand { owner = A; zone = hand; }
+}
+
+actions {
+  A play $hand;
+}

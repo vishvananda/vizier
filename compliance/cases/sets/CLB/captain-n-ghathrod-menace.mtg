@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CLB.captain-n-ghathrod-menace";
+case = "Two creatures block the Captain with menace, and the other Horror deals its damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Captain N'ghathrod"];
+covers = ["702.111b", "509.1a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "cfb23c6b-6e4a-4fc9-b3bb-a3ddc2ba06b8" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "1e53032e-fe14-4424-86ee-f69336f049fe" as $douser { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $low; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bk1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bk2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card, $douser] at B hold;
+  A pass priority; B pass priority;
+  B block [$bk1 -> $card, $bk2 -> $card];
+  A assign combat_damage from $card = [$bk1: 2, $bk2: 1];
+}

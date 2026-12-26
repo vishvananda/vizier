@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSC.yedora-grave-gardener-nostatic";
+case = "A returned legendary creature has lost its static ability and no longer pumps the other creatures";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Yedora, Grave Gardener"];
+covers = ["708.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {black: 2, colorless: 1};
+  card oracle "1fa20b05-cc06-4fb7-ae76-677a29e2185a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9439d6eb-4c10-451d-85c4-3752611c671c" as $lord { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $m targeting $lord;
+  A choose for $card choice 0 = true;
+}

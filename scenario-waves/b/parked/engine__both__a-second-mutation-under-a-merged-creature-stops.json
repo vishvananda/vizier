@@ -1,6 +1,6 @@
 {
  "key": "engine/both/a-second-mutation-under-a-merged-creature-stops",
- "cards": 1,
+ "cards": 4,
  "rows": [
   {
    "key": "engine/both/a-second-mutation-under-a-merged-creature-stops",
@@ -17,6 +17,57 @@
    "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 6: Graph(IncompleteKnowledge); native stage: None; context: Some(\"recipient graph battlefield: IncompleteKnowledge\")",
    "check_sha": "b328bf6c44823627",
    "mtg_sha": "f9c554f468c27030",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-second-mutation-under-a-merged-creature-stops",
+   "kind": "engine",
+   "card": "ae1df2ad-f34c-4569-92f2-98be776c612d",
+   "name": "Archipelagore",
+   "case": "set.IKO.archipelagore-twice",
+   "task": "B1155",
+   "kit": "B37",
+   "catalog_hash": "662fa084ee079f2317cc300141ec6ad3de456dcd3b5eb7d69b74473e52563353",
+   "boundary": "both",
+   "rule": "702.140e",
+   "note": "Rule: a second mutation on top of a merged creature keeps the abilities underneath, so the Archipelagore ability (X=2) resolves and taps two creatures. Engine: event_apply when that ability resolves from an underneath card after a mutation over, also with no target chosen. Near cases that work: Parcelbeast first and Archipelagore on top (X=2); Archipelagore on top and Parcelbeast underneath (X=2); one mutation with Archipelagore underneath; two Parcelbeasts, which have no trigger.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 9: Graph(IncompleteKnowledge); native stage: Some((ResolutionAbility(EntityId { slot: 0, generation: 3 }), Targets { groups: [PendingTargetGroup { id: 1, minimum: 0, maximum: 2, ordered: false, allow_repeated: false, legal_targets: [Object(EntityId { slot: ",
+   "check_sha": "12bd6681c146ddfb",
+   "mtg_sha": "cbb8840b1b8d38c9",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-second-mutation-under-a-merged-creature-stops",
+   "kind": "engine",
+   "card": "8432df19-dbf4-457b-8c0b-1f4b3a0a37d2",
+   "name": "Auspicious Starrix",
+   "case": "set.IKO.auspicious-starrix-twice",
+   "task": "B1155",
+   "kit": "B37",
+   "catalog_hash": "1c060cce5836ced1e5e128844e42feea58d5839a6c9aacdee299c02be1a20d37",
+   "boundary": "both",
+   "rule": "702.140e",
+   "note": "Rule: after a second mutation on top, the Starrix ability underneath resolves with X=2. Engine: event_apply when it resolves. Works: one mutation (over, under); another card first and Starrix on top (X=2); Starrix on top and another card underneath (X=2).",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 8: Graph(IncompleteKnowledge); native stage: None; context: Some(\"recipient graph battlefield: IncompleteKnowledge\")",
+   "check_sha": "9903aec70958420e",
+   "mtg_sha": "3322a5bf38f86428",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/a-second-mutation-under-a-merged-creature-stops",
+   "kind": "engine",
+   "card": "38f5e6bf-18a3-4ff3-9726-a25a9715a2d9",
+   "name": "Huntmaster Liger",
+   "case": "set.IKO.huntmaster-liger-twice",
+   "task": "B1155",
+   "kit": "B37",
+   "catalog_hash": "06a4d242cb6976e40f6a5f040afe299c7aee2e433fc25166c02f3f83a2d0a568",
+   "boundary": "both",
+   "rule": "702.140e",
+   "note": "Rule: after a second mutation on top, the Liger ability underneath resolves and gives others +2/+2 more. Engine: event_apply when it resolves. Works: one mutation (over, under); Parcelbeast first and Liger on top (X=2); Liger on top and Parcelbeast underneath (X=2).",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: event_apply\nplayer-view: expected legal; adapter returned category 4; PlayerView export for player 1 at revision 8: Graph(IncompleteKnowledge); native stage: None; context: Some(\"recipient graph battlefield: IncompleteKnowledge\")",
+   "check_sha": "60bda93597df1877",
+   "mtg_sha": "9172aa4e501aa8af",
    "state": "open"
   }
  ],

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.PLC.riftmarked-knight-suspend";
+case = "Suspend exiles the card from the hand with three time counters for {1}{W}{W}";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Riftmarked Knight"];
+covers = ["702.62a", "702.62b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 1 };
+  mana B = {};
+  card oracle "a20093c6-b8b4-4051-808f-febd030f7fe4" as $card { owner = A; zone = hand;  }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

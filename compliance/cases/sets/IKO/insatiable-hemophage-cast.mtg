@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.IKO.insatiable-hemophage-cast";
+case = "Cast for its mana cost it does not mutate and nobody loses life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:IKO", "Insatiable Hemophage"];
+covers = ["702.140b", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "46bfdcec-7cdc-413e-aa77-ed98b64f147b" as $card { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+}

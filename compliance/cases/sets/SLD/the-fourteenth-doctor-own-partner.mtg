@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SLD.the-fourteenth-doctor-own-partner";
+case = "A Doctor card of the own library is copied while another one lies in the graveyard of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "The Fourteenth Doctor"];
+covers = ["614.12a", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, blue: 2, red: 1, white: 1 };
+  mana B = {};
+  card oracle "0afcf1eb-ac2c-4bb0-8823-9fe45968c2d9" as $card { owner = A; zone = hand; }
+  card oracle "552f0163-a19d-4671-888f-044fc0354875" as $glimpse { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "94688e62-f39f-41fd-9309-f16b715ef724" as $d1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b9; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b8; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b7; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b6; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "94688e62-f39f-41fd-9309-f16b715ef724" as $theirs; }
+}
+
+actions {
+  A cast $glimpse targeting B;
+  A cast $card;
+  A choose for $card choice 0 = $d1;
+}

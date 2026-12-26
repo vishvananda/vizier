@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.KTK.herald-of-anafenza-main";
+case = "The legal partner: outlast is activated in the main phase of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:KTK", "Herald of Anafenza"];
+covers = ["702.107a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "889d1056-4d3d-42f0-96f2-16529a4a94e3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

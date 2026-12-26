@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SHM.glamer-spinners-other-controller";
+case = "An Aura that the opponent controls on the targeted creature is moved with the others";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SHM", "Glamer Spinners"];
+covers = ["608.2d", "701.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {white: 2, colorless: 4};
+  mana B = {white: 1};
+  card oracle "b881abd7-1fe7-4404-b9ba-fb64869126fc" as $card { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy { owner = A; zone = hand; }
+  card oracle "c910c1c0-2b78-4e0f-bb55-e0581b2e07e8" as $mil { owner = B; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $new { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $holy targeting $old;
+  A pass priority;
+  B cast $mil targeting $old;
+  A cast $card;
+  A choose for $card choice 0 = $old;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $new;
+}

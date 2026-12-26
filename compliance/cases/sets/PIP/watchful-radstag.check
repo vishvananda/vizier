@@ -1,0 +1,13 @@
+legal;
+$card.counter["+1/+1"] = 1;
+$card.power = 3;
+$card.toughness = 3;
+$created_token_1.name = "Watchful Radstag";
+$created_token_1.power = 2;
+$created_token_1.toughness = 2;
+$created_token_1.colors = [green];
+$created_token_1.subtypes = ["Elk", "Mutant"];
+$created_token_1.zone = battlefield;
+$created_token_1.counter["+1/+1"] = absent;
+$bear.counter["+1/+1"] = absent;
+battlefield.objects = [$card, $bear, $archer, $turtle, $created_token_1];

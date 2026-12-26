@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SLD.the-fourteenth-doctor-milled-bear";
+case = "A Bear that was milled this turn is no Doctor card and cannot be copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "The Fourteenth Doctor"];
+covers = ["614.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, red: 1, white: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "0afcf1eb-ac2c-4bb0-8823-9fe45968c2d9" as $card { owner = A; zone = hand; }
+  card oracle "899415fd-4164-42a5-a0c7-eef1967c5ec5" as $flayed { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f3; card oracle "94688e62-f39f-41fd-9309-f16b715ef724" as $d1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $flayed;
+  A cast $card;
+  A choose for $card choice 0 = $bear;
+}

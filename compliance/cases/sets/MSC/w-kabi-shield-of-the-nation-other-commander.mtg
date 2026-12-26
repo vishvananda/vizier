@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MSC.w-kabi-shield-of-the-nation-other-commander";
+case = "Another commander attacks while W'Kabi stays home and you control an artifact of mana value 6, so a Rhino appears";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "W'Kabi, Shield of the Nation"];
+covers = ["903.3", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = {};
+  card oracle "66950068-adf4-42d7-ad72-fdb4a0e58922" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $boss { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "aaf4a72b-9606-4d8c-a286-fbce4aa08f97" as $rod { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$boss] at B;
+}

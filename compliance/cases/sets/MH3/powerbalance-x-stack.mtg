@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.MH3.powerbalance-x-stack";
+case = "A spell with X of one has mana value three, and a creature card with mana value three is cast free while it is on the stack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH3", "Powerbalance"];
+covers = ["202.3e", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 1 };
+  card oracle "8be368dc-6212-4627-989e-077eea78f30d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $deep; card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $ev; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $line { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $line choosing { variable x = 1; };
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $ev;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}
