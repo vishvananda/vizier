@@ -16,7 +16,7 @@ use crate::game::query::RulesQuery;
 use crate::game::token_damage_trigger::Input;
 use crate::game::triggers::ObservedTrigger;
 use crate::state::{
-    DamageEvent, DamageRecipient, GameInt, ObjectReference, ObjectRole, TypedValue,
+    DamageEvent, DamageRecipient, GameInt, ObjectReference, ObjectRole, TypedValue, ZoneKind,
 };
 
 /// The observing ability. The source of a created watcher may have left
@@ -149,6 +149,17 @@ pub(in crate::game) fn collect_emblems(
     Ok(())
 }
 
+/// The lands that `player` controls, in one pass over the battlefield.
+fn lands(query: RulesQuery<'_>, player: PlayerId) -> usize {
+    let land = query.pack.catalog().registries.card_types.id_for("Land");
+    query
+        .objects_in(query.location(ZoneKind::Battlefield, None))
+        .iter()
+        .filter(|object| query.controller(**object) == Some(player))
+        .filter(|object| crate::game::query::object_has_type(query, **object, land))
+        .count()
+}
+
 /// The observations of one watch for one damage event.
 pub(in crate::game) fn observe(
     query: RulesQuery<'_>,
@@ -253,6 +264,15 @@ pub(in crate::game) fn observe(
                         DamagedPlayers::Controller => *player == controller,
                         DamagedPlayers::Attached => attached_player == Some(*player),
                         DamagedPlayers::Others => *player != controller,
+                        DamagedPlayers::SourceOwner => {
+                            query
+                                .reference_object(&assignment.source)
+                                .and_then(|source| query.owner(source.id))
+                                == Some(*player)
+                        }
+                        DamagedPlayers::MoreLands => {
+                            lands(query, *player) > lands(query, controller)
+                        }
                     };
                     if !player_counts {
                         continue;
