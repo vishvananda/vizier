@@ -84,9 +84,9 @@ pub(super) fn announced(ability: &ir::Ability) -> Option<ir::Ability> {
     else {
         return None;
     };
-    let chose =
+    let selected =
         |set: &ir::ObjectSet| matches!(set, ir::ObjectSet::Selected(id) if id.0 == chosen.0);
-    if !constraints.is_empty() || !chose(objects) || !chose(counted) {
+    if !constraints.is_empty() || !selected(objects) || !selected(counted) {
         return None;
     }
     let mut cost = cost.clone();

@@ -142,10 +142,7 @@ const fn declares(before: &CombatState, after: &CombatState) -> bool {
 }
 
 /// Whether this change of the combat is an attack declaration.
-pub(super) fn declares_attacks(
-    before: &Option<Box<CombatState>>,
-    after: &Option<Box<CombatState>>,
-) -> bool {
+pub(super) fn declares_attacks(before: Option<&CombatState>, after: Option<&CombatState>) -> bool {
     matches!((before, after), (Some(before), Some(after)) if declares(before, after))
 }
 

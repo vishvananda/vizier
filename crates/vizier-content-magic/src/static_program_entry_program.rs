@@ -630,12 +630,12 @@ impl Reader {
             && count < 0
         {
             let offer = usize::try_from(-(count + 1)).map_err(|_| StaticProgramError)?;
-            let counted = self
+            let offered = self
                 .questions
                 .iter()
                 .filter(|question| matches!(question, EntryQuestion::Offer(_)))
                 .nth(offer);
-            if !matches!(counted, Some(EntryQuestion::Offer(EntryCost::Objects(_)))) {
+            if !matches!(offered, Some(EntryQuestion::Offer(EntryCost::Objects(_)))) {
                 return Err(StaticProgramError);
             }
             return Ok(EntryChange::CountersPerPaid { counter, offer });

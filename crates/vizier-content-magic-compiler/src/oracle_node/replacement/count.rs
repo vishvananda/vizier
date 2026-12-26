@@ -179,9 +179,10 @@ fn entry_rules_by_property(
     }
     let mut parts = Vec::with_capacity(cases.len());
     for (filter, kind, amount) in cases {
-        let mut described = match objects {
-            ir::ObjectFilter::AllOf(parts) => parts.clone(),
-            other => vec![other.clone()],
+        let mut described = if let ir::ObjectFilter::AllOf(parts) = objects {
+            parts.clone()
+        } else {
+            vec![objects.clone()]
         };
         described.push(filter.clone());
         let described = ir::ObjectFilter::AllOf(described);

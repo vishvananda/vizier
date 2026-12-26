@@ -156,7 +156,7 @@ impl ZoneChangeRequest {
     }
 
     #[must_use]
-    pub(crate) const fn as_restoration(mut self) -> Self {
+    pub(crate) const fn with_restoration(mut self) -> Self {
         self.restoration = true;
         self
     }

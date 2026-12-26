@@ -50,10 +50,10 @@ pub(super) fn candidates(
         })
         .collect::<Vec<_>>();
     let query = engine.rules_query();
-    let moves = matches!(objects.act, EntryAct::Discard | EntryAct::ExiledToGraveyard);
+    let leaves = matches!(objects.act, EntryAct::Discard | EntryAct::ExiledToGraveyard);
     let matches = |card: &ObjectId| {
         *card != entrant
-            && !(moves && moved.contains(card))
+            && !(leaves && moved.contains(card))
             && predicate_holds(
                 &query,
                 &ObjectReference::Live(*card),
@@ -100,9 +100,9 @@ fn payable(objects: &EntryObjects, options: u32) -> bool {
 
 /// Whether the question is passed. A question about a hand stands whenever the
 /// hand holds a card: whether it is asked must not tell what the hand holds.
-pub(super) fn skips(engine: &MagicEngine, payer: Payer<'_>, objects: &EntryObjects) -> bool {
-    let (player, entrant, _) = payer;
-    let options = || u32::try_from(candidates(engine, payer, objects).len()).unwrap_or(u32::MAX);
+pub(super) fn skips(engine: &MagicEngine, by: Payer<'_>, objects: &EntryObjects) -> bool {
+    let (player, entrant, _) = by;
+    let options = || u32::try_from(candidates(engine, by, objects).len()).unwrap_or(u32::MAX);
     let empty_hand = || {
         engine
             .objects_in(engine.location(ZoneKind::Hand, Some(player)))
@@ -192,10 +192,10 @@ fn picked(
 /// Name each object for the payer. A face-down card keeps its name hidden.
 pub(super) fn labels(
     engine: &MagicEngine,
-    payer: Payer<'_>,
+    by: Payer<'_>,
     objects: &EntryObjects,
 ) -> BTreeMap<u32, String> {
-    let (player, _, _) = payer;
+    let (player, _, _) = by;
     let hand = engine.location(ZoneKind::Hand, Some(player));
     let name = |card: ObjectId| {
         let state = engine.state.objects().get(card)?;
@@ -230,7 +230,7 @@ pub(super) fn labels(
     std::iter::once((DECLINE, "Decline".to_owned()))
         .chain(
             (DECLINE + 1..)
-                .zip(candidates(engine, payer, objects))
+                .zip(candidates(engine, by, objects))
                 .filter_map(|(mode, card)| Some((mode, format!("{} {}", verb(card), name(card)?)))),
         )
         .collect()
@@ -246,14 +246,14 @@ pub(super) struct ObjectPayments {
 /// Pay with the recorded objects. Returns how many were named.
 pub(super) fn take(
     engine: &MagicEngine,
-    payer: Payer<'_>,
+    by: Payer<'_>,
     objects: &EntryObjects,
     value: i64,
     payments: &mut ObjectPayments,
     reveals: &mut Vec<ObjectId>,
 ) -> Result<u32, EngineFault> {
-    let (player, _, _) = payer;
-    let candidates = candidates(engine, payer, objects);
+    let (player, _, _) = by;
+    let candidates = candidates(engine, by, objects);
     let picked = picked(&candidates, objects.count, value)?;
     let number = u32::try_from(picked.len()).map_err(|_| EngineFault::InvalidInFlightChoices)?;
     match objects.act {

@@ -151,7 +151,7 @@ pub(super) fn current_payment(
 }
 
 fn basic_land_type_exclusion(
-    choice: EntryValueChoice,
+    choice: &EntryValueChoice,
     previous: Option<&TypedValue>,
 ) -> Result<Option<BasicLandType>, ()> {
     match choice {
@@ -267,7 +267,7 @@ fn value_answer(
     engine: &MagicEngine,
     in_flight: &InFlightAction,
     progress: &super::in_flight::EntryValueProgress,
-    choice: EntryValueChoice,
+    choice: &EntryValueChoice,
     command: &MagicCommand,
 ) -> Answered {
     let kind = choice.kind()?;
@@ -565,7 +565,7 @@ pub(super) fn resume(
         EntryValueChoice::CopySource => copy_answer(engine, in_flight, &command),
         EntryValueChoice::CopyHost => host_answer(engine, in_flight, &command),
         EntryValueChoice::Value(_) | EntryValueChoice::DifferentBasicLandType => {
-            value_answer(engine, in_flight, progress, choice.clone(), &command)
+            value_answer(engine, in_flight, progress, &choice, &command)
         }
     };
     let Some((decision, revision, answer)) = answer else {
@@ -850,7 +850,7 @@ fn pending(engine: &MagicEngine, in_flight: &InFlightAction) -> Option<MagicOutc
         EntryValueKind::Listed(list) => listed_type::pending(engine, in_flight, authority, list),
         EntryValueKind::CardName(_) => name_choice::pending(in_flight, authority),
         EntryValueKind::BasicLandType => MagicOutcome::SuspendedBasicLandType(
-            pending_basic_land_type(in_flight, authority, choice)?,
+            pending_basic_land_type(in_flight, authority, &choice)?,
         ),
     })
 }
@@ -860,13 +860,13 @@ pub(super) fn basic_land_type_decision(
     in_flight: &InFlightAction,
 ) -> Option<PendingBasicLandTypeDecision> {
     let authority = engine.decision_authority(in_flight.decision_player)?;
-    pending_basic_land_type(in_flight, authority, current_choice(engine, in_flight)?)
+    pending_basic_land_type(in_flight, authority, &current_choice(engine, in_flight)?)
 }
 
 fn pending_basic_land_type(
     in_flight: &InFlightAction,
     authority: PlayerId,
-    choice: EntryValueChoice,
+    choice: &EntryValueChoice,
 ) -> Option<PendingBasicLandTypeDecision> {
     let InFlightStage::EntryValues(progress) = &in_flight.stage else {
         return None;
@@ -982,7 +982,7 @@ pub(super) fn stored_values(
         if let EntryValueChoice::Payment(payment) = choice {
             if let Some(value) = value {
                 let mut record =
-                    super::entry_payment::accepted(engine, payment.clone(), payment_slot, value);
+                    super::entry_payment::accepted(engine, payment, payment_slot, value);
                 record.id = DesignationOccurrenceId(next_id);
                 designations.push(record);
                 next_id = next_id

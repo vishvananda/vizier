@@ -207,6 +207,12 @@ enum Pending {
 pub(super) struct DrawStepContext {
     pub draw_step: bool,
     pub turn_draw_step: bool,
+    pub earlier: EarlierDraws,
+}
+
+/// What the player did before a draw.
+#[derive(Clone, Copy)]
+pub(super) struct EarlierDraws {
     /// The player already drew a card in this draw step.
     pub drew: bool,
     /// The player would have drawn a card earlier this turn, beside the
@@ -262,7 +268,7 @@ impl DenialProgress {
 
     /// Whether the current draw is not the first of the player's draw step.
     pub fn counts(&self, context: DrawStepContext) -> bool {
-        !context.draw_step || context.drew || self.drew
+        !context.draw_step || context.earlier.drew || self.drew
     }
 
     /// The current draw is not replaced, so the player draws the card.
@@ -456,7 +462,7 @@ impl DenialProgress {
                     first_each_turn,
                 } => {
                     if (except_first && !self.counts(context))
-                        || (first_each_turn && (context.would_draw || self.would_draw))
+                        || (first_each_turn && (context.earlier.would_draw || self.would_draw))
                     {
                         continue;
                     }

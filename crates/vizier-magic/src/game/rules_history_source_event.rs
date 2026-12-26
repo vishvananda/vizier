@@ -55,7 +55,8 @@ pub(super) fn records_history(event: &MagicEventKind) -> bool {
         | MagicEventKind::ZoneChanged(_) => true,
         MagicEventKind::TurnChanged { before, after, .. } => before.turn != after.turn,
         MagicEventKind::CombatChanged { before, after, .. } => {
-            after.is_none() || super::pair_history::declares_attacks(before, after)
+            after.is_none()
+                || super::pair_history::declares_attacks(before.as_deref(), after.as_deref())
         }
         MagicEventKind::LifeChanged { before, after, .. } => after != before,
         MagicEventKind::PermanentChanged { before, after, .. } => {

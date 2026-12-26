@@ -404,7 +404,7 @@ impl MagicEngine {
             object,
             &abilities,
             &mut designations,
-            &Default::default(),
+            &std::collections::BTreeSet::new(),
         ) {
             Ok(offers) => offers,
             Err(error) => return faulted(error),

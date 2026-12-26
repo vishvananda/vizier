@@ -25,9 +25,7 @@ pub(super) fn lower(
 ) -> Lowered<NodeAbility> {
     let except_first = matches!(kind, ir::ReplacedPlayerEvent::DrawExceptFirstInDrawStep);
     // The record of the first draw of a turn leaves out the draw step's own.
-    if (!except_first && !matches!(kind, ir::ReplacedPlayerEvent::Draw))
-        || (first_each_turn && !except_first)
-    {
+    if !except_first && (first_each_turn || !matches!(kind, ir::ReplacedPlayerEvent::Draw)) {
         return Err(lowering.refuse("ReplacementEvent", event, super::gaps::player(kind)));
     }
     let Some(players) = prevention::protected_players(recipients) else {

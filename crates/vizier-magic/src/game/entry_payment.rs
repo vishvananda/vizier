@@ -228,8 +228,8 @@ pub(super) fn options(
         }
         EntryPayment::Free => 1,
         EntryPayment::Objects(objects) => {
-            let payer = (player, entrant, &reserved.moved);
-            u32::try_from(object_payment::candidates(engine, payer, &objects).len())
+            let by = (player, entrant, &reserved.moved);
+            u32::try_from(object_payment::candidates(engine, by, &objects).len())
                 .unwrap_or(u32::MAX)
         }
         EntryPayment::Sacrifice {
@@ -255,7 +255,6 @@ pub(super) fn skips(
         EntryValueChoice::Payment(
             payment @ (EntryPayment::Life(_) | EntryPayment::Sacrifice { .. }),
         ) => options(engine, player, entrant, payment, reserved) == 0,
-        EntryValueChoice::Payment(EntryPayment::Free) => false,
         EntryValueChoice::Payment(EntryPayment::Objects(objects)) => {
             object_payment::skips(engine, (player, entrant, &reserved.moved), &objects)
         }
@@ -263,8 +262,10 @@ pub(super) fn skips(
             .objects_in(engine.location(ZoneKind::Hand, Some(player)))
             .iter()
             .all(|card| *card == entrant),
-        // The question is listed only while an object can be copied.
-        EntryValueChoice::CopySource | EntryValueChoice::CopyHost => false,
+        // A copy question is listed only while an object can be copied.
+        EntryValueChoice::Payment(EntryPayment::Free)
+        | EntryValueChoice::CopySource
+        | EntryValueChoice::CopyHost => false,
         EntryValueChoice::Value(_) | EntryValueChoice::DifferentBasicLandType => {
             choice.kind() == Some(vizier_content_magic::EntryValueKind::Opponent)
                 && super::entry_values::opponents(engine, player).is_empty()
@@ -322,17 +323,17 @@ pub(super) fn admits(
     engine: &MagicEngine,
     player: PlayerId,
     entrant: ObjectId,
-    payment: EntryPayment,
+    payment: &EntryPayment,
     reserved: &Reserved,
     ordinal: i64,
 ) -> bool {
     let options = options(engine, player, entrant, payment.clone(), reserved);
-    if let EntryPayment::Objects(objects) = &payment {
+    if let EntryPayment::Objects(objects) = payment {
         return object_payment::admits(objects, options, hand_is_hidden(engine, player), ordinal);
     }
     if let EntryPayment::Sacrifice { count, .. } = payment {
         return usize::try_from(options)
-            .is_ok_and(|options| places(ordinal, options, count).is_some());
+            .is_ok_and(|options| places(ordinal, options, *count).is_some());
     }
     u32::try_from(ordinal).is_ok_and(|ordinal| {
         ordinal > 0
@@ -426,8 +427,8 @@ pub(super) fn labels(
         EntryPayment::Life(amount) => vec![(1, format!("Pay {amount} life"))],
         EntryPayment::Free => vec![(1, "Accept".to_owned())],
         EntryPayment::Objects(objects) => {
-            let payer = (player, entrant, &reserved.moved);
-            return object_payment::labels(engine, payer, &objects);
+            let by = (player, entrant, &reserved.moved);
+            return object_payment::labels(engine, by, &objects);
         }
         EntryPayment::Reveal(subtypes) => (1_u32..)
             .zip(revealable(engine, player, entrant, subtypes))
@@ -464,14 +465,16 @@ pub(super) fn labels(
 /// assigns its occurrence identity.
 pub(super) fn accepted(
     engine: &MagicEngine,
-    payment: EntryPayment,
+    payment: &EntryPayment,
     slot: u16,
     value: TypedValue,
 ) -> DesignationState {
     match payment {
-        EntryPayment::Life(amount) => {
-            super::entry_life_payment::designation(engine, slot, CheckedI64::new(i64::from(amount)))
-        }
+        EntryPayment::Life(amount) => super::entry_life_payment::designation(
+            engine,
+            slot,
+            CheckedI64::new(i64::from(*amount)),
+        ),
         EntryPayment::Free | EntryPayment::Objects(_) => DesignationState {
             id: DesignationOccurrenceId(engine.state.next_transaction.0),
             kind: CHOSEN_INTEGER_DESIGNATION,
@@ -548,8 +551,8 @@ pub(super) fn settle(
                 .position(|record| record.slot == slot && records(record, &payment));
             if let Some(index) = record {
                 let record = designations.remove(index);
-                let payer = (player, entrant, moved);
-                let named = take(engine, payer, payment, &record, &mut settlement)?;
+                let by = (player, entrant, moved);
+                let named = take(engine, by, payment, &record, &mut settlement)?;
                 paid.push(Some(named));
             } else {
                 paid.push(None);
@@ -571,12 +574,12 @@ pub(super) fn settle(
 /// The cost of an accepted offer.
 fn take(
     engine: &MagicEngine,
-    payer: object_payment::Payer<'_>,
+    by: object_payment::Payer<'_>,
     payment: EntryPayment,
     record: &DesignationState,
     settlement: &mut Settlement,
 ) -> Result<u32, EngineFault> {
-    let (player, entrant, _) = payer;
+    let (player, entrant, _) = by;
     let TypedValue::Integer(value) = record.value else {
         return Err(EngineFault::InvalidInFlightChoices);
     };
@@ -586,7 +589,7 @@ fn take(
         EntryPayment::Objects(objects) => {
             named = object_payment::take(
                 engine,
-                payer,
+                by,
                 &objects,
                 value.get(),
                 &mut settlement.payments,

@@ -42,7 +42,7 @@ pub(super) fn entry_events(
         object,
         &abilities,
         &mut designations,
-        &Default::default(),
+        &std::collections::BTreeSet::new(),
     )?;
     // The sacrifices are over before the land moves: what follows reads the
     // game after them.

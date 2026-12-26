@@ -240,7 +240,9 @@ pub(super) fn observation(
         return Err(HistoryError::Turn);
     }
     match &value.kind {
-        HistoryObservationKind::NonlandPermanentLeft | HistoryObservationKind::SpellWarped => {}
+        HistoryObservationKind::NonlandPermanentLeft
+        | HistoryObservationKind::SpellWarped
+        | HistoryObservationKind::CombatEnded => {}
         HistoryObservationKind::Damage {
             source,
             source_types,
@@ -348,7 +350,6 @@ pub(super) fn observation(
             }
             player(*value, players)?;
         }
-        HistoryObservationKind::CombatEnded => {}
         HistoryObservationKind::Departed {
             old,
             snapshot: captured,

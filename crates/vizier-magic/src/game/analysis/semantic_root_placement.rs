@@ -35,7 +35,7 @@ pub(super) fn place(
         placement.role,
     )
     .with_counters(placement.counters)
-    .as_restoration();
+    .with_restoration();
     let mut batch = engine
         .zone_batch(&[request])
         .map_err(|_| SimulationError::Construction)?;

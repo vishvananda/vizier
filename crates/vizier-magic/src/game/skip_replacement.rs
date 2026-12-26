@@ -24,7 +24,8 @@ use crate::state::{
     RuleQueryEffect, RuleQueryKind, RuleTag, RulesSource, TypedValue, ZoneKind, duration_active,
 };
 use draw_denial::{
-    DenialAnswer, DenialOffer, DenialProgress, DrawStepContext, Queued, RevealedDrawDenial,
+    DenialAnswer, DenialOffer, DenialProgress, DrawStepContext, EarlierDraws, Queued,
+    RevealedDrawDenial,
 };
 
 pub(super) const ISLAND_SANCTUARY_ATTACK_RESTRICTION: RuleTag = RuleTag(49);
@@ -392,10 +393,13 @@ pub(super) fn plan_draw_replacements(
         let context = DrawStepContext {
             draw_step: draw_step_player == Some(instruction.player),
             turn_draw_step: turn_draw_step_player == Some(instruction.player),
-            // A step that this plan enters has no earlier draw.
-            drew: turn_draw_step_player.is_none() && drew_in_draw_step(engine, instruction.player),
-            would_draw: proposed.holds(instruction.player)
-                || draw_proposals::would_draw(engine, &plan.before, instruction.player),
+            earlier: EarlierDraws {
+                // A step that this plan enters has no earlier draw.
+                drew: turn_draw_step_player.is_none()
+                    && drew_in_draw_step(engine, instruction.player),
+                would_draw: proposed.holds(instruction.player)
+                    || draw_proposals::would_draw(engine, &plan.before, instruction.player),
+            },
         };
         let mut kept = 0_i64;
         let (draw_limit, mut drawn_so_far) = player_draw_cap(
@@ -840,8 +844,10 @@ fn draw_context(engine: &MagicEngine, player: PlayerId, turn_draw_step: bool) ->
     DrawStepContext {
         draw_step,
         turn_draw_step,
-        drew: drew_in_draw_step(engine, player),
-        would_draw: draw_proposals::would_draw(engine, &[], player),
+        earlier: EarlierDraws {
+            drew: drew_in_draw_step(engine, player),
+            would_draw: draw_proposals::would_draw(engine, &[], player),
+        },
     }
 }
 

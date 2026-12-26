@@ -970,24 +970,20 @@ fn printed_keywords_keep_their_position_after_linking() {
 /// activation, not a lowering.
 #[test]
 fn activation_costs_and_limits_the_catalog_cannot_hold_are_refused() {
-    for (text, capability) in [
-        // A payment for mana cannot fix the number of a cost (rule 605.3b).
-        (
-            "{T}, Remove all charge counters from this artifact: Add {C}.",
-            NodeCapability::Engine("a cost with a number that the payer fixes in a mana ability"),
-        ),
-    ] {
-        let audits = audit("Artifact", text);
-        assert!(audits[0].lowered.is_none(), "{text}");
-        assert!(
-            audits[0]
-                .refusals
-                .iter()
-                .any(|refusal| refusal.capability == capability),
-            "{text}: {:?}",
-            audits[0].refusals
-        );
-    }
+    // A payment for mana cannot fix the number of a cost (rule 605.3b).
+    let text = "{T}, Remove all charge counters from this artifact: Add {C}.";
+    let capability =
+        NodeCapability::Engine("a cost with a number that the payer fixes in a mana ability");
+    let audits = audit("Artifact", text);
+    assert!(audits[0].lowered.is_none(), "{text}");
+    assert!(
+        audits[0]
+            .refusals
+            .iter()
+            .any(|refusal| refusal.capability == capability),
+        "{text}: {:?}",
+        audits[0].refusals
+    );
     // Rule 118.3: the source loses every counter of the kind, which can be
     // none.
     let audits = audit(
