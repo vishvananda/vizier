@@ -885,6 +885,9 @@ fn lower_static(lowering: &mut Lowering, ability: &ir::Ability) -> Lowered<NodeA
     if let Some(keyword) = keyword::characteristic(ability) {
         return Ok(NodeAbility::Keyword(keyword));
     }
+    if let Some(node) = super::domain_landwalk::lower(lowering, ability) {
+        return node;
+    }
     let host = lowering.host_type();
     static_ability::lower_static(lowering, ability, host)
 }

@@ -172,6 +172,7 @@ mod discard_share;
 #[cfg(test)]
 mod distinct_values_tests;
 mod distribution;
+mod domain_landwalk;
 pub(crate) mod duration;
 mod earlier_measure;
 mod earthbend;

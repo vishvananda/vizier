@@ -35,3 +35,11 @@ fn a_later_target_shares_one_of_the_listed_types_with_an_earlier_one() {
         "Exchange control of target artifact or creature and another target permanent that shares one of those types with it. (This effect lasts indefinitely.)",
     );
 }
+
+#[test]
+fn a_landwalk_of_each_basic_land_type_is_one_grant_for_each_type() {
+    accepts(
+        "Creature — Treefolk",
+        "Domain — For each basic land type among lands you control, this creature has landwalk of that type. (It can't be blocked as long as defending player controls a land of that type.)",
+    );
+}

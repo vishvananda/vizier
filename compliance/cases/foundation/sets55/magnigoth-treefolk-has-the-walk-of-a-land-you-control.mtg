@@ -1,0 +1,30 @@
+compliance = 5;
+id = "foundation.sets55.magnigoth_treefolk_has_the_walk_of_a_land_you_control";
+case = "Magnigoth Treefolk cannot be blocked by a player with a land of a type you control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "combat"];
+covers = ["702.14c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b153e4c4-6557-43a6-8404-e4450f879945" as $tree { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lA2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lB2; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$tree] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$blocker -> $tree];
+}
