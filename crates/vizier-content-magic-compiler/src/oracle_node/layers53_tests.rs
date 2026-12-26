@@ -447,3 +447,14 @@ fn only_a_test_of_one_object_reads_that_it_was_blocked() {
     let set = "Node Probe deals 4 damage to target creature that blocked this turn.";
     assert!(compiles("Instant", set).is_err());
 }
+
+#[test]
+fn a_permission_takes_the_cards_of_two_exiles() {
+    let text = "When Node Probe enters, exile target card other than a basic land card \
+                from an opponent's graveyard. Search that player's graveyard, hand, and \
+                library for any number of cards with the same name as that card and exile \
+                them. Then that player shuffles. For as long as you control Node Probe, \
+                you may play one of the exiled cards, and you may spend mana as though \
+                it were mana of any color to cast it.";
+    compiles("Legendary Creature — Human Ninja", text).unwrap();
+}

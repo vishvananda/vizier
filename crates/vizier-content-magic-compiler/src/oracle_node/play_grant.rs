@@ -597,6 +597,7 @@ fn emit(
         }
         Source::Arrived { .. }
         | Source::Exiled(_)
+        | Source::Joined(_)
         | Source::OwnGraveyard
         | Source::Milled(_)
         | Source::Looked { .. }
@@ -718,6 +719,9 @@ pub(super) struct Countered {
 enum Source {
     /// The arrivals of the exile of this instruction.
     Exiled(u32),
+    /// The cards of several exiles of this program together: the result of
+    /// the last one.
+    Joined(u32),
     /// Announced cards of the controller's graveyard.
     OwnGraveyard,
     /// The arrivals of the controller's mill of this instruction.
@@ -755,6 +759,7 @@ impl Source {
     const fn zone(self) -> PlayZone {
         match self {
             Self::Exiled(_)
+            | Self::Joined(_)
             | Self::Arrived { .. }
             | Self::Looked { .. }
             | Self::Own { .. }
@@ -894,6 +899,10 @@ pub(super) fn narrowed(cards: &ir::ObjectSet) -> Option<Narrowed<'_>> {
 /// The proof of where a set of cards is. A set in another zone than its
 /// grant names would give no permission.
 fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'static str> {
+    // "One of the exiled cards", where two instructions exiled them.
+    if let ir::ObjectSet::Union(parts) = cards {
+        return joined_source(scope, parts);
+    }
     if let Some((result, one)) = named_choice(cards)
         && let Some(zone) = scope.card_selections.get(&result).copied()
         && let Some((set, maximum)) = scope.selections.get(&result).copied()
@@ -1016,6 +1025,28 @@ fn card_source(scope: &mut Scope, cards: &ir::ObjectSet) -> Result<Source, &'sta
         });
     }
     Err("permission cards outside exile")
+}
+
+/// Cards that several instructions of this program put into exile. The set
+/// itself is lowered as the union of their arrivals.
+fn joined_source(scope: &mut Scope, parts: &[ir::ObjectSet]) -> Result<Source, &'static str> {
+    let mut last = None;
+    for part in parts {
+        last = match card_source(scope, part)? {
+            Source::Exiled(result) | Source::Arrived { result, .. } => Some(result),
+            Source::Joined(_)
+            | Source::OwnGraveyard
+            | Source::Milled(_)
+            | Source::Looked { .. }
+            | Source::Countered { .. }
+            | Source::EventCard
+            | Source::Fixed { .. }
+            | Source::Own { .. }
+            | Source::Chosen { .. } => return Err("permission for this set of cards"),
+        };
+    }
+    last.map(Source::Joined)
+        .ok_or("permission for this set of cards")
 }
 
 /// The instruction whose moved cards a set names.
@@ -1224,6 +1255,7 @@ fn duration(
     }
     // "For as long as it remains exiled" names the choice or the exile.
     let (Source::Exiled(result)
+    | Source::Joined(result)
     | Source::Arrived { result, .. }
     | Source::Countered { result, .. }
     | Source::Looked { result, .. }
