@@ -143,11 +143,10 @@ impl vizier_engine::damage::CompletionRules for Rules<'_> {
                         kept.insert((object, kind));
                     }
                 }
-                let no_creature = exceptions.unmarked.binary_search(&object).is_ok();
-                if no_creature {
+                if exceptions.unmarked.binary_search(&object).is_ok() {
                     unmarked.insert(object);
                 }
-                if assignment.deathtouch && amount > GameInt::ZERO && !no_creature {
+                if assignment.deathtouch && amount > GameInt::ZERO {
                     deathtouch_sources
                         .entry(object)
                         .or_default()
@@ -235,8 +234,8 @@ impl vizier_engine::damage::CompletionRules for Rules<'_> {
                     .marked
                     .checked_add(amount)
                     .map_err(|_| EventApplyError::DamageOverflow)?;
+                permanent.damage.last_marked_at = Some(event);
             }
-            permanent.damage.last_marked_at = Some(event);
         }
         for (object, sources) in deathtouch_sources {
             let object = state

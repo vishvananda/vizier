@@ -66,7 +66,7 @@ pub(super) fn capture_recipients(
                 continue;
             };
             let current = query
-                .current_characteristics(*object)
+                .current_characteristics_shared(*object)
                 .map_err(|_| EngineFault::Characteristics)?;
             let is = |card_type: Option<CardTypeId>| {
                 card_type.is_some_and(|id| current.type_line.card_types.contains(&id))

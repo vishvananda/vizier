@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.layers53.deathtouch-kills-after-umbra-armor-was-used-earlier-in-the-turn";
+case = "Deathtouch damage destroys a creature whose umbra armor was used up earlier in the turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "damage", "boundary:recipient-root-order"];
+covers = ["702.2b", "704.5h", "702.89a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ee6cc1-902d-4f56-afa5-6fa4813bfbbc" as $rats { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "354affb3-1be7-4a9e-91da-2989eb54f62d" as $umbra { owner = A; controller = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; controller = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $s3 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $umbra targeting $giant;
+  A cast $murder targeting $giant;
+  A attack [$giant] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$rats -> $giant];
+  A pass priority;
+  B pass priority;
+}

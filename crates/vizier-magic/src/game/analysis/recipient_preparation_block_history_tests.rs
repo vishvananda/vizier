@@ -142,9 +142,12 @@ fn blocked_fixture(opponent: &str, deathtouch: bool) -> Fixture {
                 crate::game::analysis::fault_capture::notes().subject
             );
         }
+        // The check after the damage forgot the deathtouch record of the
+        // survivor and left its marked damage (rules 702.2b and 704.5h).
         assert!(
             matches!(&fixture.engine.rules_query().object(bears[0]).unwrap().role,
-            ObjectRole::Permanent(permanent) if !permanent.damage.deathtouch_sources.is_empty())
+            ObjectRole::Permanent(permanent) if permanent.damage.deathtouch_sources.is_empty()
+                && permanent.damage.marked > crate::state::GameInt::ZERO)
         );
         assert!(fixture.engine.rules_query().object(bears[1]).is_some());
     }
@@ -263,7 +266,7 @@ fn block_history_payment(
 }
 
 #[test]
-fn private_payment_preserves_deathtouch_history_on_an_indestructible_survivor() {
+fn private_payment_is_independent_after_deathtouch_on_an_indestructible_survivor() {
     assert_eq!(
         block_history_payment("Forest", true),
         block_history_payment("Mountain", true)

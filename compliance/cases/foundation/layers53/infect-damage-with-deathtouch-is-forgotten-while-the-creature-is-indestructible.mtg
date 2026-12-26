@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.layers53.infect-damage-with-deathtouch-is-forgotten-while-the-creature-is-indestructible";
+case = "An infect creature with deathtouch does not kill a creature later that was indestructible as the damage was dealt";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "damage", "boundary:recipient-root-order"];
+covers = ["702.2b", "704.5h", "702.90c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "216cb26e-8da9-478b-bfbc-8030f7adee72" as $avacyn { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9d95d173-5c7f-4e0c-bcdc-9b90fcd7339b" as $elf { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "f5f4dd28-f4ae-4d39-b9b8-6ebfd63c93fe" as $collar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b1544f21-7e98-461b-aed5-e748b0168c52" as $swords { owner = A; controller = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $collar ability printed 2 targeting $elf;
+  A attack [$elf] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$giant -> $elf];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $swords targeting $avacyn;
+}

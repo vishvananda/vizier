@@ -116,6 +116,8 @@ pub(super) fn advance_boundary_slice(
     } else {
         Phase::StateBased
     };
+    // The records that a check without an action leaves to forget.
+    let forgotten = std::cell::RefCell::new(Vec::new());
     advance_slice(
         transaction,
         context,
@@ -154,12 +156,30 @@ pub(super) fn advance_boundary_slice(
                     BatchDerivation::Awaiting(Suspension::Legend(Box::new(group))),
                 ),
                 crate::game::state_based_choice::Derived::Complete(mutations) => {
+                    if super::state_based::deathtouch::only_forgets(&mutations) {
+                        *forgotten.borrow_mut() = mutations;
+                        return Ok(BatchDerivation::Actions(Vec::new()));
+                    }
                     Ok(BatchDerivation::Actions(mutations))
                 }
             }
         },
         |transaction, context, events, continuation| {
             let resuming = std::mem::take(&mut resume_pass);
+            let forgets = forgotten.take();
+            if !forgets.is_empty() {
+                let staged = stage_boundary_events(
+                    transaction,
+                    context,
+                    CauseRef::Event(continuation.parent),
+                    Some(continuation.parent),
+                    forgets,
+                )?;
+                if let Some(last) = staged.last() {
+                    continuation.parent = last.sequence;
+                }
+                events.extend(staged);
+            }
             if !resuming && super::has_pending_return(transaction.state(), queries.pack) {
                 return Ok(AfterStateBased::Awaiting(Suspension::SubgameReturn));
             }

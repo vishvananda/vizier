@@ -22,6 +22,9 @@ use vizier_content_magic::TargetPredicate;
 mod aura;
 pub(super) use aura::aura_target_legal;
 
+#[path = "state_based_deathtouch.rs"]
+pub(super) mod deathtouch;
+
 #[path = "state_based_counter_cancellation.rs"]
 pub(super) mod counter_cancellation;
 
@@ -225,7 +228,9 @@ pub(super) fn mutations_with_choices(
     // creature from the same combat, and each event must follow the last.
     let mut destroyed = Vec::new();
     let mut combat = super::regeneration::CombatProgress::new();
+    let mut recorded = Vec::new();
     for object in objects_in(state, location(state, ZoneKind::Battlefield, None)) {
+        recorded.extend(deathtouch::record(state, *object));
         if deferred.contains(object) {
             continue;
         }
@@ -406,6 +411,7 @@ pub(super) fn mutations_with_choices(
     mutations.extend(departures.map(MagicEventKind::ZoneChanged));
     mutations.extend(records.into_iter().flatten());
     mutations.extend(shuffles);
+    deathtouch::forget(recorded, &seen, &mut mutations);
     // Departures already remove attachments that touch their old occurrences.
     mutations.extend(
         invalid_equipment
