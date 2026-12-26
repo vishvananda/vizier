@@ -77,6 +77,12 @@ pub const PERFORMED_DAMAGED_CAPTURE: u16 = 65_445;
 /// The objects that one instruction put a counter on.
 pub const PERFORMED_COUNTERED_CAPTURE: u16 = 65_460;
 
+/// The number of counters that were put on permanents during this resolution.
+pub const PERFORMED_COUNTERS_PUT_CAPTURE: u16 = 65_461;
+/// The number of counters that were removed from permanents, which is the
+/// number that a move of counters took with it (rule 122.5).
+pub const PERFORMED_COUNTERS_TAKEN_CAPTURE: u16 = 65_462;
+
 /// The objects that were put into a library, and into a hand.
 pub const PERFORMED_LIBRARY_ARRIVALS_CAPTURE: u16 = 65_446;
 pub const PERFORMED_HAND_ARRIVALS_CAPTURE: u16 = 65_447;
@@ -134,6 +140,8 @@ pub const fn performed_total_capture(tag: u16) -> bool {
                 | PERFORMED_ENTRIES_CAPTURE
                 | PERFORMED_DAMAGED_CAPTURE
                 | PERFORMED_COUNTERED_CAPTURE
+                | PERFORMED_COUNTERS_PUT_CAPTURE
+                | PERFORMED_COUNTERS_TAKEN_CAPTURE
                 | PERFORMED_LIBRARY_ARRIVALS_CAPTURE
                 | PERFORMED_HAND_ARRIVALS_CAPTURE
         )
@@ -182,6 +190,9 @@ const _: () = {
         PERFORMED_DRAWS_CAPTURE,
         PERFORMED_ENTRIES_CAPTURE,
         PERFORMED_DAMAGED_CAPTURE,
+        PERFORMED_COUNTERED_CAPTURE,
+        PERFORMED_COUNTERS_PUT_CAPTURE,
+        PERFORMED_COUNTERS_TAKEN_CAPTURE,
         PERFORMED_LIBRARY_ARRIVALS_CAPTURE,
         PERFORMED_HAND_ARRIVALS_CAPTURE,
         PERFORMED_ARRIVALS_CAPTURE,
