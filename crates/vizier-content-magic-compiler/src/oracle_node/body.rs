@@ -1280,6 +1280,7 @@ fn lower_step(
         | ir::Instruction::ForEachObject { .. }
         | ir::Instruction::ForEachPlayerInTurnOrder { .. }
         | ir::Instruction::ForEachPlayerInChosenOrder { .. } => {
+            super::play_offered_exile::note(scope, &instructions[position..]);
             // A complete temporary exile is one atomic effect.
             let temporary_exile = parent == Extent::Whole
                 && instructions.len() == 2
