@@ -109,16 +109,17 @@ fn connive_and_endure_are_instructions_of_a_sequence() {
 }
 
 #[test]
-fn a_sole_instruction_ends_the_turn() {
+fn ending_the_turn_follows_other_instructions() {
     lowers("Instant", "End the turn.");
     lowers(
         "Instant",
         "End the turn. At the beginning of your next end step, you lose the game.",
     );
-    refuses(
-        "Sorcery",
-        "Destroy all creatures. End the turn.",
-        NodeCapability::Engine("end the turn after another effect or a condition"),
+    lowers("Sorcery", "Destroy all creatures. End the turn.");
+    lowers("Sorcery", "If it's your turn, end the turn.");
+    lowers(
+        "Artifact",
+        "{T}: The player whose turn it is may end the turn.",
     );
 }
 

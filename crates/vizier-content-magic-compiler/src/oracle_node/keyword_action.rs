@@ -344,7 +344,10 @@ pub fn lower_keyword(
             super::assimilate::lower(lowering, scope, object)
         }
         ir::KeywordAction::LoseGame => lose_game(lowering, scope, actor),
-        ir::KeywordAction::EndTheTurn => end_the_turn(lowering, scope, operation),
+        ir::KeywordAction::EndTheTurn => {
+            end_the_turn(scope);
+            Ok(())
+        }
         ir::KeywordAction::RemoveFromCombat { object } => {
             controller_acts(lowering, operation, actor)?;
             remove_from_combat(lowering, scope, object)
@@ -2346,27 +2349,24 @@ fn gain_energy(
 }
 
 /// Rule 724.1. The engine drops the abilities that triggered before the
-/// process. It cannot tell an ability that an earlier instruction of this
-/// resolution caused from one that the process causes, so no effect may
-/// precede this one.
-fn end_the_turn(
-    lowering: &mut Lowering,
-    scope: &mut Scope,
-    operation: &ir::Operation,
-) -> Lowered<()> {
-    if scope.extent == super::bindings::Extent::Branch
-        || scope.optional_resolution
-        || scope.payment.is_some()
-        || !scope.emitter.reading_initial_state()
+/// process, also those that an earlier instruction of this resolution caused.
+/// The process exiles the resolving spell. A whole program says so to the
+/// exit of the spell; a branch moves the spell itself, so that another branch
+/// leaves it to its normal exit.
+fn end_the_turn(scope: &mut Scope) {
+    if scope.resolution == super::bindings::Resolution::Spell
+        && scope.extent == super::bindings::Extent::Branch
     {
-        return Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("end the turn after another effect or a condition"),
-        ));
+        let exile = scope
+            .emitter
+            .constant(vizier_rules::SpellExitZone::Exile.tag());
+        scope.emitter.require(Capability::ZoneMoveProposal);
+        scope
+            .emitter
+            .require(Capability::CoreAction(ActionKind::MoveResolvingSpell));
+        apply(scope, ActionKind::MoveResolvingSpell, vec![exile], 1);
     }
     apply(scope, ActionKind::EndTheTurn, Vec::new(), 1);
-    Ok(())
 }
 
 fn lose_game(lowering: &mut Lowering, scope: &mut Scope, actor: &ir::PlayerSet) -> Lowered<()> {
