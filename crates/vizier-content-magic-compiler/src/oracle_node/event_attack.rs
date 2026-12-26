@@ -242,6 +242,13 @@ fn declaration(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTr
         }
     } else if source_attacker {
         TriggerSubject::Source
+    } else if matches!(defenders, ir::AttackDefenders::Any)
+        && matches!(
+            by,
+            Some(ir::PlayerSet::One(ir::PlayerRef::AbilityController))
+        )
+    {
+        return attack_with(lowering, attackers, by.as_ref());
     } else {
         return Err(lowering.refuse(
             "EventSpec",
@@ -263,6 +270,26 @@ fn declaration(lowering: &mut Lowering, event: &ir::EventSpec) -> Lowered<NodeTr
         }
     }
     Ok(trigger)
+}
+
+/// "Whenever you attack with [a creature]": each described creature that you
+/// declare is one occurrence (rules 508.3c and 603.2c). "This creature and/or
+/// your commander" is one group of the declaration.
+fn attack_with(
+    lowering: &mut Lowering,
+    attackers: &ir::ObjectFilter,
+    by: Option<&ir::PlayerSet>,
+) -> Lowered<NodeTrigger> {
+    if matches!(attackers, ir::ObjectFilter::AnyOf(_)) && names_source(attackers) {
+        return group_declaration(lowering, attackers, by, 1, false);
+    }
+    let yours =
+        ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController));
+    let each = ir::EventSpec::Object {
+        event: ir::ObjectEvent::Attacks,
+        objects: ir::ObjectFilter::AllOf(vec![attackers.clone(), yours]),
+    };
+    super::trigger::lower_event(lowering, &each)
 }
 
 /// "Whenever this creature and at least one Human attack" and "equipped
@@ -765,7 +792,9 @@ mod tests {
             by: Some(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
             defenders: AttackDefenders::Any,
         };
-        assert!(lower(&mut Lowering::default(), &attack).is_err());
+        // Each creature that you declare is one occurrence (rule 508.3c).
+        let each = lower(&mut Lowering::default(), &attack).unwrap();
+        assert!(each.spec.object_filter.is_some());
         let whole = EventSpec::Batch {
             event: Box::new(attack),
             per: BatchPer::Whole,

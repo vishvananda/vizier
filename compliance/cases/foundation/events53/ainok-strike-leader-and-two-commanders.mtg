@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.events53.ainok-strike-leader-and-two-commanders";
+case = "The Strike Leader and two commanders make one Goblin for the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger", "Ainok Strike Leader"];
+covers = ["508.3c", "508.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8c1fda45-09f1-4b58-a487-e11c868e1357" as $ainok { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3e0a0276-b640-41c7-95bd-ba3067f5c911" as $commander { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "584cee10-f18c-4633-95cc-f2e7a11841ac" as $partner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+}
+
+actions {
+  A attack [$ainok, $commander, $partner] at B;
+  A pass priority;
+  B pass priority;
+}

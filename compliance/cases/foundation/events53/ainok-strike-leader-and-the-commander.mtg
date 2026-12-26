@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.events53.ainok-strike-leader-and-the-commander";
+case = "The Strike Leader and the commander together make one attacking Goblin and the Leader can protect it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger", "Ainok Strike Leader"];
+covers = ["508.3c", "508.4", "702.12b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "8c1fda45-09f1-4b58-a487-e11c868e1357" as $ainok { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $commander { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+}
+
+actions {
+  A attack [$ainok, $commander] at B;
+  A pass priority;
+  B pass priority;
+  A activate $ainok ability printed 2;
+  A pass priority;
+  B pass priority;
+}
