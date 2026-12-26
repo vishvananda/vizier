@@ -140,7 +140,7 @@ impl SemanticPaidCost {
                             })
                             .collect::<Result<Vec<_>, SimulationError>>()
                     };
-                bound.increases = bind(&increases, profile.target_count)?;
+                bound.increases = bind(&increases, profile.self_increase)?;
                 bound.reductions = bind(&reductions, profile.self_reduction)?;
                 Ok(bound)
             })

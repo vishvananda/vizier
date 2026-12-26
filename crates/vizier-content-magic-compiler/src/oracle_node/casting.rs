@@ -233,6 +233,20 @@ fn conditional(
         ir::CastingRule::Flash {
             additional_cost: None,
         } => condition::flash(lowering, ability, condition),
+        ir::CastingRule::AdditionalCost {
+            cost,
+            repetition: ir::CostRepetition::Once,
+            optional: false,
+        } if let ir::Condition::TargetsMatch {
+            object: ir::ObjectRef::Source,
+            kind,
+            filter,
+        } = condition
+            && let [ir::CostPart::Mana(symbols)] = cost.parts.as_slice()
+            && let [ir::ManaSymbol::Generic(amount)] = symbols.as_slice() =>
+        {
+            cost_condition::lower_increase(lowering, condition, kind, filter, *amount)
+        }
         ir::CastingRule::Permission { .. }
         | ir::CastingRule::AdditionalCost { .. }
         | ir::CastingRule::AlternativeCostWithFlash(_)

@@ -868,6 +868,25 @@ fn render_cost_modifier(
                 ),
             );
         }
+        crate::StaticCostModifier::SelfSpellIncreaseIfTargetMatches { generic, target } => {
+            return Ok(
+                super::static_cost_modifier_render::conditional_self_reduction(
+                    generic,
+                    None,
+                    match target {
+                        crate::CostTargetRole::Spell => {
+                            " more to cast if it targets a qualifying spell."
+                        }
+                        crate::CostTargetRole::Permanent => {
+                            " more to cast if it targets a qualifying permanent."
+                        }
+                        crate::CostTargetRole::Card => {
+                            " more to cast if it targets a qualifying card."
+                        }
+                    },
+                ),
+            );
+        }
         crate::StaticCostModifier::SelfSpellReductionIfTargetMatches {
             generic,
             colored,

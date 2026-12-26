@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules53.vanish-into-eternity-artifact";
+case = "A permanent that is no creature costs the printed amount";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:rules53", "boundary:recipient-root-order"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "c14e422b-6412-45ce-8e82-d47ba61557a0" as $spell { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$x]; };
+  A pass priority;
+  B pass priority;
+}

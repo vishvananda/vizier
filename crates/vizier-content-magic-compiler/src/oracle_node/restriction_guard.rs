@@ -469,7 +469,8 @@ fn cost_place(modifier: StaticCostModifier<'_>, exact: bool) -> Result<Place, &'
         | C::SelfSpellReductionIfControllerAttacked { .. }
         | C::SelfSpellReductionIfTargetsTappedCreature { .. }
         | C::SelfSpellReductionIfCondition { .. }
-        | C::SelfSpellReductionIfTargetMatches { .. } => Err("guarded own spell cost"),
+        | C::SelfSpellReductionIfTargetMatches { .. }
+        | C::SelfSpellIncreaseIfTargetMatches { .. } => Err("guarded own spell cost"),
         C::SpellTargetReduction { .. } => Err("guarded targeted cost"),
         C::MorphCostIncrease { .. } => Err("guarded turn face up cost"),
         C::ActivatedAbility { .. } | C::ControllerNonmanaActivationReduction { .. } => {

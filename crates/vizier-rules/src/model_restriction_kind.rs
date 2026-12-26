@@ -195,6 +195,8 @@ tagged_kinds! {
         SelfSpellCostReductionIfCondition = 155,
         /// A spell's own reduction when an announced target qualifies.
         SelfSpellCostReductionIfTargetMatches = 156,
+        /// A spell's own increase when an announced target qualifies.
+        SelfSpellCostIncreaseIfTargetMatches = 249,
         /// The ability holds a typed rule about how often abilities trigger
         /// (rules 603.2 and 603.2d).
         TriggerRule = 157,
@@ -395,6 +397,7 @@ impl RestrictionKind {
             | Self::SelfSpellCostReductionIfTargetsTappedCreature
             | Self::SelfSpellCostReductionIfCondition
             | Self::SelfSpellCostReductionIfTargetMatches
+            | Self::SelfSpellCostIncreaseIfTargetMatches
             | Self::SpellCostAdjustmentByCount
             | Self::SpellCostReductionForChosenCardType
             | Self::SpellCostReductionWhenTargetingSource
@@ -632,6 +635,7 @@ impl RestrictionKind {
             | Self::SelfSpellCostReductionIfTargetsTappedCreature
             | Self::SelfSpellCostReductionIfCondition
             | Self::SelfSpellCostReductionIfTargetMatches
+            | Self::SelfSpellCostIncreaseIfTargetMatches
             | Self::SelfSpellCostReductionIfOpponentCounters
             | Self::SpellCostReductionForChosenCardType
             | Self::SpellCostReductionForCharacteristics

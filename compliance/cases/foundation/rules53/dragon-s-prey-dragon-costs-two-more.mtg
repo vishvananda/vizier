@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.rules53.dragon-s-prey-dragon-costs-two-more";
+case = "Destroying a Dragon costs two more";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:rules53", "boundary:recipient-root-order"];
+covers = ["601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "86cb340f-ef06-4be9-b457-703784387dbe" as $spell { owner = A; zone = hand; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $x { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $spell choosing { target_group 1 = [$x]; };
+  A pass priority;
+  B pass priority;
+}
