@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.events53.the_lord_of_pain_targets_another_player_than_the_caster";
+case = "The first spell of each player deals damage equal to its mana value to the other player, the opponent gains no life and the controller does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "events53"];
+covers = ["603.2", "119.7", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1, red: 1, white: 1 };
+  mana B = { white: 1 };
+  card oracle "b194f277-5045-4391-8b48-d555a6d657a7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $ha { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $hb { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $m targeting $b1 hold;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $s targeting B;
+  A pass priority;
+  B cast $hb hold choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A choose for $card choice 0 = A;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $ha choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+}
