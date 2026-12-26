@@ -571,7 +571,7 @@ type Selected = (PlayZone, PlayPermissionCards, Vec<ir::ObjectFilter>);
 /// controller's graveyard, the top card of the controller's library or the
 /// cards of the source's exile record.
 fn cards_of(lowering: &Lowering, cards: &ir::ObjectSet) -> Result<Selected, &'static str> {
-    if let Some(filters) = exile_record::zone(cards) {
+    if let Some(filters) = exile_record::record_filters(cards) {
         // The record takes only the cards that an instruction exiles.
         if lowering.exile.has_unrecorded_writer() {
             return Err("record of the cards that a cost or a replacement exiles");
@@ -676,7 +676,11 @@ fn conjoin<'a>(
                 zone: ir::EventZone::Graveyard,
             })
         );
-    if !repeats_zone && !matches!(filter, ir::ObjectFilter::Any) {
+    // "A land or a spell" names every card: one of the two takes any.
+    let every = matches!(filter, ir::ObjectFilter::Any)
+        || matches!(filter, ir::ObjectFilter::AnyOf(members)
+            if members.iter().any(|member| matches!(member, ir::ObjectFilter::Any)));
+    if !repeats_zone && !every {
         conjuncts.push(filter);
     }
 }

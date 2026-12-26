@@ -239,6 +239,17 @@ pub(super) fn zone(set: &ir::ObjectSet) -> Option<Vec<ir::ObjectFilter>> {
     })
 }
 
+/// The filters of the cards of the source's record that `set` names: the
+/// record, a part of it that a filter describes, or "the exiled card", which
+/// is each of the cards when there is more than one (rule 607.3).
+pub(super) fn record_filters(set: &ir::ObjectSet) -> Option<Vec<ir::ObjectFilter>> {
+    described(set).map(|found| {
+        let mut conjuncts = found.conjuncts;
+        conjuncts.extend(found.matching.cloned());
+        conjuncts
+    })
+}
+
 fn described(set: &ir::ObjectSet) -> Option<Described<'_>> {
     if let ir::ObjectSet::One(ir::ObjectRef::Query { objects, index: 0 }) = set {
         return described(objects);
