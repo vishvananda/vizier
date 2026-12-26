@@ -105,16 +105,18 @@ pub(in crate::game) fn deck_owner(
     }
 }
 
-/// Rule 701.32b: the top card of the deck of `player` moves off the deck and
-/// turns face up. A player without a deck, or with an empty one, sets nothing
-/// in motion.
+/// Rule 701.32b: the top card of the scheme deck of `player` moves off the
+/// deck and turns face up. A player without a scheme deck, or with an empty
+/// one, sets nothing in motion. A planar deck is in the same place, and its
+/// cards stay there (rule 904.9 is only for schemes).
 pub(in crate::game) fn set_in_motion(
     query: RulesQuery<'_>,
     player: PlayerId,
 ) -> Option<ZoneChangeRequest> {
     let deck = query.optional_location(ZoneKind::Command, Some(player))?;
-    let top = query.objects_in(deck).last()?;
-    Some(turn_face_up(query, *top))
+    let top = *query.objects_in(deck).last()?;
+    scheme(query.pack, query.object(top)?)?;
+    Some(turn_face_up(query, top))
 }
 
 /// Whether the scheme is not ongoing (rule 314.6).
