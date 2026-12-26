@@ -101,7 +101,7 @@ fn expected(
     {
         Some(EvaluationRequest::MiracleReveal { card, .. }) => {
             crate::game::miracle::draw::validate(engine, cursor, *card)?;
-            Ok(crate::game::miracle::draw::choice(*card))
+            crate::game::miracle::draw::choice(engine.rules_query(), &engine.pack, *card)
         }
         Some(EvaluationRequest::ObjectSelection(request)) => {
             super::object_selection::validate(engine, cursor, request)?;

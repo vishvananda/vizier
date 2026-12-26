@@ -19,9 +19,7 @@ pub(super) fn restore(
         return Ok(false);
     }
     let source = choice.source.ok_or(invalid)?;
-    if choice.candidates != [source]
-        || choice.minimum != 0
-        || choice.maximum != 1
+    if choice.minimum != 0
         || choice.ordered
         || !choice.prior.is_empty()
         || !choice.prior_placements.is_empty()
@@ -33,6 +31,17 @@ pub(super) fn restore(
         return Err(invalid);
     }
     let card = *bindings.get(&source).ok_or(invalid)?;
+    let offered = crate::game::miracle::draw::choice(engine.rules_query(), &engine.pack, card)
+        .map_err(|_| invalid)?;
+    let mut candidates = choice
+        .candidates
+        .iter()
+        .map(|handle| bindings.get(handle).copied().ok_or(invalid))
+        .collect::<Result<Vec<_>, _>>()?;
+    candidates.sort_unstable();
+    if candidates != offered.candidates || choice.maximum != offered.maximum {
+        return Err(invalid);
+    }
     let (subject, evaluation) = if choice.subject == SemanticPendingSubject::TurnBoundary {
         if engine.active_flow().turn.step != Some(crate::state::StepKind::Draw) {
             return Err(invalid);
@@ -66,7 +75,7 @@ pub(super) fn restore(
         meta,
         choice.decision_player,
         subject,
-        crate::game::miracle::draw::choice(card),
+        offered,
     )
     .map_err(|_| invalid)?;
     cursor.evaluation = evaluation;

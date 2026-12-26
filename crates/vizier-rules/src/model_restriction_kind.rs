@@ -35,6 +35,8 @@ tagged_kinds! {
         RevealFirstDrawEachTurn = 185,
         /// The same, on the controller's own turns.
         RevealFirstDrawOnOwnTurns = 186,
+        /// "You may reveal the first card you draw each turn as you draw it."
+        MayRevealFirstDrawEachTurn = 187,
         MaximumHandSize = 13,
         DiscardMayTopdeck = 14,
         CantLoseForLifeTotal = 15,
@@ -534,6 +536,7 @@ impl RestrictionKind {
             | Self::OptionalSkipDrawDuringDrawStep
             | Self::RevealFirstDrawEachTurn
             | Self::RevealFirstDrawOnOwnTurns
+            | Self::MayRevealFirstDrawEachTurn
             | Self::DiscardMayTopdeck
             | Self::ControllerHasHexproof
             | Self::ControllerIgnoresOpponentsHexproof

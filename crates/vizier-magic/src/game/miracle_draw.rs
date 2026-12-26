@@ -1,4 +1,6 @@
 //! The reveal is chosen after one actual draw and before any later occurrence.
+//! The player chooses the card for its miracle, and each permanent that lets
+//! them reveal their first draw.
 use super::super::command::{BoundaryPlan, faulted, rejected};
 use super::super::in_flight::{
     InFlightAction, InFlightStage, InFlightSubject, ObjectGroupChoiceSpec,
@@ -7,9 +9,10 @@ use super::super::{
     CommandRejection, EngineFault, MagicCommand, MagicCommandMeta, MagicEngine, MagicOutcome,
     ObjectGroupChoiceKind,
 };
+use crate::game::query::RulesQuery;
 use crate::state::{
-    CauseRef, CommittedEvent, DrawInstruction, EvaluationRequest, MagicEventKind, MagicState,
-    ObjectReference, ProgramEvaluation, ResolutionMutation, RulesSource, TypedValue, ZoneKind,
+    CauseRef, CommittedEvent, DrawInstruction, EvaluationRequest, MagicEventKind, ObjectReference,
+    ProgramEvaluation, ResolutionMutation, RulesSource, TypedValue, ZoneKind,
 };
 use vizier_core::{EventSeq, ObjectId, PlayerId};
 
@@ -40,13 +43,36 @@ pub(in crate::game) fn may_interrupt(engine: &MagicEngine, request: DrawInstruct
         && super::super::draw::top_card(&engine.state, request.player)
             .ok()
             .flatten()
-            .and_then(|id| engine.card_definition(id))
-            .and_then(|id| engine.pack.default_face(id))
-            .is_some_and(|face| face.miracle_cost.is_some())
+            .is_some_and(|card| {
+                candidates(engine.rules_query(), &engine.pack, request.player, card)
+                    .is_ok_and(|candidates| !candidates.is_empty())
+            })
+}
+
+/// What the player can reveal the card for: the card itself for its miracle,
+/// and each permanent that offers the reveal.
+fn candidates(
+    query: RulesQuery<'_>,
+    pack: &crate::CardPack,
+    player: PlayerId,
+    card: ObjectId,
+) -> Result<Vec<ObjectId>, EngineFault> {
+    let miracle = query
+        .card_definition(card)
+        .and_then(|id| pack.default_face(id))
+        .is_some_and(|face| face.miracle_cost.is_some());
+    let mut candidates: Vec<_> = miracle.then_some(card).into_iter().collect();
+    if pack.reveals_first_draws() {
+        candidates.extend(crate::game::first_draw_reveal::optional_sources(
+            query, player,
+        )?);
+    }
+    candidates.sort_unstable();
+    Ok(candidates)
 }
 
 pub(in crate::game) fn offered(
-    state: &MagicState,
+    query: RulesQuery<'_>,
     pack: &crate::CardPack,
     events: &[CommittedEvent],
     player: PlayerId,
@@ -67,7 +93,8 @@ pub(in crate::game) fn offered(
         .peekable();
     let first = *drawn.peek()?;
     let in_these_events = i64::try_from(drawn.count()).ok()?;
-    if crate::game::query::active_game(state)
+    if query
+        .active_game()
         .players
         .get(&player)?
         .turn_usage
@@ -78,33 +105,59 @@ pub(in crate::game) fn offered(
         return None;
     }
     let card = first.successors.iter().map(|s| s.object.id).next()?;
-    let object = state.objects().get(card)?;
-    let definition = object.representation.card_like()?.card_definition()?;
-    (object.location == crate::game::query::location(state, ZoneKind::Hand, Some(player))
-        && pack.default_face(definition)?.miracle_cost.is_some())
+    let object = query.object(card)?;
+    (object.location == query.location(ZoneKind::Hand, Some(player))
+        && !candidates(query, pack, player, card).ok()?.is_empty())
     .then_some(card)
 }
 
-pub(in crate::game) fn choice(card: ObjectId) -> ObjectGroupChoiceSpec {
-    ObjectGroupChoiceSpec {
+pub(in crate::game) fn choice(
+    query: RulesQuery<'_>,
+    pack: &crate::CardPack,
+    card: ObjectId,
+) -> Result<ObjectGroupChoiceSpec, EngineFault> {
+    let player = query.owner(card).ok_or(EngineFault::SpellOwner)?;
+    let candidates = candidates(query, pack, player, card)?;
+    Ok(ObjectGroupChoiceSpec {
         source: Some(card),
         kind: ObjectGroupChoiceKind::MiracleReveal,
         minimum: 0,
-        maximum: 1,
+        maximum: u32::try_from(candidates.len()).map_err(|_| EngineFault::InvalidInFlightCursor)?,
         ordered: false,
-        candidates: vec![card],
-    }
+        candidates,
+    })
 }
 
-pub(in crate::game) fn stage(card: ObjectId) -> InFlightStage {
-    InFlightStage::ObjectGroupChoice {
-        source: Some(card),
-        kind: ObjectGroupChoiceKind::MiracleReveal,
-        minimum: 0,
-        maximum: 1,
-        ordered: false,
-        candidates: vec![card],
-    }
+pub(in crate::game) fn stage(
+    query: RulesQuery<'_>,
+    pack: &crate::CardPack,
+    card: ObjectId,
+) -> Result<InFlightStage, EngineFault> {
+    let spec = choice(query, pack, card)?;
+    Ok(InFlightStage::ObjectGroupChoice {
+        source: spec.source,
+        kind: spec.kind,
+        minimum: spec.minimum,
+        maximum: spec.maximum,
+        ordered: spec.ordered,
+        candidates: spec.candidates,
+    })
+}
+
+/// Whether the pending choice offers a permanent beside, or instead of, the
+/// drawn card.
+pub(in crate::game) fn offers_permanents(engine: &MagicEngine) -> bool {
+    engine.in_flight.as_ref().is_some_and(|c| {
+        matches!(
+            &c.stage,
+            InFlightStage::ObjectGroupChoice {
+                source: Some(card),
+                kind: ObjectGroupChoiceKind::MiracleReveal,
+                candidates,
+                ..
+            } if candidates.iter().any(|candidate| candidate != card)
+        )
+    })
 }
 
 pub(in crate::game) fn pending(engine: &MagicEngine) -> bool {
@@ -138,7 +191,10 @@ pub(in crate::game) fn validate(
     if cursor.decision_player != owner
         || super::super::turn_history::last_drawn_this_turn(engine.rules_query(), owner)
             != Some(card)
-        || cursor.stage != stage(card)
+        || stage(engine.rules_query(), &engine.pack, card).map_or(true, |stage| {
+            cursor.stage != stage
+                || matches!(&stage, InFlightStage::ObjectGroupChoice { candidates, .. } if candidates.is_empty())
+        })
         || engine
             .state
             .objects()
@@ -149,10 +205,6 @@ pub(in crate::game) fn validate(
             .players
             .get(&owner)
             .is_none_or(|p| p.turn_usage.cards_drawn.get() != 1)
-        || engine
-            .card_definition(card)
-            .and_then(|id| engine.pack.default_face(id))
-            .is_none_or(|f| f.miracle_cost.is_none())
     {
         return Err(EngineFault::InvalidInFlightCursor);
     }
@@ -169,7 +221,8 @@ pub(in crate::game) fn apply_answer(
     else {
         return Err(EngineFault::InvalidInFlightCursor);
     };
-    if objects.len() > 1 || objects.first().is_some_and(|id| *id != card) {
+    let offered = choice(engine.rules_query(), &engine.pack, card)?.candidates;
+    if objects.iter().any(|id| !offered.contains(id)) {
         return Err(EngineFault::InvalidInFlightChoices);
     }
     if let Some(draw) = remainder {
@@ -178,12 +231,11 @@ pub(in crate::game) fn apply_answer(
             .push_front(EvaluationRequest::Draw(draw));
     }
     let mut initial = super::super::command::initial_mutations(BoundaryPlan::default());
-    if !objects.is_empty() {
-        initial
-            .mutations
-            .push(ResolutionMutation::MiracleReveal(card));
-    }
-    let _ = engine;
+    initial.mutations.extend(
+        objects
+            .iter()
+            .map(|chosen| ResolutionMutation::MiracleReveal(*chosen)),
+    );
     Ok(initial)
 }
 
@@ -196,6 +248,22 @@ pub(in crate::game) fn stage_reveal(
 ) -> Result<Vec<CommittedEvent>, EngineFault> {
     let query = context.queries.query(transaction.state());
     let owner = query.owner(card).ok_or(EngineFault::SpellOwner)?;
+    // Any other chosen object is a permanent that offered the reveal.
+    let hand = crate::game::query::location(transaction.state(), ZoneKind::Hand, Some(owner));
+    if transaction
+        .state()
+        .objects()
+        .get(card)
+        .is_none_or(|object| object.location != hand)
+    {
+        return crate::game::first_draw_reveal::stage_chosen(
+            transaction,
+            context,
+            cause,
+            parent,
+            card,
+        );
+    }
     let definition = query
         .card_definition(card)
         .ok_or(EngineFault::SpellDefinition)?;
@@ -278,14 +346,16 @@ pub(in crate::game) fn begin_turn(
         Ok(state) => state,
         Err(e) => return Some(faulted(e)),
     };
-    let card = super::super::turn_history::last_drawn_this_turn(
-        crate::game::query::RulesQuery::new(&state, &engine.pack, &engine.characteristic_rules),
-        request.player,
-    )?;
+    let drawn = RulesQuery::new(&state, &engine.pack, &engine.characteristic_rules);
+    let card = super::super::turn_history::last_drawn_this_turn(drawn, request.player)?;
+    let offered = match stage(drawn, &engine.pack, card) {
+        Ok(offered) => offered,
+        Err(e) => return Some(faulted(e)),
+    };
     let decision = crate::game::command::ResolutionDecision {
         subject: InFlightSubject::TurnBoundary,
         player: request.player,
-        stage: stage(card),
+        stage: offered,
         mana_abilities: Vec::new(),
         special_mana: Vec::new(),
         evaluation: None,
@@ -331,17 +401,19 @@ pub(in crate::game) fn resume_turn(
         || !cursor.matches_resume_meta(meta)
         || cursor.validate_fence_in(engine).is_err()
         || validate(engine, cursor, card).is_err()
-        || objects.len() > 1
-        || objects.first().is_some_and(|id| *id != card)
+        || choice(engine.rules_query(), &engine.pack, card).map_or(true, |spec| {
+            objects.iter().any(|id| !spec.candidates.contains(id))
+        })
     {
         return rejected(CommandRejection::IllegalObjectDecision);
     }
     engine.in_flight = None;
     let mut plan = BoundaryPlan::default();
-    if !objects.is_empty() {
-        plan.ordered_draws
-            .push(ResolutionMutation::MiracleReveal(card));
-    }
+    plan.ordered_draws.extend(
+        objects
+            .iter()
+            .map(|chosen| ResolutionMutation::MiracleReveal(*chosen)),
+    );
     // A declined reveal still completes a real boundary and grants priority.
     plan.after.push(MagicEventKind::PriorityChanged {
         game: engine.state.active_game_id(),

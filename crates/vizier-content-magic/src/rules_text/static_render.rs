@@ -1589,7 +1589,13 @@ fn render_evasion_restriction(
             "If you would draw a card during your draw step, instead you may skip that draw. If you do, until your next turn, you can't be attacked except by creatures with flying and/or islandwalk."
                 .to_owned(),
         )]),
-        StaticRestriction::RevealFirstDraw { own_turns_only } => Ok(vec![RulesTextToken::Text(
+        StaticRestriction::RevealFirstDraw { optional: true, .. } => Ok(vec![RulesTextToken::Text(
+            "You may reveal the first card you draw each turn as you draw it.".into(),
+        )]),
+        StaticRestriction::RevealFirstDraw {
+            own_turns_only,
+            optional: false,
+        } => Ok(vec![RulesTextToken::Text(
             if own_turns_only {
                 "Reveal the first card you draw on each of your turns."
             } else {

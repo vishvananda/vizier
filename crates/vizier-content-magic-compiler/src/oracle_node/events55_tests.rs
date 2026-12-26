@@ -57,3 +57,16 @@ fn a_permanent_reveals_the_first_draw_for_its_linked_ability() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn a_permanent_offers_the_reveal_of_the_first_draw() {
+    assert_eq!(
+        refusals(
+            "Creature — Human",
+            "You may reveal the first card you draw each turn as you draw it. Whenever you \
+             reveal an instant or sorcery card this way, create a 1/1 white Soldier creature \
+             token.",
+        ),
+        Vec::<String>::new()
+    );
+}
