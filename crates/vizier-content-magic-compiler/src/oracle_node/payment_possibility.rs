@@ -192,9 +192,12 @@ pub(super) fn requirement<'a>(
         constraints,
     } = operation
     {
+        // The number of cards in a hand is public.
+        let own_hand = hand_of(objects).is_some_and(|hand| same_player(hand, terms.player));
         if !constraints.is_empty()
             || !same_player(player, terms.player)
             || !matches!(terms.player, ir::PlayerRef::AbilityController)
+                && !own_hand
                 && !matches!(
                     objects,
                     ir::ObjectSet::Zone {
@@ -550,6 +553,12 @@ fn choice<'a>(
     } else {
         super::chosen_count(terms, Some(count))??
     };
+    if !matches!(terms.player, ir::PlayerRef::AbilityController)
+        && hand_of(objects).is_some_and(|hand| same_player(hand, terms.player))
+    {
+        let filter = &ir::ObjectFilter::Any;
+        return Some(Requirement::Exists(Need::Hand { filter, count }));
+    }
     // Cards of a hand that the payer looked at, or that a player revealed.
     // Another player must not learn from the offer what the hand holds.
     if observed_hand(objects) || another_hand(objects) {

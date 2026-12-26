@@ -274,3 +274,15 @@ fn a_payment_moves_a_group_of_targets() {
     )
     .unwrap();
 }
+
+/// A player who is not the controller can pay with a card of their own hand,
+/// because the number of cards there is public.
+#[test]
+fn another_player_pays_with_a_card_from_hand() {
+    compiles(
+        "Creature — Specter",
+        "{T}: Target player discards a card unless they put a card from their \
+         hand on top of their library.",
+    )
+    .unwrap();
+}
