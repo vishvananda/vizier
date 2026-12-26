@@ -555,9 +555,8 @@ pub(super) fn discard(
             })?;
             each_player_choice::Bound::Read(value)
         };
-        return lowering.field("players", |lowering| {
-            each_player_choice::discard_from_hands(lowering, scope, players, choosers, count)
-        });
+        each_player_choice::discard_from_hands(scope, choosers, count);
+        return Ok(());
     }
     // Several players discard at random: one draw from each hand, in turn
     // order. The count is one printed number, so no member moves it.

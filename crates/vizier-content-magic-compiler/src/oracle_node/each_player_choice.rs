@@ -1436,20 +1436,7 @@ pub(super) fn discard_each(scope: &mut Scope, cards: Register, maximum: u16) {
 ///
 /// Work: one scan of the hands of all players and one pass over the chosen
 /// cards.
-pub(super) fn discard_from_hands(
-    lowering: &mut Lowering,
-    scope: &mut Scope,
-    domain: &ir::PlayerSet,
-    choosers: ChoosingPlayers,
-    count: Bound,
-) -> Lowered<()> {
-    if holds_joint_choice(scope) {
-        return Err(lowering.refuse(
-            "PlayerSet",
-            domain,
-            NodeCapability::Engine("second joint choice"),
-        ));
-    }
+pub(super) fn discard_from_hands(scope: &mut Scope, choosers: ChoosingPlayers, count: Bound) {
     let all = players::turn_order(scope);
     let hands = scope.emitter.register(ValueType::ObjectSet);
     scope.emitter.require(Capability::CandidateSelection);
@@ -1465,7 +1452,6 @@ pub(super) fn discard_from_hands(
         select_by_players_bounded(scope, player, choosers, hands, true, (count, count));
     discard_each(scope, chosen, MAXIMUM_BOUNDED_ITEMS);
     scope.joint_discard = Some(chosen);
-    Ok(())
 }
 
 /// Each card goes to its owner's library. All cards move as one event.

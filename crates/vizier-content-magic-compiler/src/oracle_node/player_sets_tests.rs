@@ -1,7 +1,6 @@
-//! Player sets beside other instructions, and the near misses that stay
-//! refused.
+//! Player sets beside other instructions.
 use super::CompilePath;
-use super::tests::{audit, probe_source};
+use super::tests::probe_source;
 use crate::gather::Gather as _;
 use vizier_rules::choice_prefix::staged_sequence;
 use vizier_rules::{
@@ -34,17 +33,6 @@ fn program(text: &str) -> Program {
         panic!("{text}: {programs:?}");
     };
     program.clone()
-}
-
-fn refused(text: &str, expected: &str) {
-    let refusals = audit("Sorcery", text)
-        .iter()
-        .flat_map(|row| row.refusals.iter().map(|refusal| format!("{refusal:?}")))
-        .gather::<Vec<_>>();
-    assert!(
-        refusals.iter().any(|refusal| refusal.contains(expected)),
-        "{text}: {refusals:?}"
-    );
 }
 
 fn constant(program: &Program, register: Register) -> Option<i64> {
@@ -226,13 +214,17 @@ fn a_random_discard_of_each_opponent_precedes_a_later_draw() {
     assert!(discards < draws, "{program:?}");
 }
 
+/// A resolution can ask the players again after their first choice has taken
+/// effect (rule 608.2c).
 #[test]
-fn group_discard_near_misses_stay_refused() {
-    // One resolution captures one joint choice.
-    refused(
+fn a_second_joint_choice_follows_the_first() {
+    for text in [
         "Each opponent sacrifices a creature or planeswalker of their choice, then discards a card.",
-        "second joint choice",
-    );
+        "Each opponent sacrifices a nontoken enchantment of their choice, then sacrifices a \
+         nontoken creature of their choice.",
+    ] {
+        program(text);
+    }
 }
 
 /// Whether the loop over the players compares a number and branches before it

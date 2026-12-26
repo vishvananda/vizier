@@ -709,13 +709,6 @@ pub(in crate::oracle_node) fn may_choose_jointly(
             NodeCapability::Engine("the player of a loop outside its visit"),
         ));
     }
-    if each_player_choice::holds_joint_choice(scope) {
-        return Err(lowering.refuse(
-            "Operation",
-            operation,
-            NodeCapability::Engine("second joint choice"),
-        ));
-    }
     Ok(())
 }
 
