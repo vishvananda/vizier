@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.layers53.skeletal_swarming_makes_skeletons_attack";
+case = "A Skeleton that is able to attack must attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "combat", "static"];
+covers = ["508.1d"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "93ab7462-ceef-4bc7-a9fe-8af8ceb78e1c" as $swarming { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $first { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c180ed02-07f4-4538-9bea-8c249234a8e2" as $second { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $myr { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [] at B;
+}

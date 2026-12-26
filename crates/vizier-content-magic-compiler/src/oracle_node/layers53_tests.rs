@@ -487,3 +487,10 @@ fn a_card_in_a_graveyard_gains_embalm_for_a_turn() {
     let flying = "Target creature card in your graveyard gains flying until end of turn.";
     assert!(compiles("Instant", flying).is_err());
 }
+
+#[test]
+fn a_rule_and_a_counted_change_of_a_group_are_two_contributions() {
+    let swarming = "Each Skeleton you control has trample, attacks each combat if able, \
+                    and gets +X/+0, where X is the number of other Skeletons you control.";
+    compiles("Enchantment", swarming).unwrap();
+}

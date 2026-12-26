@@ -28,8 +28,8 @@ pub(super) enum Step<'a> {
     Rule(Program),
     /// The power and keyword changes printed together.
     Characteristics(&'a [Change]),
-    /// Changes of the attached object, lowered as they are when they stand
-    /// alone.
+    /// Changes of the attached object, or a counted change of a group,
+    /// lowered as they are when they stand alone.
     Alone(&'a [Change]),
 }
 
@@ -63,10 +63,39 @@ pub(super) fn plan<'a>(
         .map(|run| match run {
             [Change::Rule(rule)] => restriction(*rule).map(Step::Rule),
             [Change::BlockedBy(program)] => Some(Step::Rule((**program).clone())),
-            run => run
-                .iter()
-                .all(|change| matches!(change, Change::Pump(..) | Change::Keyword(_)))
-                .then_some(Step::Characteristics(run)),
+            run => {
+                let only = |counted: bool| {
+                    run.iter().all(|change| match change {
+                        Change::Keyword(_) => true,
+                        Change::Pump(..) => !counted,
+                        Change::CountPump(..) => counted,
+                        Change::CountBase(_)
+                        | Change::ManaValueBase
+                        | Change::CounterBase(_)
+                        | Change::RemoveKeyword(..)
+                        | Change::Rule(..)
+                        | Change::ExemptProtection(..)
+                        | Change::ProtectionMulticolored
+                        | Change::Characteristic(_)
+                        | Change::Grant(..)
+                        | Change::Subtypes(..)
+                        | Change::EntryColor
+                        | Change::SecondLandType
+                        | Change::EntryLandType
+                        | Change::Colors(_)
+                        | Change::Replace(_)
+                        | Change::Gain(_)
+                        | Change::Control(_)
+                        | Change::BlockedBy(_) => false,
+                    })
+                };
+                if only(false) {
+                    Some(Step::Characteristics(run))
+                } else {
+                    // A counted change has its own owner, as it does alone.
+                    only(true).then_some(Step::Alone(run))
+                }
+            }
         })
         .collect()
 }
