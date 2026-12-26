@@ -86,6 +86,25 @@ class CorpusTests(unittest.TestCase):
             if original is not None:
                 path.write_bytes(original)
 
+    @contextmanager
+    def one_case(self, relative: str, source: str | None):
+        """A corpus of one case with the file `relative` changed, added or removed.
+
+        The rules of a case are read before any suite, so it is corpus enough."""
+        path = ROOT / relative
+        with tempfile.TemporaryDirectory() as directory:
+            copied = Path(directory).resolve() / "compliance"
+            changed = copied / relative
+            changed.parent.mkdir(parents=True)
+            shutil.copy(ROOT / "corpus.conf", copied)
+            for suffix in (".mtg", ".check"):
+                shutil.copy(path.with_suffix(suffix), changed.parent)
+            if source is None:
+                changed.unlink()
+            else:
+                changed.write_text(source)
+            yield copied
+
     def test_corpus_loads_and_shares_cases(self) -> None:
         corpus = self.root_corpus
         self.assertGreaterEqual(len(corpus.cases), 5)
@@ -316,7 +335,7 @@ class CorpusTests(unittest.TestCase):
         source = (self.portable_root / relative).read_text()
         before, after = source.rsplit("\n}", 1)
         source = f"{before}\n  checkpoint;\n}}{after}"
-        with self.changed_file(relative, source) as copied:
+        with self.one_case(relative, source) as copied:
             with self.assertRaisesRegex(CorpusError, "contains runner directive"):
                 Corpus.load(copied)
 
@@ -324,7 +343,7 @@ class CorpusTests(unittest.TestCase):
         relative = "cases/foundation/01-life/bolt-damages-player.mtg"
         source = (self.portable_root / relative).read_text()
         source = source.replace("actions {", "actions {\n  disconnect A;")
-        with self.changed_file(relative, source) as copied:
+        with self.one_case(relative, source) as copied:
             with self.assertRaisesRegex(CorpusError, "uses removed runner directive"):
                 Corpus.load(copied)
 
@@ -333,7 +352,7 @@ class CorpusTests(unittest.TestCase):
         source = (self.portable_root / relative).read_text().replace(
             ', "persistence:variables"]', "]"
         )
-        with self.changed_file(relative, source) as copied:
+        with self.one_case(relative, source) as copied:
             with self.assertRaisesRegex(CorpusError, "exactly one persistence:<family>"):
                 Corpus.load(copied)
 
@@ -342,7 +361,7 @@ class CorpusTests(unittest.TestCase):
         source = (self.portable_root / relative).read_text().replace(
             "  checkpoint;\n", "", 1
         )
-        with self.changed_file(relative, source) as copied:
+        with self.one_case(relative, source) as copied:
             with self.assertRaisesRegex(CorpusError, "family without a checkpoint"):
                 Corpus.load(copied)
 
@@ -371,7 +390,7 @@ class CorpusTests(unittest.TestCase):
         source = (self.portable_root / relative).read_text().replace(
             "  checkpoint;", "  checkpoint;\n  assert_replay;", 1
         )
-        with self.changed_file(relative, source) as copied:
+        with self.one_case(relative, source) as copied:
             with self.assertRaisesRegex(
                 CorpusError, "assert_replay, which is owned by suite execution policy"
             ):
@@ -382,7 +401,7 @@ class CorpusTests(unittest.TestCase):
         source = (self.portable_root / relative).read_text()
         before, after = source.rsplit("\n}", 1)
         source = f"{before}\n  checkpoint;\n}}{after}"
-        with self.changed_file(relative, source) as copied:
+        with self.one_case(relative, source) as copied:
             with self.assertRaisesRegex(CorpusError, "owned by suite execution policy"):
                 Corpus.load(copied)
 
@@ -433,19 +452,19 @@ class CorpusTests(unittest.TestCase):
 
     def test_case_requires_check_fixture(self) -> None:
         relative = "cases/foundation/01-life/bolt-damages-player.check"
-        with self.changed_file(relative, None) as copied:
+        with self.one_case(relative, None) as copied:
             with self.assertRaisesRegex(CorpusError, "missing expected fixture"):
                 Corpus.load(copied)
 
     def test_legacy_out_fixture_is_rejected(self) -> None:
         relative = "cases/foundation/01-life/bolt-damages-player.out"
-        with self.changed_file(relative, "{}\n") as copied:
+        with self.one_case(relative, "{}\n") as copied:
             with self.assertRaisesRegex(CorpusError, r"legacy \.out fixture"):
                 Corpus.load(copied)
 
     def test_check_alias_must_exist_in_paired_input(self) -> None:
         relative = "cases/foundation/01-life/bolt-damages-player.check"
-        with self.changed_file(
+        with self.one_case(
             relative, "legal; $missing.zone = battlefield;\n"
         ) as copied:
             with self.assertRaisesRegex(CorpusError, r"unknown object alias \$missing"):
