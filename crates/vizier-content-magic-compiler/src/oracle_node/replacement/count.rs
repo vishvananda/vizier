@@ -56,6 +56,13 @@ pub(super) fn lower(
     {
         return scried(lowering, recipients, body);
     }
+    if let ir::ReplacementEvent::Player {
+        event: ir::ReplacedPlayerEvent::Proliferate,
+        players: recipients,
+    } = event
+    {
+        return proliferated(lowering, recipients, body);
+    }
     let change = match body.instructions.as_slice() {
         [instruction] => modification(instruction),
         _ => None,
@@ -238,6 +245,57 @@ fn energy(
         players: Some(players(lowering, Some(recipients))?),
         permanents: false,
         counter: Some(vizier_rules::CounterKind::Energy.runtime_tag()),
+    };
+    Ok(program(Stated {
+        rule,
+        scope: Scope::default(),
+        predicate: None,
+        inputs: Vec::new(),
+        tokens: Vec::new(),
+        number: None,
+    }))
+}
+
+/// "If you would proliferate, proliferate twice instead" (rules 614.1a and
+/// 701.34a). The body cancels the proliferation and then proliferates again.
+fn proliferated(
+    lowering: &mut Lowering,
+    recipients: &ir::PlayerSet,
+    body: &ir::Program,
+) -> Lowered<NodeAbility> {
+    let factor = if let [cancel, ir::Instruction::Effect { operation, .. }] =
+        body.instructions.as_slice()
+        && matches!(modification(cancel), Some(ir::EventChange::Cancel))
+        && let ir::Operation::Keyword {
+            action:
+                ir::KeywordAction::Proliferate {
+                    times: Some(ir::Expr::Constant(times)),
+                },
+            actor: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+        } = operation
+        && matches!(
+            recipients,
+            ir::PlayerSet::One(ir::PlayerRef::AbilityController)
+        )
+        && let Ok(factor) = u32::try_from(*times)
+        && (2..=MAXIMUM_COUNT_RULE_AMOUNT).contains(&factor)
+    {
+        factor
+    } else {
+        return Err(lowering.refuse(
+            "Program",
+            body,
+            NodeCapability::Engine("no proliferate replacement but a number of times"),
+        ));
+    };
+    let rule = CountRule {
+        event: CountEvent::Proliferate,
+        change: CountChange::Times(factor),
+        effect_only: false,
+        by: CountPlayers::Any,
+        players: Some(players(lowering, Some(recipients))?),
+        permanents: false,
+        counter: None,
     };
     Ok(program(Stated {
         rule,

@@ -558,6 +558,10 @@ impl RuntimeQueries for AbilityTargetQueries<'_> {
         RuntimeQueries::scried_number(&self.query, player, count)
     }
 
+    fn proliferated_number(&self, player: PlayerId, times: i64) -> Option<i64> {
+        RuntimeQueries::proliferated_number(&self.query, player, times)
+    }
+
     fn region(&self, kind: RegionKind, owner: Option<PlayerId>) -> Option<ObjectLocation> {
         RuntimeQueries::region(&self.query, kind, owner)
     }
