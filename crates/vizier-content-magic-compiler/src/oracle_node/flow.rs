@@ -2144,6 +2144,8 @@ pub(super) struct Payment<'a> {
     pub(super) otherwise: &'a ir::Program,
 }
 
+#[path = "flow_stage_costs.rs"]
+mod stage_costs;
 #[path = "waterbend.rs"]
 mod waterbend;
 use waterbend::waterbend_discard;
@@ -2351,23 +2353,11 @@ fn payment(
                 }
                 | ir::CostPart::RemoveCounters { .. }]
         )
-        // Nor a sacrifice of a named object, which no pool describes.
-        && !sacrifices_named(pair.cost)
-        // The sacrifice stage chooses from a predicate. The object of the
-        // event is a payment in the program.
-        && !sacrifices_the_event_object(scope, pair.cost)
-        // Its cost names one counter kind.
-        && !removes_an_unnamed_kind(pair.cost)
+        && !stage_costs::left_to_the_program(scope, pair.cost)
         // The stage runs one consequence and holds one payment. Another
         // offer pays in the program.
         && pair.otherwise.instructions.is_empty()
         && scope.payment.is_none()
-        // The counter stage removes a fixed number. A removal of every
-        // counter is an ordinary payment.
-        && !removes_every_counter(pair.cost)
-        // Nor a removal from a permanent that the payer chooses.
-        && !matches!(pair.cost.parts.as_slice(),
-            [ir::CostPart::RemoveCounters { removals }] if super::cost::removes_from_chosen(removals))
         && (!pair.negated
             || !matches!(
                 pair.cost.parts.as_slice(),
@@ -2402,46 +2392,6 @@ fn payment(
         };
         Err(lowering.refuse("Operation", operation, gap))
     })
-}
-
-/// Whether the cost sacrifices one of the objects that dealt the damage of
-/// the event, and not permanents that a predicate describes.
-fn sacrifices_named(cost: &ir::Cost) -> bool {
-    matches!(
-        cost.parts.as_slice(),
-        [ir::CostPart::Sacrifice {
-            choose: Some(_),
-            objects: ir::ObjectSet::Damage(_),
-        }]
-    )
-}
-
-fn sacrifices_the_event_object(scope: &Scope, cost: &ir::Cost) -> bool {
-    matches!(
-        cost.parts.as_slice(),
-        [ir::CostPart::Sacrifice {
-            objects: ir::ObjectSet::One(ir::ObjectRef::EventSubject),
-            ..
-        }]
-    ) && !super::objects::is_source(scope, &ir::ObjectRef::EventSubject)
-}
-
-fn removes_an_unnamed_kind(cost: &ir::Cost) -> bool {
-    matches!(
-        cost.parts.as_slice(),
-        [ir::CostPart::RemoveCounters { removals }]
-            if removals.iter().any(|removal| removal.kind.is_none())
-    )
-}
-
-fn removes_every_counter(cost: &ir::Cost) -> bool {
-    matches!(
-        cost.parts.as_slice(),
-        [ir::CostPart::RemoveCounters { removals }]
-            if removals
-                .iter()
-                .any(|removal| matches!(removal.amount, ir::CounterAmount::All))
-    )
 }
 
 /// A resolution object payment supplies the number actually moved. The
