@@ -362,7 +362,8 @@ pub(super) fn predicate_of(
         rule_bounds: first_layer(changes) == RULES && !block_rule,
         ..Reads::default()
     };
-    let lowered = filter::lower_reading(lowering, &mut Scope::default(), reads, filter)?;
+    // A static change applies to objects as they are now.
+    let lowered = filter::lower_target_reading(lowering, &mut Scope::default(), reads, filter)?;
     // A change that only adds card types and sets numbers changes no
     // subtype, so it can describe its objects by one.
     let keeps_subtypes = changes.iter().all(|change| {
@@ -510,6 +511,7 @@ fn readable(
         | ObjectPredicate::Tapped
         | ObjectPredicate::Attacking
         | ObjectPredicate::Blocking
+        | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. } => UNCHANGED,
         ObjectPredicate::Compare { number, .. } => match number {
@@ -585,7 +587,6 @@ fn readable(
         | ObjectPredicate::HasColorInput(_)
         | ObjectPredicate::HasCardTypeInput(_)
         | ObjectPredicate::Shares { .. }
-        | ObjectPredicate::BlockRelation { .. }
         | ObjectPredicate::InSet { .. }
         | ObjectPredicate::AttachedToPlayer { .. }
         | ObjectPredicate::TargetsPermanent(_)

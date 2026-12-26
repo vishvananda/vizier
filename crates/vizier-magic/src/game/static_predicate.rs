@@ -331,6 +331,11 @@ impl RuntimeQueries for LayerView<'_> {
     fn object_is_blocking(&self, object: &ObjectReference) -> Option<bool> {
         self.raw.object_is_blocking(object)
     }
+    // Which creature blocks which is a fact of the combat, which no layer
+    // changes.
+    fn object_blocks(&self, blocker: &ObjectReference, attacker: &ObjectReference) -> Option<bool> {
+        self.raw.object_blocks(blocker, attacker)
+    }
     fn object_attacks_player(
         &self,
         object: &ObjectReference,

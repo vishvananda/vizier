@@ -421,7 +421,9 @@ fn party(
         source: true,
         ..filter::Reads::default()
     };
-    let lowered = filter::lower_reading(lowering, scope, reads, objects)?;
+    // The source and the recipient of damage that is dealt now are present,
+    // so the rule can ask about their places in the combat.
+    let lowered = filter::lower_target_reading(lowering, scope, reads, objects)?;
     // The rule's program supplies subtype words, the controller and the
     // source. A land word can change with the text, and no other rule holds it.
     let bound = lowered.inputs.iter().all(|input| match input {

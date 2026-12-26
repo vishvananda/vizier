@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.moves53.armored-transport-takes-other-damage-from-its-blocker";
+case = "Armored Transport takes damage that is not combat damage from its blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "Armored Transport"];
+covers = ["509.1g", "615.1", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "0caae56e-5995-4f1b-b735-80580a372707" as $truck { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$truck] at B hold;
+  A pass priority; B pass priority;
+  B block [$tim -> $truck];
+  A pass priority; B activate $tim ability printed 1 choosing { target_group 1 = [$truck]; };
+}
