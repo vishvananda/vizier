@@ -475,7 +475,7 @@ fn on_own_face(
         && query
             .object(source)
             .and_then(|object| object.representation.card_like())
-            .and_then(|card| card.card_definition())
+            .and_then(crate::state::CardLikeRepresentation::card_definition)
             .and_then(|id| catalog.card(id))
             .is_some_and(|card| {
                 card.faces
