@@ -410,3 +410,16 @@ fn an_aura_payment_names_its_host() {
     // A free choice of a host is not asked for.
     assert!(ability("").is_err());
 }
+
+/// A granted prevention of all damage to the holder is read from the holder.
+#[test]
+fn a_granted_self_prevention_is_read() {
+    let equipment = |prevented: &str| {
+        compiles(
+            "Legendary Artifact — Equipment",
+            &format!("Equipped creature has \"Prevent all {prevented}.\"\nEquip {{W}}{{W}}"),
+        )
+    };
+    equipment("damage that would be dealt to this creature").unwrap();
+    assert!(equipment("combat damage that would be dealt to you").is_err());
+}

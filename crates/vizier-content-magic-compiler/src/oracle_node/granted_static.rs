@@ -7,7 +7,8 @@
 //! without grants of its own. Cost modifiers and restrictions are read from
 //! the current abilities, once for each instance where the reader counts.
 use vizier_content_magic::{
-    MaximumHandSize, StaticOperation, StaticPlayerReference, StaticRestriction,
+    MaximumHandSize, StaticDamageCondition, StaticDamageOutcome, StaticDamageRecipient,
+    StaticDamageSource, StaticOperation, StaticPlayerReference, StaticRestriction,
     applies_from_a_grant, decode_static_cost_modifier, decode_static_operations,
     decode_static_restriction,
 };
@@ -77,6 +78,19 @@ fn grants_no_static_ability(operation: &StaticOperation) -> bool {
 /// Each is the same when one definition is held twice, or its reader counts
 /// each instance, as the combat and crew readers do.
 fn read_where_held(rule: &StaticRestriction) -> bool {
+    // Prevention of all damage to the holder is the same however often it is
+    // held, and the engine reads it from the holder's current abilities.
+    if matches!(
+        rule,
+        StaticRestriction::DamageInterception {
+            source: StaticDamageSource::Any,
+            recipient: StaticDamageRecipient::Source,
+            condition: StaticDamageCondition::Always,
+            outcome: StaticDamageOutcome::Prevent,
+        }
+    ) {
+        return true;
+    }
     matches!(
         rule,
         StaticRestriction::CantAttack
