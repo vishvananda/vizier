@@ -128,6 +128,22 @@ pub(super) fn lower_per_owner(
     })
 }
 
+/// Whether a program offers one cast, with a count that only an offer that
+/// can be declined reads.
+pub(super) fn is_one_cast(program: &ir::Program) -> bool {
+    matches!(
+        sole_offer(program),
+        Some((ir::Operation::PlayCards { count, .. }, _)) if one(count)
+    )
+}
+
+fn one(count: &ir::Count) -> bool {
+    matches!(
+        count,
+        ir::Count::Exactly(ir::Expr::Constant(1)) | ir::Count::AsManyAsCan(ir::Expr::Constant(1))
+    )
+}
+
 /// The one instruction of a program that offers cards to one player.
 fn sole_offer(program: &ir::Program) -> Option<(&ir::Operation, &ir::PlayerRef)> {
     let [ir::Instruction::Effect { operation, .. }] = program.instructions.as_slice() else {
@@ -367,7 +383,14 @@ fn read(
             ));
         }
     };
-    let plays = plays(lowering, count, optional)?;
+    // A cast that no "may" holds is one that the player must make.
+    let all_copies = copies.is_some() && counts(count, cards);
+    let mandatory = !optional && (one(count) || all_copies);
+    let plays = if mandatory && all_copies {
+        MAXIMUM_OFFERED_PLAYS
+    } else {
+        plays(lowering, count, optional || mandatory)?
+    };
     if group.is_some() {
         return Err(lowering.refuse(
             "Operand",
@@ -404,6 +427,7 @@ fn read(
         }
     }
     offered_terms.lands = lands && !spell.excludes_lands;
+    offered_terms.mandatory = mandatory;
     offered_terms.copies = copies.as_ref().map_or(0, |copies| copies.times);
     // The offer tests the conditions on the face of a spell only.
     if offered_terms.lands
@@ -427,15 +451,21 @@ fn read(
     })
 }
 
-/// The offer can always be declined, so a cast that the player must make has no
-/// reading. A count that the game computes has none yet.
-fn plays(lowering: &mut Lowering, count: &ir::Count, optional: bool) -> Lowered<u16> {
+/// Whether the count is the number of the offered cards themselves.
+fn counts(count: &ir::Count, cards: &ir::ObjectSet) -> bool {
+    matches!(count, ir::Count::Exactly(ir::Expr::CountObjects(counted))
+        if serde_json::to_value(counted).ok() == serde_json::to_value(cards).ok())
+}
+
+/// `one_cast` says that the offer can be declined or that it is one cast that
+/// the player must make. A count that the game computes has no reading yet.
+fn plays(lowering: &mut Lowering, count: &ir::Count, one_cast: bool) -> Lowered<u16> {
     let plays = match count {
         ir::Count::AnyNumber => Some(MAXIMUM_OFFERED_PLAYS),
         ir::Count::UpTo(ir::Expr::Constant(value)) => u16::try_from(*value)
             .ok()
             .filter(|value| (1..=MAXIMUM_OFFERED_PLAYS).contains(value)),
-        ir::Count::Exactly(ir::Expr::Constant(1)) if optional => Some(1),
+        count if one_cast && one(count) => Some(1),
         ir::Count::Exactly(_) | ir::Count::AsManyAsCan(_) => {
             return Err(lowering.refuse(
                 "Count",
@@ -488,6 +518,7 @@ fn offer_terms(lowering: &mut Lowering, terms: &ir::PlayTerms) -> Lowered<OfferT
             copies: 0,
             lands: false,
             one_per_owner: false,
+            mandatory: false,
             terms,
         }),
         Err(name) => Err(lowering.refuse("PlayTerms", terms, NodeCapability::Engine(name))),
@@ -536,6 +567,13 @@ fn offered_cards<'a>(
         && super::offered_copies::names(cards, copies.result)
     {
         return Ok(copies.cards);
+    }
+    // "Casts it": the record of a reveal is the cards that it showed.
+    if let ir::ObjectSet::Recorded(result) = cards {
+        let shown = ir::ObjectSet::Observed(result.clone());
+        if let Some(revealed) = super::card_sets::read(lowering, scope, &shown) {
+            return revealed;
+        }
     }
     // "Those cards" of an exile are read where they arrived: the engine leaves
     // out a card that a play can no longer take.

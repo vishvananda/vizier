@@ -1434,7 +1434,7 @@ impl MagicEngine {
                 })
     }
 
-    fn subject_pool_can_pay_requirements(
+    pub(super) fn subject_pool_can_pay_requirements(
         &self,
         player: PlayerId,
         subject: super::in_flight::InFlightSubject,

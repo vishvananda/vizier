@@ -1907,6 +1907,13 @@ fn lower_optional(
     // "Target player may search their library": the engine asks the player
     // who makes the search (rule 603.5).
     let searcher_decides = super::search::searcher_decides(decider, body);
+    // "That player may cast it": the offer asks its player, so it needs no
+    // separate question whoever that player is.
+    if super::play_cards::is_one_cast(body)
+        && let Some(cast) = super::play_cards::lower_optional(lowering, scope, decider, body)
+    {
+        return cast;
+    }
     if !matches!(decider, ir::PlayerRef::AbilityController) && !defender && !searcher_decides {
         return offered(lowering, scope, decider, body);
     }

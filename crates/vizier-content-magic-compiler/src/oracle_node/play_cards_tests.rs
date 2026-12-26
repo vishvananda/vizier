@@ -26,6 +26,7 @@ struct Offer {
 
 const FREE: OfferTerms = OfferTerms {
     one_per_owner: false,
+    mandatory: false,
     copies: 0,
     lands: false,
     terms: PlayTerms {
@@ -190,4 +191,38 @@ fn a_cast_that_the_offer_cannot_state_is_refused() {
     ] {
         refused(text);
     }
+}
+
+#[test]
+fn a_cast_without_a_may_cannot_be_declined() {
+    let mandatory = OfferTerms {
+        mandatory: true,
+        ..FREE
+    };
+    assert_eq!(
+        offers(
+            "Enchantment",
+            "At the beginning of each player's upkeep, that player reveals a card at random from their hand. If it's a land card, the player puts it onto the battlefield. Otherwise, the player casts it without paying its mana cost if able.",
+        ),
+        [one(mandatory, 0, Bound::Unlimited)]
+    );
+    assert_eq!(
+        offers(
+            "Sorcery",
+            "Exile target instant or sorcery card from your graveyard and target instant or sorcery card from an opponent's graveyard. Copy those cards. Cast the copies if able without paying their mana costs. Exile Node Probe.",
+        )[0]
+        .terms,
+        OfferTerms {
+            copies: 1,
+            ..mandatory
+        }
+    );
+    // The owner can decline the cast that a "may" holds.
+    assert_eq!(
+        offers(
+            "Instant",
+            "The owner of target nonenchantment permanent shuffles it into their library, then exiles the top card of their library. If it's a land card, they put it onto the battlefield. Otherwise, they may cast it without paying its mana cost.",
+        ),
+        [one(FREE, 0, Bound::Unlimited)]
+    );
 }

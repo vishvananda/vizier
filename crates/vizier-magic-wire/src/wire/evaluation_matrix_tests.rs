@@ -661,6 +661,7 @@ fn requests() -> VecDeque<EvaluationRequest> {
             offer: Some(crate::state::OfferCast {
                 terms: vizier_rules::OfferTerms {
                     one_per_owner: false,
+                    mandatory: false,
                     copies: 0,
                     lands: true,
                     terms: vizier_rules::PlayTerms {

@@ -210,6 +210,41 @@ pub(in crate::game::resolution_evaluation) fn can_play(
     !options(engine, player, card).is_empty()
 }
 
+/// Whether the player can cast the card with no mana ability: each cost of one
+/// form is paid without mana or from the pool.
+pub(in crate::game::resolution_evaluation) fn can_cast_from_pool(
+    engine: &MagicEngine,
+    player: PlayerId,
+    card: ObjectId,
+) -> bool {
+    options(engine, player, card).into_iter().any(|(_, play)| {
+        let Play::Spell(face) = play else {
+            return false;
+        };
+        let Some(mut view) = spell_view(engine, player, card) else {
+            return false;
+        };
+        let Some(mut preview) = view.in_flight.clone() else {
+            return false;
+        };
+        preview.subject = face.subject(card);
+        preview.meta.player = player;
+        if matches!(face, CastFace::Adventure | CastFace::Split(_))
+            && face.prepare(&mut preview, card).is_err()
+        {
+            return false;
+        }
+        view.in_flight = Some(preview);
+        let subject = face.subject(card);
+        view.requirements_options_with_static_modifiers(subject, &Default::default())
+            .is_some_and(|options| {
+                options.iter().any(|(requirements, _)| {
+                    view.subject_pool_can_pay_requirements(player, subject, requirements)
+                })
+            })
+    })
+}
+
 pub(in crate::game::resolution_evaluation) fn choose_card(
     engine: &mut MagicEngine,
     meta: MagicCommandMeta,

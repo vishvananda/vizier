@@ -85,6 +85,10 @@ pub(super) fn context(
             crate::game::resolution_evaluation::draw_cast::current_candidates(engine, object),
         )
     {
+        // A cast that the player must make has no decline.
+        if !mandatory_choice && crate::game::resolution_evaluation::draw_cast::must_cast(engine) {
+            return None;
+        }
         return Some(ObjectChoiceContext::SuspendCast);
     }
     if matches(

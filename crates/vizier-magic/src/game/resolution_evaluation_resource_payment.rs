@@ -465,6 +465,24 @@ pub(in crate::game) mod draw_cast {
         Some(candidates(engine, request))
     }
 
+    /// Whether the offer cannot be declined now: the player must cast a card
+    /// and can cast one (rules 601.3 and 608.2g). One visit of each card.
+    pub(in crate::game) fn must_cast(engine: &MagicEngine) -> bool {
+        instruction(engine).is_some_and(|request| {
+            request
+                .offer
+                .as_ref()
+                .is_some_and(|offer| offer.terms.mandatory)
+                && candidates(engine, request).into_iter().any(|card| {
+                    super::super::exile_play::faces::can_cast_from_pool(
+                        engine,
+                        request.player,
+                        card,
+                    )
+                })
+        })
+    }
+
     pub(in crate::game) fn validate(
         engine: &MagicEngine,
         cursor: &InFlightAction,

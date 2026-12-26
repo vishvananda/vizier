@@ -26,6 +26,9 @@ pub struct OfferTerms {
     /// The offer gives at most one play of the cards of each owner: after a
     /// play, the other cards of that owner leave the offer.
     pub one_per_owner: bool,
+    /// The player cannot decline while a card can be cast without the
+    /// activation of a mana ability (rules 601.3 and 608.2g).
+    pub mandatory: bool,
 }
 
 /// The most copies of each card that one offer makes.
@@ -42,6 +45,7 @@ impl OfferTerms {
     const ONE_PER_OWNER: i64 = Self::COPIES * (MAXIMUM_CARD_COPIES as i64 + 1);
     /// A spell costs life equal to its mana value instead of its mana cost.
     const LIFE: i64 = 2 * Self::ONE_PER_OWNER;
+    const MANDATORY: i64 = 2 * Self::LIFE;
 
     #[must_use]
     pub const fn code(self) -> i64 {
@@ -55,6 +59,7 @@ impl OfferTerms {
                 0
             })
             | (if self.terms.life { Self::LIFE } else { 0 })
+            | (if self.mandatory { Self::MANDATORY } else { 0 })
     }
 
     /// The terms of a code. An unknown bit gives no terms.
@@ -64,13 +69,16 @@ impl OfferTerms {
         reason = "the first test bounds the number of copies"
     )]
     pub const fn from_code(code: i64) -> Option<Self> {
-        if code < 0 || code >= 2 * Self::LIFE || (code & Self::LIFE != 0 && code & Self::PAID == 0)
+        if code < 0
+            || code >= 2 * Self::MANDATORY
+            || (code & Self::LIFE != 0 && code & Self::PAID == 0)
         {
             return None;
         }
         Some(Self {
             lands: code & Self::LANDS != 0,
             one_per_owner: code & Self::ONE_PER_OWNER != 0,
+            mandatory: code & Self::MANDATORY != 0,
             copies: ((code % Self::ONE_PER_OWNER) / Self::COPIES) as u8,
             terms: PlayTerms {
                 free: code & Self::PAID == 0,
