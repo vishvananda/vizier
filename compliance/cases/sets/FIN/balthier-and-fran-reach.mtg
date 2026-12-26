@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FIN.balthier-and-fran-reach";
+case = "Balthier and Fran and the crewed Vehicle block two flyers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIN", "Balthier and Fran"];
+covers = ["702.17b", "509.1b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "570cb560-c246-4652-b230-ab34f966c78a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3284010f-aeb2-493e-9252-3b953a192a94" as $ship { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $f1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29" as $f2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$f1, $f2] at A hold;
+  B pass priority;
+  A activate $ship ability printed 1 hold choosing { sacrifice = $bear; };
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $f1, $ship -> $f2];
+}

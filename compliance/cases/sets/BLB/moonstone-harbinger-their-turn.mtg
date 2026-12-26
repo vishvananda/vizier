@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BLB.moonstone-harbinger-their-turn";
+case = "Losing life in the turn of the opponent pumps no Bat";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Moonstone Harbinger"];
+covers = ["603.2", "702.2b"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { red: 1 };
+  card oracle "fcae4f9d-8f81-42f9-93a3-82a482851bdd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "637b1a19-2925-422e-b867-f87537803071" as $bat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $shock targeting A;
+  B attack [$angel] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $angel];
+}

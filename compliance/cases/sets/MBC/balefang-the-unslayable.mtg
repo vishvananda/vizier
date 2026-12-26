@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.MBC.balefang-the-unslayable";
+case = "Balefang gives the opponent a tapped Angel token that stays goaded, nobody gains life and the token attacks the controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Balefang the Unslayable"];
+covers = ["603.6a", "701.15a", "119.7", "110.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3, white: 1 };
+  mana B = {};
+  card oracle "195d1f2a-0d71-475b-9dd1-0c8efe64ad8f" as $card { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B attack [$created_token_1] at A;
+}

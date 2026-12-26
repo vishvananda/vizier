@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DFT.adrenaline-jockey";
+case = "A counter comes for an exhaust ability of its controller only, and only a player who casts out of turn takes four damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Adrenaline Jockey"];
+covers = ["603.2", "603.4", "120.3a", "702.177a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 4 };
+  mana B = { red: 2, green: 1, colorless: 4 };
+  card oracle "c3dc6b0e-8790-4bd3-b166-63b2dc77488f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "48296cc0-0141-47c6-9ec8-ada6171fee6f" as $scholar { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "48296cc0-0141-47c6-9ec8-ada6171fee6f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = A; controller = A; zone = battlefield; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bs { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $scholar ability printed 2;
+  A pass priority;
+  B activate $theirs ability printed 2;
+  A activate $seal ability printed 1 targeting B;
+  A cast $mine targeting B hold;
+  A pass priority;
+  B cast $bs targeting A;
+}

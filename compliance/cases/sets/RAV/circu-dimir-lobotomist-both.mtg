@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.RAV.circu-dimir-lobotomist-both";
+case = "A spell that is blue and black triggers both abilities, and each may aim at another library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:RAV", "Circu, Dimir Lobotomist"];
+covers = ["603.2", "603.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, black: 1, colorless: 5 };
+  mana B = {};
+  card oracle "c87d547b-00a4-4fdd-ade4-f3f032e5ea3b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "333cc91b-01ab-4491-a993-d8304fc382c6" as $siv { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $b1; }
+}
+
+actions {
+  A cast $siv;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = B;
+  A choose for $card choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

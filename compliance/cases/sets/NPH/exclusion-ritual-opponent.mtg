@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.NPH.exclusion-ritual-opponent";
+case = "The opponent cannot cast a spell with the name of the exiled card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Exclusion Ritual"];
+covers = ["201.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 4 };
+  mana B = { white: 1 };
+  card oracle "5e3fd5da-6724-4134-ab15-4616cb659f88" as $card { owner = A; zone = hand; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $bg { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $ag { owner = A; zone = hand; }
+  card oracle "508fdfb1-87d6-4342-a05a-01158f253896" as $hg { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $bg;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B cast $hg;
+}

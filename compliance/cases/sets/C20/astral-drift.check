@@ -1,0 +1,11 @@
+legal;
+turn.step = end;
+$card.zone = battlefield;
+$spray.zone = A.graveyard;
+$top.zone = A.hand;
+$stolen.zone = battlefield;
+$stolen.controller = B;
+$bspray.zone = B.graveyard;
+B.cards_drawn = 1;
+$ogre.zone = battlefield;
+stack.objects = [];

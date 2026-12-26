@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FRA.edgar-moonlit-sovereign-flash";
+case = "Edgar is cast in the turn of B and gets two counters at the next end step of A, in a turn without a spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Edgar, Moonlit Sovereign"];
+covers = ["702.8a", "603.4"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 2, colorless: 3 };
+  mana B = {};
+  card oracle "1917bda6-c0e1-4c80-8009-74c28cf6b8e9" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl { owner = B; zone = library; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  B attack [] at A;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [] at B;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+}

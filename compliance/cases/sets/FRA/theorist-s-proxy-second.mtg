@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.FRA.theorist-s-proxy-second";
+case = "The second Proxy puts its counters on the Jace that is there";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Theorist's Proxy"];
+covers = ["603.6a", "606.3", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = {};
+  card oracle "0089acfe-da66-4dd7-b1e5-4d7407f58257" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $top; }
+  card oracle "0089acfe-da66-4dd7-b1e5-4d7407f58257" as $card2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $created_token_1;
+  A cast $card2;
+  A choose for $card2 choice 0 = $created_token_1;
+  A activate $created_token_1 ability printed 2;
+}

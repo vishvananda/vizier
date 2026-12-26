@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMR.sigarda-s-aid-creature";
+case = "A creature spell has no flash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Sigarda's Aid"];
+covers = ["117.1a", "302.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "4f5f2792-0cc4-4caa-b798-2ee9597f2524" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $x;
+}

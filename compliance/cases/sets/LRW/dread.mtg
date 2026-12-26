@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.LRW.dread";
+case = "A creature that deals combat damage to Dread's controller is destroyed, and a damaging artifact is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LRW", "Dread"];
+covers = ["603.2", "701.7b", "120.3a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { colorless: 3 };
+  card oracle "09f41fac-8285-457a-bb71-8c6a93af2df9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B activate $rod ability printed 1 targeting A;
+  B attack [$bear] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [];
+}

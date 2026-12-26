@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.NCC.phabine-boss-s-confidant";
+case = "One revealed land and one revealed nonland card give one Citizen token and +1/+1, each player draws, and the token has haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Phabine, Boss's Confidant"];
+covers = ["603.2", "701.20a", "608.2c", "611.2c", "702.10b", "111.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "70697ad7-d4bb-4b63-b895-bbb69e9d04e1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1;  }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $b1;  }
+}
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B;
+}

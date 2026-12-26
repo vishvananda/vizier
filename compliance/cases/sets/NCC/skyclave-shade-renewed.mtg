@@ -1,0 +1,48 @@
+compliance = 5;
+id = "set.NCC.skyclave-shade-renewed";
+case = "A land that enters in the later turn gives the permission again";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Skyclave Shade"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2345b243-ed0d-4556-8017-d533db1fbc74" as $card { owner = A; zone = graveyard; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $second { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $other { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl2; }
+}
+
+actions {
+  A play $land;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $second;
+  A pass priority;
+  B pass priority;
+  A cast $card;
+}

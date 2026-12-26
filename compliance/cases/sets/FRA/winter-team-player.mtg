@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.FRA.winter-team-player";
+case = "Winter is cast with two generic and one red mana paid by creatures, and only your noncreature spell gives creatures you control one more power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Winter, Team Player"];
+covers = ["702.51a", "603.2", "611.2c", "613.4c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "254f133a-eee5-48b9-b19f-110555e49300" as $card { owner = A; zone = hand; }
+  card oracle "30997b43-fc13-41d3-8064-1ccc2cb6fd2b" as $gob { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $nut { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mtn { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bshock { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A play $mtn;
+  A cast $nut;
+  A pass priority;
+  B cast $bshock targeting A;
+  A cast $shock targeting B;
+}

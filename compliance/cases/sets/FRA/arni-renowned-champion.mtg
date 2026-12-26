@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.FRA.arni-renowned-champion";
+case = "Arni gets plus X power for each of two creatures that enter, from their power and not their toughness, and tramples over a blocker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Arni, Renowned Champion"];
+covers = ["603.6a", "608.2h", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, red: 1, colorless: 5 };
+  mana B = {};
+  card oracle "1a929c4f-ae1f-44d9-a0a7-2ca2dc928dee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2764741c-1f3e-459a-a487-54cbac2c84a6" as $anc { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $anc;
+  A cast $giant;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$mem -> $card];
+  A assign combat_damage from $card = [$mem: 1, B: 5];
+}

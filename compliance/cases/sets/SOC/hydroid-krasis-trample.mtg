@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOC.hydroid-krasis-trample";
+case = "A Giant Spider with reach blocks the Krasis and one damage tramples over to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Hydroid Krasis"];
+covers = ["702.19b", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6bd872b2-5c40-4e11-9a7f-0136a51b0642" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 5}; }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$spider -> $card];
+  A assign combat_damage from $card = [$spider: 4, B: 1];
+}

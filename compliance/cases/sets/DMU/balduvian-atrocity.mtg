@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.DMU.balduvian-atrocity";
+case = "Kicked, it returns a creature card of mana value three with haste which attacks and is sacrificed at the next end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Balduvian Atrocity"];
+covers = ["702.33d", "603.7a", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "0dcd13ab-37f9-4d66-8227-1e72d920f297" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+  A choose for $card choice 0 = $sorc;
+  A pass priority;
+  B pass priority;
+  A attack [$sorc] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

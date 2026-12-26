@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLU.amzu-swarm-s-hunger-menace-two";
+case = "Two creatures with reach block Amzu";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLU", "Amzu, Swarm's Hunger"];
+covers = ["702.111b", "702.17b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6777863c-e52c-4a7c-b8d2-a16b1438b3d2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $s1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $s2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$s1 -> $card, $s2 -> $card];
+  A assign combat_damage from $card = [$s1: 3, $s2: 0];
+}

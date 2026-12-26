@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FIC.campsite-cuisine-enters";
+case = "The enchantment and an own legendary creature each create one Food, while a nonlegendary creature and a legendary creature of the opponent create none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FIC", "Campsite Cuisine"];
+covers = ["603.6a", "603.2", "205.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 3, black: 1, red: 2, colorless: 5 };
+  mana B = { white: 1, colorless: 4 };
+  card oracle "45f58002-c831-4b35-8b8c-9a502118e2ec" as $card { owner = A; zone = hand; }
+  card oracle "4a221518-c850-4e8a-a697-765c0a0e76e7" as $legend { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $plain { owner = A; zone = hand; }
+  card oracle "53aaa919-d08f-4b76-8583-bc2d4635f991" as $theirs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A cast $legend;
+  A cast $plain;
+  A pass priority;
+  B cast $theirs;
+}

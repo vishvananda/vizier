@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.FRA.mind-meanderer-jace";
+case = "With a Jace planeswalker Mind Meanderer has vigilance";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Mind Meanderer"];
+covers = ["702.20b", "611.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = {};
+  card oracle "18d1765b-3b60-4dda-93a6-d02a4e53f185" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $pw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters={"loyalty":3};}
+}
+
+actions {
+  A attack [$card] at B;
+}

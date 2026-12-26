@@ -1,0 +1,8 @@
+legal;
+$card.zone = A.graveyard;
+$f1.zone = battlefield;
+$f2.zone = battlefield;
+$l1.zone = A.library;
+battlefield.objects = [$f1, $f2, $keep, $bear, $bland];
+A.library.identity_epoch = 1;
+stack.objects = [];

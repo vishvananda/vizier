@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.CMM.the-ur-dragon-attack";
+case = "Two attacking Dragons draw two cards and a permanent card is put onto the battlefield, while the other attacker does not count";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "The Ur-Dragon"];
+covers = ["508.1m", "603.2c", "702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "87b22b09-4f6d-4bc5-9cfc-663e4c7c6981" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $sd { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $land { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spell { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $wall { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $d4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $d3; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $d2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d1; }
+}
+
+actions {
+  A attack [$card, $sd, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $land;
+  B block [];
+  A pass priority;
+  B pass priority;
+}

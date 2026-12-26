@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.LTC.sam-loyal-attendant-free";
+case = "The Food still costs one mana, so it cannot be used without any mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Sam, Loyal Attendant"];
+covers = ["601.2f", "602.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2837be10-23ad-49d2-943e-b1e00edbbbd9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2283e409-c6c7-4de9-899b-2b3caea5f35e" as $food { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; }
+}
+
+actions {
+  A activate $food ability printed 3;
+}

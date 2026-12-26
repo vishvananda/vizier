@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MBC.maular-the-next-evolution";
+case = "Maular doubles the power and toughness of itself and of attacking seven and eight drops, but not of an attacking six-drop";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Maular, the Next Evolution"];
+covers = ["603.2", "701.10b", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  player A { life = 20; }
+  player B { life = 70; }
+  card oracle "214f4e0a-eba7-4a08-86b2-d490d6ae1048" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "733c6e30-3c0c-41f0-b1e9-4c2eb76f7b82" as $golem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "009a8e38-74d0-4b4a-b8ca-62c9f3183531" as $scaled { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card, $golem, $wurm, $scaled] at B hold;
+  A choose for $card choice 0 = ordered [1, 2, 3];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

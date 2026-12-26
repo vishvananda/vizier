@@ -1,0 +1,44 @@
+compliance = 5;
+id = "set.M3C.desert-warfare-other-events";
+case = "A destroyed Desert, a discarded Forest and the Deserts of the opponent do not return while your discarded Desert does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M3C", "Desert Warfare"];
+covers = ["603.6c", "701.8a", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1, blue: 1, colorless: 4 };
+  card oracle "de301ef8-8ba0-423d-9117-a8492a58d01b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $destroyed { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $dhand { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $fhand { owner = A; zone = hand; }
+  card oracle "c17d799f-adc9-4c41-87cf-b243b5ea3be1" as $theirriv { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4d628f52-183a-4a89-b05f-50463a82513d" as $sink { owner = B; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bbelow;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m3;
+    card oracle "195107ad-879d-4b02-a44a-a3ba70fedf88" as $theirmilled;
+  }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $dhand; };
+  A activate $tribe ability printed 1 choosing { discard = $fhand; };
+  A pass priority;
+  B activate $theirriv ability printed 3 targeting B choosing { sacrifice = $theirriv; };
+  A pass priority;
+  B cast $sink targeting $destroyed;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

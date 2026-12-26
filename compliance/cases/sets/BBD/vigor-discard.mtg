@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BBD.vigor-discard";
+case = "Vigor discarded from the hand is shuffled into the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Vigor"];
+covers = ["603.6e", "701.24a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "70787d8b-0a40-43ea-837a-9617dc13e7e5" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f; }
+}
+
+actions {
+  A activate $tr ability printed 1 choosing { discard = $card; };
+}

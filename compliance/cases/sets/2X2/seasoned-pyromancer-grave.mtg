@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.2X2.seasoned-pyromancer-grave";
+case = "Exiled from the graveyard the Pyromancer makes two Elementals";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Seasoned Pyromancer"];
+covers = ["602.2b", "113.6m"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { red: 2, colorless: 3 };
+  card oracle "02238355-9c84-4ae0-b850-269f460144a8" as $card { owner = A; zone = graveyard; }
+}
+
+actions {
+
+  A activate $card ability printed 2;
+}

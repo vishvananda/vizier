@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TRK.tasha-yar-out-of-time-token";
+case = "The token copy made from the graveyard attacks at once and is still there before the end step";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Tasha Yar, Out of Time"];
+covers = ["602.2b", "707.2", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, colorless: 2 };
+  mana B = {};
+  card oracle "1a9607a2-58cb-4bb8-b454-4813528221f8" as $card { owner = A; zone = graveyard;  }
+}
+
+actions {
+  A activate $card ability printed 3;
+  A attack [$created_token_1] at B;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.SOC.combat-calligrapher";
+case = "An attack on the opponent gives the attacking player one tapped attacking white and black 2/1 Inkling for two attackers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Combat Calligrapher"];
+covers = ["508.4", "111.4", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "ee7ebbc1-2f9e-4867-a522-424869b6d772" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$memnite, $card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

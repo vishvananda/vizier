@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.WHO.time-reaper";
+case = "The Reaper attacks in the turn it is cast, and its damage puts an exiled card of the damaged player on the bottom of that library and gains three life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Time Reaper"];
+covers = ["702.10b", "702.9b", "603.2", "115.1", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 3 };
+  mana B = {};
+  card oracle "a3f9126f-5797-4436-ac5c-c6911d22ffc2" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gone { owner = B; zone = exile; }
+  card oracle "4457ed35-7c10-48c8-9776-456485fdf070" as $stay { owner = B; zone = exile; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = exile; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $dead { owner = B; zone = graveyard; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $b1; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [];
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $gone;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B pass priority; A pass priority;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.C15.hostility";
+case = "A Shock of its controller at the opponent is prevented and gives two hasty Elemental Shaman tokens that attack at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Hostility"];
+covers = ["615.1a", "111.4", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "be16e9d8-aa73-448b-919c-7d02e2e15911" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $shock targeting B;
+  A attack [$created_token_1] at B;
+}

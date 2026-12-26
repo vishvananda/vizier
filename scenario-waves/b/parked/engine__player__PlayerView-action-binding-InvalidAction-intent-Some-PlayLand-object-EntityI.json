@@ -1,6 +1,6 @@
 {
  "key": "engine/player/PlayerView-action-binding-InvalidAction-intent-Some-PlayLand-object-EntityI",
- "cards": 2,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/player/PlayerView-action-binding-InvalidAction-intent-Some-PlayLand-object-EntityI",
@@ -34,6 +34,23 @@
    "observed": "native: \nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(PlayLand { object: EntityId { slot: 10, generation: 2 } })",
    "check_sha": "2bf99fb3afe9a29c",
    "mtg_sha": "118abb81791ad6ec",
+   "state": "open"
+  },
+  {
+   "key": "engine/player/PlayerView-action-binding-InvalidAction-intent-Some-PlayLand-object-EntityI",
+   "kind": "engine",
+   "card": "168f2fbb-8cf7-43e0-8bb6-5e4cc3c1e363",
+   "name": "The Temporal Anchor",
+   "case": "set.BRO.the-temporal-anchor",
+   "task": "B1046",
+   "kit": "B31",
+   "catalog_hash": "41548cc7c57c6bb77ef3092c6ec3ecd8b110c6d1affdd49d639dbc9e722fa3de",
+   "boundary": "player",
+   "rule": "305.1",
+   "note": "During its turn the controller may play a land exiled with The Temporal Anchor. Native accepts 'A play' of it, the player view refuses it (PlayerView action binding: InvalidAction, intent PlayLand); also so without the upkeep, after Opt bottoms a Forest. All other facts of the case pass on native.",
+   "observed": "native: \nplayer-view: expected legal; adapter returned category 1; PlayerView action binding: InvalidAction; intent=Some(PlayLand { object: EntityId { slot: 5, generation: 2 } })",
+   "check_sha": "8b96a5abeea8ad55",
+   "mtg_sha": "8f2535ba9c11d297",
    "state": "open"
   }
  ],

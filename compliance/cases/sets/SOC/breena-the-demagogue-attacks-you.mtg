@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.SOC.breena-the-demagogue-attacks-you";
+case = "An attack on you gives nothing while the same attack on the other opponent triggers once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Breena, the Demagogue"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  player A { life = 30; }
+  player B { life = 10; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "d11e627b-8a48-411d-a261-2c9a02a758ba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $t2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  B attack [$t1 -> A, $t2 -> C] at A hold;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  A choose for $card choice 0 = $card;
+}

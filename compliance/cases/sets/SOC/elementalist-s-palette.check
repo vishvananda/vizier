@@ -1,0 +1,8 @@
+legal;
+$card.tapped = true;
+$card.counter["charge"] = 5;
+$mem.zone = A.graveyard;
+$fault.zone = B.graveyard;
+A.life = 17;
+B.life = 17;
+A.mana[0].amount = absent;

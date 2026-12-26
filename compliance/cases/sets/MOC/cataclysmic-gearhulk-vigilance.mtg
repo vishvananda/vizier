@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MOC.cataclysmic-gearhulk-vigilance";
+case = "Cataclysmic Gearhulk stays untapped after it attacked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MOC", "Cataclysmic Gearhulk"];
+covers = ["702.20b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "2e4865c5-a590-4820-81ec-926014ddb8c4" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

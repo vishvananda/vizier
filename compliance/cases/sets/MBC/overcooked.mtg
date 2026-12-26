@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MBC.overcooked";
+case = "Two tokens entered under your control, so Food Fight is conjured instead of a Food token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Overcooked"];
+covers = ["603.6a", "207.2c", "614.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {  };
+  card oracle "2c42983e-f45a-4d10-afe5-d2234dfae1ee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $raise { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $raise;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

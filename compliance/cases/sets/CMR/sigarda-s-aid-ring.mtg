@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMR.sigarda-s-aid-ring";
+case = "An artifact spell that is no Equipment has no flash";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Sigarda's Aid"];
+covers = ["117.1a", "301.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "4f5f2792-0cc4-4caa-b798-2ee9597f2524" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $x { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $x;
+}

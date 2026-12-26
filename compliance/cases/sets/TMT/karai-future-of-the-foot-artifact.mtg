@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.TMT.karai-future-of-the-foot-artifact";
+case = "A card in the graveyard that is no creature card is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Karai, Future of the Foot"];
+covers = ["115.1", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "7246638e-0361-40e3-8019-3c10210a593e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $dead { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $dead2 { owner = A; zone = graveyard; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; zone = graveyard; }
+  card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $theirs { owner = B; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $live { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $ring;
+}

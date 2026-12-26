@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.FRA.arni-renowned-champion-not-counted";
+case = "An artifact of yours and creatures of the opponent give Arni nothing, only your Grizzly Bears counts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Arni, Renowned Champion"];
+covers = ["603.2", "109.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "1a929c4f-ae1f-44d9-a0a7-2ca2dc928dee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4a6c421-bef1-4360-a2dc-ae9c61d86b2f" as $ring { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "185316ff-6fb7-4b5c-8a60-3238674562a6" as $inv { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $ring;
+  A cast $bear hold;
+  A pass priority;
+  B cast $inv;
+  A pass priority; B pass priority;
+}

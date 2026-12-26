@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSC.temur-war-shaman-god";
+case = "The manifested god card turned face up is not a creature, so nothing triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Temur War Shaman"];
+covers = ["603.4", "700.5", "708.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, red: 1, colorless: 7 };
+  mana B = {};
+  card oracle "fb683e18-50b8-4821-9a1a-86c6dea63ac9" as $card { owner = A; zone = hand; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second;  card oracle "4fdbbec2-e921-4b63-958d-f9ba1e417197" as $top; }
+}
+
+actions {
+  A cast $card;
+  A activate $top ability printed 1 hold;
+  A pass priority;
+  B pass priority;
+}

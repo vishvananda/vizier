@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH2.landscaper-colos-nofit";
+case = "A library without a basic land card gives nothing and is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Landscaper Colos"];
+covers = ["702.29e", "701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "144bef8b-3583-4e98-9285-a1965e7e17f8" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $dual; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

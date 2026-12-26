@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.PLC.brain-gorgers-own";
+case = "The caster can sacrifice an own creature and counter the spell";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PLC", "Brain Gorgers"];
+covers = ["101.4", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 3 };
+  mana B = {};
+  card oracle "3b9369ae-8827-45d1-af85-c777cde8e1bc" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $created_ability_1 choice 0 = true;
+  A choose for $created_ability_1 choice 0 = $a;
+}

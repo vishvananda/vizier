@@ -1,0 +1,28 @@
+{
+ "key": "lowering/both/another-target-player-than-the-caster-finds-no-target",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "lowering/both/another-target-player-than-the-caster-finds-no-target",
+   "kind": "lowering",
+   "card": "b194f277-5045-4391-8b48-d555a6d657a7",
+   "name": "The Lord of Pain",
+   "case": "set.DSC.the-lord-of-pain",
+   "task": "B1037",
+   "kit": "B31",
+   "catalog_hash": "6e6ccbe7a588b9dc5f251734730693c844b002a510ffe27454d83b3760c40afc",
+   "boundary": "both",
+   "rule": "603.3d",
+   "note": "When a player casts their first spell of the turn, another player must be chosen and dealt damage equal to the mana value (Murder: 3). The trigger never reaches the stack (2 and 3 players, also seen in a cast with hold). AST target filter OthersThan(EventSubject) names the spell, not its caster, so there may be no legal target.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=22); observed TypedValue(kind='integer', value=23); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=15); observed TypedValue(kind='integer', value=18); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=22); observed TypedValue(kind='integer', value=23); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=15); observed TypedValue(kind='integer', value=18); ",
+   "check_sha": "5171cabdb447250c",
+   "mtg_sha": "608e2a880cb354c3",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.DSC.the-lord-of-pain",
+  "mtg": "compliance = 5;\nid = \"set.DSC.the-lord-of-pain\";\ncase = \"The first spell of each player deals damage equal to its mana value to the other player, the opponent gains no life and the controller does\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:DSC\", \"The Lord of Pain\"];\ncovers = [\"603.2\", \"119.7\", \"202.3\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { black: 2, colorless: 1, red: 1, white: 1 };\n  mana B = { white: 1 };\n  card oracle \"b194f277-5045-4391-8b48-d555a6d657a7\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"938b4e2c-88d9-4637-bc00-e228920c9a78\" as $m { owner = A; zone = hand; }\n  card oracle \"a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d\" as $s { owner = A; zone = hand; }\n  card oracle \"8da8644c-75a1-4fe9-8e94-900d948d631c\" as $ha { owner = A; zone = hand; }\n  card oracle \"8da8644c-75a1-4fe9-8e94-900d948d631c\" as $hb { owner = B; zone = hand; }\n}\n\nactions {\n  A cast $m targeting $b1;\n  A cast $s targeting B;\n  A pass priority;\n  B cast $hb choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };\n  A cast $ha choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };\n}\n",
+  "check": "legal;\nA.life = 22;\nB.life = 15;\n$b1.zone = B.graveyard;\nstack.objects = [];\n"
+ }
+}

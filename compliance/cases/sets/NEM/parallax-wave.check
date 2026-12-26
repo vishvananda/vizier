@@ -1,0 +1,14 @@
+legal;
+$card.zone = A.hand;
+$mine.zone = battlefield;
+$mine.controller = A;
+$theirs.zone = battlefield;
+$theirs.controller = B;
+$stolen.zone = battlefield;
+$stolen.controller = B;
+$old.zone = exile;
+stack.objects = [];
+A.mana[0].amount = absent;
+$mine.tapped = false;
+$theirs.tapped = false;
+$stolen.tapped = false;

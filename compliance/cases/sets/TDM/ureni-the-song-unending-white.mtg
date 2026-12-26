@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.TDM.ureni-the-song-unending-white";
+case = "Protection from white: a white spell cannot target Ureni";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TDM", "Ureni, the Song Unending"];
+covers = ["702.16b", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "1c995c80-3301-409b-822b-9297aa260823" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "e513c05c-14c0-4d2e-a5b3-e4f29cb4c1a2" as $sp { owner = B; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = B; zone = hand;  }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mt { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l0 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A pass priority;
+  B cast $sp targeting $card;
+}

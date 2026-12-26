@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DSK.anthropede-pay";
+case = "Paying two mana instead destroys the Room and keeps the card in hand";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSK", "Anthropede"];
+covers = ["603.12", "118.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "452d98ae-0fa2-4cff-9e18-eecd76ddb20b" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $disc { owner = A; zone = hand; }
+  card oracle "b36286fa-4007-4276-af9c-d8f0da9e94d1" as $room { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = 2;
+  A payment auto;
+  A choose for $card choice 0 = $room;
+  A pass priority; B pass priority;
+}

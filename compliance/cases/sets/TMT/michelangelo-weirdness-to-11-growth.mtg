@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TMT.michelangelo-weirdness-to-11-growth";
+case = "Each creature of mine gets the counters plus one, and the creature of the opponent does not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Michelangelo, Weirdness to 11"];
+covers = ["603.6a", "614.1a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 2, colorless: 3};
+  mana B = {};
+  card oracle "170ab932-9d50-4ce7-9a42-08e1edce7e7c" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "802ff367-e52e-4f79-aa0f-96c45fe477a0" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $growth choosing { target_group 1 = [$mine]; target_group 2 = [$theirs]; target_group 3 = [$card]; };
+}

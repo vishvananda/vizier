@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.HOU.imminent-doom-above";
+case = "A spell with a greater mana value than the number of doom counters triggers nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Imminent Doom"];
+covers = ["603.2", "202.3"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { green: 1, colorless: 1, red: 1 };
+  card oracle "6ded956d-30ed-49ca-8653-cbaaae676b0c" as $card { owner = A; controller = A; zone = battlefield; counters = {"doom": 1}; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+
+  A cast $bear;
+  A cast $shock targeting B hold;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,40 @@
+compliance = 5;
+id = "set.NEO.biting-palm-ninja-otherhand";
+case = "A card in the hand of the opponent that was not damaged cannot be chosen";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NEO", "Biting-Palm Ninja"];
+covers = ["603.12", "608.2d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "5c22447b-7a7f-4a27-8d3b-1bb664ea94c3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"menace": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bs { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $cs { owner = C; zone = hand; }
+}
+
+actions {
+  A attack [$card] at C hold;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  C block [];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = $bs;
+}

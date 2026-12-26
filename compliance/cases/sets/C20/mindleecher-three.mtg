@@ -1,0 +1,33 @@
+compliance = 5;
+id = "set.C20.mindleecher-three";
+case = "Each of two opponents loses the top card to exile and the controller plays the land of one and casts the spell of the other";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C20", "Mindleecher"];
+covers = ["101.4", "305.1", "601.3b", "702.140a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { black: 1, colorless: 4, red: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "4864cc98-4fde-4010-81e9-ea4944347e7e" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bunder; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $btop; }
+  zone C.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $cunder; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $ctop; }
+}
+
+actions {
+  A cast $card choosing { mode_group 1 = [mode 2]; target_group 1 = [$bears]; };
+  A choose for $card choice 0 = 1;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A play $ctop;
+  A cast $btop targeting C;
+}

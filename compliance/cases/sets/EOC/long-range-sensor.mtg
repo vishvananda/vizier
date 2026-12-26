@@ -1,0 +1,56 @@
+compliance = 5;
+id = "set.EOC.long-range-sensor";
+case = "Long-Range Sensor gets one charge counter for each of two attacked players and trades two of them for one mana to discover four";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:EOC", "Long-Range Sensor"];
+covers = ["508.1", "603.2c", "602.5d", "701.57a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain { owner = A; controller = A; zone = battlefield; }
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "358297cd-4a9f-48e2-aaa5-131b0849f8dc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "32c10a3e-85b0-49af-9b23-81d0b7e407df" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $below;
+    card oracle "e740ce2f-2134-473c-afa1-1b6d2d1e38ef" as $spider;
+    card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $moss;
+  }
+}
+
+actions {
+  A attack [$one, $two -> C] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A activate $card ability printed 2;
+  A choose for $card choice 0 = $spider;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

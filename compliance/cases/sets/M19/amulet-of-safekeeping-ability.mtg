@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.M19.amulet-of-safekeeping-ability";
+case = "An activated ability of the opponent is countered in the same way";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M19", "Amulet of Safekeeping"];
+covers = ["603.2", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { colorless: 1 };
+  card oracle "98709d61-4da4-4d3a-a654-bb2a7a0edb6b" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $tim ability printed 1 targeting A hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

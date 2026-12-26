@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DMU.defiler-of-instinct";
+case = "Life pays the red mana, the trigger deals one damage to a player, and the Defiler deals first-strike damage before its blocker can";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Defiler of Instinct"];
+covers = ["601.2f", "603.2", "702.7b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "590137df-af61-4e93-b6f1-3a2e438b8037" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "83c8a3a6-2e1a-4e26-8847-6d066f42d906" as $perm { owner = A; zone = hand; }
+  card oracle "69166587-3db4-4eb0-b153-b75021be9a36" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $perm;
+  A choose for $card choice 0 = B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$giant -> $card];
+}

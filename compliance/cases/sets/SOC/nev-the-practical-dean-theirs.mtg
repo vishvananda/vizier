@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SOC.nev-the-practical-dean-theirs";
+case = "A countered creature of the opponent has no trample";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Nev, the Practical Dean"];
+covers = ["603.2", "702.19b", "107.3"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {green: 1, white: 1, colorless: 1};
+  mana B = {};
+  card oracle "42750e30-d022-4623-a290-d91fa80721c9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 1}; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "aaf176ff-646f-4182-a546-fe648498587d" as $c1 { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $c1 choosing { variable x = 1; };
+  B attack [$theirs] at A hold;
+  B pass priority; A pass priority;
+  A block [$mem -> $theirs, $mem2 -> $theirs];
+  B assign combat_damage from $theirs = [$mem: 1, $mem2: 1, A: 1];
+}

@@ -1,0 +1,15 @@
+
+legal;
+$card.zone = exile;
+$created_token_1.subtypes = ["Elemental"];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.colors = [red];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_2.subtypes = ["Elemental"];
+$created_token_2.colors = [red];
+$created_token_2.power = 1;
+battlefield.objects = [$created_token_1, $created_token_2];
+A.mana[0].amount = absent;
+stack.objects = [];
+

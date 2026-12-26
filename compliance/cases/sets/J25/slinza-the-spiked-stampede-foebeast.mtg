@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.J25.slinza-the-spiked-stampede-foebeast";
+case = "An opponent's Beast costs its full price and gets no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Slinza, the Spiked Stampede"];
+covers = ["601.2f", "614.12"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { green: 1, colorless: 7 };
+  card oracle "8bed095d-1538-4c80-b147-3ec308a8acb1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a322ad80-e64b-4e9a-b542-3a036dc14d28" as $beast { owner = B; zone = hand; }
+  card oracle "7cfb32af-ac59-4459-ac9e-2762488e9180" as $golem { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $beast;
+  B cast $golem hold;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  A payment cancel;
+}

@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.10E.scalpelexis-ground-block";
+case = "A ground creature cannot block the flying Scalpelexis";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:10E", "Scalpelexis"];
+covers = ["702.9b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "99eb50ef-352f-47c4-91e3-32813cbe0649" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $blocker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $walker { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $s1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $d1; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $d2; card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $d3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $d4; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$walker -> $card];
+}

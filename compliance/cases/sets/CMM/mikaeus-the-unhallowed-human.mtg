@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.CMM.mikaeus-the-unhallowed-human";
+case = "A Human that deals combat damage to the controller is destroyed and a creature that is no Human is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Mikaeus, the Unhallowed"];
+covers = ["603.2", "701.8a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "5d27c63e-d1ef-48af-b51d-01ebc6daeac9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "39780477-01ba-40c6-8fe6-2178efb10b92" as $cadet { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$cadet, $mem] at A hold;
+  B pass priority; A pass priority;
+  A block [];
+}

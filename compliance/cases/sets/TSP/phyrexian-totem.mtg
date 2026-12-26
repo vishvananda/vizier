@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TSP.phyrexian-totem";
+case = "Tapping the Totem adds one black mana";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TSP", "Phyrexian Totem"];
+covers = ["605.1a", "611.2a", "603.4", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "65afedc9-9446-4417-8576-807279061342" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+}

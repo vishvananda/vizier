@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BLB.clement-the-worrywort-frog";
+case = "Another Frog of its controller pays a creature spell while Clement is tapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Clement, the Worrywort"];
+covers = ["613.1f", "605.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "57ce5ebd-cfac-4bb9-b010-04d0c285be27" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "abe06b4d-e7f0-4125-8cfc-e36296e8bacd" as $frog { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "218d9277-c179-4de3-9c7f-79b5a6d4fa38" as $spell { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $spell hold;
+}

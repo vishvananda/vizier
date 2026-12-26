@@ -1,0 +1,39 @@
+compliance = 5;
+id = "set.BOK.quillmane-baku";
+case = "Spirit and Arcane spells of its controller may each add a ki counter, other spells do not, and removing two returns a creature with mana value two";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Quillmane Baku"];
+covers = ["603.2", "603.5", "122.1", "602.2b", "107.3a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 3, green: 1, colorless: 2 };
+  mana B = { blue: 1 };
+  card oracle "736168bb-0a5c-4b29-9f82-1319cd112873" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $spirit { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $arcane { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $declined { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $bmists { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1; }
+}
+
+actions {
+  A cast $spirit;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A cast $arcane;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A cast $declined;
+  A choose for $card choice 0 = false;
+  A pass priority; B pass priority;
+  A cast $bear;
+  A pass priority;
+  B cast $bmists;
+  A activate $card ability printed 2 choosing { variable x = 2; target_group 1 = [$theirs]; };
+}

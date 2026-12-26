@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.TRK.dr-beverly-crusher";
+case = "Your life gain triggers Dr. Crusher and Ajani's Pridemate twice each, and the life gain of the opponent triggers their Pridemate once and Dr. Crusher not at all";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Dr. Beverly Crusher"];
+covers = ["603.2d", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 2 };
+  mana B = {};
+  card oracle "5fe6f4ae-3fb1-4df6-8760-88c8666068df" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "95e94dea-5ac0-4d6f-adec-ca147aee861f" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "95e94dea-5ac0-4d6f-adec-ca147aee861f" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1c385880-3eea-45c8-8e89-330ad8ad92b1" as $sloth { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $koala hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = ordered [1, 2, 3, 4];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A attack [$mem] at B hold;
+  A pass priority; B pass priority;
+  B block [$sloth -> $mem];
+}

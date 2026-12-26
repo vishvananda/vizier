@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MKM.niv-mizzet-guildpact-murder";
+case = "A spell of one color of the opponent can target and destroy Niv-Mizzet";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Niv-Mizzet, Guildpact"];
+covers = ["702.11d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { black: 2, red: 1 };
+  card oracle "46570366-5e58-40b7-b725-833321a3b7b1" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $murder targeting $card;
+}

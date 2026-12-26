@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.C15.hostility-haste";
+case = "Hostility attacks in the turn in which it is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C15", "Hostility"];
+covers = ["702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, colorless: 3 };
+  mana B = {};
+  card oracle "be16e9d8-aa73-448b-919c-7d02e2e15911" as $card { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B;
+}

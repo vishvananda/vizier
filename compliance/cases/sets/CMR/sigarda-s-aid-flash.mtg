@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.CMR.sigarda-s-aid-flash";
+case = "An Aura spell is cast on the turn of the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMR", "Sigarda's Aid"];
+covers = ["702.8a", "117.1a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "4f5f2792-0cc4-4caa-b798-2ee9597f2524" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mite { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $x { owner = A; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $x targeting $mite;
+}

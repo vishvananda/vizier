@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.WHO.ryan-sinclair-pumped";
+case = "Ryan pumped to power five in response casts a five-drop, so the limit follows the current power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Ryan Sinclair"];
+covers = ["608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c06e2d5-1473-4ce6-bcf6-10dfbbe5f801" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e41a68b3-e1cb-4f51-bd54-68882d2cc015" as $seal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $under;
+    card oracle "60efa8a2-6903-4756-92fd-29f6ba6ef67a" as $moss;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A activate $seal ability printed 1 targeting $card;
+  A choose for $card choice 0 = $moss;
+  A pass priority;
+  B pass priority;
+}

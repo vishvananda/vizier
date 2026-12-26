@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MKC.ashcloud-phoenix-controller";
+case = "A Phoenix that the opponent of its owner controls returns under that controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Ashcloud Phoenix"];
+covers = ["603.3a", "603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 1 };
+  mana B = {};
+  card oracle "fb2d7c3d-b68f-410e-9a73-cfcbfe702ade" as $card { owner = A; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $murder targeting $card;
+}

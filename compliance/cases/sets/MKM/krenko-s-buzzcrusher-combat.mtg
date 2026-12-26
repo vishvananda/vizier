@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MKM.krenko-s-buzzcrusher-combat";
+case = "A flying trampler is blocked by a flier and deals the excess damage to the player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Krenko's Buzzcrusher"];
+covers = ["702.9b", "702.19b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "79a63064-f25b-4c34-867e-a9d32da97b14" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority; B pass priority;
+  B block [$orni -> $card];
+  A pass priority; B pass priority;
+  A assign combat_damage from $card = [$orni: 2, B: 2];
+}

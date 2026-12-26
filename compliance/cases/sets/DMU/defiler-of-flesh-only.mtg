@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DMU.defiler-of-flesh-only";
+case = "Two Defilers reduce only the colored mana, so one generic mana is too little";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Defiler of Flesh"];
+covers = ["601.2f", "118.7c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "3ad002de-8be3-48d2-a0e0-865538144789" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3ad002de-8be3-48d2-a0e0-865538144789" as $twin { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $perm { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $perm hold;
+}

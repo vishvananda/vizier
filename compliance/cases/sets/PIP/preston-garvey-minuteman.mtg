@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.PIP.preston-garvey-minuteman";
+case = "Preston makes a Settlement on your land which gives it any color, and his attack untaps your enchanted permanents only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:PIP", "Preston Garvey, Minuteman"];
+covers = ["506.1", "603.3d", "111.4", "303.4i", "508.3a", "701.26b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = {};
+  card oracle "08a0c661-5ed5-47a6-aa1d-3114bf5db3fb" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $theirland { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mate { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy1 { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $holy1 targeting $bear;
+  A cast $holy2 targeting $theirs;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $forest;
+  A pass priority;
+  B pass priority;
+  A activate $forest ability printed 2 producing blue;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+}

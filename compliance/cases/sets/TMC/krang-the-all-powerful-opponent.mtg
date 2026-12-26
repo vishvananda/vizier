@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TMC.krang-the-all-powerful-opponent";
+case = "The second card of the opponent triggers Krang twice, while the draw trigger of the Madame Masque of the opponent happens once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMC", "Krang, the All-Powerful"];
+covers = ["603.2d", "603.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = { blue: 1, colorless: 2 };
+  card oracle "466d5226-f4c7-4d69-9f56-4f893010127f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b5b0e85f-6651-4667-829c-2253ff8b130d" as $masque { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = B; zone = hand; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  B cast $div;
+  A choose for $card choice 0 = ordered [1, 2];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

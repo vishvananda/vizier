@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.CSP.frostweb-spider-before-end";
+case = "Before the end of combat step the counter is not there yet";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CSP", "Frostweb Spider"];
+covers = ["603.7b", "511.1"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "42176320-ee7f-44c9-916e-5ee4a6108be3" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d6ffdaf0-ac08-4de9-bbce-2eab2f86bcca" as $drake { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$drake] at A hold;
+  B pass priority; A pass priority;
+  A block [$card -> $drake];
+  B pass priority; A pass priority;
+  B pass priority; A pass priority;
+}

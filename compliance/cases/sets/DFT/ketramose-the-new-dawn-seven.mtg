@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DFT.ketramose-the-new-dawn-seven";
+case = "With exactly seven cards in exile of both players Ketramose attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Ketramose, the New Dawn"];
+covers = ["508.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "de41ad94-b9d7-4c2b-bfa6-394d18737228" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x0 { owner = A; zone = exile; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1 { owner = A; zone = exile; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x2 { owner = A; zone = exile; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x3 { owner = B; zone = exile; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x4 { owner = B; zone = exile; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x5 { owner = B; zone = exile; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x6 { owner = B; zone = exile; }
+}
+
+actions {
+  A attack [$card] at B;
+}

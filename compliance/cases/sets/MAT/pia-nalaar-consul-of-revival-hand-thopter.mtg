@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MAT.pia-nalaar-consul-of-revival-hand-thopter";
+case = "A Thopter card that came under your control this turn can attack at once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Pia Nalaar, Consul of Revival"];
+covers = ["702.10b"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  card oracle "65d4ebdb-8757-4e5e-9411-d78597e20d57" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $orni { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  mana A = { green: 1, colorless: 1 };
+}
+
+actions {
+
+  A cast $orni;
+  A cast $bear;
+  A attack [$orni] at B hold;
+}

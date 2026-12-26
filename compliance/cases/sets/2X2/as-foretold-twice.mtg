@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.2X2.as-foretold-twice";
+case = "A second spell in the same turn cannot be cast for nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "As Foretold"];
+covers = ["118.9", "601.2b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e4b3e0af-5caa-47c1-b5be-c56a875cbb15" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"time": 1}; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s2 { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bs { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting B choosing { mode_group 1 = [mode 701600]; };
+  A cast $s2 targeting B choosing { mode_group 1 = [mode 701600]; };
+}

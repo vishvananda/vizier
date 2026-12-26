@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.DMU.balduvian-atrocity-mv";
+case = "A creature card of mana value four is not a legal target";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Balduvian Atrocity"];
+covers = ["115.1", "601.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1, colorless: 2, red: 1 };
+  mana B = {};
+  card oracle "0dcd13ab-37f9-4d66-8227-1e72d920f297" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+  A choose for $card choice 0 = $a;
+}

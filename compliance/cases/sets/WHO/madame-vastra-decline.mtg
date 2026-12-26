@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.WHO.madame-vastra-decline";
+case = "The player declines the search for Jenny Flint and nothing moves";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Madame Vastra"];
+covers = ["702.124j", "603.5"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, blue: 1, colorless: 2 };
+  mana B = {};
+  card oracle "4789357c-3ab7-4327-b5ee-b1110ddb876f" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "d57adf99-972a-43fe-9ba2-2b01e673252f" as $jenny; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = A;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = false;
+}

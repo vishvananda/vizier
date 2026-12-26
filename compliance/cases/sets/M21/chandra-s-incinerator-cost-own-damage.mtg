@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.M21.chandra-s-incinerator-cost-own-damage";
+case = "Damage dealt to you does not reduce the cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:M21", "Chandra's Incinerator"];
+covers = ["601.2f", "102.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 3 };
+  mana B = {};
+  card oracle "515cee6a-a2e1-4eeb-8e1d-293724313b14" as $card { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $s1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $s1 targeting A;
+  A cast $card;
+}

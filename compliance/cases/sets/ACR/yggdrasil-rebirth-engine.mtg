@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ACR.yggdrasil-rebirth-engine";
+case = "Yggdrasil exiles the own graveyard creatures and three library cards and returns one with haste";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ACR", "Yggdrasil, Rebirth Engine"];
+covers = ["603.6a", "607.2a", "602.2b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 8 };
+  mana B = {};
+  card oracle "7617a6f7-c83b-4ee5-a681-c7e164456526" as $card { owner = A; zone = hand; }
+  card oracle "09aeea91-b1dc-443f-a509-4758f052c0a7" as $key { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $g1 { owner = A; zone = graveyard; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $gshock { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c3; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c2; card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $c1; }
+}
+
+actions {
+  A cast $card;
+  A activate $card ability printed 2;
+  A activate $key ability printed 1 targeting $card;
+  A activate $card ability printed 3;
+  A choose for $card choice 0 = $g1;
+  A attack [$g1] at B;
+}

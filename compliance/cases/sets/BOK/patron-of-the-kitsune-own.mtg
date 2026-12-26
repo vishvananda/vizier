@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.BOK.patron-of-the-kitsune-own";
+case = "An attack by a creature of A also lets A gain one life, and Patron of the Kitsune itself counts";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Patron of the Kitsune"];
+covers = ["603.2", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "e75356a8-6268-4355-a0bd-114a5243d527" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

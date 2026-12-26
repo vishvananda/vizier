@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MH2.subtlety-two";
+case = "Subtlety cannot take two creature spells";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Subtlety"];
+covers = ["115.6", "601.2c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { green: 1, white: 1, colorless: 3 };
+  card oracle "377179d5-ac83-4d34-b5b1-f3d8caa60f79" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $spell { owner = B; zone = hand; }
+  card oracle "32b401e9-163f-4917-a728-fc63b25ef602" as $second { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $spell hold;
+  B cast $second hold;
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 1]; };
+  A choose for $card choice 0 = [$spell, $second];
+}

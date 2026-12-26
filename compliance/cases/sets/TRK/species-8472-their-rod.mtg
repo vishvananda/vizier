@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TRK.species-8472-their-rod";
+case = "An ability of an artifact of the opponent cannot target Species 8472";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Species 8472"];
+covers = ["602.2b", "115.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { colorless: 3 };
+  card oracle "645a5619-d0b2-4153-aae0-ca2adc6f5e3d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c29a04ab-4e14-45d8-a993-3fffd0e2f6eb" as $rod { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $rod ability printed 1 targeting $card;
+}

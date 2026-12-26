@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.VIS.bogardan-phoenix";
+case = "A Phoenix that A controls and B owns dies and returns under the control of A with a death counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Bogardan Phoenix"];
+covers = ["603.6c", "110.2", "702.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, red: 1, colorless: 1 };
+  mana B = {};
+  card oracle "72586a7a-3c73-4012-8664-1db0f268eb60" as $card { owner = B; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "4281a153-665b-44cf-bcff-9cf88c14c2b5" as $tremor { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $m1 targeting $card;
+  A cast $tremor;
+}

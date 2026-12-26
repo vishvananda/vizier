@@ -1,0 +1,71 @@
+compliance = 5;
+id = "set.MBC.chief-magistrate-of-mercadia";
+case = "Monarch on entering; at two upkeeps of A a Goblin and a copy of each creature token of A come, only A creature tokens are copied, and all six hasty Goblins attack";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Chief Magistrate of Mercadia"];
+covers = ["603.2", "603.6a", "725.1", "707.2", "702.10b", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A, B, A]; }
+  mana A = { white: 1, red: 1, colorless: 7 };
+  mana B = { white: 1, colorless: 1 };
+  card oracle "6b4544d8-0579-4621-8660-4adb3b2a90be" as $card { owner = A; zone = hand; }
+  card oracle "e96a9f9a-9326-4f0b-98ad-23210c97299f" as $inn { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5b2364d7-a811-4595-a1b4-224c70555ffa" as $theirs { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a8; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a7; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a6; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a5; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; }
+  zone B.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b6; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b5; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b4; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; }
+}
+
+actions {
+  A activate $inn ability printed 2;
+  A cast $card;
+  A pass priority;
+  B cast $theirs;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_4, $created_token_5, $created_token_6, $created_token_7, $created_token_8, $created_token_9] at B;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.BBD.regna-the-redeemer-miss";
+case = "In a library without Krav the search finds nothing and the library is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BBD", "Regna, the Redeemer"];
+covers = ["702.124j", "701.23b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, colorless: 5 };
+  mana B = {};
+  card oracle "0e14f59f-021a-4ad3-a26b-8f79e680c426" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = A;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}

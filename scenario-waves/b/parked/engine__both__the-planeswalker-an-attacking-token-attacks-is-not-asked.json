@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/the-planeswalker-an-attacking-token-attacks-is-not-asked",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/the-planeswalker-an-attacking-token-attacks-is-not-asked",
+   "kind": "engine",
+   "card": "38515f89-348b-4cf3-b7bd-1f6fe4ce2fba",
+   "name": "Adeline, Resplendent Cathar",
+   "case": "set.TDC.adeline-resplendent-cathar-walker",
+   "task": "B1038",
+   "kit": "B31",
+   "catalog_hash": "276196b7c141ebcd4d4712c225d2ded0d97aa85b0f921549e23f03deee118425",
+   "boundary": "both",
+   "rule": "508.4a",
+   "note": "Printed text and ruling: each token is attacking the opponent or a planeswalker they control, chosen by the controller as it enters. With B controlling Jace Beleren the engine asks nothing (trace: stack empties, no pending choice) and the token attacks B. A 'choose' line for Jace fails with 'no pending object choice', so it is left out; expected facts assume Jace is chosen: B.life 18 (Bear only) and Jace loyalty 4.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=17); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='jace', key='loyalty'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=4); observed TypedValue(kind='integer', value=5); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=17); FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='jace', key='loyalty'): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=4); observed TypedValue(kind='integer', value=5); ",
+   "check_sha": "66644b1370b91889",
+   "mtg_sha": "9653a189cd011b48",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.TDC.adeline-resplendent-cathar-walker",
+  "mtg": "compliance = 5;\nid = \"set.TDC.adeline-resplendent-cathar-walker\";\ncase = \"The token may attack a planeswalker of the opponent\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:TDC\", \"Adeline, Resplendent Cathar\"];\ncovers = [\"508.4a\", \"120.3c\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"38515f89-348b-4cf3-b7bd-1f6fe4ce2fba\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"cc2b6e58-2d6f-495e-95f3-9496105c4cba\" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {\"loyalty\": 5}; }\n}\n\nactions {\n  A attack [$bear] at B;\n}\n",
+  "check": "legal;\n$created_token_1.tapped = true;\nstack.objects = [];\nB.life = 18;\n$jace.counter[\"loyalty\"] = 4;\n"
+ }
+}

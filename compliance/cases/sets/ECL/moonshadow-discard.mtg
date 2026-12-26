@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECL.moonshadow-discard";
+case = "A land card discarded from the hand removes a counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Moonshadow"];
+covers = ["603.2", "701.9a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "a3635b3f-839c-4fe5-83a5-7c70e8630184" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"-1/-1": 6}; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $tr ability printed 1 choosing { discard = $f; };
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.BIG.omenpath-journey-end";
+case = "One of the two exiled cards enters at its controller's end step without a choice, and at the opponent's end step nothing more enters";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BIG", "Omenpath Journey"];
+covers = ["513.1a", "603.2b", "607.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 3 };
+  mana B = {};
+  card oracle "8b067e44-2001-4b49-aa4a-2c86f8929751" as $card { owner = A; zone = hand; }
+  card oracle "176508ba-c107-4694-8dd7-ea34fca3b299" as $rider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $old { owner = A; zone = exile; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $mountain; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $island; card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp; card oracle "02418479-9455-417f-a6a1-004356faff37" as $tundra; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$forest, $plains];
+  A attack [] at B;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+}

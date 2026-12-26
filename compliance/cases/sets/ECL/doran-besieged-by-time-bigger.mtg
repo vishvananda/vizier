@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ECL.doran-besieged-by-time-bigger";
+case = "A creature spell with power greater than toughness has its full price";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Doran, Besieged by Time"];
+covers = ["601.2f", "508.1m", "509.1i", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {red: 1};
+  mana B = {};
+  card oracle "dd35a377-0865-4b25-bd0f-aaead29a9f0e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "50608184-90d3-43d2-a221-deb186c78323" as $spell { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $spell;
+}

@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.AER.baral-chief-of-compliance";
+case = "A counter by the opponent does nothing, and your counter lets you draw one card and discard a card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Baral, Chief of Compliance"];
+covers = ["603.2", "701.6a", "121.1"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 4 };
+  mana B = { white: 2, blue: 2, colorless: 4 };
+  card oracle "baf80db7-2ca8-4bfc-b5b6-25ed51878dd7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $mine { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $mine_2 { owner = A; zone = hand; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $theirs { owner = B; zone = hand; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala { owner = B; zone = hand; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala_2 { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $spare { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  B cast $koala hold;
+  B pass priority;
+  A cast $mine targeting $koala hold;
+  A pass priority;
+  B cast $theirs targeting $mine;
+  B cast $koala_2 hold;
+  B pass priority;
+  A cast $mine_2 targeting $koala_2;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $spare;
+}

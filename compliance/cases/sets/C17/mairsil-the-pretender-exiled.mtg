@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.C17.mairsil-the-pretender-exiled";
+case = "A caged card that you own in exile gives its ability";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Mairsil, the Pretender"];
+covers = ["613.1f", "122.1"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { black: 1 };
+  card oracle "ed5fbae0-2dca-44a5-84dc-62674b3a92a6" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9b90c7d1-38c6-4210-bc76-68c5fcb91202" as $shade { owner = A; zone = exile; counters = {"cage": 1}; }
+}
+
+actions {
+
+  A activate $card ability printed 3;
+}

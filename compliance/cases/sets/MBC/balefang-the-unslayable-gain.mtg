@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MBC.balefang-the-unslayable-gain";
+case = "Neither player can gain life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Balefang the Unslayable"];
+covers = ["119.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { white: 1 };
+  card oracle "195d1f2a-0d71-475b-9dd1-0c8efe64ad8f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $sa { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $sb { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $sa choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B cast $sb choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

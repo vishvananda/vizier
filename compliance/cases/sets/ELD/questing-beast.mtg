@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.ELD.questing-beast";
+case = "Cast with haste it attacks without tapping, and its combat damage is dealt again to a planeswalker of that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ELD", "Questing Beast"];
+covers = ["702.3b", "702.10b", "702.20b", "603.2", "120.3c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "b685757b-521e-4353-a233-97052359723d" as $card { owner = A; zone = hand; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 9}; }
+}
+
+actions {
+  A cast $card;
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $jace;
+  A pass priority;
+  B pass priority;
+}

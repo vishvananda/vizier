@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.MSH.moonstone-harsh-mistress-land";
+case = "The exiled card may also be a land that is played";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "Moonstone, Harsh Mistress"];
+covers = ["305.1", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "aeeb50f2-8e02-4d40-a1dd-28b1c5c85c7e" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $disc { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $tribe ability printed 1 choosing { discard = $disc; };
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A play $disc;
+}

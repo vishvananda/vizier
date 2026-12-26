@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.FRA.mabel-bitter-recluse-walker";
+case = "Three loyalty counters are removed from a planeswalker";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Mabel, Bitter Recluse"];
+covers = ["115.1", "306.5b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 1 };
+  mana B = {};
+  card oracle "36924990-8e3a-434e-bcd1-f03603cb350d" as $card { owner = A; zone = hand; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 5}; }
+  card oracle "cc2b6e58-2d6f-495e-95f3-9496105c4cba" as $jace { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"loyalty": 5}; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 5}; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $jace;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = 4;
+  A choose for $card choice 0 = loyalty;
+  A choose for $card choice 0 = loyalty;
+  A choose for $card choice 0 = loyalty;
+}

@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WOC.knickknack-ouphe-toobig";
+case = "An Aura card with mana value 4 cannot be chosen when X is 3";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WOC", "Knickknack Ouphe"];
+covers = ["601.2b", "701.20a"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { green: 1, colorless: 3, blue: 1 };
+  card oracle "55adf2f0-f023-4f41-ae9d-3c002e9e6e8d" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $reach { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $fourth; card oracle "cd0d7141-46d2-4aa3-bc77-6b3b4513803e" as $cm; card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $holy; card oracle "7a7425ba-4478-4bc4-855f-abf947ea4fa2" as $lure; }
+}
+
+actions {
+
+  A cast $card choosing { variable x = 3; };
+  A choose for $card choice 0 = [$cm];
+}

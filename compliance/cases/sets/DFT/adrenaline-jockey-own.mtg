@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.DFT.adrenaline-jockey-own";
+case = "On the turn of the opponent the opponent casts freely and the controller of the Jockey takes four damage for casting";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DFT", "Adrenaline Jockey"];
+covers = ["603.4", "120.3a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { red: 1 };
+  mana B = { red: 1 };
+  card oracle "c3dc6b0e-8790-4bd3-b166-63b2dc77488f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $mine { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bs { owner = B; zone = hand; }
+}
+
+actions {
+  B cast $bs targeting A;
+  B pass priority;
+  A cast $mine targeting B;
+}

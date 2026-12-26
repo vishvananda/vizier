@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSC.the-master-of-keys-short";
+case = "The escape cost of the Anthem is its whole mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "The Master of Keys"];
+covers = ["702.138a", "601.2f"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, blue: 0, black: 0, colorless: 0 };
+  mana B = {};
+  card oracle "37dc566e-a91a-448c-9967-b178a93ffb62" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $g1 { owner = A; zone = graveyard;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $x1 { owner = A; zone = graveyard;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $x2 { owner = A; zone = graveyard;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $x3 { owner = A; zone = graveyard;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x4 { owner = A; zone = graveyard;  }
+}
+
+actions {
+  A cast $g1 choosing { exile = $x1; exile = $x2; exile = $x3; };
+}

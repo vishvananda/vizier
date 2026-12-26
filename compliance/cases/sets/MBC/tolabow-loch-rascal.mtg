@@ -1,0 +1,34 @@
+compliance = 5;
+id = "set.MBC.tolabow-loch-rascal";
+case = "An instant and a sorcery of A each create an Otter token with prowess, while a creature spell, an artifact spell and a spell of the opponent create none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Tolabow, Loch Rascal"];
+covers = ["603.2", "111.3", "702.108a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, blue: 1, colorless: 3 };
+  mana B = { red: 1 };
+  card oracle "56d71eda-4037-45fb-9e98-1725147af6fc" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $m { owner = A; zone = hand;  }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $ring { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $sh { owner = A; zone = hand;  }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $d { owner = A; zone = hand;  }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $bs { owner = B; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+}
+
+actions {
+  A cast $m;
+  A cast $ring;
+  A cast $sh targeting B;
+  A cast $d;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A pass priority;
+  B cast $bs targeting A;
+  A pass priority; B pass priority;
+}

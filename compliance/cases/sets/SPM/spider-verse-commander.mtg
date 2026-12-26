@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SPM.spider-verse-commander";
+case = "A copy of a commander Spider cast from the command zone is a token with haste that attacks, and both Spiders stay despite the same legendary name";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SPM", "Spider-Verse"];
+covers = ["903.8", "707.10f", "704.5j", "702.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "7ef7d902-1f05-40b3-8997-dec197b0b678" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "00b50215-e832-417f-9c80-2bc3050b6ebb" as $ham { owner = A; zone = command; commander = A; }
+}
+
+actions {
+  A cast $ham;
+  A choose for $card choice 0 = true;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A attack [$created_token_1] at B;
+}

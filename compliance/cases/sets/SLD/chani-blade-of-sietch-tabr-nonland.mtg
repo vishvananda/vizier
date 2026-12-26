@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.SLD.chani-blade-of-sietch-tabr-nonland";
+case = "A nonland permanent gives no counter and the land played afterwards gives one";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Chani, Blade of Sietch Tabr"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "029f91b8-f5da-4ebb-835d-b6e42cffceaa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $l1 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $memnite hold;
+  A pass priority;
+  B pass priority;
+  A play $l1;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

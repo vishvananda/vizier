@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.ONS.doubtless-one-fight";
+case = "Damage that Doubtless One deals to a creature in a fight also gains that much life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Doubtless One"];
+covers = ["120.3e", "603.2", "701.12a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1 };
+  mana B = {};
+  card oracle "23425b11-e40d-4f68-8903-3084ad45319f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a4fed66f-ef3c-4547-8612-46e65d63ef1f" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "25a0fe3b-59c8-496a-a8d6-fca966ca6602" as $brawl { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $brawl choosing { target_group 1 = [$card]; target_group 2 = [$thopter]; };
+}

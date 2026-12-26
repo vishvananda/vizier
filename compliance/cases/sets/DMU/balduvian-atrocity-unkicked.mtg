@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.DMU.balduvian-atrocity-unkicked";
+case = "An unkicked Atrocity returns nothing, and a second copy kicked returns one creature card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Balduvian Atrocity"];
+covers = ["702.33d", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, colorless: 4, red: 1 };
+  mana B = {};
+  card oracle "0dcd13ab-37f9-4d66-8227-1e72d920f297" as $plain { owner = A; zone = hand; }
+  card oracle "0dcd13ab-37f9-4d66-8227-1e72d920f297" as $card { owner = A; zone = hand; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $sorc { owner = A; zone = graveyard; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $plain choosing { choice 0 = false; };
+  A cast $card choosing { choice 0 = true; };
+  A choose for $card choice 0 = $sorc;
+  A pass priority;
+  B pass priority;
+}

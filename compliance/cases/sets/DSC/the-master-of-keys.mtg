@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.DSC.the-master-of-keys";
+case = "The Master of Keys with X three gets three counters and mills six, and an Anthem among them escapes for its mana cost and three other cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "The Master of Keys"];
+covers = ["107.3m", "603.6a", "701.17a", "702.138a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 3, blue: 1, black: 1, colorless: 4 };
+  mana B = {};
+  card oracle "37dc566e-a91a-448c-9967-b178a93ffb62" as $card { owner = A; zone = hand;  }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $c7; card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $c6; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $c4; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $c3; card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $c2; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $c1; }
+}
+
+actions {
+  A cast $card choosing { variable x = 3; };
+  A cast $c2 choosing { exile = $c1; exile = $c3; exile = $c4; };
+}

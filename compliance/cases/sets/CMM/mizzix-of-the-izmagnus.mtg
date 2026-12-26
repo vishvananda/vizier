@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.CMM.mizzix-of-the-izmagnus";
+case = "Instants and sorceries with mana value above your experience give experience and cost one less for each, while a creature spell, an equal mana value and the spell of the opponent do not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "Mizzix of the Izmagnus"];
+covers = ["603.2", "601.2f", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 3, blue: 2, white: 1, green: 1, colorless: 7 };
+  mana B = { black: 2, blue: 1, colorless: 4 };
+  card oracle "f787c6cf-a4ff-487b-a7b0-0f516e68510a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock_1 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock_2 { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div_1 { owner = A; zone = hand; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div_2 { owner = A; zone = hand; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = B; zone = hand; }
+  card oracle "3ef03975-0f46-43aa-b461-bd3b6f5d4613" as $lady { owner = A; zone = hand; }
+  card oracle "431b2e52-1290-47b1-920d-2c1817553d96" as $bounds { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $shock_1 targeting B;
+  A cast $shock_2 targeting B;
+  A cast $div_1;
+  A cast $koala;
+  A pass priority;
+  B cast $murder targeting $koala;
+  A cast $div_2;
+  A cast $lady hold;
+  A pass priority;
+  B cast $bounds targeting $lady;
+}

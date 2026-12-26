@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ZNR.roost-of-drakes";
+case = "Kicked, the Roost makes one flying Drake that survives damage dealt only to creatures without flying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ZNR", "Roost of Drakes"];
+covers = ["702.33d", "603.4", "111.3", "702.9"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 2 };
+  mana B = { red: 2, colorless: 2 };
+  card oracle "05e73886-8311-4a0d-9c8d-4a03c7f20ea2" as $card { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $card choosing { choice 0 = true; };
+  A pass priority;
+  B cast $fault choosing { variable x = 2; };
+}

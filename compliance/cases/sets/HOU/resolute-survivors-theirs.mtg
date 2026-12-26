@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.HOU.resolute-survivors-theirs";
+case = "A creature that the opponent exerts does not trigger the Survivors of its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:HOU", "Resolute Survivors"];
+covers = ["603.2", "701.43a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3d699db7-cc52-4ee3-947b-0ba291bf037a" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3d699db7-cc52-4ee3-947b-0ba291bf037a" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B attack [$theirs] at A hold;
+  B choose for $theirs choice 0 = [$theirs];
+  B pass priority;
+  A pass priority;
+}

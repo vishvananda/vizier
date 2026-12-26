@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.J25.obstinate-baloth-own";
+case = "A cast Obstinate Baloth gains exactly 4 life, and a second one that its controller discards to an own ability goes to the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Obstinate Baloth"];
+covers = ["603.6a", "119.3", "614.1a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 2 };
+  mana B = {};
+  card oracle "ee2ab1ab-be1e-4e56-99f2-7784f7350b41" as $card { owner = A; zone = hand; }
+  card oracle "ee2ab1ab-be1e-4e56-99f2-7784f7350b41" as $twin { owner = A; zone = hand; }
+  card oracle "79d34537-4633-4728-a1b3-5822119f0c84" as $fetch { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  A cast $card;
+  A activate $fetch ability printed 2;
+  A choose for $fetch choice 0 = $twin;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.ONS.snapping-thragg-morph";
+case = "Snapping Thragg cast face down is a two two creature and turned face up it is a three three";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ONS", "Snapping Thragg"];
+covers = ["702.37a", "702.37e"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, colorless: 7 };
+  mana B = {  };
+  card oracle "1a02cb6d-965a-4eeb-b126-8e153d4832a2" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 2;
+  A activate $card ability printed 2;
+}

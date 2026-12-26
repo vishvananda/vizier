@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.VIS.bogardan-phoenix-twice";
+case = "The Phoenix returns the first time it dies and is exiled the second time because it has a death counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:VIS", "Bogardan Phoenix"];
+covers = ["603.6c", "400.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, colorless: 2 };
+  mana B = {};
+  card oracle "72586a7a-3c73-4012-8664-1db0f268eb60" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m1 { owner = A; zone = hand; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $m2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $m1 targeting $card;
+  A cast $m2 targeting $card;
+}

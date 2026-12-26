@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.AFR.tiamat-from-graveyard";
+case = "A Dragon card in your graveyard is not found by the library search";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Tiamat"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f00e4df1-13fb-4514-8abb-92954068689a" as $card { owner = A; zone = hand; }
+  card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $gy { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $shivan; }
+  zone B.library bottom_to_top { card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $theirs; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$gy];
+}

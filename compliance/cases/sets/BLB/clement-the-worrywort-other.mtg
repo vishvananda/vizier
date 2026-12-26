@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BLB.clement-the-worrywort-other";
+case = "Another creature that enters returns Clement, which has a lesser mana value";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Clement, the Worrywort"];
+covers = ["603.6a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 3 };
+  mana B = {};
+  card oracle "57ce5ebd-cfac-4bb9-b010-04d0c285be27" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "4b7ac066-e5c7-43e6-9e7e-2739b24a905d" as $angel { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $angel;
+  A choose for $card choice 0 = [$card];
+  A pass priority;
+  B pass priority;
+}

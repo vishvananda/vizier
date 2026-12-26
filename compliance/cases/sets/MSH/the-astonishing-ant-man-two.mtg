@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.MSH.the-astonishing-ant-man-two";
+case = "Both counters are removed and two Insects are created";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSH", "The Astonishing Ant-Man"];
+covers = ["602.2b", "111.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "6c7e4e51-099a-4398-a4b7-e2f0ddd36429" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"+1/+1": 2}; }
+}
+
+actions {
+  A activate $card ability printed 2 choosing { variable x = 2; };
+}

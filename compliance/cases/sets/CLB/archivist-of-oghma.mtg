@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.CLB.archivist-of-oghma";
+case = "Each of two searches by B gains A one life and draws one card; the own search of A does nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Archivist of Oghma"];
+covers = ["702.8a", "603.2", "701.23a", "702.29e"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = { colorless: 4 };
+  card oracle "08b13e1f-27ca-40a8-b5ed-88ac933d24bf" as $card { owner = A; zone = hand; }
+  card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $g1 { owner = B; zone = hand; }
+  card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $g2 { owner = B; zone = hand; }
+  card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $mine { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $am; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $a1; }
+  zone B.library bottom_to_top { card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2; card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1; }
+}
+
+actions {
+  B pass priority;
+  A cast $card;
+  B activate $g1 ability printed 2;
+  B choose for $g1 choice 0 = $m1;
+  B pass priority;
+  A pass priority;
+  B activate $g2 ability printed 2;
+  B choose for $g2 choice 0 = $m2;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A activate $mine ability printed 2;
+  A choose for $mine choice 0 = $am;
+}

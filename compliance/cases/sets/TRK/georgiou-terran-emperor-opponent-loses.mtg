@@ -1,0 +1,22 @@
+compliance = 5;
+id = "set.TRK.georgiou-terran-emperor-opponent-loses";
+case = "The opponent with zero life loses the game";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Georgiou, Terran Emperor"];
+covers = ["104.3b", "704.5a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  player A { life = -1; }
+  player B { life = 2; }
+  card oracle "31932df4-0be8-45c4-8b22-84119d9c20ba" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+}

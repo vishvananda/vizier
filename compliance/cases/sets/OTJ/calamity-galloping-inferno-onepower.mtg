@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.OTJ.calamity-galloping-inferno-onepower";
+case = "A creature with power one saddles it and is copied twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:OTJ", "Calamity, Galloping Inferno"];
+covers = ["702.171a", "707.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "eb37496e-374f-41b9-bd52-f52f37bdac31" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "d33b3591-c01f-4ac4-8626-7cbfdabaf90d" as $camel { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { sacrifice = $idle; };
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $idle;
+  A choose for $card choice 0 = $idle;
+  A pass priority;
+  B pass priority;
+  B block [];
+}

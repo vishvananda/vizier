@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.BLB.clement-the-worrywort-creature";
+case = "With the same mana a creature spell that needs blue is cast";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Clement, the Worrywort"];
+covers = ["106.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 2 };
+  mana B = {};
+  card oracle "57ce5ebd-cfac-4bb9-b010-04d0c285be27" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $spell { owner = A; zone = hand;  }
+}
+
+actions {
+  A cast $spell hold;
+}

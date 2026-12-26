@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TRK.tell-me-what-you-see-stay";
+case = "The controller declines to return the enchantment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Tell Me What You See"];
+covers = ["603.2", "608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "abfdfae5-61aa-42d6-9c8e-83fda59de233" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $mine { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $mine hold choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = false;
+  A pass priority;
+  B pass priority;
+}

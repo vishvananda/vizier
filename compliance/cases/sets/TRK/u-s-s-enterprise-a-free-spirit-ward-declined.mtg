@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TRK.u-s-s-enterprise-a-free-spirit-ward-declined";
+case = "The opponent does not pay for ward and Shatter is countered";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "U.S.S. Enterprise-A, Free Spirit"];
+covers = ["702.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 1, colorless: 1 };
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $m2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e2958fd-ede6-4563-babc-4924d3e95754" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "84d32e68-72b9-432d-a023-7bc6a26b8ad0" as $shatter { owner = B; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shatter targeting $card hold;
+  B pass priority;
+  A pass priority;
+  B payment cancel;
+}

@@ -1,0 +1,17 @@
+legal;
+$card.zone = battlefield;
+$card.power = 3;
+$card.toughness = 4;
+$bbear.zone = battlefield;
+$bbear.controller = A;
+$bbear.card_types = ["Artifact", "Creature"];
+$bbear.subtypes = ["Borg"];
+$bbear.counter["+1/+1"] = 1;
+$bbear.power = 5;
+$bbear.toughness = 3;
+$mine.power = 3;
+$mine.toughness = 1;
+$abear.power = 2;
+$theirs.power = 1;
+$own.zone = A.graveyard;
+stack.objects = [];

@@ -1,0 +1,8 @@
+legal;
+$card.counter["story"] = 1;
+$card.tapped = true;
+A.cards_drawn = 1;
+$top.zone = A.hand;
+$second.zone = A.library;
+A.mana[0].amount = absent;
+stack.objects = [];

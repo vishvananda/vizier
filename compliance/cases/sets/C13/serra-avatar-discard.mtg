@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.C13.serra-avatar-discard";
+case = "Serra Avatar discarded from the hand is also shuffled into the library";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C13", "Serra Avatar"];
+covers = ["603.6", "701.24a"];
+
+state {
+  mana B = {};
+  mana A = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  card oracle "c363725f-15cf-4955-aaf1-536b1f8daaed" as $card { owner = A; zone = hand; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; }
+}
+
+actions {
+
+  A activate $tribe ability printed 1 choosing { discard = $card; };
+  A pass priority;
+  B pass priority;
+}

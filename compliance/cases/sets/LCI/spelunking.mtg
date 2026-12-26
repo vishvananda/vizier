@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.LCI.spelunking";
+case = "Spelunking draws a card, puts a drawn Cave onto the battlefield for 4 life, and a land that enters tapped enters untapped";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Spelunking"];
+covers = ["603.6a", "121.1", "614.1c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "2962fe4c-bf48-454b-8a6b-0f8253352ae8" as $card { owner = A; zone = hand; }
+  card oracle "bf5482b6-dd3e-4fb7-bc62-29e23b417a5f" as $chasm { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "4c77767a-8133-43bc-b7a5-09a73259d354" as $cave; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = true;
+  A choose for $card choice 0 = $cave;
+  A play $chasm;
+}

@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.C19.willbender-ability";
+case = "Willbender moves the ability of Seal of Fire that targets it to its controller";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C19", "Willbender"];
+covers = ["115.7a", "113.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 1, colorless: 4 };
+  mana B = {};
+  card oracle "0aae277e-e58e-4115-b5fd-0459451e17ec" as $card { owner = A; zone = hand; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $seal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A activate $card ability printed 1;
+  A pass priority;
+  B activate $seal ability printed 1 targeting $card hold;
+  B pass priority;
+  A activate $card ability printed 1 hold;
+  A choose for $card choice 0 = $created_ability_1;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+}

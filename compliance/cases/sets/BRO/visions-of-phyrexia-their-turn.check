@@ -1,0 +1,9 @@
+legal;
+turn.number = 4;
+turn.step = end;
+turn.active_player = B;
+$top.zone = battlefield;
+$second.zone = A.hand;
+$third.zone = A.library;
+battlefield.objects = [$card, $top];
+stack.objects = [];

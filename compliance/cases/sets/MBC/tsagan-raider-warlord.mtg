@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.MBC.tsagan-raider-warlord";
+case = "Below max speed Tsagan's attack gives its controller's creatures two power for two strikers, without deathtouch or first strike";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MBC", "Tsagan, Raider Warlord"];
+covers = ["702.4b", "702.7b", "508.1m", "613.4c", "702.179a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "3194c964-1693-40b6-b4f2-64fe056e7cd9" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $knight { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "4a74cccb-5d75-4362-9c9e-2622096544fe" as $col { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "ddb021df-ae4a-4ac1-8353-d0b375761714" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card, $knight, $bear] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$col -> $card, $bbear -> $bear];
+}

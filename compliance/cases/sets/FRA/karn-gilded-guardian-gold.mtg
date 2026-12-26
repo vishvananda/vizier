@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.FRA.karn-gilded-guardian-gold";
+case = "An artifact of two colors and a blue one make Karn draw three cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:FRA", "Karn, Gilded Guardian"];
+covers = ["603.6a", "105.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 10 };
+  mana B = {};
+  card oracle "20b90a18-ff62-4995-b0d6-fbef44dca357" as $card { owner = A; zone = hand; }
+  card oracle "2b15d571-2f90-44f7-9153-20ed51253045" as $beetle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e660f66-0a94-4694-95e0-25296799b193" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a3; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a4; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a5; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a6; }
+}
+
+actions {
+  A cast $card;
+}

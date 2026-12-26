@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.BOK.patron-of-the-kitsune-goliath";
+case = "A six mana green Fox leaves only the two white mana symbols";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Patron of the Kitsune"];
+covers = ["702.48c", "118.7"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  priority { holder = B; started_with = B; passed = []; }
+  mana A = { white: 2 };
+  mana B = {};
+  card oracle "e75356a8-6268-4355-a0bd-114a5243d527" as $card { owner = A; zone = hand; }
+  card oracle "8f80a7be-3da3-4e84-82a8-dd5d4b2c3f32" as $fox { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e4c96980-31ed-494e-89db-c0a0f1fd23fd" as $goliath { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  B pass priority;
+  A cast $card choosing { mode_group 1 = [mode 2]; sacrifice = $goliath; };
+}

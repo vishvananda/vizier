@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MKM.flourishing-bloom-kin-face-down";
+case = "Face down it is a 2/2 and the Forests do not change it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKM", "Flourishing Bloom-Kin"];
+covers = ["702.168a", "708.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 3 };
+  mana B = {};
+  card oracle "66e74e8f-036e-4b26-a4a8-2365891765bc" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $pl { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $third; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; card oracle "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73" as $second; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $nota; card oracle "5f0d3be8-e63e-4ade-ae58-6b0c14f2ce6d" as $first; }
+}
+
+actions {
+  A activate $card ability printed 2;
+}

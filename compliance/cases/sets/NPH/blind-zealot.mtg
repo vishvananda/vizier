@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.NPH.blind-zealot";
+case = "Sacrificed after combat damage to a player it destroys a creature of that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NPH", "Blind Zealot"];
+covers = ["603.2", "701.21a", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "30c7e304-ecfe-44c1-88d1-f507df63c080" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bears { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $bears;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $card;
+}

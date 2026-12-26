@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.TRK.gabriel-lorca-mirror-menace-decline";
+case = "Declining the payment leaves Lorca in the graveyard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Gabriel Lorca, Mirror Menace"];
+covers = ["608.2c", "118.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = {};
+  card oracle "6349eecb-dabd-4dcb-a8fb-c8ee66f61461" as $card { owner = A; zone = A.graveyard; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $swamp { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $salve hold choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A pass priority;
+  B pass priority;
+  A payment cancel;
+  A pass priority;
+  B pass priority;
+}

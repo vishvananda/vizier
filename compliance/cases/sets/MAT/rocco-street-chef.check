@@ -1,0 +1,17 @@
+legal;
+$btop.zone = battlefield;
+$btop.controller = B;
+$bdraw.zone = B.hand;
+$bthird.zone = B.library;
+$third.zone = A.library;
+$top.zone = A.graveyard;
+$theirs.counter["+1/+1"] = 1;
+$mine.counter["+1/+1"] = 1;
+$mine.power = 3;
+$card.counter["+1/+1"] = absent;
+B.life = 18;
+$created_token_1.subtypes = ["Food"];
+$created_token_1.controller = A;
+$created_token_2.controller = A;
+battlefield.objects = [$card, $mine, $theirs, $m1, $hand, $memnite, $btop, $created_token_1, $created_token_2];
+stack.objects = [];

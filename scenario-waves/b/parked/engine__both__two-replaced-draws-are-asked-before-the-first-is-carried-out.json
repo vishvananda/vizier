@@ -1,6 +1,6 @@
 {
  "key": "engine/both/two-replaced-draws-are-asked-before-the-first-is-carried-out",
- "cards": 3,
+ "cards": 4,
  "rows": [
   {
    "key": "engine/both/two-replaced-draws-are-asked-before-the-first-is-carried-out",
@@ -51,6 +51,23 @@
    "observed": "native: expected legal; adapter returned category 2; replacement choice requires a boolean value\nplayer-view: expected legal; adapter returned category 2; replacement choice requires a boolean value",
    "check_sha": "a73facbc354d9065",
    "mtg_sha": "c9230098e30312f5",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/two-replaced-draws-are-asked-before-the-first-is-carried-out",
+   "kind": "engine",
+   "card": "5966c464-5f63-4c71-9317-e2ca79da5aba",
+   "name": "Archmage Ascension",
+   "case": "set.ZEN.archmage-ascension-divination",
+   "task": "B1014",
+   "kit": "B31",
+   "catalog_hash": "6d01c82aa79ad15f06581cbac9019549f9fca8d66ac3b330e3ac8a343b60f50e",
+   "boundary": "both",
+   "rule": "121.2",
+   "note": "Engine fault: Divination with the replacement must handle the first draw completely (yes, search) before the second draw is asked about; the engine asks yes or no for both draws first and refuses the search answer between them. With the answers in the engine order (true, true, pick, pick) the player-view path also stops with ENGINE FAULT Graph(IncompleteKnowledge).",
+   "observed": "native: expected legal; adapter returned category 2; replacement choice requires a boolean value\nplayer-view: expected legal; adapter returned category 2; replacement choice requires a boolean value",
+   "check_sha": "365c43ff8345b0bd",
+   "mtg_sha": "f67715e1d184b6e6",
    "state": "open"
   }
  ],

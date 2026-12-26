@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.AFR.tiamat-same-name";
+case = "Two Dragons with the same name are refused";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AFR", "Tiamat"];
+covers = ["701.23a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1, blue: 1, black: 1, red: 1, green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "f00e4df1-13fb-4514-8abb-92954068689a" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "7422f43d-0c1e-42cb-864d-1c63f2ec533a" as $scion; card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $shivan; card oracle "0bf1f2c1-2148-4302-a6e7-d509a005a85f" as $chard; card oracle "cddbd819-4895-4712-b44b-d6b51f3d8646" as $archive; card oracle "1d05e441-84d4-482f-95a8-7842e776cad2" as $kite; card oracle "d5efba91-8400-41a3-91c6-cb5e81f07976" as $iym; card oracle "711eea87-0fa3-46e0-a42b-fa5a86455f04" as $shivan2; card oracle "f00e4df1-13fb-4514-8abb-92954068689a" as $tia2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = [$shivan, $shivan2];
+}

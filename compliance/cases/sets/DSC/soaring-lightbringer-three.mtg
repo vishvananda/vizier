@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.DSC.soaring-lightbringer-three";
+case = "Attacking two players makes one token for each, attacking that player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Soaring Lightbringer"];
+covers = ["603.2c", "508.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "65ea7eb1-751b-4ecd-83cb-e9b6015ec194" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e187d43-ae75-4589-81fc-476ae95ba5b9" as $fang { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a1f20695-6f08-4d5c-9fba-b0018bee298e" as $cspr { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$bear, $fang -> C] at B hold;
+  A choose for $card choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  C block [$cspr -> $fang];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.ECL.champion-of-the-clachan";
+case = "Cast with flash by exiling a Kithkin card from the hand, the Champion returns that card when Unsummon removes it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:ECL", "Champion of the Clachan"];
+covers = ["702.8a", "701.4a", "601.2h", "603.6c", "607.2a"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = { blue: 1 };
+  card oracle "4a220e0c-e463-4264-9a96-658cf842b82e" as $card { owner = A; zone = hand; }
+  card oracle "e120f341-4445-4b96-9777-2290471832bf" as $dod { owner = A; zone = hand; }
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $uns { owner = B; zone = hand; }
+}
+
+actions {
+  B pass priority;
+  A cast $card choosing { exile = $dod; };
+  B cast $uns targeting $card;
+}

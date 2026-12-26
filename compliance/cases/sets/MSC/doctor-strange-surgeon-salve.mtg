@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.MSC.doctor-strange-surgeon-salve";
+case = "Life from a spell is doubled for the player of Doctor Strange but not for the opponent";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Doctor Strange, Surgeon"];
+covers = ["614.1a", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  mana A = { white: 2 };
+  mana B = {};
+  card oracle "43c31a03-2bbd-49a6-8b78-c5f3cab04a07" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A cast $salve2 choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+}

@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.SLD.chani-blade-of-sietch-tabr";
+case = "Chani deals combat damage twice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Chani, Blade of Sietch Tabr"];
+covers = ["702.4b", "510.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "029f91b8-f5da-4ebb-835d-b6e42cffceaa" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

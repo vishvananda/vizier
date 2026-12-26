@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.CMM.it-that-betrays-cost";
+case = "An opponent who sacrifices an enchantment as a cost loses it to A, and neither an own sacrifice nor a creature that only dies triggers";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CMM", "It That Betrays"];
+covers = ["603.2", "601.2h", "603.3b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "b11187ab-f8a8-422b-b550-4495f96de0f2" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $aseal { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $bseal { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $aseal ability printed 1 targeting B;
+  A cast $shock targeting $bbear;
+  A pass priority;
+  B activate $bseal ability printed 1 targeting A;
+}

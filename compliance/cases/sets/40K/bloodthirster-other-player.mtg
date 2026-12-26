@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.40K.bloodthirster-other-player";
+case = "In the second combat it attacks a player that it has not attacked";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:40K", "Bloodthirster"];
+covers = ["508.1c", "500.8"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  card oracle "e971249a-64a3-4a9b-9a0c-e9d858ca8a55" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card] at B;
+  A attack [$card] at C;
+}

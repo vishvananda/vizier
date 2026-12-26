@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.CLB.felisa-fang-of-silverquill-flying";
+case = "A creature without flying or reach cannot block Felisa";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:CLB", "Felisa, Fang of Silverquill"];
+covers = ["702.9b", "509.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "39144f72-789e-457a-a7e7-862f90c34e15" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $abear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn;  }
+}
+
+actions {
+  A attack [$card, $abear] at B hold;
+  A choose for $card choice 0 = $abear;
+  A pass priority;
+  B pass priority;
+  B block [$bbear -> $card];
+}

@@ -1,0 +1,31 @@
+compliance = 5;
+id = "set.2X2.firesong-and-sunspeaker-opponent";
+case = "Life for the opponent does not trigger, a white spell of the opponent that gains life for the controller does, and a white instant that deals damage has no lifelink";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Firesong and Sunspeaker"];
+covers = ["603.2", "119.3", "120.3a", "702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 1 };
+  mana B = { white: 1 };
+  card oracle "fffaa634-42a0-4038-b027-24f28754fec7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $plains { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $salve { owner = A; zone = hand; }
+  card oracle "4da9b548-898d-431b-8aa5-9cb7bf579219" as $phasers { owner = A; zone = hand; }
+  card oracle "8da8644c-75a1-4fe9-8e94-900d948d631c" as $bsalve { owner = B; zone = hand; }
+}
+
+actions {
+  A cast $salve choosing { mode_group 1 = [mode 1]; target_group 1 = [B]; };
+  A pass priority;
+  B cast $bsalve choosing { mode_group 1 = [mode 1]; target_group 1 = [A]; };
+  A choose for $card choice 0 = B;
+  A pass priority; B pass priority;
+  A attack [$bear] at B hold;
+  A cast $phasers choosing { mode_group 1 = [mode 2]; target_group 1 = [$bear]; };
+}

@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.LTC.motivated-pony";
+case = "After a Food entered this turn the hasty Motivated Pony untaps the attackers and they get three more power and toughness, while a creature that does not attack gets nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Motivated Pony"];
+covers = ["702.10b", "702.19b", "603.2", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 5 };
+  mana B = {};
+  card oracle "44906d21-83cc-49ec-8505-4f7b020ac05f" as $card { owner = A; zone = hand; }
+  card oracle "10b8d4c7-7553-4d76-b643-d98b80701e13" as $brute { owner = A; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $idle { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $brute;
+  A cast $card;
+  A attack [$card, $brute] at B hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  B block [$mem -> $card];
+  A assign combat_damage from $card = [$mem: 1, B: 5];
+}

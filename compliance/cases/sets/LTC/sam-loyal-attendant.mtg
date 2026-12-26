@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.LTC.sam-loyal-attendant";
+case = "Sam searches and shuffles for Frodo, makes a Food at the beginning of his combat and that Food costs one mana to use";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LTC", "Sam, Loyal Attendant"];
+covers = ["702.124j", "603.6a", "603.2b", "601.2f", "111.10b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "2837be10-23ad-49d2-943e-b1e00edbbbd9" as $card { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $f { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $l2; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = A;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = true;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A activate $created_token_1 ability printed 1;
+}

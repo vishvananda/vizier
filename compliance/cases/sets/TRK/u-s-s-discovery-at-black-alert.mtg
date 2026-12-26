@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TRK.u-s-s-discovery-at-black-alert";
+case = "Entering discovers five: the six-drop is skipped, the five-drop is cast free and the rest go to the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "U.S.S. Discovery, at Black Alert"];
+covers = ["701.57a", "603.6a", "202.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, colorless: 3, blue: 1 };
+  mana B = {};
+  card oracle "13dbfe3f-1e04-4c4f-953c-7c949dba9d33" as $card { owner = A; zone = hand; }
+  card oracle "c81ca8ff-92f3-481e-82f7-0673b6c74ea0" as $mists { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $under; card oracle "f02ad6fa-7a82-471a-979e-0bb9ba866ef6" as $hit; card oracle "137594f7-2422-461b-a3ae-7ce3c135e0c7" as $gigas; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $hit;
+  A pass priority;
+  B pass priority;
+  A cast $mists;
+}

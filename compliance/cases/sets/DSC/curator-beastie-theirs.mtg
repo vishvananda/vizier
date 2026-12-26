@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.DSC.curator-beastie-theirs";
+case = "A colorless creature of the opponent gets no counter";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Curator Beastie"];
+covers = ["614.1c"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6cf8a502-6620-460f-8fab-b4ede28beb11" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = B; zone = hand; }
+  card oracle "a8d31e2f-7b2e-4135-8074-9e6ef778bd80" as $hawk { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  B cast $memnite;
+  B attack [$hawk] at A hold;
+  B pass priority;
+  A pass priority;
+  A block [$card -> $hawk];
+}

@@ -1,0 +1,37 @@
+compliance = 5;
+id = "set.SOC.mirrorwing-dragon";
+case = "An instant that targets only the Dragon is copied for each other creature of its caster that it can target, while a two-target instant, a spell on another creature and an Aura are not copied";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SOC", "Mirrorwing Dragon"];
+covers = ["603.2", "707.10", "707.10c", "115.7"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 2, white: 2, colorless: 2 };
+  mana B = {};
+  card oracle "9ea14a03-c6a2-49ec-953d-4249a2c27e1d" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7d592d5b-95cf-4416-9ade-1c23a8ba01d1" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "3a105959-dfce-4202-b37f-ae635dfcb30b" as $shroud { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $growth { owner = A; zone = hand; }
+  card oracle "5748ebf1-24e3-499d-ab7c-c2cebd462a24" as $single { owner = A; zone = hand; }
+  card oracle "8025313d-048d-4a43-bc01-22398939a7e7" as $teamwork { owner = A; zone = hand; }
+  card oracle "9357de36-f8be-4f49-b2c8-9fe9eaf82b07" as $aura { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $growth targeting $card;
+  A choose for $card choice 0 = [$one, $two];
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A cast $teamwork choosing { target_group 1 = [$card, $one]; };
+  A cast $single targeting $one;
+  A cast $aura targeting $card;
+}

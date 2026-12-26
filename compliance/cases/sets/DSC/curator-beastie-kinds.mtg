@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.DSC.curator-beastie-kinds";
+case = "A colorless creature of its controller gets two counters, a green creature and a colorless noncreature artifact get none";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Curator Beastie"];
+covers = ["614.1c", "105.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, colorless: 2 };
+  mana B = {};
+  card oracle "6cf8a502-6620-460f-8fab-b4ede28beb11" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $memnite { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $sol { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $memnite;
+  A cast $bear;
+  A cast $sol;
+}

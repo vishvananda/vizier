@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.C17.mairsil-the-pretender-decline";
+case = "The controller may cage nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:C17", "Mairsil, the Pretender"];
+covers = ["603.5"];
+
+state {
+  mana B = {};
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+
+  mana A = { blue: 1, black: 1, red: 1, colorless: 1 };
+  card oracle "ed5fbae0-2dca-44a5-84dc-62674b3a92a6" as $card { owner = A; zone = hand; }
+  card oracle "5dfbcdb4-d2ad-477d-b37d-db4725410b27" as $tribe { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $food { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $food2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+}
+
+actions {
+
+  A cast $card;
+  A choose for $card choice 0 = 3;
+}

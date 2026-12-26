@@ -1,0 +1,28 @@
+compliance = 5;
+id = "set.2X2.myth-realized";
+case = "Only own noncreature spells and the paid ability add lore counters, which set the size of the Monk Avatar";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:2X2", "Myth Realized"];
+covers = ["603.2", "122.1", "613.4b", "611.2a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, white: 2, colorless: 2 };
+  mana B = { red: 1 };
+  card oracle "3a726e40-829c-47ec-81a7-58a04164fc3f" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $theirs { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $mem { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $shock targeting B;
+  A cast $mem;
+  A pass priority;
+  B cast $theirs targeting A;
+  A activate $card ability printed 2;
+  A activate $card ability printed 3;
+  A attack [$card] at B;
+}

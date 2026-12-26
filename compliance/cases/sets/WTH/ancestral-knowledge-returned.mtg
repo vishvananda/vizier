@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.WTH.ancestral-knowledge-returned";
+case = "Returned to a hand it also leaves the battlefield and the library is shuffled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WTH", "Ancestral Knowledge"];
+covers = ["603.6c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { blue: 2 };
+  card oracle "2786f210-ec64-46ea-9a7f-b03759fb1dae" as $card { owner = A; controller = A; zone = battlefield; }
+  card oracle "dc4a4996-108a-4aac-850f-2d9f76403446" as $boom { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $x1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $x2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $y1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $y2; }
+}
+
+actions {
+  A pass priority;
+  B cast $boom targeting $card;
+  A pass priority; B pass priority;
+}

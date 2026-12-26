@@ -1,0 +1,45 @@
+{
+ "key": "engine/both/an-ability-that-returns-its-card-from-the-graveyard-works-on-the-battlefield",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/an-ability-that-returns-its-card-from-the-graveyard-works-on-the-battlefield",
+   "kind": "engine",
+   "card": "40bb7b6b-a75d-4b59-ba45-a5801dcd59a1",
+   "name": "Phoenix Chick",
+   "case": "set.DMU.phoenix-chick-theirs",
+   "task": "B1036",
+   "kit": "B31",
+   "catalog_hash": "f2292866131b243aba8658dcf5825fb235bb340a3d06168604d43ee288cffa54",
+   "boundary": "both",
+   "rule": "113.6m",
+   "note": "The same fault on the turn of the opponent: the opponent attacks with three creatures, one a Phoenix Chick on the battlefield, and it triggers (cannot_pay). By the rules nothing triggers.",
+   "observed": "native: expected legal; adapter returned category 1; cannot_pay\nplayer-view: expected legal; adapter returned category 1; PlayerView autotap has no payment: nodes=0, candidates=0, truncated=false",
+   "check_sha": "1bf090e4e0f7b6ed",
+   "mtg_sha": "491f5691b4531e8a",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/an-ability-that-returns-its-card-from-the-graveyard-works-on-the-battlefield",
+   "kind": "engine",
+   "card": "40bb7b6b-a75d-4b59-ba45-a5801dcd59a1",
+   "name": "Phoenix Chick",
+   "case": "set.DMU.phoenix-chick-battlefield",
+   "task": "B1036",
+   "kit": "B31",
+   "catalog_hash": "f2292866131b243aba8658dcf5825fb235bb340a3d06168604d43ee288cffa54",
+   "boundary": "both",
+   "rule": "113.6m",
+   "note": "The ability returns this card from your graveyard, so it functions only in the graveyard. The engine also triggers it from the battlefield: a Chick that attacks with two other creatures puts a triggered ability on the stack, and with no mana the passes stop with cannot_pay.",
+   "observed": "native: FactReference(family=<FactFamily.STACK: 'stack'>, kind=<FactKind.STACK_OBJECTS: 'STACK_FACT_KIND_OBJECTS_BOTTOM_TO_TOP'>, subject=None, key=None): expected PRESENCE_EMPTY; observed TypedValue(kind='list', value=((TypedValue(kind='object', value='created_ability_1'),), True)); \nplayer-view: FactReference(family=<FactFamily.STACK: 'stack'>, kind=<FactKind.STACK_OBJECTS: 'STACK_FACT_KIND_OBJECTS_BOTTOM_TO_TOP'>, subject=None, key=None): expected PRESENCE_EMPTY; observed TypedValue(kind='list', value=((TypedValue(kind='object', value='created_ability_1'),), True)); ",
+   "check_sha": "e2be2b950caa4c0e",
+   "mtg_sha": "d2ff57fdc406df94",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.DMU.phoenix-chick-battlefield",
+  "mtg": "compliance = 5;\nid = \"set.DMU.phoenix-chick-battlefield\";\ncase = \"A Chick on the battlefield does not trigger when it attacks with two other creatures\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:DMU\", \"Phoenix Chick\"];\ncovers = [\"113.6m\", \"603.2\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { red: 2 };\n  mana B = {};\n  card oracle \"40bb7b6b-a75d-4b59-ba45-a5801dcd59a1\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $m1 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }\n  card oracle \"7663ac7c-1de3-4250-b96a-fae9dbd66a27\" as $m2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn;  }\n}\n\nactions {\n  A attack [$m1, $m2, $card] at B hold;\n}\n",
+  "check": "legal;\nstack.objects = [];\n$card.tapped = true;\n"
+ }
+}

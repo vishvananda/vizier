@@ -1,0 +1,47 @@
+compliance = 5;
+id = "set.LCC.scion-of-calamity";
+case = "Scion of Calamity attacks B with a myriad token at C, and each combat damage destroys an artifact or an enchantment of the player that was hit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Scion of Calamity"];
+covers = ["702.116a", "510.1b", "603.2", "701.8a"];
+
+state {
+  player C { life = 20; }
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = {};
+  mana B = {};
+  mana C = {};
+  card oracle "75fddffb-68f4-4b65-bf3b-4e2ada62a522" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $myring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring_b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem_c { owner = C; controller = C; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$card] at B;
+  A choose for $card choice 0 = C;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A choose for $card choice 0 = ordered [1, 2];
+  A choose for $card choice 0 = $ring_b;
+  A choose for $created_token_1 choice 0 = $anthem_c;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+  A pass priority;
+  B pass priority;
+  C pass priority;
+}

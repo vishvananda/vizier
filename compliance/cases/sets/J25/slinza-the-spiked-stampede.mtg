@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.J25.slinza-the-spiked-stampede";
+case = "When Slinza enters its controller may pay and it fights a creature they do not control";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:J25", "Slinza, the Spiked Stampede"];
+covers = ["603.6a", "603.12", "701.14a", "614.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = { green: 1, colorless: 4 };
+  card oracle "8bed095d-1538-4c80-b147-3ec308a8acb1" as $card { owner = A; zone = hand; }
+  card oracle "a3fb7228-e76b-4e96-a40e-20b5fed75685" as $r { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "05d24b0c-904a-46b6-b42a-96a4d91a0dd4" as $w { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "075fd933-689c-4199-85bd-e7994d936145" as $crab { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $card hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A payment activate $r; A payment activate $w; A payment commit;
+  A choose for $card choice 0 = $crab;
+  A pass priority; B pass priority;
+}

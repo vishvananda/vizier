@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.THB.siona-captain-of-the-pyleas-attach";
+case = "Only an Aura of the controller attached to a creature of the controller makes a Soldier token";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Siona, Captain of the Pyleas"];
+covers = ["603.2", "303.4f", "111.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 2, green: 1, colorless: 1 };
+  mana B = {};
+  card oracle "89e17ccf-cde7-428d-bd64-47e2f79b40d7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $foe { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $sword { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a893bee3-ea5c-4619-a875-e4af6d4396fe" as $a1 { owner = A; zone = hand; }
+  card oracle "a893bee3-ea5c-4619-a875-e4af6d4396fe" as $a2 { owner = A; zone = hand; }
+  card oracle "c8f8fbf0-4f51-4a5c-82f9-99917513df6d" as $growth { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $a1 targeting $foe;
+  A activate $sword ability printed 2 targeting $mine;
+  A cast $growth targeting $land;
+  A cast $a2 targeting $mine;
+}

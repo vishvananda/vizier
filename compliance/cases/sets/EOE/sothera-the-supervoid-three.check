@@ -1,0 +1,8 @@
+legal;
+$b1.zone = exile;
+$c1.zone = battlefield;
+$c1.controller = A;
+$c1.counter["+1/+1"] = 2;
+$card.zone = A.graveyard;
+battlefield.objects = [$m1, $m2, $c1];
+stack.objects = [];

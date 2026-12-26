@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.DST.lich-s-tomb";
+case = "Its controller stays in the game at zero and at less life, and sacrifices one permanent of their choice for each life lost, while life lost by the opponent asks nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DST", "Lich's Tomb"];
+covers = ["119.3", "704.5a", "603.2", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 2; }
+  mana A = { blue: 1 };
+  mana B = { red: 3 };
+  card oracle "600b9ab8-36dc-4f02-b48c-091348d132ac" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $keep { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $spear { owner = B; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $self { owner = B; zone = hand; }
+  card oracle "1bbddbd2-9c85-4a1d-87aa-0c2eb2e0fb73" as $later { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B cast $shock targeting A;
+  A choose for $card choice 0 = [$land, $bear];
+  A cast $later;
+  A pass priority;
+  B cast $self targeting B;
+  A pass priority;
+  B cast $spear targeting A;
+  A choose for $card choice 0 = [$keep, $later];
+}

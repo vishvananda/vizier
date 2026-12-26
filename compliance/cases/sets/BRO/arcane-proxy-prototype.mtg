@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.BRO.arcane-proxy-prototype";
+case = "The prototyped Proxy is a blue 2/1 and casts a copy of an instant with mana value two, equal to its power";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BRO", "Arcane Proxy"];
+covers = ["702.160a", "718.3", "707.12"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 2, colorless: 1 };
+  mana B = {};
+  card oracle "792f8235-f23b-4858-bdd4-c7a186b7a470" as $card { owner = A; zone = hand;  }
+  card oracle "7b139231-dcd2-4b03-bcf2-fcb040617b69" as $sud { owner = A; zone = graveyard;  }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = graveyard;  }
+}
+
+actions {
+  A cast $card face back;
+  A choose for $card choice 0 = $sud;
+  A pass priority; B pass priority;
+  A choose for $card choice 0 = $created_copy_1;
+  A choose for $created_copy_1 choice 0 = B;
+  A pass priority; B pass priority;
+}

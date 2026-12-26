@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MSC.hawkeye-avenging-archer-later";
+case = "A Bear of B that Hawkeye pinged and Shock then finishes in the same turn draws A one card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "Hawkeye, Avenging Archer"];
+covers = ["603.4", "120.3e", "704.5g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1 };
+  mana B = {};
+  card oracle "e90d6903-5415-4ddf-88c0-15ddd8614bde" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al { owner = A; zone = library; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $al2 { owner = A; zone = library; }
+}
+
+actions {
+  A activate $card ability printed 3 targeting $bear;
+  A cast $shock targeting $bear;
+}

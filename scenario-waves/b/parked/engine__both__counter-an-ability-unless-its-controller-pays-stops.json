@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/counter-an-ability-unless-its-controller-pays-stops",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/counter-an-ability-unless-its-controller-pays-stops",
+   "kind": "engine",
+   "card": "7e4d1ce3-92f0-4acc-962b-8073d41d3673",
+   "name": "Unsettled Mariner",
+   "case": "set.MH1.unsettled-mariner-ability",
+   "task": "B1023",
+   "kit": "B31",
+   "catalog_hash": "c91388d09e799180cd4544b0c94b0befb5dca7e8869ad65bfdc6b79a1b60a40d",
+   "boundary": "both",
+   "rule": "118.12a",
+   "note": "B activates Prodigal Sorcerer targeting Unsettled Mariner. The trigger must resolve, ask B to pay {1}, and on refusal counter the ability. The engine stops with ENGINE FAULT program_evaluation when the trigger resolves. The same trigger works for spells.",
+   "observed": "native: expected legal; adapter returned category 4; engine fault: program_evaluation\nplayer-view: expected legal; adapter returned category 4; engine fault: program_evaluation",
+   "check_sha": "ca27049b67e8c7c4",
+   "mtg_sha": "d09523d2b47bfe7e",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.MH1.unsettled-mariner-ability",
+  "mtg": "compliance = 5;\nid = \"set.MH1.unsettled-mariner-ability\";\ncase = \"An ability of the opponent that targets a creature of yours is countered when its controller does not pay\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:MH1\", \"Unsettled Mariner\"];\ncovers = [\"702.73a\", \"603.2\", \"118.12a\", \"701.6a\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {  };\n  mana B = { colorless: 1 };\n  card oracle \"7e4d1ce3-92f0-4acc-962b-8073d41d3673\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"5e961d15-5972-4e4b-9385-1cd7cd7c6bbe\" as $tim { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A pass priority;\n  B activate $tim ability printed 1 targeting $card hold;\n  B pass priority;\n  A pass priority;\n  B payment cancel;\n  A pass priority;\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\n$card.damage = 0;\n$tim.tapped = true;\nstack.objects = [];\n"
+ }
+}

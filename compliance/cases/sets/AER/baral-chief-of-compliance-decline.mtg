@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.AER.baral-chief-of-compliance-decline";
+case = "Declining the draw draws nothing and discards nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AER", "Baral, Chief of Compliance"];
+covers = ["603.5", "118.12"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = { blue: 2 };
+  mana B = { white: 1, colorless: 2 };
+  card oracle "baf80db7-2ca8-4bfc-b5b6-25ed51878dd7" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "cc187110-1148-4090-bbb8-e205694a39f5" as $mine { owner = A; zone = hand; }
+  card oracle "2e0226eb-20a3-488c-8f2b-f99a5b4d0cf4" as $koala { owner = B; zone = hand; }
+  card oracle "7663ac7c-1de3-4250-b96a-fae9dbd66a27" as $spare { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l2; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; }
+}
+
+actions {
+  B cast $koala hold;
+  B pass priority;
+  A cast $mine targeting $koala;
+  A choose for $card choice 0 = false;
+}

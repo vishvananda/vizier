@@ -1,0 +1,11 @@
+legal;
+$card.power = 2;
+$card.toughness = 2;
+$created_token_1.name = "Mutavault";
+$created_token_1.card_types = ["Land"];
+$created_token_1.subtypes = [];
+$created_token_1.colors = [];
+$created_token_1.controller = A;
+$created_token_1.tapped = true;
+battlefield.objects = [$card, $king, $created_token_1];
+stack.objects = [];

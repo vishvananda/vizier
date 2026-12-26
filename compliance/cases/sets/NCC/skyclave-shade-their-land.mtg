@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.NCC.skyclave-shade-their-land";
+case = "A land of the opponent does not trigger the graveyard ability, and a land of the owner played afterwards does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:NCC", "Skyclave Shade"];
+covers = ["603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { colorless: 1 };
+  mana B = {};
+  card oracle "2345b243-ed0d-4556-8017-d533db1fbc74" as $card { owner = A; zone = graveyard; }
+  card oracle "0c319f45-cb0f-4641-acd8-145768acb3fc" as $scout { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $theirs { owner = B; zone = hand; }
+  card oracle "56719f6a-1a6c-4c0a-8d21-18f7d7350b68" as $land { owner = A; zone = hand; }
+}
+
+actions {
+  A pass priority;
+  B activate $scout ability printed 1;
+  B choose for $scout choice 0 = true;
+  B choose for $scout choice 0 = $theirs;
+  A play $land;
+  A pass priority;
+  B pass priority;
+  A cast $card;
+}

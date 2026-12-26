@@ -1,0 +1,32 @@
+compliance = 5;
+id = "set.MSC.king-solomon-s-frogs-bigger";
+case = "A permanent with mana value five, more than three, can be exiled";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MSC", "King Solomon's Frogs"];
+covers = ["202.3", "406.2"];
+
+state {
+  turn { number = 2; active = B; phase = precombat_main; step = none; upcoming = [C, A, B]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = { white: 1, colorless: 3 };
+  mana B = {};
+  mana C = {};
+  card oracle "36396a14-9d0b-4670-bf8a-5c346fdda197" as $card { owner = A; zone = hand; }
+  card oracle "9b344428-ec35-45b9-9714-9ca58a338f5c" as $big { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bdraw; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bnext; }
+}
+
+actions {
+  B pass priority;
+  C pass priority;
+  A cast $card;
+  A choose for $card choice 0 = [$big];
+  A choose for $card choice 1 = [];
+  B pass priority;
+  C pass priority;
+  A pass priority;
+}

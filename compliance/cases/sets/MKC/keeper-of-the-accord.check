@@ -1,0 +1,15 @@
+legal;
+$created_token_1.zone = battlefield;
+$created_token_1.controller = A;
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+$created_token_1.colors = [white];
+$created_token_1.subtypes = ["Soldier"];
+$created_token_1.card_types = ["Creature"];
+$plains.zone = battlefield;
+$plains.controller = A;
+$plains.tapped = true;
+$tundra.zone = A.library;
+$forest.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

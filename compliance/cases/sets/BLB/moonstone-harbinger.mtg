@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.BLB.moonstone-harbinger";
+case = "Gaining life twice in your turn pumps your Bats only once and nothing else";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BLB", "Moonstone Harbinger"];
+covers = ["603.2", "603.2h", "611.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2 };
+  mana B = {};
+  card oracle "fcae4f9d-8f81-42f9-93a3-82a482851bdd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "637b1a19-2925-422e-b867-f87537803071" as $bat { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "552dcf9f-ff4a-4057-a93e-62f5527050c9" as $tbat { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $g1 { owner = A; zone = hand; }
+  card oracle "195837b4-e5e4-479d-8dab-6ac77f9fcd83" as $g2 { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $g1;
+  A cast $g2;
+}

@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.THB.siona-captain-of-the-pyleas-nonaura";
+case = "An Equipment card among the seven is no Aura card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:THB", "Siona, Captain of the Pyleas"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { green: 1, white: 1, colorless: 1 };
+  mana B = {};
+  card oracle "89e17ccf-cde7-428d-bd64-47e2f79b40d7" as $card { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $ninth; card oracle "a893bee3-ea5c-4619-a875-e4af6d4396fe" as $eighth; card oracle "a893bee3-ea5c-4619-a875-e4af6d4396fe" as $aura; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p6; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p5; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p4; card oracle "e842a4e5-ea0b-43ae-9ed8-93e30f4e7b8a" as $p3; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p2; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $p1; }
+}
+
+actions {
+  A cast $card;
+  A choose for $card choice 0 = $p3;
+}

@@ -1,0 +1,28 @@
+{
+ "key": "grammar/both/distribute-up-to-that-many-is-read-as-exactly-that-many",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "grammar/both/distribute-up-to-that-many-is-read-as-exactly-that-many",
+   "kind": "grammar",
+   "card": "d3c56fc4-3611-41b1-952e-4c5311b1510b",
+   "name": "Lathiel, the Bounteous Dawn",
+   "case": "set.CMR.lathiel-the-bounteous-dawn-fewer",
+   "task": "B1048",
+   "kit": "B31",
+   "catalog_hash": "4ad4000680c6cc242aeea1228e9a70115f705a6022a38a2e035503680b6461ef",
+   "boundary": "both",
+   "rule": "601.2d",
+   "note": "Distribute UP TO that many counters: after 5 life gained, distributing 1 and 1 among two creatures must be legal. The engine refuses it with illegal_target_decision; the AST has distribute = the whole life total, so the words up to are lost for the number of counters.",
+   "observed": "native: expected legal; adapter returned category 1; illegal_target_decision\nplayer-view: expected legal; adapter returned category 1; illegal_target_decision",
+   "check_sha": "b1a21b93d387de73",
+   "mtg_sha": "50a69ee9d196ff70",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.CMR.lathiel-the-bounteous-dawn-fewer",
+  "mtg": "compliance = 5;\nid = \"set.CMR.lathiel-the-bounteous-dawn-fewer\";\ncase = \"Lathiel may distribute fewer counters than the life gained\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:CMR\", \"Lathiel, the Bounteous Dawn\"];\ncovers = [\"601.2d\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = { green: 1, colorless: 1 };\n  mana B = { green: 1, colorless: 1 };\n  card oracle \"d3c56fc4-3611-41b1-952e-4c5311b1510b\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $mine { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"6ad8011d-3471-4369-9d68-b264cc027487\" as $ring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }\n  card oracle \"e19c0205-67e3-4e44-995b-751e18fdaafd\" as $surge { owner = A; zone = hand; }\n  card oracle \"e19c0205-67e3-4e44-995b-751e18fdaafd\" as $his { owner = B; zone = hand; }\n  zone A.library bottom_to_top {\n    card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a1;\n    card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $a2;\n  }\n  zone B.library bottom_to_top {\n    card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b1;\n    card oracle \"b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6\" as $b2;\n  }\n}\n\nactions {\n  A cast $surge;\n  A pass priority;\n  B cast $his;\n  A attack [$card] at B hold;\n  A pass priority;\n  B pass priority;\n  B block [];\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A choose for $card choice 0 = division [$mine: 1, $theirs: 1];\n  A pass priority;\n  B pass priority;\n}\n",
+  "check": "legal;\n$mine.counter[\"+1/+1\"] = 1;\n$theirs.counter[\"+1/+1\"] = 1;\nstack.objects = [];\n"
+ }
+}

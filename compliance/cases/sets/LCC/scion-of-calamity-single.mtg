@@ -1,0 +1,26 @@
+compliance = 5;
+id = "set.LCC.scion-of-calamity-single";
+case = "Against one opponent Scion of Calamity makes no token and destroys the artifact of the player it hit";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCC", "Scion of Calamity"];
+covers = ["702.116a", "603.3d", "701.8a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "75fddffb-68f4-4b65-bf3b-4e2ada62a522" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $myring { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring_b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e3886fe8-9b76-4613-8891-4ec74657c087" as $anthem_b { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "75fddffb-68f4-4b65-bf3b-4e2ada62a522" as $card2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$card] at B;
+  A choose for $card choice 0 = $ring_b;
+  A pass priority;
+  B pass priority;
+}

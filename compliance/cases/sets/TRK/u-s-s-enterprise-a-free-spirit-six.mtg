@@ -1,0 +1,25 @@
+compliance = 5;
+id = "set.TRK.u-s-s-enterprise-a-free-spirit-six";
+case = "Stationed to six, Enterprise-A is a 5/5 that flies and gains life for its combat damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "U.S.S. Enterprise-A, Free Spirit"];
+covers = ["721.2b", "702.15b", "702.9a", "510.1b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = { red: 2, colorless: 1 };
+  card oracle "5e2958fd-ede6-4563-babc-4924d3e95754" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; counters = {"charge": 4}; }
+  card oracle "4caa8e68-e599-416f-b839-3d009569ff29" as $myr { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "ed743b88-0866-4f88-9f30-d49d2cf36b99" as $fault { owner = B; zone = hand; }
+}
+
+actions {
+  A activate $card ability printed 3 choosing { sacrifice = $myr; };
+  A pass priority;
+  B cast $fault choosing { variable x = 1; };
+  A attack [$card] at B;
+}

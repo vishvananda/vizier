@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.DSC.fear-of-sleep-paralysis-room";
+case = "Fully unlocking a Room triggers it again after the Room entering did";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DSC", "Fear of Sleep Paralysis"];
+covers = ["709.5", "700.11", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 2, colorless: 5 };
+  mana B = {};
+  card oracle "a3a1f149-febe-4ff6-9e34-8b82ef21c2ee" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "c46a02db-13d6-477f-9da0-822599470168" as $room { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $br { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $room choosing { mode_group 1 = [mode 2]; };
+  A choose for $card choice 0 = [$b1];
+  A pass priority;
+  B pass priority;
+  A activate $room ability printed 2;
+  A choose for $card choice 0 = [$b2];
+  A pass priority;
+  B pass priority;
+}

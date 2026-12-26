@@ -1,0 +1,16 @@
+
+legal;
+$d1.zone = A.hand;
+$d2.zone = A.hand;
+$third.zone = A.library;
+$shock.zone = A.graveyard;
+$forest.zone = A.graveyard;
+$keep.zone = A.hand;
+$created_token_1.subtypes = ["Elemental"];
+$created_token_1.card_types = ["Creature"];
+$created_token_1.colors = [red];
+$created_token_1.power = 1;
+$created_token_1.toughness = 1;
+battlefield.objects = [$card, $created_token_1];
+stack.objects = [];
+

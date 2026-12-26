@@ -1,0 +1,27 @@
+compliance = 5;
+id = "set.WHO.ryan-sinclair-three";
+case = "Ryan with power two cannot cast an exiled three-drop without paying";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:WHO", "Ryan Sinclair"];
+covers = ["608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "6c06e2d5-1473-4ce6-bcf6-10dfbbe5f801" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "68954295-54e3-4303-a6bc-fc4547a4e3a3" as $under;
+    card oracle "2f5bf099-2e01-4e1c-9ebf-0ce0ac66939e" as $courser;
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $forest;
+  }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $courser;
+}

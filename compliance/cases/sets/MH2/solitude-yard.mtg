@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.MH2.solitude-yard";
+case = "A white card in the graveyard cannot pay the evoke cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MH2", "Solitude"];
+covers = ["702.74a", "601.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana B = {};
+  mana A = {};
+  card oracle "dcb9c2a7-ae54-4ddc-a567-640bf4bf4366" as $card { owner = A; zone = hand; }
+  card oracle "32b401e9-163f-4917-a728-fc63b25ef602" as $pay { owner = A; zone = graveyard; }
+}
+
+actions {
+  A cast $card hold choosing { mode_group 1 = [mode 2]; exile = $pay; };
+}

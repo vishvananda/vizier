@@ -1,0 +1,36 @@
+compliance = 5;
+id = "set.LCI.bat-colony-their-cave";
+case = "A Cave of the opponent puts no counter, only a Cave of the controller does";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:LCI", "Bat Colony"];
+covers = ["603.2", "603.6a"];
+
+state {
+  turn { number = 3; active = B; phase = precombat_main; step = none; upcoming = [A, B]; }
+  mana A = {};
+  mana B = {};
+  card oracle "c2022f95-2c26-4a2a-b83b-60efa937cdde" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "4c77767a-8133-43bc-b7a5-09a73259d354" as $foe { owner = B; zone = hand; }
+  card oracle "4c77767a-8133-43bc-b7a5-09a73259d354" as $mine { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a1; }
+}
+
+actions {
+  B play $foe;
+  B attack [] at A;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A play $mine;
+  A choose for $card choice 0 = $bear;
+  A pass priority;
+  B pass priority;
+}

@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/the-second-target-of-a-granted-loyalty-ability-gets-the-wrong-player",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/the-second-target-of-a-granted-loyalty-ability-gets-the-wrong-player",
+   "kind": "engine",
+   "card": "10721d62-dc68-43b4-bfa2-dcb8cf8ea980",
+   "name": "Way of the Warlord",
+   "case": "set.FRA.way-of-the-warlord",
+   "task": "B1026",
+   "kit": "B31",
+   "catalog_hash": "565f2b4570657c8f5e8040975d7e46e7f952411872ac43af48f9808bae013483",
+   "boundary": "both",
+   "rule": "608.2c",
+   "note": "Granted minus four with a creature as first target and player B as second target: by the text B takes 2 damage and A none. The engine deals the 2 damage to A, the controller, and B keeps 20. With no creature target the chosen player is damaged correctly.",
+   "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=20); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=20); observed TypedValue(kind='integer', value=18); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=18); observed TypedValue(kind='integer', value=20); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=20); observed TypedValue(kind='integer', value=18); ",
+   "check_sha": "8a468a5ab8031ca4",
+   "mtg_sha": "1259fe2e195d1b5e",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.FRA.way-of-the-warlord",
+  "mtg": "compliance = 5;\nid = \"set.FRA.way-of-the-warlord\";\ncase = \"Way of the Warlord makes a Jace with five loyalty, whose granted minus four deals two damage to a creature and two to a player\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:FRA\", \"Way of the Warlord\"];\ncovers = [\"606.3\", \"606.4\", \"120.3a\", \"120.3e\", \"613.1f\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {red: 1, colorless: 2};\n  mana B = {};\n  card oracle \"10721d62-dc68-43b4-bfa2-dcb8cf8ea980\" as $card { owner = A; zone = hand; }\n  card oracle \"e740ce2f-2134-473c-afa1-1b6d2d1e38ef\" as $spider { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $bear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }\n}\n\nactions {\n  A cast $card;\n  A choose for $card choice 0 = $created_token_1;\n  A activate $created_token_1 ability printed 3 choosing { target_group 1 = [$spider]; target_group 2 = [B]; };\n}\n",
+  "check": "legal;\n$card.zone = battlefield;\n$created_token_1.counter[\"loyalty\"] = 1;\n$spider.damage = 2;\n$bear.damage = 0;\nB.life = 18;\nA.life = 20;\n"
+ }
+}

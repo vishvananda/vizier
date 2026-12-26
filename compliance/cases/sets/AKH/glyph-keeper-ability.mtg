@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.AKH.glyph-keeper-ability";
+case = "The first ability that targets it is countered and the second one is not";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:AKH", "Glyph Keeper"];
+covers = ["603.2", "701.6a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "d22b7d4a-0ac7-4221-80fd-a47edad03b84" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $f1 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "348a345e-4639-41ca-b015-a5d43459eb64" as $f2 { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A pass priority;
+  B activate $f1 ability printed 1 targeting $card;
+  A pass priority;
+  B activate $f2 ability printed 1 targeting $card;
+}

@@ -1,0 +1,28 @@
+{
+ "key": "engine/both/a-may-with-two-creatures-is-done-with-only-one",
+ "cards": 1,
+ "rows": [
+  {
+   "key": "engine/both/a-may-with-two-creatures-is-done-with-only-one",
+   "kind": "engine",
+   "card": "b6e3af71-0d68-4bf0-b886-c29dae15e9ae",
+   "name": "Kitt Kanto, Mayhem Diva",
+   "case": "set.NCC.kitt-kanto-mayhem-diva-alone",
+   "task": "B1059",
+   "kit": "B31",
+   "catalog_hash": "829e2cf1bab2e3d7209176e674d8c8a1862eae675bca94d4736d1430570b34ee",
+   "boundary": "both",
+   "rule": "608.2d",
+   "note": "With Kitt as the only untapped creature of its controller, 'you may tap two untapped creatures you control' cannot be chosen (608.2d), so nothing may be tapped and no 'when you do' trigger may happen. The engine offers the choice, accepts a list of one creature, taps Kitt alone and puts the reflexive trigger with the +2/+2, trample and goad on the stack.",
+   "observed": "native: expected illegal; adapter returned category 0; \nplayer-view: expected illegal; adapter returned category 0; ",
+   "check_sha": "5ccf1eaf7169f6fb",
+   "mtg_sha": "332f98e71a94ddd1",
+   "state": "open"
+  }
+ ],
+ "smallest": {
+  "case": "set.NCC.kitt-kanto-mayhem-diva-alone",
+  "mtg": "compliance = 5;\nid = \"set.NCC.kitt-kanto-mayhem-diva-alone\";\ncase = \"With only one untapped creature the controller cannot tap two, so that creature cannot be chosen\";\nrules = \"mcr-2026-08-07\";\noracle = \"oracle-2026-08-22\";\ndefaults = isolated_action_v3;\ntags = [\"set:NCC\", \"Kitt Kanto, Mayhem Diva\"];\ncovers = [\"603.12\", \"608.2d\"];\n\nstate {\n  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }\n  mana A = {};\n  mana B = {};\n  card oracle \"b6e3af71-0d68-4bf0-b886-c29dae15e9ae\" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }\n  card oracle \"14c8f55d-d177-4c25-a931-ebeb9e6062a0\" as $tired { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; tapped = true; }\n}\n\nactions {\n  A pass priority;\n  B pass priority;\n  A pass priority;\n  B pass priority;\n  A choose for $card choice 0 = true;\n  A choose for $card choice 0 = [$card];\n  A choose for $card choice 0 = $card;\n}\n",
+  "check": "illegal;\n"
+ }
+}

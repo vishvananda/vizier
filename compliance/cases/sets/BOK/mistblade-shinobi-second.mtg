@@ -1,0 +1,30 @@
+compliance = 5;
+id = "set.BOK.mistblade-shinobi-second";
+case = "Of two Shinobi only the unblocked one damages the player and returns a creature";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:BOK", "Mistblade Shinobi"];
+covers = ["510.1c", "603.2", "603.3d"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "16856e22-6f9e-4f8e-b4ee-622a7c2ee453" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "16856e22-6f9e-4f8e-b4ee-622a7c2ee453" as $card2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e0fefaf0-da20-4d58-8db7-019dba16c780" as $theirs { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+}
+actions {
+  A attack [$card, $card2] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [$theirs -> $card];
+  A pass priority;
+  B pass priority;
+  A choose for $card2 choice 0 = $other;
+  A pass priority;
+  B pass priority;
+  A choose for $card2 choice 0 = true;
+}

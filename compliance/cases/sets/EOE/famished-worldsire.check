@@ -1,0 +1,17 @@
+legal;
+$card.zone = battlefield;
+$card.counter["+1/+1"] = 6;
+$card.power = 6;
+$card.toughness = 6;
+$f1.zone = A.graveyard;
+$f2.zone = A.graveyard;
+$keep.zone = battlefield;
+$l1.zone = battlefield;
+$l1.tapped = true;
+$l2.zone = battlefield;
+$l2.tapped = true;
+$l3.zone = A.library;
+$deep.zone = A.library;
+$n1.zone = A.library;
+A.library.identity_epoch = 1;
+stack.objects = [];

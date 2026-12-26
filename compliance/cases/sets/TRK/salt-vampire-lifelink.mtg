@@ -1,0 +1,19 @@
+compliance = 5;
+id = "set.TRK.salt-vampire-lifelink";
+case = "Combat damage from the Vampire gains its controller life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TRK", "Salt Vampire"];
+covers = ["702.15b"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "31c7453e-33b8-4eb6-abac-28cdb35fb993" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A attack [$card] at B;
+}

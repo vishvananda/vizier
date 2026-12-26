@@ -1,0 +1,23 @@
+compliance = 5;
+id = "set.SLD.wernog-rider-s-chaplain-neither";
+case = "Both opponents decline, lose one life each, and the controller investigates once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:SLD", "Wernog, Rider's Chaplain"];
+covers = ["118.3", "701.16a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  mana A = { white: 1, black: 1 };
+  mana B = {};
+  mana C = {};
+  card oracle "6cd03270-54cc-43e1-9b86-70c76960c841" as $card { owner = A; zone = hand; }
+  player C { life = 20; }
+}
+
+actions {
+  A cast $card;
+  B choose for $card choice 0 = false;
+  C choose for $card choice 0 = false;
+}

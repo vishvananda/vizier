@@ -1,6 +1,6 @@
 {
  "key": "engine/both/the-mode-of-a-triggered-ability-is-not-seen-as-chosen",
- "cards": 2,
+ "cards": 3,
  "rows": [
   {
    "key": "engine/both/the-mode-of-a-triggered-ability-is-not-seen-as-chosen",
@@ -34,6 +34,23 @@
    "observed": "native: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=21); observed TypedValue(kind='integer', value=20); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=19); observed TypedValue(kind='integer', value=20); \nplayer-view: FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='A', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=21); observed TypedValue(kind='integer', value=20); FactReference(family=<FactFamily.PLAYER: 'player'>, kind=<FactKind.PLAYER_LIFE: 'PLAYER_FACT_KIND_LIFE'>, subject='B', key=None): expected COMPARE_OPERATOR_EQUAL TypedValue(kind='integer', value=19); observed TypedValue(kind='integer', value=20); ",
    "check_sha": "17f64f2342a87904",
    "mtg_sha": "9cbfe07007151507",
+   "state": "open"
+  },
+  {
+   "key": "engine/both/the-mode-of-a-triggered-ability-is-not-seen-as-chosen",
+   "kind": "engine",
+   "card": "1fdcdb1c-a140-40ee-b711-5ea539eb1084",
+   "name": "Melkotian Adjudicator",
+   "case": "set.TRK.melkotian-adjudicator-ability",
+   "task": "B1058",
+   "kit": "B31",
+   "catalog_hash": "3e5dd3b724a0226b4c5be98b69abe7fc1834ebd650083a8d01acf4cc2e1e6268",
+   "boundary": "both",
+   "rule": "700.2b",
+   "note": "Choosing a mode (Fear Ray) for Baleful Beholder's modal enters ability is facing a dilemma, so the Adjudicator must get one +1/+1 counter. No trigger appears: only the Beholder ability is on the stack and the Adjudicator has no counter. Modal spells do trigger it (set.TRK.melkotian-adjudicator passes).",
+   "observed": "native: observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='+1/+1'); \nplayer-view: observation omitted FactReference(family=<FactFamily.OBJECT: 'object'>, kind=<FactKind.OBJECT_COUNTER: 'OBJECT_FACT_KIND_COUNTER'>, subject='card', key='+1/+1'); ",
+   "check_sha": "4067d60c82ae7438",
+   "mtg_sha": "62f48604a3d736e9",
    "state": "open"
   }
  ],

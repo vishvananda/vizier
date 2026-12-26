@@ -1,0 +1,20 @@
+compliance = 5;
+id = "set.TMT.michelangelo-weirdness-to-11";
+case = "The Mutagen token that Michelangelo makes puts two counters on him";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:TMT", "Michelangelo, Weirdness to 11"];
+covers = ["603.6a", "614.1a", "122.1"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {green: 1, colorless: 2};
+  mana B = {};
+  card oracle "170ab932-9d50-4ce7-9a42-08e1edce7e7c" as $card { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $card;
+  A activate $created_token_1 ability printed 1 targeting $card;
+}

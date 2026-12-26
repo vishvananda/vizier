@@ -1,0 +1,13 @@
+legal;
+battlefield.objects = [$card, $old, $played, $found, $spell, $created_token_1, $created_token_2];
+$found.zone = battlefield;
+$found.tapped = true;
+$found.counter["+1/+1"] = absent;
+$spell.counter["+1/+1"] = 2;
+$spell.power = 4;
+$spell.toughness = 4;
+$played.tapped = true;
+$old.counter["+1/+1"] = absent;
+$created_token_1.subtypes = ["Soldier"];
+$created_token_1.counter["+1/+1"] = absent;
+$created_token_2.counter["+1/+1"] = absent;

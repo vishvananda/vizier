@@ -1,0 +1,21 @@
+compliance = 5;
+id = "set.MKC.experiment-twelve-another";
+case = "Another creature of the same player that is turned face up gets counters equal to its own power of six";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MKC", "Experiment Twelve"];
+covers = ["708.8", "608.2h"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { red: 1, green: 1, colorless: 7 };
+  mana B = {};
+  card oracle "67a10da3-76f2-4f4a-90d1-e77abb5842fe" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "e121f9cb-ed25-4be1-9822-b68cce2f2623" as $hell { owner = A; zone = hand; }
+}
+
+actions {
+  A activate $hell ability printed 2;
+  A activate $hell ability printed 2;
+}

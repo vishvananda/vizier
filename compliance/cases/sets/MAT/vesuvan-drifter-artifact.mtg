@@ -1,0 +1,24 @@
+compliance = 5;
+id = "set.MAT.vesuvan-drifter-artifact";
+case = "Revealing an artifact card changes nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:MAT", "Vesuvan Drifter"];
+covers = ["608.2c", "603.2"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "727ef984-1643-4a09-8283-a665508e85dd" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $under; card oracle "6a462a69-3e42-41de-a3aa-a488d9f38d69" as $wurm; card oracle "6ad8011d-3471-4369-9d68-b264cc027487" as $ring; }
+}
+
+actions {
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = true;
+}
