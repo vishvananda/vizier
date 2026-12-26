@@ -1,0 +1,38 @@
+compliance = 5;
+id = "foundation.flow53.cecily_with_ten_cards_offers_no_free_spell";
+case = "Cecily draws the tenth card and offers nothing";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Cecily", "cards in hand", "boundary:recipient-root-order"];
+covers = ["608.2c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, blue: 2, red: 2, green: 1, colorless: 6 };
+  mana B = {};
+  card oracle "a726c27d-2955-4d41-b8a6-fca654c020a2" as $cecily { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h0 { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h1 { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h2 { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h3 { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h4 { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h5 { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h6 { owner = A; zone = hand; }
+  card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $h7 { owner = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1;
+  }
+}
+
+actions {
+  A attack [$cecily] at B hold;
+  A pass priority;
+  B pass priority;
+}

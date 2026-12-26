@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.flow53.commence_the_endgame_asks_for_the_army_after_the_draw";
+case = "Commence the Endgame asks for one of two Armies after the draw and counts the drawn cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Commence the Endgame", "Changeling Outcast", "amass", "persistence:amass-army-open", "boundary:recipient-root-order"];
+covers = ["608.2c", "701.47a", "701.47b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, blue: 2, red: 2, green: 1, colorless: 6 };
+  mana B = {};
+  card oracle "fedb1947-9fa5-4655-8d02-b370fa63dd16" as $end { owner = A; zone = hand; }
+  card oracle "a61ef0cc-1da9-49f9-b0dc-01cf9f6205be" as $one { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a61ef0cc-1da9-49f9-b0dc-01cf9f6205be" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1;
+  }
+}
+
+actions {
+  A cast $end;
+  checkpoint;
+  A choose for $end choice 0 = [$two];
+}

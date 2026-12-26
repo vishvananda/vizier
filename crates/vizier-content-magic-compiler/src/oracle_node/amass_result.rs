@@ -57,11 +57,14 @@ fn names(node: &serde_json::Value, result: u32) -> bool {
     }
 }
 
-/// Emit the amass and bind the Army it amassed to `result`. `counters` says
-/// that the amass puts at least one counter.
+/// Emit the amass as a selection and an action, so that the instruction cursor
+/// pauses at the choice of the Army and the earlier instructions are committed
+/// first (rule 608.2c). Bind the amassed Army to `result`, when a later
+/// instruction names it. `counters` says that the amass puts at least one
+/// counter.
 pub(super) fn emit(
     scope: &mut Scope,
-    result: u32,
+    result: Option<u32>,
     (player, amount, subtype): (Register, Register, Register),
     counters: bool,
 ) -> bool {
@@ -91,6 +94,10 @@ pub(super) fn emit(
     for operation in operations {
         scope.emitter.push(operation);
     }
+    scope.amass_staged = true;
+    let Some(result) = result else {
+        return true;
+    };
     // The amass puts its counters on one Army only, also when two tokens were
     // made for it.
     let battlefield = scope.emitter.register(ValueType::Region);
@@ -133,6 +140,5 @@ pub(super) fn emit(
     });
     scope.selections.insert(result, (amassed, 1));
     scope.chosen_results.insert(result);
-    scope.amass_staged = true;
     true
 }

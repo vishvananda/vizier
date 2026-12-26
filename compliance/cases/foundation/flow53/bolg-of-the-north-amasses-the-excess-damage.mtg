@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.flow53.bolg_of_the_north_amasses_the_excess_damage";
+case = "Bolg of the North deals two damage to a creature with toughness one and amasses one for the excess";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Bolg of the North", "amass", "boundary:recipient-root-order"];
+covers = ["603.12", "608.2c", "120.10", "701.47a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 2, blue: 2, red: 2, green: 1, colorless: 6 };
+  mana B = {};
+  card oracle "88522a0f-5377-4522-97f4-4148bef954af" as $bolg { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "a61ef0cc-1da9-49f9-b0dc-01cf9f6205be" as $small { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l3;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2;
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l1;
+  }
+  zone B.library bottom_to_top {
+    card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b1;
+  }
+}
+
+actions {
+  A cast $bolg;
+  A choose for $bolg choice 0 = true;
+  A choose for $bolg choice 0 = $small;
+  A pass priority;
+  B pass priority;
+}

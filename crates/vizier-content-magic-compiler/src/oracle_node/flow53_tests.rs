@@ -385,3 +385,22 @@ fn players_who_did_not_sacrifice_discard() {
         compile("Sorcery", text).unwrap_or_else(|error| panic!("{text}: {error}"));
     }
 }
+
+/// A computed amass after another instruction is read after it (rule
+/// 608.2c). Another player as its actor is read from a removed object.
+#[test]
+fn a_computed_amass_follows_another_instruction() {
+    let text = "Draw two cards, then amass Zombies X, where X is the number of cards in your \
+                hand.";
+    compile("Instant", text).unwrap_or_else(|error| panic!("{error}"));
+    let text = "When this creature enters, destroy up to one other target creature. Its \
+                controller amasses Goblins X, where X is that creature's power. If \
+                you controlled that creature, draw a card. (To amass Goblins X, that player puts \
+                X +1/+1 counters on an Army they control. It's also a Goblin. If they don't \
+                control an Army, they create a 0/0 black Goblin Army creature token first.)";
+    let found = compile("Creature — Goblin", text).expect_err(text);
+    assert!(
+        found.contains("computed amass by another player"),
+        "{found}"
+    );
+}

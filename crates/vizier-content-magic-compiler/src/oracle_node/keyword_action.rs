@@ -927,8 +927,9 @@ fn amass(
     amount: &ir::Expr,
     creature_type: &oracle_ir_grammar::model::mtg_types::CreatureType,
 ) -> Lowered<()> {
-    // A later instruction's prefix is rebuilt with a printed
-    // amount only, so a computed amount must come first.
+    // A later instruction's prefix is rebuilt with a printed amount only. A
+    // computed amount after another instruction is read by the instruction
+    // cursor, after that instruction (rule 608.2c).
     let first = scope.emitter.body_is_empty();
     let player = single_actor(lowering, scope, actor)?;
     // A printed amount is at least one counter.
@@ -940,14 +941,8 @@ fn amass(
             } else {
                 Err(lowering.refuse("Expr", amount, NodeCapability::Slot("action amount")))
             }
-        } else if first {
-            super::values::nonnegative(lowering, scope, amount)
         } else {
-            Err(lowering.refuse(
-                "Expr",
-                amount,
-                NodeCapability::Engine("computed amass count after another instruction"),
-            ))
+            super::values::nonnegative(lowering, scope, amount)
         }
     })?;
     let subtype = lowering
@@ -977,10 +972,29 @@ fn amass(
         scope.tokens.push(token);
     }
     scope.keyword_actions.insert("Amass");
-    if let Some(result) = scope.amass_read
-        && super::amass_result::emit(scope, result, (player, amount, kind), counters)
-    {
-        return Ok(());
+    let read = scope.amass_read;
+    let late = !first && !counters;
+    // The cursor reads the player after the earlier instructions, and the
+    // controller of an object that they removed is no longer read there.
+    if late && !matches!(actor, ir::PlayerSet::One(ir::PlayerRef::AbilityController)) {
+        return Err(lowering.refuse(
+            "PlayerSet",
+            actor,
+            NodeCapability::Engine("computed amass by another player after another instruction"),
+        ));
+    }
+    if read.is_some() || late {
+        if super::amass_result::emit(scope, read, (player, amount, kind), counters) {
+            return Ok(());
+        }
+        // The other form reads the count before the earlier instructions.
+        if late {
+            return Err(lowering.refuse(
+                "PlayerSet",
+                actor,
+                NodeCapability::Slot("second chosen set beside a computed amass"),
+            ));
+        }
     }
     apply(scope, ActionKind::Amass, vec![player, amount, kind], 1);
     scope.object_choice = Some(crate::compiler_amass::resolution_choice());
