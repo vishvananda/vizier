@@ -37,7 +37,7 @@ fn a_payment_by_the_event_player_reads_the_event_card() {
 /// engine has not committed.
 #[test]
 fn an_instruction_after_the_move_in_one_branch_is_refused() {
-    let text = "Whenever a nontoken creature is put into your graveyard from the battlefield, you may pay {4}. If you do, put that card on the bottom of its owner's library and draw a card.";
+    let text = "Whenever a nontoken creature is put into your graveyard from the battlefield, you may pay {4}. If you do, exile that card with three time counters on it and draw a card.";
     let found = refusals("Artifact — Equipment", text);
     assert!(
         found.contains(&NodeCapability::Engine(

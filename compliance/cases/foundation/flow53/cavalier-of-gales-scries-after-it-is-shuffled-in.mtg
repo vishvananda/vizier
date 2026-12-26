@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.flow53.cavalier_of_gales_scries_after_it_is_shuffled_in";
+case = "The library that is scried holds the Cavalier that was shuffled into it";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order"];
+covers = ["608.2c", "701.22a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "08e2fead-53e9-445b-8fd1-c108bb09d81c" as $queen { owner = A; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x0; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y; }
+}
+
+actions {
+  A cast $murder choosing { target_group 1 = [$queen]; };
+  A choose for $queen choice 0 = ordered [$queen, $x0];
+}

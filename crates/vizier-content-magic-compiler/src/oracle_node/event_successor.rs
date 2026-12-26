@@ -394,7 +394,8 @@ pub(super) fn instruction(
         let then_operations = scope.emitter.close_block();
         // Another effect on the card changes no zone, and nothing waits for
         // it. `ordered` without tests reports only a change.
-        if matches!(operation, ir::Operation::Move { .. })
+        if moves_at_once(operation, &then_operations) {
+        } else if matches!(operation, ir::Operation::Move { .. })
             || ordered(&then_operations, &[], false) == Some(true)
         {
             scope.event_card.moved = Some(Moved::Proposed);
@@ -413,6 +414,29 @@ pub(super) fn instruction(
         });
     }
     lowered
+}
+
+/// Whether `operations` move the card into its owner's library with actions,
+/// which the engine performs as the program reaches them. No proposal stays
+/// open, so a later instruction follows the move (rule 608.2c).
+fn moves_at_once(operation: &ir::Operation, operations: &[Operation]) -> bool {
+    matches!(
+        operation,
+        ir::Operation::Move {
+            destination: ir::MovementDestination::Library { .. },
+            ..
+        }
+    ) && operations.iter().all(|one| {
+        matches!(
+            one,
+            Operation::ApplyAction {
+                kind: ActionKind::PlaceTargetAtLibraryBottom
+                    | ActionKind::PlaceTargetInLibraryFromTop
+                    | ActionKind::ShuffleLibrary,
+                ..
+            }
+        ) || vizier_rules::choice_prefix::read_only(one)
+    })
 }
 
 /// A move of the card that the result-bearing move proposal can express.

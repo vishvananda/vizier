@@ -1,0 +1,21 @@
+compliance = 5;
+id = "foundation.flow53.zask_keeps_the_insect_under_the_cards_that_stay";
+case = "The milled cards come from the top and the Insect stays at the bottom";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order"];
+covers = ["608.2c", "701.17a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "3c4966b9-26f9-46ff-8d41-7fd01c70986d" as $zask { owner = A; controller = A; zone = battlefield; }
+  card oracle "3b1f8108-6911-49e9-8f78-f950bb58cb6c" as $queen { owner = A; controller = A; zone = battlefield; }
+  card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $murder { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $x2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $y; }
+}
+
+actions {
+  A cast $murder choosing { target_group 1 = [$queen]; };
+}

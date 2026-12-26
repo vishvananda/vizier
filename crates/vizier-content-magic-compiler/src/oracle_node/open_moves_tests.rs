@@ -157,20 +157,30 @@ fn an_instruction_follows_the_paid_return() {
     assert!(reads_register(&operations[at + 2..], arrivals));
 }
 
-/// The result-bearing move cannot place a card in a library, or exile it with
-/// counters, so no instruction follows such a move.
+/// The result-bearing move cannot exile a card with counters, so no
+/// instruction follows such a move.
 #[test]
 fn an_instruction_after_a_move_without_a_result_is_refused() {
+    let text =
+        "When this creature dies, exile it with three time counters on it, then draw a card.";
+    let found = refusals("Creature — Insect", text);
+    assert!(
+        found.contains(&NodeCapability::Engine(
+            "instruction after an uncommitted move"
+        )),
+        "{found:?}"
+    );
+}
+
+/// A library move is performed as the program reaches it, so the next
+/// instruction follows it (rule 608.2c).
+#[test]
+fn an_instruction_follows_a_library_move() {
     for text in [
         "When this creature dies, put it on the bottom of its owner's library, then mill two cards.",
-        "When this creature dies, exile it with three time counters on it, then draw a card.",
+        "When this creature dies, shuffle it into its owner's library, then scry 2.",
     ] {
         let found = refusals("Creature — Insect", text);
-        assert!(
-            found.contains(&NodeCapability::Engine(
-                "instruction after an uncommitted move"
-            )),
-            "{text}: {found:?}"
-        );
+        assert!(found.is_empty(), "{text}: {found:?}");
     }
 }

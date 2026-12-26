@@ -90,13 +90,17 @@ fn optional_and_paid_moves_read_the_captured_card() {
 }
 
 #[test]
-fn moves_that_interact_or_change_the_card_still_refuse() {
-    for text in [
-        "Whenever another creature you control dies, put it on the bottom of its owner's library, then mill two cards.",
-        "Whenever another nontoken creature you control dies, you may return it to the battlefield face down under its owner's control.",
-    ] {
-        assert!(compile("Creature — Skeleton", text).is_none(), "{text}");
-    }
+fn moves_that_change_the_card_still_refuse() {
+    let text = "Whenever another nontoken creature you control dies, you may return it to the battlefield face down under its owner's control.";
+    assert!(compile("Creature — Skeleton", text).is_none());
+}
+
+/// A card is under the library before the next instruction mills (rule
+/// 608.2c).
+#[test]
+fn a_mill_follows_the_move_into_the_library() {
+    let text = "Whenever another creature you control dies, put it on the bottom of its owner's library, then mill two cards.";
+    assert!(compile("Creature — Skeleton", text).is_some());
 }
 
 /// A later instruction that reads a zone follows an exile of the card that
