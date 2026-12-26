@@ -150,7 +150,11 @@ impl MagicEngine {
         if overload.is_some() && !super::casting_form::available(self, subject) {
             return None;
         }
-        let mut options: Vec<_> = if let Some(life) = super::play_grant::life_price(self, subject) {
+        let mut options: Vec<_> = if let Some(cost) = super::play_grant::offered_mana(self, object)
+        {
+            self.pack
+                .locked_cost_payment_options(cost, &choices.variables)?
+        } else if let Some(life) = super::play_grant::life_price(self, subject) {
             vec![crate::cardpack::CostPaymentOption {
                 requirements: Vec::new(),
                 life,

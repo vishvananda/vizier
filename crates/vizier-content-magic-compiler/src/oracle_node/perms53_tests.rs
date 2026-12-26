@@ -419,3 +419,12 @@ fn an_offered_cast_can_cost_a_discarded_card() {
          rather than paying its mana cost.",
     );
 }
+
+#[test]
+fn an_offered_cast_can_cost_the_suspend_cost() {
+    lowers(
+        "Legendary Artifact Creature \u{2014} Alien Advisor",
+        "{T}: You may cast a spell with suspend from your hand. If you do, pay its suspend cost \
+         rather than its mana cost. Activate only as a sorcery.",
+    );
+}

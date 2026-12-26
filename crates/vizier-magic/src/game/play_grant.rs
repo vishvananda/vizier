@@ -23,7 +23,7 @@
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use vizier_content_magic::{
-    AbilityDefId, AdditionalCostDefinition, CardDefId, FaceDefId, ProgramId,
+    AbilityDefId, AdditionalCostDefinition, CardDefId, CostExprId, FaceDefId, ProgramId,
 };
 use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
@@ -569,12 +569,8 @@ pub(super) fn free(engine: &MagicEngine, player: PlayerId, object: ObjectId) -> 
     price(engine, player, object) != Price::Mana
 }
 
-/// The cost parts that the offer which casts this card asks instead of the
-/// mana cost (rule 118.9). Each is paid as an additional cost is.
-pub(super) fn offered_parts(
-    engine: &MagicEngine,
-    object: ObjectId,
-) -> impl Iterator<Item = AdditionalCostDefinition> {
+/// The terms of the offer under which this card is being cast.
+fn offered_terms(engine: &MagicEngine, object: ObjectId) -> vizier_rules::OfferedParts {
     use super::resolution_evaluation::draw_cast;
     draw_cast::request_player(engine)
         .filter(|&player| draw_cast::cast_context(engine, object, player).is_some())
@@ -582,10 +578,29 @@ pub(super) fn offered_parts(
         .and_then(|request| request.offer.as_ref())
         .map(|offer| offer.terms.parts)
         .unwrap_or_default()
+}
+
+/// The cost parts that the offer asks instead of the mana cost (rule 118.9)
+/// and that are paid as an additional cost is.
+pub(super) fn offered_parts(
+    engine: &MagicEngine,
+    object: ObjectId,
+) -> impl Iterator<Item = AdditionalCostDefinition> {
+    offered_terms(engine, object)
         .iter()
-        .map(|part| match part {
-            OfferedPart::DiscardCard => super::graveyard_discard::discard_cost(),
+        .filter_map(|part| match part {
+            OfferedPart::DiscardCard => Some(super::graveyard_discard::discard_cost()),
+            OfferedPart::SuspendCost => None,
         })
+}
+
+/// The mana that an offered cast pays instead of the mana cost.
+pub(super) fn offered_mana(engine: &MagicEngine, object: ObjectId) -> Option<CostExprId> {
+    if !offered_terms(engine, object).has(OfferedPart::SuspendCost) {
+        return None;
+    }
+    let definition = engine.card_definition(object)?;
+    Some(engine.pack.default_face(definition)?.suspend?.cost)
 }
 
 /// The life that the cast of this subject pays instead of its mana cost: the

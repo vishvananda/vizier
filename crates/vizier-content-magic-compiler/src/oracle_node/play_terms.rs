@@ -181,6 +181,10 @@ impl Read<'_> {
             self.alternate = None;
             self.terms.free = true;
             parts = parts.with(OfferedPart::DiscardCard);
+        } else if self.alternate.is_some_and(suspend_cost) {
+            self.alternate = None;
+            self.terms.free = true;
+            parts = parts.with(OfferedPart::SuspendCost);
         }
         parts
     }
@@ -196,6 +200,19 @@ fn discard_a_card(cost: &ir::Operand) -> bool {
             count: ir::Expr::Constant(1),
             filter: ir::ObjectFilter::Any,
             random: false,
+        }]
+    )
+}
+
+fn suspend_cost(cost: &ir::Operand) -> bool {
+    let ir::Operand::Cost(cost) = cost else {
+        return false;
+    };
+    matches!(
+        cost.parts.as_slice(),
+        [ir::CostPart::Keyword {
+            action: ir::CostKeyword::Suspend,
+            amount: None,
         }]
     )
 }
