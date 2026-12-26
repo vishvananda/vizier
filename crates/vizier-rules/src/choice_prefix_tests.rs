@@ -912,3 +912,26 @@ fn a_total_read_before_an_effect_is_kept_in_the_record() {
     let staged = staged_choice(&program, &ChoicePosition::root(4)).unwrap();
     assert_eq!(staged.kept, [before]);
 }
+
+#[test]
+fn a_loop_of_reads_runs_again_but_a_branch_alone_does_not() {
+    let one = Operation::ConstInt {
+        out: COUNT,
+        value: 1,
+    };
+    let branch = Operation::If {
+        condition: Register::new(5, ValueType::Bool),
+        then_operations: vec![one.clone()],
+        else_operations: Vec::new(),
+    };
+    let visit = |operations| Operation::ForEach {
+        collection: Register::new(6, ValueType::PlayerSet),
+        item: PLAYER,
+        maximum: 4,
+        authority: crate::IterationAuthority::FiniteCollection,
+        operations,
+    };
+    assert!(super::reading_loop(&visit(vec![one, branch.clone()])));
+    assert!(!super::reading_loop(&branch));
+    assert!(!super::reading_loop(&visit(vec![Operation::Return])));
+}

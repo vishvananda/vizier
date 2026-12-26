@@ -5,12 +5,8 @@
 use crate::game::{EngineFault, MagicEngine};
 use crate::state::ProgramEvaluation;
 use vizier_core::ObjectId;
-use vizier_rules::Operation;
 
-pub(super) fn is(operation: &Operation) -> bool {
-    matches!(operation, Operation::ForEach { .. })
-        && vizier_rules::choice_prefix::reads_only(operation)
-}
+pub(super) use vizier_rules::choice_prefix::reading_loop as is;
 
 /// Run the open loop to its end, one instruction at a time. Each instruction
 /// takes work from `available`, which bounds the run.

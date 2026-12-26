@@ -1048,8 +1048,11 @@ fn initial_count(
     let result = super::values::nonnegative(lowering, scope, amount);
     let prefix = scope.emitter.close_block();
     let count = result?;
-    // The pending search replays only reads.
-    if !prefix.iter().all(vizier_rules::choice_prefix::reads_only) {
+    // The pending search replays only reads and loops of reads.
+    if !prefix.iter().all(|operation| {
+        vizier_rules::choice_prefix::read_only(operation)
+            || vizier_rules::choice_prefix::reading_loop(operation)
+    }) {
         return Err(lowering.refuse(
             "Expr",
             amount,

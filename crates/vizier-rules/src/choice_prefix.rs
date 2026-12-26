@@ -109,13 +109,17 @@ pub fn beside_retarget(program: &Program) -> bool {
     }) && retargets == 1
 }
 
-/// A read, or a loop or branch that holds only reads, such as the count of
-/// the players who pass a test. A rebuild that runs the program repeats it.
+/// A loop that holds only reads, such as the count of the players who pass
+/// a test. A rebuild in front of a pending choice runs it to its end.
 #[must_use]
-pub fn reads_only(operation: &Operation) -> bool {
-    if let Operation::ForEach { operations, .. } = operation {
-        operations.iter().all(reads_only)
-    } else if let Operation::If {
+pub fn reading_loop(operation: &Operation) -> bool {
+    matches!(operation, Operation::ForEach { operations, .. }
+        if operations.iter().all(reads_only))
+}
+
+/// A read, or a loop or branch of a counting loop that holds only reads.
+fn reads_only(operation: &Operation) -> bool {
+    if let Operation::If {
         then_operations,
         else_operations,
         ..
@@ -123,7 +127,7 @@ pub fn reads_only(operation: &Operation) -> bool {
     {
         then_operations.iter().all(reads_only) && else_operations.iter().all(reads_only)
     } else {
-        read_only(operation)
+        read_only(operation) || reading_loop(operation)
     }
 }
 
