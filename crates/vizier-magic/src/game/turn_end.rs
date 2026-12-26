@@ -16,8 +16,8 @@ use super::core_action_plan::{CoreActionSink, CoreActionSource};
 use super::query::RulesQuery;
 use super::{EngineFault, MagicEngine};
 use crate::state::{
-    Duration, MagicEventKind, ObjectReference, ObjectRole, PhaseKind, RegionPlacement, StepKind,
-    ZoneChangeRequest, ZoneDestination, ZoneKind,
+    CommittedEvent, Duration, MagicEventKind, ObjectReference, ObjectRole, PhaseKind,
+    RegionPlacement, RulesSource, StepKind, ZoneChangeRequest, ZoneDestination, ZoneKind,
 };
 
 /// Plan steps 724.1a, b and d. The resolving spell leaves through its own exit
@@ -120,6 +120,28 @@ pub(super) fn began(event: &MagicEventKind) -> bool {
         if after.step == Some(StepKind::Cleanup)
             && after.cleanup_iteration == 0
             && (before.step != after.step || before.cleanup_iteration != 0))
+}
+
+/// Rule 724.1a. The initial events of the commit that ends the turn hold the
+/// instructions before the process and the process itself. What they triggered
+/// ceases to exist. The state-based actions of 724.1c follow them, so their
+/// triggers wait for the cleanup step (724.1f). A turn advance can stop at
+/// cleanup iteration zero too, before the events of the next turn, and keeps
+/// its triggers: day that becomes night is one (rule 731.2a). Without a move
+/// to a cleanup step the cost is one look at each event.
+pub(super) fn drop_earlier_triggers<T>(
+    query: RulesQuery<'_>,
+    source: &RulesSource,
+    events: &[CommittedEvent],
+    observed: &mut Vec<T>,
+) {
+    if *source != RulesSource::Rule(super::turn::TURN_ADVANCE)
+        && events.iter().any(|event| began(&event.kind))
+        && query.active_flow().turn.step == Some(StepKind::Cleanup)
+        && query.active_flow().turn.cleanup_iteration == 0
+    {
+        observed.clear();
+    }
 }
 
 /// Whether the turn still waits for that cleanup step.

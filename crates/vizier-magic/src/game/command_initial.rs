@@ -497,7 +497,9 @@ pub(super) fn stage_initial_mutations_with_buffer(
             events.append(&mut staged);
         }
     }
-    finish_initial(
+    // The life losses that wait are recorded under a rule of their own.
+    let source = context.source.clone();
+    let staged = finish_initial(
         transaction,
         &mut context,
         cause,
@@ -507,7 +509,14 @@ pub(super) fn stage_initial_mutations_with_buffer(
             turn_start,
             priority_holder,
         },
-    )
+    )?;
+    super::super::turn_end::drop_earlier_triggers(
+        context.queries.query(transaction.state()),
+        &source,
+        &staged.events,
+        context.observed_triggers,
+    );
+    Ok(staged)
 }
 
 fn stage_conditional_zone_move(

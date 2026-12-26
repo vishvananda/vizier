@@ -152,6 +152,9 @@ const EMPTY_STACK_BOUNDARIES: &[(MagicTurnPart, EmptyStackBoundary)] = &[
     ),
 ];
 
+/// The rule of the commits that end a turn and begin the next one.
+pub(super) const TURN_ADVANCE: RuleTag = RuleTag(25);
+
 impl MagicEngine {
     pub(super) fn advance_empty_stack(&mut self, meta: MagicCommandMeta) -> MagicOutcome {
         let turn = &self.active_flow().turn;
@@ -749,7 +752,7 @@ impl MagicEngine {
         let suspended = self.in_flight.take();
         let outcome = self.commit_turn_start_with_state_based(
             meta,
-            RulesSource::Rule(RuleTag(25)),
+            RulesSource::Rule(TURN_ADVANCE),
             super::command::TurnStartPlan {
                 before: plan.advance.before,
                 cleanup: plan.advance.cleanup,
