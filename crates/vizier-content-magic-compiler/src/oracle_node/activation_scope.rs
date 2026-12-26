@@ -112,6 +112,14 @@ fn control_atom(atom: &ir::ObjectFilter) -> Option<ActivationSourceControl> {
         ))
     ) {
         Some(ActivationSourceControl::Opponent)
+    } else if matches!(
+        atom,
+        ir::ObjectFilter::InZone(ir::ZoneScope::Players {
+            zone: ir::EventZone::Graveyard,
+            players: ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+        })
+    ) {
+        Some(ActivationSourceControl::YourGraveyard)
     } else {
         None
     }

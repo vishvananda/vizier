@@ -364,6 +364,7 @@ pub(super) fn activation_adjustment(
         crate::ActivationSourceControl::Any => {}
         crate::ActivationSourceControl::You => output.text(" you control"),
         crate::ActivationSourceControl::Opponent => output.text(" your opponents control"),
+        crate::ActivationSourceControl::YourGraveyard => output.text(" in your graveyard"),
     }
     output.text(" cost ");
     output.token(RulesTextToken::ManaSymbol(crate::ManaSymbol::Generic(

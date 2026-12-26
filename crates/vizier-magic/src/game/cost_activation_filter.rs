@@ -21,7 +21,9 @@ use super::evaluator::{
 use super::in_flight::InFlightSubject;
 use super::query::RulesQuery;
 use super::{AbilityActivation, MagicEngine};
-use crate::state::{ObjectLocation, ObjectReference, ObjectRole, StackChoices, TargetRef};
+use crate::state::{
+    ObjectLocation, ObjectReference, ObjectRole, StackChoices, TargetRef, ZoneKind,
+};
 
 /// The operands of one modifier and the permanent it comes from.
 pub(super) struct Filter<'a> {
@@ -67,6 +69,7 @@ pub(super) fn matches(
     // A description of an object without a zone names a permanent (rule
     // 109.2).
     if (filter.predicate.is_some() || filter.control != ActivationSourceControl::Any)
+        && filter.control != ActivationSourceControl::YourGraveyard
         && !engine.state.objects().get(activation.source).is_some_and(
             |object| matches!(&object.role, ObjectRole::Permanent(permanent) if !permanent.phased_out),
         )
@@ -75,6 +78,12 @@ pub(super) fn matches(
     }
     let matches_control = match filter.control {
         ActivationSourceControl::Any => true,
+        ActivationSourceControl::YourGraveyard => engine
+            .state
+            .active_object(activation.source)
+            .is_some_and(|row| {
+                row.location == engine.location(ZoneKind::Graveyard, Some(controller))
+            }),
         ActivationSourceControl::You => engine.controller(activation.source) == Some(controller),
         ActivationSourceControl::Opponent => engine
             .controller(activation.source)

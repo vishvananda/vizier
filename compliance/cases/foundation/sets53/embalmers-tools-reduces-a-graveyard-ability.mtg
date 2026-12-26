@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.sets53.embalmers_tools_reduces_a_graveyard_ability";
+case = "An ability of a creature card in your graveyard costs one mana less";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "cost"];
+covers = ["601.2f", "602.2b"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  mana A = { black: 1, colorless: 1 };
+  card oracle "5bb4ee32-11c6-4ed4-a071-c3cf48070fff" as $tools { owner = A; controller = A; zone = battlefield; }
+  card oracle "d09b0648-e324-4a16-b78c-d1849177c04f" as $skel { owner = A; zone = graveyard; }
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+}
+
+actions {
+  A activate $skel ability printed 1;
+}

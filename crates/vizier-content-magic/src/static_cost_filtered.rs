@@ -475,6 +475,9 @@ pub enum ActivationSourceControl {
     /// The controller of the permanent that makes the change.
     You,
     Opponent,
+    /// The object is a card in the graveyard of that controller, not a
+    /// permanent (rule 109.2).
+    YourGraveyard,
 }
 
 /// Which activated abilities a cost change names.
@@ -501,11 +504,12 @@ impl ActivationSourceControl {
             Self::Any => 0,
             Self::You => 1,
             Self::Opponent => 2,
+            Self::YourGraveyard => 3,
         }
     }
 
     fn from_operand(operand: i64) -> Option<Self> {
-        [Self::Any, Self::You, Self::Opponent]
+        [Self::Any, Self::You, Self::Opponent, Self::YourGraveyard]
             .into_iter()
             .find(|control| control.operand() == operand)
     }

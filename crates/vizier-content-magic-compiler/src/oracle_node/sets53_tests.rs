@@ -606,3 +606,15 @@ fn a_resolving_instruction_tests_an_odd_mana_value() {
         "Whenever this creature attacks, reveal the top card of your library. You may cast it without paying its mana cost if its mana value is odd. If you don't cast it, draw a card.",
     );
 }
+
+#[test]
+fn an_activation_cost_change_can_name_cards_in_your_graveyard() {
+    accepts(
+        "Artifact",
+        "Activated abilities of creature cards in your graveyard cost {1} less to activate.",
+    );
+    refuses(
+        "Enchantment",
+        "Players can't cast spells from graveyards or activate abilities of cards in graveyards.",
+    );
+}
