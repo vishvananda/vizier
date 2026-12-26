@@ -294,6 +294,27 @@ fn offer_of(body: &ir::Program) -> Option<(u32, &ir::Program, Option<&ir::Instru
     (actor.0 == payer.0).then_some((payer.0, offer, Some(instruction)))
 }
 
+/// The name of a set of objects that the offer gathers over its players, when
+/// a step needs one.
+fn gathered_objects(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    instruction: &ir::Instruction,
+    (first, needed): (u16, bool),
+) -> Lowered<Option<u16>> {
+    if !needed {
+        return Ok(None);
+    }
+    match receipt::gathered_set(scope, first, ValueType::ObjectSet) {
+        Some(tag) => Ok(Some(tag)),
+        None => Err(lowering.refuse(
+            "Instruction",
+            instruction,
+            NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
+        )),
+    }
+}
+
 fn offered(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -348,49 +369,26 @@ fn offered(
         | Step::ShuffleAll(_)
         | Step::Sacrifice { .. } => None,
     });
-    let countered = if counters.is_some() {
-        let Some(countered) =
-            receipt::gathered_set(scope, GATHERED_OBJECTS_CAPTURE, ValueType::ObjectSet)
-        else {
-            return Err(lowering.refuse(
-                "Instruction",
-                instruction,
-                NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
-            ));
-        };
-        Some(countered)
-    } else {
-        None
-    };
+    let countered = gathered_objects(
+        lowering,
+        scope,
+        instruction,
+        (GATHERED_OBJECTS_CAPTURE, counters.is_some()),
+    )?;
     let chooser = ir::PlayerRef::Bound(ir::LoopBinding(binding));
-    let permanents = if sacrificed.is_some() {
-        let Some(permanents) =
-            receipt::gathered_set(scope, GATHERED_OBJECTS_CAPTURE, ValueType::ObjectSet)
-        else {
-            return Err(lowering.refuse(
-                "Instruction",
-                instruction,
-                NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
-            ));
-        };
-        Some(permanents)
-    } else {
-        None
-    };
-    let cards = if steps.iter().any(|step| matches!(step, Step::Card(_))) {
-        let Some(cards) =
-            receipt::gathered_set(scope, GATHERED_DISCARDS_CAPTURE, ValueType::ObjectSet)
-        else {
-            return Err(lowering.refuse(
-                "Instruction",
-                instruction,
-                NodeCapability::Engine(receipt::GATHERED_SETS_SPENT),
-            ));
-        };
-        Some(cards)
-    } else {
-        None
-    };
+    let permanents = gathered_objects(
+        lowering,
+        scope,
+        instruction,
+        (GATHERED_OBJECTS_CAPTURE, sacrificed.is_some()),
+    )?;
+    let takes_card = steps.iter().any(|step| matches!(step, Step::Card(_)));
+    let cards = gathered_objects(
+        lowering,
+        scope,
+        instruction,
+        (GATHERED_DISCARDS_CAPTURE, takes_card),
+    )?;
     let mut lowered = Ok(());
     players::each_player(scope, visited, players::Timing::TurnOrder, |scope, item| {
         if lowered.is_err() {

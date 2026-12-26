@@ -48,14 +48,20 @@ struct PermanentEntryOptions {
 /// The counters that an entry brings, by their kind.
 type EntryCounters = BTreeMap<crate::state::CounterKindId, crate::state::GameInt>;
 
-/// The counters that the entry's costs, the changes of an entry copy, a mana
-/// rider and a spell change add.
+/// The +1/+1 counters that the entry counted, and those that its costs, the
+/// changes of an entry copy, a mana rider and a spell change add.
 fn add_granted_counters(
     entry_view: &MagicEngine,
     object: ObjectId,
-    (from_exile, applied): (&EntryCounters, Option<&EntryCounters>),
+    (counted, from_exile, applied): (
+        crate::state::GameInt,
+        &EntryCounters,
+        Option<&EntryCounters>,
+    ),
     counters: &mut EntryCounters,
 ) -> Result<(), EngineFault> {
+    let counted = EntryCounters::from([(super::PLUS_ONE_PLUS_ONE_COUNTER, counted)]);
+    add_entry_counters(counters, &counted)?;
     add_entry_counters(counters, from_exile)?;
     if let Some(applied) = applied {
         add_entry_counters(counters, applied)?;
@@ -428,18 +434,10 @@ impl MagicEngine {
             },
             None => None,
         };
-        if counted != crate::state::GameInt::ZERO
-            && let Err(error) = add_entry_counters(
-                &mut counters,
-                &EntryCounters::from([(super::PLUS_ONE_PLUS_ONE_COUNTER, counted)]),
-            )
-        {
-            return faulted(error);
-        }
         if let Err(error) = add_granted_counters(
             entry_view,
             object,
-            (&entry_exile.counters, listed.as_ref()),
+            (counted, &entry_exile.counters, listed.as_ref()),
             &mut counters,
         ) {
             return faulted(error);

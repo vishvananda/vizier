@@ -344,37 +344,12 @@ pub(crate) fn decode_event_kind(
         Kind::EffectCreated(value) => {
             decode_effect(value).map(|effect| MagicEventKind::EffectCreated(Box::new(effect)))
         }
-        Kind::EffectRemoved(value) => Ok(MagicEventKind::EffectRemoved {
-            effect: decode_entity(required(value.effect, "effect_removed.effect")?)?,
-            before: Box::new(decode_effect(required(
-                value.before,
-                "effect_removed.before",
-            )?)?),
-        }),
-        Kind::RegenerationShieldUsed(value) => Ok(MagicEventKind::RegenerationShieldUsed {
-            effect: decode_entity(required(value.effect, "regeneration_shield_used.effect")?)?,
-            before: Box::new(decode_effect(required(
-                value.before,
-                "regeneration_shield_used.before",
-            )?)?),
-        }),
-        Kind::EffectChanged(value) => Ok(MagicEventKind::EffectChanged {
-            effect: decode_entity(required(value.effect, "effect_changed.effect")?)?,
-            before: Box::new(decode_effect(required(
-                value.before,
-                "effect_changed.before",
-            )?)?),
-            after: Box::new(decode_effect(required(
-                value.after,
-                "effect_changed.after",
-            )?)?),
-        }),
-        Kind::RelationCreated(value) => decode_relation(value).map(MagicEventKind::RelationCreated),
-        Kind::RelationRemoved(value) => Ok(MagicEventKind::RelationRemoved {
-            relation: decode_entity(required(value.relation, "relation_removed.relation")?)?,
-            before: decode_relation(required(value.before, "relation_removed.before")?)?,
-        }),
         value @ (Kind::FlowChanged(_)
+        | Kind::EffectRemoved(_)
+        | Kind::RegenerationShieldUsed(_)
+        | Kind::EffectChanged(_)
+        | Kind::RelationCreated(_)
+        | Kind::RelationRemoved(_)
         | Kind::ExecutionChanged(_)
         | Kind::SchedulerChanged(_)
         | Kind::MatchStatusChanged(_)
@@ -422,6 +397,36 @@ fn decode_control_mutation(
                 "instance_status.after",
             )?)?,
         }),
+        Kind::EffectRemoved(value) => Ok(MagicEventKind::EffectRemoved {
+            effect: decode_entity(required(value.effect, "effect_removed.effect")?)?,
+            before: Box::new(decode_effect(required(
+                value.before,
+                "effect_removed.before",
+            )?)?),
+        }),
+        Kind::RegenerationShieldUsed(value) => Ok(MagicEventKind::RegenerationShieldUsed {
+            effect: decode_entity(required(value.effect, "regeneration_shield_used.effect")?)?,
+            before: Box::new(decode_effect(required(
+                value.before,
+                "regeneration_shield_used.before",
+            )?)?),
+        }),
+        Kind::EffectChanged(value) => Ok(MagicEventKind::EffectChanged {
+            effect: decode_entity(required(value.effect, "effect_changed.effect")?)?,
+            before: Box::new(decode_effect(required(
+                value.before,
+                "effect_changed.before",
+            )?)?),
+            after: Box::new(decode_effect(required(
+                value.after,
+                "effect_changed.after",
+            )?)?),
+        }),
+        Kind::RelationCreated(value) => decode_relation(value).map(MagicEventKind::RelationCreated),
+        Kind::RelationRemoved(value) => Ok(MagicEventKind::RelationRemoved {
+            relation: decode_entity(required(value.relation, "relation_removed.relation")?)?,
+            before: decode_relation(required(value.before, "relation_removed.before")?)?,
+        }),
         Kind::FlowChanged(value) => decode_flow_change(value),
         Kind::ExecutionChanged(value) => Ok(MagicEventKind::ExecutionChanged {
             game: decode_game_id(value.game, "game")?,
@@ -454,10 +459,6 @@ fn decode_control_mutation(
         | Kind::PlayerCounterChanged(_)
         | Kind::TeamCounterChanged(_)
         | Kind::EffectCreated(_)
-        | Kind::EffectRemoved(_)
-        | Kind::RegenerationShieldUsed(_)
-        | Kind::RelationCreated(_)
-        | Kind::RelationRemoved(_)
         | Kind::PlayerDesignationsChanged(_)
         | Kind::DamageDealt(_)
         | Kind::CardsDrawn(_)
@@ -466,7 +467,6 @@ fn decode_control_mutation(
         | Kind::FailedDrawAttemptsChanged(_)
         | Kind::ComponentOwnerChanged(_)
         | Kind::CardSpecialized(_)
-        | Kind::EffectChanged(_)
         | Kind::RegionRandomSelection(_)
         | Kind::ObjectKnowledgeGranted(_)
         | Kind::CopyStateChanged(_)
