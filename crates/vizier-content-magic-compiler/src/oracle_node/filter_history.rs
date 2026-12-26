@@ -135,7 +135,9 @@ fn fact(arrivals: bool, event: &ir::ObjectHistory) -> Result<ObjectStateFact, &'
         H::Discarded | H::Cycled | H::CycledOrDiscarded => {
             Err("discard or cycling record of a card")
         }
-        H::Milled => Err("mill record of a card"),
+        // The engine records a mill wherever it put the card (rule 701.17c),
+        // so the zone of the candidate does not matter.
+        H::Milled => Ok(ObjectStateFact::MilledThisTurn),
         H::Surveilled => Err("surveil record of a card"),
         H::Sacrificed => Err("sacrifice record of a card"),
         H::Exiled | H::ExiledFromGraveyard(..) => Err("exile arrival of a card"),

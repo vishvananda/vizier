@@ -1907,6 +1907,7 @@ fn on_a_graveyard_card(atom: &ObjectPredicate) -> bool {
             fact,
             ObjectStateFact::PutIntoGraveyardThisTurn
                 | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
+                | ObjectStateFact::MilledThisTurn
                 | ObjectStateFact::HasAdventure
         );
     }

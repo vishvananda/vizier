@@ -54,6 +54,8 @@ pub enum Happening {
     CountersPut(super::CounterKindId),
     /// It was declared to attack this player (rule 508.3e).
     AttackedPlayer(vizier_core::PlayerId),
+    /// A mill put the card where it is (rule 701.17a).
+    Milled,
 }
 
 const FIRST_COUNTER_CODE: u32 = 16;
@@ -67,6 +69,7 @@ impl Happening {
         match self {
             Self::Targeted => 1,
             Self::Tapped => 2,
+            Self::Milled => 3,
             Self::CountersPut(kind) => FIRST_COUNTER_CODE + kind.0,
             Self::AttackedPlayer(player) => FIRST_PLAYER_CODE + player.0,
         }
@@ -78,6 +81,7 @@ impl Happening {
         match code {
             1 => Some(Self::Targeted),
             2 => Some(Self::Tapped),
+            3 => Some(Self::Milled),
             FIRST_PLAYER_CODE.. => Some(Self::AttackedPlayer(vizier_core::PlayerId(
                 code - FIRST_PLAYER_CODE,
             ))),

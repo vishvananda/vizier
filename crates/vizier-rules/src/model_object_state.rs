@@ -48,6 +48,8 @@ pub enum ObjectStateFact {
     PutIntoGraveyardThisTurn,
     /// The graveyard card was put there from the battlefield in this turn.
     PutIntoGraveyardFromBattlefieldThisTurn,
+    /// A mill put the card where it is in this turn (rule 701.17c).
+    MilledThisTurn,
     /// The creature is attacking and no other creature is (rule 506.5).
     AttackingAlone,
     /// The spell was kicked (rule 702.33d). The engine keeps this on the
@@ -163,6 +165,7 @@ impl ObjectStateFact {
             Self::AlternativeCostPaid => 50,
             Self::HasDealtDamage => 51,
             Self::NoAbilities => 52,
+            Self::MilledThisTurn => 74,
         }
     }
 
@@ -217,6 +220,7 @@ impl ObjectStateFact {
             50 => Some(Self::AlternativeCostPaid),
             51 => Some(Self::HasDealtDamage),
             52 => Some(Self::NoAbilities),
+            74 => Some(Self::MilledThisTurn),
             _ => None,
         }
     }
@@ -245,6 +249,7 @@ impl ObjectStateFact {
             | Self::HasDealtDamage
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
+            | Self::MilledThisTurn
             | Self::AttackingAlone => true,
             Self::PowerBelowToughness
             | Self::PowerEqualsToughness
@@ -325,6 +330,7 @@ impl ObjectStateFact {
             | Self::Suspended
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
+            | Self::MilledThisTurn
             | Self::ControlledSinceTurnBegan
             | Self::Damaged
             | Self::AttackingAlone
@@ -380,6 +386,7 @@ impl ObjectStateFact {
             | Self::HasDealtDamage
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
+            | Self::MilledThisTurn
             | Self::ControlledSinceTurnBegan
             | Self::Damaged
             | Self::Saddled
@@ -434,6 +441,7 @@ impl ObjectStateFact {
             | Self::HasDealtDamage
             | Self::PutIntoGraveyardThisTurn
             | Self::PutIntoGraveyardFromBattlefieldThisTurn
+            | Self::MilledThisTurn
             | Self::AttackingAlone
             | Self::ControlledSinceTurnBegan
             | Self::Damaged

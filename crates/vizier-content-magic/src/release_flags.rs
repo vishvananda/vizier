@@ -542,6 +542,7 @@ impl ReleaseFlags {
                 }
             )
         }) || any_operation(operations, &asks_combat_acts)
+            || any_operation(operations, &asks_mills)
         {
             self.player_actions |= OBJECT_HAPPENINGS;
         }
@@ -621,7 +622,9 @@ impl ReleaseFlags {
             counts_from_graveyard(catalog, ability),
         );
         self.set(MOVES, targets_read_arrival(ability));
-        if a_target_or_trigger_tests(ability, asks_combat) {
+        if a_target_or_trigger_tests(ability, asks_combat)
+            || a_target_or_trigger_tests(ability, reads_mill)
+        {
             self.player_actions |= OBJECT_HAPPENINGS;
         }
         self.set(DEPARTURE_OBSERVERS, observes_departure(ability));
@@ -971,6 +974,22 @@ fn reads_player_fact(operations: &[Operation], fact: PlayerFact) -> bool {
     })
 }
 
+/// Whether an operation selects or allows cards that were milled.
+fn asks_mills(operation: &Operation) -> bool {
+    matches!(operation, Operation::SelectMatching { predicate, .. }
+                | Operation::SelectEntering { predicate, .. }
+            if reads_mill(predicate))
+        || matches!(operation, Operation::EmitPlayPermission { predicate: Some(predicate), .. }
+            if reads_mill(predicate))
+}
+
+fn reads_mill(predicate: &ObjectPredicate) -> bool {
+    matches!(
+        predicate,
+        ObjectPredicate::State(ObjectStateFact::MilledThisTurn)
+    ) || predicate.children().iter().any(reads_mill)
+}
+
 /// Whether an operation counts moves, asks about the first spell of a turn, or
 /// selects cards by how they arrived.
 fn reads_moves(operation: &Operation) -> bool {
@@ -1093,6 +1112,7 @@ fn reads_arrival(predicate: &ObjectPredicate) -> bool {
         ObjectPredicate::State(
             ObjectStateFact::PutIntoGraveyardThisTurn
                 | ObjectStateFact::PutIntoGraveyardFromBattlefieldThisTurn
+                | ObjectStateFact::MilledThisTurn
         )
     ) || matches!(predicate, ObjectPredicate::ActedWith { .. })
         || predicate.children().iter().any(reads_arrival)
