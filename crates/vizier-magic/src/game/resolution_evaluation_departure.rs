@@ -18,7 +18,9 @@ pub(in crate::game) fn concede(
     meta: MagicCommandMeta,
     departure: &[MagicEventKind],
 ) -> Option<MagicOutcome> {
-    if let Some(outcome) = copy_departure(engine, meta, departure) {
+    if let Some(outcome) =
+        copy_departure(engine, meta, departure).or_else(|| concede_reveal(engine, meta, departure))
+    {
         return Some(outcome);
     }
     let cursor = engine.in_flight.as_ref()?;
@@ -257,6 +259,35 @@ pub(in crate::game) fn concede(
         evaluation,
         Some(Prefix::RefreshRequest(plan)),
     ))
+}
+
+/// A player who leaves while the reveal of their draw is asked draws no more
+/// (rule 800.4a). Another player's resolution goes on.
+fn concede_reveal(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    departure: &[MagicEventKind],
+) -> Option<MagicOutcome> {
+    let cursor = engine.in_flight.as_ref()?;
+    let evaluation = cursor.evaluation.as_ref()?;
+    if !matches!(
+        evaluation.requests.front(),
+        Some(EvaluationRequest::MiracleReveal { .. })
+    ) || cursor.decision_player != meta.player
+        || cursor.address != engine.state.active_flow_address()
+    {
+        return None;
+    }
+    if let Err(error) = validate(engine, cursor) {
+        return Some(faulted(error));
+    }
+    let object = cursor.subject.object();
+    if engine.rules_query().controller(object) == Some(meta.player) {
+        return Some(commit_departure(engine, meta, departure));
+    }
+    let mut answered = evaluation.clone();
+    answered.requests.pop_front();
+    go_on(engine, meta, departure, answered)
 }
 
 /// A player who leaves while a visit of a loop asks them does nothing more

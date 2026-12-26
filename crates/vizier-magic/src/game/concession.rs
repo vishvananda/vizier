@@ -163,6 +163,10 @@ fn rebuildable_committed_choice(engine: &MagicEngine, opening: bool) -> bool {
             cursor.stage,
             super::in_flight::InFlightStage::ObjectChoice { .. }
                 | super::in_flight::InFlightStage::PlayerChoice { .. }
+                | super::in_flight::InFlightStage::ObjectGroupChoice {
+                    kind: super::ObjectGroupChoiceKind::MiracleReveal,
+                    ..
+                }
         ),
         _ => false,
     };
@@ -177,7 +181,9 @@ fn rebuildable_committed_choice(engine: &MagicEngine, opening: bool) -> bool {
                     || (cursor.subject == InFlightSubject::TurnBoundary
                         && matches!(
                             stored.outcome,
-                            MagicOutcome::SuspendedObjectChoice(_) | MagicOutcome::Suspended(_)
+                            MagicOutcome::SuspendedObjectChoice(_)
+                                | MagicOutcome::SuspendedObjectGroup(_)
+                                | MagicOutcome::Suspended(_)
                         ))
             })
 }
