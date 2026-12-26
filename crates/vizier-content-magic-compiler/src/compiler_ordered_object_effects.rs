@@ -38,7 +38,8 @@ pub(super) fn lower(spec: &AbilitySpec) -> Option<Program> {
             crate::TargetChooser::OpponentChosenByAbilityController
             | crate::TargetChooser::EventPlayer
             | crate::TargetChooser::EventObjectController
-            | crate::TargetChooser::DefendingPlayer => return None,
+            | crate::TargetChooser::DefendingPlayer
+            | crate::TargetChooser::Random => return None,
         };
         return target_set::lower(spec, kind, maximum);
     }

@@ -681,6 +681,18 @@ fn announced(
     });
     modes?;
     let targets = targets?;
+    // The game draws an ability's targets when it has no other group.
+    if targets.len() > 1
+        && targets
+            .iter()
+            .any(|spec| spec.chooser == TargetChooser::Random)
+    {
+        return Err(lowering.refuse(
+            "Announcement",
+            announcement,
+            NodeCapability::Slot("random target beside other targets"),
+        ));
+    }
     // An absent first group is read as all targets of the ability.
     let sole = scope.bindings.mixed_targets.is_some_and(|(slot, ..)| {
         slot == 0 && targets.first().is_some_and(|spec| spec.minimum == 0)
@@ -2821,7 +2833,16 @@ fn check_chooser(
         chooser = named;
         other = true;
     }
-    let restriction = if target.chooser.is_some() && !other {
+    let at_random = target
+        .constraints
+        .iter()
+        .any(|constraint| matches!(constraint, ir::SelectionConstraint::AtRandom));
+    if at_random && random_group(scope, target, chooser) {
+        chooser = TargetChooser::Random;
+    }
+    let restriction = if at_random && chooser != TargetChooser::Random {
+        Some("random target choice")
+    } else if target.chooser.is_some() && !other {
         Some("a target chosen by a player other than its usual chooser")
     } else if scope.bindings.division.is_some()
         && (position != 2 || !matches!(target.kind, ir::TargetKind::Player))
@@ -2842,6 +2863,22 @@ fn check_chooser(
         return Err(lowering.refuse("TargetSpec", target, NodeCapability::Engine(gap)));
     }
     Ok(chooser)
+}
+
+/// The groups that the game can draw: one target of an activated or a
+/// triggered ability, with nothing else to say about the choice.
+fn random_group(scope: &Scope, target: &ir::TargetSpec, chooser: TargetChooser) -> bool {
+    matches!(
+        scope.resolution,
+        super::bindings::Resolution::Triggered | super::bindings::Resolution::Activated
+    ) && chooser == TargetChooser::AbilityController
+        && target.chooser.is_none()
+        && target.distribute.is_none()
+        && matches!(
+            target.constraints.as_slice(),
+            [ir::SelectionConstraint::AtRandom]
+        )
+        && matches!(target.count, ir::Count::Exactly(ir::Expr::Constant(1)))
 }
 
 #[cfg(test)]

@@ -58,6 +58,9 @@ pub enum TargetChooser {
     EventObjectController,
     /// The defending player of the source's attack (rule 508.5).
     DefendingPlayer,
+    /// Nobody chooses: the game draws one of the legal targets as the ability
+    /// is put on the stack ("chosen at random", rules 601.2c and 603.3d).
+    Random,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]

@@ -870,6 +870,7 @@ mod raid_tests;
 mod random_discard;
 mod random_hand;
 mod random_outcome;
+mod random_targets;
 mod rebound;
 #[cfg(test)]
 mod rebound_tests;
