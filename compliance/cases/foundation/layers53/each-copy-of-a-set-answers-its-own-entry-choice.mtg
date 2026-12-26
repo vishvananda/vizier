@@ -1,0 +1,31 @@
+compliance = 5;
+id = "foundation.layers53.each-copy-of-a-set-answers-its-own-entry-choice";
+case = "Second Harvest copies two tokens that each choose a color as they enter, and each keeps its own color";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "persistence:layers53-each_copy_of_a_set_answers_its_own_entry_choice"];
+covers = ["614.12a", "707.6"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { blue: 4, green: 2, red: 1, colorless: 4 };
+  mana B = {};
+  card oracle "b1631e9c-a993-4d44-b009-b2624d79560c" as $voice { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $c1 { owner = A; zone = hand; }
+  card oracle "9e2adca5-f39c-4a09-bcce-8238ebac2c4a" as $c2 { owner = A; zone = hand; }
+  card oracle "a9d288b8-cdc1-4e55-a0c9-d6edfc95e65d" as $shock { owner = A; zone = hand; }
+  card oracle "61a6341e-0d36-44b6-8026-9c87c8ef61cb" as $harvest { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $c1 targeting $voice;
+  A choose for $c1 choice 0 = 1;
+  A cast $c2 targeting $voice;
+  A choose for $c2 choice 0 = 2;
+  A cast $harvest;
+  A choose for $harvest choice 0 = 3;
+  checkpoint;
+  A choose for $harvest choice 0 = 4;
+  A cast $shock targeting $created_token_3;
+}
