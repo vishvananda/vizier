@@ -40,9 +40,10 @@ pub(super) fn observe_pair(
             .trigger
             .as_ref()
             .ok_or(EngineFault::ZoneTriggerMissingMetadata)?;
+        // The attacker's side of "blocks" is "becomes blocked by", so it
+        // observes an entry already blocking too.
         let observes = trigger.observes(TriggerEventKind::CombatBlock)
-            || (observation.origin != BlockOrigin::PutBlocking
-                && trigger.observes(TriggerEventKind::CreatureBlocks));
+            || trigger.observes(TriggerEventKind::CreatureBlocks);
         if !observes
             || (trigger.subject != TriggerSubject::Any && trigger.subject != observation.role)
             || !trigger.object_filter.as_ref().is_none_or(|predicate| {
