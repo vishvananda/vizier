@@ -61,3 +61,13 @@ fn a_hand_is_looked_at_before_an_entry_choice() {
     let alone = "As this artifact enters, look at an opponent's hand.";
     assert!(compiles("Artifact", alone).is_err());
 }
+
+/// "Your opponents cast" names the casters of a described cost change.
+#[test]
+fn a_cost_change_can_name_the_spells_that_opponents_cast() {
+    compiles(
+        "Creature — Human Soldier",
+        "Creature spells your opponents cast cost {2} more to cast.",
+    )
+    .unwrap();
+}
