@@ -105,11 +105,9 @@ fn bind_move(scope: &mut Scope, result: u32) -> Option<(Register, RegionKind)> {
             .controller_graveyard_targets
             .contains(&target)
         || scope.bindings.returnable_creatures.contains(&target);
-    // An exiled permanent or spell is a new object there too (rule 400.7j).
-    let exiled = region == RegionKind::Exile
-        && (scope.bindings.permanent_target(target)
-            || scope.bindings.spell_targets.contains(&target));
-    if !(card || exiled) {
+    // Whatever one object is exiled, the instruction still finds the new
+    // object there (rule 400.7j).
+    if !(card || region == RegionKind::Exile) {
         return None;
     }
     let arrivals = scope.emitter.bind_move_arrivals(result)?;

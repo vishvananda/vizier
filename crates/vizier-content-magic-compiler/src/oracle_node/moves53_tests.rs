@@ -232,3 +232,16 @@ fn those_permanents_names_what_a_continuous_effect_took() {
          Proliferate.",
     );
 }
+
+#[test]
+fn a_later_step_excludes_the_object_that_this_exile_made() {
+    assert!(
+        compiled(
+            "Artifact",
+            "Whenever a creature enters, if it was cast, exile it, then return all other \
+             permanent cards exiled with Node Probe to the battlefield under their owners' \
+             control.",
+        )
+        .is_some()
+    );
+}

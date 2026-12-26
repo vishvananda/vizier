@@ -1,0 +1,19 @@
+compliance = 5;
+id = "foundation.moves53.mirror_of_life_trapping_keeps_the_first_card";
+case = "With no other card exiled with Mirror of Life Trapping nothing returns";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["400.7j", "607.2a"];
+
+state {
+  mana A = { white: 6, blue: 6, black: 6, red: 6, green: 6, colorless: 9 };
+  mana B = {};
+  card oracle "3ec7ae18-b203-49bd-95f9-ad5482459a23" as $mirror { owner = A; controller = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $first { owner = A; zone = hand; }
+}
+
+actions {
+  A cast $first;
+}
