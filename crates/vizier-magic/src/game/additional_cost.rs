@@ -216,6 +216,14 @@ impl MagicEngine {
                         .ability(ability)
                         .is_some_and(|ability| !ability.additional_costs.is_empty())
                 })
+            // A mana ability with no mana cost is activated without a
+            // payment unless a cost asks which card (Cadaverous Bloom).
+            || matches!(subject, super::in_flight::InFlightSubject::ActivatedAbility(_))
+                && self.ability_for_subject(subject).is_some_and(|ability| {
+                    ability.additional_costs.iter().any(|cost| {
+                        matches!(cost, AdditionalCostDefinition::ExileCardFromHand { .. })
+                    })
+                })
             || !super::keyword_offer::taken(self, subject)
                 && self.ability_for_subject(subject).is_some_and(|ability| {
                 ability.additional_costs.iter().any(|cost| {
