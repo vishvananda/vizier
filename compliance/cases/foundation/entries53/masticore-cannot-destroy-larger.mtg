@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.entries53.masticore_cannot_destroy_larger";
+case = "Argentum Masticore cannot destroy a permanent with greater mana value than the discard";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "zones"];
+covers = ["603.12", "118.12"];
+
+state {
+  turn { number = 2; active = B; phase = ending; step = end; upcoming = [A, B, A]; }
+  priority { holder = B; started_with = B; passed = []; }
+  card oracle "3ceee5c2-321c-49ec-ba49-1fac7f6ee2cc" as $masticore { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "60ba93eb-39e6-4af2-9c66-cd38f72daff2" as $lions { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a2 { owner = A; } card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1 { owner = A; } }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1 { owner = B; } }
+}
+
+actions {
+  B pass priority; A pass priority;
+  A pass priority; B pass priority;
+  A choose for $masticore choice 0 = true;
+  A choose for $masticore choice 0 = $bear;
+  A choose for $masticore choice 0 = $giant;
+}
