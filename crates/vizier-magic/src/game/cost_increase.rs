@@ -162,6 +162,19 @@ fn adjustment(
     })
 }
 
+/// The loyalty counters that the changes add to a cost (rule 606.4).
+fn added_loyalty_counters(changes: &[(RulesSource, StaticGenericCostModification)]) -> u32 {
+    changes
+        .iter()
+        .filter_map(|(_, modification)| match modification {
+            StaticGenericCostModification::LoyaltyCounters(counters) => Some(*counters),
+            StaticGenericCostModification::Increase(_)
+            | StaticGenericCostModification::IncreaseColored { .. }
+            | StaticGenericCostModification::Reduce { .. } => None,
+        })
+        .fold(0_u32, u32::saturating_add)
+}
+
 impl MagicEngine {
     pub(super) fn has_legal_targeted_cost_reduction(
         &self,
@@ -549,15 +562,7 @@ impl MagicEngine {
             &mut matched,
         )?;
 
-        let loyalty_counters = matched
-            .iter()
-            .filter_map(|(_, modification)| match modification {
-                StaticGenericCostModification::LoyaltyCounters(counters) => Some(*counters),
-                StaticGenericCostModification::Increase(_)
-                | StaticGenericCostModification::IncreaseColored { .. }
-                | StaticGenericCostModification::Reduce { .. } => None,
-            })
-            .fold(0_u32, u32::saturating_add);
+        let loyalty_counters = added_loyalty_counters(&matched);
         let mut adjustments = matched
             .into_iter()
             .filter_map(adjustment)
