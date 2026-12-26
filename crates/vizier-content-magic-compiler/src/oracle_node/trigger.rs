@@ -2,6 +2,7 @@
 
 #[path = "event_state.rs"]
 mod event_state;
+pub(super) use event_state::counter_operand;
 #[path = "intervening_if.rs"]
 mod intervening_if;
 
