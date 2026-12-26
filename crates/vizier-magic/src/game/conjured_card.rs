@@ -136,13 +136,9 @@ fn enter(
         .and_then(|card| catalog.face(card.default_face))
         .ok_or(EngineFault::AbilityDefinition)?;
     let timestamp = engine.state.next_timestamp;
-    let mut counters = query.entry_counters_for_abilities(
-        &face.abilities,
-        None,
-        None,
-        controller,
-        Some(object.id),
-    )?;
+    let abilities = query.entering_abilities_of_creation(object, face.abilities.clone())?;
+    let mut counters =
+        query.entry_counters_for_abilities(&abilities, None, None, controller, Some(object.id))?;
     if let Some(loyalty) = super::planeswalker_loyalty::starting_loyalty(face.loyalty.as_ref())? {
         counters.insert(crate::state::LOYALTY_COUNTER, loyalty);
     }

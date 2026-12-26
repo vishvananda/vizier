@@ -4,6 +4,21 @@ use super::{EngineFault, MagicEngine};
 use vizier_content_magic::AbilityDefId;
 use vizier_core::PlayerId;
 
+/// The entry abilities of the permanent spell `object` and what their entry
+/// programs do.
+pub(super) fn of_spell(
+    engine: &MagicEngine,
+    object: vizier_core::ObjectId,
+    definition: vizier_content_magic::CardDefId,
+    copy: Option<&crate::state::CopyState>,
+    controller: PlayerId,
+) -> Result<(Vec<AbilityDefId>, Vec<ProgramEffect>), EngineFault> {
+    let abilities =
+        super::modal_dfc_entry::spell_entry_abilities(engine, object, definition, copy)?;
+    let effects = evaluate(engine, &abilities, controller)?;
+    Ok((abilities, effects))
+}
+
 pub(super) fn evaluate(
     engine: &MagicEngine,
     abilities: &[AbilityDefId],

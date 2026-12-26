@@ -103,14 +103,14 @@ fn enters_tapped_from_rules(
             .entry_tap_selected_face(object, controller, copy, None)?
     };
 
-    let printed_entry_tapped = !face_down
-        && entry_view
-            .rules_query()
-            .entry_abilities_enter_tapped(object, abilities, controller)?;
+    // A face-down permanent has here only the abilities that it was given.
+    let own_entry_tapped = entry_view
+        .rules_query()
+        .entry_abilities_enter_tapped(object, abilities, controller)?;
 
     let permitted_entry_tapped =
         super::spell_change::enters_tapped(entry_view.rules_query(), object)?;
-    Ok(rule_entry_tap.apply(printed_entry_tapped || permitted_entry_tapped))
+    Ok(rule_entry_tap.apply(own_entry_tapped || permitted_entry_tapped))
 }
 
 /// The cards that the entry exiles go on the record of the permanent (rule
@@ -376,17 +376,15 @@ impl MagicEngine {
         let sneak_entry = super::sneak::entry(entry_view, object);
         let sneak = entry_view.state.objects().get(object).is_some_and(|state| matches!(&state.role, ObjectRole::Spell(spell) if spell.choices.sneak.is_some()));
         let face_down = super::face_down_cast::is_face_down(entry_view, object);
-        let abilities = copy.as_ref().map_or_else(
-            || super::modal_dfc_entry::abilities_for_entry(entry_view, object, definition),
-            |copy| copy.copiable.abilities.to_vec(),
-        );
-        let entry_effects = if face_down {
-            Vec::new()
-        } else {
-            match super::permanent_entry_programs::evaluate(entry_view, &abilities, controller) {
-                Ok(effects) => effects,
-                Err(error) => return faulted(error),
-            }
+        let (abilities, entry_effects) = match super::permanent_entry_programs::of_spell(
+            entry_view,
+            object,
+            definition,
+            copy.as_ref(),
+            controller,
+        ) {
+            Ok(entry) => entry,
+            Err(error) => return faulted(error),
         };
         let counters = entry_view.printed_entry_counters(
             (object, controller),
@@ -402,12 +400,11 @@ impl MagicEngine {
         if let Err(error) = entry_view.record_spell_facts(object, &mut designations) {
             return faulted(error);
         }
-        let entry_abilities = if face_down { &[][..] } else { &abilities[..] };
         let offers = match super::entry_payment::settle(
             entry_view,
             controller,
             object,
-            entry_abilities,
+            &abilities,
             &mut designations,
         ) {
             Ok(offers) => offers,
@@ -472,7 +469,7 @@ impl MagicEngine {
             attachment: attachment.as_ref(),
             tapped,
         };
-        let entry = (&offers, entry_abilities);
+        let entry = (&offers, &abilities[..]);
         let mut request = match entry_view.entry_request((object, controller), entry, state) {
             Ok(request) => request,
             Err(error) => return faulted(error),
@@ -550,8 +547,16 @@ impl MagicEngine {
         (abilities, face_down): (&[vizier_content_magic::AbilityDefId], bool),
         (designations, copy): (&[DesignationState], Option<&CopyState>),
     ) -> Result<BTreeMap<crate::state::CounterKindId, crate::state::GameInt>, EngineFault> {
+        // A face-down permanent has no printed counters, loyalty or defense,
+        // and `abilities` holds only what it was given.
         let mut counters = if face_down {
-            BTreeMap::new()
+            self.rules_query().entry_counters_for_abilities(
+                abilities,
+                None,
+                None,
+                controller,
+                Some(object),
+            )?
         } else {
             super::permanent_entry_programs::counters(
                 self,
@@ -622,14 +627,11 @@ impl MagicEngine {
         if let Some(copy) = copy {
             request = request.with_copy_state(copy);
         }
-        let riot_instances = self
-            .rules_query()
-            .riot_instances_for_entry_move(&request, entry_abilities)?;
         if let crate::state::ZoneDestination::Move { counters, .. } = &mut request.destination {
             entry_choices::apply(
                 &self.pack,
                 entry_abilities,
-                riot_instances,
+                self.pack.riot_instances(entry_abilities),
                 &mut designations,
                 counters,
             )?;

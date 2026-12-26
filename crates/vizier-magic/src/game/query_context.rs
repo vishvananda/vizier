@@ -54,6 +54,9 @@ pub(in crate::game) struct RulesQuery<'a> {
 #[path = "query_ability_instances.rs"]
 mod ability_instances;
 
+#[path = "entering_abilities.rs"]
+mod entering_abilities;
+
 #[path = "query_entry_characteristics.rs"]
 mod entry_characteristics;
 

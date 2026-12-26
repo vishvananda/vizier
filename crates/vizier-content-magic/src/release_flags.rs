@@ -137,6 +137,25 @@ pub fn observes_departure(ability: &AbilityDefinition) -> bool {
         })
 }
 
+/// Whether a static ability of `ability` grants a replacement ability, which
+/// its recipient can apply as it enters (rule 614.12).
+fn grants_replacement(catalog: &DefinitionCatalog, ability: &AbilityDefinition) -> bool {
+    ability.static_contributions.iter().any(|contribution| {
+        let Ok(operations) = catalog.static_operations(contribution.program) else {
+            return false;
+        };
+        operations.iter().any(|operation| {
+            let StaticOperation::GrantAbility { ordinal, .. } = operation else {
+                return false;
+            };
+            catalog
+                .ability_on_owner(ability.owner, *ordinal)
+                .and_then(|id| catalog.ability(id))
+                .is_some_and(|granted| granted.programs.replacement.is_some())
+        })
+    })
+}
+
 /// Whether a static operation can change who controls a permanent. A grant can
 /// add another source of such an operation.
 #[must_use]
@@ -167,7 +186,9 @@ const STATIC_COST_MODIFIERS: u32 = 1 << 3;
 const GUARDED_STATICS: u32 = 1 << 4;
 const COUNTED_MANA_CONDITIONS: u32 = 1 << 5;
 const PROWL: u32 = 1 << 6;
-const RIOT: u32 = 1 << 7;
+/// A permanent can have more entry abilities than it prints: riot, or a
+/// static ability that grants a replacement ability.
+const ENTRY_ABILITY_GRANTS: u32 = 1 << 7;
 const STATIC_CONTROL_SOURCES: u32 = 1 << 8;
 const CONTROL_ACQUISITION: u32 = 1 << 9;
 const ATTACK_ELIGIBILITY: u32 = 1 << 10;
@@ -276,7 +297,7 @@ impl ReleaseFlags {
             decode_static_cost_modifier(program).is_ok(),
         );
         self.set(
-            RIOT,
+            ENTRY_ABILITY_GRANTS,
             crate::riot::decode(program) == Some(StaticOperation::Riot),
         );
         match crate::decode_static_look_rule(program) {
@@ -509,6 +530,7 @@ impl ReleaseFlags {
         self.set(TRIGGER_RULES, ability.trigger_rule.is_some());
         self.set(GUARDED_STATICS, guards_static(ability));
         self.set(COUNTED_MANA_CONDITIONS, counts_for_mana(ability));
+        self.set(ENTRY_ABILITY_GRANTS, grants_replacement(catalog, ability));
         // An unavailable program cannot prove that there is no source, so the
         // ordinary live checks stay enabled for it.
         self.set(
@@ -683,8 +705,8 @@ impl ReleaseFlags {
     }
 
     #[must_use]
-    pub const fn has_riot(self) -> bool {
-        self.has(RIOT)
+    pub const fn grants_entry_abilities(self) -> bool {
+        self.has(ENTRY_ABILITY_GRANTS)
     }
 
     #[must_use]

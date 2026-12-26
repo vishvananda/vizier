@@ -43,10 +43,16 @@ impl RulesQuery<'_> {
                 request = request.with_face_down(None);
             }
             return self.with_prospective_entry(&request, |preview, id| {
-                preview
+                let held = preview
                     .current_characteristics(id)
-                    .map(|characteristics| characteristics.abilities.into_vec())
-                    .map_err(|_| EngineFault::Characteristics)
+                    .map_err(|_| EngineFault::Characteristics)?
+                    .abilities
+                    .into_vec();
+                if preview.pack.grants_entry_abilities() {
+                    preview.held_as_it_enters(id, held)
+                } else {
+                    Ok(held)
+                }
             });
         }
         let mut abilities = if let Some(face) = face.or(hidden) {
@@ -107,7 +113,7 @@ impl RulesQuery<'_> {
         }
     }
 
-    fn entry_request(
+    pub(in crate::game) fn entry_request(
         &self,
         object: ObjectId,
         controller: PlayerId,
@@ -235,7 +241,7 @@ impl RulesQuery<'_> {
         .map_err(|_| EngineFault::ZoneChange)
     }
 
-    fn with_prospective_entry<T>(
+    pub(in crate::game) fn with_prospective_entry<T>(
         &self,
         request: &ZoneChangeRequest,
         read: impl FnOnce(RulesQuery<'_>, ObjectId) -> Result<T, EngineFault>,
@@ -256,97 +262,5 @@ impl RulesQuery<'_> {
             &[MagicEventKind::ZoneChanged(batch)],
             |preview| read(preview, successor),
         )
-    }
-
-    fn should_preview_riot(&self, base: &[AbilityDefId]) -> Result<bool, EngineFault> {
-        if !self.pack.has_riot() {
-            return Ok(false);
-        }
-        Ok(self.effects().next().is_some()
-            || base.iter().any(|id| {
-                self.pack
-                    .catalog()
-                    .ability(*id)
-                    .is_some_and(|ability| !ability.static_contributions.is_empty())
-            })
-            || !self
-                .state
-                .has_no_static_characteristic_sources(
-                    self.address().game,
-                    self.pack.catalog(),
-                    self.characteristic_rules,
-                )
-                .map_err(|_| EngineFault::Characteristics)?)
-    }
-
-    /// Count the separate as-enters abilities, not just unique definition IDs.
-    /// Multiple existing permanents may grant the same Riot definition.
-    fn riot_instances_of(&self, entrant: ObjectId) -> Result<u32, EngineFault> {
-        let current = self
-            .current_characteristics_shared(entrant)
-            .map_err(|_| EngineFault::Characteristics)?;
-        let definitions: std::collections::BTreeSet<_> = current
-            .abilities
-            .iter()
-            .copied()
-            .filter(|id| self.pack.is_riot_ability(*id))
-            .collect();
-        let mut total = 0u32;
-        for id in definitions {
-            let instances = self
-                .ability_instance_count(entrant, id, &current.abilities)
-                .map_err(|_| EngineFault::Characteristics)?;
-            total = total
-                .checked_add(u32::try_from(instances).map_err(|_| EngineFault::ProgramEvaluation)?)
-                .ok_or(EngineFault::ProgramEvaluation)?;
-        }
-        Ok(total)
-    }
-
-    /// Query the combined meld result after staging its real component retirements.
-    pub(in crate::game) fn riot_instances_for_meld_join(
-        &self,
-        join: &crate::state::MeldJoinPlan,
-    ) -> Result<u32, EngineFault> {
-        if !self.pack.has_riot() {
-            return Ok(0);
-        }
-        let MagicEventKind::ObjectCreated { object, .. } = &join.creation else {
-            return Err(EngineFault::InvalidResolutionEffect);
-        };
-        let id = object.id;
-        self.with_staged_changes(
-            &RulesSource::Rule(RULE),
-            CauseRef::Rule(RULE),
-            &[
-                MagicEventKind::ZoneChanged(join.retirement.clone()),
-                join.creation.clone(),
-            ],
-            |preview| preview.riot_instances_of(id),
-        )
-    }
-
-    pub(in crate::game) fn riot_instances_for_entry_move(
-        &self,
-        movement: &ZoneChangeRequest,
-        base: &[AbilityDefId],
-    ) -> Result<u32, EngineFault> {
-        if !self.should_preview_riot(base)? {
-            return Ok(self.pack.riot_instances(base));
-        }
-        self.with_prospective_entry(movement, |preview, id| preview.riot_instances_of(id))
-    }
-
-    pub(in crate::game) fn riot_instances_for_entry_creation(
-        &self,
-        planned: &ObjectState,
-        base: &[AbilityDefId],
-    ) -> Result<u32, EngineFault> {
-        if !self.should_preview_riot(base)? {
-            return Ok(self.pack.riot_instances(base));
-        }
-        self.with_prospective_created_permanent(planned, |preview, id| {
-            preview.riot_instances_of(id)
-        })
     }
 }

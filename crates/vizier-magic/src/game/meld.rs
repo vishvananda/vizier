@@ -195,21 +195,44 @@ pub(crate) mod entry {
     //! Meld uses the combined face's ordinary entry restrictions and counters.
     use crate::game::{EngineFault, query::RulesQuery};
     use crate::state::{ObjectRole, ObjectState, ZoneChangeBatch};
+    use vizier_content_magic::AbilityDefId;
     use vizier_core::ObjectId;
+
+    /// The abilities of the combined face of a join.
+    pub(crate) fn own(
+        query: RulesQuery<'_>,
+        join: &crate::state::MeldJoinPlan,
+    ) -> Result<Vec<AbilityDefId>, EngineFault> {
+        let crate::state::MagicEventKind::ObjectCreated { object, .. } = &join.creation else {
+            return Err(EngineFault::InvalidResolutionEffect);
+        };
+        let card = object
+            .representation
+            .card_like()
+            .ok_or(EngineFault::Characteristics)?;
+        let face = card.face.face;
+        let definition = card.card_definition().ok_or(EngineFault::Characteristics)?;
+        Ok(query
+            .pack
+            .abilities(definition)
+            .iter()
+            .filter(|ability| ability.owner == vizier_content_magic::AbilityOwner::Face(face))
+            .map(|ability| ability.id)
+            .collect())
+    }
 
     pub(crate) fn prepare(
         query: RulesQuery<'_>,
         entering: &mut ObjectState,
         retirement: &ZoneChangeBatch,
         exiled_front: ObjectId,
-        riot_instances: u32,
+        entering_abilities: &[AbilityDefId],
     ) -> Result<(), EngineFault> {
         let card = entering
             .representation
             .card_like()
             .ok_or(EngineFault::Characteristics)?;
         let face = card.face.face;
-        let definition = card.card_definition().ok_or(EngineFault::Characteristics)?;
         let ObjectRole::Permanent(permanent) = &entering.role else {
             return Err(EngineFault::InvalidResolutionEffect);
         };
@@ -231,28 +254,21 @@ pub(crate) mod entry {
             return Err(EngineFault::InvalidResolutionEffect);
         };
         permanent.tapped |= tapped;
-        let abilities = query
-            .pack
-            .abilities(definition)
-            .iter()
-            .filter(|ability| ability.owner == vizier_content_magic::AbilityOwner::Face(face))
-            .map(|ability| ability.id)
-            .collect::<Vec<_>>();
         entering.counters = query.entry_counters_for_abilities(
-            &abilities,
+            entering_abilities,
             None,
             None,
             permanent.base_controller,
             Some(exiled_front),
         )?;
         crate::game::riot::apply_entry(
-            riot_instances,
+            query.pack.riot_instances(entering_abilities),
             &mut entering.designations,
             &mut entering.counters,
         )?;
         crate::game::saga::read_ahead_lore(
             query.pack,
-            &abilities,
+            entering_abilities,
             &entering.designations,
             &mut entering.counters,
         )?;

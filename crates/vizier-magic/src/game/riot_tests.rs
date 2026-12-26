@@ -305,12 +305,11 @@ fn printed_rhythm_counts_distinct_grant_sources_on_prospective_entry() {
             crate::game::actions::permanent(player, engine.state.next_timestamp, false),
         );
         assert_eq!(engine.pack.riot_instances(&base), 1);
-        assert_eq!(
-            engine
-                .rules_query()
-                .riot_instances_for_entry_move(&movement, &base),
-            Ok(expected)
-        );
+        let entering = engine
+            .rules_query()
+            .entering_abilities_of_move(&movement, base)
+            .unwrap();
+        assert_eq!(engine.pack.riot_instances(&entering), expected);
         assert!(engine.rules_query().object(object).is_some());
         assert!(
             engine

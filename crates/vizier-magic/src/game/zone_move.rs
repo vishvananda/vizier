@@ -454,6 +454,8 @@ fn to_controller_battlefield<'a>(
     });
     let mut counters = match abilities {
         Some(abilities) => {
+            let abilities =
+                engine.entering_abilities(object, controller, None, selected_face, abilities)?;
             engine.entry_counters_for_abilities(&abilities, None, None, controller, Some(object))?
         }
         None => BTreeMap::new(),

@@ -115,6 +115,20 @@ where
         Some((permanent.base_controller, abilities))
     }
 
+    /// `own` with what the battlefield gives the entrant (rule 614.12).
+    fn entering(
+        &self,
+        view: &MagicEngine,
+        own: Vec<vizier_content_magic::AbilityDefId>,
+    ) -> Result<Vec<vizier_content_magic::AbilityDefId>, EngineFault> {
+        let rules = view.rules_query();
+        match self {
+            Self::Move(request) => rules.entering_abilities_of_move(request.borrow(), own),
+            Self::Created(object) => rules.entering_abilities_of_creation(object.borrow(), own),
+            Self::Meld(plan) => super::meld_operand::entering(view, plan.borrow(), own),
+        }
+    }
+
     pub(super) fn read_designations(&self) -> &[DesignationState] {
         match self {
             Self::Move(request) => &request.borrow().entering_designations,
@@ -124,19 +138,11 @@ where
     }
 
     pub(super) fn choice(&self, view: &MagicEngine) -> Result<Option<Choice>, EngineFault> {
-        let Some((mut player, abilities)) = self.entry(view) else {
+        let Some((mut player, own)) = self.entry(view) else {
             return Ok(None);
         };
-        let rules = view.rules_query();
-        let riot_instances = match self {
-            Self::Move(request) => {
-                rules.riot_instances_for_entry_move(request.borrow(), &abilities)?
-            }
-            Self::Created(object) => {
-                rules.riot_instances_for_entry_creation(object.borrow(), &abilities)?
-            }
-            Self::Meld(plan) => super::meld_operand::riot_instances(view, plan.borrow())?,
-        };
+        let abilities = self.entering(view, own)?;
+        let riot_instances = view.pack.riot_instances(&abilities);
         if crate::game::tribute::amount(&view.pack, &abilities).is_some() {
             let Some(opponent) = self.read_designations().iter().find_map(|d| {
                 if d.kind == crate::state::CHOSEN_PLAYER_DESIGNATION
@@ -328,9 +334,10 @@ impl EntryOperand<'_> {
     /// entering object, such as each creature "of the chosen type" (rules
     /// 614.12 and 614.12a). The counters were proposed before the choice.
     pub(super) fn add_chosen_counts(&mut self, view: &MagicEngine) -> Result<(), EngineFault> {
-        let Some((player, abilities)) = self.entry(view) else {
+        let Some((player, own)) = self.entry(view) else {
             return Ok(());
         };
+        let abilities = self.entering(view, own)?;
         let object = self.object();
         // The count reads the chosen value from the entering object.
         let source = crate::game::entry_counters::EntryCounterSource {

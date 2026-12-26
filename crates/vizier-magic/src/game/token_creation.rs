@@ -257,6 +257,7 @@ fn create_batch(
         reserved,
         usize::from(count),
     )?;
+    engine.rules_query().add_gained_entry_counters(&mut batch)?;
     // Every token of one batch has the same values and controller, so the
     // first one answers for all (rule 614.12).
     if let Some(MagicEventKind::ObjectCreated { object, .. }) = batch.first()
@@ -639,16 +640,15 @@ pub(super) fn apply_entry_copy(
     let Representation::CardLike(card) = &mut object.representation else {
         return Err(EngineFault::Characteristics);
     };
-    object.counters = engine.rules_query().entry_counters_for_abilities(
-        &copy.copiable.abilities,
-        None,
-        None,
-        permanent.base_controller,
-        Some(object.id),
-    )?;
+    let own = copy.copiable.abilities.to_vec();
+    card.copy = Some(Box::new(copy));
+    let controller = permanent.base_controller;
+    let query = engine.rules_query();
+    let abilities = query.entering_abilities_of_creation(object, own)?;
+    object.counters =
+        query.entry_counters_for_abilities(&abilities, None, None, controller, Some(object.id))?;
     object.keyword_counter_stamps =
         crate::state::keyword_counter_stamps::initial(&object.counters, object.entered_location_at);
-    card.copy = Some(Box::new(copy));
     let tapped = token_enters_tapped(engine, object, &[])?;
     let ObjectRole::Permanent(permanent) = &mut object.role else {
         return Err(EngineFault::InvalidResolutionEffect);

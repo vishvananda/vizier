@@ -51,9 +51,10 @@ pub(super) fn stage(
     let Some(mut join) = join else {
         return Ok(staged);
     };
-    let riot_instances =
-        crate::game::query::RulesQuery::new(transaction.state(), context.pack, context.rules)
-            .riot_instances_for_meld_join(&join)?;
+    let query =
+        crate::game::query::RulesQuery::new(transaction.state(), context.pack, context.rules);
+    let entering =
+        query.entering_abilities_of_meld(&join, crate::game::meld_entry::own(query, &join)?)?;
     let MagicEventKind::ObjectCreated { object, .. } = &mut join.creation else {
         return Err(EngineFault::InvalidResolutionEffect);
     };
@@ -64,7 +65,7 @@ pub(super) fn stage(
         object,
         &join.retirement,
         successors[0],
-        riot_instances,
+        &entering,
     )?;
     let joined = object.id;
     let (join_cause, join_parent) = staged.last().map_or((cause, parent), |event| {

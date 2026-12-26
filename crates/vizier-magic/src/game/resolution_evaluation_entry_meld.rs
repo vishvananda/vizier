@@ -99,13 +99,14 @@ fn preview(
     Some((state, join))
 }
 
-pub(super) fn riot_instances(
+pub(super) fn entering(
     view: &MagicEngine,
     plan: &ConditionalZoneMovePlan,
-) -> Result<u32, crate::game::EngineFault> {
+    own: Vec<vizier_content_magic::AbilityDefId>,
+) -> Result<Vec<vizier_content_magic::AbilityDefId>, crate::game::EngineFault> {
     let (state, join) =
         preview(view, plan).ok_or(crate::game::EngineFault::InvalidResolutionEffect)?;
     let mut staged = view.clone();
     staged.state = state;
-    staged.rules_query().riot_instances_for_meld_join(&join)
+    staged.rules_query().entering_abilities_of_meld(&join, own)
 }

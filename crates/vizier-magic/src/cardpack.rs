@@ -736,8 +736,8 @@ impl CardPack {
         self.flags.has_epic_spells()
     }
 
-    pub(crate) const fn has_riot(&self) -> bool {
-        self.flags.has_riot()
+    pub(crate) const fn grants_entry_abilities(&self) -> bool {
+        self.flags.grants_entry_abilities()
     }
 
     #[must_use]

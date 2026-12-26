@@ -4,7 +4,7 @@ use super::command::faulted;
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, PendingVariableDecision};
 use crate::state::{
     CHOSEN_INTEGER_DESIGNATION, DesignationOccurrenceId, DesignationState, Duration, ObjectRole,
-    RegionPlacement, RuleTag, RulesSource, TypedValue, VariableId, ZoneChangeRequest, ZoneKind,
+    RuleTag, RulesSource, TypedValue, VariableId,
 };
 
 const CHOOSE_ENTRY_INTEGER_RULE: RuleTag = RuleTag(53);
@@ -24,26 +24,11 @@ pub(super) fn choice(
     let Some(definition) = engine.card_definition(stack_object) else {
         return Ok(None);
     };
-    // A face-down spell has no printed entry abilities, but continuous effects
-    // can still grant abilities to its prospective 2/2 creature permanent.
-    let abilities = if super::face_down_cast::is_face_down(engine, stack_object) {
-        Vec::new()
-    } else {
-        super::modal_dfc_entry::abilities_for_entry(engine, stack_object, definition)
-    };
-    let movement = ZoneChangeRequest::move_to(
-        stack_object,
-        engine.state.active_game_id(),
-        engine.location(ZoneKind::Battlefield, None),
-        RegionPlacement::Top,
-        super::actions::permanent(spell.controller, engine.state.next_timestamp, false),
-    );
-    let riot_instances = engine
-        .rules_query()
-        .riot_instances_for_entry_move(&movement, &abilities)?;
+    let abilities =
+        super::modal_dfc_entry::spell_entry_abilities(engine, stack_object, definition, None)?;
     Ok(engine
         .pack
-        .entry_integer_with_riot(&abilities, riot_instances)
+        .entry_integer_for_abilities(&abilities)
         .map(|choice| (spell.controller, choice)))
 }
 

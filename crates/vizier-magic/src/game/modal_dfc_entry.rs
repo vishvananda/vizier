@@ -1,8 +1,8 @@
 use vizier_content_magic::{AbilityDefId, CardDefId};
 use vizier_core::ObjectId;
 
-use super::MagicEngine;
-use crate::state::{ObjectRole, ObjectState};
+use super::{EngineFault, MagicEngine};
+use crate::state::{CopyState, ObjectRole, ObjectState};
 
 pub(super) fn abilities_for_entry(
     engine: &MagicEngine,
@@ -26,6 +26,33 @@ pub(super) fn abilities_for_entry(
     abilities.extend(gained(engine.state.objects().get(object)));
     abilities.extend(granted_on_the_stack(engine, object, &abilities));
     abilities
+}
+
+/// The entry abilities of the permanent spell `object`, with what the
+/// battlefield gives the permanent that it becomes (rule 614.12). A face-down
+/// spell has none of its own (rule 708.2a), but it can be given some.
+pub(super) fn spell_entry_abilities(
+    engine: &MagicEngine,
+    object: ObjectId,
+    definition: CardDefId,
+    copy: Option<&CopyState>,
+) -> Result<Vec<AbilityDefId>, EngineFault> {
+    let own = if super::face_down_cast::is_face_down(engine, object) {
+        granted_on_the_stack(engine, object, &[])
+    } else {
+        copy.map_or_else(
+            || abilities_for_entry(engine, object, definition),
+            |copy| copy.copiable.abilities.to_vec(),
+        )
+    };
+    let Some(ObjectRole::Spell(spell)) =
+        engine.state.objects().get(object).map(|state| &state.role)
+    else {
+        return Ok(own);
+    };
+    engine
+        .rules_query()
+        .entering_abilities(object, spell.controller, copy, None, own)
 }
 
 /// What an effect gives the permanent spell `object`: the permanent enters
