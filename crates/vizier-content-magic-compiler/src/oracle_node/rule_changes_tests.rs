@@ -74,13 +74,14 @@ fn combat_damage_rules_for_a_turn_are_static_restrictions() {
         ),
         vec![Restriction::AssignCombatDamageUsingToughness]
     );
-    // The player chooses as the ability resolves (rule 608.2d), and the
-    // effect then assigns the damage in every case. The engine only offers
-    // that assignment as a choice.
-    refused(
-        "Creature — Wurm",
-        "{G}{G}, Discard a card: You may have this creature assign its combat damage this turn as though it weren't blocked.",
-        NodeCapability::Engine("mandatory combat damage assignment as though unblocked"),
+    // The player chooses as the ability resolves (rule 608.2d). A live rule
+    // then assigns the damage in every case, so no static restriction does.
+    assert_eq!(
+        timed_rules(
+            "Creature — Wurm",
+            "{G}{G}, Discard a card: You may have this creature assign its combat damage this turn as though it weren't blocked.",
+        ),
+        Vec::new()
     );
 }
 

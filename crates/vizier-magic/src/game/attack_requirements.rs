@@ -448,7 +448,8 @@ fn requirements(
                     | LiveRule::CantAttackController
                     | LiveRule::CantAttackControllerOrPlaneswalkers
                     | LiveRule::AttacksCapturedPlayerIfAble
-                    | LiveRule::ShroudIgnoredByCapturedPlayer,
+                    | LiveRule::ShroudIgnoredByCapturedPlayer
+                    | LiveRule::AssignsDamageAsUnblocked,
                     _,
                 )
                 | (
