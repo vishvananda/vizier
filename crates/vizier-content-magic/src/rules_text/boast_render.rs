@@ -5,7 +5,9 @@ use crate::{
     DefinitionCatalog,
 };
 
-pub(super) fn is_boast(activation: &ActivationDefinition) -> bool {
+/// Whether the activation is that of a boast ability (rule 702.142a).
+#[must_use]
+pub fn is_boast(activation: &ActivationDefinition) -> bool {
     activation.tracking == ActivationTracking::OnceEachTurn
         && activation.conditions.iter().any(|condition| {
             condition.value == ActivationConditionValue::SourceAttackedThisTurn

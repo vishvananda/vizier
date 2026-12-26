@@ -2,9 +2,11 @@ use std::{collections::BTreeSet, num::NonZeroU32, sync::Arc};
 use vizier_content_magic::{
     AbilityDefinition, AbilityKind, AbilityTrait, ActivationTracking, SourceTapCondition,
     TargetObjectDomain, TargetPredicate, TriggerActivationCostFilter, TriggerActivationKindFilter,
-    TriggerCapture, TriggerControllerScope, TriggerSubject,
+    TriggerCapture, TriggerControllerScope, TriggerSubject, activation_keyword,
 };
 use vizier_core::{EventSeq, ObjectId, PlayerId};
+
+use crate::CardPack;
 
 use super::command::ManaActivationObservation;
 use super::evaluator::{CoreActionEffect, ProgramEffect, RuntimeValue, evaluate_verified};
@@ -83,6 +85,7 @@ pub(super) fn collect(
                 // A mana ability is no loyalty ability (rule 605.1a).
                 is_loyalty_ability: false,
                 tracking,
+                keywords: 0,
                 characteristics: activated,
                 of_permanent: is_permanent(query, &reference),
                 caused_by,
@@ -135,6 +138,7 @@ pub(super) fn collect(
                 is_mana_ability: activation.is_mana_ability,
                 is_loyalty_ability: activation.loyalty_cost.is_some(),
                 tracking: activation.tracking,
+                keywords: keywords(pack, definition),
                 characteristics: activation_characteristics(query, &reference)?,
                 of_permanent: is_permanent(query, &reference),
                 caused_by: event.sequence,
@@ -143,6 +147,32 @@ pub(super) fn collect(
         )?;
     }
     Ok(())
+}
+
+/// The [`activation_keyword`] mask of an activated ability.
+fn keywords(pack: &CardPack, ability: &AbilityDefinition) -> u8 {
+    let mechanic =
+        |name| pack.catalog().registries.mechanics.id_for(name) == Some(ability.mechanic);
+    let boast = ability
+        .activation
+        .as_deref()
+        .is_some_and(vizier_content_magic::is_boast_activation);
+    [
+        (boast, activation_keyword::BOAST),
+        (
+            super::ninjutsu::is_ability(ability),
+            activation_keyword::NINJUTSU,
+        ),
+        (mechanic("keyword.outlast"), activation_keyword::OUTLAST),
+        (mechanic("card_flow.embalm"), activation_keyword::EMBALM),
+        (
+            mechanic("card_flow.eternalize"),
+            activation_keyword::ETERNALIZE,
+        ),
+    ]
+    .into_iter()
+    .filter_map(|(is, bit)| is.then_some(bit))
+    .fold(0, |mask, bit| mask | bit)
 }
 
 #[expect(
@@ -160,6 +190,8 @@ struct ActivationObservation {
     /// How the activations of the ability are counted, which names an
     /// exhaust or a power-up ability (rules 702.177 and 702.193).
     tracking: ActivationTracking,
+    /// The [`activation_keyword`] mask of the ability.
+    keywords: u8,
     characteristics: Arc<CurrentCharacteristics>,
     /// The source of the ability was a permanent as it was activated.
     of_permanent: bool,
@@ -534,6 +566,7 @@ fn triggered_mana_matches(
             // A mana ability is no loyalty ability (rule 605.1a).
             is_loyalty_ability: false,
             tracking,
+            keywords: 0,
             characteristics,
             of_permanent: is_permanent(query, &ObjectReference::Live(activation.source)),
             caused_by,
@@ -683,6 +716,7 @@ pub(super) fn prospective_triggers(
             // A mana ability is no loyalty ability (rule 605.1a).
             is_loyalty_ability: false,
             tracking,
+            keywords: 0,
             characteristics,
             of_permanent: is_permanent(query, &ObjectReference::Live(activation.source)),
             caused_by: query.next_event(),
@@ -1034,6 +1068,7 @@ fn matches_activation(
         TriggerActivationKindFilter::Loyalty => observation.is_loyalty_ability,
         TriggerActivationKindFilter::Exhaust => observation.tracking == ActivationTracking::Exhaust,
         TriggerActivationKindFilter::PowerUp => observation.tracking == ActivationTracking::PowerUp,
+        TriggerActivationKindFilter::Keyword(mask) => observation.keywords & mask != 0,
     };
     let controller_matches = match trigger.controller_scope {
         TriggerControllerScope::Any => true,

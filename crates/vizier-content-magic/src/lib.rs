@@ -509,8 +509,8 @@ pub use model::{
     TriggerConditionDefinition, TriggerControllerScope, TriggerDefinition, TriggerEventKind,
     TriggerObservationCondition, TriggerPlayer, TriggerStep, TriggerSubject, TriggerUseLimit,
     TypeLine, UntapRestrictionSubject, VariableMaximum, ZoneChangeReasonFilter, ZonePredicate,
-    cost_list_part, cost_list_parts_payable, cost_list_payable, mana_spend_label, mana_spend_name,
-    mana_spend_sentence, mana_spend_terms, trigger_use_limit,
+    activation_keyword, cost_list_part, cost_list_parts_payable, cost_list_payable,
+    mana_spend_label, mana_spend_name, mana_spend_sentence, mana_spend_terms, trigger_use_limit,
 };
 pub use model::{ManaProducer, SpellManaSource};
 pub use model::{RowIds, RowTable};
@@ -532,6 +532,7 @@ pub use rules_text::decode_chosen_damage_division;
 pub use rules_text::decode_kinship_payoff;
 pub use rules_text::decode_mana_value_combination;
 pub use rules_text::decode_source_entry_damage;
+pub use rules_text::is_boast_activation;
 pub use rules_text::scheduled_target_power_boundary;
 #[doc(hidden)]
 pub use rules_text::{

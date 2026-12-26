@@ -23,6 +23,7 @@ mod attack_player_render;
 mod backup_render;
 mod behold_render;
 mod boast_render;
+pub use boast_render::is_boast as is_boast_activation;
 mod bounded_library_search_render;
 mod chosen_color_protection_render;
 mod random_missing_counter_render;

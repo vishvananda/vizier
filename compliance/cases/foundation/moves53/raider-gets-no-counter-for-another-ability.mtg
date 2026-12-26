@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.moves53.raider_gets_no_counter_for_another_ability";
+case = "An activated ability that is no boast ability does not trigger Frenzied Raider";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["702.142a", "603.2"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "1207881c-4c03-48e1-9ca7-a2330e8053d1" as $raider { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "5e961d15-5972-4e4b-9385-1cd7cd7c6bbe" as $tim { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; card oracle "cfb756dd-6fe1-430a-8f04-8b10cac62a86" as $a2; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $a3; card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $a4; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A activate $tim ability printed 1 choosing { target_group 1 = [B]; };
+}
