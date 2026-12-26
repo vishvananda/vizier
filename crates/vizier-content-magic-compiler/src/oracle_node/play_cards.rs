@@ -603,19 +603,6 @@ fn offered_cards<'a>(
     if let ir::ObjectSet::Matching { objects, filter } = cards
         && !matches!(filter, ir::ObjectFilter::SharesNameWith(_))
     {
-        // A recipient cannot rebuild an offer that holds no card, which this
-        // comparison can leave.
-        if let ir::ObjectFilter::Shares {
-            property: ir::DistinctProperty::ManaValues,
-            ..
-        } = filter
-        {
-            return Err(lowering.refuse(
-                "ObjectFilter",
-                filter,
-                NodeCapability::Engine("offer of the cards that share a mana value"),
-            ));
-        }
         conditions.push(filter);
         let offered = offered_cards(lowering, scope, caster, objects, conditions)?;
         return if names_nonland(filter) {
