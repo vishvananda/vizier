@@ -673,15 +673,20 @@ fn a_token_enters_blocking_and_a_copy_does_not() {
 }
 
 #[test]
-fn a_spell_returns_a_group_with_counters_and_an_ability_does_not() {
+fn a_returned_group_has_counters_or_other_changes_of_its_entry() {
     let revival = "Each player returns each creature card from their graveyard to the \
                    battlefield with an additional -1/-1 counter on it.";
     compiles("Sorcery", revival).unwrap();
     let ability = "{T}: Each player returns each creature card from their graveyard to \
                    the battlefield with an additional -1/-1 counter on it.";
-    let refusal = compiles("Artifact", ability).unwrap_err();
+    compiles("Artifact", ability).unwrap();
+    let both = "{T}: Exile target card from a graveyard.\n{6}, {T}, Sacrifice this artifact: \
+                Put each creature card exiled with this artifact onto the battlefield under \
+                your control with a flying counter on it. Each of them is a 1/1 Spirit in \
+                addition to its other types. Activate only as a sorcery.";
+    let refusal = compiles("Artifact", both).unwrap_err();
     assert!(
-        refusal.contains("a countered group outside a spell"),
+        refusal.contains("a countered group with other changes"),
         "{refusal}"
     );
 }

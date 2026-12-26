@@ -1,0 +1,33 @@
+compliance = 5;
+id = "foundation.layers53.shilgengar-asks-the-color-of-a-returning-creature";
+case = "An ability returns a group with finality counters and one card asks its choice";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "boundary:recipient-root-order", "persistence:layers53-shilgengar_asks_the_color_of_a_returning_creature"];
+covers = ["614.12", "122.1"];
+
+state {
+  mana A = { white: 3 };
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "71ac4d8c-5b58-4ea8-996b-f0289717c4bb" as $sire { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b1 { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b2 { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b3 { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b4 { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b5 { owner = A; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $b6 { owner = A; zone = battlefield; }
+  zone A.graveyard bottom_to_top { card oracle "b1631e9c-a993-4d44-b009-b2624d79560c" as $voice; }
+}
+
+actions {
+  A activate $sire ability printed 2 choosing { sacrifice = $b1; };
+  A activate $sire ability printed 2 choosing { sacrifice = $b2; };
+  A activate $sire ability printed 2 choosing { sacrifice = $b3; };
+  A activate $sire ability printed 2 choosing { sacrifice = $b4; };
+  A activate $sire ability printed 2 choosing { sacrifice = $b5; };
+  A activate $sire ability printed 2 choosing { sacrifice = $b6; };
+  A activate $sire ability printed 3 choosing { sacrifice = $created_token_1; sacrifice = $created_token_2; sacrifice = $created_token_3; sacrifice = $created_token_4; sacrifice = $created_token_5; sacrifice = $created_token_6; };
+  checkpoint;
+  A choose for $sire choice 0 = 4;
+}

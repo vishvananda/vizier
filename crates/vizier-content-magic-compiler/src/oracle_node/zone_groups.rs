@@ -715,12 +715,11 @@ fn card_filter(
     Ok(lowered)
 }
 
-/// A group of cards that enters with counters asks its entry questions from
-/// a spell. The engine faults on such a question of an ability, and on one
-/// that follows the effects of other entry changes. Refuse those groups.
+/// A group of cards that enters with counters and with other changes writes
+/// those changes before its entry questions are answered, and the engine
+/// faults on an effect for a card that has not entered. Refuse those groups.
 pub(super) fn admit_move(
     lowering: &mut Lowering,
-    scope: &Scope,
     objects: &ir::ObjectSet,
     destination: &ir::MovementDestination,
 ) -> Lowered<()> {
@@ -738,8 +737,7 @@ pub(super) fn admit_move(
         | ir::MovementDestination::Ante(..)
         | ir::MovementDestination::OwnersPlanarDeck { .. } => return Ok(()),
     };
-    let spell = scope.resolution == super::bindings::Resolution::Spell;
-    if arrival.counters.is_empty() || spell && arrival.states.is_empty() {
+    if arrival.counters.is_empty() || arrival.states.is_empty() {
         return Ok(());
     }
     for part in parts {
@@ -750,7 +748,7 @@ pub(super) fn admit_move(
             return Err(lowering.refuse(
                 "BattlefieldArrival",
                 arrival,
-                NodeCapability::Engine("entry questions of a countered group outside a spell"),
+                NodeCapability::Engine("entry questions of a countered group with other changes"),
             ));
         }
     }
