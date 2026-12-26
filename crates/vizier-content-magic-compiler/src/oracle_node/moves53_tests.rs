@@ -213,3 +213,12 @@ fn a_reader_names_what_entered_after_a_choice_of_cards() {
          you control.",
     );
 }
+
+#[test]
+fn a_cast_reads_the_nonland_cards_that_each_opponent_exiled() {
+    verified(
+        "Each opponent exiles cards from the top of their library until they exile a nonland \
+         card. You may cast any number of spells from among those nonland cards without paying \
+         their mana costs.",
+    );
+}

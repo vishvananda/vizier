@@ -94,6 +94,7 @@ fn moves(operation: &ir::Operation) -> bool {
             | ir::Operation::Draw { .. }
             | ir::Operation::Destroy { .. }
             | ir::Operation::Sacrifice { .. }
+            | ir::Operation::ExileLibraryUntil { .. }
     )
 }
 

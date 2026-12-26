@@ -1,0 +1,24 @@
+compliance = 5;
+id = "foundation.moves53.etali_passes_the_land_to_the_nonland_card";
+case = "Etali offers no Adventure of an exiled land card";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "moves"];
+covers = ["603.3", "608.2g", "601.2"];
+
+state {
+  card oracle "7514e401-7aa1-405d-9f7a-312b4e630cc2" as $etali { owner = A; controller = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $old { owner = B; zone = exile; }
+  mana A = { colorless: 5, red: 2 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit_a; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $hit_b; card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land_b; card oracle "4f4358cb-59df-46d9-be27-69929f5a615c" as $ishgard; }
+}
+
+actions {
+  A cast $etali hold;
+  A pass priority; B pass priority;
+  A pass priority; B pass priority;
+  A choose for $etali choice 0 = $hit_b;
+  A choose for $etali choice 0 = [];
+}

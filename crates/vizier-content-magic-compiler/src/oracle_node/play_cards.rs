@@ -574,7 +574,12 @@ fn offered_cards<'a>(
 ) -> Lowered<Register> {
     if let ir::ObjectSet::Matching { objects, filter } = cards {
         conditions.push(filter);
-        return offered_cards(lowering, scope, caster, objects, conditions);
+        let offered = offered_cards(lowering, scope, caster, objects, conditions)?;
+        return if names_nonland(filter) {
+            without_lands(lowering, scope, offered)
+        } else {
+            Ok(offered)
+        };
     }
     if let Some(copies) = scope.offered_copies.as_ref()
         && super::offered_copies::names(cards, copies.result)
@@ -597,6 +602,23 @@ fn offered_cards<'a>(
         && let Some(arrived) = move_results::exiled_arrivals(scope, result)
     {
         return Ok(arrived);
+    }
+    // "Spells from among those nonland cards" of a walk that states no
+    // receipt: the recorded arrivals are the cards, and the other words are
+    // conditions on the spell (rule 601.3e).
+    if let Some((ir::ObjectSet::Transition { result, phase }, vizier_rules::PlayZone::Exile, tests)) =
+        play_grant::narrowed(cards)
+        && matches!(phase, ir::ObjectPhase::After)
+        && !scope.batch_moves.contains_key(&result.0)
+        && let Some(arrived) = super::recorded_moves::arrivals(scope, result.0, None)
+    {
+        let nonland = tests.iter().any(|test| names_nonland(test));
+        conditions.extend(tests);
+        return if nonland {
+            without_lands(lowering, scope, arrived)
+        } else {
+            Ok(arrived)
+        };
     }
     let lowered = if let ir::ObjectSet::Zone {
         scope: zone,
@@ -649,6 +671,30 @@ fn offered_cards<'a>(
         input: object,
     });
     Ok(set)
+}
+
+/// Whether a filter of offered cards says "nonland".
+///
+/// Work: one visit of each word of the filter.
+fn names_nonland(filter: &ir::ObjectFilter) -> bool {
+    if let ir::ObjectFilter::AllOf(members) = filter {
+        return members.iter().any(names_nonland);
+    }
+    matches!(filter, ir::ObjectFilter::Not(inner)
+        if matches!(inner.as_ref(), ir::ObjectFilter::CardType(oracle_ir_grammar::model::mtg_types::CardType::Land)))
+}
+
+/// "Nonland" describes the card and not the spell. A land card with an
+/// Adventure is only a land card where it is (rule 715.4), so its Adventure
+/// is not offered.
+///
+/// Work: one visit of each offered card.
+fn without_lands(lowering: &mut Lowering, scope: &mut Scope, cards: Register) -> Lowered<Register> {
+    let nonland = ir::ObjectFilter::Not(Box::new(ir::ObjectFilter::CardType(
+        oracle_ir_grammar::model::mtg_types::CardType::Land,
+    )));
+    let lowered = filter::lower_reading(lowering, scope, filter::Reads::default(), &nonland)?;
+    super::objects::select_matching(lowering, scope, cards, MAXIMUM_BOUNDED_ITEMS, lowered)
 }
 
 #[derive(Clone, Copy)]
