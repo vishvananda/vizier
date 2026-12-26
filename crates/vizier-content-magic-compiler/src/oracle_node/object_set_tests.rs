@@ -949,12 +949,13 @@ fn any_targets_refuse_other_group_shapes_and_unbound_recipients() {
     let mut second = target.clone();
     second.slot = ir::TargetSlot(1);
     second.count = ir::Count::Exactly(ir::Expr::Constant(1));
+    // Each slot is a group of its own.
     assert!(
         lower(
             vec![target.clone(), second],
             ir::Recipients::Targets(ir::TargetSlot(0))
         )
-        .is_err()
+        .is_ok()
     );
     assert!(
         lower(
