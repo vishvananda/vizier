@@ -1381,6 +1381,9 @@ pub(super) fn lower_condition(
     scope: &mut Scope,
     condition: &ir::Condition,
 ) -> Lowered<Register> {
+    if let Some(equivalent) = condition_leaf::arrived_in(condition) {
+        return lower_condition(lowering, scope, &equivalent);
+    }
     if let ir::Condition::ObjectMatches { object, filter } = condition
         && let Some(about) = super::candidate_about::condition(filter, object)
     {

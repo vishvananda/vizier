@@ -74,6 +74,36 @@ fn of_object(object: &ir::ObjectRef, filter: &ir::ObjectFilter) -> Option<ir::Co
     None
 }
 
+/// "If a card is put into exile this way": the new object of the earlier
+/// move is in that zone.
+pub(super) fn arrived_in(condition: &ir::Condition) -> Option<ir::Condition> {
+    let ir::Condition::ObjectMatches {
+        object:
+            ir::ObjectRef::Result {
+                result,
+                phase: ir::ObjectPhase::After,
+                index: 0,
+            },
+        filter: ir::ObjectFilter::InZone(ir::ZoneScope::Shared(zone)),
+    } = condition
+    else {
+        return None;
+    };
+    Some(ir::Condition::Compare {
+        left: ir::Expr::CountObjects(Box::new(ir::ObjectSet::InZone {
+            objects: Box::new(ir::ObjectSet::Transition {
+                result: result.clone(),
+                phase: ir::ObjectPhase::After,
+            }),
+            zone: zone.clone(),
+        })),
+        test: ir::NumberTest::Compare {
+            comparison: ir::Comparison::GreaterOrEqual,
+            value: ir::Expr::Constant(1),
+        },
+    })
+}
+
 /// The same condition in the form whose owner reads it, for every place.
 pub(super) fn normalized(condition: &ir::Condition) -> Option<ir::Condition> {
     if let ir::Condition::MostCommonColor {

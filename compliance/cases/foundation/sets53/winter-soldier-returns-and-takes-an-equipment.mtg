@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.sets53.winter_soldier_returns_and_takes_an_equipment";
+case = "Winter Soldier returns with a finality counter and takes an Equipment";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["608.2c", "701.3a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { white: 1, black: 1, colorless: 3 };
+  card oracle "6f4c94b6-f829-4646-a574-083997b78dfb" as $soldier { owner = A; zone = graveyard; }
+  card oracle "452e3f5f-ce17-4682-966b-5cc100210aee" as $splitter { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $am; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bm; }
+}
+
+actions {
+  A activate $soldier ability printed 3;
+  A choose for $soldier choice 0 = true;
+  A choose for $soldier choice 0 = [$splitter];
+}
