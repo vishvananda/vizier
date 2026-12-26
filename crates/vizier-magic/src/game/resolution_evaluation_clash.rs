@@ -148,15 +148,12 @@ pub(super) fn validate_evaluation(
         .pack
         .verified_program(evaluation.program)
         .ok_or(EngineFault::InvalidInFlightCursor)?;
-    let previous = usize::try_from(evaluation.continuation.cursor.root_next)
-        .ok()
-        .and_then(|next| next.checked_sub(1))
-        .and_then(|index| program.operations.get(index));
+    // "You may clash" runs the clash in a block of its own.
     let Some(vizier_rules::Operation::ApplyAction {
         kind: vizier_rules::ActionKind::Clash,
         inputs,
         ..
-    }) = previous
+    }) = evaluation.continuation.previous_instruction(program)
     else {
         return Err(EngineFault::InvalidInFlightCursor);
     };
@@ -174,11 +171,10 @@ pub(super) fn validate_evaluation(
     }) {
         return Err(EngineFault::InvalidInFlightCursor);
     }
-    if !evaluation.continuation.cursor.frames.is_empty()
-        || values
-            .get(usize::from(player.index))
-            .and_then(Option::as_ref)
-            != Some(&EvaluationValue::Player(request.controller))
+    if values
+        .get(usize::from(player.index))
+        .and_then(Option::as_ref)
+        != Some(&EvaluationValue::Player(request.controller))
         || values
             .get(usize::from(repeat.index))
             .and_then(Option::as_ref)
