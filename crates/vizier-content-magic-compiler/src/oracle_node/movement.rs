@@ -883,6 +883,35 @@ pub(super) fn linked(
     None
 }
 
+/// "Choose target face-up exiled card. Its owner shuffles it into their
+/// library": the announcement holds the card in exile, so a shuffle names the
+/// target itself (rules 608.2b and 701.24a).
+fn announced_exile_card<'a>(
+    objects: &'a ir::ObjectSet,
+    destination: &ir::MovementDestination,
+) -> Option<&'a ir::ObjectSet> {
+    let ir::ObjectSet::InZone {
+        objects: named,
+        zone: ir::EventZone::Exile,
+    } = objects
+    else {
+        return None;
+    };
+    let shuffled = matches!(
+        destination,
+        ir::MovementDestination::Library {
+            position: ir::LibraryPosition::Shuffled,
+            ..
+        }
+    );
+    (shuffled
+        && matches!(
+            named.as_ref(),
+            ir::ObjectSet::One(ir::ObjectRef::Target { .. })
+        ))
+    .then_some(named.as_ref())
+}
+
 /// Lower the objects of a move, then the move of each. A set moves as one
 /// batch; a set of at most one object needs none.
 pub(super) fn lower_set_or_object(
@@ -896,6 +925,7 @@ pub(super) fn lower_set_or_object(
     }) {
         return lowered;
     }
+    let objects = announced_exile_card(objects, destination).unwrap_or(objects);
     super::zone_groups::admit_move(lowering, objects, destination)?;
     if let Some(lowered) = super::zone_groups::shuffle_in(lowering, scope, objects, destination) {
         return lowered;
