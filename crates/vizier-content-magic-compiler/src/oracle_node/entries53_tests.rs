@@ -369,3 +369,14 @@ fn an_own_effect_gain_is_lost_instead() {
     )
     .unwrap();
 }
+
+/// A spell sets the amount of each damage for the turn.
+#[test]
+fn each_damage_of_the_turn_becomes_two() {
+    compiles(
+        "Instant",
+        "If any source would deal 1 or more damage to a permanent or player this \
+         turn, it deals 2 damage to that permanent or player instead.\nDraw a card.",
+    )
+    .unwrap();
+}
