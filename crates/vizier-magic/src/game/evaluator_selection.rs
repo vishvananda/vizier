@@ -69,6 +69,47 @@ fn spent_mana_sources(
     Ok(RuntimeValue::ObjectSet(bounded(sources, maximum)?))
 }
 
+/// A number that a scalar choice can offer.
+fn offered_number(
+    registers: &RegisterFile,
+    register: Register,
+    maximum: u16,
+) -> Result<u8, EvaluationError> {
+    u8::try_from(super::int_value(registers, register.index)?)
+        .ok()
+        .filter(|number| *number <= vizier_rules::NUMBER_RANGE_MAX)
+        .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
+}
+
+/// Every number from the first to the second.
+fn number_range(
+    registers: &RegisterFile,
+    (min, max): (Register, Register),
+    maximum: u16,
+) -> Result<RuntimeValue, EvaluationError> {
+    let min = offered_number(registers, min, maximum)?;
+    let max = offered_number(registers, max, maximum)?;
+    (min <= max)
+        .then_some(RuntimeValue::DecisionOptions(
+            vizier_rules::ScalarChoiceKind::NumberRange { min, max },
+        ))
+        .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
+}
+
+/// One of two numbers (rule 706.5).
+fn number_pair(
+    registers: &RegisterFile,
+    (first, second): (Register, Register),
+    maximum: u16,
+) -> Result<RuntimeValue, EvaluationError> {
+    Ok(RuntimeValue::DecisionOptions(
+        vizier_rules::ScalarChoiceKind::NumberPair {
+            first: offered_number(registers, first, maximum)?,
+            second: offered_number(registers, second, maximum)?,
+        },
+    ))
+}
+
 pub(super) fn evaluate(
     queries: &dyn RuntimeQueries,
     selector: SelectorKind,
@@ -240,31 +281,10 @@ pub(super) fn evaluate(
                 .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
         }
         (SelectorKind::NumberRangeOptions, [min, max]) => {
-            let min = u8::try_from(super::int_value(registers, min.index)?)
-                .ok()
-                .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))?;
-            let max = u8::try_from(super::int_value(registers, max.index)?)
-                .ok()
-                .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))?;
-            (min <= max && max <= vizier_rules::NUMBER_RANGE_MAX)
-                .then_some(RuntimeValue::DecisionOptions(
-                    vizier_rules::ScalarChoiceKind::NumberRange { min, max },
-                ))
-                .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
+            number_range(registers, (*min, *max), maximum)
         }
         (SelectorKind::NumberPairOptions, [first, second]) => {
-            let number = |register: vizier_rules::Register| {
-                u8::try_from(super::int_value(registers, register.index)?)
-                    .ok()
-                    .filter(|number| *number <= vizier_rules::NUMBER_RANGE_MAX)
-                    .ok_or(EvaluationError::InvalidActionCount(i64::from(maximum)))
-            };
-            Ok(RuntimeValue::DecisionOptions(
-                vizier_rules::ScalarChoiceKind::NumberPair {
-                    first: number(*first)?,
-                    second: number(*second)?,
-                },
-            ))
+            number_pair(registers, (*first, *second), maximum)
         }
         (SelectorKind::PossibleBranchOptions, tests)
             if tests.len() <= usize::from(vizier_rules::MAXIMUM_POSSIBLE_BRANCHES) =>

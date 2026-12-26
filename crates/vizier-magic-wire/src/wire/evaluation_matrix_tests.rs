@@ -588,22 +588,26 @@ fn coordinated_land_selection() -> EvaluationRequest {
     })
 }
 
+fn public_library_piles() -> EvaluationRequest {
+    EvaluationRequest::PublicLibraryPiles(crate::state::PublicLibraryPileRequest {
+        controller: PlayerId(1),
+        count: 5,
+        opponent_separates: false,
+        window: vec![id(11), id(12), id(13)],
+        phase: crate::state::PublicLibraryPilePhase::OrderGraveyard {
+            opponent: PlayerId(2),
+            first: 0b100,
+            choose_second: false,
+        },
+    })
+}
+
 fn requests() -> VecDeque<EvaluationRequest> {
     let creature = PermanentType::Creature.runtime_bit();
     let mut requests = VecDeque::from([
         EvaluationRequest::CloakSubset(PlayerId(1)),
         object_selection(),
-        EvaluationRequest::PublicLibraryPiles(crate::state::PublicLibraryPileRequest {
-            controller: PlayerId(1),
-            count: 5,
-            opponent_separates: false,
-            window: vec![id(11), id(12), id(13)],
-            phase: crate::state::PublicLibraryPilePhase::OrderGraveyard {
-                opponent: PlayerId(2),
-                first: 0b100,
-                choose_second: false,
-            },
-        }),
+        public_library_piles(),
         bounded_draw_request(),
         vote(),
         counter_distribution_request(),

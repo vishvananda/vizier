@@ -300,24 +300,7 @@ pub(super) fn with_variable_mana(
     if let Some(value) = stated_x {
         super::activation_stated_x::attach(lowering, printed_limits, &mut cost, value, ordinary)?;
     }
-    if x_mana.is_some() {
-        // The restriction names the one X of the mana cost.
-        let announced = cost.mana_cost.as_ref().is_some_and(|mana| {
-            let variable = mana
-                .symbols
-                .iter()
-                .filter(|symbol| matches!(symbol, ManaSymbol::Variable));
-            variable.count() == 1
-        });
-        if !announced || cost.variable_mana_cost_counter.is_some() {
-            return Err(lowering.refuse(
-                "ActivationLimits",
-                printed_limits,
-                NodeCapability::Binding("mana spent on X"),
-            ));
-        }
-        cost.x_mana = x_mana;
-    }
+    bind_spent_x(lowering, printed_limits, &mut cost, x_mana)?;
     if conditions.iter().any(|condition| {
         matches!(
             condition.value,
@@ -416,6 +399,35 @@ pub(super) fn with_variable_mana(
         authority,
         ..cost
     })
+}
+
+/// "Spend only ... mana on X": the restriction names the one X of the mana
+/// cost (rule 107.3a).
+fn bind_spent_x(
+    lowering: &mut Lowering,
+    limits: &ir::ActivationLimits,
+    cost: &mut NodeActivation,
+    x_mana: Option<crate::ManaKindSet>,
+) -> Lowered<()> {
+    if x_mana.is_none() {
+        return Ok(());
+    }
+    let announced = cost.mana_cost.as_ref().is_some_and(|mana| {
+        let variable = mana
+            .symbols
+            .iter()
+            .filter(|symbol| matches!(symbol, ManaSymbol::Variable));
+        variable.count() == 1
+    });
+    if !announced || cost.variable_mana_cost_counter.is_some() {
+        return Err(lowering.refuse(
+            "ActivationLimits",
+            limits,
+            NodeCapability::Binding("mana spent on X"),
+        ));
+    }
+    cost.x_mana = x_mana;
+    Ok(())
 }
 
 /// Forecast pays mana and reveals the card from the hand, and nothing else.
