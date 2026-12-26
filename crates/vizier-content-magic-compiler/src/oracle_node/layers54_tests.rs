@@ -22,3 +22,39 @@ fn a_player_manifests_the_top_card_of_another_library() {
                 creature card.)";
     compiles("Creature — Ape", text).unwrap();
 }
+
+fn face_down_entry_inputs(card: &crate::CompiledCard) -> Option<usize> {
+    card.abilities.iter().find_map(|ability| {
+        ability
+            .program
+            .operations
+            .iter()
+            .find_map(|operation| match operation {
+                vizier_rules::Operation::ApplyAction {
+                    kind: vizier_rules::ActionKind::ManifestCards,
+                    inputs,
+                    ..
+                } => Some(inputs.len()),
+                _ => None,
+            })
+    })
+}
+
+#[test]
+fn a_returned_card_is_a_face_down_forest_under_its_owners_control() {
+    let text = "Whenever another nontoken creature you control dies, you may return it to \
+                the battlefield face down under its owner's control. It's a Forest land. \
+                (It has no other types or abilities.)";
+    let card = compiles("Legendary Creature — Treefolk", text).unwrap();
+    assert_eq!(face_down_entry_inputs(&card), Some(5));
+}
+
+#[test]
+fn hand_cards_enter_face_down_as_five_five_artifact_creatures() {
+    let text = "−7: Put any number of cards from your hand onto the battlefield face down. \
+                They're 5/5 artifact creatures.";
+    compiles("Legendary Planeswalker — Tezzeret", text).unwrap();
+    let other = "Put any number of cards from your hand onto the battlefield face down. \
+                 They're 4/4 artifact creatures.";
+    assert!(compiles("Sorcery", other).is_err());
+}

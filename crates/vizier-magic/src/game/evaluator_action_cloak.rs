@@ -29,6 +29,7 @@ pub(super) fn evaluate(
         CloakProcedure::Cards if objects.len() <= usize::from(bound) => {
             CoreActionEffect::ManifestCards {
                 tapped: false,
+                under_owner: false,
                 rule: crate::game::cloak::CLOAK_FACE_DOWN,
                 objects: objects.to_vec(),
                 controller: player,

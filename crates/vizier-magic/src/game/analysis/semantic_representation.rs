@@ -73,6 +73,8 @@ impl SemanticOpaqueFaceDown {
                 crate::game::manifest::MANIFEST_FACE_DOWN,
                 crate::game::cloak::CLOAK_FACE_DOWN,
                 crate::game::manifest::CYBERMAN_FACE_DOWN,
+                crate::game::manifest::FOREST_LAND_FACE_DOWN,
+                crate::game::manifest::FIVE_FIVE_ARTIFACT_FACE_DOWN,
                 crate::game::foretell::FORETELL_FACE_DOWN,
                 crate::state::agenda::HIDDEN_AGENDA,
             ]
@@ -99,6 +101,8 @@ impl SemanticOpaqueFaceDown {
             crate::game::face_down_cast::FACE_DOWN_EXILED_CARD,
             crate::game::manifest::MANIFEST_FACE_DOWN,
             crate::game::manifest::CYBERMAN_FACE_DOWN,
+            crate::game::manifest::FOREST_LAND_FACE_DOWN,
+            crate::game::manifest::FIVE_FIVE_ARTIFACT_FACE_DOWN,
             crate::game::cloak::CLOAK_FACE_DOWN,
             crate::game::turn_face_down::TURNED_FACE_DOWN,
         ]

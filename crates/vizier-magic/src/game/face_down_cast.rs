@@ -33,6 +33,8 @@ pub(super) fn is_face_down(engine: &MagicEngine, object: ObjectId) -> bool {
                         | super::morph::DISGUISE_FACE_DOWN
                         | super::turn_face_down::TURNED_FACE_DOWN
                         | super::manifest::CYBERMAN_FACE_DOWN
+                        | super::manifest::FOREST_LAND_FACE_DOWN
+                        | super::manifest::FIVE_FIVE_ARTIFACT_FACE_DOWN
                 )
             )
         })

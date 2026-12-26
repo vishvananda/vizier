@@ -7,7 +7,7 @@
 //! The work is constant here; the engine visits each moved card once.
 
 use oracle_ir_grammar::model::ir;
-use oracle_ir_grammar::model::mtg_types::CreatureType;
+use oracle_ir_grammar::model::mtg_types::{CreatureType, LandType};
 use vizier_rules::{ActionKind, Capability, Operation, RegionKind, Register};
 
 use super::super::bindings::Scope;
@@ -48,12 +48,21 @@ fn profile(states: &[ir::BattlefieldState]) -> Option<i64> {
                 artifact: true,
             }),
         ] => Some(vizier_rules::FACE_DOWN_CYBERMAN),
+        [
+            State::FaceDownAs(ir::FaceDownAs {
+                power: ir::Expr::Constant(5),
+                toughness: ir::Expr::Constant(5),
+                creature_type: None,
+                artifact: true,
+            }),
+        ] => Some(vizier_rules::FACE_DOWN_FIVE_FIVE_ARTIFACT),
+        [State::FaceDownLand(LandType::Forest)] => Some(vizier_rules::FACE_DOWN_FOREST_LAND),
         _ => None,
     }
 }
 
-/// Put `objects` onto the battlefield face down under the controller (rule
-/// 708.2a).
+/// Put `objects` onto the battlefield face down, under the control of the
+/// controller of the effect or of each card's owner (rule 708.2a).
 pub(super) fn enter(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -68,12 +77,10 @@ pub(super) fn enter(
         return None;
     };
     let profile = profile(&arrival.states)?;
-    if arrival.controller.is_some()
-        || !arrival.counters.is_empty()
-        || super::arrival::under_owner(controller) != Some(false)
-    {
+    if arrival.controller.is_some() || !arrival.counters.is_empty() {
         return None;
     }
+    let under_owner = super::arrival::under_owner(controller)?;
     let (set, bound) = match objects {
         Objects::Set(set, bound) => (Some(*set), *bound),
         Objects::One(object) => {
@@ -95,12 +102,11 @@ pub(super) fn enter(
     let profile = scope.emitter.constant(profile);
     let tapped = constant_bool(scope, arrival.tapped);
     scope.emitter.require(Capability::ZoneMoveProposal);
-    super::super::operation::apply(
-        scope,
-        ActionKind::ManifestCards,
-        vec![set, controller, profile, tapped],
-        bound,
-    );
+    let mut inputs = vec![set, controller, profile, tapped];
+    if under_owner {
+        inputs.push(constant_bool(scope, true));
+    }
+    super::super::operation::apply(scope, ActionKind::ManifestCards, inputs, bound);
     Some(Ok(()))
 }
 

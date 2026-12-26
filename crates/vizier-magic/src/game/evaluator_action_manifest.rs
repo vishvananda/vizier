@@ -22,14 +22,22 @@ pub(super) fn evaluate(
         return Err(EvaluationError::UnsupportedAction(kind));
     };
     // Without a profile the cards are manifested.
-    let (rule, tapped) = match *entry {
-        [] => (crate::game::manifest::MANIFEST_FACE_DOWN, false),
-        [profile, tapped] => (
+    let (entry, under_owner) = match *entry {
+        [profile, tapped, owner] => (
+            Some((profile, tapped)),
+            super::bool_value(registers, owner.index)?,
+        ),
+        [profile, tapped] => (Some((profile, tapped)), false),
+        [] => (None, false),
+        [..] => return Err(EvaluationError::UnsupportedAction(kind)),
+    };
+    let (rule, tapped) = match entry {
+        None => (crate::game::manifest::MANIFEST_FACE_DOWN, false),
+        Some((profile, tapped)) => (
             crate::game::manifest::entry_profile(super::int_value(registers, profile.index)?)
                 .ok_or(EvaluationError::UnsupportedAction(kind))?,
             super::bool_value(registers, tapped.index)?,
         ),
-        _ => return Err(EvaluationError::UnsupportedAction(kind)),
     };
     let objects = object_set_value(registers, objects.index)?;
     if objects.len() > usize::from(item_bound) {
@@ -43,6 +51,7 @@ pub(super) fn evaluate(
         objects: objects.to_vec(),
         controller: player_value(registers, controller.index)?,
         tapped,
+        under_owner,
     }));
     Ok(())
 }
@@ -130,6 +139,7 @@ pub(crate) mod tests {
             Ok(vec![ProgramEffect::CoreAction(
                 CoreActionEffect::ManifestCards {
                     tapped: false,
+                    under_owner: false,
                     rule: crate::game::manifest::MANIFEST_FACE_DOWN,
                     objects: cards,
                     controller,
