@@ -1,0 +1,25 @@
+compliance = 5;
+id = "foundation.events53.jocasta-triggers-for-each-of-two-commanders";
+case = "Two commanders that attack together trigger Jocasta twice and the second trigger finds her gone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "trigger", "Jocasta, Automaton Avenger"];
+covers = ["508.3c", "603.2c", "603.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  card oracle "787e6a7b-64f9-48ba-bccd-68dda3489b0f" as $jocasta { owner = A; zone = graveyard; }
+  card oracle "3e0a0276-b640-41c7-95bd-ba3067f5c911" as $commander { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+  card oracle "584cee10-f18c-4633-95cc-f2e7a11841ac" as $partner { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; commander = A; }
+}
+
+actions {
+  A attack [$commander, $partner] at B;
+  A choose for $jocasta choice 0 = ordered [1, 2];
+  A pass priority;
+  B pass priority;
+  A choose for $jocasta choice 0 = true;
+  A pass priority;
+  B pass priority;
+}
