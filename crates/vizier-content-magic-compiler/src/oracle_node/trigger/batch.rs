@@ -462,6 +462,8 @@ fn card_answers(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::ChosenBySource { .. }
         | ObjectPredicate::Token => true,
         ObjectPredicate::CardProperty(property) => *property != CardProperty::Transformed,
+        // A card keeps the commander designation in each zone (rule 903.3).
+        ObjectPredicate::State(fact) => *fact == vizier_rules::ObjectStateFact::Commander,
         ObjectPredicate::ControlledBy(_)
         | ObjectPredicate::ControlledByOpponentOf(_)
         | ObjectPredicate::CompareInput { .. }
@@ -469,7 +471,6 @@ fn card_answers(predicate: &ObjectPredicate) -> bool {
         | ObjectPredicate::HasCounter
         | ObjectPredicate::CounterCount { .. }
         | ObjectPredicate::Tapped
-        | ObjectPredicate::State(_)
         | ObjectPredicate::SameObject(_)
         | ObjectPredicate::Modified
         | ObjectPredicate::Attacking
