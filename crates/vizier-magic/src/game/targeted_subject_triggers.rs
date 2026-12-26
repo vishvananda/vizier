@@ -106,6 +106,25 @@ pub(super) fn collect(
                             Some(controller),
                             Some(&ObjectReference::Live(source)),
                         ),
+                        // A description with inputs reads them from the
+                        // observing permanent: "another permanent you
+                        // control".
+                        vizier_content_magic::TargetPredicate::ObjectMatching {
+                            predicate,
+                            inputs,
+                            ..
+                        } => crate::game::query::bound_predicate_holds(
+                            query,
+                            controller,
+                            Some(&ObjectReference::Live(source)),
+                            &ObjectReference::Live(target),
+                            (predicate, inputs.as_slice()),
+                            &crate::game::text_words::ability_substitutions(
+                                query,
+                                &ObjectReference::Live(source),
+                                ability.id,
+                            ),
+                        ),
                         _ => crate::game::query::predicate_matches(
                             query,
                             filter,
