@@ -11,9 +11,9 @@
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    CaptureKind, CaptureSpec, CombatCostUnit, CombatTax, DurationKind, IterationAuthority,
-    LiveRule, LiveWindow, ObjectPredicate, Operation, ProgramKind, ProhibitedAct, Register,
-    ValueType,
+    CaptureKind, CaptureSpec, CombatCostUnit, CombatTax, DurationKind, IntegerComparison,
+    IterationAuthority, LiveRule, LiveWindow, ObjectPredicate, Operation, ProgramKind,
+    ProhibitedAct, QueryKind, Register, ValueType,
 };
 
 use super::{
@@ -21,7 +21,7 @@ use super::{
 };
 use crate::oracle_node::bindings::{Resolution, Scope};
 use crate::oracle_node::context::{Lowered, Lowering, NodeCapability};
-use crate::oracle_node::{filter, object_refs, objects, players};
+use crate::oracle_node::{filter, object_refs, objects, players, result_objects, values};
 
 /// What the rule says about each permanent.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -123,7 +123,99 @@ pub(in crate::oracle_node) fn create(
     effect: &Effect<'_>,
     stated: Stated,
 ) -> Lowered<()> {
-    state(lowering, scope, operation, effect, stated, Second::None)
+    except_chosen(lowering, scope, operation, effect, stated)
+        .unwrap_or_else(|| state(lowering, scope, operation, effect, stated, Second::None))
+}
+
+/// "Creatures they control other than the chosen one": the choice holds at
+/// most one permanent. The effect captures it, and with no choice it excepts
+/// nothing, also for permanents that enter later (rule 611.2c).
+fn except_chosen(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    stated: Stated,
+) -> Option<Lowered<()>> {
+    let ir::ObjectFilter::AllOf(parts) = described(effect.affected, effect.evaluation)? else {
+        return None;
+    };
+    let (place, excepted) = parts.iter().enumerate().find_map(|(place, part)| {
+        let ir::ObjectFilter::Not(part) = part else {
+            return None;
+        };
+        let ir::ObjectFilter::SameObject(object @ ir::ObjectRef::Result { .. }) = part.as_ref()
+        else {
+            return None;
+        };
+        Some((place, object))
+    })?;
+    let chosen = result_objects::one(scope, excepted)?;
+    let mut others = parts.clone();
+    others.remove(place);
+    let others = ir::EffectSubjects::Objects(ir::ObjectSet::Zone {
+        scope: ir::ZoneScope::Shared(ir::EventZone::Battlefield),
+        kind: ir::ObjectKind::Permanent,
+        filter: ir::ObjectFilter::AllOf(others),
+    });
+    let effect = Effect {
+        source: effect.source,
+        affected: &others,
+        changes: effect.changes,
+        duration: effect.duration,
+        evaluation: effect.evaluation,
+    };
+    Some(state_without(
+        lowering, scope, operation, &effect, stated, chosen,
+    ))
+}
+
+/// The rule without the one member of `chosen`, or for all when it is empty.
+fn state_without(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+    effect: &Effect<'_>,
+    stated: Stated,
+    chosen: Register,
+) -> Lowered<()> {
+    let item = scope.emitter.register(ValueType::Object);
+    scope.emitter.open_block();
+    let each = state(
+        lowering,
+        scope,
+        operation,
+        effect,
+        stated,
+        Second::Except(item),
+    );
+    let operations = scope.emitter.close_block();
+    scope.emitter.push(Operation::ForEach {
+        collection: chosen,
+        item,
+        maximum: 1,
+        authority: IterationAuthority::FiniteCollection,
+        operations,
+    });
+    each?;
+    let size = values::query_int(scope, QueryKind::ObjectSetSize, chosen);
+    let none = scope.emitter.constant(0);
+    let nobody = scope.emitter.register(ValueType::Bool);
+    scope.emitter.push(Operation::CompareInt {
+        out: nobody,
+        left: size,
+        right: none,
+        comparison: IntegerComparison::Equal,
+    });
+    scope.emitter.open_block();
+    let all = state(lowering, scope, operation, effect, stated, Second::None);
+    let then_operations = scope.emitter.close_block();
+    scope.emitter.push(Operation::If {
+        condition: nobody,
+        then_operations,
+        else_operations: Vec::new(),
+    });
+    all
 }
 
 /// "Target creature attacks that player each combat if able": the effect
@@ -243,6 +335,8 @@ enum Second<'a> {
     Amount(Register),
     /// The player that the permanent attacks.
     Player(&'a ir::PlayerRef),
+    /// One permanent, already in a register, that the description leaves out.
+    Except(Register),
 }
 
 fn state(
@@ -299,9 +393,16 @@ fn state(
     let timing = timing(lowering, scope, effect, stated, &members);
     let (window, named, mut duration) = timing?;
     source?;
-    let (predicate, inputs) = lowering.field("affected", |lowering| {
+    let (mut predicate, mut inputs) = lowering.field("affected", |lowering| {
         describe(lowering, scope, operation, &members)
     })?;
+    if let Second::Except(excepted) = second {
+        let same = ObjectPredicate::SameObject(
+            u16::try_from(inputs.len()).map_err(|_| unsupported(lowering, operation))?,
+        );
+        predicate = ObjectPredicate::All(vec![predicate, ObjectPredicate::Not(Box::new(same))]);
+        inputs.push(filter::Input::Register(excepted));
+    }
     let tag = if scope.continuous.is_empty() {
         AFFECTED.tag
     } else {
@@ -360,7 +461,8 @@ fn state(
         | Second::Attacker(..)
         | Second::Member(..)
         | Second::Amount(..)
-        | Second::Player(..) => None,
+        | Second::Player(..)
+        | Second::Except(..) => None,
     };
     let mut contribution = Scope::default();
     let mut registers = Vec::with_capacity(inputs.len());

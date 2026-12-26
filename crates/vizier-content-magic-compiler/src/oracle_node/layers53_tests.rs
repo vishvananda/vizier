@@ -641,3 +641,10 @@ fn a_card_enters_attached_to_a_described_permanent() {
         "{refusal}"
     );
 }
+
+#[test]
+fn a_timed_rule_leaves_out_the_chosen_creature() {
+    let cry = "Target opponent chooses a creature they control. Other creatures they \
+               control can't block this turn.";
+    compiles("Sorcery", cry).unwrap();
+}
