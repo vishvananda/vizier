@@ -243,6 +243,7 @@ impl MagicEngine {
                 .is_some_and(|kind| current.type_line.card_types.contains(&kind))
         };
         match card {
+            RevealedCard::Any => true,
             RevealedCard::ManaCostWithX => self.hand_card_has_x(object),
             RevealedCard::Color(_)
             | RevealedCard::Artifact
@@ -262,7 +263,9 @@ impl MagicEngine {
                                 .power
                                 .is_some_and(|found| found.get() >= i64::from(power))
                     }
-                    RevealedCard::Color(_) | RevealedCard::ManaCostWithX => false,
+                    RevealedCard::Color(_) | RevealedCard::ManaCostWithX | RevealedCard::Any => {
+                        false
+                    }
                 }),
         }
     }

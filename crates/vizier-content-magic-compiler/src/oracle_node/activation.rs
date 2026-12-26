@@ -7,7 +7,10 @@ use oracle_ir_grammar::model::ir;
 
 use super::context::{Lowered, Lowering, NodeCapability};
 use super::limits::{self, NodeLimits};
-use super::{casting, cost, cost_alternatives, cost_parts_library, counted_cost, vocabulary};
+use super::{
+    casting, cost, cost_alternatives, cost_chosen_together, cost_parts_library, counted_cost,
+    vocabulary,
+};
 #[path = "activation_condition.rs"]
 pub(super) mod activation_condition;
 use crate::{
@@ -30,6 +33,8 @@ pub struct NodeActivation {
     pub variable_mana_cost_counter: Option<crate::CounterKind>,
     /// "X can't be 0".
     pub x_not_zero: bool,
+    /// What the objects of the cost must be together.
+    pub chosen_cost_objects: Option<crate::CostObjectRelation>,
     /// "X is ...": the number that this program states.
     pub variable_mana_cost_value:
         Option<vizier_content_magic::StaticContributionValue<vizier_rules::Program>>,
@@ -568,6 +573,22 @@ fn crew_cost(lowering: &mut Lowering, cost: &ir::Cost) -> Lowered<NodeActivation
     Ok(activation)
 }
 
+/// The payment of a constraint that the relation of chosen objects does not
+/// hold: a total power to tap, or an exile from one graveyard.
+fn constrained_payment(
+    lowering: &mut Lowering,
+    part: &ir::CostPart,
+    constraints: &[ir::SelectionConstraint],
+    inner: &ir::CostPart,
+) -> Lowered<AdditionalCostSpec> {
+    match total_power_tap(constraints, inner) {
+        Some((minimum_power, exclude_source)) => {
+            Ok(total_power_payment(minimum_power, exclude_source))
+        }
+        None => cost::constrained_graveyard_exile(lowering, part, constraints, inner),
+    }
+}
+
 fn total_power_payment(minimum_power: u16, exclude_source: bool) -> AdditionalCostSpec {
     AdditionalCostSpec::Extension(crate::AdditionalCostExtension::TapCreaturesTotalPower {
         minimum_power,
@@ -667,6 +688,7 @@ pub(super) fn empty() -> NodeActivation {
         dynamic_mana_cost: None,
         variable_mana_cost_counter: None,
         x_not_zero: false,
+        chosen_cost_objects: None,
         variable_mana_cost_value: None,
         taps_source: false,
         untaps_source: false,
@@ -709,6 +731,20 @@ pub(super) fn cost_with_variable_mana(
         )
     });
     parts?;
+    // The test reads every chosen object, so no other part may take one.
+    if activation.chosen_cost_objects.is_some()
+        && (activation.additional_costs.is_empty()
+            || activation
+                .additional_costs
+                .windows(2)
+                .any(|pair| pair[0] != pair[1]))
+    {
+        return Err(lowering.refuse(
+            "Cost",
+            cost,
+            NodeCapability::Engine("a cost that constrains the chosen objects together"),
+        ));
+    }
     if activation
         .additional_costs
         .iter()
@@ -1160,12 +1196,10 @@ fn lower_part(
             constraints,
             part: inner,
         } => {
-            let payment = match total_power_tap(constraints, inner) {
-                Some((minimum_power, exclude_source)) => {
-                    total_power_payment(minimum_power, exclude_source)
-                }
-                None => cost::constrained_graveyard_exile(lowering, part, constraints, inner)?,
-            };
+            if cost_chosen_together::keeps(lowering, activation, part, constraints, ordinary)? {
+                return lower_part(lowering, activation, inner, allow_x, forecast, ordinary);
+            }
+            let payment = constrained_payment(lowering, part, constraints, inner)?;
             activation.additional_costs.push(payment);
             false
         }

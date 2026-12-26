@@ -1542,6 +1542,9 @@ fn announcement_traits(ability: &CompiledAbility) -> impl Iterator<Item = Abilit
         distinct.then_some(AbilityTrait::ModesTargetDifferentPlayers),
         divides_a_count(&ability.program).then_some(AbilityTrait::DistributesCountAmongTargets),
         ability.x_not_zero.then_some(AbilityTrait::XNotZero),
+        ability
+            .chosen_cost_objects
+            .map(AbilityTrait::ChosenCostObjects),
     ]
     .into_iter()
     .flatten()

@@ -177,3 +177,13 @@ pub fn cost_list_parts_payable(parts: &[CostListPart]) -> bool {
             || takes(CostListAct::Stay) == 1 && takes(CostListAct::Depart) == 0)
         && (takes(CostListAct::Hand) == 0 || !parts.contains(&CostListPart::RandomDiscard))
 }
+
+/// What the chosen objects of one activation cost must be together, as "two
+/// cards that share a color". Each object also meets the cost by itself.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum CostObjectRelation {
+    ShareName,
+    ShareColor,
+    ShareCreatureType,
+    DifferentNames,
+}
