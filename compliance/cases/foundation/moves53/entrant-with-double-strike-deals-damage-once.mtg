@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.moves53.entrant-with-double-strike-deals-damage-once";
+case = "A double striker that enters attacking during the first-strike step deals damage once";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation", "Shark Shredder, Killer Clone"];
+covers = ["508.4", "510.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = {};
+  mana B = {};
+  card oracle "dabd0867-ee3f-40cb-8314-b4a3966f8b24" as $card { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "2f810936-2ba6-4c2b-84a0-ff4c1deb026b" as $back { owner = B; zone = graveyard; }
+}
+
+actions {
+  A attack [$card] at B hold;
+  A pass priority;
+  B pass priority;
+  B block [];
+  A pass priority;
+  B pass priority;
+  A choose for $card choice 0 = $back;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+  A pass priority;
+  B pass priority;
+}

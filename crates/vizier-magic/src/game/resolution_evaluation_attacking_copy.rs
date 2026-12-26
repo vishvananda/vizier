@@ -348,6 +348,7 @@ fn plan(
                     band: None,
                     blockers_seen: BTreeSet::new(),
                 });
+                crate::game::ninjutsu::join_second_damage_step(after, object.id);
                 let player = vizier_core::PlayerId(selection.group_id);
                 if !after.defending_players.contains(&player) {
                     after.defending_players.push(player);

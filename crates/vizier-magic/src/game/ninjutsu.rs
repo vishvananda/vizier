@@ -171,6 +171,19 @@ pub(super) fn add_defending_player(combat: &mut crate::state::CombatState, playe
     }
 }
 
+/// A creature that starts to attack or block during the first combat damage
+/// step had neither first strike nor double strike as that step began, so it
+/// assigns damage in the second step (rule 510.4). The work is linear in the
+/// combatants.
+pub(super) fn join_second_damage_step(combat: &mut crate::state::CombatState, object: ObjectId) {
+    if let Some(damage) = combat.damage_step.as_mut()
+        && damage.kind == crate::state::DamageStepKind::FirstStrike
+        && !damage.first_step_non_strikers.contains(&object)
+    {
+        damage.first_step_non_strikers.push(object);
+    }
+}
+
 pub(super) fn enter_attacking_in_combat(
     query: RulesQuery<'_>,
     target: ObjectId,
@@ -207,6 +220,7 @@ pub(super) fn enter_attacking_in_combat(
     });
     after.had_attackers = true;
     add_defending_player(&mut after, entry.defending_player);
+    join_second_damage_step(&mut after, target);
     Ok(vec![MagicEventKind::CombatChanged {
         game: query.address().game,
         flow: query.active_flow_id(),

@@ -458,6 +458,7 @@ impl MagicEngine {
                 }
             }
             new_pairs.extend(attackers.iter().copied());
+            super::ninjutsu::join_second_damage_step(&mut after, context.target);
             after.blockers.push(BlockerAssignment {
                 blocker: context.target,
                 controller: context.target_controller,
