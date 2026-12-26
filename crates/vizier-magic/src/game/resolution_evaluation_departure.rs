@@ -30,6 +30,7 @@ pub(in crate::game) fn concede(
     }
     if let Some(answered) = loop_answer(engine, meta, cursor, evaluation)
         .or_else(|| declined_offer(engine, meta, cursor, evaluation))
+        .or_else(|| declined_pick(engine, meta, cursor, evaluation))
     {
         return go_on(engine, meta, departure, answered);
     }
@@ -536,6 +537,41 @@ fn concede_entry(
         engine.in_flight = Some(cursor);
     }
     Some(outcome)
+}
+
+/// A visit of a loop asked the departed player to pick its one object or
+/// nothing, as the payment of that object. They pick nothing, and the loop
+/// continues (rules 800.4a and 800.4f).
+fn declined_pick(
+    engine: &MagicEngine,
+    meta: MagicCommandMeta,
+    cursor: &crate::game::in_flight::InFlightAction,
+    evaluation: &ProgramEvaluation,
+) -> Option<ProgramEvaluation> {
+    let Some(EvaluationRequest::ObjectSelection(request)) = evaluation.requests.front() else {
+        return None;
+    };
+    let in_loop = evaluation
+        .continuation
+        .cursor
+        .frames
+        .iter()
+        .any(|frame| frame.iteration.is_some());
+    let one_or_none = request.candidates.len() == 1
+        && !request.search
+        && super::object_selection::is_optional(engine, cursor.subject.object(), request);
+    if !in_loop
+        || !one_or_none
+        || request.player != meta.player
+        || cursor.decision_player != meta.player
+        || cursor.address != engine.state.active_flow_address()
+        || engine.rules_query().controller(cursor.subject.object()) == Some(meta.player)
+    {
+        return None;
+    }
+    let mut answered = evaluation.clone();
+    super::object_selection::store_selection(&mut answered, &[]);
+    Some(answered)
 }
 
 /// The departure removes the resolving object, so no instruction continues.

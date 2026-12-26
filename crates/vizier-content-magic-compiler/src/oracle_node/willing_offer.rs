@@ -16,8 +16,8 @@ use super::super::{
     Scope, ValueType, ir,
 };
 use super::{
-    Taken, Unread, branch_on, consequence, gathering, gathers, offer, outcomes, payment_cost,
-    payment_cost::Terms, take_gathered,
+    Asked, Taken, Unread, branch_on, consequence, gathering, gathers, offer, outcomes,
+    payment_cost, payment_cost::Terms, take_gathered,
 };
 use crate::oracle_node::{paid, players, receipt};
 use vizier_rules::GATHERED_PLAYERS_CAPTURE;
@@ -216,7 +216,7 @@ fn visit(
         lowering,
         scope,
         pair,
-        (&costs, None, false),
+        (&costs, None, Asked::Open),
         &|_, scope| {
             scope.emitter.push(Operation::Capture {
                 capture_tag: set,

@@ -17,10 +17,10 @@ state {
 
 actions {
   A cast $bargain;
-  A choose for $bargain choice 0 = true;
+  A choose for $bargain choice 0 = [$a6];
   checkpoint;
-  A choose for $bargain choice 0 = false;
-  A choose for $bargain choice 0 = false;
-  A choose for $bargain choice 0 = false;
-  A choose for $bargain choice 0 = false;
+  A choose for $bargain choice 0 = [];
+  A choose for $bargain choice 0 = [];
+  A choose for $bargain choice 0 = [];
+  A choose for $bargain choice 0 = [];
 }

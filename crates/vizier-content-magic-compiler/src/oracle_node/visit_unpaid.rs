@@ -3,17 +3,20 @@
 //! 118.12a and 608.2c). Each visit asks its payer and gathers the object of a
 //! refusal. The later instruction acts on that set with one event.
 //!
+//! The payer answers by picking the object, so each question names it.
+//!
 //! "... unless its controller has you draw a card" is the same offer. The
 //! cards of all accepted offers are drawn after the last answer, which is what
 //! the ruling of Decoy Gambit states.
 //!
-//! Work: one sort of the objects by their payer and one pass over them.
+//! Work: one sort of the objects by their payer (one pass for each player for
+//! owners) and one pass over them.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
 use oracle_ir_grammar::model::ir;
 use vizier_rules::{
-    Capability, GATHERED_OBJECTS_CAPTURE, IterationAuthority, Operation, ProposalKind, QueryKind,
-    Register, SelectorKind, ValueType,
+    Capability, GATHERED_OBJECTS_CAPTURE, IterationAuthority, MAXIMUM_BOUNDED_ITEMS, Operation,
+    ProposalKind, QueryKind, Register, SelectorKind, ValueType,
 };
 
 use super::bindings::Scope;
@@ -192,7 +195,7 @@ fn visit(
     };
     let ordered = match offer.payer {
         Payer::You => set,
-        Payer::Controller | Payer::Owner => {
+        Payer::Controller => {
             let ordered = scope.emitter.register(ValueType::ObjectSet);
             scope.emitter.require(Capability::CandidateSelection);
             scope.emitter.push(Operation::Select {
@@ -202,6 +205,15 @@ fn visit(
                 maximum,
             });
             ordered
+        }
+        Payer::Owner => {
+            let Some(tag) =
+                receipt::gathered_set(scope, GATHERED_OBJECTS_CAPTURE, ValueType::ObjectSet)
+            else {
+                return refuse(lowering, receipt::GATHERED_SETS_SPENT);
+            };
+            by_owner(scope, set, maximum, tag);
+            receipt::load(scope, tag, ValueType::ObjectSet)
         }
     };
     let item = scope.emitter.register(ValueType::Object);
@@ -217,9 +229,9 @@ fn visit(
     scope.loop_player = None;
     let operations = scope.emitter.close_block();
     let Some(body) = body else {
-        return refuse(lowering, "payment gathered from several players");
+        return refuse(lowering, "this payment for one object of a loop");
     };
-    let taken = body?;
+    body?;
     scope.emitter.push(Operation::ForEach {
         collection: ordered,
         item,
@@ -227,13 +239,39 @@ fn visit(
         authority: IterationAuthority::FiniteCollection,
         operations,
     });
-    accepted_payment::take_gathered(scope, taken);
     if let Some(tag) = accepted_set {
         let accepted = receipt::load(scope, tag, ValueType::ObjectSet);
         draw_for_each(scope, accepted);
     }
     scope.unpaid_sets.insert(offer.receipt, unpaid);
     Ok(())
+}
+
+/// The objects of each player in turn order, by their owner (rule 101.4).
+fn by_owner(scope: &mut Scope, set: Register, maximum: u16, capture_tag: u16) {
+    let every = players::turn_order(scope);
+    let item = scope.emitter.register(ValueType::Player);
+    scope.emitter.open_block();
+    let owned = scope.emitter.register(ValueType::ObjectSet);
+    scope.emitter.require(Capability::CandidateSelection);
+    scope.emitter.push(Operation::Select {
+        out: owned,
+        selector: SelectorKind::ObjectsInSetOwnedByPlayer,
+        inputs: vec![set, item],
+        maximum,
+    });
+    scope.emitter.push(Operation::Capture {
+        capture_tag,
+        value: owned,
+    });
+    let operations = scope.emitter.close_block();
+    scope.emitter.push(Operation::ForEach {
+        collection: every,
+        item,
+        maximum: MAXIMUM_BOUNDED_ITEMS,
+        authority: IterationAuthority::FiniteCollection,
+        operations,
+    });
 }
 
 /// The question of one visit.
@@ -244,7 +282,7 @@ fn answer(
     offer: &Offer<'_>,
     item: Register,
     (unpaid, accepted_set): (u16, Option<u16>),
-) -> Option<Lowered<accepted_payment::Taken>> {
+) -> Option<Lowered<()>> {
     let kind = match offer.payer {
         Payer::Controller => Some((QueryKind::Controller, Capability::ControllerQuery)),
         Payer::Owner => Some((QueryKind::ObjectOwner, Capability::OwnerQuery)),
@@ -262,8 +300,8 @@ fn answer(
         Ok(())
     };
     if let Some(tag) = accepted_set {
-        let accepted = accepted_payment::ask(scope, player);
-        let lowered = accepted_payment::branch_on(
+        let accepted = accepted_payment::picks(scope, player, item);
+        return Some(accepted_payment::branch_on(
             lowering,
             scope,
             accepted,
@@ -275,8 +313,7 @@ fn answer(
                 Ok(())
             },
             refused,
-        );
-        return Some(lowered.map(|()| accepted_payment::Taken::default()));
+        ));
     }
     let bound = match offer.payer {
         Payer::Controller | Payer::Owner => {
@@ -297,16 +334,5 @@ fn answer(
         then: &nothing,
         otherwise: &nothing,
     };
-    if let Some(paid) =
-        accepted_payment::paying_life(lowering, scope, &pair, (&|_, _| Ok(()), &refused))
-    {
-        return Some(paid.map(|()| accepted_payment::Taken::default()));
-    }
-    accepted_payment::gathering(
-        lowering,
-        scope,
-        &pair,
-        accepted_payment::Taken::default(),
-        (&|_, _| Ok(()), &refused),
-    )
+    accepted_payment::for_object(lowering, scope, (&pair, item), (&|_, _| Ok(()), &refused))
 }
