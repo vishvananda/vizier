@@ -1211,6 +1211,9 @@ fn alternatives(
             ));
         }
     }
+    if let Some(one) = super::event_attack::player_or_planeswalker(events) {
+        return event_part(lowering, &one);
+    }
     let lowered = lowering.each("events", events, |lowering, event| {
         event_part(lowering, event)
     })?;

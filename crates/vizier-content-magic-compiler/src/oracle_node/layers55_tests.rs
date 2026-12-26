@@ -31,3 +31,14 @@ fn an_announced_exiled_card_is_shuffled_into_its_library() {
                 owner shuffles it into their library.";
     compiles("Creature — Elf Shaman", text).unwrap();
 }
+
+#[test]
+fn a_group_attack_on_planeswalkers_is_observed() {
+    let yours = "Whenever an opponent attacks a planeswalker you control with one or \
+                 more creatures, this enchantment deals 2 damage to that player and you \
+                 gain 2 life.";
+    compiles("Legendary Enchantment", yours).unwrap();
+    let both = "Whenever you attack a player or planeswalker with one or more \
+                creatures with power 1 or less, draw a card.";
+    compiles("Creature — Cat", both).unwrap();
+}
