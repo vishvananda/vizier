@@ -902,3 +902,12 @@ fn a_reflexive_ability_counts_its_targets_with_a_die_result() {
          creatures, where X is the result.",
     );
 }
+
+#[test]
+fn a_division_takes_x_targets() {
+    accepts_with_x(
+        "Sorcery",
+        "Node Probe deals 8 damage divided as you choose among X target creatures and/or \
+         planeswalkers.",
+    );
+}
