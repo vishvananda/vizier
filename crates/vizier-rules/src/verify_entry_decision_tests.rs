@@ -2,8 +2,8 @@ use std::collections::BTreeSet;
 
 use crate::{
     ActionKind, ActionSuspension, ActionVisibility, AnchorWord, CONTINUATION_VERSION, Capability,
-    CaptureKind, CaptureSpec, EntryValueKind, IR_VERSION, NativeRegistry, Operation, Program,
-    ProgramKind, Register, ValueType, verify,
+    CaptureKind, CaptureSpec, EntryValueKind, IR_VERSION, ListedTypes, NativeRegistry, Operation,
+    Program, ProgramKind, Register, ValueType, verify,
 };
 
 fn entry_program() -> Program {
@@ -150,10 +150,13 @@ fn entry_domains_require_typed_constants_and_reject_unpersistable_inputs() {
             first: AnchorWord::Temur,
             second: AnchorWord::Temur,
         },
-    ] {
+    ]
+    .into_iter()
+    .chain(ListedTypes::ALL.into_iter().map(EntryValueKind::Listed))
+    {
         assert_eq!(EntryValueKind::from_tag(value.tag()), Some(value));
     }
-    for unknown in [0, 15, 249, 255] {
+    for unknown in [0, 250, 255] {
         assert_eq!(EntryValueKind::from_tag(unknown), None);
     }
 }

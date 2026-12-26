@@ -204,10 +204,15 @@ fn a_kicker_belongs_to_any_permanent_spell() {
 }
 
 #[test]
-fn a_cost_branch_beside_x_or_another_paragraph_names_the_gap() {
-    let detail = refusal(
+fn a_cost_branch_beside_x_or_a_second_target_paragraph_names_the_gap() {
+    admits(
         "Instant",
         "Cleave {3}{U}\nReturn target [Wolf or Werewolf] creature to its owner's hand.\nDraw a card.",
+        &["Cleave"],
+    );
+    let detail = refusal(
+        "Instant",
+        "Cleave {3}{U}\nReturn target [Wolf or Werewolf] creature to its owner's hand.\nTap target creature.",
         &["Cleave"],
     );
     assert!(detail.contains("SpellBesideCostBranch"), "{detail}");
