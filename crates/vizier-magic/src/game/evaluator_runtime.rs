@@ -781,6 +781,10 @@ pub(in crate::game) trait RuntimeQueries {
     ) -> Option<Vec<crate::state::ManaRequirement>> {
         None
     }
+    /// How often the permanent mutated, as it is or as it last was.
+    fn object_times_mutated(&self, _object: &ObjectReference) -> Option<i64> {
+        None
+    }
     fn emerge_sacrifice_toughness(
         &self,
         _object: &ObjectReference,

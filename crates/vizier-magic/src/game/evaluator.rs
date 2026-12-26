@@ -1422,6 +1422,9 @@ fn evaluate_state_query(
                 int_value(registers, default.index)?,
             )
             .ok_or(EvaluationError::MissingStateQuery(kind))?,
+        (QueryKind::ObjectTimesMutated, [object]) => queries
+            .object_times_mutated(object_value(registers, object.index)?)
+            .ok_or(EvaluationError::MissingStateQuery(kind))?,
         (QueryKind::ObjectEntryLifePaid, [object]) => queries
             .object_stored_integer(object_value(registers, object.index)?, 0, 0)
             .ok_or(EvaluationError::MissingStateQuery(kind))?,

@@ -89,6 +89,7 @@ pub(super) const fn is_runtime_query(kind: QueryKind) -> bool {
             | QueryKind::ObjectOtherControlledSubtypeCount
             | QueryKind::ObjectStoredInteger
             | QueryKind::ObjectEntryLifePaid
+            | QueryKind::ObjectTimesMutated
             | QueryKind::ObjectOwner
             | QueryKind::OpponentCount
             | QueryKind::PlayerLifeTotal

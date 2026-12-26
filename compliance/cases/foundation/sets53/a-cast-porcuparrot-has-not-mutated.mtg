@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.sets53.a_cast_porcuparrot_has_not_mutated";
+case = "A Porcuparrot that was cast normally has not mutated and deals no damage";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order"];
+covers = ["702.140c"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  mana A = { red: 4, white: 4, green: 4, black: 2, colorless: 12 };
+  card oracle "e1efd99f-d918-4cd1-b85f-b90b106c3c88" as $parrot { owner = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $af; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $am; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bf; card oracle "938b4e2c-88d9-4637-bc00-e228920c9a78" as $bm; }
+}
+
+actions {
+  A activate $parrot ability printed 2 choosing { target_group 1 = [B]; };
+}

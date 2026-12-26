@@ -719,6 +719,9 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
             }
         },
         ir::Expr::TimesKicked(object) => times_kicked(lowering, scope, expr, object),
+        ir::Expr::TimesMutated(object) => {
+            object_property::times_mutated(lowering, scope, expr, object)
+        }
         ir::Expr::EventAmount => event_amount(lowering, scope, expr),
         // The X of a cast trigger is the X of the cast spell (rule 107.3a).
         ir::Expr::AnnouncedX
@@ -957,7 +960,6 @@ pub fn lower_int(lowering: &mut Lowering, scope: &mut Scope, expr: &ir::Expr) ->
         | ir::Expr::PartySize(..)
         | ir::Expr::TimesActivatedThisTurn
         | ir::Expr::ChosenPowerToughness { .. }
-        | ir::Expr::TimesMutated(..)
         | ir::Expr::Earlier { .. }
         | ir::Expr::Stickers { .. }
         | ir::Expr::Noted { .. }

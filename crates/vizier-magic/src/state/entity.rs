@@ -145,6 +145,21 @@ impl Representation {
 }
 
 impl<O, C, T, E> CardLikeRepresentation<O, C, T, E> {
+    /// How often a spell merged with this permanent (rule 702.140c). The
+    /// count belongs to the permanent and not to a copy of it.
+    #[must_use]
+    pub const fn times_mutated(&self) -> u32 {
+        if let CardSubstrate::Components {
+            arrangement: ComponentArrangement::Mutated { mutations, .. },
+            ..
+        } = &self.substrate
+        {
+            *mutations
+        } else {
+            0
+        }
+    }
+
     #[must_use]
     pub fn top_component(&self) -> &Self {
         match &self.substrate {

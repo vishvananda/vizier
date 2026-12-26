@@ -560,6 +560,8 @@ tagged_kinds! {
         /// The colors of the object as the runtime color bits, read from the
         /// current or the last known object (rules 105.2 and 608.2h).
         ObjectColorMask = 122,
+        /// How often one permanent mutated (rule 702.140).
+        ObjectTimesMutated = 167,
     }
 }
 

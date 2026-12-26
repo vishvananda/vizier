@@ -377,6 +377,7 @@ const fn query_capability<A: ProgramAction>(query: QueryKind) -> Option<Capabili
         | QueryKind::SourceCanTransform
         | QueryKind::ObjectStoredInteger
         | QueryKind::ObjectEntryLifePaid
+        | QueryKind::ObjectTimesMutated
         | QueryKind::OpponentCount
         | QueryKind::PlayerLifeTotal
         | QueryKind::PlayerStartingLife
