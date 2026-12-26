@@ -11,8 +11,8 @@ use vizier_core::{ObjectId, PlayerId};
 use vizier_rules::{
     Operation, Program, ProposalKind,
     choice_prefix::{
-        ChoiceBranch, ChoicePosition, StagedChoice, staged_choice, staged_sequence, visit_captures,
-        waiting_positions,
+        ChoiceBranch, ChoicePosition, StagedChoice, entry_positions, entry_start, staged_choice,
+        staged_entry, staged_sequence, visit_captures, waiting_positions,
     },
 };
 
@@ -76,6 +76,12 @@ fn evaluated_progress(
     evaluation: &ProgramEvaluation,
 ) -> Option<ResolutionRecord> {
     let (program, _) = engine.pack.verified_program(evaluation.program)?;
+    if let Some(EvaluationRequest::EntryInteger(request)) = evaluation.requests.front()
+        && request.recorded.is_none()
+    {
+        let (wait, position, staged) = entry_pause(program, evaluation)?;
+        return record(engine, evaluation, wait, &position, staged);
+    }
     if !rebuilds(program) {
         return None;
     }
@@ -90,6 +96,47 @@ fn evaluated_progress(
         .iter()
         .rposition(|candidate| *candidate == reached || entry && candidate.leads_to(&reached))?;
     let staged = staged_choice(program, &positions[wait])?;
+    record(engine, evaluation, wait, &positions[wait], staged)
+}
+
+/// Where the entry begins that the cursor waits at for a question, with its
+/// number, if completed effects precede it. A payoff program of a ballot
+/// rebuilds its own waits.
+fn entry_pause(
+    program: &Program,
+    evaluation: &ProgramEvaluation,
+) -> Option<(usize, ChoicePosition, StagedChoice)> {
+    if vizier_content_magic::voting_payoff_program::decode(program).is_some() {
+        return None;
+    }
+    let reached = waiting_position(&evaluation.continuation.cursor)?;
+    let mut positions = entry_positions(program)?;
+    let wait = positions
+        .iter()
+        .rposition(|candidate| *candidate == reached || candidate.leads_to(&reached))?;
+    let wait = entry_start(program, &positions, wait)?;
+    let position = positions.swap_remove(wait);
+    let staged = staged_entry(program, &position)?;
+    Some((wait, position, staged))
+}
+
+/// Whether a rebuild of an entry question at this cursor starts past the
+/// completed effects.
+pub(super) fn starts_past_effects(engine: &MagicEngine, evaluation: &ProgramEvaluation) -> bool {
+    engine
+        .pack
+        .verified_program(evaluation.program)
+        .is_some_and(|(program, _)| entry_pause(program, evaluation).is_some())
+}
+
+/// The values of the pause at `position`, which is number `wait`.
+fn record(
+    engine: &MagicEngine,
+    evaluation: &ProgramEvaluation,
+    wait: usize,
+    position: &ChoicePosition,
+    staged: StagedChoice,
+) -> Option<ResolutionRecord> {
     let register = |index: u16| {
         evaluation
             .continuation
@@ -141,7 +188,7 @@ fn evaluated_progress(
             objects.retain(|object| !left_unseen(engine, object));
         }
     }
-    let visit = if positions[wait].in_loop() {
+    let visit = if position.in_loop() {
         Some(waiting_visit(&evaluation.continuation.cursor)?)
     } else {
         None
@@ -390,7 +437,50 @@ pub(super) fn start_past(
     {
         return Ok(false);
     }
-    seek(engine, context, object, evaluation, &position, record)
+    let Some(staged) = staged_choice(program, &position) else {
+        return Ok(false);
+    };
+    seek(
+        engine,
+        context,
+        object,
+        evaluation,
+        (&position, staged),
+        record,
+    )?;
+    Ok(true)
+}
+
+/// Move a new evaluation to the proposal that waits for an entry question, if
+/// the record of the pause has one. The result is false if the program has to
+/// run from its start.
+pub(super) fn start_entry(
+    engine: &MagicEngine,
+    context: &super::context::Context<'_>,
+    object: ObjectId,
+    evaluation: &mut ProgramEvaluation,
+) -> Result<bool, EngineFault> {
+    let Some(record) = recorded(engine, evaluation) else {
+        return Ok(false);
+    };
+    let (program, _) = engine
+        .pack
+        .verified_program(evaluation.program)
+        .ok_or(EngineFault::AbilityProgram)?;
+    let position = usize::try_from(record.wait)
+        .ok()
+        .and_then(|wait| entry_positions(program)?.into_iter().nth(wait))
+        .ok_or(EngineFault::InvalidInFlightCursor)?;
+    let staged = staged_entry(program, &position).ok_or(EngineFault::InvalidInFlightCursor)?;
+    seek(
+        engine,
+        context,
+        object,
+        evaluation,
+        (&position, staged),
+        Some(record),
+    )?;
+    Ok(true)
 }
 
 /// Whether an effect follows a check of a target. A linear rebuild would check
@@ -460,11 +550,18 @@ pub(super) fn reach(
             .iter()
             .zip(next)
             .all(|(block, next)| block.iter().take(next).all(super::read_only_operation));
-    if from_start || seek(engine, context, object, evaluation, &position, record)? {
-        Ok(())
-    } else {
-        Err(EngineFault::InvalidInFlightCursor)
+    if from_start {
+        return Ok(());
     }
+    let staged = staged_choice(program, &position).ok_or(EngineFault::InvalidInFlightCursor)?;
+    seek(
+        engine,
+        context,
+        object,
+        evaluation,
+        (&position, staged),
+        record,
+    )
 }
 
 /// Give a rebuild that does not replay the program the values that the
@@ -514,16 +611,13 @@ fn seek(
     context: &super::context::Context<'_>,
     object: ObjectId,
     evaluation: &mut ProgramEvaluation,
-    position: &ChoicePosition,
+    (position, staged): (&ChoicePosition, StagedChoice),
     record: Option<ResolutionRecord>,
-) -> Result<bool, EngineFault> {
+) -> Result<(), EngineFault> {
     let (program, _) = engine
         .pack
         .verified_program(evaluation.program)
         .ok_or(EngineFault::AbilityProgram)?;
-    let Some(staged) = staged_choice(program, position) else {
-        return Ok(false);
-    };
     // Without a record, no earlier choice can be in the position.
     let (visit, answers, selections, values) = record.map_or_else(Default::default, |record| {
         (
@@ -611,7 +705,7 @@ fn seek(
         .state
         .validated_targets
         .extend(staged.targets);
-    Ok(true)
+    Ok(())
 }
 
 /// Put the recorded values back into their registers and captures.
@@ -679,16 +773,15 @@ pub(in crate::game) fn rebuild_value(
     let position = recorded_position(program, &progress, &|operation| {
         matches!(operation, Operation::Choose { .. })
     })?;
-    if !seek(
+    let staged = staged_choice(program, &position).ok_or(EngineFault::InvalidInFlightCursor)?;
+    seek(
         engine,
         &context,
         object,
         &mut evaluation,
-        &position,
+        (&position, staged),
         Some(progress),
-    )? {
-        return Err(EngineFault::InvalidInFlightCursor);
-    }
+    )?;
     let work = evaluation
         .continuation
         .next_operation_work(engine.pack.ruleset(), program)

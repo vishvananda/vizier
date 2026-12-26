@@ -145,6 +145,7 @@ fn rebuild_program(
     let context = super::super::context::Context::load(view.rules_query(), object)?;
     let mut evaluation = context.new_evaluation(view.rules_query())?;
     evaluation.entry_copy_answers = entry_answers.to_vec();
+    super::super::staged_prefix::start_entry(view, &context, object, &mut evaluation)?;
     continue_to_entry(view, object, &context, &mut evaluation)?;
     Ok(evaluation)
 }
@@ -263,7 +264,14 @@ pub(in crate::game) fn history(
             &defenders,
             entry_answers,
         )?;
-        if cursor.evaluation.as_ref() != Some(&recovered) {
+        // A rebuild that starts past completed effects does not compute the
+        // values that only they read.
+        let same = cursor.evaluation.as_ref().is_some_and(|waiting| {
+            *waiting == recovered
+                || waiting.requests == recovered.requests
+                    && super::super::staged_prefix::progress(view).is_some()
+        });
+        if !same {
             return Err(EngineFault::InvalidInFlightCursor);
         }
     }
