@@ -7,7 +7,16 @@
     "455"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counted_tap.clock",
+    "foundation.effects.activated_controller_draws_card"
+  ],
+  "set_cases": [
+    "set.TRK.collation-trimatrix",
+    "set.TRK.collation-trimatrix-artifact",
+    "set.TRK.collation-trimatrix-creature",
+    "set.TRK.collation-trimatrix-tapped",
+    "set.TRK.collation-trimatrix-theirs"
+  ]
 }

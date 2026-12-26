@@ -7,7 +7,20 @@
     "650"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.effects.temporary_control_scry"
+  ],
+  "set_cases": [
+    "set.PIP.vault-87-forced-evolution",
+    "set.PIP.vault-87-forced-evolution-control",
+    "set.PIP.vault-87-forced-evolution-counter-artifact",
+    "set.PIP.vault-87-forced-evolution-counter-creature",
+    "set.PIP.vault-87-forced-evolution-mutant",
+    "set.PIP.vault-87-forced-evolution-own",
+    "set.PIP.vault-87-forced-evolution-steal-artifact",
+    "set.PIP.vault-87-forced-evolution-steal-creature",
+    "set.PIP.vault-87-forced-evolution-theirs"
+  ]
 }

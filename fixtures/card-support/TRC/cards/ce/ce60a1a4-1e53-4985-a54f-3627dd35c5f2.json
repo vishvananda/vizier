@@ -7,7 +7,15 @@
     "212"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.enters_draw_creature",
+    "foundation.fixed-step-counters.combat-qualified-target"
+  ],
+  "set_cases": [
+    "set.TRC.ambassador-k-ehleyr",
+    "set.TRC.ambassador-k-ehleyr-lands",
+    "set.TRC.ambassador-k-ehleyr-own-land",
+    "set.TRC.ambassador-k-ehleyr-their-land"
+  ]
 }

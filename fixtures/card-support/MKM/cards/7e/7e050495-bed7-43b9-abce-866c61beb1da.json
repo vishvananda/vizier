@@ -6,7 +6,22 @@
     "250"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.effects.temporary_control_activated"
+  ],
+  "set_cases": [
+    "set.MKM.push",
+    "set.MKM.push-artifact",
+    "set.MKM.push-pull",
+    "set.MKM.push-pull-battlefield",
+    "set.MKM.push-pull-end",
+    "set.MKM.push-pull-instant",
+    "set.MKM.push-pull-mixed",
+    "set.MKM.push-pull-own",
+    "set.MKM.push-pull-three",
+    "set.MKM.push-tapped",
+    "set.MKM.push-untapped"
+  ]
 }

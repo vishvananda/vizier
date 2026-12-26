@@ -7,7 +7,17 @@
     "316"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.TRC.collective-override",
+    "set.TRC.collective-override-both",
+    "set.TRC.collective-override-commander-one",
+    "set.TRC.collective-override-draw",
+    "set.TRC.collective-override-nocmd",
+    "set.TRC.collective-override-one"
+  ]
 }

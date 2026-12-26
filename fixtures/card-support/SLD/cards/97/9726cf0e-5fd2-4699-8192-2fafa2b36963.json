@@ -6,7 +6,16 @@
     "2914"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.conditional_rule.capacity_as_monarch",
+    "foundation.player_facts.monarch_counter"
+  ],
+  "set_cases": [
+    "set.SLD.padishah-emperor-shaddam-iv",
+    "set.SLD.padishah-emperor-shaddam-iv-not-monarch",
+    "set.SLD.padishah-emperor-shaddam-iv-own-creature",
+    "set.SLD.padishah-emperor-shaddam-iv-smaller",
+    "set.SLD.padishah-emperor-shaddam-iv-wrath"
+  ]
 }

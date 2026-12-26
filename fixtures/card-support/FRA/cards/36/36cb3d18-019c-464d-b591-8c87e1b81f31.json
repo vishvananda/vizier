@@ -6,7 +6,15 @@
     "167"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.bounded_destruction.entry_targets",
+    "foundation.source-entry-target-counters.target-gains-disallowed-keyword"
+  ],
+  "set_cases": [
+    "set.FRA.archive-arbiter",
+    "set.FRA.archive-arbiter-artifact",
+    "set.FRA.archive-arbiter-creature",
+    "set.FRA.archive-arbiter-land"
+  ]
 }

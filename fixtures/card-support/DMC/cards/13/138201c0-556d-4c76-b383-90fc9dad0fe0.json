@@ -7,7 +7,17 @@
     "55"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.zone_costs.return_source_mana"
+  ],
+  "set_cases": [
+    "set.DMC.jasmine-boreal-of-the-seven",
+    "set.DMC.jasmine-boreal-of-the-seven-ability",
+    "set.DMC.jasmine-boreal-of-the-seven-block",
+    "set.DMC.jasmine-boreal-of-the-seven-noncreature",
+    "set.DMC.jasmine-boreal-of-the-seven-vanillablock",
+    "set.DMC.jasmine-boreal-of-the-seven-vanillacast"
+  ]
 }

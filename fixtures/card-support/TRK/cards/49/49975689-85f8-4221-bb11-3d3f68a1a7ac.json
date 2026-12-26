@@ -9,7 +9,21 @@
     "512"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.TRK.resistance-is-futile",
+    "set.TRK.resistance-is-futile-artifact",
+    "set.TRK.resistance-is-futile-back",
+    "set.TRK.resistance-is-futile-field",
+    "set.TRK.resistance-is-futile-four",
+    "set.TRK.resistance-is-futile-kill",
+    "set.TRK.resistance-is-futile-land",
+    "set.TRK.resistance-is-futile-nonartifact",
+    "set.TRK.resistance-is-futile-ring",
+    "set.TRK.resistance-is-futile-theirs"
+  ]
 }

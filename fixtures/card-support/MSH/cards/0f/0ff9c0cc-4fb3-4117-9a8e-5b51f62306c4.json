@@ -7,7 +7,22 @@
     "422"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.MSH.the-ruinous-wrecking-crew-allowed",
+    "set.MSH.the-ruinous-wrecking-crew-loot",
+    "set.MSH.the-ruinous-wrecking-crew-loot-empty",
+    "set.MSH.the-ruinous-wrecking-crew-nontoken",
+    "set.MSH.the-ruinous-wrecking-crew-one",
+    "set.MSH.the-ruinous-wrecking-crew-sacrifice",
+    "set.MSH.the-ruinous-wrecking-crew-sacrifice-artifact",
+    "set.MSH.the-ruinous-wrecking-crew-self",
+    "set.MSH.the-ruinous-wrecking-crew-token",
+    "set.MSH.the-ruinous-wrecking-crew-token-sacrifice",
+    "set.MSH.the-ruinous-wrecking-crew-two"
+  ]
 }

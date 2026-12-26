@@ -7,7 +7,18 @@
     "316"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.presentation_label.defense"
+  ],
+  "set_cases": [
+    "set.TLA.appa-steadfast-guardian",
+    "set.TLA.appa-steadfast-guardian-flash",
+    "set.TLA.appa-steadfast-guardian-flying",
+    "set.TLA.appa-steadfast-guardian-land",
+    "set.TLA.appa-steadfast-guardian-legal",
+    "set.TLA.appa-steadfast-guardian-self",
+    "set.TLA.appa-steadfast-guardian-theirs"
+  ]
 }

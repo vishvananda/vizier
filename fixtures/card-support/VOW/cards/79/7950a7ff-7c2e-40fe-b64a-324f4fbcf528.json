@@ -8,7 +8,19 @@
     "336"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.conditional_enters_tapped_at_threshold",
+    "foundation.resolution_sacrifice.blood_token_paid"
+  ],
+  "set_cases": [
+    "set.VOW.innocent-traveler",
+    "set.VOW.innocent-traveler-block",
+    "set.VOW.innocent-traveler-block-flyer",
+    "set.VOW.innocent-traveler-both",
+    "set.VOW.innocent-traveler-no-human",
+    "set.VOW.innocent-traveler-sacrifice",
+    "set.VOW.innocent-traveler-sacrifice-artifact",
+    "set.VOW.innocent-traveler-two-opponents"
+  ]
 }

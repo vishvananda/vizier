@@ -7,7 +7,21 @@
     "370"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.goad_requires_attack",
+    "foundation.combat_hit_amount.pair"
+  ],
+  "set_cases": [
+    "set.MSC.puppet-master-string-puller",
+    "set.MSC.puppet-master-string-puller-artifact",
+    "set.MSC.puppet-master-string-puller-block",
+    "set.MSC.puppet-master-string-puller-block-partner",
+    "set.MSC.puppet-master-string-puller-one",
+    "set.MSC.puppet-master-string-puller-own",
+    "set.MSC.puppet-master-string-puller-own-partner",
+    "set.MSC.puppet-master-string-puller-stay",
+    "set.MSC.puppet-master-string-puller-stay-partner",
+    "set.MSC.puppet-master-string-puller-treasure"
+  ]
 }

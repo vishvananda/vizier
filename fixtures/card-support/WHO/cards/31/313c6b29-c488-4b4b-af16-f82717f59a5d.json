@@ -7,7 +7,17 @@
     "704"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.activated_creates_defined_token",
+    "foundation.events.cake_enters_and_is_sacrificed"
+  ],
+  "set_cases": [
+    "set.WHO.city-of-death",
+    "set.WHO.city-of-death-nontoken",
+    "set.WHO.city-of-death-nontoken-partner",
+    "set.WHO.city-of-death-soldier",
+    "set.WHO.city-of-death-theirs",
+    "set.WHO.city-of-death-theirs-partner"
+  ]
 }

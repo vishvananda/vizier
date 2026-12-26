@@ -6,7 +6,15 @@
     "8"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.effects.target_player_draws_cards"
+  ],
+  "set_cases": [
+    "set.TRK.command-decision",
+    "set.TRK.command-decision-draw",
+    "set.TRK.command-decision-land",
+    "set.TRK.command-decision-three"
+  ]
 }

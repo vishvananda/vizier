@@ -6,7 +6,15 @@
     "53"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.incubate_entry",
+    "foundation.entry_subject.power"
+  ],
+  "set_cases": [
+    "set.MOM.corruption-of-towashi",
+    "set.MOM.corruption-of-towashi-decline",
+    "set.MOM.corruption-of-towashi-enters",
+    "set.MOM.corruption-of-towashi-once"
+  ]
 }

@@ -6,7 +6,21 @@
     "232"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player",
+    "foundation.turn.upkeep_life_loss_one"
+  ],
+  "set_cases": [
+    "set.MOM.invasion-of-azgol-artifact",
+    "set.MOM.invasion-of-azgol-creature",
+    "set.MOM.invasion-of-azgol-earlier-turn",
+    "set.MOM.invasion-of-azgol-main",
+    "set.MOM.invasion-of-azgol-no-creature",
+    "set.MOM.invasion-of-azgol-one-blocker",
+    "set.MOM.invasion-of-azgol-quiet",
+    "set.MOM.invasion-of-azgol-self",
+    "set.MOM.invasion-of-azgol-walker",
+    "set.MOM.invasion-of-azgol-walker-counts"
+  ]
 }

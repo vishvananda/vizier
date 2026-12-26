@@ -6,7 +6,17 @@
     "85"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.move_successors.control",
+    "foundation.source_count_after_placement.blink"
+  ],
+  "set_cases": [
+    "set.TRK.test-of-priorities",
+    "set.TRK.test-of-priorities-exiled",
+    "set.TRK.test-of-priorities-return",
+    "set.TRK.test-of-priorities-ring",
+    "set.TRK.test-of-priorities-theirs",
+    "set.TRK.test-of-priorities-top"
+  ]
 }

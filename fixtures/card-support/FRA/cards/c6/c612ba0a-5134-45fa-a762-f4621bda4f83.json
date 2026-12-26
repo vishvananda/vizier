@@ -7,7 +7,18 @@
     "354"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.player_event.scry_from_ability",
+    "foundation.turn_history.surveilled"
+  ],
+  "set_cases": [
+    "set.FRA.proctor-of-potential",
+    "set.FRA.proctor-of-potential-last-turn",
+    "set.FRA.proctor-of-potential-none",
+    "set.FRA.proctor-of-potential-own-scry",
+    "set.FRA.proctor-of-potential-same-turn",
+    "set.FRA.proctor-of-potential-scry",
+    "set.FRA.proctor-of-potential-their-scry"
+  ]
 }

@@ -6,6 +6,9 @@ foundation.activated_team_boost.two_white	operation:CreateContinuousEffect	yes	$
 foundation.activated_team_boost.unpaid	operation:CreateContinuousEffect	no	Activation refused for missing white mana; no effect is created.
 foundation.activation-object-count.tainted-funds-spell	operation:AddMana	yes	"payment spend blue" would be impossible.
 foundation.activation_source.power_spell	operation:DealDamage	yes	$target.zone = B.graveyard needs the 4 damage
+foundation.acts34.other_than_wall_choice	changes:ChosenType	weak	No fact reads the new type of $bear.
+foundation.acts34.other_than_wall_choice	changes:CreatureType	weak	No fact reads the new type of $bear.
+foundation.acts34.other_than_wall_choice	operation:CreatureType	yes	Without the choice, the answer Elf would be impossible.
 foundation.adapt.one	action:Adapt	yes	Without adapt, +1/+1 counter 1 and power 3 fail.
 foundation.amounts3.unread_x_sets_the_target_bound	parts:X	yes	Choosing x = 2 and $bears.zone = B.graveyard need X.
 foundation.amplify.multiplier_3	keyword:Amplify	yes	Amplify 3 gives nine counters and power 14.
@@ -75,6 +78,7 @@ foundation.casting.freerunning_wrong_type	abilities:WithReminder	weak	Illegal ca
 foundation.casting.madness_repeated_casts	condition:PlayerIsActive	weak	Scepter is only activated on own turn; no activation is refused.
 foundation.casting.paid_flash_sorcery	ability:Flash	yes	Casting Rout in upkeep is impossible without flash.
 foundation.casting.paid_flash_underpayment	ability:Flash	weak	Sorcery in an opponent's upkeep is refused even without flash.
+foundation.casting.warp_normal_cast_near_miss	keyword:Warp	weak	The normal cast stays on the battlefield also without warp.
 foundation.casting_cost.abjure	abilities:AdditionalCost	yes	$fodder.zone = B.graveyard needs the sacrifice cost.
 foundation.casting_cost.force_of_will	abilities:AlternativeCost	yes	B.life = 19 and $pitch.zone = exile; B has no mana.
 foundation.casting_cost.magmatic_insight	parts:Discard	yes	$pitch.zone = A.graveyard needs the discard cost
@@ -303,6 +307,7 @@ foundation.effects.inspected_library_hand_decline	operation:ReorderLibrary	weak	
 foundation.effects.investigate_death_creates_clue	event:EntersUnderControl	yes	B.life = 19 needs the Clue's entry to trigger.
 foundation.effects.investigate_rider_survive_the_night_expires	action:Investigate	yes	$created_token_1.subtypes = ["Clue"] needs investigate.
 foundation.effects.land_entry_surveil_unrelated_entry	event:ZoneChange	weak	Only absence of surveil; an engine without the trigger passes.
+foundation.effects.licid_form_red	changes:SetCardTypes	yes	$subject.card_types would still hold Creature.
 foundation.effects.oracle-friendly-buff-hexproof-new-incarnation	changes:Hexproof	weak	Opponent targets the new object, which has no hexproof.
 foundation.effects.oracle-friendly-buff-hexproof-rejects-opponent	changes:GrantKeyword	no	Refused for targeting an opponent's creature; nothing is granted.
 foundation.effects.oracle_activated_haste_rejects_opponent_turn	changes:GrantKeyword	no	Refused for sorcery timing; haste is never granted.
@@ -329,6 +334,7 @@ foundation.effects.target_player_draws_cards	operation:Draw	yes	B.cards_drawn = 
 foundation.effects.temporary_control_activated	changes:GrantKeyword	yes	Attack by the newly controlled creature needs haste.
 foundation.effects.temporary_control_activated	changes:Haste	yes	Attack by the newly controlled creature needs haste.
 foundation.effects.temporary_control_scry	changes:SetController	yes	$target.controller = A.
+foundation.effects.transmute_wrong_value	keyword:Transmute	weak	Without transmute, the activation would be refused also.
 foundation.effects.zone_trigger_departure_uses_lki_controller	event:ZoneChange	yes	B.life = 18 would stay 20.
 foundation.emerge.generic	keyword:Emerge	yes	Emerge mode with $fodder sacrificed; $fodder.zone = A.graveyard
 foundation.emerge.requires_color	condition:ObjectMatches	no	Refused for lacking white mana; the condition is never evaluated.
@@ -414,6 +420,7 @@ foundation.land-subtype-lowering.snow-forestwalk-separate-lands	keyword:Landwalk
 foundation.land_entry_return.self_desert	operation:AddMana	no	The mana ability is never activated.
 foundation.layers.a_granted_flashback_casts_from_the_graveyard	changes:Permission	yes	$shock could not be cast from the graveyard.
 foundation.layers.a_granted_flying_reaches_a_keyword_borrower	changes:GainAbilitiesOf	yes	Without the gained flying the block of a flying creature is illegal.
+foundation.layers.flash_test_reads_the_printed_keyword	keyword:Flash	yes	Without flash on $bear, B.life would stay 20.
 foundation.layers.group_needs_three_blockers	abilities:Menace	weak	Two blockers satisfy menace; facts do not show its part.
 foundation.layers.group_takes_three_blockers	abilities:Menace	weak	Three blockers satisfy menace anyway; no block is refused.
 foundation.library_bottom.natural_obsolescence_replaced	keyword:Unearth	yes	$target.zone = exile, not library, needs unearth
@@ -436,6 +443,7 @@ foundation.library_top.nonland_offer	event:EntersUnderControl	yes	$top would sta
 foundation.life-exchange.difference	action:ExchangeLife	yes	A.life = 15 and B.life = 10 need the exchange.
 foundation.life-exchange.difference	operation:TowardPlayer	yes	A.life = 15 and B.life = 10 depend on it.
 foundation.life.bolt_damages_player	operation:DealDamage	yes	A.life = 17 needs the 3 damage
+foundation.life.damage_life_floor_lifelink	keyword:Lifelink	yes	A.life = 22 needs the life gained from the damage.
 foundation.life.joined_drain_self	operation:DealDamage	yes	Without damage A.life would be 4, not 1
 foundation.life.joined_drain_self	operation:GainLife	yes	Without the gain A.life would not be 1 and game ends
 foundation.life_amount.nested_gains	operation:GainLife	yes	A.life = 30 and 10 counters need both gains
@@ -447,6 +455,7 @@ foundation.life_gain_source_counter.source_removed	operation:PutCounters	weak	On
 foundation.living_weapon.other_entry	operation:Attach	no	Living weapon never triggers and no equip happens; nothing is attached.
 foundation.loop_decisions.replaced_draw_waits_in_loop	keyword:Dredge	yes	Thug returns to hand and four cards mill.
 foundation.mana.assist_sources	keyword:Assist	yes	Assist payment by B would be impossible.
+foundation.mana.cumulative_upkeep_mixed_mana	restriction:Purpose	weak	No payment is refused; only the mana is counted.
 foundation.mana.delve_casts_sorcery	keyword:Delve	yes	One blue mana cannot cast Cruise without delve.
 foundation.mana.improvise_sick_artifact_creature	keyword:Improvise	yes	Casting with four mana needs improvise; $helper1.tapped = true.
 foundation.mana_limits.rider_counter_condition	mana:ChooseOne	yes	Without the white mana, casting $cat would be refused.
@@ -554,6 +563,7 @@ foundation.replacement_bodies.coin_outcome_bodies	condition:CoinFlip	yes	First d
 foundation.replacement_bodies.coin_outcome_bodies	operation:FlipCoin	yes	First in graveyard and second in hand require flips.
 foundation.replacement_bodies.coin_outcome_untaps_source	condition:CoinFlip	yes	Destroyed Stone and untapped second require the win branch.
 foundation.replacement_bodies.coin_outcome_untaps_source	operation:FlipCoin	yes	Graveyard and destroyed facts require the coin flips.
+foundation.replacements2.escape_counters	keyword:Escape	yes	$subject could not be cast from the graveyard.
 foundation.replacements3.reflection_doubles_tapped_mana	event:ProduceMana	yes	A would have one green mana.
 foundation.resolution_color.permanent	changes:ChosenColor	yes	Land colors become black.
 foundation.resolution_color.single	changes:ChosenColor	yes	Bear colors become white.

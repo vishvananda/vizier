@@ -6,7 +6,14 @@
     "114"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.destroy_all_without_regeneration",
+    "foundation.source_trigger_alternatives.entry_and_death_surveil"
+  ],
+  "set_cases": [
+    "set.TRK.he-s-dead-jim",
+    "set.TRK.he-s-dead-jim-artifact",
+    "set.TRK.he-s-dead-jim-keep"
+  ]
 }

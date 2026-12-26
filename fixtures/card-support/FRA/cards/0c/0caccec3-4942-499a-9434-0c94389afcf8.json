@@ -6,7 +6,15 @@
     "22"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.life.joined_drain_self"
+  ],
+  "set_cases": [
+    "set.FRA.surgical-precision",
+    "set.FRA.surgical-precision-draw",
+    "set.FRA.surgical-precision-land",
+    "set.FRA.surgical-precision-three"
+  ]
 }

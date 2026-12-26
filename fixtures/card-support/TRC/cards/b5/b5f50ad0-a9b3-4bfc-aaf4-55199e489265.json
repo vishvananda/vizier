@@ -7,7 +7,17 @@
     "401"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.become_copy.until_end_of_turn",
+    "foundation.land-qualified-mana.basic-land"
+  ],
+  "set_cases": [
+    "set.TRC.shore-leave-planet",
+    "set.TRC.shore-leave-planet-copy",
+    "set.TRC.shore-leave-planet-ends",
+    "set.TRC.shore-leave-planet-mana",
+    "set.TRC.shore-leave-planet-noncreature",
+    "set.TRC.shore-leave-planet-theirs"
+  ]
 }

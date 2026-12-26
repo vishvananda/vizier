@@ -6,7 +6,18 @@
     "235"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.temporary_control_activated",
+    "foundation.filter_readers.attackers_group_one_event"
+  ],
+  "set_cases": [
+    "set.MOM.invasion-of-kylem",
+    "set.MOM.invasion-of-kylem-alone",
+    "set.MOM.invasion-of-kylem-land",
+    "set.MOM.invasion-of-kylem-none",
+    "set.MOM.invasion-of-kylem-now",
+    "set.MOM.invasion-of-kylem-one",
+    "set.MOM.invasion-of-kylem-three"
+  ]
 }

@@ -6,7 +6,19 @@
     "100"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.counter_receipt.self",
+    "foundation.state_atoms.blocked_stays"
+  ],
+  "set_cases": [
+    "set.PLC.fury-charm",
+    "set.PLC.fury-charm-artifact",
+    "set.PLC.fury-charm-creature",
+    "set.PLC.fury-charm-destroy",
+    "set.PLC.fury-charm-ends",
+    "set.PLC.fury-charm-grow",
+    "set.PLC.fury-charm-loose",
+    "set.PLC.fury-charm-take"
+  ]
 }

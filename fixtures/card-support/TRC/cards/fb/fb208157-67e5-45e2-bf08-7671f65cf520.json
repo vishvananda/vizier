@@ -6,7 +6,13 @@
     "145"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.source_death_creates_defined_token",
+    "foundation.skulk.current_blocker_power"
+  ],
+  "set_cases": [
+    "set.TRC.exocomp",
+    "set.TRC.exocomp-partner"
+  ]
 }

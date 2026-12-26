@@ -6,7 +6,16 @@
     "289"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.activation-object-count.tainted-funds-spell",
+    "foundation.entry_payment.life_paid"
+  ],
+  "set_cases": [
+    "set.FIN.starting-town",
+    "set.FIN.starting-town-color",
+    "set.FIN.starting-town-colorless",
+    "set.FIN.starting-town-first-turn",
+    "set.FIN.starting-town-second-turn"
+  ]
 }

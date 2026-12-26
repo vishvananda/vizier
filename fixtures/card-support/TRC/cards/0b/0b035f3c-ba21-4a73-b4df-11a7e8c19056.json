@@ -6,7 +6,22 @@
     "10"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_arrivals.simultaneous",
+    "foundation.move_successors.control"
+  ],
+  "set_cases": [
+    "set.TRC.balance-of-terror",
+    "set.TRC.balance-of-terror-before-end",
+    "set.TRC.balance-of-terror-creature",
+    "set.TRC.balance-of-terror-enchantment",
+    "set.TRC.balance-of-terror-land",
+    "set.TRC.balance-of-terror-no-target",
+    "set.TRC.balance-of-terror-none",
+    "set.TRC.balance-of-terror-own",
+    "set.TRC.balance-of-terror-saga",
+    "set.TRC.balance-of-terror-self",
+    "set.TRC.balance-of-terror-theirs"
+  ]
 }

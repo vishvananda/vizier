@@ -6,7 +6,18 @@
     "134"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.zone_groups.whole_library_exile"
+  ],
+  "set_cases": [
+    "set.TRK.test-of-loyalty",
+    "set.TRK.test-of-loyalty-exile-field",
+    "set.TRK.test-of-loyalty-exile-partner",
+    "set.TRK.test-of-loyalty-return",
+    "set.TRK.test-of-loyalty-return-instant",
+    "set.TRK.test-of-loyalty-return-partner",
+    "set.TRK.test-of-loyalty-return-theirs"
+  ]
 }

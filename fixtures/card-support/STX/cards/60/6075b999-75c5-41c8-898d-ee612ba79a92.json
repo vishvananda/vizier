@@ -7,7 +7,24 @@
     "352"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.target_player_draws_cards",
+    "foundation.shared_filters.nontoken_sacrifice_skips_token_player"
+  ],
+  "set_cases": [
+    "set.STX.silverquill-command",
+    "set.STX.silverquill-command-block-ok",
+    "set.STX.silverquill-command-ends",
+    "set.STX.silverquill-command-field",
+    "set.STX.silverquill-command-flying",
+    "set.STX.silverquill-command-land",
+    "set.STX.silverquill-command-land-ok",
+    "set.STX.silverquill-command-pick",
+    "set.STX.silverquill-command-ring",
+    "set.STX.silverquill-command-sacland",
+    "set.STX.silverquill-command-self",
+    "set.STX.silverquill-command-theirs",
+    "set.STX.silverquill-command-three"
+  ]
 }

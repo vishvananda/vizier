@@ -7,7 +7,23 @@
     "355"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.life_amount.payment",
+    "foundation.reflexive.mill_once_then_target_milled_card"
+  ],
+  "set_cases": [
+    "set.BLB.zoraline-cosmos-caller",
+    "set.BLB.zoraline-cosmos-caller-attacks",
+    "set.BLB.zoraline-cosmos-caller-bats",
+    "set.BLB.zoraline-cosmos-caller-flying",
+    "set.BLB.zoraline-cosmos-caller-flying-unblocked",
+    "set.BLB.zoraline-cosmos-caller-instant",
+    "set.BLB.zoraline-cosmos-caller-land",
+    "set.BLB.zoraline-cosmos-caller-partner",
+    "set.BLB.zoraline-cosmos-caller-returns",
+    "set.BLB.zoraline-cosmos-caller-their",
+    "set.BLB.zoraline-cosmos-caller-too-big",
+    "set.BLB.zoraline-cosmos-caller-unpaid"
+  ]
 }

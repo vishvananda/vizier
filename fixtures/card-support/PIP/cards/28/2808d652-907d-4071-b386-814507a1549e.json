@@ -7,7 +7,16 @@
     "640"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.combat.static_unblockable_rejects_block",
+    "foundation.stack.ward_three_paid"
+  ],
+  "set_cases": [
+    "set.PIP.nightkin-ambusher",
+    "set.PIP.nightkin-ambusher-noblock",
+    "set.PIP.nightkin-ambusher-norad",
+    "set.PIP.nightkin-ambusher-ward-decline",
+    "set.PIP.nightkin-ambusher-ward-pay"
+  ]
 }

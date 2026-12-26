@@ -6,7 +6,21 @@
     "50"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.cast_costs.turn_up_return",
+    "foundation.counter_objects.remove_one_from_target"
+  ],
+  "set_cases": [
+    "set.PLC.timebender",
+    "set.PLC.timebender-add",
+    "set.PLC.timebender-add-exiled",
+    "set.PLC.timebender-add-exiled-partner",
+    "set.PLC.timebender-add-plain",
+    "set.PLC.timebender-add-plain-partner",
+    "set.PLC.timebender-add-suspended",
+    "set.PLC.timebender-remove-exiled",
+    "set.PLC.timebender-remove-exiled-partner",
+    "set.PLC.timebender-remove-suspended"
+  ]
 }

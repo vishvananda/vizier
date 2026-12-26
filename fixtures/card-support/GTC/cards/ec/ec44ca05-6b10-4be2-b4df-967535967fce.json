@@ -6,7 +6,15 @@
     "158"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.delayed_created.returns_the_exact_card",
+    "foundation.drain_loss.activated"
+  ],
+  "set_cases": [
+    "set.GTC.duskmantle-guildmage",
+    "set.GTC.duskmantle-guildmage-death",
+    "set.GTC.duskmantle-guildmage-next",
+    "set.GTC.duskmantle-guildmage-third"
+  ]
 }

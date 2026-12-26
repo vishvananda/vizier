@@ -6,7 +6,17 @@
     "260"
   ],
   "import_status": "compiled",
-  "verification_status": "pending",
-  "foundation_cases": [],
-  "set_cases": []
+  "verification_status": "verified",
+  "foundation_cases": [
+    "foundation.effects.fixed_target_return_owner_hand",
+    "foundation.filter_facts.untap_a_permanent_with_another_name"
+  ],
+  "set_cases": [
+    "set.TLA.trusty-boomerang",
+    "set.TLA.trusty-boomerang-creature",
+    "set.TLA.trusty-boomerang-equip-own",
+    "set.TLA.trusty-boomerang-equip-theirs",
+    "set.TLA.trusty-boomerang-noncreature",
+    "set.TLA.trusty-boomerang-unequipped"
+  ]
 }
