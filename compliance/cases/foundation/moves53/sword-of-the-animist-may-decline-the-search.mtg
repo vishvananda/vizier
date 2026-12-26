@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.moves53.sword_of_the_animist_may_decline_the_search";
+case = "The controller of Sword of the Animist declines the search when the equipped creature attacks";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "triggers"];
+covers = ["603.5", "701.23a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { black: 4, green: 4, colorless: 8 };
+  mana B = {};
+  card oracle "d79cbc61-6c15-48ea-bbba-3cffb819ccba" as $s { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $h { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $l1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $l2; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; card oracle "bc71ebf6-2056-41f7-be35-b2e5c34afa99" as $b2; }
+}
+
+actions {
+  A activate $s ability printed 3 targeting $h;
+  A attack [$h] at B hold;
+  A pass priority;
+  B pass priority;
+  A choose for $s choice 0 = false;
+}
