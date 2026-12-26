@@ -379,6 +379,8 @@ message StackChoices {
   }
   uint32 dashed = 16;
   uint32 freerunning = 23;
+  // The caster pays a cost that a permission lets them waive.
+  bool waiver_declined = 185;
   uint32 spectacle = 24;
   uint32 prowl = 27; // 0 unpaid, 1 paid; other values refused.
   uint32 surged = 25; // 0 unpaid, 1 paid; other values refused.

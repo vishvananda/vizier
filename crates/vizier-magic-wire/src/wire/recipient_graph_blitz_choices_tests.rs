@@ -33,6 +33,7 @@ pub(crate) fn blitz_keeps_bargain_and_evidence_choices_and_wire_tags_distinct() 
             offspring: vizier_magic::state::OffspringCost::Unpaid,
             casualty_paid: false.into(),
             bargained: true.into(),
+            waiver_declined: false,
             buyback_paid: false,
             evoked: false,
             web_slinging: false,

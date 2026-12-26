@@ -30,6 +30,7 @@ pub(in crate::wire) fn paid_election_roundtrips_and_unknown_recipient_tag_refuse
                 times_kicked: 0,
                 second_kicker: vizier_magic::state::SecondKickerPayment::default(),
                 replicate_payments: std::collections::BTreeMap::new(),
+                waiver_declined: false,
                 buyback_paid: false,
                 evoked: false,
                 web_slinging: false,

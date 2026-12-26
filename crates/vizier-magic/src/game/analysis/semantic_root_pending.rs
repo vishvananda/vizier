@@ -1458,6 +1458,7 @@ fn restore_modes(
             || modes.gift != crate::state::GiftPromise::Unannounced
             || modes.collect_evidence.is_some()
             || modes.offered.is_some()
+            || modes.waiver_declined
             || pending.mana_ability.is_some()
         {
             return Err(Error::InvalidObservation);
@@ -1598,6 +1599,7 @@ fn restore_modes(
         return Err(Error::InvalidObservation);
     }
     cursor.cast_choices.offered = modes.offered;
+    cursor.cast_choices.waiver_declined = modes.waiver_declined;
     cursor.cast_choices.collect_evidence = modes
         .collect_evidence
         .as_ref()

@@ -830,6 +830,11 @@ impl MagicEngine {
                 .object_opt()
                 .is_some_and(|object| super::spectacle::selected(self, object))
                 .hash(&mut hasher);
+            // A caster who chose to pay gives up the waiver, so X is paid.
+            subject
+                .object_opt()
+                .is_some_and(|object| super::offered_cost::declined(self, object))
+                .hash(&mut hasher);
             subject
                 .object_opt()
                 .and_then(|object| self.selected_spell_face(object))

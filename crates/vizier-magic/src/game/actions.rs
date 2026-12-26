@@ -328,6 +328,7 @@ impl MagicEngine {
         madness: bool,
     ) -> MagicOutcome {
         let mut choices = choices;
+        choices.waiver_declined |= super::offered_cost::declined(self, object);
         if !super::spell_casting_prohibition::allowed(self.rules_query()) {
             return rejected(CommandRejection::CastTimingRestriction);
         }
@@ -675,7 +676,8 @@ impl MagicEngine {
         // Only the payment cursor records the waterbend of a chosen form, and
         // the helpers of that form need it until the payment is selected.
         let helpers_need_cursor = super::payment::waterbend::casting_cost(self, subject).is_some();
-        let in_flight = if retain_cast_face || helpers_need_cursor {
+        let declined = super::offered_cost::declined(self, object);
+        let in_flight = if retain_cast_face || helpers_need_cursor || declined {
             self.in_flight.clone()
         } else {
             self.in_flight.take()
@@ -739,7 +741,7 @@ impl MagicEngine {
             self.in_flight = in_flight;
             return rejected(CommandRejection::CannotPay);
         }
-        if helpers_need_cursor && !retain_cast_face {
+        if helpers_need_cursor && !retain_cast_face && !declined {
             self.in_flight = None;
         }
         let (mut locked_choices, additional_random_discards) = match self.plan_cast_object_costs(
@@ -780,6 +782,9 @@ impl MagicEngine {
             return faulted(EngineFault::UnsupportedManaCost);
         };
 
+        if declined && !retain_cast_face {
+            self.in_flight = None;
+        }
         if let Err(error) = self.retain_paid_mana_sources(&mut payment.record, &source_plan) {
             self.in_flight = in_flight;
             return faulted(error);
@@ -791,6 +796,7 @@ impl MagicEngine {
             .or_else(|| super::converted_cast::cast_method(self, subject, caster))
             .unwrap_or_else(|| super::cast_method::select(self, object, caster, suspend_stack));
         let cast_via = self.selected_alternative_cast_method(subject, &locked_choices, cast_via);
+        locked_choices.waiver_declined |= declined;
         locked_choices.main_phase_caster = super::addendum::capture(self, caster, spell_program);
         locked_choices.held_as_cast =
             match super::held_as_cast::capture(self, caster, subject, &source_plan) {

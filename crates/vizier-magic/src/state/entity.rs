@@ -544,6 +544,9 @@ pub struct StackChoices {
     /// The ability whose offered alternative cost the caster chose (CR 118.9
     /// and 601.2b).
     pub offered: Option<vizier_content_magic::AbilityDefId>,
+    /// The caster chose to pay for a spell that a permission lets them cast
+    /// without paying its mana cost (rules 118.9 and 601.2b).
+    pub waiver_declined: bool,
     /// CR 702.119: the emerge alternative cost was elected.
     pub emerged: crate::state::EmergeCost,
     /// Warp alternative cost elected during announcement (CR 702.185).

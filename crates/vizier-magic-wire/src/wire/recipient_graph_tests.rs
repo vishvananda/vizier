@@ -304,6 +304,7 @@ fn pending_spell_modes_round_trip_without_private_cursor_fences() {
     let spell = message.stack[0].object;
     message.pending = true;
     message.pending_modes = Some(proto::PendingModes {
+        waiver_declined: false,
         offered_cost_ability: None,
         suspended_payment: None,
         mana_ability: None,
@@ -407,6 +408,7 @@ fn pending_cast_modes_require_current_schema_and_round_trip() {
     let (pack, mut message) = spell_fixture();
     message.pending = true;
     message.pending_modes = Some(proto::PendingModes {
+        waiver_declined: false,
         offered_cost_ability: None,
         suspended_payment: None,
         mana_ability: None,
@@ -444,6 +446,7 @@ fn ability_modes_require_schema_40_and_activation_ordinal() {
     let (pack, mut message) = spell_fixture();
     message.pending = true;
     message.pending_modes = Some(proto::PendingModes {
+        waiver_declined: false,
         offered_cost_ability: None,
         suspended_payment: None,
         mana_ability: None,

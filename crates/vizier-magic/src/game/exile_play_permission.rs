@@ -94,6 +94,16 @@ fn allows_for(engine: &MagicEngine, player: PlayerId, object: ObjectId, used: Us
     allows_by(engine, player, object, used, true)
 }
 
+/// Whether a permission that no resolution gave, and that is not of an exile
+/// record, lets `player` cast the card.
+pub(super) fn allows_without_grant(
+    engine: &MagicEngine,
+    player: PlayerId,
+    object: ObjectId,
+) -> bool {
+    allows_by(engine, player, object, Use::Cast(Faces::Ungranted), false)
+}
+
 /// Whether something other than a permission for an exile record lets
 /// `player` cast the card. Such a cast uses no permission of that record.
 pub(super) fn allows_unrecorded(

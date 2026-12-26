@@ -90,6 +90,7 @@ pub(super) fn export(
         suspended_payment,
         mana_ability: super::pending_cast::pending_mana_ability(cursor, context)?,
         offered: cursor.cast_choices.offered,
+        waiver_declined: cursor.cast_choices.waiver_declined,
         collect_evidence: cursor
             .cast_choices
             .collect_evidence

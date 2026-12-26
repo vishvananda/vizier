@@ -170,6 +170,7 @@ pub(super) fn encode_pending_modes(modes: &SemanticPendingModes) -> Wired<proto:
             }
         }),
         offered_cost_ability: modes.offered.map(vizier_content_magic::AbilityDefId::index),
+        waiver_declined: modes.waiver_declined,
         gift: match modes.gift {
             vizier_magic::state::GiftPromise::Unannounced => None,
             vizier_magic::state::GiftPromise::Declined => {
@@ -224,6 +225,7 @@ pub(super) fn semantic_pending_modes(value: proto::PendingModes) -> Wired<Semant
         offered: value
             .offered_cost_ability
             .map(vizier_content_magic::AbilityDefId::from_index),
+        waiver_declined: value.waiver_declined,
         gift: match value.gift {
             None => vizier_magic::state::GiftPromise::Unannounced,
             Some(proto::pending_modes::Gift::GiftDeclined(true)) => {

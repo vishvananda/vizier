@@ -424,6 +424,8 @@ pub struct SemanticPendingModes {
     pub collect_evidence: Option<(u16, Vec<AnalysisHandle>)>,
     /// The offered alternative cost already chosen for this cast.
     pub offered: Option<vizier_content_magic::AbilityDefId>,
+    /// The caster already chose to pay the cost that a permission waives.
+    pub waiver_declined: bool,
     pub gift: crate::state::GiftPromise,
     pub subject: SemanticPendingSubject,
     pub command_player: PlayerId,
