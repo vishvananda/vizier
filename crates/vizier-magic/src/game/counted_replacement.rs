@@ -321,6 +321,59 @@ fn enters(event: &MagicEventKind) -> bool {
     false
 }
 
+/// Whether the damage of the event gives creatures counters (rule 120.3d).
+fn wounds(event: &MagicEventKind) -> bool {
+    matches!(event, MagicEventKind::DamageDealt(damage) if damage
+        .assignments
+        .iter()
+        .any(|assignment| assignment.infect.as_ref().is_some_and(|infect| !infect.creatures.is_empty())))
+}
+
+/// Writes into the damage the number of counters that each creature gets,
+/// where the rules change it, so that one event puts them all (rules 120.3d
+/// and 614.6). Damage is not an effect.
+fn damage_counters(
+    rules: &CountRules,
+    query: RulesQuery<'_>,
+    first: &[ObjectId],
+    damage: &mut DamageEvent,
+) -> Result<(), EngineFault> {
+    let kind = super::counter_kind::MINUS_ONE_MINUS_ONE_COUNTER;
+    for assignment in &mut damage.assignments {
+        let by = source_controller(query, &assignment.source);
+        let Some(infect) = &mut assignment.infect else {
+            continue;
+        };
+        let mut counted = BTreeMap::new();
+        for recipient in &assignment.recipients {
+            let DamageRecipient::Object { object, amount } = *recipient else {
+                continue;
+            };
+            if amount <= GameInt::ZERO
+                || infect.creatures.binary_search(&object).is_err()
+                || infect.spared_creatures.contains(&object)
+            {
+                continue;
+            }
+            let placement = Placement {
+                recipient: Recipient::Permanent(object),
+                kind,
+                by,
+                effect: false,
+            };
+            let Some(applying) = rules.counters(query, placement, first)? else {
+                continue;
+            };
+            let number = applying.amount(amount.get())?;
+            if number != amount.get() {
+                counted.insert(object, GameInt::new(number.max(0)));
+            }
+        }
+        infect.counted_creatures = counted.into_iter().collect();
+    }
+    Ok(())
+}
+
 /// Whether the permanent that `object` names satisfies the predicate of a rule.
 fn satisfies(
     query: RulesQuery<'_>,
@@ -802,7 +855,7 @@ impl Staging {
             event,
             MagicEventKind::ZoneChanged(_) | MagicEventKind::ObjectCreated { .. }
         );
-        if !counts(event) && !enters(event) {
+        if !counts(event) && !enters(event) && !wounds(event) {
             if brings {
                 self.rules = None;
             }
@@ -941,6 +994,8 @@ fn replace(
             *after = number;
             touched.insert(held);
         }
+    } else if let MagicEventKind::DamageDealt(damage) = event {
+        damage_counters(rules, query, first, damage)?;
     } else if let MagicEventKind::ObjectCreated { object, .. } = event {
         entry_counters(rules, query, object, first)?;
     } else if let MagicEventKind::ZoneChanged(batch) = event {
@@ -965,7 +1020,6 @@ struct Dealt {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum DealtTo {
-    Object(ObjectId),
     Player(GameInstanceId, PlayerId),
 }
 
@@ -981,8 +1035,9 @@ pub(super) fn source_controller(
     }
 }
 
-/// The counters that infect and wither damage gave, and those of toxic
-/// (rules 120.3 and 702.164c). The source's controller puts them.
+/// The poison counters that infect damage and toxic gave players (rules 120.3
+/// and 702.164c). The source's controller puts them. The damage event holds
+/// the changed numbers of its creatures.
 fn dealt(
     query: RulesQuery<'_>,
     damage: &DamageEvent,
@@ -995,28 +1050,19 @@ fn dealt(
         };
         let by = source_controller(query, &assignment.source);
         for recipient in &assignment.recipients {
-            match recipient {
-                DamageRecipient::Object { object, amount }
-                    if infect.creatures.binary_search(object).is_ok() =>
-                {
-                    dealt.push(Dealt {
-                        by,
-                        recipient: DealtTo::Object(*object),
-                        kind: super::counter_kind::MINUS_ONE_MINUS_ONE_COUNTER,
-                        amount: amount.get(),
-                    });
-                }
-                DamageRecipient::Player {
-                    game,
-                    player,
-                    amount,
-                } if !infect.creatures_only => dealt.push(Dealt {
+            if let DamageRecipient::Player {
+                game,
+                player,
+                amount,
+            } = recipient
+                && !infect.creatures_only
+            {
+                dealt.push(Dealt {
                     by,
                     recipient: DealtTo::Player(*game, *player),
                     kind: super::counter_kind::POISON_COUNTER,
                     amount: amount.get(),
-                }),
-                DamageRecipient::Object { .. } | DamageRecipient::Player { .. } => {}
+                });
             }
         }
     }
@@ -1072,12 +1118,10 @@ pub(in crate::game) fn after_damage(
     if rules.is_empty() {
         return Ok(Vec::new());
     }
-    let mut changes = BTreeMap::<(DealtTo, CounterKindId), (i64, Option<PlayerId>)>::new();
+    let mut changes = BTreeMap::<(DealtTo, CounterKindId), i64>::new();
     for dealt in dealt(query, damage, toxic)? {
-        let recipient = match dealt.recipient {
-            DealtTo::Object(object) => Recipient::Permanent(object),
-            DealtTo::Player(_, player) => Recipient::Player(player),
-        };
+        let DealtTo::Player(_, player) = dealt.recipient;
+        let recipient = Recipient::Player(player);
         let placement = Placement {
             recipient,
             kind: dealt.kind,
@@ -1091,51 +1135,34 @@ pub(in crate::game) fn after_damage(
             .amount(dealt.amount)?
             .checked_sub(dealt.amount)
             .ok_or(EngineFault::ProgramEvaluation)?;
-        let change = changes
-            .entry((dealt.recipient, dealt.kind))
-            .or_insert((0, dealt.by));
-        change.0 = change
-            .0
+        let change = changes.entry((dealt.recipient, dealt.kind)).or_insert(0);
+        *change = change
             .checked_add(more)
             .ok_or(EngineFault::ProgramEvaluation)?;
     }
     let mut events = Vec::new();
-    for ((recipient, kind), (more, by)) in changes {
+    for ((recipient, kind), more) in changes {
         if more == 0 {
             continue;
         }
-        let held = match recipient {
-            DealtTo::Object(object) => query
-                .object(object)
-                .and_then(|object| object.counters.get(&kind))
-                .copied(),
-            DealtTo::Player(_, player) => query
-                .player(player)
-                .and_then(|player| player.counters.get(&kind))
-                .copied(),
-        }
-        .unwrap_or(GameInt::ZERO);
+        let DealtTo::Player(game, player) = recipient;
+        let held = query
+            .player(player)
+            .and_then(|player| player.counters.get(&kind))
+            .copied()
+            .unwrap_or(GameInt::ZERO);
         let after = GameInt::from(
             held.get()
                 .checked_add(more)
                 .ok_or(EngineFault::ProgramEvaluation)?
                 .max(0),
         );
-        events.push(match recipient {
-            DealtTo::Object(object) => MagicEventKind::ObjectCounterChanged {
-                object,
-                kind,
-                before: held,
-                after,
-                by,
-            },
-            DealtTo::Player(game, player) => MagicEventKind::PlayerCounterChanged {
-                game,
-                player,
-                kind,
-                before: held,
-                after,
-            },
+        events.push(MagicEventKind::PlayerCounterChanged {
+            game,
+            player,
+            kind,
+            before: held,
+            after,
         });
     }
     Ok(events)

@@ -1481,6 +1481,13 @@ message InfectDamage {
   // Recipients that can't get the counters of this damage (rule 101.2).
   repeated EntityId spared_creatures = 3;
   repeated vizier.core.v1.PlayerId spared_players = 4;
+  // Recipients whose number of counters is not their damage (rule 614.6).
+  repeated CountedRecipient counted_creatures = 115;
+}
+
+message CountedRecipient {
+  EntityId object = 1;
+  sint64 counters = 2;
 }
 
 message DamageEvent {

@@ -667,6 +667,14 @@ pub(crate) fn encode_damage_event(value: &DamageEvent) -> wire::DamageEvent {
                             .copied()
                             .map(encode_player)
                             .collect(),
+                        counted_creatures: value
+                            .counted_creatures
+                            .iter()
+                            .map(|(object, counters)| wire::CountedRecipient {
+                                object: Some(encode_entity(*object)),
+                                counters: counters.get(),
+                            })
+                            .collect(),
                     }),
                     recipients: recipients.iter().map(encode_damage_recipient).collect(),
                 },

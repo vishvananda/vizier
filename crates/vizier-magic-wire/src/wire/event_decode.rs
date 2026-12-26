@@ -786,6 +786,10 @@ pub(super) fn decode_damage_assignment(
                     "damage.infect.spared_creatures",
                 )?;
                 bounded(value.spared_players.len(), "damage.infect.spared_players")?;
+                bounded(
+                    value.counted_creatures.len(),
+                    "damage.infect.counted_creatures",
+                )?;
                 Ok(crate::state::InfectDamage {
                     creatures_only: value.creatures_only,
                     creatures,
@@ -799,6 +803,17 @@ pub(super) fn decode_damage_assignment(
                         .into_iter()
                         .map(decode_player)
                         .collect(),
+                    counted_creatures: value
+                        .counted_creatures
+                        .into_iter()
+                        .map(|counted| {
+                            let object = required(counted.object, "damage.infect.counted.object")?;
+                            Ok((
+                                decode_entity(object)?,
+                                crate::state::GameInt::new(counted.counters),
+                            ))
+                        })
+                        .collect::<Result<_, _>>()?,
                 })
             })
             .transpose()?,

@@ -15,6 +15,7 @@ pub(super) fn wither_damage_and_pending_prevention_round_trip() {
             infect: Some(InfectDamage {
                 creatures_only: true,
                 creatures: vec![creature],
+                counted_creatures: vec![(creature, 4.into())],
                 ..InfectDamage::default()
             }),
             recipients: vec![
@@ -51,6 +52,14 @@ pub(super) fn wither_damage_and_pending_prevention_round_trip() {
         .unwrap()
         .creatures_only = false;
     assert_ne!(hash(&damage), hash(&infect));
+    let mut uncounted = damage.clone();
+    uncounted.assignments[0]
+        .infect
+        .as_mut()
+        .unwrap()
+        .counted_creatures
+        .clear();
+    assert_ne!(hash(&damage), hash(&uncounted));
     let mut ordinary = damage.clone();
     ordinary.assignments[0].infect = None;
     let mut player_only = damage.clone();
@@ -59,6 +68,12 @@ pub(super) fn wither_damage_and_pending_prevention_round_trip() {
         .as_mut()
         .unwrap()
         .creatures
+        .clear();
+    player_only.assignments[0]
+        .infect
+        .as_mut()
+        .unwrap()
+        .counted_creatures
         .clear();
     assert_ne!(hash(&damage), hash(&ordinary));
     assert_ne!(hash(&damage), hash(&player_only));

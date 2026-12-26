@@ -12,6 +12,8 @@ use std::collections::{BTreeMap, BTreeSet};
 pub(super) struct InfectTotals {
     pub players: BTreeMap<(GameInstanceId, PlayerId), GameInt>,
     pub creatures: BTreeMap<ObjectId, GameInt>,
+    /// What replacements add to, or take from, the counters of the damage.
+    pub changes: BTreeMap<ObjectId, GameInt>,
 }
 
 impl DamageSourceAssignment {
@@ -23,14 +25,20 @@ impl DamageSourceAssignment {
                 && objects.iter().all(|object| self.recipients.iter().any(|recipient|
                     matches!(recipient, DamageRecipient::Object { object: target, .. } if target == object)))
         };
-        self.infect
-            .as_ref()
-            .is_none_or(|infect| received(&infect.creatures))
-            && self
-                .exceptions
-                .lists()
-                .into_iter()
-                .all(|list| received(list))
+        self.infect.as_ref().is_none_or(|infect| {
+            received(&infect.creatures)
+                && !infect
+                    .counted_creatures
+                    .windows(2)
+                    .any(|pair| pair[0].0 >= pair[1].0)
+                && infect.counted_creatures.iter().all(|(object, counters)| {
+                    *counters >= GameInt::ZERO && infect.creatures.binary_search(object).is_ok()
+                })
+        }) && self
+            .exceptions
+            .lists()
+            .into_iter()
+            .all(|list| received(list))
     }
 }
 
@@ -52,7 +60,8 @@ impl InfectTotals {
             if !matches!(object.role, ObjectRole::Permanent(_)) {
                 return Err(EventApplyError::WrongObjectRole);
             }
-            counter_after(&object.counters, MINUS_ONE_MINUS_ONE_COUNTER, *amount)?;
+            let counters = counters(&self.changes, object.id, *amount)?;
+            counter_after(&object.counters, MINUS_ONE_MINUS_ONE_COUNTER, counters)?;
         }
         Ok(())
     }
@@ -62,6 +71,7 @@ impl InfectTotals {
         state: &mut MagicState,
         kept: &BTreeSet<(ObjectId, CounterKindId)>,
     ) -> Result<(), EventApplyError> {
+        let changes = self.changes;
         for ((game, player), amount) in self.players {
             let player = state
                 .instances
@@ -72,12 +82,15 @@ impl InfectTotals {
             player.counters.insert(POISON_COUNTER, after);
         }
         for (id, amount) in self.creatures {
+            let counters = counters(&changes, id, amount)?;
             let object = state
                 .objects_mut()
                 .get_mut(id)
                 .ok_or(EventApplyError::UnknownObject)?;
-            let after = counter_after(&object.counters, MINUS_ONE_MINUS_ONE_COUNTER, amount)?;
-            object.counters.insert(MINUS_ONE_MINUS_ONE_COUNTER, after);
+            let after = counter_after(&object.counters, MINUS_ONE_MINUS_ONE_COUNTER, counters)?;
+            if after > GameInt::ZERO {
+                object.counters.insert(MINUS_ONE_MINUS_ONE_COUNTER, after);
+            }
             // A creature that's also a planeswalker or a battle suffers both
             // consequences.
             for kind in super::super::DAMAGE_COUNTERS {
@@ -97,6 +110,24 @@ impl InfectTotals {
         Ok(())
     }
 
+    pub(super) fn counted(
+        &mut self,
+        object: ObjectId,
+        counters: GameInt,
+        damage: GameInt,
+    ) -> Result<(), EventApplyError> {
+        let change = counters
+            .get()
+            .checked_sub(damage.get())
+            .ok_or(EventApplyError::DamageOverflow)?;
+        // A change may take counters away, so it is no damage total.
+        let total = self.changes.entry(object).or_insert(GameInt::ZERO);
+        *total = total
+            .checked_add(GameInt::new(change))
+            .map_err(|_| EventApplyError::DamageOverflow)?;
+        Ok(())
+    }
+
     pub(super) fn player(
         &mut self,
         game: GameInstanceId,
@@ -113,6 +144,19 @@ impl InfectTotals {
     ) -> Result<(), EventApplyError> {
         add_damage_total(&mut self.creatures, object, amount)
     }
+}
+
+/// The number of -1/-1 counters that this damage gives `object`.
+fn counters(
+    changes: &BTreeMap<ObjectId, GameInt>,
+    object: ObjectId,
+    damage: GameInt,
+) -> Result<GameInt, EventApplyError> {
+    changes.get(&object).map_or(Ok(damage), |change| {
+        damage
+            .checked_add(*change)
+            .map_err(|_| EventApplyError::DamageOverflow)
+    })
 }
 
 fn counter_after(

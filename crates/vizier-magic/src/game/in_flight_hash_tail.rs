@@ -274,6 +274,20 @@ pub(super) fn hash_damage_event(hash: &mut CanonicalHasher, damage: &DamageEvent
                     hash.u64(u64::from(player.0));
                 }
             }
+            if !infect.counted_creatures.is_empty() {
+                hash.u64(u64::MAX - 1);
+                hash.u64(
+                    infect
+                        .counted_creatures
+                        .len()
+                        .try_into()
+                        .expect("creature count"),
+                );
+                for (object, counters) in &infect.counted_creatures {
+                    hash_object(hash, *object);
+                    hash.i64(counters.get());
+                }
+            }
         }
         hash.u64(
             assignment

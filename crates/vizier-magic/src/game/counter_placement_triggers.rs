@@ -124,7 +124,11 @@ fn damage_counters(query: Option<RulesQuery<'_>>, damage: &DamageEvent) -> Vec<P
             let DamageRecipient::Object { object, amount } = *recipient else {
                 continue;
             };
-            let count = amount.get();
+            let count = infect
+                .counted_creatures
+                .binary_search_by_key(&object, |(object, _)| *object)
+                .map_or(amount, |at| infect.counted_creatures[at].1)
+                .get();
             if count <= 0
                 || infect.creatures.binary_search(&object).is_err()
                 || infect.spared_creatures.contains(&object)
@@ -290,7 +294,7 @@ pub(super) fn collect_damage_removals(
         .for_flow(state, state.active_flow_address())
         .map_err(|_| EngineFault::ZoneTriggerRegion)?;
     let placements = removals.to_vec();
-    watch(state, (query, pack, caused_by), placements, output, writes)
+    watch((query, pack, caused_by), placements, output, writes)
 }
 
 /// Appends the observed triggers. `writes` receives the once-each-turn marks.
@@ -308,21 +312,25 @@ pub(super) fn collect(
     {
         return Ok(());
     }
+    // The event that ends a subgame leaves no active flow, and it puts no
+    // counter.
+    let listed = placements(None, &event.kind);
+    if listed.is_empty() {
+        return Ok(());
+    }
     let query = queries
         .for_flow(state, state.active_flow_address())
         .map_err(|_| EngineFault::ZoneTriggerRegion)?;
-    let placements = placements(Some(query), &event.kind);
-    watch(
-        state,
-        (query, pack, event.sequence),
-        placements,
-        output,
-        writes,
-    )
+    // Damage names no player and no total: the query reads them.
+    let placements = if let MagicEventKind::DamageDealt(_) = &event.kind {
+        placements(Some(query), &event.kind)
+    } else {
+        listed
+    };
+    watch((query, pack, event.sequence), placements, output, writes)
 }
 
 fn watch(
-    state: &MagicState,
     (query, pack, caused_by): (RulesQuery<'_>, &CardPack, EventSeq),
     mut placements: Vec<Placement>,
     output: &mut Vec<ObservedTrigger>,

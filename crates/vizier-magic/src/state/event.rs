@@ -174,6 +174,9 @@ pub struct InfectDamage {
     /// Recipients that can't get the counters of this damage (rule 101.2).
     pub spared_creatures: Vec<ObjectId>,
     pub spared_players: Vec<PlayerId>,
+    /// The recipients whose number of -1/-1 counters is not their damage:
+    /// the number that replacements leave (rule 614.6). Sorted by object.
+    pub counted_creatures: Vec<(ObjectId, GameInt)>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -131,6 +131,12 @@ impl vizier_engine::damage::CompletionRules for Rules<'_> {
                 {
                     if !damage.spared_creatures.contains(&object) {
                         infect.creature(object, amount)?;
+                        if let Ok(at) = damage
+                            .counted_creatures
+                            .binary_search_by_key(&object, |(object, _)| *object)
+                        {
+                            infect.counted(object, damage.counted_creatures[at].1, amount)?;
+                        }
                     }
                 } else {
                     super::add_damage_total(object_totals, object, amount)?;
