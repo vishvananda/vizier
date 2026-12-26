@@ -24,12 +24,22 @@ pub struct RetargetRule {
     /// "Change the target to another creature": the new target must be a
     /// creature. An object with several targets keeps them all.
     pub creatures_only: bool,
+    pub control: RetargetControl,
+}
+
+/// Whether the effect first gives the chooser control of the spell.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RetargetControl {
+    Kept,
+    /// "Gain control of target spell. You may choose new targets for it."
+    Taken,
 }
 
 impl RetargetRule {
     const PLAYERS: i64 = 4;
     const DECLINE: i64 = 8;
     const CREATURES: i64 = 16;
+    const TAKEN: i64 = 32;
 
     #[must_use]
     pub const fn new(change: RetargetChange) -> Self {
@@ -38,6 +48,7 @@ impl RetargetRule {
             players_only: false,
             may_decline: false,
             creatures_only: false,
+            control: RetargetControl::Kept,
         }
     }
 
@@ -55,12 +66,17 @@ impl RetargetRule {
         } else {
             0
         };
-        change | players | decline | creatures
+        let taken = match self.control {
+            RetargetControl::Kept => 0,
+            RetargetControl::Taken => Self::TAKEN,
+        };
+        change | players | decline | creatures | taken
     }
 
     #[must_use]
     pub const fn from_operand(operand: i64) -> Option<Self> {
-        if operand < 0 || operand > (2 | Self::PLAYERS | Self::DECLINE | Self::CREATURES) {
+        let highest = 2 | Self::PLAYERS | Self::DECLINE | Self::CREATURES | Self::TAKEN;
+        if operand < 0 || operand > highest {
             return None;
         }
         let change = match operand & 3 {
@@ -74,6 +90,11 @@ impl RetargetRule {
             players_only: operand & Self::PLAYERS != 0,
             may_decline: operand & Self::DECLINE != 0,
             creatures_only: operand & Self::CREATURES != 0,
+            control: if operand & Self::TAKEN == 0 {
+                RetargetControl::Kept
+            } else {
+                RetargetControl::Taken
+            },
         })
     }
 }

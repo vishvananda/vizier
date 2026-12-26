@@ -1077,6 +1077,7 @@ fn render_target_change_to_player(
         players_only: true,
         may_decline: false,
         creatures_only: false,
+        control: crate::RetargetControl::Kept,
     })?;
     let mut output = TokenBuilder::default();
     append_activation(&mut output, catalog, face, ability)?;

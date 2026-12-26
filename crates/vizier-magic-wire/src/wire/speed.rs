@@ -181,6 +181,7 @@ pub(super) fn encode_event(
         | MagicEventKind::CopyStateChanged { .. }
         | MagicEventKind::FaceStateChanged { .. }
         | MagicEventKind::StackChoicesChanged { .. }
+        | MagicEventKind::SpellControllerChanged { .. }
         | MagicEventKind::DamageChanged { .. }
         | MagicEventKind::ObjectCounterChanged { .. }
         | MagicEventKind::ComponentOwnerChanged { .. }

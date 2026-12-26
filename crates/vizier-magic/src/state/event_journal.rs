@@ -54,7 +54,8 @@ fn memo_change(state: &MagicState, kind: &MagicEventKind) -> MemoChange {
         | MagicEventKind::RoomDoorsUnlocked { room: object, .. }
         | MagicEventKind::PermanentChanged { object, .. }
         | MagicEventKind::DamageChanged { object, .. }
-        | MagicEventKind::StackChoicesChanged { object, .. } => {
+        | MagicEventKind::StackChoicesChanged { object, .. }
+        | MagicEventKind::SpellControllerChanged { object, .. } => {
             MemoChange::Objects(smallvec::smallvec![*object])
         }
         MagicEventKind::DamageDealt(damage) => MemoChange::Objects(
@@ -749,6 +750,7 @@ fn prepare_undo(
         | MagicEventKind::ObjectDesignationsChanged { object, .. }
         | MagicEventKind::RoomDoorsUnlocked { room: object, .. }
         | MagicEventKind::StackChoicesChanged { object, .. }
+        | MagicEventKind::SpellControllerChanged { object, .. }
         | MagicEventKind::DamageChanged { object, .. }
         | MagicEventKind::ObjectCounterChanged { object, .. } => object_undo(state, *object, false),
         MagicEventKind::CopyStateChanged { object, .. }

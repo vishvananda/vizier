@@ -21,7 +21,7 @@ pub use commander_rules::{
 };
 mod retarget_rule;
 mod snow_mana_bonus;
-pub use retarget_rule::{RetargetChange, RetargetRule};
+pub use retarget_rule::{RetargetChange, RetargetControl, RetargetRule};
 mod stack_object_target;
 mod target_relation;
 pub use snow_mana_bonus::SnowManaBonus;

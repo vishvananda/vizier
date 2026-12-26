@@ -788,6 +788,7 @@ pub(super) fn player_change(
                 players_only: true,
                 may_decline: false,
                 creatures_only: false,
+                control: vizier_content_magic::RetargetControl::Kept,
             }
             .operand(),
         );

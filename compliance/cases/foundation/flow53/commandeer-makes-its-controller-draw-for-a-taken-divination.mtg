@@ -1,0 +1,27 @@
+compliance = 5;
+id = "foundation.flow53.commandeer_makes_its_controller_draw_for_a_taken_divination";
+case = "Commandeer takes a Divination with no target and its new controller draws the cards";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:flow53", "boundary:recipient-root-order"];
+covers = ["608.2c", "108.4"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "273b339c-964b-4a18-8eb5-ceb8abcdfd9e" as $div { owner = A; zone = hand; }
+  card oracle "ad7d854b-d303-40eb-acd6-03a8023e05e7" as $cmd { owner = B; zone = hand; }
+  zone A.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $al2; }
+  zone B.library bottom_to_top { card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl1; card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $bl2; }
+}
+
+actions {
+  A cast $div hold;
+  A pass priority;
+  B cast $cmd targeting $div hold;
+  B pass priority;
+  A pass priority;
+  A pass priority;
+  B pass priority;
+}

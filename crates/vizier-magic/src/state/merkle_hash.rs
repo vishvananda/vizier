@@ -409,6 +409,7 @@ fn mark_event_sections(kind: &MagicEventKind, dirty: &mut [bool; SECTION_COUNT])
         | MagicEventKind::CopyStateChanged { .. }
         | MagicEventKind::FaceStateChanged { .. }
         | MagicEventKind::StackChoicesChanged { .. }
+        | MagicEventKind::SpellControllerChanged { .. }
         | MagicEventKind::DamageChanged { .. }
         | MagicEventKind::ObjectCounterChanged { .. } => mark(Section::Objects),
         MagicEventKind::ComponentOwnerChanged { .. } => mark(Section::Components),

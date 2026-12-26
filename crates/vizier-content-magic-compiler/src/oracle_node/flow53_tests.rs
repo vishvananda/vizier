@@ -291,3 +291,21 @@ fn new_targets_beside_effects_that_ask_nothing() {
         assert!(found.contains("new targets within a sequence"), "{found}");
     }
 }
+
+/// Control of a spell changes before its new targets are chosen. New targets
+/// at random are another rule (rules 115.7 and 608.2c).
+#[test]
+fn control_of_a_target_spell_with_new_targets() {
+    for text in [
+        "Gain control of target spell. You may choose new targets for it.",
+        "Gain control of target noncreature spell. You may choose new targets for it.",
+    ] {
+        compile("Instant", text).unwrap_or_else(|error| panic!("{text}: {error}"));
+    }
+    compile(
+        "Instant",
+        "Gain control of target spell that targets only a single permanent or player. Copy it, \
+         then reselect the targets at random for the spell and the copy.",
+    )
+    .unwrap_err();
+}

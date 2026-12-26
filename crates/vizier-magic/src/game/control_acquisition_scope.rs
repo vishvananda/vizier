@@ -280,6 +280,7 @@ fn explicit_changes(
         | MagicEventKind::TeamParticipationChanged { .. }
         | MagicEventKind::ObjectInformationCaptured(_)
         | MagicEventKind::StackChoicesChanged { .. }
+        | MagicEventKind::SpellControllerChanged { .. }
         | MagicEventKind::DamageChanged { .. }
         | MagicEventKind::ObjectCounterChanged { .. }
         | MagicEventKind::ComponentOwnerChanged { .. }

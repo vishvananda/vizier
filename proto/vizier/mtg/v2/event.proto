@@ -134,6 +134,12 @@ message StackChoicesChanged {
   StackChoices after = 3;
 }
 
+message SpellControllerChanged {
+  vizier.core.v1.ObjectId object = 1;
+  vizier.core.v1.PlayerId before = 2;
+  vizier.core.v1.PlayerId after = 3;
+}
+
 message DamageChanged {
   vizier.core.v1.ObjectId object = 1;
   DamageState before = 2;
@@ -406,6 +412,7 @@ message MagicEventKind {
     KeywordActionPerformed keyword_action_performed = 57;
     RulesHistoryAppended rules_history_appended = 58;
     CardSpecialized card_specialized = 59;
+    SpellControllerChanged spell_controller_changed = 125;
   }
   reserved 29 to 31;
 }

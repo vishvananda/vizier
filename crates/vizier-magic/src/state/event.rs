@@ -562,6 +562,13 @@ pub enum MagicEventKind {
         before: Box<StackChoices>,
         after: Box<StackChoices>,
     },
+    /// An effect gives control of a spell on the stack to another player
+    /// (rules 608.2c and 608.3).
+    SpellControllerChanged {
+        object: ObjectId,
+        before: PlayerId,
+        after: PlayerId,
+    },
     DamageChanged {
         object: ObjectId,
         before: DamageState,
@@ -950,6 +957,7 @@ fn apply_event_kind(
         | MagicEventKind::CopyStateChanged { .. }
         | MagicEventKind::FaceStateChanged { .. }
         | MagicEventKind::StackChoicesChanged { .. }
+        | MagicEventKind::SpellControllerChanged { .. }
         | MagicEventKind::DamageChanged { .. }) => apply_object_mutation(state, value),
         MagicEventKind::ObjectCounterChanged {
             object,
@@ -1280,6 +1288,11 @@ fn apply_object_mutation(
             before,
             after,
         } => mutate_stack_choices(state, *object, before, after),
+        MagicEventKind::SpellControllerChanged {
+            object,
+            before,
+            after,
+        } => mutate_spell_controller(state, *object, *before, *after),
         MagicEventKind::DamageChanged {
             object,
             before,
@@ -1581,6 +1594,26 @@ fn mutate_stack_choices(
         return Err(EventApplyError::Precondition);
     }
     *choices = after.clone();
+    Ok(())
+}
+
+fn mutate_spell_controller(
+    state: &mut MagicState,
+    object: ObjectId,
+    before: PlayerId,
+    after: PlayerId,
+) -> Result<(), EventApplyError> {
+    let object = state
+        .objects_mut()
+        .get_mut(object)
+        .ok_or(EventApplyError::UnknownObject)?;
+    let ObjectRole::Spell(spell) = &mut object.role else {
+        return Err(EventApplyError::WrongObjectRole);
+    };
+    if spell.controller != before || before == after {
+        return Err(EventApplyError::Precondition);
+    }
+    spell.controller = after;
     Ok(())
 }
 

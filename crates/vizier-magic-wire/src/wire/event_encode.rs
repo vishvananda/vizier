@@ -240,6 +240,7 @@ fn encode_standard_event(value: &MagicEventKind) -> wire::magic_event_kind::Kind
         | MagicEventKind::CopyStateChanged { .. }
         | MagicEventKind::FaceStateChanged { .. }
         | MagicEventKind::StackChoicesChanged { .. }
+        | MagicEventKind::SpellControllerChanged { .. }
         | MagicEventKind::DamageChanged { .. } => encode_object_mutation(value),
         MagicEventKind::ComponentOwnerChanged { .. } => {
             Kind::ComponentOwnerChanged(encode_component_owner_event(value))
@@ -382,6 +383,15 @@ fn encode_object_mutation(value: &MagicEventKind) -> wire::magic_event_kind::Kin
             object: Some(encode_object_id(*object)),
             before: Some(encode_choices(before)),
             after: Some(encode_choices(after)),
+        }),
+        MagicEventKind::SpellControllerChanged {
+            object,
+            before,
+            after,
+        } => Kind::SpellControllerChanged(wire::SpellControllerChanged {
+            object: Some(encode_object_id(*object)),
+            before: Some(encode_player(*before)),
+            after: Some(encode_player(*after)),
         }),
         MagicEventKind::DamageChanged {
             object,
@@ -897,6 +907,7 @@ pub(super) fn encode_control_mutation(value: &MagicEventKind) -> wire::magic_eve
         | MagicEventKind::CopyStateChanged { .. }
         | MagicEventKind::FaceStateChanged { .. }
         | MagicEventKind::StackChoicesChanged { .. }
+        | MagicEventKind::SpellControllerChanged { .. }
         | MagicEventKind::DamageChanged { .. }
         | MagicEventKind::ObjectCounterChanged { .. }
         | MagicEventKind::ObjectKnowledgeGranted { .. }

@@ -124,6 +124,7 @@ pub(super) fn records_history(event: &MagicEventKind) -> bool {
         | MagicEventKind::FaceStateChanged { .. }
         | MagicEventKind::CardSpecialized(_)
         | MagicEventKind::StackChoicesChanged { .. }
+        | MagicEventKind::SpellControllerChanged { .. }
         | MagicEventKind::DamageChanged { .. }
         | MagicEventKind::ObjectCounterChanged { .. }
         | MagicEventKind::ComponentOwnerChanged { .. }

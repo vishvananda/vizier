@@ -13,7 +13,9 @@ use super::context::{Lowered, Lowering, NodeCapability};
 use crate::TargetSpecPredicate;
 use crate::gather::Gather as _;
 use oracle_ir_grammar::model::ir;
-use vizier_content_magic::{RetargetChange, RetargetRule, SoleTarget, StackController, StackKinds};
+use vizier_content_magic::{
+    RetargetChange, RetargetControl, RetargetRule, SoleTarget, StackController, StackKinds,
+};
 use vizier_rules::{ActionKind, Register};
 
 /// A spell or ability on the stack that is told by its kind, its controller,
@@ -344,6 +346,60 @@ pub(super) fn optional(
     Some(retarget(lowering, scope, operation, true))
 }
 
+/// "Gain control of target spell. You may choose new targets for it": the
+/// control changes first, so the new targets are those that the new
+/// controller can target (rules 115.7 and 608.2c).
+pub(super) fn take(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    operation: &ir::Operation,
+) -> Lowered<()> {
+    let ir::Operation::TakeSpell {
+        actor,
+        object,
+        targets,
+    } = operation
+    else {
+        unreachable!("the caller selects TakeSpell");
+    };
+    let (
+        ir::NewTargets::May,
+        ir::PlayerSet::One(ir::PlayerRef::AbilityController),
+        ir::ObjectRef::Target { slot, index },
+    ) = (targets, actor, object)
+    else {
+        return Err(refuse(
+            lowering,
+            operation,
+            "no control change of a spell on the stack",
+        ));
+    };
+    let target = scope
+        .bindings
+        .target(slot.0, *index)
+        .map(|binding| binding.register)
+        .filter(|register| scope.bindings.spell_targets.contains(register));
+    let Some(target) = target else {
+        return Err(refuse(
+            lowering,
+            operation,
+            "no control change of this stack object",
+        ));
+    };
+    let chooser = lowering.field("actor", |lowering| {
+        super::players::lower_player(lowering, scope, &ir::PlayerRef::AbilityController)
+    })?;
+    let object = super::object_refs::object_of(scope, target);
+    let rule = RetargetRule {
+        control: RetargetControl::Taken,
+        ..RetargetRule::new(RetargetChange::MayKeep)
+    };
+    let rule = scope.emitter.constant(rule.operand());
+    let inputs = vec![object, chooser, rule];
+    super::operation::apply(scope, ActionKind::RetargetStackObject, inputs, 1);
+    Ok(())
+}
+
 pub(super) fn lower(
     lowering: &mut Lowering,
     scope: &mut Scope,
@@ -473,6 +529,7 @@ fn retarget(
         players_only,
         may_decline,
         creatures_only,
+        control: RetargetControl::Kept,
     };
     let rule = scope.emitter.constant(rule.operand());
     let mut inputs: Vec<Register> = vec![object, chooser, rule];

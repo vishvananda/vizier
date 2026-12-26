@@ -257,6 +257,7 @@ fn hash_event_kind(hash: &mut CanonicalHasher, value: &MagicEventKind) {
         | MagicEventKind::CopyStateChanged { .. }
         | MagicEventKind::FaceStateChanged { .. }
         | MagicEventKind::StackChoicesChanged { .. }
+        | MagicEventKind::SpellControllerChanged { .. }
         | MagicEventKind::DamageChanged { .. }) => hash_object_mutation(hash, value),
         MagicEventKind::CardSpecialized(change) => {
             hash.tag(230);
@@ -407,6 +408,16 @@ fn hash_object_mutation(hash: &mut CanonicalHasher, value: &MagicEventKind) {
             hash_object_id(hash, *object);
             hash_stack_choices(hash, before);
             hash_stack_choices(hash, after);
+        }
+        MagicEventKind::SpellControllerChanged {
+            object,
+            before,
+            after,
+        } => {
+            hash.tag(240);
+            hash_object_id(hash, *object);
+            hash.u32(before.0);
+            hash.u32(after.0);
         }
         MagicEventKind::DamageChanged {
             object,
@@ -750,6 +761,7 @@ fn hash_control_mutation(hash: &mut CanonicalHasher, value: &MagicEventKind) {
         | MagicEventKind::FaceStateChanged { .. }
         | MagicEventKind::CardSpecialized(_)
         | MagicEventKind::StackChoicesChanged { .. }
+        | MagicEventKind::SpellControllerChanged { .. }
         | MagicEventKind::DamageChanged { .. }
         | MagicEventKind::ObjectCounterChanged { .. }
         | MagicEventKind::ComponentOwnerChanged { .. }

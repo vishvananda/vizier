@@ -56,6 +56,7 @@ pub(crate) fn validate_pinned_event(
         | MagicEventKind::FaceStateChanged { .. }
         | MagicEventKind::CardSpecialized(_)
         | MagicEventKind::StackChoicesChanged { .. }
+        | MagicEventKind::SpellControllerChanged { .. }
         | MagicEventKind::DamageChanged { .. }
         | MagicEventKind::ObjectCounterChanged { .. }
         | MagicEventKind::ComponentOwnerChanged { .. }

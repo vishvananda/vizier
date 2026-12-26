@@ -11,11 +11,16 @@
 //! Work: linear in the legal targets of the object.
 #![forbid(clippy::wildcard_enum_match_arm)]
 
-use vizier_content_magic::{AbilityDefinition, RetargetChange, RetargetRule, TargetPredicate};
+use vizier_content_magic::{
+    AbilityDefinition, RetargetChange, RetargetControl, RetargetRule, TargetPredicate,
+};
 use vizier_core::{ObjectId, PlayerId};
 
-use super::command::{BoundaryPlan, faulted};
+use super::command::{
+    BoundaryPlan, InitialMutation, InitialPlan, ResolutionAnswers, ResolutionDecision, faulted,
+};
 use super::evaluator::ProgramEffect;
+use super::in_flight::{InFlightStage, InFlightSubject};
 use super::query::AbilityTargetQueries;
 use super::resolve::{StagedSpellPrelude, start_resolving, stop_resolving};
 use super::{EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, PendingTargetGroup, Target};
@@ -78,6 +83,8 @@ enum Change {
 
 struct ReassignmentContext {
     chooser: PlayerId,
+    /// The spell that the chooser takes first, and who controls it now.
+    taken: Option<(ObjectId, PlayerId)>,
     target: Option<ObjectId>,
     before: StackChoices,
     groups: Vec<PendingTargetGroup>,
@@ -132,6 +139,8 @@ pub(super) fn resolve_spell(
     };
     if context.groups.is_empty() {
         finish(engine, meta, stack_object, &context, None, sequence.beside)
+    } else if let Some(change) = context.take_control() {
+        pause_after_control(engine, meta, stack_object, context, change)
     } else {
         engine.suspend_spell_resolution_for_targets(
             meta,
@@ -268,6 +277,7 @@ fn context_for_request(
     let chooser = request.chooser.unwrap_or(request.controller);
     let nothing = ReassignmentContext {
         chooser,
+        taken: None,
         target: None,
         before: StackChoices::default(),
         groups: Vec::new(),
@@ -279,15 +289,31 @@ fn context_for_request(
     let ObjectReference::Live(target) = request.target else {
         return Some(nothing);
     };
-    if !engine.state.objects().get(*target).is_some_and(|object| {
-        matches!(
-            object.role,
-            ObjectRole::Spell(_) | ObjectRole::StackAbility(_)
+    let spell = match engine
+        .state
+        .objects()
+        .get(*target)
+        .map(|object| &object.role)
+    {
+        Some(ObjectRole::Spell(_)) => true,
+        Some(ObjectRole::StackAbility(_)) => false,
+        Some(
+            ObjectRole::ZoneCard
+            | ObjectRole::Permanent(_)
+            | ObjectRole::InherentAbility(_)
+            | ObjectRole::Emblem { .. },
         )
-    }) {
-        return Some(nothing);
-    }
-    let owner = engine.rules_query().controller(*target)?;
+        | None => return Some(nothing),
+    };
+    let controller = engine.rules_query().controller(*target)?;
+    // The new targets are those that the new controller can target.
+    let (owner, taken) = match request.rule.control {
+        RetargetControl::Kept => (controller, None),
+        RetargetControl::Taken if spell && controller != chooser => {
+            (chooser, Some((*target, controller)))
+        }
+        RetargetControl::Taken => (controller, None),
+    };
     let (payload, mut groups, base_choices) =
         super::copy_spell::offered_targets(engine, owner, request.target)?;
     let before = payload.choices().clone();
@@ -359,6 +385,7 @@ fn context_for_request(
     };
     Some(ReassignmentContext {
         chooser,
+        taken,
         target: Some(*target),
         before,
         groups,
@@ -366,6 +393,50 @@ fn context_for_request(
         is_ability,
         change,
     })
+}
+
+impl ReassignmentContext {
+    fn take_control(&self) -> Option<MagicEventKind> {
+        self.taken
+            .map(|(object, before)| MagicEventKind::SpellControllerChanged {
+                object,
+                before,
+                after: self.chooser,
+            })
+    }
+}
+
+/// Ask for the new targets with the control already changed (rule 608.2c).
+fn pause_after_control(
+    engine: &mut MagicEngine,
+    meta: MagicCommandMeta,
+    stack_object: ObjectId,
+    context: ReassignmentContext,
+    change: MagicEventKind,
+) -> MagicOutcome {
+    engine.commit_resolution_pause_initial(
+        meta,
+        RulesSource::Object(ObjectReference::Live(stack_object)),
+        InitialPlan {
+            mutations: vec![InitialMutation::Events(vec![
+                start_resolving(engine, stack_object),
+                change,
+            ])],
+            ..InitialPlan::default()
+        },
+        ResolutionDecision {
+            subject: InFlightSubject::ResolutionSpell(stack_object),
+            player: context.chooser,
+            stage: InFlightStage::Targets {
+                groups: context.groups,
+                choices: context.base_choices,
+            },
+            mana_abilities: Vec::new(),
+            special_mana: Vec::new(),
+            evaluation: None,
+            answers: ResolutionAnswers::default(),
+        },
+    )
 }
 
 /// The targets that one group of the object now has.
@@ -618,7 +689,7 @@ fn finish(
             Err(error) => return faulted(error),
         }
     };
-    let mut after = Vec::new();
+    let mut after: Vec<_> = context.take_control().into_iter().collect();
     if let Some(target) = context.target
         && choices != context.before
     {
@@ -639,7 +710,16 @@ fn finish(
             lifelink: None,
             reveal_grants: Vec::new(),
             payment_prefix: Vec::new(),
-            before: vec![start_resolving(engine, stack_object)],
+            // A pause after a change of control already marked the object.
+            before: engine
+                .rules_query()
+                .resolution_reference(stack_object)
+                .is_none_or(|reference| {
+                    engine.active_flow().stack.resolving.as_ref() != Some(&reference)
+                })
+                .then(|| start_resolving(engine, stack_object))
+                .into_iter()
+                .collect(),
             before_zone_change_batches: Vec::new(),
             middle: Vec::new(),
             middle_zone_change_batches: Vec::new(),

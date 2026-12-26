@@ -270,6 +270,11 @@ pub(crate) fn decode_event_kind(
                 "stack_choices_changed.after",
             )?)?),
         }),
+        Kind::SpellControllerChanged(value) => Ok(MagicEventKind::SpellControllerChanged {
+            object: decode_object_id(required(value.object, "spell_controller_changed.object")?)?,
+            before: decode_player(required(value.before, "spell_controller_changed.before")?),
+            after: decode_player(required(value.after, "spell_controller_changed.after")?),
+        }),
         Kind::DamageChanged(value) => Ok(MagicEventKind::DamageChanged {
             object: decode_object_id(required(value.object, "damage_changed.object")?)?,
             before: decode_damage(required(value.before, "damage_changed.before")?)?,
@@ -466,6 +471,7 @@ fn decode_control_mutation(
         | Kind::ObjectKnowledgeGranted(_)
         | Kind::CopyStateChanged(_)
         | Kind::StackChoicesChanged(_)
+        | Kind::SpellControllerChanged(_)
         | Kind::RegionReordered(_)
         | Kind::FaceStateChanged(_)
         | Kind::RandomOutcome(_)

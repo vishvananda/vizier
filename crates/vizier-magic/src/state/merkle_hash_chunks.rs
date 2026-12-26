@@ -941,6 +941,7 @@ pub(super) fn mark_chunked_dirty(
         MagicEventKind::PermanentChanged { object, .. }
         | MagicEventKind::FaceStateChanged { object, .. }
         | MagicEventKind::StackChoicesChanged { object, .. }
+        | MagicEventKind::SpellControllerChanged { object, .. }
         | MagicEventKind::DamageChanged { object, .. }
         | MagicEventKind::ObjectCounterChanged { object, .. } => {
             objects.mark_slot(object.slot);

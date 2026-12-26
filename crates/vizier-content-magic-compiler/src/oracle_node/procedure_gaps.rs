@@ -139,8 +139,6 @@ pub(super) fn unrun(operation: &ir::Operation) -> Option<&'static str> {
         "one receipt for the results of alternative branches"
     } else if let O::ChoosePowerToughness { .. } = operation {
         "no choice among printed pairs of power and toughness"
-    } else if let O::TakeSpell { .. } = operation {
-        "no control change of a spell on the stack"
     } else if let O::SetX { .. } = operation {
         "no X that an effect gives to a spell or ability"
     } else if let O::LimitX { .. } = operation {

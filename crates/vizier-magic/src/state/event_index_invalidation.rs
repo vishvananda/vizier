@@ -69,6 +69,7 @@ pub(super) fn invalidate_for_event(state: &mut MagicState, event: &MagicEventKin
         | MagicEventKind::PermanentChanged { .. }
         | MagicEventKind::ObjectInformationCaptured(_)
         | MagicEventKind::StackChoicesChanged { .. }
+        | MagicEventKind::SpellControllerChanged { .. }
         | MagicEventKind::DamageChanged { .. }
         | MagicEventKind::ObjectCounterChanged { .. }
         | MagicEventKind::ComponentOwnerChanged { .. }

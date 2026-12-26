@@ -588,6 +588,7 @@ fn dispatch_operation(
         }
         ir::Operation::CopyOnStack { .. } => copy_on_stack(lowering, scope, operation),
         ir::Operation::Retarget { .. } => super::retarget::lower(lowering, scope, operation),
+        ir::Operation::TakeSpell { .. } => super::retarget::take(lowering, scope, operation),
         ir::Operation::Counter {
             objects,
             destination,
@@ -751,7 +752,6 @@ fn dispatch_operation(
         | ir::Operation::BeginOnBattlefield { .. }
         | ir::Operation::TurnFaceDownAs { .. }
         | ir::Operation::CopyEach { .. }
-        | ir::Operation::TakeSpell { .. }
         | ir::Operation::SetX { .. }
         | ir::Operation::ChooseAndPay { .. }
         | ir::Operation::Bid { .. }
