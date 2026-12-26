@@ -166,11 +166,11 @@ fn delayed_combat_block_triggers(
         }
         if trigger.observes(TriggerEventKind::BecomesBlocked) {
             for declaration in &combat.blockers {
-                if declaration.origin == crate::state::BlockOrigin::PutBlocking {
-                    continue;
-                }
                 for attacker in &declaration.attackers {
+                    // An entry already blocking does not "block" (rule
+                    // 509.3a). Its attacker is blocked by it (rule 509.3d).
                     let other = if declaration.blocker == *source
+                        && declaration.origin != crate::state::BlockOrigin::PutBlocking
                         && trigger.observes(TriggerEventKind::BecomesBlocking)
                     {
                         Some(*attacker)
@@ -504,12 +504,14 @@ mod tests {
                 &trigger.captured
             ));
         }
+        // The attacker is blocked by an entry already blocking too (rule
+        // 509.3d).
         combat.blockers[0].origin = BlockOrigin::PutBlocking;
         assert_eq!(
             delayed_combat_block_triggers(&engine, &combat, caused_by, false)
                 .unwrap()
                 .len(),
-            1
+            2
         );
         combat.blockers = vec![BlockerAssignment {
             blocker: source,

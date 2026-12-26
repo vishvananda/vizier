@@ -69,7 +69,8 @@ pub enum TriggerEventKind {
     /// Permission to exert this source during declaration, and its reflexive trigger.
     EnlistedAsAttacker,
     ExertedAsAttacker,
-    /// A creature actually blocks, excluding entry already blocking (CR 509.3a).
+    /// A creature actually blocks, excluding entry already blocking (CR
+    /// 509.3a). The creature that it blocks observes that entry too (509.3d).
     CreatureBlocks,
     SpellCopied,
     /// A committed increase in a player's life total.

@@ -38,7 +38,7 @@ pub(super) fn blocking_origin_and_captured_subject_control_flanking() {
     for (origin, count) in [
         (crate::state::BlockOrigin::Declared, 1),
         (crate::state::BlockOrigin::EffectMadeBlocking, 1),
-        (crate::state::BlockOrigin::PutBlocking, 0),
+        (crate::state::BlockOrigin::PutBlocking, 1),
     ] {
         let mut observed_combat = combat.clone();
         observed_combat.blockers[0].origin = origin;
