@@ -154,6 +154,7 @@ impl MagicEngine {
             | AdditionalCostDefinition::BlightX
             | AdditionalCostDefinition::DiscardXCards(_)
             | AdditionalCostDefinition::GainLife { .. }
+            | AdditionalCostDefinition::EachOtherPlayerGainsLife(_)
             | AdditionalCostDefinition::DiscardHand
             | AdditionalCostDefinition::MoveLibraryTop { .. }
             | AdditionalCostDefinition::PayPlayerCounters { .. }

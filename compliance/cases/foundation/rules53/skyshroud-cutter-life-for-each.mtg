@@ -1,0 +1,23 @@
+compliance = 5;
+id = "foundation.rules53.skyshroud-cutter-life-for-each";
+case = "Skyshroud Cutter enters after each other player gained five life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:rules53", "boundary:recipient-root-order"];
+covers = ["118.9", "119.3"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, C, A]; }
+  player A { life = 20; }
+  player B { life = 20; }
+  player C { life = 20; }
+  mana A = {};
+  mana B = {};
+  card oracle "fbd71691-d0fd-4842-913b-fe6096d509a3" as $cutter { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+}
+
+actions {
+  A cast $cutter choosing { mode_group 1 = [mode 2]; };
+}

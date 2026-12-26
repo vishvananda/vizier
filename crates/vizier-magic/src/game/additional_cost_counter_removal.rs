@@ -129,6 +129,7 @@ fn removal(cost: &AdditionalCostDefinition) -> Option<(&TargetPredicate, Counter
         | AdditionalCostDefinition::DiscardRandomCards(_)
         | AdditionalCostDefinition::DiscardCard { .. }
         | AdditionalCostDefinition::GainLife { .. }
+        | AdditionalCostDefinition::EachOtherPlayerGainsLife(_)
         | AdditionalCostDefinition::DiscardHand
         | AdditionalCostDefinition::MoveLibraryTop { .. }
         | AdditionalCostDefinition::PayPlayerCounters { .. }

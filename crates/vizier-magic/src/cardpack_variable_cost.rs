@@ -26,6 +26,7 @@ pub(super) fn has_variable(cost: &Cost) -> bool {
         | Cost::CollectEvidence(_)
         | Cost::Flash(_)
         | Cost::Waterbend(_)
+        | Cost::EachOtherPlayerGainsLife(_)
         | Cost::DiscardHand
         | Cost::MoveLibraryTop { .. }
         | Cost::PayPlayerCounters { .. }

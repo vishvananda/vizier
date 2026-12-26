@@ -118,6 +118,7 @@ pub fn cost_list_part(cost: &AdditionalCostDefinition) -> Option<CostListPart> {
         | Cost::SacrificePermanentOrPay { .. }
         | Cost::SacrificeAnyNumber(_)
         | Cost::DiscardHand
+        | Cost::EachOtherPlayerGainsLife(_)
         | Cost::Alternatives { .. }
         | Cost::RemoveCountersExact { .. }
         | Cost::RemoveAnyCounters { .. }

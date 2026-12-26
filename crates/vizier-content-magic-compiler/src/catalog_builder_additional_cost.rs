@@ -194,6 +194,9 @@ pub(crate) fn lower_costs(
             AdditionalCostSpec::Extension(crate::AdditionalCostExtension::TapAttachedPermanent) => {
                 Ok(AdditionalCostDefinition::TapAttachedPermanent)
             }
+            AdditionalCostSpec::Extension(
+                crate::AdditionalCostExtension::EachOtherPlayerGainsLife(amount),
+            ) => Ok(AdditionalCostDefinition::EachOtherPlayerGainsLife(*amount)),
             AdditionalCostSpec::Extension(crate::AdditionalCostExtension::DiscardHand) => {
                 Ok(AdditionalCostDefinition::DiscardHand)
             }

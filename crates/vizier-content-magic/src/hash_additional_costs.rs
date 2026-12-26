@@ -30,6 +30,10 @@ pub(super) fn hash(hash: &mut CanonicalHasher, costs: &[crate::AdditionalCostDef
                 self::hash(hash, std::slice::from_ref(each));
             }
             crate::AdditionalCostDefinition::DiscardHand => hash.tag(48),
+            crate::AdditionalCostDefinition::EachOtherPlayerGainsLife(amount) => {
+                hash.tag(86);
+                hash.u32(u32::from(*amount));
+            }
             crate::AdditionalCostDefinition::PayPlayerCounters { counter, count } => {
                 hash.tag(47);
                 hash.i64(counter.runtime_tag());

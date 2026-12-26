@@ -67,6 +67,7 @@ pub(in crate::game) fn additional_cost_object_choice_count(
             | AdditionalCostDefinition::PutSourceCounters { .. }
             | AdditionalCostDefinition::TapAttachedPermanent
             | AdditionalCostDefinition::DiscardLastCardDrawnThisTurn
+            | AdditionalCostDefinition::EachOtherPlayerGainsLife(_)
             | AdditionalCostDefinition::DiscardHand
             | AdditionalCostDefinition::DiscardRandomCards(_)
             | AdditionalCostDefinition::SacrificeGrantingObject

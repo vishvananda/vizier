@@ -79,6 +79,7 @@ pub(super) fn permanent_types(cost: &AdditionalCostSpec) -> Vec<PermanentType> {
             | Extension::Flash(_)
             | Extension::Waterbend(_)
             | Extension::DiscardHand
+            | Extension::EachOtherPlayerGainsLife(_)
             | Extension::MoveLibraryTop { .. }
             | Extension::PayPlayerCounters { .. }
             | Extension::Behold { .. }
@@ -124,6 +125,7 @@ pub(super) fn token_subtype(cost: &AdditionalCostSpec) -> Option<&str> {
             | Extension::Flash(_)
             | Extension::Waterbend(_)
             | Extension::DiscardHand
+            | Extension::EachOtherPlayerGainsLife(_)
             | Extension::PayPlayerCounters { .. }
             | Extension::CraftMaterials(_)
             | Extension::SacrificePermanentWithManaValue { .. }
@@ -238,6 +240,7 @@ pub(super) fn subtypes(cost: &AdditionalCostSpec) -> Vec<&str> {
             | Extension::Flash(_)
             | Extension::Waterbend(_)
             | Extension::DiscardHand
+            | Extension::EachOtherPlayerGainsLife(_)
             | Extension::MoveLibraryTop { .. }
             | Extension::PayPlayerCounters { .. }
             | Extension::Behold { .. }
@@ -304,6 +307,7 @@ pub(super) fn supertypes(cost: &AdditionalCostSpec) -> Vec<&str> {
             | Extension::Flash(_)
             | Extension::Waterbend(_)
             | Extension::DiscardHand
+            | Extension::EachOtherPlayerGainsLife(_)
             | Extension::MoveLibraryTop { .. }
             | Extension::PayPlayerCounters { .. }
             | Extension::Behold { .. }
@@ -370,6 +374,7 @@ pub(super) fn keywords(cost: &AdditionalCostSpec) -> Vec<GrantedKeyword> {
             | Extension::Flash(_)
             | Extension::Waterbend(_)
             | Extension::DiscardHand
+            | Extension::EachOtherPlayerGainsLife(_)
             | Extension::MoveLibraryTop { .. }
             | Extension::PayPlayerCounters { .. }
             | Extension::Behold { .. }

@@ -136,6 +136,7 @@ impl MagicEngine {
             | AdditionalCostDefinition::TapAttachedPermanent
             | AdditionalCostDefinition::ExileCardsFromSingleGraveyard { .. }
             | AdditionalCostDefinition::GainLife { .. }
+            | AdditionalCostDefinition::EachOtherPlayerGainsLife(_)
             | AdditionalCostDefinition::DiscardHand
             | AdditionalCostDefinition::MoveLibraryTop { .. }
             | AdditionalCostDefinition::PayPlayerCounters { .. }

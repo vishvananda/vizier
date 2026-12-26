@@ -90,6 +90,8 @@ pub enum AdditionalCostExtension {
     BlightX,
     /// Discard the entire hand as one cost, including an empty hand.
     DiscardHand,
+    /// Each other player gains this much life.
+    EachOtherPlayerGainsLife(u16),
     DiscardChosenCard,
     PutHandCardOnLibraryTop,
     DiscardPermanentsOfType {

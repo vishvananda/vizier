@@ -109,7 +109,8 @@ pub(super) fn object_cost_label(
         | AdditionalCostDefinition::TapAttachedPermanent => "Tap",
         AdditionalCostDefinition::ExertSource => "Exert",
         AdditionalCostDefinition::UntapPermanentCount { .. } => "Untap",
-        AdditionalCostDefinition::GainLife { .. } => "Grant life",
+        AdditionalCostDefinition::GainLife { .. }
+        | AdditionalCostDefinition::EachOtherPlayerGainsLife(_) => "Grant life",
         AdditionalCostDefinition::PayLife(_) => "Pay life",
         AdditionalCostDefinition::DiscardHand => "Discard hand",
         AdditionalCostDefinition::MoveLibraryTop {

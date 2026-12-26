@@ -49,3 +49,28 @@ pub(super) fn append(
     mutations.push(event);
     Some(())
 }
+
+/// Each other player gains the life (rules 118.3 and 119.7): where one of them
+/// cannot gain it, the cost cannot be paid. One event for each other player.
+pub(super) fn others<'a>(
+    engine: &MagicEngine,
+    payer: PlayerId,
+    amount: u16,
+    preceding: &(impl DoubleEndedIterator<Item = &'a MagicEventKind> + Clone),
+) -> Option<Vec<MagicEventKind>> {
+    // The players differ, so no event of this list changes another's total.
+    engine
+        .participating_players()
+        .into_iter()
+        .filter(|player| *player != payer)
+        .map(|player| {
+            crate::game::trigger_life::change_after(
+                engine.rules_query(),
+                preceding.clone(),
+                player,
+                i64::from(amount),
+            )
+            .ok()?
+        })
+        .collect()
+}
