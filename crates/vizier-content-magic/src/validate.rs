@@ -1323,10 +1323,10 @@ fn valid_activation_program(ability: &AbilityDefinition, catalog: &DefinitionCat
     let static_replacement_valid = ability.kind != AbilityKind::Static
         || ability.programs.replacement.is_none_or(|program| {
             catalog.program(program).is_some_and(|program| {
-                // Only a tapped entry, entry counters and an entry copy
-                // ask the condition of their ability.
+                // Only a tapped entry, entry counters, an entry copy and an
+                // entry operation ask the condition of their ability.
                 if ability.programs.condition.is_some() {
-                    return matches!(
+                    return crate::is_entry_operation_program(program) || matches!(
                         decode_static_operation(program),
                         Ok(crate::StaticOperation::EntersTapped
                             | crate::StaticOperation::EntersAsCopy { .. }

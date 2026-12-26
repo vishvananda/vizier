@@ -213,7 +213,7 @@ fn cast_fact(filter: &ir::ObjectFilter) -> bool {
         filter,
         ir::ObjectFilter::Cast { .. }
             | ir::ObjectFilter::KickedWith(_)
-            | ir::ObjectFilter::State(ir::ObjectState::Escaped)
+            | ir::ObjectFilter::State(ir::ObjectState::Escaped | ir::ObjectState::Kicked)
             | ir::ObjectFilter::Property {
                 property: ir::Property::SpellX,
                 test: ir::NumberTest::Compare {
