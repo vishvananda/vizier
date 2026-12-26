@@ -1,0 +1,32 @@
+compliance = 5;
+id = "foundation.perms53.discard_price_instant";
+case = "An offered instant cast for a discarded card shows that card to every player";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["play-permission", "boundary:recipient-root-order"];
+covers = ["118.9", "404.2", "608.2g"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "e229d55c-9513-437d-bd67-015ac46aaa18" as $claw { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $pitch { owner = A; controller = A; zone = hand; }
+  zone A.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $deep { owner = A; }
+    card oracle "ac2086fe-98ee-4280-9c7c-c5c2d6548a8b" as $bear { owner = A; }
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $top { owner = A; }
+  }
+  zone B.library bottom_to_top {
+    card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $bl1 { owner = B; }
+  }
+}
+
+actions {
+  A attack [$claw] at B;
+  A choose for $claw choice 0 = $bear;
+  A choose for $bear choice 0 = B;
+  A choose for $bear choice 0 = [$pitch];
+  A pass priority;
+  B pass priority;
+}
