@@ -935,3 +935,49 @@ fn a_loop_of_reads_runs_again_but_a_branch_alone_does_not() {
     assert!(!super::reading_loop(&branch));
     assert!(!super::reading_loop(&visit(vec![Operation::Return])));
 }
+
+/// A later pass of a repeated process holds the arrivals of the pass before.
+/// They are dead only if each pass writes them again before it reads them.
+#[test]
+fn the_arrivals_of_the_pass_before_are_dead_only_if_no_pass_reads_them() {
+    let moved = Register::new(5, ValueType::ObjectSet);
+    let loaded = Register::new(6, ValueType::ObjectSet);
+    let tag = crate::zone_move_arrivals_capture(moved).unwrap().tag;
+    let load = Operation::LoadCapture {
+        out: loaded,
+        capture_tag: tag,
+    };
+    let zone_move = Operation::ProposeEventWithResult {
+        out: moved,
+        kind: ProposalKind::ZoneMove,
+        inputs: Vec::new(),
+    };
+    let start = act(ActionKind::ProcessStart, Vec::new(), false);
+    let again = act(ActionKind::RepeatProcess, Vec::new(), false);
+    let dead = |operations, at| {
+        crate::choice_prefix::visit_captures(&program(operations), &ChoicePosition::root(at))
+    };
+
+    let written_first = vec![
+        start.clone(),
+        discard(PLAYER),
+        zone_move.clone(),
+        load.clone(),
+        again.clone(),
+    ];
+    assert_eq!(dead(written_first, 1), BTreeSet::from([tag]));
+
+    // The next pass reads what the pass before moved.
+    let read_by_the_next_pass = vec![
+        start.clone(),
+        load.clone(),
+        discard(PLAYER),
+        zone_move.clone(),
+        again,
+    ];
+    assert_eq!(dead(read_by_the_next_pass, 2), BTreeSet::new());
+
+    // A program that does not repeat keeps each value.
+    let once = vec![start, discard(PLAYER), zone_move, load];
+    assert_eq!(dead(once, 1), BTreeSet::new());
+}
