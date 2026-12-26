@@ -1,10 +1,10 @@
 //! Decode the operands of a choice by several players without changing state.
 use super::{
     CoreActionEffect, EvaluationError, ProgramEffect, RegisterFile, int_value, object_set_value,
-    player_value,
+    player_value, set_test,
 };
 use crate::state::{ObjectReference, PlayersObjectSelectionInstruction};
-use vizier_rules::{ActionKind, ChoosingPlayers, Register};
+use vizier_rules::{ActionKind, ChoosingPlayers, Register, TESTED_CHOICE};
 
 pub(super) fn evaluate(
     inputs: &[Register],
@@ -50,6 +50,18 @@ pub(super) fn evaluate(
     let candidates = live(objects).ok_or(EvaluationError::UnsupportedAction(
         ActionKind::PlayersObjectSelection,
     ))?;
+    let mut relation = int_value(registers, choosers.index)?;
+    let (test, descriptions) = if relation < TESTED_CHOICE {
+        (None, descriptions)
+    } else {
+        relation -= TESTED_CHOICE;
+        let [code, bound, groups @ ..] = descriptions else {
+            return Err(unsupported);
+        };
+        let kind = ActionKind::PlayersObjectSelection;
+        let test = set_test(registers, kind, *code, *bound, groups)?;
+        (Some(test), &[][..])
+    };
     let descriptions = descriptions
         .iter()
         .map(|register| {
@@ -58,7 +70,7 @@ pub(super) fn evaluate(
             )
         })
         .collect::<Result<Vec<_>, _>>()?;
-    let choosers = ChoosingPlayers::from_operand(int_value(registers, choosers.index)?).ok_or(
+    let choosers = ChoosingPlayers::from_operand(relation).ok_or(
         EvaluationError::UnsupportedAction(ActionKind::PlayersObjectSelection),
     )?;
     let hands = match int_value(registers, hands.index)? {
@@ -80,6 +92,7 @@ pub(super) fn evaluate(
             hands,
             answers: Vec::new(),
             descriptions,
+            test,
         }),
     ));
     Ok(())

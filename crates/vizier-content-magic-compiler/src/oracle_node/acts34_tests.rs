@@ -231,10 +231,6 @@ fn each_player_keeps_one_permanent_of_each_kind() {
     ] {
         compile("Sorcery", text).expect(text);
     }
-    // Each creature of a party fills one role only.
-    let party =
-        "Each player chooses a party from among creatures they control, then sacrifices the rest.";
-    compile("Sorcery", party).expect_err(party);
 }
 
 /// A chosen mode is a body of its own, so each player of a set can choose the

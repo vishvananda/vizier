@@ -1,0 +1,32 @@
+compliance = 5;
+id = "flow54.destined-confrontation-lets-a-player-keep-nothing";
+case = "A player can keep no creature, and each chosen set is tested alone";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["Destined Confrontation", "boundary:recipient-root-order"];
+covers = ["101.4", "608.2d", "701.21a"];
+
+state {
+  turn { number = 3; active = A; phase = precombat_main; step = none; upcoming = [B, A]; }
+  mana A = { white: 6, blue: 6, black: 6, green: 6, colorless: 6 };
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $two2 { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $giant { owner = A; controller = A; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bbear { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "342199e0-15b6-4824-83da-25caef2592b3" as $bgiant { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "381fa2a9-69fc-4558-a0ac-fb99c6f8d77f" as $bwiz { owner = B; controller = B; zone = battlefield; controlled_since = before_current_turn; }
+  card oracle "9703140f-36ee-4427-a390-c1dbdb9e4ee9" as $spell { owner = A; zone = hand; }
+  zone B.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $blib { owner = B; }
+  }
+  zone A.library bottom_to_top {
+    card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $alib { owner = A; }
+  }
+}
+
+actions {
+  A cast $spell;
+  A choose for $spell choice 0 = [];
+  B choose for $spell choice 0 = [$bbear, $bwiz];
+}

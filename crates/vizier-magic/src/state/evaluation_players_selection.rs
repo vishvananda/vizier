@@ -19,6 +19,9 @@ pub struct PlayersObjectSelectionInstruction {
     /// The descriptions that the chosen objects of one player stand for, each
     /// for one of its own. Empty when the bounds alone limit the answer.
     pub descriptions: Vec<Vec<ObjectId>>,
+    /// The condition that the whole answer of one player meets. Such a player
+    /// chooses any number of objects.
+    pub test: Option<super::SelectionTest>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -55,6 +58,10 @@ impl CanonicalEncode for PlayersObjectSelectionInstruction {
                     hash.value(object);
                 }
             }
+        }
+        // A request without a test keeps its hash.
+        if let Some(test) = &self.test {
+            hash.value(test);
         }
     }
 }

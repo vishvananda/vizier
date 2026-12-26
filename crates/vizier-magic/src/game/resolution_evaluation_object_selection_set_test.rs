@@ -23,9 +23,11 @@ pub(super) fn valid(request: &ObjectSelectionInstruction) -> bool {
     let Some(test) = &request.test else {
         return true;
     };
-    if request.by_chance {
-        return false;
-    }
+    !request.by_chance && bounded(test)
+}
+
+/// Whether one answer can be matched against this test.
+pub(in crate::game) fn bounded(test: &SelectionTest) -> bool {
     match test {
         SelectionTest::DifferentNames
         | SelectionTest::DifferentControllers
@@ -147,36 +149,44 @@ pub(super) fn accepts(
     request: &ObjectSelectionInstruction,
     selected: &[ObjectId],
 ) -> bool {
-    match &request.test {
-        None => true,
-        Some(SelectionTest::DifferentNames) => different_names(queries, selected),
-        Some(SelectionTest::DifferentControllers) => {
+    request.test.as_ref().is_none_or(|test| {
+        let required = request.policy.require_count;
+        meets(queries, test, required, request.candidates.len(), selected)
+    })
+}
+
+/// Whether the answer meets the test. A required selection from `offered`
+/// candidates also takes what the test demands of it.
+pub(in crate::game) fn meets(
+    queries: RulesQuery<'_>,
+    test: &SelectionTest,
+    required: bool,
+    offered: usize,
+    selected: &[ObjectId],
+) -> bool {
+    match test {
+        SelectionTest::DifferentNames => different_names(queries, selected),
+        SelectionTest::DifferentControllers => {
             distinct(selected, |object| {
                 RuntimeQueries::object_controller(&queries, object)
             }) == selected.len()
         }
-        Some(SelectionTest::DifferentOwners) => {
+        SelectionTest::DifferentOwners => {
             distinct(selected, |object| {
                 RuntimeQueries::object_owner(&queries, object)
             }) == selected.len()
         }
-        Some(SelectionTest::AtLeast(bound)) => {
-            !request.policy.require_count
+        SelectionTest::AtLeast(bound) => {
+            !required
                 || selected.len()
-                    >= request
-                        .candidates
-                        .len()
-                        .min(usize::try_from((*bound).max(0)).unwrap_or(usize::MAX))
+                    >= offered.min(usize::try_from((*bound).max(0)).unwrap_or(usize::MAX))
         }
-        Some(SelectionTest::DifferentNumber(number)) => {
-            different_numbers(&queries, *number, selected)
-        }
-        Some(SelectionTest::TotalAtMost { number, bound }) => {
+        SelectionTest::DifferentNumber(number) => different_numbers(&queries, *number, selected),
+        SelectionTest::TotalAtMost { number, bound } => {
             total(&queries, *number, selected).is_some_and(|total| total <= *bound)
         }
-        Some(SelectionTest::OneForEach(groups)) => {
-            (!request.policy.require_count || covers(groups, selected))
-                && distinct_groups(groups, selected)
+        SelectionTest::OneForEach(groups) => {
+            (!required || covers(groups, selected)) && distinct_groups(groups, selected)
         }
     }
 }
@@ -331,16 +341,14 @@ impl Partial {
 /// that the test still admits. The groups form a matching, so a greedy answer
 /// is a largest one and covers every group. Work: a fixed number of passes
 /// over the candidates.
-pub(super) fn answers(
+pub(in crate::game) fn answers(
     queries: RulesQuery<'_>,
-    request: &ObjectSelectionInstruction,
-    minimum: usize,
-    maximum: usize,
+    test: &SelectionTest,
+    required: bool,
+    candidates: &[ObjectId],
+    (minimum, maximum): (usize, usize),
 ) -> Vec<Vec<ObjectId>> {
-    let Some(test) = &request.test else {
-        return Vec::new();
-    };
-    let mut order = request.candidates.clone();
+    let mut order = candidates.to_vec();
     // The smallest numbers first give the largest answer under a total.
     if let SelectionTest::TotalAtMost { number, .. } = test {
         order.sort_by_cached_key(|object| {
@@ -374,7 +382,8 @@ pub(super) fn answers(
         let mut answer = partial.taken;
         for length in [answer.len(), minimum.max(1)] {
             answer.truncate(length);
-            if answer.len() >= minimum && accepts(queries, request, &answer) {
+            if answer.len() >= minimum && meets(queries, test, required, candidates.len(), &answer)
+            {
                 let mut sorted = answer.clone();
                 sorted.sort_unstable();
                 found.insert(sorted);

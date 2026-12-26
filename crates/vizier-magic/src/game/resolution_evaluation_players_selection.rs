@@ -23,7 +23,7 @@ use crate::game::in_flight::{
     InFlightAction, InFlightStage, ObjectGroupChoiceSpec, ObjectGroupSelection,
 };
 use crate::game::query::RulesQuery;
-use crate::game::resolution_evaluation::object_selection::descriptions;
+use crate::game::resolution_evaluation::object_selection::{descriptions, set_test};
 use crate::game::{
     EngineFault, MagicCommandMeta, MagicEngine, MagicOutcome, ObjectGroupChoiceKind,
 };
@@ -130,6 +130,12 @@ pub(super) fn validate_instruction(
         || players.len() != request.answers.len()
         || request.descriptions.len() > vizier_rules::MAXIMUM_DESCRIPTIONS
         || (!request.descriptions.is_empty() && (request.hands || request.choosers.arranges()))
+        || request.test.as_ref().is_some_and(|test| {
+            !set_test::bounded(test)
+                || !request.descriptions.is_empty()
+                || request.hands
+                || request.choosers.arranges()
+        })
         || request.answers.iter().any(|answer| {
             !engine.active_game().players.contains_key(&answer.player)
                 || answer.objects.len() > usize::from(request.maximum)
@@ -317,7 +323,9 @@ fn walk(
     for player in choosers(query, request) {
         let domain = domains.remove(&player).unwrap_or_default();
         let available = domain.len();
-        let (minimum, maximum) = if request.descriptions.is_empty() {
+        let (minimum, maximum) = if request.test.is_some() {
+            (0, available)
+        } else if request.descriptions.is_empty() {
             (
                 usize::from(request.minimum).min(available),
                 usize::from(request.maximum).min(available),
@@ -359,6 +367,7 @@ fn walk(
             || picked.len() > maximum
             || !picked.is_subset(&domain)
             || !described(request, answer)
+            || !passes(query, request, answer)
         {
             return Err(EngineFault::InvalidInFlightChoices);
         }
@@ -378,6 +387,29 @@ pub(in crate::game) fn next_choice(
     evaluation: &ProgramEvaluation,
 ) -> Result<Option<(PlayerId, ObjectGroupChoiceSpec)>, EngineFault> {
     Ok(walk(engine.rules_query(), object, front(evaluation)?)?.next)
+}
+
+/// Whether the whole answer of one player meets the stated condition. Such a
+/// player need not take anything.
+fn passes(
+    query: RulesQuery<'_>,
+    request: &PlayersObjectSelectionInstruction,
+    objects: &[ObjectId],
+) -> bool {
+    request
+        .test
+        .as_ref()
+        .is_none_or(|test| set_test::meets(query, test, false, request.candidates.len(), objects))
+}
+
+/// Whether an answer meets what is asked of the whole set of one player (rule
+/// 608.2d). The caller checks count and candidates.
+pub(super) fn answer_meets_condition(
+    engine: &MagicEngine,
+    request: &PlayersObjectSelectionInstruction,
+    objects: &[ObjectId],
+) -> bool {
+    described(request, objects) && passes(engine.rules_query(), request, objects)
 }
 
 /// Whether each object stands for a description of its own.
@@ -426,10 +458,19 @@ pub(in crate::game) fn tested_answers(engine: &MagicEngine) -> Option<Vec<Vec<Ob
     let cursor = engine.in_flight.as_ref()?;
     let evaluation = cursor.evaluation.as_ref()?;
     let request = front(evaluation).ok()?;
-    if request.descriptions.is_empty() {
+    if request.descriptions.is_empty() && request.test.is_none() {
         return None;
     }
     let (_, choice) = next_choice(engine, cursor.subject.object(), evaluation).ok()??;
+    if let Some(test) = &request.test {
+        return Some(set_test::answers(
+            engine.rules_query(),
+            test,
+            false,
+            &choice.candidates,
+            (0, choice.candidates.len()),
+        ));
+    }
     Some(descriptions::answers(
         &request.descriptions,
         &choice.candidates,
@@ -638,10 +679,9 @@ fn surviving(
     let mut prior = Vec::with_capacity(remembered.len());
     while let Some((player, choice)) = next_choice(view, object, &evaluation)? {
         let request = front(&evaluation)?;
-        let Some(objects) = remembered
-            .remove(&player)
-            .filter(|objects| accepts(request, &choice, objects))
-        else {
+        let Some(objects) = remembered.remove(&player).filter(|objects| {
+            accepts(request, &choice, objects) && passes(view.rules_query(), request, objects)
+        }) else {
             break;
         };
         record(&mut evaluation, player, &choice, &objects)?;
