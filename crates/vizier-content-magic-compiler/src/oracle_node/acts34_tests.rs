@@ -254,7 +254,7 @@ fn a_mode_asks_each_player_of_a_set_to_discard() {
 }
 
 /// Several players face a villainous choice one at a time (rule 701.55d), so
-/// one loop holds the choice. Other decisions of a loop stay refused.
+/// one loop holds the choice. An offer to each player of a loop stays refused.
 #[test]
 fn each_opponent_faces_a_villainous_choice_in_turn() {
     for text in [
@@ -263,8 +263,8 @@ fn each_opponent_faces_a_villainous_choice_in_turn() {
     ] {
         compile("Creature", text).unwrap();
     }
-    let text = "When this creature enters, for each opponent, you mill a card, then return that card from your graveyard to your hand unless that player pays 3 life.";
-    let error = compile("Creature", text).expect_err(text);
+    let text = "Each player may discard their hand and draw cards equal to the greatest mana value of a commander they own on the battlefield or in the command zone.";
+    let error = compile("Sorcery", text).expect_err(text);
     assert!(error.contains("decision inside a player loop"), "{error}");
 }
 

@@ -172,6 +172,13 @@ pub(super) fn lower(
     if let Some(lowered) = super::pass_loop::lower(lowering, scope, domain, binding.0, body) {
         return lowered;
     }
+    // The visits of this body can not be one action, so each ends before the
+    // next one starts.
+    if let Some(lowered) =
+        super::ordered_visits::lower(lowering, scope, instruction, domain, binding.0, body)
+    {
+        return lowered;
+    }
     let [ir::Instruction::Effect { operation, .. }] = body.instructions.as_slice() else {
         // The engine cannot wait for an answer inside a loop.
         let gap = if super::joint_step::holds_decision(body) {

@@ -49,6 +49,10 @@ pub(super) fn one(scope: &mut Scope, object: &ir::ObjectRef) -> Option<Register>
             Some(_) | None => None,
         };
     }
+    // A graveyard holds the milled card itself, so no region test follows.
+    if let Some(card) = super::move_results::milled_card(scope, result) {
+        return Some(card);
+    }
     let moved = match scope.moved_objects.get(&result).copied() {
         Some(moved) => Some(moved),
         None => bind_move(scope, result).or_else(|| noted_move(scope, result)),

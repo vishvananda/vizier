@@ -38,16 +38,19 @@ pub(super) fn lower(
     else {
         return None;
     };
-    (actor.0 == binding).then(|| visits(lowering, scope, instruction, domain, binding, body))
+    (actor.0 == binding).then(|| visits(lowering, scope, instruction, domain, binding, body, false))
 }
 
-fn visits(
+/// The whole body for each player in turn order, one visit after another.
+/// `reports` lets a move of a visit report its arrival to that visit.
+pub(super) fn visits(
     lowering: &mut Lowering,
     scope: &mut Scope,
     instruction: &ir::Instruction,
     domain: &ir::PlayerSet,
     binding: u32,
     body: &ir::Program,
+    reports: bool,
 ) -> Lowered<()> {
     if scope.loop_player.is_some() {
         return Err(lowering.refuse(
@@ -91,7 +94,14 @@ fn visits(
         order,
         |scope, item| {
             scope.loop_player = Some((binding, item));
+            // A move of a visit can then report its arrival to that visit.
+            if reports {
+                scope.emitter.set_pass_block(true);
+            }
             let lowered = lowering.field("body", |lowering| lower_program(lowering, scope, body));
+            if reports {
+                scope.emitter.set_pass_block(false);
+            }
             scope.loop_player = None;
             lowered
         },

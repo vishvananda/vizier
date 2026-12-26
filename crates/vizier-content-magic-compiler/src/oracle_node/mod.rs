@@ -485,6 +485,7 @@ mod opening_hand;
 mod operation;
 #[cfg(test)]
 mod operations_tests;
+mod ordered_visits;
 mod other_members;
 mod outside;
 #[cfg(test)]
