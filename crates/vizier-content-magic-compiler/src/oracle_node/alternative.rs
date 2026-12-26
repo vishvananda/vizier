@@ -56,7 +56,9 @@ pub(super) fn lower(
     let normal = lowering.field("unpaid", |lowering| branch(lowering, unpaid))?;
     if normal.modes.is_some()
         || !normal.additional_costs.is_empty()
-        || !normal.keyword_actions.is_empty()
+        // Both forms of an overload name the same keyword actions, which
+        // the two bodies must then agree on.
+        || keyword != "Overload" && !normal.keyword_actions.is_empty()
         // Both forms of awaken create the one delayed trigger of the spell.
         || normal
             .scheduled

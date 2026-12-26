@@ -74,6 +74,9 @@ pub const PERFORMED_ENTRIES_CAPTURE: u16 = 65_444;
 /// The permanents that were dealt damage during this resolution.
 pub const PERFORMED_DAMAGED_CAPTURE: u16 = 65_445;
 
+/// The objects that one instruction put a counter on.
+pub const PERFORMED_COUNTERED_CAPTURE: u16 = 65_460;
+
 /// The objects that were put into a library, and into a hand.
 pub const PERFORMED_LIBRARY_ARRIVALS_CAPTURE: u16 = 65_446;
 pub const PERFORMED_HAND_ARRIVALS_CAPTURE: u16 = 65_447;
@@ -130,6 +133,7 @@ pub const fn performed_total_capture(tag: u16) -> bool {
                 | PERFORMED_DRAWS_CAPTURE
                 | PERFORMED_ENTRIES_CAPTURE
                 | PERFORMED_DAMAGED_CAPTURE
+                | PERFORMED_COUNTERED_CAPTURE
                 | PERFORMED_LIBRARY_ARRIVALS_CAPTURE
                 | PERFORMED_HAND_ARRIVALS_CAPTURE
         )

@@ -123,6 +123,8 @@ fn total(scope: &Scope, operation: &ir::Operation) -> Option<(u16, bool)> {
         Some((CONJURED, one))
     } else if matches!(operation, ir::Operation::DealDamage { .. }) {
         Some((vizier_rules::PERFORMED_DAMAGE_CAPTURE, false))
+    } else if matches!(operation, ir::Operation::PutCounters { .. }) {
+        Some((vizier_rules::PERFORMED_COUNTERED_CAPTURE, false))
     } else if matches!(operation, ir::Operation::LoseLife { .. }) {
         Some((vizier_rules::PERFORMED_LIFE_LOSS_CAPTURE, false))
     } else if matches!(operation, ir::Operation::GainLife { .. }) {
@@ -414,7 +416,12 @@ fn read(
 /// with no amount, or an instruction whose place the program no longer shows.
 pub(super) fn amount(scope: &mut Scope, result: u32) -> Option<Register> {
     let instruction = scope.performed.get(&result)?.clone();
-    if [vizier_rules::PERFORMED_ENTRIES_CAPTURE, MOVED].contains(&instruction.total) {
+    let sets = [
+        vizier_rules::PERFORMED_ENTRIES_CAPTURE,
+        vizier_rules::PERFORMED_COUNTERED_CAPTURE,
+        MOVED,
+    ];
+    if sets.contains(&instruction.total) {
         return None;
     }
     let (before, after, load, last) = read(scope, &instruction, ValueType::Int, instruction.total)?;
@@ -589,6 +596,17 @@ pub(super) fn one_entry(scope: &mut Scope, result: u32) -> Option<Register> {
         return None;
     }
     entries(scope, result)
+}
+
+/// "... that had a counter put on it this way": the objects that the
+/// instruction of `result` put a counter on (rule 122.1).
+pub(super) fn countered(scope: &mut Scope, result: u32) -> Option<Register> {
+    let instruction = scope.performed.get(&result)?.clone();
+    let tag = vizier_rules::PERFORMED_COUNTERED_CAPTURE;
+    if instruction.total != tag {
+        return None;
+    }
+    added(scope, &instruction, tag)
 }
 
 /// The permanents that were dealt damage by the instruction of `result`, each

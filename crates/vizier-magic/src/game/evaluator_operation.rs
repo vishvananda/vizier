@@ -630,7 +630,10 @@ fn no_discard(capture_tag: u16, wanted: ValueType) -> Option<RuntimeValue> {
     match capture_tag {
         vizier_rules::DISCARDED_CARDS_CAPTURE
         | vizier_rules::GATHERED_OBJECTS_CAPTURE
-        | vizier_rules::GATHERED_DISCARDS_CAPTURE => Some(RuntimeValue::ObjectSet(Vec::new())),
+        | vizier_rules::GATHERED_DISCARDS_CAPTURE
+        | vizier_rules::PERFORMED_ENTRIES_CAPTURE
+        | vizier_rules::PERFORMED_DAMAGED_CAPTURE
+        | vizier_rules::PERFORMED_COUNTERED_CAPTURE => Some(RuntimeValue::ObjectSet(Vec::new())),
         // No payment of the loop spent mana.
         // No instruction has done anything of this kind.
         vizier_rules::DISCARDED_COUNT_CAPTURE
@@ -641,9 +644,6 @@ fn no_discard(capture_tag: u16, wanted: ValueType) -> Option<RuntimeValue> {
         | vizier_rules::PERFORMED_DRAWS_CAPTURE
         | vizier_rules::PERFORMED_LIBRARY_ARRIVALS_CAPTURE
         | vizier_rules::PERFORMED_HAND_ARRIVALS_CAPTURE => Some(RuntimeValue::Int(0)),
-        vizier_rules::PERFORMED_ENTRIES_CAPTURE | vizier_rules::PERFORMED_DAMAGED_CAPTURE => {
-            Some(RuntimeValue::ObjectSet(Vec::new()))
-        }
         // No visit of the loop named a player or an object.
         vizier_rules::GATHERED_PLAYERS_CAPTURE | vizier_rules::TALLIED_PLAYERS_CAPTURE => {
             Some(RuntimeValue::PlayerSet(Vec::new()))
