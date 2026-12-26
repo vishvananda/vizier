@@ -13,7 +13,7 @@ use super::static_ability::NodeStatic;
 use crate::{AbilityZone, GrantedCasting, RulesTextToken, SourceDisplay, SourceToken};
 
 /// The cost "equal to its mana cost" (rule 118.9).
-fn own_mana_cost(cost: &ir::Cost) -> bool {
+pub(super) fn own_mana_cost(cost: &ir::Cost) -> bool {
     matches!(
         cost.parts.as_slice(),
         [ir::CostPart::ManaCostOf(ir::ObjectRef::Source)]

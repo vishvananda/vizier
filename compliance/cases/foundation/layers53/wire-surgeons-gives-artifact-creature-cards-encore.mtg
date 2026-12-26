@@ -1,0 +1,18 @@
+compliance = 5;
+id = "foundation.layers53.wire_surgeons_gives_artifact_creature_cards_encore";
+case = "An artifact creature card in the graveyard has encore with its own mana cost";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "embalm", "graveyard"];
+covers = ["702.141a", "613.1f"];
+
+state {
+  card oracle "c51078d9-a53a-49ae-9658-2bc00cce2b81" as $surgeons { owner = A; controller = A; zone = battlefield; }
+  card oracle "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba" as $thopter { owner = A; zone = A.graveyard; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $bear { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $thopter ability granted $surgeons slot 1 creating $token;
+}

@@ -1,0 +1,20 @@
+compliance = 5;
+id = "foundation.layers53.cursecloth_wrappings_gives_embalm_to_the_target_only";
+case = "A card that the ability did not target has no embalm";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation", "embalm", "graveyard"];
+covers = ["702.128a"];
+
+state {
+  mana A = { green: 1, colorless: 1 };
+  card oracle "d9c4996a-35eb-4d38-9680-57d9d039ed82" as $wrappings { owner = A; controller = A; zone = battlefield; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $bear { owner = A; zone = A.graveyard; }
+  card oracle "ec49dfcf-d16d-4621-af4b-4a6f09043221" as $other { owner = A; zone = A.graveyard; }
+}
+
+actions {
+  A activate $wrappings ability printed 2 targeting $bear;
+  A activate $other ability granted $other slot 1 creating $token;
+}

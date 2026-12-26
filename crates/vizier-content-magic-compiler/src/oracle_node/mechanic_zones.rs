@@ -34,7 +34,13 @@ fn activated(
         return Err(lowering.refuse(TYPE, ability, NodeCapability::Slot("activation mana")));
     };
     let mut activation = activation::empty();
-    activation.mana_cost = Some(mana_only(lowering, ability, cost)?);
+    // "Equal to its mana cost": each card that has the ability pays its own
+    // (rules 702.128a and 702.141a).
+    if crate::oracle_node::casting_grant::own_mana_cost(cost) {
+        activation.dynamic_mana_cost = Some(crate::ActivationManaCost::SourceObjectManaCost);
+    } else {
+        activation.mana_cost = Some(mana_only(lowering, ability, cost)?);
+    }
     activation.source_disposition = disposition;
     activation.zones = Some(vec![zone]);
     activation.timing = ActivationTiming::Sorcery;
@@ -101,10 +107,11 @@ pub(super) fn copy(
             cost: Some(cost),
             amount: None,
             filter: None,
-        } if !cost
-            .parts
-            .iter()
-            .all(|part| matches!(part, ir::CostPart::Mana(..))) =>
+        } if !crate::oracle_node::casting_grant::own_mana_cost(cost)
+            && !cost
+                .parts
+                .iter()
+                .all(|part| matches!(part, ir::CostPart::Mana(..))) =>
         {
             copy_with_parts(lowering, ability, cost, body)?
         }

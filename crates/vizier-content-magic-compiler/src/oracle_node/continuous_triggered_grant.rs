@@ -411,7 +411,8 @@ pub(super) fn check(
 ) -> Lowered<()> {
     let grants_trigger = effect.changes.iter().any(|change| {
         matches!(change, ir::Change::GrantAbility(ability)
-                if is_triggered(ability) && super::super::casting_grant::read(ability).is_none())
+                if is_triggered(ability) && super::super::casting_grant::read(ability).is_none()
+                    && !super::multiple::of_card(ability))
     });
     let fixed = matches!(effect.evaluation, ir::EffectEvaluation::Snapshot)
         && (permanents(lowering, scope, effect.affected)

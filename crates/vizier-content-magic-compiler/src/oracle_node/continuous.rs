@@ -238,7 +238,7 @@ fn graveyard_subjects(
 ) -> Option<Lowered<Objects>> {
     let casting = |change: &ir::Change| {
         matches!(change, ir::Change::GrantAbility(ability)
-            if super::casting_grant::read(ability).is_some())
+            if super::casting_grant::read(ability).is_some() || multiple::of_card(ability))
     };
     if effect.changes.is_empty() || !effect.changes.iter().all(casting) {
         return None;
@@ -1927,6 +1927,9 @@ fn lower_change(
             } else {
                 upgrade::grant(lowering, scope, change, subject, ability)
             }
+        }
+        ir::Change::GrantAbility(ability) if multiple::of_card(ability) => {
+            multiple::card_grant(lowering, scope, change, ability)
         }
         ir::Change::GrantAbility(ability)
             if matches!(ability.as_ref(), ir::Ability::Activated { .. }) =>

@@ -417,8 +417,7 @@ fn moved_cards_on_the_battlefield_take_a_granted_ability() {
                 3 life.\" (They lose all other types and subtypes.)";
     compiles("Sorcery", food).unwrap();
     // A card that stays in a graveyard is not a permanent.
-    let cards = "Target creature card in your graveyard gains embalm until end of \
-                 turn. The embalm cost is equal to its mana cost.";
+    let cards = "Target creature card in your graveyard gains flying until end of turn.";
     assert!(compiles("Instant", cards).is_err());
 }
 
@@ -477,4 +476,14 @@ fn a_permanent_that_becomes_an_aura_states_the_host_of_its_other_abilities() {
     let bare = "When this enchantment enters, manifest the top card of your library.\
                 \nEnchanted creature has flying.";
     assert!(compiles("Enchantment", bare).is_err());
+}
+
+#[test]
+fn a_card_in_a_graveyard_gains_embalm_for_a_turn() {
+    let embalm = "Target creature card in your graveyard gains embalm until end of \
+                  turn. The embalm cost is equal to its mana cost.";
+    compiles("Instant", embalm).unwrap();
+    // A card there has no use for a keyword of the battlefield.
+    let flying = "Target creature card in your graveyard gains flying until end of turn.";
+    assert!(compiles("Instant", flying).is_err());
 }

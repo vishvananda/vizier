@@ -456,6 +456,39 @@ pub(super) fn enchant_grant(
     ))
 }
 
+/// A keyword whose activated ability functions while its card is in a
+/// graveyard (rule 702.128).
+pub(super) fn of_card(ability: &ir::Ability) -> bool {
+    matches!(
+        ability,
+        ir::Ability::Mechanic {
+            mechanic: ir::Mechanic::Embalm,
+            ..
+        }
+    )
+}
+
+/// Such a keyword that the effect gives to cards, as an ability of each of
+/// them for the interval of the effect.
+pub(super) fn card_grant(
+    lowering: &mut Lowering,
+    scope: &mut Scope,
+    change: &ir::Change,
+    ability: &ir::Ability,
+) -> Lowered<Change> {
+    check_grant_room(lowering, scope, change)?;
+    let granted = lowering.field("GrantAbility", |lowering| {
+        super::super::attachment::lower_granted(lowering, ability)
+    })?;
+    Ok(add_grant(
+        scope,
+        super::super::group::part(
+            granted.ability,
+            super::super::group::PartRole::ContinuousGrantCompanion,
+        ),
+    ))
+}
+
 /// A casting keyword that the effect gives to cards, as an ability of each
 /// of them for the interval of the effect.
 pub(super) fn casting_grant(
