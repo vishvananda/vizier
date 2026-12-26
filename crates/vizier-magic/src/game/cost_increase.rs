@@ -28,6 +28,9 @@ pub(super) struct AppliedStaticCostModifiers {
     pub phyrexian_life_symbols: u32,
     /// The loyalty counters that the cost of a loyalty ability adds.
     pub loyalty_counters: u32,
+    /// The life that rules add to the total cost (rule 118.8). Only the
+    /// payment of a spell reads it.
+    pub additional_life: u32,
 }
 
 #[derive(Clone, Copy)]
@@ -60,6 +63,34 @@ fn life_for_colored(modifier: StaticCostModifier) -> Option<impl Iterator<Item =
         .filter(|(_, units)| *units > 0)
         .map(move |(color, _)| (color, life)),
     )
+}
+
+/// What the matched modifiers do with life in place of mana.
+#[derive(Default)]
+struct LifeChanges {
+    for_color: Vec<(Color, u32)>,
+    additional: u32,
+}
+
+impl LifeChanges {
+    /// Records a modifier that changes what a spell costs in life. Such a
+    /// modifier changes no mana (rule 118.8).
+    fn take(&mut self, modifier: StaticCostModifier) -> bool {
+        if let StaticCostModifier::FilteredSpellAdjustment {
+            increase: true,
+            life: Some(life),
+            ..
+        } = modifier
+        {
+            self.additional = self.additional.saturating_add(life);
+            return true;
+        }
+        let Some(offered) = life_for_colored(modifier) else {
+            return false;
+        };
+        self.for_color.extend(offered);
+        true
+    }
 }
 
 impl AppliedStaticCostModifiers {
@@ -384,7 +415,7 @@ impl MagicEngine {
         let self_source = super::cost_raid::source(self, subject, &subject_characteristics);
         let mut matched = Vec::new();
         let mut colored_reductions = Vec::new();
-        let mut life_for_color = Vec::new();
+        let mut life = LifeChanges::default();
         let mut nonmana_activation_floor = false;
         let mut land_sacrifices = LandSacrifices::default();
         let turn_up_keyword = match subject {
@@ -485,8 +516,7 @@ impl MagicEngine {
                         }
                     }
                 {
-                    if let Some(offered) = life_for_colored(modifier) {
-                        life_for_color.extend(offered);
+                    if life.take(modifier) {
                         continue;
                     }
                     if let Some(colored) = super::cost_count::colored_units(
@@ -599,9 +629,10 @@ impl MagicEngine {
         }?;
         Some(AppliedStaticCostModifiers {
             land_sacrifices,
-            life_for_color,
+            life_for_color: life.for_color,
             phyrexian_life_symbols: 0,
             loyalty_counters,
+            additional_life: life.additional,
             increases: applied.increases,
             reductions: applied.reductions,
         })

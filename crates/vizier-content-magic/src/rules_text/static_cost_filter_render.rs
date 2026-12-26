@@ -10,15 +10,12 @@ use super::{RulesTextErrorKind, RulesTextToken};
 
 const INVALID: RulesTextErrorKind = RulesTextErrorKind::InvalidProgramShape("spell cost filter");
 
-pub(super) fn filtered_spell_adjustment(
+/// The spells that a cost change names: its payers and its filter.
+fn adjusted_spells(
     payer: crate::SpellCostPayer,
     predicate: Option<&ObjectPredicate>,
     words: crate::SpellFilterWords<'_>,
-    generic: u32,
-    colored: Option<crate::ColoredCostReduction>,
-    increase: bool,
-    counted: bool,
-) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
+) -> Result<TokenBuilder, RulesTextErrorKind> {
     let words = words.iter().collect::<Vec<_>>();
     let mut output = TokenBuilder::default();
     output.text("Spells");
@@ -33,6 +30,36 @@ pub(super) fn filtered_spell_adjustment(
         output.text(" that ");
         output.text(clause(predicate, &words, false)?);
     }
+    Ok(output)
+}
+
+/// A cost change by an additional payment of life.
+pub(super) fn additional_life_adjustment(
+    payer: crate::SpellCostPayer,
+    predicate: Option<&ObjectPredicate>,
+    words: crate::SpellFilterWords<'_>,
+    life: u32,
+) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
+    let mut output = adjusted_spells(payer, predicate, words)?;
+    output.text(" cost an additional ");
+    output.token(super::fragments::number(
+        i64::from(life),
+        super::token::NumberStyle::Digits,
+    ));
+    output.text(" life to cast.");
+    Ok(output.finish())
+}
+
+pub(super) fn filtered_spell_adjustment(
+    payer: crate::SpellCostPayer,
+    predicate: Option<&ObjectPredicate>,
+    words: crate::SpellFilterWords<'_>,
+    generic: u32,
+    colored: Option<crate::ColoredCostReduction>,
+    increase: bool,
+    counted: bool,
+) -> Result<Vec<RulesTextToken>, RulesTextErrorKind> {
+    let mut output = adjusted_spells(payer, predicate, words)?;
     output.text(" cost ");
     if generic > 0 || colored.is_none() {
         output.token(RulesTextToken::ManaSymbol(crate::ManaSymbol::Generic(

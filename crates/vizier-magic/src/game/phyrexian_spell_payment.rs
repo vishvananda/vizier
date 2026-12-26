@@ -70,7 +70,8 @@ impl MagicEngine {
                 let mut modifiers =
                     self.apply_static_cost_modifiers(subject, choices, &mut option.requirements)?;
                 modifiers.phyrexian_life_symbols = option.phyrexian;
-                Some((option.requirements, modifiers, option.life))
+                let life = option.life.saturating_add(modifiers.additional_life);
+                Some((option.requirements, modifiers, life))
             })
             .collect::<Option<Vec<_>>>()?;
         add_life_for_color(&mut options);

@@ -65,6 +65,20 @@ pub(super) fn choices(
     {
         actions.retain(|action| !matches!(action.kind, SimulationActionKind::PaySpecial(_)));
     }
+    // No payment commits more life than the payer has (rule 119.4).
+    let lacks_life = life > 0
+        && position
+            .engine()
+            .player(position.actor())
+            .is_none_or(|player| u64::try_from(player.life.get()).map_or(true, |has| has < life));
+    if lacks_life {
+        actions.retain(|action| {
+            !matches!(
+                action.kind,
+                SimulationActionKind::CommitPayment | SimulationActionKind::Pay(_)
+            )
+        });
+    }
     // A payable prefix needs no extra resource. Retain alternative prefixes,
     // since selected objects, costs and prevention can change their outcomes.
     if life == 0

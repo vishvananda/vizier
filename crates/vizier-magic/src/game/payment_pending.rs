@@ -51,14 +51,7 @@ impl MagicEngine {
         );
         let alternatives = if is_cast {
             self.player(in_flight.decision_player)?;
-            self.spell_payment_options_with_static_modifiers(in_flight.subject, choices)?
-                .into_iter()
-                .filter_map(|(mana, _, life)| {
-                    let life = u64::from(life);
-                    self.can_pay_subject_life(in_flight.decision_player, life, in_flight.subject)
-                        .then_some((mana, life))
-                })
-                .collect::<Vec<_>>()
+            self.displayed_spell_payments(in_flight, choices)?
         } else {
             super::payment_requirement::alternatives_for_subject(self, in_flight.subject, choices)?
                 .into_iter()
@@ -103,6 +96,29 @@ impl MagicEngine {
             first.get_or_insert((requirements, remaining, life));
         }
         first
+    }
+
+    /// The ways to pay a spell that the payment shows: those whose life the
+    /// caster can pay. A spell whose total cost has more life than the caster
+    /// has shows that cost, which no payment pays (rule 119.4).
+    fn displayed_spell_payments(
+        &self,
+        in_flight: &super::in_flight::InFlightAction,
+        choices: &StackChoices,
+    ) -> Option<Vec<(Vec<ManaRequirement>, u64)>> {
+        let options =
+            self.spell_payment_options_with_static_modifiers(in_flight.subject, choices)?;
+        let mut payable = Vec::with_capacity(options.len());
+        let mut others = Vec::new();
+        for (mana, _, life) in options {
+            let life = u64::from(life);
+            if self.can_pay_subject_life(in_flight.decision_player, life, in_flight.subject) {
+                payable.push((mana, life));
+            } else {
+                others.push((mana, life));
+            }
+        }
+        Some(if payable.is_empty() { others } else { payable })
     }
 
     #[doc(hidden)]

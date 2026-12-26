@@ -581,8 +581,14 @@ fn verify_operation<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution
             predicate,
             inputs,
             amount,
+            increase,
             ..
-        } => verify_spell_cost_adjustment(predicate.as_ref(), inputs, *amount, registers, state),
+        } => {
+            // An increase of no mana is an additional cost of another kind,
+            // which the marker after it states.
+            let changes = *amount > 0 || *increase;
+            verify_spell_cost_adjustment(predicate.as_ref(), inputs, changes, registers, state)
+        }
         Operation::ChangeSpell {
             inputs,
             next,
@@ -1721,11 +1727,11 @@ fn verify_play_permission<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContri
     Ok((work_price::EMISSION, Flow::Continues))
 }
 
-/// A positive adjustment whose predicate reads only subtype words.
+/// A change of a cost whose predicate reads only subtype words.
 fn verify_spell_cost_adjustment<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContribution>(
     predicate: Option<&crate::ObjectPredicate>,
     inputs: &[Register],
-    amount: u32,
+    changes: bool,
     registers: &BTreeMap<u16, ValueType>,
     state: &mut VerifyState<'_, Q, A, C>,
 ) -> Result<(u64, Flow), VerificationError> {
@@ -1735,7 +1741,7 @@ fn verify_spell_cost_adjustment<Q: ProgramQuery<A>, A: ProgramAction, C: Program
             "EmitSpellCostAdjustment requires a ContinuousContribution program",
         ));
     }
-    if amount == 0 {
+    if !changes {
         return Err(VerificationError::new(
             VerificationErrorKind::InvalidSemanticValue,
             "a spell cost adjustment has a positive amount",
