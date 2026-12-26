@@ -1,0 +1,29 @@
+compliance = 5;
+id = "set.DMU.tyrannical-pitlord-leaves";
+case = "When Tyrannical Pitlord returns to a hand its controller sacrifices the chosen creature only";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["set:DMU", "Tyrannical Pitlord"];
+covers = ["603.6c", "701.21a"];
+
+state {
+  turn { number = 2; active = A; phase = precombat_main; step = none; upcoming = [B]; }
+  card oracle "776ea0c7-fc5b-44b4-9302-5a3514ff843b" as $pitlord { owner = A; zone = hand; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $bear { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $other { owner = A; controller = A; controlled_since = before_current_turn; zone = battlefield; }
+  mana A = { black: 6 };
+  card oracle "837182db-1bf3-4a2c-bd01-1af9d9873561" as $unsummon { owner = B; zone = hand; }
+  mana B = { blue: 1 };
+  zone A.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $a1; }
+  zone B.library bottom_to_top { card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $b1; }
+}
+
+actions {
+  A cast $pitlord hold;
+  A pass priority;
+  B pass priority;
+  A choose for $pitlord choice 0 = $bear;
+  A pass priority;
+  B cast $unsummon targeting $pitlord;
+}

@@ -215,6 +215,7 @@ pub(super) fn describes_group(relation: StaticObjectRelation) -> bool {
         StaticObjectRelation::Source
         | StaticObjectRelation::AttachedToSource
         | StaticObjectRelation::PairedWithSource
+        | StaticObjectRelation::ChosenObject
         | StaticObjectRelation::SpellsCastBySourceController(_)
         | StaticObjectRelation::CardsInSourceControllerGraveyard
         | StaticObjectRelation::InZones(_) => false,

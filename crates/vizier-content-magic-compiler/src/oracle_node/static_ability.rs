@@ -34,6 +34,7 @@ use rules::{attached_rules, battlefield_untap};
 
 #[path = "static_host.rs"]
 mod host_type;
+pub(super) use host_type::{attached_keyword_loss, card_host, enchanted_controller};
 use host_type::{quoted_without_host, split_for_host};
 
 #[path = "group_rule.rs"]
@@ -218,68 +219,6 @@ pub(super) fn enchant_host(abilities: &[ir::Ability]) -> Option<Host> {
     }
 }
 
-/// Whether this face has an enchant-player ability, establishing the attachment binding.
-pub(super) fn enchanted_controller(abilities: &[ir::Ability]) -> Option<StaticControllerScope> {
-    abilities
-        .iter()
-        .any(|ability| {
-            let ability = if let ir::Ability::WithPresentation { ability, .. } = ability {
-                ability.as_ref()
-            } else {
-                ability
-            };
-            matches!(
-                ability,
-                ir::Ability::Enchant {
-                    hosts: ir::EnchantHosts::Players(..)
-                }
-            )
-        })
-        .then_some(StaticControllerScope::EnchantedPlayer)
-}
-
-/// The permanent type a card's attached-object text names: the type its
-/// Enchant ability names, or the creature an Equipment attaches to (rule
-/// 301.5) or the land a Fortification attaches to (rule 301.6).
-pub(super) fn card_host(card: &ir::Card) -> Option<Host> {
-    use oracle_ir_grammar::model::mtg_types::SubType;
-    let subtypes = &card.characteristics.subtypes;
-    if subtypes
-        .iter()
-        .any(|kind| matches!(kind, SubType::Equipment))
-    {
-        Some(Host::EquippedCreature)
-    } else if subtypes
-        .iter()
-        .any(|kind| matches!(kind, SubType::Fortification))
-    {
-        Some(Host::Typed(PermanentType::Land))
-    } else {
-        enchant_host(&card.abilities)
-    }
-}
-
-/// A static ability whose affected object is its source's attachment.
-/// The granting effect supplies the source and duration independently.
-pub(super) fn attached_keyword_loss(ability: &ir::Ability) -> Option<&ir::Operand> {
-    let ir::Ability::Static {
-        kind: ir::StaticKind::Ordinary,
-        affected: ir::EffectSubjects::Objects(ir::ObjectSet::One(ir::ObjectRef::AttachedTo(host))),
-        changes,
-    } = ability
-    else {
-        return None;
-    };
-    if !matches!(host.as_ref(), ir::ObjectRef::Source) {
-        return None;
-    }
-    if let [ir::Change::LosesAbility(operand)] = changes.as_slice() {
-        Some(operand)
-    } else {
-        None
-    }
-}
-
 /// Lower a static ability. `host` is the type of permanent the card
 /// enchants, when it is an Aura that names one.
 pub fn lower_static(
@@ -460,7 +399,9 @@ fn recipient_creature(affected: Option<&Affected>) -> Option<bool> {
     };
     (!matches!(
         selector.object_relation,
-        StaticObjectRelation::AttachedToSource | StaticObjectRelation::PairedWithSource
+        StaticObjectRelation::AttachedToSource
+            | StaticObjectRelation::PairedWithSource
+            | StaticObjectRelation::ChosenObject
     ))
     .then(|| selector.permanent_types == [PermanentType::Creature])
 }
@@ -1314,6 +1255,19 @@ fn lower_affected(
         )))),
         ir::ObjectSet::Zone { .. } => zone_set::lower_granted(lowering, set, changes)
             .unwrap_or_else(|| Err(lowering.refuse("ObjectSet", set, static_zone_gap(set)))),
+        // "The chosen creature" of the source that chose it as it entered
+        // (rule 607.2d).
+        ir::ObjectSet::One(ir::ObjectRef::Chosen)
+            if super::chosen_filter::declared(lowering, crate::EntryValueKind::OtherCreature) =>
+        {
+            Ok(Affected::Selector(Box::new(selector(
+                vec![PermanentType::Creature],
+                Atoms {
+                    relation: Some(StaticObjectRelation::ChosenObject),
+                    ..Atoms::default()
+                },
+            ))))
+        }
         ir::ObjectSet::One(..) => Err(lowering.refuse(
             "ObjectSet",
             set,

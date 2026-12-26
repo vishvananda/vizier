@@ -174,6 +174,7 @@ pub(crate) fn decode_static_contribution(
         4 => crate::StaticObjectRelation::AttachedToSource,
         5 => crate::StaticObjectRelation::ChosenCreatureType,
         6 => crate::StaticObjectRelation::PairedWithSource,
+        21 => crate::StaticObjectRelation::ChosenObject,
         7 => {
             crate::StaticObjectRelation::SpellsCastBySourceController(crate::SpellGrantFilter::All)
         }

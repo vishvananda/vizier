@@ -2020,6 +2020,13 @@ fn object_input(
     {
         return super::object_refs::known(lowering, scope, object).map(Input::Register);
     }
+    // "The chosen creature" of the source that chose it as it entered.
+    if computed
+        && matches!(object, ir::ObjectRef::Chosen)
+        && super::chosen_filter::declared(lowering, crate::EntryValueKind::OtherCreature)
+    {
+        return super::object_refs::known(lowering, scope, object).map(Input::Register);
+    }
     // "The sacrificed creature" and "the exiled card": the object that a
     // payment, a move or a linked ability holds for the reference. A program
     // alone reads it, as it last was (rule 608.2h).

@@ -160,6 +160,11 @@ pub(crate) fn static_selector_matches(
                             && (object == source || relation.from == RelationEndpoint::Object(object))))
                 })
             }
+            vizier_content_magic::StaticObjectRelation::ChosenObject =>
+                state.objects().get(source)
+                    .and_then(|source| super::permanent_condition::entry_choice(state, source, vizier_rules::EntryValueKind::OtherCreature))
+                    .is_some_and(|value| matches!(value, crate::state::TypedValue::Object(crate::state::ObjectReference::Live(chosen))
+                        if *chosen == object)),
             vizier_content_magic::StaticObjectRelation::Any => true,
             vizier_content_magic::StaticObjectRelation::ChosenCreatureType =>
                 state.objects().get(source)

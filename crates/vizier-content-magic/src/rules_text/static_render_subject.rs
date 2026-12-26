@@ -58,6 +58,11 @@ fn static_quantified_subject(
         );
         return Ok((output.finish(), true));
     }
+    if selector.object_relation == StaticObjectRelation::ChosenObject {
+        output.text(if capitalized { "The " } else { "the " });
+        output.text("chosen creature");
+        return Ok((output.finish(), true));
+    }
     if selector.object_relation == StaticObjectRelation::Source {
         output.text(if capitalized { "This " } else { "this " });
         append_selector_noun_with_types(

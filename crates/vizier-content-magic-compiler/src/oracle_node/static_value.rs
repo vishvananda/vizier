@@ -341,6 +341,7 @@ fn recipient(lowering: &Lowering, affected: Affected) -> Option<StaticPermanentS
                 | StaticObjectRelation::ChosenCreatureType
                 | StaticObjectRelation::ChosenColor
                 | StaticObjectRelation::PairedWithSource
+                | StaticObjectRelation::ChosenObject
                 | StaticObjectRelation::EnchantedByAnyAura
                 | StaticObjectRelation::EquippedByAnyEquipment
                 | StaticObjectRelation::Token

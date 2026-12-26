@@ -30,6 +30,7 @@ impl StaticObjectRelation {
             // Provisional; coordinate a new catalog version before admission.
             Self::CardsInSourceControllerGraveyard => 13,
             Self::ChosenColor => 17,
+            Self::ChosenObject => 21,
             // The domain follows the tag wherever the relation is written.
             Self::InZones(_) => 18,
         }
