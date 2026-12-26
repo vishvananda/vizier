@@ -652,6 +652,16 @@ pub(in crate::game) fn entry_counters(
             object.counters.remove(&kind);
         }
     }
+    // A keyword counter that a rule adds needs its time (rule 613.7d).
+    if !crate::state::keyword_counter_stamps::matches_bag(
+        &object.keyword_counter_stamps,
+        &object.counters,
+    ) {
+        object.keyword_counter_stamps = crate::state::keyword_counter_stamps::initial(
+            &object.counters,
+            object.entered_location_at,
+        );
+    }
     Ok(())
 }
 
