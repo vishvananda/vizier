@@ -420,6 +420,7 @@ const fn entry_act(act: ProhibitedAct) -> Option<(bool, bool, bool)> {
         | ProhibitedAct::Tax(..)
         | ProhibitedAct::LegendRule
         | ProhibitedAct::DamageRemoval
+        | ProhibitedAct::IgnoredHexproof
         | ProhibitedAct::EvasionOfRecipient(_)
         | ProhibitedAct::EvasionAgainstRecipient(_)
         | ProhibitedAct::UntapInOtherSteps

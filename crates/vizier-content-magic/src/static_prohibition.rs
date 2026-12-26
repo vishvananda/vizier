@@ -383,6 +383,7 @@ pub(crate) fn restriction(
         | ProhibitedAct::Crew
         | ProhibitedAct::LegendRule
         | ProhibitedAct::DamageRemoval
+        | ProhibitedAct::IgnoredHexproof
         | ProhibitedAct::EvasionOfRecipient(_)
         | ProhibitedAct::EvasionAgainstRecipient(_)
         | ProhibitedAct::UntapInOtherSteps

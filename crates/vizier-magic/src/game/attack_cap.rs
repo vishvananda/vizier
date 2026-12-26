@@ -124,6 +124,7 @@ impl Caps {
                     | ProhibitedAct::Tax(..)
                     | ProhibitedAct::LegendRule
                     | ProhibitedAct::DamageRemoval
+                    | ProhibitedAct::IgnoredHexproof
                     | ProhibitedAct::EvasionOfRecipient(_)
                     | ProhibitedAct::EvasionAgainstRecipient(_)
                     | ProhibitedAct::UntapInOtherSteps

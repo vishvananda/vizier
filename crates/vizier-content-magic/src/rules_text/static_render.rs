@@ -1609,6 +1609,7 @@ fn render_evasion_restriction(
         player @ (StaticRestriction::MaximumHandSize { .. }
         | StaticRestriction::EffectDiscardMayTopdeck
         | StaticRestriction::ControllerHasHexproof
+        | StaticRestriction::ControllerIgnoresOpponentsHexproof
         | StaticRestriction::ControllerHasShroud
         | StaticRestriction::ControllerHasProtection(_)
         | StaticRestriction::GraveyardCardsCantBeTargeted

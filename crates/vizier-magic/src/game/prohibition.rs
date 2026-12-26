@@ -137,6 +137,7 @@ fn forbidden(restriction: &StaticRestriction, act: PlayerAct) -> Option<Prohibit
         | ProhibitedAct::Tax(..)
         | ProhibitedAct::LegendRule
         | ProhibitedAct::DamageRemoval
+        | ProhibitedAct::IgnoredHexproof
         | ProhibitedAct::EvasionOfRecipient(_)
         | ProhibitedAct::EvasionAgainstRecipient(_)
         | ProhibitedAct::UntapInOtherSteps
@@ -623,6 +624,7 @@ fn cast_forbidden(
         | ProhibitedAct::Tax(..)
         | ProhibitedAct::LegendRule
         | ProhibitedAct::DamageRemoval
+        | ProhibitedAct::IgnoredHexproof
         | ProhibitedAct::EvasionOfRecipient(_)
         | ProhibitedAct::EvasionAgainstRecipient(_)
         | ProhibitedAct::UntapInOtherSteps

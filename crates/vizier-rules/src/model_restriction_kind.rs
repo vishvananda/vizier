@@ -144,6 +144,9 @@ tagged_kinds! {
         AllowControllerIgnoreAttachedRestrictions = 119,
         Companion = 120,
         ControllerHasHexproof = 121,
+        /// The spells and abilities of the controller ignore the hexproof of
+        /// that player's opponents (rule 702.11b).
+        ControllerIgnoresOpponentsHexproof = 183,
         CantBeBlockedByLowerPower = 122,
         MustBeBlockedIfAble = 124,
         SelfSpellCostReductionIfTargetsTappedCreature = 125,
@@ -504,6 +507,7 @@ impl RestrictionKind {
             | Self::OptionalSkipDrawDuringDrawStep
             | Self::DiscardMayTopdeck
             | Self::ControllerHasHexproof
+            | Self::ControllerIgnoresOpponentsHexproof
             | Self::ControllerHasShroud
             | Self::ControllerHasProtection
             | Self::GraveyardCardsCantBeTargeted

@@ -116,6 +116,7 @@ fn read_where_held(rule: &StaticRestriction) -> bool {
             | StaticRestriction::TapPowerBonus { .. }
             | StaticRestriction::AttacksEachCombatIfAble
             | StaticRestriction::ControllerHasHexproof
+            | StaticRestriction::ControllerIgnoresOpponentsHexproof
             | StaticRestriction::CantLoseForLifeTotal
             | StaticRestriction::PlayWithHandRevealed
             | StaticRestriction::SplitSecond

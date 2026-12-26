@@ -61,3 +61,28 @@ pub(crate) fn player_hexproof_does_not_admit_other_subjects_durations_or_keyword
         assert!(crate::compile_json_line(&source, &rules).is_err(), "{text}");
     }
 }
+
+pub(crate) fn a_rule_that_ignores_the_hexproof_of_opponents_compiles() {
+    let rules = crate::default_ruleset().unwrap();
+    let compile = |types: &str, text: &str| {
+        let source = serde_json::json!({
+            "oracle_id": "00000000-0000-4000-8000-00000000f803",
+            "name": "Generic Light", "layout": "normal", "type_line": types,
+            "oracle_text": text, "loyalty": "4",
+        })
+        .to_string();
+        crate::compile_json_line(&source, &rules)
+    };
+    let spells = "can be the targets of spells and abilities you control as though they didn't have hexproof.";
+    let creatures = format!("Creatures your opponents control with hexproof {spells}");
+    assert!(compile("Artifact", &creatures).is_ok());
+    let players =
+        format!("Your opponents and permanents your opponents control with hexproof {spells}");
+    assert!(compile("Legendary Planeswalker — Jace", &players).is_ok());
+    for text in [
+        "Creatures your opponents control with shroud can be the targets of spells and abilities you control as though they didn't have shroud.",
+        "Creatures your opponents control with hexproof can be the targets of spells and abilities your opponents control as though they didn't have hexproof.",
+    ] {
+        assert!(compile("Artifact", text).is_err(), "{text}");
+    }
+}

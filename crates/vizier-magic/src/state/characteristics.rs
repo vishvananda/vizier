@@ -137,7 +137,7 @@ pub(crate) use static_restrictions::{
     combat_participation_restrictions, combat_participation_restrictions_for_player,
     controller_cannot_cast_spells_with_permanent_type,
     controller_change_to_other_player_prohibited, described_targeting_restrictions,
-    targeting_requires_combat_history, targeting_restrictions,
+    ignored_hexproof_controllers, targeting_requires_combat_history, targeting_restrictions,
 };
 #[path = "characteristics/ability_instances.rs"]
 mod ability_instances;

@@ -558,6 +558,12 @@ pub(super) fn lower(lowering: &mut Lowering, rule: &ir::RuleChange) -> Lowered<R
         )),
         // Exerting does nothing of its own, so a plain permission is enough.
         ir::RuleChange::MayExert(None) => Ok(Rule::Prohibit(vizier_rules::ProhibitedAct::MayExert)),
+        // The permission of the controller of the source alone.
+        ir::RuleChange::TargetableDespite {
+            sources:
+                ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(ir::PlayerRef::AbilityController)),
+            keyword: ir::TargetingKeyword::Hexproof,
+        } => Ok(Rule::Prohibit(vizier_rules::ProhibitedAct::IgnoredHexproof)),
         ir::RuleChange::LegendRuleExempt => {
             Ok(Rule::Prohibit(vizier_rules::ProhibitedAct::LegendRule))
         }
@@ -2835,6 +2841,8 @@ pub(super) fn player_static(
         && controller
     {
         restrict(RestrictionKind::ControllerHasHexproof, &[]);
+    } else if ignores_hexproof_of_opponents(players, rule) {
+        restrict(RestrictionKind::ControllerIgnoresOpponentsHexproof, &[]);
     } else if let Some((kind, operands)) = player_keeps::rule(rule, controller, everyone) {
         let operands = operands.into_iter().map(Operand::Int);
         restrict(kind, &operands.collect::<Vec<_>>());
@@ -2868,6 +2876,24 @@ pub(super) fn player_static(
         return Err(lowering.refuse("PlayerRule", rule, gap));
     }
     Ok(emitter.finish(ProgramKind::ContinuousContribution))
+}
+
+/// "Your opponents can be the targets of spells and abilities you control as
+/// though they didn't have hexproof". The rule is one of the player who
+/// targets (rule 702.11b).
+fn ignores_hexproof_of_opponents(players: &ir::PlayerSet, rule: &ir::PlayerRule) -> bool {
+    matches!(
+        rule,
+        ir::PlayerRule::TargetableDespite {
+            sources: ir::ObjectFilter::ControlledBy(ir::PlayerSet::One(
+                ir::PlayerRef::AbilityController
+            )),
+            keyword: ir::TargetingKeyword::Hexproof,
+        }
+    ) && matches!(
+        players,
+        ir::PlayerSet::OpponentsOf(ir::PlayerRef::AbilityController)
+    )
 }
 
 /// A rule of a source on the battlefield that one restriction with constant

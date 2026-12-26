@@ -84,6 +84,7 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
             | ProhibitedAct::Tax(..)
             | ProhibitedAct::LegendRule
             | ProhibitedAct::DamageRemoval
+            | ProhibitedAct::IgnoredHexproof
             | ProhibitedAct::EvasionOfRecipient(_)
             | ProhibitedAct::EvasionAgainstRecipient(_)
             | ProhibitedAct::UntapInOtherSteps
@@ -115,6 +116,7 @@ fn read_for_a_fixed_player(restriction: &StaticRestriction) -> bool {
         StaticRestriction::PlayersCantGainLife
             | StaticRestriction::PlayersCantPlayLands
             | StaticRestriction::ControllerHasHexproof
+            | StaticRestriction::ControllerIgnoresOpponentsHexproof
             | StaticRestriction::ControllerHasShroud
             | StaticRestriction::ControllerHasProtection(_)
             | StaticRestriction::GraveyardCardsCantBeTargeted

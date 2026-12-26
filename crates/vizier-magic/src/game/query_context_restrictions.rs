@@ -397,7 +397,7 @@ impl RulesQuery<'_> {
             .or_else(|| self.source_controller_for_targeting(source))
             .zip(self.controller(target))
             .is_some_and(|(source, target)| self.players_are_opponents(source, target));
-        opposing
+        let hexproof = opposing
             && (keywords
                 .id_for("Hexproof")
                 .is_some_and(|id| current.keywords.contains(&id))
@@ -405,7 +405,32 @@ impl RulesQuery<'_> {
                     &current.keywords,
                     source,
                     context.source_colors,
-                ))
+                ));
+        hexproof && !self.ignores_hexproof_of(target, source, context)
+    }
+
+    /// Whether the controller of the targeting spell or ability has a rule
+    /// that ignores the hexproof of `target`. Asked only when hexproof would
+    /// keep it out. A rule that cannot be read ignores nothing.
+    fn ignores_hexproof_of(
+        &self,
+        target: ObjectId,
+        source: &ObjectReference,
+        context: TargetingContext,
+    ) -> bool {
+        let Some(controller) = context
+            .source_controller
+            .or_else(|| self.source_controller_for_targeting(source))
+        else {
+            return false;
+        };
+        crate::state::ignored_hexproof_controllers(
+            self.state,
+            self.pack.catalog(),
+            self.characteristic_rules,
+            target,
+        )
+        .is_ok_and(|players| players.contains(&controller))
     }
 
     fn source_controller_for_targeting(

@@ -109,6 +109,10 @@ pub enum ProhibitedAct {
     /// Removing the damage from the object that receives the rule in a
     /// cleanup step (rule 514.2).
     DamageRemoval,
+    /// The hexproof of the object that receives the rule does not stop the
+    /// spells and abilities of the controller of the rule's source: "can be
+    /// the targets of ... as though they didn't have hexproof" (rule 702.11).
+    IgnoredHexproof,
     /// This evasion ability of the object that receives the rule limiting its
     /// blockers: it can be blocked as though it lacked the ability (rules
     /// 509.1b and 609.4).
@@ -939,6 +943,7 @@ impl ProhibitedAct {
                 | Self::Crew
                 | Self::LegendRule
                 | Self::DamageRemoval
+                | Self::IgnoredHexproof
                 | Self::DamageUnpreventable {
                     of_recipient: true,
                     ..
@@ -991,6 +996,7 @@ impl ProhibitedAct {
             Self::Tax(tax, unit) => (TAX_TAG, unit.tag() * TAX_UNITS + tax.tag()),
             Self::LegendRule => (41, 0),
             Self::DamageRemoval => (42, 0),
+            Self::IgnoredHexproof => (59, 0),
             // The second tag names the evasion ability.
             Self::EvasionOfRecipient(evasion) => (43, evasion.tag()),
             Self::EvasionAgainstRecipient(evasion) => (44, evasion.tag()),
@@ -1131,9 +1137,10 @@ impl ProhibitedAct {
                 None => None,
             };
         }
-        if act == 41 || act == 42 || act == 45 || act == 50 || act == 58 {
+        if matches!(act, 41 | 42 | 45 | 50 | 58 | 59) {
             return match (act, players) {
                 (58, 0) => Some(Self::AttachOnlyTo),
+                (59, 0) => Some(Self::IgnoredHexproof),
                 (50, 0) => Some(Self::TargetedInGraveyards),
                 (41, 0) => Some(Self::LegendRule),
                 (42, 0) => Some(Self::DamageRemoval),

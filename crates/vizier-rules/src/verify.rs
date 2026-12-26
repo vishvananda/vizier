@@ -1918,6 +1918,7 @@ fn verify_prohibition<Q: ProgramQuery<A>, A: ProgramAction, C: ProgramContributi
         | crate::ProhibitedAct::Crew
         | crate::ProhibitedAct::LegendRule
         | crate::ProhibitedAct::DamageRemoval
+        | crate::ProhibitedAct::IgnoredHexproof
         | crate::ProhibitedAct::EvasionOfRecipient(_)
         | crate::ProhibitedAct::EvasionAgainstRecipient(_)
         | crate::ProhibitedAct::UntapInOtherSteps
