@@ -1497,11 +1497,7 @@ fn lower_face<'e>(
     let mut link_inputs = oracle_node::LinkInputs::default();
     link_inputs.read_face(&parsed.abilities);
     // Rule 608.2c. A list of modes and the paragraph after it are one spell.
-    let spell = if let [modal, tail] = parsed.abilities.as_slice() {
-        oracle_node::spell_tail::join(modal, tail)
-    } else {
-        None
-    };
+    let (spell, branched) = oracle_node::spell_tail::join_face(&parsed.abilities);
     let mut lowered = parsed
         .abilities
         .iter()
@@ -1559,7 +1555,9 @@ fn lower_face<'e>(
         return Err(FaceRefusal::Declaration);
     }
     join_kickers(&mut lowered);
-    validate_declarations(card, index, &lowered)?;
+    // A paragraph that joined the casting branches is no spell of its own.
+    let declared = lowered.len() - usize::from(branched);
+    validate_declarations(card, index, &lowered[..declared])?;
     // The attributed number on the cost line must be the same decimal
     // quantity as the action. This is a source check after AST lowering.
     if let [NodeAbility::Group(group)] = lowered.as_slice()

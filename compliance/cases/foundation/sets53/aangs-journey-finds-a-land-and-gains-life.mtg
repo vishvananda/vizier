@@ -1,0 +1,22 @@
+compliance = 5;
+id = "foundation.sets53.aangs_journey_finds_a_land_and_gains_life";
+case = "Aang's Journey finds a basic land and gains 2 life";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["boundary:recipient-root-order", "foundation:5", "static"];
+covers = ["608.2c", "702.33a"];
+
+state {
+  card oracle "ddf461b9-a205-4dc7-a9c3-c047b1ff709f" as $j { owner = A; zone = hand; }
+  card oracle "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6" as $land { owner = A; zone = library; }
+  card oracle "a1d8fcb9-26b2-4d09-9db7-e644294749f8" as $shrine { owner = A; zone = library; }
+  mana A = { green: 4 };
+  zone A.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $la2; }
+  zone B.library bottom_to_top { card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb0; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb1; card oracle "14c8f55d-d177-4c25-a931-ebeb9e6062a0" as $lb2; }
+}
+
+actions {
+  A cast $j;
+  A choose for $j choice 0 = [$land];
+}

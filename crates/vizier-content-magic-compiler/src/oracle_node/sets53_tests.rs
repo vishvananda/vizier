@@ -739,3 +739,17 @@ fn the_permanents_of_each_player_who_passes_a_test_are_destroyed() {
         "{X}: Destroy each nonland permanent with mana value X whose controller was dealt combat damage by this artifact this turn.",
     );
 }
+
+#[test]
+fn a_paragraph_after_a_kicker_paragraph_ends_both_spells() {
+    let source: crate::CardSource = serde_json::from_value(serde_json::json!({
+        "oracle_id":"00000000-0000-4000-8000-000000005301", "name":"Node Probe",
+        "layout":"normal", "mana_cost":"{2}", "type_line":"Sorcery", "keywords":["Kicker"],
+        "oracle_text":"Kicker {2} (You may pay an additional {2} as you cast this spell.)\nSearch your library for a basic land card. If this spell was kicked, instead search your library for a basic land card and a Shrine card. Reveal those cards, put them into your hand, then shuffle.\nYou gain 2 life."
+    }))
+    .unwrap();
+    let rules = crate::default_ruleset().unwrap();
+    let compiler = crate::OracleGrammarCompiler::shared().unwrap();
+    let (_, result) = compiler.compile_with_path(&source, &rules);
+    assert!(result.is_ok(), "{result:?}");
+}

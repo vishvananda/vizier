@@ -34,6 +34,70 @@ pub(crate) fn join(modal: &ir::Ability, tail: &ir::Ability) -> Option<ir::Abilit
     Some(joined)
 }
 
+/// The joined spell of a face of two paragraphs, and whether the second
+/// joined casting branches.
+pub(crate) fn join_face(abilities: &[ir::Ability]) -> (Option<ir::Ability>, bool) {
+    let [first, tail] = abilities else {
+        return (None, false);
+    };
+    if let Some(spell) = join(first, tail) {
+        return (Some(spell), false);
+    }
+    let spell = join_branches(first, tail);
+    let branched = spell.is_some();
+    (spell, branched)
+}
+
+/// The same for a kicker or cleave paragraph and the paragraph after it: the
+/// spell of each casting choice ends with its instructions. Targets are on one
+/// side only: the paragraph keeps them for branches that have none. The work
+/// is one copy of the paragraph.
+fn join_branches(branch: &ir::Ability, tail: &ir::Ability) -> Option<ir::Ability> {
+    let ir::Ability::Spell { announcement, body } = meaning(tail) else {
+        return None;
+    };
+    if announcement.modes.is_some() {
+        return None;
+    }
+    let mut joined = branch.clone();
+    let (keyword, paid, unpaid) = branches_mut(&mut joined)?;
+    if !matches!(keyword, "Kicker" | "Cleave") {
+        return None;
+    }
+    for side in [paid, unpaid] {
+        let ir::Ability::Spell {
+            announcement: own,
+            body: first,
+        } = side
+        else {
+            return None;
+        };
+        if own.modes.is_some() || !(own.targets.is_empty() || announcement.targets.is_empty()) {
+            return None;
+        }
+        own.targets.extend(announcement.targets.iter().cloned());
+        first.instructions.extend(body.instructions.iter().cloned());
+    }
+    Some(joined)
+}
+
+fn branches_mut(ability: &mut ir::Ability) -> Option<(&str, &mut ir::Ability, &mut ir::Ability)> {
+    if let ir::Ability::WithPresentation { ability, .. } = ability {
+        return branches_mut(ability);
+    }
+    if let ir::Ability::CostBranch {
+        keyword,
+        paid,
+        unpaid,
+        ..
+    } = ability
+    {
+        Some((keyword.as_str(), paid, unpaid))
+    } else {
+        None
+    }
+}
+
 /// The ability under its labels and reminder text.
 fn meaning(ability: &ir::Ability) -> &ir::Ability {
     if let ir::Ability::WithPresentation { ability, .. } = ability {
