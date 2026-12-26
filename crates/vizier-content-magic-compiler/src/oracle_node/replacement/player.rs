@@ -94,6 +94,26 @@ pub(super) fn lower(
             event_body: None,
         }));
     }
+    if matches!(kind, ir::ReplacedPlayerEvent::BeginExtraTurn)
+        && matches!(
+            super::draw_rule::instructions(body),
+            super::draw_rule::Instructions { cancels: 1, others } if others.is_empty()
+        )
+        && let Some(players) = extra_turn_players(recipients)
+    {
+        return Ok(NodeAbility::Static(super::super::NodeStatic {
+            contribution: None,
+            effects: Vec::new(),
+            zones: None,
+            program: mechanic_cast::restriction(
+                RestrictionKind::SkipExtraTurns,
+                &[players.runtime_tag()],
+            ),
+            grant: None,
+            additional_costs: Vec::new(),
+            event_body: None,
+        }));
+    }
     if matches!(kind, ir::ReplacedPlayerEvent::LoseGame) {
         return super::event_body::lose_game(lowering, event, recipients, body);
     }
@@ -750,5 +770,17 @@ mod draw_tests {
             let result = super::super::lower_replacement(&mut Lowering::default(), &ability);
             assert_eq!(result.is_ok(), edit == 0, "edit {edit}");
         }
+    }
+}
+
+/// The players whose extra turns a rule skips: each player, or each opponent.
+fn extra_turn_players(
+    players: &ir::PlayerSet,
+) -> Option<vizier_content_magic::StaticPlayerReference> {
+    use vizier_content_magic::StaticPlayerReference;
+    match super::prevention::protected_players(players)? {
+        vizier_rules::ProtectedPlayers::Each => Some(StaticPlayerReference::EachPlayer),
+        vizier_rules::ProtectedPlayers::Opponents => Some(StaticPlayerReference::Opponents),
+        vizier_rules::ProtectedPlayers::None | vizier_rules::ProtectedPlayers::Controller => None,
     }
 }

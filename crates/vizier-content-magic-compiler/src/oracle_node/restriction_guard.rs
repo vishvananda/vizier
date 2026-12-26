@@ -411,6 +411,7 @@ fn restriction_place(
         R::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }
         | R::SpellLimitPerTurn { .. }
         | R::DrawLimitPerTurn { .. }
+        | R::SkipExtraTurns { .. }
         | R::SplitSecond
         | R::FlashWithCleanupSacrifice
         | R::ControllerCreatureSpellsCantBeCountered

@@ -572,6 +572,10 @@ pub enum StaticRestriction {
     SourceLeavesBattlefieldExile,
     /// "If this creature would be destroyed, regenerate it."
     RegeneratesWhenDestroyed,
+    /// The named players skip each extra turn that they would begin.
+    SkipExtraTurns {
+        subject: StaticPlayerReference,
+    },
     /// The controller rolls one die more and ignores the lowest roll.
     RollExtraDie,
     /// The life gain of the controller's opponents, or of each player, does
@@ -1121,6 +1125,27 @@ fn decode_scalar_static_restriction(
                 subject,
                 maximum,
             }))
+        }
+        [
+            Operation::ConstInt {
+                out: players,
+                value: subject,
+            },
+            Operation::EmitRestriction {
+                kind: RestrictionKind::SkipExtraTurns,
+                inputs,
+            },
+            Operation::Return,
+        ] if inputs.as_slice() == [*players] => {
+            let subject =
+                StaticPlayerReference::from_runtime_tag(*subject).ok_or(StaticRestrictionError)?;
+            if !matches!(
+                subject,
+                StaticPlayerReference::EachPlayer | StaticPlayerReference::Opponents
+            ) {
+                return Err(StaticRestrictionError);
+            }
+            Ok(Some(StaticRestriction::SkipExtraTurns { subject }))
         }
         [
             Operation::ConstInt {

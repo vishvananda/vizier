@@ -526,6 +526,26 @@ impl MagicEngine {
         })
     }
 
+    /// Whether a live rule skips each extra turn that `player` would begin.
+    fn skips_extra_turns(&self, player: PlayerId) -> Result<bool, EngineFault> {
+        let query = super::turn_queries::UntapQuery::new(self, None).rules;
+        Ok(query.live_static_restrictions()?.iter().any(|restriction| {
+            let vizier_content_magic::StaticRestriction::SkipExtraTurns { subject } =
+                restriction.restriction
+            else {
+                return false;
+            };
+            match subject {
+                vizier_content_magic::StaticPlayerReference::EachPlayer => true,
+                vizier_content_magic::StaticPlayerReference::Opponents => query
+                    .controller(restriction.source)
+                    .is_some_and(|controller| query.players_are_opponents(controller, player)),
+                vizier_content_magic::StaticPlayerReference::SourceController
+                | vizier_content_magic::StaticPlayerReference::ChosenPlayer => false,
+            }
+        }))
+    }
+
     pub(super) fn prospective_turn(&self, skipped: usize) -> Result<ProspectiveTurn, EngineFault> {
         let before = &self.active_flow().turn;
         let mut upcoming_turns = before
@@ -575,11 +595,14 @@ impl MagicEngine {
                 ) {
                     // A skipped turn never begins, so it expires nothing
                     // that waits for the player's next turn (CR 614.10a).
+                    // A pending skip is used before the rule that skips
+                    // every extra turn: the player chooses that order.
                     if phases::take_skip(
                         &mut pending_skips,
                         candidate.0,
                         vizier_rules::TurnSkipPart::Turn,
-                    ) {
+                    ) || candidate.1 && self.skips_extra_turns(candidate.0)?
+                    {
                         continue;
                     }
                     eligible = Some(candidate);

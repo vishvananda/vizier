@@ -1,0 +1,26 @@
+compliance = 5;
+id = "foundation.entries53.extra_turn_skipped";
+case = "An extra turn is skipped while a rule skips every extra turn";
+rules = "mcr-2026-08-07";
+oracle = "oracle-2026-08-22";
+defaults = isolated_action_v3;
+tags = ["foundation:7", "turn", "persistence:entries53-extra-turn-skipped"];
+covers = ["500.7", "500.11", "614.10"];
+
+state {
+  card oracle "487485a6-cf79-48c0-bea9-0ec6b3ee253c" as $scepter { owner = A; zone = battlefield; counters = {"charge": 3}; }
+  card oracle "fe2afa18-54d0-4595-af27-256398793a42" as $rule { owner = B; controller = B; zone = battlefield; }
+  turn { number = 2; active = A; phase = ending; step = end; }
+  priority { holder = A; started_with = A; passed = []; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $first_draw { owner = B; zone = library; }
+  card oracle "b2c6aa39-2d2a-459c-a555-fb48ba993373" as $second_draw { owner = A; zone = library; }
+}
+
+actions {
+  A activate $scepter ability printed 2;
+  A pass priority;
+  B pass priority;
+  checkpoint;
+  B pass priority;
+  A pass priority;
+}

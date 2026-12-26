@@ -209,3 +209,16 @@ fn an_entry_reads_what_it_took() {
         assert!(compiles("Creature — Elemental", &text).is_err(), "{text}");
     }
 }
+
+/// Each player or each opponent skips extra turns; a rule about the extra
+/// turns of the controller alone has no program.
+#[test]
+fn a_rule_skips_the_extra_turns_of_the_named_players() {
+    for players in ["a player", "an opponent"] {
+        let text =
+            format!("If {players} would begin an extra turn, that player skips that turn instead.");
+        assert!(compiles("Enchantment", &text).is_ok(), "{players}");
+    }
+    let yours = "If you would begin an extra turn, skip that turn instead.";
+    assert!(compiles("Enchantment", yours).is_err());
+}

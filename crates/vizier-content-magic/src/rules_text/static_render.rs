@@ -1238,6 +1238,17 @@ fn render_restriction(
             });
             Ok(output.finish())
         }
+        StaticRestriction::SkipExtraTurns { subject } => {
+            let players = match subject {
+                crate::StaticPlayerReference::EachPlayer => "a player",
+                crate::StaticPlayerReference::Opponents => "an opponent",
+                crate::StaticPlayerReference::SourceController => "you",
+                crate::StaticPlayerReference::ChosenPlayer => "the chosen player",
+            };
+            Ok(vec![RulesTextToken::Text(format!(
+                "If {players} would begin an extra turn, that player skips that turn instead."
+            ))])
+        }
         StaticRestriction::DrawLimitPerTurn { subject, maximum } => {
             use crate::StaticPlayerReference;
             let mut output = TokenBuilder::default();
@@ -1622,6 +1633,7 @@ fn render_evasion_restriction(
         | StaticRestriction::EnchantedCreatureWouldDieReturnToHand) => aura_death_replacement::render(&aura),
         StaticRestriction::SpellLimitPerTurn { .. }
         | StaticRestriction::DrawLimitPerTurn { .. }
+        | StaticRestriction::SkipExtraTurns { .. }
         | StaticRestriction::TapPowerBonus { .. }
         | StaticRestriction::AdditionalBlockCapacity { .. }
         | StaticRestriction::CanBlockAnyNumber

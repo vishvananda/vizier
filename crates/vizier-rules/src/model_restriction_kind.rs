@@ -310,6 +310,9 @@ tagged_kinds! {
         DrawLimitPerTurn = 246,
         /// The source is regenerated when it would be destroyed.
         RegeneratesWhenDestroyed = 247,
+        /// The named players skip each extra turn that they would begin
+        /// (rules 500.11 and 614.10).
+        SkipExtraTurns = 248,
         /// A card that a spell or ability of an opponent makes its owner
         /// discard enters the battlefield instead of going to the graveyard
         /// (rules 614.1a and 614.6). The operands are the number and the kind
@@ -382,7 +385,8 @@ impl RestrictionKind {
             | Self::CantBeBlockedByPowerAtLeastIfDefenderControlsSnowLand
             | Self::DyingSourceToLibrary
             | Self::LookAtFaceDownCreatures
-            | Self::SpellCostReductionCostsLife => &[ValueType::Int],
+            | Self::SpellCostReductionCostsLife
+            | Self::SkipExtraTurns => &[ValueType::Int],
             Self::ReplaceLifeGain | Self::KeepsUnspentMana | Self::UnspentManaBecomes | Self::Companion
             | Self::PlayLibraryTopTypes
             | Self::TapPowerBonus

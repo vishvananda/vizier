@@ -450,6 +450,7 @@ impl MagicEngine {
                     | StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }
                     | StaticRestriction::SpellLimitPerTurn { .. }
                 | StaticRestriction::DrawLimitPerTurn { .. }
+                | StaticRestriction::SkipExtraTurns { .. }
                     | StaticRestriction::PlayersCantPlayLands
                     | StaticRestriction::LandsCantEnterBattlefield
                     | StaticRestriction::FlashWithCleanupSacrifice
@@ -730,6 +731,7 @@ impl MagicEngine {
                 | StaticRestriction::CantCastSpellsOrPlayLandsFromOriginalExpansion { .. }
                 | StaticRestriction::SpellLimitPerTurn { .. }
                 | StaticRestriction::DrawLimitPerTurn { .. }
+                | StaticRestriction::SkipExtraTurns { .. }
                 | StaticRestriction::PlayersCantPlayLands
                 | StaticRestriction::LandsCantEnterBattlefield
                 | StaticRestriction::FlashWithCleanupSacrifice
