@@ -590,6 +590,11 @@ fn event_subject(scope: &mut Scope, read: Read) -> Option<Register> {
     {
         return Some(subject);
     }
+    // An intervening "if" reads the object of the event by its role, as it
+    // is or was last known (rules 603.4 and 608.2h).
+    if scope.condition_object {
+        return Some(super::super::condition_frame::event_object(scope));
+    }
     // The observed spell retains its chosen X and its colors, including
     // after a response removes it from the stack (rules 202.3e and 608.2h).
     if !matches!(read, Read::ManaValue | Read::ColorCount) {
